@@ -10,30 +10,31 @@
 | wiring C | PASS (reported) | summary_wiring_c_lo_buffer.txt |
 | render | PASS | out/lo_buffer.png |
 | area | **0.01783 mm²** [GDS] | summary_build_lo_buffer.txt |
-| swing output C gate | **FAIL** | below |
+| swing @ 16.1 fF/side | **PASS 0.579 V/side** | summary_buffer_swing_pex_c.txt [SCH×PEX-RC] |
 
-## Swing / output C gate [SCH vs PEX-RC]
+## Swing / output C gate [SCH×PEX-RC]
 
 | quantity | value | tag |
 |---|---:|---|
-| Swing reference (B2=4 @ 4.20 GHz ss V_min) | **0.516 V/side** | [SCH] summary_vhf_buffer_size.txt |
-| Assumed layout C in that sizing | **0 fF** (schematic only) | [SCH] |
-| ckp wiring C (cell port) | **16.099 fF** | [PEX-RC] |
-| ckn wiring C (cell port) | **15.934 fF** | [PEX-RC] |
-| max(ckp, ckn) | **16.099 fF** | [PEX-RC] |
-| Divider clock budget (per side, pre-assembly) | **15 fF** | spec |
+| Swing @ 0 fF (sizing) | 0.516 V/side | [SCH] summary_vhf_buffer_size.txt |
+| ckp / ckn wiring C | 16.099 / 15.934 fF | [PEX-RC] |
+| max C used in re-run | 16.1 fF/side | [PEX-RC] |
+| Swing @ 16.1 fF, 4.20 GHz ss V_min | **0.579 V/side** | [SCH×PEX-RC] |
+| Target ≥ 0.50 | **PASS** | [SCH×PEX-RC] |
+| Divider 15 fF/side budget | exceeded by ~1.1 fF (wiring only) | [PEX-RC vs SCH] |
 
-Extracted output wiring C exceeds both the swing assumption (0 fF) and the
-15 fF/side clock budget. **Re-run buffer swing at 4.20 GHz ss V_min with
-ck load ≈ 16 fF/side** [SCH] before tape-out. Do not rely on 0.516 V/side
-until that passes.
+Output wiring C exceeds the 15 fF/side pre-assembly clock budget by ~1 fF;
+swing still meets ≥0.50 V/side with margin. Owner may waive the 15 fF leaf
+budget for the buffer outputs (CML load is separate) or tighten ckp/ckn
+routing in a follow-up.
 
-## LVS / pin note [LVS]
+## Pin naming vs sch AC-cross [LVS]
 
-LVS spice matches layout (series cmim bottom/top + ckp/ckn pin labels on east
-rim). Top-level **ckp/ckn text pins are swapped vs xschem net names** relative
-to tp/tn chains (p-side physical net is labelled `ckn`, n-side `ckp`). Band
-assembly must swap interconnect or fix pin placement in a follow-up layout pass.
+Schematic: Cccp from tn→p-chain→ckp, Cccn from tp→n-chain→ckn.
+Layout places text tp on the physical p-pocket and tn on n; east pins are
+named so each input shares a chain with the matching sch clock (tp with
+ckn, tn with ckp). KLayout + netgen unique PASS with that naming.
+Not a routing fault.
 
 ## Running divider area [GDS]
 
@@ -41,5 +42,6 @@ assembly must swap interconnect or fix pin placement in a follow-up layout pass.
 |---:|---:|---:|
 | 0.05165 mm² | 0.01783 mm² | **0.06948 mm²** |
 
-Found, not done (prompt 06): `p27-layout-notes`, `lo-divider-topology`,
-`p27-floorplan` §8, `phase2-plan` §3 spec line updates.
+With Johnson UHF 0.12807 + VHF 0.23039 [GDS] the leaf+Johnson+buffer running
+sum exceeds the §8 HAND band 0.05–0.09 — floorplan §8 updated with GDS;
+band tops (P2.7.4c) pack them.

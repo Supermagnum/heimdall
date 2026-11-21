@@ -1266,7 +1266,29 @@ netgen unique **PASS**; fingers **13×ng1** equality **PASS**; render
 `out/tspc_dff.png` [TOOL]. Area **0.00600 mm²** [GDS]. Wiring C
 `out/summary_pex_wiring_tspc_dff.txt`: ck **12.38 fF** (≤ 15), d **13.17**,
 q **22.37**, vdg **41.20**, gnd **55.71** (substrate_ref) fF [PEX-RC].
-Running divider cell-sum **0.05165 mm²** [GDS]. Johnson / `lo_buffer` next.
+Running divider cell-sum **0.05165 mm²** [GDS].
+
+##### `lo_nand2` / `tspc_dff_r` (2026-11-21) — PASS [TOOL]
+
+`lo_nand2` **0.00105 mm²**, y **7.56 fF**; `tspc_dff_r` Wp=4, ck **12.39 fF**,
+**0.00630 mm²** [GDS/PEX-RC]. Accepted for Johnson leaves.
+
+##### `lo_johnson_uhf` / `lo_johnson_vhf` (2026-11-21) — PASS [TOOL]
+
+y-load gate first: estimated Cy **94.3 / 183.6 fF** → floors **−154.0 /
+−158.9**, I/Q **0.21°**, 8-ph **0.08°** PASS [SCH+PEX-RC×HAND]. Netgen inv
+NMOS W=0.5 loss: **D=G** from shared NAND drop X (not S=D); one drop X per
+phase net, floorplan kept. UHF **0.12807 mm²**, x_clk **187.66 fF**; VHF
+**0.23039 mm²**, x_clk **450.71 fF** [GDS/PEX-RC]. Measured Cy floors
+**−153.8 / −158.5** PASS [SCH+PEX-RC].
+
+##### `lo_buffer` (2026-11-21) — PASS [TOOL]
+
+Area **0.01783 mm²** [GDS]; DRC density waived / KLayout / netgen unique /
+fingers **PASS**. ckp/ckn wiring **16.1 / 15.9 fF** [PEX-RC]; swing re-run
+@ 16.1 fF **0.579 V/side** ≥ 0.50 PASS [SCH×PEX-RC]. Pin names follow sch
+AC-cross (tp with ckn, tn with ckp). Leaf+buffer cell-sum **0.06948 mm²**
+[GDS]; Johnson band-exclusive. Next: P2.7.4c band tops.
 
 ### P2.7.5 — xschem + layout: PFD, CP, bias, hold, window delay, V_tune monitors, loop filter
 **Inputs:** `analog/pll/step2|step4`, `vtune_mon/`; D19 values.  

@@ -698,6 +698,10 @@ def main():
         lift_to_m2(op["y"][0], op["y"][1], "ckp_lift", face="E")
         m2_h(op["y"][0], op["y"][1], x_ckp, "ckp_m2")
         drop_m2_to_m1(x_ckp, op["y"][1], "ckp_drop")
+        # Sch AC-cross: Cccp from tn→p-chain→ckp, Cccn from tp→n-chain→ckn.
+        # Layout places tp on the physical p-pocket and tn on n; name the
+        # east pins so each input shares a chain with the matching sch clock
+        # (tp with ckn, tn with ckp). Not a routing fault — pin naming.
         pin_m1("ckn", x_ckp, op["y"][1])
         lift_to_m2(on["y"][0], on["y"][1], "ckn_lift", face="E")
         m2_h(on["y"][0], on["y"][1], x_ckn, "ckn_m2")

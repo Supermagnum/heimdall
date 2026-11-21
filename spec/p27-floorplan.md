@@ -236,4 +236,15 @@ render **PASS**. ck wiring C **12.38 fF** ≤ 15 fF/side [PEX-RC/SCH]. Running
 divider cell-sum **0.05165 mm²** [GDS]
 (0.04565 + 0.00600); Johnson / `lo_buffer` next. Die re-total unchanged.
 
+**P2.7.4b Johnson + buffer (2026-11-21) [GDS/SCH+PEX-RC]:** `lo_nand2`
+**0.00105**, `tspc_dff_r` **0.00630**, `lo_johnson_uhf` **0.12807**
+(x_clk **187.66 fF**), `lo_johnson_vhf` **0.23039** (x_clk **450.71 fF**),
+`lo_buffer` **0.01783** mm² [GDS]. Estimated Cy on converter y (6×12.39 + spine
+≈ **94 fF** UHF / **184 fF** VHF) then measured Johnson x_clk: floors
+**−153.8 / −158.5** dBc/Hz PASS; I/Q **0.19°** / 8-phase **0.07°** PASS
+[SCH+PEX-RC]. Buffer swing @ 16.1 fF/side **0.579 V** ≥ 0.50 PASS
+[SCH×PEX-RC]. Leaf+buffer cell-sum **0.06948 mm²** [GDS]; Johnson cells are
+band-exclusive (UHF or VHF), so LO sketch row rises to **≈ 0.20–0.30 mm²**
+[GDS] pending P2.7.4c pack. Die re-total unchanged (VCO **0.4624** [GDS]).
+
 **Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX area after topology.

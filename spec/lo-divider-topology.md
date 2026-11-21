@@ -198,11 +198,11 @@ templates [SCH]. Multifinger `ng` not used (single finger widths).
 | CML latch | 6 NMOS | 2×RL, 1×Itail | building block |
 | CML ÷2 (1 MS DFF) | **12** NMOS | 4×RL, 2×Itail (1.0 mA) | Slow: divides with ≥0.5 V/side; f_max ≫ 4.41 GHz [SCH] §7 |
 | CML ÷3 (2 DFF + NOR) | **27** NMOS | ~6×RL, 5×I (2.5 mA) | Same; regenerative k=1.5, swing 0.5 V [SCH] §9 |
-| LO buffer (final) | ≈ **16–20** | 100 fF + 50 kΩ AC; anti-phase | ≥0.5 V/side into CML; duty fixed by AC middle [SCH] §8–9 |
+| LO buffer (final) | ≈ **16–20** | 100 fF + 50 kΩ AC; anti-phase | ≥0.5 V/side into CML; duty fixed by AC middle [SCH] §8–9; layout **0.01783 mm²**, swing **0.579 V** @ 16.1 fF [GDS/SCH×PEX-RC] |
 | CML→CMOS converter (AC) | ≈ **20–24** | 50 fF / 50 kΩ stages; ck drv 3/6→9/18 | Duty 47–52 % [SCH] §9 |
-| TSPC FF (size 2) | **9** | — | Toggle ≥4 GHz slow [SCH] §7 |
-| UHF Johnson ÷4 + 25 % + retimes | 2×TSPC + 2 inv + 4×(NAND+TSPC) ≈ **70** | 20 fF loads | Phase err ≤0.46°; duty ~24–26 % [SCH] §8–9 |
-| VHF Johnson ÷8 + retimes | 4×TSPC + invs + 8×TSPC ≈ **120** | 10 fF loads | Phase ≤0.13°; duty ~48–51 % [SCH] §8–9 |
+| TSPC FF (size 2) | **9** | — | Toggle ≥4 GHz slow [SCH] §7; layout ck **12.38 fF**, **0.00600 mm²** [PEX-RC/GDS] |
+| UHF Johnson ÷4 + 25 % + retimes | 2×TSPC + 2 inv + 4×(NAND+TSPC) ≈ **70** | x_clk **187.66 fF** [PEX-RC] | Phase ≤0.46° [SCH]; layout **0.12807 mm²** [GDS]; floors with Cy PASS |
+| VHF Johnson ÷8 + retimes | 4×TSPC + invs + 8×TSPC ≈ **120** | x_clk **450.71 fF** [PEX-RC] | Phase ≤0.13° [SCH]; layout **0.23039 mm²** [GDS]; floors with Cy PASS |
 | Bias / enables | D15 `en_lodiv` in deck | Ideal Itail until bias cell | Sequencer 1 µs after `en_vco` [D15] |
 | LO output buffers to mixers | **not sized** | Phase 3 | — |
 
@@ -239,8 +239,9 @@ Detail: `analog/lo/sch/out/summary_equiv_lo.txt`, `summary_stage_noise.txt`,
 
 LO buffer input faces VCO tank south; CML ÷2/÷3 next; converter + TSPC south
 toward mixers; away from inductor and V_tune (NE). Symmetric clock trees for
-I/Q and 8-phase. Area estimate with I_latch=0.75 mA: buffer+CML+conv+TSPC
-**≈ 0.05–0.09 mm²** [HAND] (`p27-floorplan` §8); die re-total unchanged until GDS.
+I/Q and 8-phase. Pre-layout HAND **≈ 0.05–0.09 mm²**; P2.7.4b GDS leaf+buffer
+**0.06948 mm²**, Johnson UHF/VHF **0.12807 / 0.23039 mm²** (band-exclusive) —
+see `p27-floorplan` §8. Die re-total at P2.7.4c pack.
 
 ## 11. P2.7.4a3 — VHF ÷3 diagnosis before topology (2026-11-19) [SCH]
 
