@@ -1248,6 +1248,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - lo_johnson_uhf netgen device loss (inverter NMOS W = 0.5) root-caused and fixed in the existing
   floorplan.
 
+## 2026-11-21 — P2.7.4c resume: 0.52 mm² pack, y-load in-sample
+- **LO row budget:** accept instance-true one-die pack ≈ **0.52 mm²** [GDS] + routing
+  (4× `cml_latch_uhf`, 4× `cml_latch_vhf_tl`, NOR, 2× conv, both Johnsons, **2× `lo_buffer`**
+  as in the schematic). No buffer sharing, no topology change. Split-die stays open; do not
+  pack it. The old 0.42 figure was library footprint (one latch each), not instance count.
+- **y-load model:** accept `C = N×leaf + spine_HAND + N×20.024 fF` for band-top sizing.
+  The ±15% recal check was in-sample. Assembled-PEX comparison (P2.7.4c step 4) is the
+  out-of-sample test; do not refit the model in that run.
+- **Join cells first:** build and prove `cml_dff_uhf` and `cml_div3_vhf` before band tops.
+
 ## 2026-11-21 — P2.7.4b close: buffer C waiver, LO pack, y-load estimator
 - **Buffer leaf 15 fF/side budget:** conditionally waived. Extracted ckp/ckn wiring is
   16.1 / 15.9 fF [PEX-RC]; swing at that load is **0.579 V/side** ≥ 0.50 at 4.20 GHz ss

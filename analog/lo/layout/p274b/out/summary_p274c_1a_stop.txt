@@ -1,0 +1,34 @@
+# P2.7.4c step 1a stop — cml_dff_uhf join [TOOL]
+
+## Decisions applied [HAND]
+
+- One-die pack ≈ **0.52 mm²** + routing; 2× buffer; no share; split open.
+- y-load model kept for sizing; step 4 is out-of-sample check.
+- Recorded in `decisions.md` “P2.7.4c resume”.
+
+## Blocker
+
+`cml_latch_uhf` / `cml_latch_vhf_tl` export **qp/qn as interior pins**
+(between pair and regen, not on a bbox face). ParentChildGuard forbids
+parent metal into the child, so a hierarchical DFF cannot touch qp/qn.
+
+Attempts to strap qp/qn to the E face on M1:
+
+| try | result |
+|---|---|
+| Direct E run | shorted to gnd east spine → `gnd\|qn\|qp` [PEX] |
+| North then E along regen E | same gnd spine cross [PEX] |
+| Corridor climb (shared X) | qp shorted to qn (1 µm corridor) [PEX] |
+
+Latch was **reverted** to the last netgen-unique PASS. WIP
+`build_cml_dff_uhf.py` exists but cannot finish without a latch pin escape.
+
+## Proposed fix (owner)
+
+Add an **M2 escape** on each latch: via12 at the qp/qn corridor stubs, M2
+north above the cell, M1 pin on the N (or E) face — two tracks, ≥0.4 µm
+space. Re-prove latch DRC/LVS/netgen, then resume DFF / div3 / band tops.
+
+## Found, not done
+
+1a prove DFF/div3; steps 1–6 band tops, LO assembly, PEX, swing, docs.
