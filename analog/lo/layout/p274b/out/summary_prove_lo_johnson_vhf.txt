@@ -1,0 +1,23 @@
+# lo_johnson_vhf prove — 2026-11-21 [TOOL]
+
+| stage | build | DRC | KLayout LVS | netgen |
+|---|---|---|---|---|
+| power | PASS | PASS | PASS | PASS |
+| ring | PASS | PASS | PASS | PASS |
+| retime | PASS | PASS | PASS | PASS |
+| clock | PASS | PASS | PASS | PASS |
+| full | PASS | PASS | PASS | PASS |
+
+| check | result | source |
+|---|---|---|
+| fingers (170×ng1) | PASS | summary_fingers_lo_johnson_vhf.txt |
+| render | PASS | out/lo_johnson_vhf.png |
+| area | **0.23039 mm²** [GDS] | summary_build_lo_johnson_vhf.txt |
+| wiring C / x_clk | **450.71 fF** [PEX-RC] | summary_wiring_c_lo_johnson_vhf.txt |
+
+## Clock / LVS notes [LVS × HAND]
+
+1. Ring-wrap M2 at `min(bb)-4` collided with `f*_ck_jog` at `bottom-3`; wrap bus at `y_ck+3`.
+2. Ring `f2+` ck jog at `right+9` shorted `q2_jog` at `+7`; east bus at `max(f2..f4 right)+11`, `f1` west bus.
+3. Retimer ck on west bus (`r*`, `f1`); shared `x_ck_west` / `x_ck_east` (M3.b spacing).
+4. Phase outs: per-cell `right+7`, M3 over-row; stagger `y_top+3` for `*b` ports.

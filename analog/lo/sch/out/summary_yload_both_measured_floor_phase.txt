@@ -1,0 +1,50 @@
+# P2.7.4b floors with measured Johnson x_clk C [SCH + PEX-RC]
+
+## y-load estimate
+
+| band | N TSPC ck | leaf Σ | spine | **C on y** | unit | tag |
+|---|---:|---:|---:|---:|---|---|
+| uhf | 6 | 74.34 | 113.32 | **187.66** | fF | [PEX-RC×HAND] |
+| vhf | 12 | 148.60 | 302.11 | **450.70** | fF | [PEX-RC×HAND] |
+
+Assumed prior floor C_ck on converter/logic clocks: **15 fF** [SCH].
+Buffer/CML stages keep latch-extracted clock C from `run_stage_noise_pex` [PEX-RC].
+
+## UHF floor
+
+C_y / C_ck = **187.66 fF** [PEX-RC×HAND]
+
+| Stage | Method | jit fs | L@f_out | L→LO |
+|---|---|---:|---:|---:|
+| buffer | tran-zoh | 52 | -150.4 | -168.5 |
+| cml | tran-zoh | 117 | -151.6 | -163.7 |
+| converter | tran-zoh | 133 | -147.4 | -159.5 |
+| logic | tran-zoh | 126 | -156.1 | -156.1 |
+
+**Summed LO floor:** -153.8 dBc/Hz [SCH+PEX-RC×HAND]
+Target ≤ -151 → **PASS**
+
+## VHF floor
+
+C_y / C_ck = **450.70 fF** [PEX-RC×HAND]
+
+| Stage | Method | jit fs | L@f_out | L→LO |
+|---|---|---:|---:|---:|
+| buffer | tran-zoh | 51 | -149.0 | -176.7 |
+| cml | tran-zoh | 80 | -151.9 | -169.9 |
+| converter | tran-zoh | 153 | -145.5 | -163.6 |
+| logic | tran-zoh | 129 | -160.6 | -160.6 |
+
+**Summed LO floor:** -158.5 dBc/Hz [SCH+PEX-RC×HAND]
+Target ≤ -151 → **PASS**
+
+## Phase errors with Cy on x_clk [SCH]
+
+| band | f_VCO | Cy fF | max|φ| ° | limit | gate | tag |
+|---|---:|---:|---:|---:|---|---|
+| uhf | 3.84 | 187.66 | 0.189 | 0.46 | **PASS** | [SCH] |
+| vhf | 4.20 | 450.70 | 0.068 | 1.00 | **PASS** | [SCH] |
+
+## Fix options (if fail) [HAND]
+
+Floors and phase **PASS** with estimated Cy — continue Johnson layout as planned.

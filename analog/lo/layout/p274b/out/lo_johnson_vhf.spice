@@ -1,0 +1,44 @@
+* tspc_dff LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]
+.subckt tspc_dff d ck q vdg gnd
+Mxp1 nx1 d vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxp2 na ck nx1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxn1 na d gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxp3 nb ck vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxn2 nb na nx2 gnd sg13_lv_nmos w=1u l=0.13u
+Mxn3 nx2 ck gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxp4 q nb vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxn4 q ck nx3 gnd sg13_lv_nmos w=1u l=0.13u
+Mxn5 nx3 nb gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxkq1p nkq q vdg vdg sg13_lv_pmos w=0.3u l=0.13u
+Mxkq1n nkq q gnd gnd sg13_lv_nmos w=0.15u l=0.13u
+Mxkq2p q nkq vdg vdg sg13_lv_pmos w=0.3u l=0.13u
+Mxkq2n q nkq gnd gnd sg13_lv_nmos w=0.15u l=0.13u
+.ends
+* P2.7.4b lo_inv_05_1 CMOS inv [SCH]
+.subckt lo_inv_05_1 a y vcv gnd
+Mxp y a vcv vcv sg13_lv_pmos w=1u l=0.13u
+Mxn y a gnd gnd sg13_lv_nmos w=0.5u l=0.13u
+.ends
+* stage full
+.subckt lo_johnson_vhf x_clk x_r1 x_r2 x_r3 x_r4 x_r1b x_r2b x_r3b x_r4b vdg gnd
+
+Xf1 x_q4 x_clk x_q1 vdg gnd tspc_dff
+Xi2 x_q1 x_d2 vdg gnd lo_inv_05_1
+Xf2 x_d2 x_clk x_q2 vdg gnd tspc_dff
+Xi3 x_q2 x_d3 vdg gnd lo_inv_05_1
+Xf3 x_d3 x_clk x_q3 vdg gnd tspc_dff
+Xi4 x_q3 x_d4 vdg gnd lo_inv_05_1
+Xf4 x_d4 x_clk x_q4 vdg gnd tspc_dff
+Xo1 x_q1 x_q1b vdg gnd lo_inv_05_1
+Xr1a x_q1b x_clk x_r1 vdg gnd tspc_dff
+Xr1b x_q1 x_clk x_r1b vdg gnd tspc_dff
+Xo2 x_q2 x_q2b vdg gnd lo_inv_05_1
+Xr2a x_q2b x_clk x_r2 vdg gnd tspc_dff
+Xr2b x_q2 x_clk x_r2b vdg gnd tspc_dff
+Xo3 x_q3 x_q3b vdg gnd lo_inv_05_1
+Xr3a x_q3b x_clk x_r3 vdg gnd tspc_dff
+Xr3b x_q3 x_clk x_r3b vdg gnd tspc_dff
+Xo4 x_q4 x_q4b vdg gnd lo_inv_05_1
+Xr4a x_q4b x_clk x_r4 vdg gnd tspc_dff
+Xr4b x_q4 x_clk x_r4b vdg gnd tspc_dff
+.ends
