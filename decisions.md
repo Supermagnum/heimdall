@@ -1247,3 +1247,20 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   output stage, or local clock buffers) is chosen on current and floor.
 - lo_johnson_uhf netgen device loss (inverter NMOS W = 0.5) root-caused and fixed in the existing
   floorplan.
+
+## 2026-11-21 — P2.7.4b close: buffer C waiver, LO pack, y-load estimator
+- **Buffer leaf 15 fF/side budget:** conditionally waived. Extracted ckp/ckn wiring is
+  16.1 / 15.9 fF [PEX-RC]; swing at that load is **0.579 V/side** ≥ 0.50 at 4.20 GHz ss
+  V_min [SCH×PEX-RC]. Criterion going forward is **swing ≥ 0.50 V/side at the final
+  assembled PEX**, not the 15 fF leaf number. P2.7.4c reports the capacitance where swing
+  falls to 0.50 V (the real budget) and re-checks after band-top routing adds wire on
+  ckp/ckn.
+- **LO row area:** the 0.20–0.30 mm² figure only fits a **split-die** (one band per die).
+  One-die both bands needs Johnsons + shared leaves ≈ **0.38–0.43 mm²** before top routing
+  (UHF 0.12807 + VHF 0.23039 + leaf+buffer 0.06948 [GDS]). Split-die is still open.
+  **P2.7.4c packs the one-die both-bands case** unless the owner chooses a split.
+- **y-load HAND estimator:** under-predicted measured Johnson x_clk (= converter y at
+  attach) by ~2× UHF (94 → 187.66 fF) and ~2.5× VHF (184 → 450.71 fF) [PEX-RC]. Floors
+  still passed. Recalibrate the estimator against these PEX numbers before P2.7.4c uses
+  it for band-top sizing. The stop-report VHF “C on y” **450.70** and x_clk **450.71**
+  are the same net (Johnson port `x_clk`); not a paste error — rounding of 450.705 fF.

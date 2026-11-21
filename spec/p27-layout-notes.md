@@ -1286,9 +1286,17 @@ phase net, floorplan kept. UHF **0.12807 mm²**, x_clk **187.66 fF**; VHF
 
 Area **0.01783 mm²** [GDS]; DRC density waived / KLayout / netgen unique /
 fingers **PASS**. ckp/ckn wiring **16.1 / 15.9 fF** [PEX-RC]; swing re-run
-@ 16.1 fF **0.579 V/side** ≥ 0.50 PASS [SCH×PEX-RC]. Pin names follow sch
-AC-cross (tp with ckn, tn with ckp). Leaf+buffer cell-sum **0.06948 mm²**
-[GDS]; Johnson band-exclusive. Next: P2.7.4c band tops.
+@ 16.1 fF **0.579 V/side** ≥ 0.50 PASS [SCH×PEX-RC]. **Conditional waiver** of
+the 15 fF/side leaf budget: gate is swing ≥ 0.50 V at assembled PEX; P2.7.4c
+reports C where swing hits 0.50 V and re-checks after band-top wire
+(`decisions.md`). Pin names follow sch AC-cross (tp with ckn, tn with ckp).
+Leaf+buffer cell-sum **0.06948 mm²** [GDS].
+
+**Measured y-load note:** Johnson PEX reports port `x_clk` (UHF 187.66 /
+VHF 450.71 fF) — that is the converter `y` load at attach, not a second net.
+HAND spine estimate was ~2× / ~2.5× low; recalibrate before P2.7.4c band-top
+sizing. **P2.7.4c packs one-die both bands** (≈ 0.38–0.43 mm² LO cell-sum)
+unless the owner picks a split.
 
 ### P2.7.5 — xschem + layout: PFD, CP, bias, hold, window delay, V_tune monitors, loop filter
 **Inputs:** `analog/pll/step2|step4`, `vtune_mon/`; D19 values.  
