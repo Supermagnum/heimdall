@@ -1290,13 +1290,17 @@ fingers **PASS**. ckp/ckn wiring **16.1 / 15.9 fF** [PEX-RC]; swing re-run
 the 15 fF/side leaf budget: gate is swing ≥ 0.50 V at assembled PEX; P2.7.4c
 reports C where swing hits 0.50 V and re-checks after band-top wire
 (`decisions.md`). Pin names follow sch AC-cross (tp with ckn, tn with ckp).
-Leaf+buffer cell-sum **0.06948 mm²** [GDS].
+Shared leaf sum **0.06948 mm²** [GDS] = latches + NOR + conv + `tspc_dff` +
+`lo_buffer` (0.01286+0.01019+0.00669+0.01591+0.00600+0.01783); buffer alone is
+**0.01783**. One-die LO ≈ **0.38 mm²** (Johnsons+buffer) or **0.43 mm²**
+(Johnsons+all shared leaves).
 
-**Measured y-load note:** Johnson PEX reports port `x_clk` (UHF 187.66 /
-VHF 450.71 fF) — that is the converter `y` load at attach, not a second net.
-HAND spine estimate was ~2× / ~2.5× low; recalibrate before P2.7.4c band-top
-sizing. **P2.7.4c packs one-die both bands** (≈ 0.38–0.43 mm² LO cell-sum)
-unless the owner picks a split.
+**Measured y-load note:** Johnson PEX port `x_clk` (UHF 187.66 / VHF 450.71 fF)
+is the converter `y` load at attach. HAND was only N×leaf ck + spine; PEX also
+has trunk/vias. Before P2.7.4c band-top sizing: split PEX into the same parts as
+the estimate, then scale leaf/spine **or** add a missing-wiring term (not a
+blind overall factor). **P2.7.4c packs one-die both bands** unless the owner
+picks a split.
 
 ### P2.7.5 — xschem + layout: PFD, CP, bias, hold, window delay, V_tune monitors, loop filter
 **Inputs:** `analog/pll/step2|step4`, `vtune_mon/`; D19 values.  

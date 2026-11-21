@@ -1256,11 +1256,20 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   falls to 0.50 V (the real budget) and re-checks after band-top routing adds wire on
   ckp/ckn.
 - **LO row area:** the 0.20–0.30 mm² figure only fits a **split-die** (one band per die).
-  One-die both bands needs Johnsons + shared leaves ≈ **0.38–0.43 mm²** before top routing
-  (UHF 0.12807 + VHF 0.23039 + leaf+buffer 0.06948 [GDS]). Split-die is still open.
-  **P2.7.4c packs the one-die both-bands case** unless the owner chooses a split.
-- **y-load HAND estimator:** under-predicted measured Johnson x_clk (= converter y at
-  attach) by ~2× UHF (94 → 187.66 fF) and ~2.5× VHF (184 → 450.71 fF) [PEX-RC]. Floors
-  still passed. Recalibrate the estimator against these PEX numbers before P2.7.4c uses
-  it for band-top sizing. The stop-report VHF “C on y” **450.70** and x_clk **450.71**
-  are the same net (Johnson port `x_clk`); not a paste error — rounding of 450.705 fF.
+  One-die both bands before top routing [GDS]:
+  - Johnsons + buffer only: 0.12807 + 0.23039 + **0.01783 ≈ 0.38 mm²**
+  - Johnsons + all shared leaves outside Johnson bboxes: 0.12807 + 0.23039 +
+    **0.06948 ≈ 0.43 mm²**, where **0.06948** =
+    `cml_latch_uhf` 0.01286 + `cml_latch_vhf_tl` 0.01019 + `cml_nor_vhf` 0.00669 +
+    `cml_conv` 0.01591 + `tspc_dff` 0.00600 + `lo_buffer` 0.01783 (nand / `tspc_dff_r`
+    sit inside the Johnson cells and are not added again).
+  Split-die is still open. **P2.7.4c packs the one-die both-bands case** unless the
+  owner chooses a split.
+- **y-load HAND estimator:** measured Johnson `x_clk` (= converter y at attach) was
+  ~2× / ~2.5× the HAND estimate (94 → 187.66 fF UHF; 184 → 450.71 fF VHF) [PEX-RC].
+  Floors still passed. The estimate was only **N × leaf ck + spine**; the PEX port
+  also includes trunk / via stacks the HAND term never covered. Before P2.7.4c uses
+  it for band tops: **split the PEX C into the same parts as the estimate**, then
+  decide whether to scale leaf/spine or add a missing-wiring term — those two fixes
+  do not give the same band-top result. VHF 450.70 vs 450.71 is the same net
+  (rounding of 450.705 fF), not a paste error.
