@@ -48,6 +48,8 @@ EXPECT: dict[str, list[int]] = {
     "cml_conv": [1] * 16,
     # lo_tspc size-2 + Q keepers: 13 MOS × ng=1 [SCH]
     "tspc_dff": [1] * 13,
+    "tspc_dff_r": [1] * 13,  # retimer Wp=4; same finger count [SCH]
+    "lo_nand2": [1] * 4,
 }
 
 

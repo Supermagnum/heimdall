@@ -1,0 +1,11 @@
+# lo_nand2 pin plan [HAND]
+
+| Port | Face | Layer | Notes |
+|---|---|---|---|
+| a | W | M1 | input A (north half of W) |
+| b | W | M1 | input B (south half of W) |
+| y | E | M1 | NAND out |
+| vdg | N | M1 | supply |
+| gnd | S | M1 | bulk + series source |
+
+Parent (Johnson): M2/M3 gap stubs; supplies on own layer (M4) when joining.

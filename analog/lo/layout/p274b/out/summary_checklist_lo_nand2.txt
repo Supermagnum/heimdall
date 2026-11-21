@@ -1,0 +1,17 @@
+# lo_nand2 — pre-draw checklist vs p27-layout-notes [HAND]
+
+Cell = plan name for Johnson phase AND/NAND; sch leaf `lo_nand2`.
+Ports: a b y vdg gnd [SCH].
+
+| Rule | How this cell meets it |
+|---|---|
+| PDK nmos/pmos PCell; guardRingType=none + hand ptap/ntap | Same as lo_inv [OTA] |
+| Even M1 = drain, odd = source | Assert per MOS |
+| Never M1 across Activ at a Y that hits another terminal | Side stubs + M2 join |
+| Gate Cont on poly pads above Activ | Cont off active |
+| Pins on the face | a=W, b=W (south of a), y=E, vdg=N, gnd=S |
+| Gap stubs only in parent | Parent Johnson uses gap stubs |
+| Both LVS + fingers equality | Prove top |
+| Wiring C substrate+coupling; gnd bound | Magic .ext after prove |
+
+Devices [SCH]: 2× pmos W=1 parallel to y; 2× nmos W=1 series a→mid→b.

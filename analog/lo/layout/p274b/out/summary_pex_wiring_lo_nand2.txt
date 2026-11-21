@@ -1,0 +1,13 @@
+# lo_nand2 wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| a | 2.729 | 2.235 | **4.964** | fF | [PEX-RC] | bound |
+| b | 3.648 | 2.463 | **6.111** | fF | [PEX-RC] | bound |
+| y | 4.084 | 3.473 | **7.557** | fF | [PEX-RC] | bound |
+| vdg | 8.012 | 2.910 | **10.922** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 18.473 | **18.473** | fF | [PEX-RC] | substrate_ref |

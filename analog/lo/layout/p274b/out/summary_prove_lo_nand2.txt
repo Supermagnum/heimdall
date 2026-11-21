@@ -1,0 +1,14 @@
+# lo_nand2 prove summary [TOOL]
+
+| Gate | Result | Source |
+|---|---|---|
+| DRC clean (density waived) | PASS | summary_drc_lvs_lo_nand2.txt |
+| KLayout LVS | PASS | summary_drc_lvs_lo_nand2.txt |
+| netgen unique | PASS | summary_drc_lvs_lo_nand2.txt |
+| fingers equality | PASS 4×ng1 | summary_fingers_lo_nand2.txt |
+| wiring C / gnd bound | PASS | summary_pex_wiring_lo_nand2.txt [PEX-RC] |
+| render | PASS | out/lo_nand2.png |
+| area | 0.00105 mm² | [GDS] |
+
+Wiring C [PEX-RC]: a 4.96, b 6.11, y 7.56, vdg 10.92, gnd 18.47 fF (gnd substrate_ref).
+Running divider cell-sum: 0.05270 mm² [GDS] (= 0.05165 + 0.00105).
