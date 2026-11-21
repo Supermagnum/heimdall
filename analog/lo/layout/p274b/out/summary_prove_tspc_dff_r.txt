@@ -1,0 +1,16 @@
+# tspc_dff_r prove summary [TOOL]
+
+| Gate | Result | Source |
+|---|---|---|
+| DRC clean (density waived) | PASS | summary_drc_lvs_tspc_dff_r.txt |
+| KLayout LVS | PASS | summary_drc_lvs_tspc_dff_r.txt |
+| netgen unique | PASS | summary_drc_lvs_tspc_dff_r.txt |
+| fingers equality | PASS 13×ng1 | summary_fingers_tspc_dff_r.txt |
+| wiring C / gnd bound | PASS | summary_pex_wiring_tspc_dff_r.txt [PEX-RC] |
+| ck ≤ 15 fF/side | PASS 12.393 fF | summary_pex_wiring_tspc_dff_r.txt [PEX-RC] |
+| render | PASS | out/tspc_dff_r.png |
+| area | 0.00630 mm² | [GDS] |
+
+xp4 W=4 retimer [SCH]. ntap Y shared above tallest PMOS (M2.b clear) [DRC].
+Wiring C [PEX-RC]: d 13.17, ck 12.39, q 22.61, vdg 40.15, gnd 54.53 fF.
+Running divider cell-sum: 0.05900 mm² [GDS] (= 0.05270 + 0.00630).

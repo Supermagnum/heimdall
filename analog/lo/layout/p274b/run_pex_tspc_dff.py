@@ -9,9 +9,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-PEX = os.path.join(OUT, "pex_tspc_dff")
-CELL = "tspc_dff"
-GDS_SRC = os.path.join(OUT, f"{CELL}.gds")
 PDK_MAGICRC = "/foss/pdks/ihp-sg13g2/libs.tech/magic/ihp-sg13g2.magicrc"
 sys.path.insert(0, HERE)
 import wiring_c_method as W  # noqa: E402
@@ -21,37 +18,41 @@ INTEREST = ("d", "ck", "q", "vdg", "gnd")
 CK_BUDGET_FF = 15.0
 
 
-def run_magic() -> str:
-    os.makedirs(PEX, exist_ok=True)
-    gds = os.path.join(PEX, f"{CELL}.gds")
-    shutil.copy2(GDS_SRC, gds)
-    spice = os.path.join(PEX, f"{CELL}.pex.spice")
-    tcl = os.path.join(PEX, "pex.tcl")
+def run_magic(cell: str) -> str:
+    pex = os.path.join(OUT, f"pex_{cell}")
+    gds_src = os.path.join(OUT, f"{cell}.gds")
+    if not os.path.exists(gds_src):
+        raise SystemExit(f"missing {gds_src}")
+    os.makedirs(pex, exist_ok=True)
+    gds = os.path.join(pex, f"{cell}.gds")
+    shutil.copy2(gds_src, gds)
+    spice = os.path.join(pex, f"{cell}.pex.spice")
+    tcl = os.path.join(pex, "pex.tcl")
     open(tcl, "w").write(f"""
 crashbackups stop
 drc off
 gds read {gds}
-load {CELL}
+load {cell}
 select top cell
-flatten {CELL}_flat
-load {CELL}_flat
-cellname delete {CELL}
-cellname rename {CELL}_flat {CELL}
+flatten {cell}_flat
+load {cell}_flat
+cellname delete {cell}
+cellname rename {cell}_flat {cell}
 select top cell
-extract path {PEX}
+extract path {pex}
 extract do unique
 extract all
 ext2spice lvs
 ext2spice cthresh 0.01
-ext2spice -p {PEX} -o {spice}
+ext2spice -p {pex} -o {spice}
 quit -noprompt
 """)
-    log = os.path.join(PEX, "magic_pex.log")
+    log = os.path.join(pex, "magic_pex.log")
     with open(log, "w") as fh:
         r = subprocess.run(
             ["magic", "-dnull", "-noconsole", "-rcfile", PDK_MAGICRC, tcl],
-            cwd=PEX, stdout=fh, stderr=subprocess.STDOUT)
-    ext = os.path.join(PEX, f"{CELL}.ext")
+            cwd=pex, stdout=fh, stderr=subprocess.STDOUT)
+    ext = os.path.join(pex, f"{cell}.ext")
     print(f"magic exit={r.returncode} ext={os.path.exists(ext)}", flush=True)
     if r.returncode != 0 or not os.path.exists(ext):
         raise SystemExit("Magic PEX failed")
@@ -59,12 +60,11 @@ quit -noprompt
 
 
 def main():
-    if not os.path.exists(GDS_SRC):
-        raise SystemExit(f"missing {GDS_SRC}")
-    ext = run_magic()
+    cell = sys.argv[1] if len(sys.argv) > 1 else "tspc_dff"
+    ext = run_magic(cell)
     rows = W.wiring_per_net(ext, INTEREST)
     lines = [
-        "# tspc_dff wiring C — substrate + coupling [PEX-RC]\n\n",
+        f"# {cell} wiring C — substrate + coupling [PEX-RC]\n\n",
         W.METHOD_BLURB,
         "\n",
         "| net | substrate | coupling | wiring C | unit | tag | note |\n",
@@ -83,7 +83,7 @@ def main():
         f"\n- ck wiring C **{ck:.3f} fF** vs budget **{CK_BUDGET_FF:.1f} fF/side** "
         f"[SCH]: {'PASS' if ck_ok else 'FAIL — re-run phase-error check'}.\n"
     )
-    path = os.path.join(OUT, "summary_pex_wiring_tspc_dff.txt")
+    path = os.path.join(OUT, f"summary_pex_wiring_{cell}.txt")
     open(path, "w").write("".join(lines))
     print("".join(lines), flush=True)
     print("WROTE", path, flush=True)

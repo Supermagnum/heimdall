@@ -32,29 +32,34 @@ import sg13g2_pycell_lib  # noqa: E402, F401
 import pin_face as PF  # noqa: E402
 
 DBU = 0.001
-CELL = "tspc_dff"
 MW = 0.40
 HW = 0.5 * MW
 VIA_PITCH = 0.42
 TRACK_PITCH = 2.0
 SPINE_PITCH = 2.0
 
-# (name, type, w_um, D, G, S, B)
-DEVICES = [
-    ("xp1", "pmos", 2.0, "nx1", "d", "vdg", "vdg"),
-    ("xp2", "pmos", 2.0, "na", "ck", "nx1", "vdg"),
-    ("xn1", "nmos", 1.0, "na", "d", "gnd", "gnd"),
-    ("xp3", "pmos", 2.0, "nb", "ck", "vdg", "vdg"),
-    ("xn2", "nmos", 1.0, "nb", "na", "nx2", "gnd"),
-    ("xn3", "nmos", 1.0, "nx2", "ck", "gnd", "gnd"),
-    ("xp4", "pmos", 2.0, "q", "nb", "vdg", "vdg"),
-    ("xn4", "nmos", 1.0, "q", "ck", "nx3", "gnd"),
-    ("xn5", "nmos", 1.0, "nx3", "nb", "gnd", "gnd"),
-    ("xkq1p", "pmos", 0.3, "nkq", "q", "vdg", "vdg"),
-    ("xkq1n", "nmos", 0.15, "nkq", "q", "gnd", "gnd"),
-    ("xkq2p", "pmos", 0.3, "q", "nkq", "vdg", "vdg"),
-    ("xkq2n", "nmos", 0.15, "q", "nkq", "gnd", "gnd"),
-]
+
+def make_devices(wp4: float):
+    """lo_tspc size-2; retimer uses Wp4=4 on output PMOS [SCH]."""
+    return [
+        ("xp1", "pmos", 2.0, "nx1", "d", "vdg", "vdg"),
+        ("xp2", "pmos", 2.0, "na", "ck", "nx1", "vdg"),
+        ("xn1", "nmos", 1.0, "na", "d", "gnd", "gnd"),
+        ("xp3", "pmos", 2.0, "nb", "ck", "vdg", "vdg"),
+        ("xn2", "nmos", 1.0, "nb", "na", "nx2", "gnd"),
+        ("xn3", "nmos", 1.0, "nx2", "ck", "gnd", "gnd"),
+        ("xp4", "pmos", wp4, "q", "nb", "vdg", "vdg"),
+        ("xn4", "nmos", 1.0, "q", "ck", "nx3", "gnd"),
+        ("xn5", "nmos", 1.0, "nx3", "nb", "gnd", "gnd"),
+        ("xkq1p", "pmos", 0.3, "nkq", "q", "vdg", "vdg"),
+        ("xkq1n", "nmos", 0.15, "nkq", "q", "gnd", "gnd"),
+        ("xkq2p", "pmos", 0.3, "q", "nkq", "vdg", "vdg"),
+        ("xkq2n", "nmos", 0.15, "q", "nkq", "gnd", "gnd"),
+    ]
+
+
+DEVICES = make_devices(2.0)
+CELL = "tspc_dff"
 
 NET_ORDER = [
     "gnd", "ck", "d", "na", "nx1", "nx2", "nb", "nx3", "nkq", "q", "vdg",
@@ -66,7 +71,10 @@ def um(x):
 
 
 class Tspc:
-    def __init__(self):
+    def __init__(self, cell: str = "tspc_dff", wp4: float = 2.0):
+        self.cell = cell
+        self.wp4 = wp4
+        self.devices = make_devices(wp4)
         self.ly = pya.Layout()
         self.ly.dbu = DBU
         self.ly.technology_name = "sg13g2"
@@ -299,7 +307,7 @@ class Tspc:
         self.m2_h(top, spine_x, track_y, spine_x)
 
     def build(self):
-        top = self.ly.create_cell(CELL)
+        top = self.ly.create_cell(self.cell)
         vs12 = self.pcell("via_stack", {
             "b_layer": "Metal1", "t_layer": "Metal2",
             "vn_columns": 1, "vn_rows": 1})
@@ -315,7 +323,7 @@ class Tspc:
         # Drain via Y and source via Y below Activ (shared bay) [lo_inv]
         y_dr = -2.5
         y_s = -5.0
-        for i, (name, kind, w, *_rest) in enumerate(DEVICES):
+        for i, (name, kind, w, *_rest) in enumerate(self.devices):
             x0 = i * pitch_x
             info = self.place_mos(top, vs12, kind, w, x0, 0.0, name, y_dr, y_s)
             placed[name] = info
@@ -323,7 +331,7 @@ class Tspc:
             self.say(f"  {name} {kind} W={w} bb={info['bb']}")
 
         nets = {n: [] for n in NET_ORDER}
-        for name, kind, w, nd, ng, ns, nb in DEVICES:
+        for name, kind, w, nd, ng, ns, nb in self.devices:
             info = placed[name]
             nets[nd].append(info["d"])
             nets[ng].append(info["g"])
@@ -349,10 +357,12 @@ class Tspc:
         # ntap NORTH of each PMOS (not east — east M3 would merge with S/D
         # drops and short vdg to signal nets) [LVS].
         ntap_pts = []
+        # Shared ntap Y above tallest PMOS so short-device ntap M2 H clears
+        # tall-device gate via M2 (M2.b) when Wp4=4 [DRC]
+        nty_row = (max(b.top for b in p_bbs) + 3.0) if p_bbs else 3.0
         for bb in p_bbs:
             ntx = 0.5 * (bb.left + bb.right) - 0.39
-            # Clear above gate Cont/via so M2 H to spine misses gate pads
-            nty = bb.top + 3.0
+            nty = nty_row
             # NWell must cover ntap Activ (nty..nty+0.78) [LVS bulk]
             self.box(top, self.nw,
                      bb.left - 0.8, bb.bottom - 0.8,
@@ -424,30 +434,36 @@ class Tspc:
 
         bb = top.bbox().to_dtype(self.ly.dbu)
         area = (bb.right - bb.left) * (bb.top - bb.bottom) / 1e6
-        gds = os.path.join(OUT, f"{CELL}.gds")
+        gds = os.path.join(OUT, f"{self.cell}.gds")
         self.ly.write(gds)
         with open(gds, "rb") as f, gzip.open(gds + ".gz", "wb") as z:
             shutil.copyfileobj(f, z)
         # M-device LVS spice (not X-subckt) [TOOL / lo_inv]
         lines = [
-            "* tspc_dff LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]\n",
-            f".subckt {CELL} d ck q vdg gnd\n",
+            f"* {self.cell} LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]\n",
+            f".subckt {self.cell} d ck q vdg gnd\n",
         ]
-        for name, kind, w, nd, ng, ns, nb in DEVICES:
+        for name, kind, w, nd, ng, ns, nb in self.devices:
             model = "sg13_lv_pmos" if kind == "pmos" else "sg13_lv_nmos"
             lines.append(
                 f"M{name} {nd} {ng} {ns} {nb} {model} w={w:g}u l=0.13u\n")
         lines.append(".ends\n")
-        open(os.path.join(OUT, f"{CELL}.spice"), "w").writelines(lines)
-        self.say(f"{CELL} bbox {bb}; area {area:.5f} mm2 [GDS]")
-        open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(
+        open(os.path.join(OUT, f"{self.cell}.spice"), "w").writelines(lines)
+        self.say(f"{self.cell} bbox {bb}; area {area:.5f} mm2 [GDS]")
+        open(os.path.join(OUT, f"summary_build_{self.cell}.txt"), "w").write(
             "\n".join(self.log) + "\n")
         return area
 
 
 def main():
-    print(f"=== build {CELL} ===", flush=True)
-    Tspc().build()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cell", default="tspc_dff")
+    ap.add_argument("--wp4", type=float, default=2.0,
+                    help="output PMOS width (2=size-2, 4=retimer) [SCH]")
+    args = ap.parse_args()
+    print(f"=== build {args.cell} wp4={args.wp4} ===", flush=True)
+    Tspc(cell=args.cell, wp4=args.wp4).build()
     return 0
 
 

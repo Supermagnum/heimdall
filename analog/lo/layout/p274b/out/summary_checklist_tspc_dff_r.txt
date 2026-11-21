@@ -1,0 +1,16 @@
+# tspc_dff_r — pre-draw checklist vs p27-layout-notes [HAND]
+
+Cell = retimer TSPC; sch leaf `lo_tspc` with xp4 W=4 [SCH]. Same method as tspc_dff.
+
+| Rule | How this cell meets it |
+|---|---|
+| PDK nmos/pmos PCell; `guardRingType=none` + hand ptap / ntap | Same as tspc_dff |
+| Even M1 cols = drain, odd = source [LVS] | Same builder path |
+| Never M1 across Activ at a Y that hits another terminal | Local M1 stubs; M2 H / M3 V nets |
+| Sub-cells with pins on the face | d=W, ck=S, q=E, vdg=N, gnd=S |
+| Gap stubs only; no metal through a child | Flat leaf; parent uses stubs |
+| Both LVS tools + fingers by script (equality) | 13× ng=1 [SCH] |
+| Wiring C = substrate + coupling; gnd bound | Magic .ext [PEX-RC] |
+| Clock-input C | Leaf ≤ 15 fF/side; assembly y-load gate [decisions] |
+
+Devices [SCH]: 3× pmos W=2, 1× pmos W=4 (xp4), 5× nmos W=1, 2× pmos W=0.3, 2× nmos W=0.15.

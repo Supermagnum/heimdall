@@ -1,0 +1,14 @@
+# tspc_dff_r pin plan [HAND]
+
+Retimer TSPC: same faces as tspc_dff; output PMOS xp4 W=4 [SCH].
+
+| Port | Face | Layer at face | Notes |
+|---|---|---|---|
+| d | W | M1 | data in (from Johnson / decode) |
+| q | E | M1 | retimed Q |
+| ck | S | M1 | clock from converter y (shared spine) |
+| vdg | N | M1→M4 in parent | digital supply |
+| gnd | S | M1→M4 in parent | bulk + sources; east of ck on S face |
+
+Clock-C: leaf ck compared to 15 fF/side [SCH]; Johnson assembly gates on
+**total** extracted C on converter y (all TSPC ck + routing) [decisions 2026-11-21].
