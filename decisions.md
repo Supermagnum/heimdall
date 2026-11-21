@@ -1237,3 +1237,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - At the Johnson / retimer assembly, the total extracted load on the converter output y (all TSPC
   clock inputs + routing) is compared with the floor and phase-error simulations; if higher, the
   UHF / VHF floors and the I/Q / 8-phase errors are re-run with it.
+
+## 2026-11-21 — Johnson leaves, clock load on y
+- lo_nand2 (0.00105 mm², y 7.56 fF) and tspc_dff_r (Wp = 4, ck 12.39 fF, 0.00630 mm²) accepted
+  [PEX-RC]. Running divider 0.05900 mm² [GDS].
+- The load on the converter output y (≈ 74 fF from six TSPC clocks + spine [PEX-RC × HAND], against
+  15 fF assumed) is simulated against the UHF / VHF floors and phase errors before the Johnson
+  layout continues. If it fails, the cheapest fix (tighter TSPC clock wiring, larger converter
+  output stage, or local clock buffers) is chosen on current and floor.
+- lo_johnson_uhf netgen device loss (inverter NMOS W = 0.5) root-caused and fixed in the existing
+  floorplan.
