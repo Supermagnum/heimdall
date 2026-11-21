@@ -1,0 +1,18 @@
+# lo_johnson_uhf wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| x_clk | 145.916 | 41.747 | **187.663** | fF | [PEX-RC] | bound |
+| x_p0 | 11.248 | 12.059 | **23.308** | fF | [PEX-RC] | bound |
+| x_p1 | 11.318 | 12.062 | **23.380** | fF | [PEX-RC] | bound |
+| x_p2 | 11.318 | 12.062 | **23.380** | fF | [PEX-RC] | bound |
+| x_p3 | 11.322 | 11.989 | **23.311** | fF | [PEX-RC] | bound |
+| vdg | 261.766 | 81.884 | **343.650** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 452.889 | **452.889** | fF | [PEX-RC] | substrate_ref |
+
+Measured x_clk (converter y-load) **187.66 fF** [PEX-RC] vs step-1 estimate **94.34 fF** [PEX-RC × HAND].
+Measured > estimate+5%: re-run UHF/VHF floors and phases with C=187.66 fF.

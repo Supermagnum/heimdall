@@ -50,6 +50,8 @@ EXPECT: dict[str, list[int]] = {
     "tspc_dff": [1] * 13,
     "tspc_dff_r": [1] * 13,  # retimer Wp=4; same finger count [SCH]
     "lo_nand2": [1] * 4,
+    # 2×tspc + 2×inv + 4×nand + 4×tspc_r = 98×ng1 [SCH]
+    "lo_johnson_uhf": [1] * 98,
 }
 
 

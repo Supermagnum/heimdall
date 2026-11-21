@@ -1,0 +1,29 @@
+# lo_johnson_uhf prove — 2026-11-21 [TOOL]
+
+| check | result | source |
+|---|---|---|
+| DRC clean (density waived) | PASS | summary_drc_lvs_lo_johnson_uhf.txt |
+| KLayout LVS | PASS | summary_drc_lvs_lo_johnson_uhf.txt |
+| netgen unique | PASS | summary_drc_lvs_lo_johnson_uhf.txt |
+| fingers (equality) | PASS | summary_fingers_lo_johnson_uhf.txt |
+| wiring C / x_clk | **187.66 fF** [PEX-RC] | summary_wiring_c_lo_johnson_uhf.txt |
+| render | PASS | out/lo_johnson_uhf.png |
+| area | **0.12807 mm²** [GDS] | summary_build_lo_johnson_uhf.txt |
+
+## Netgen root cause (nand stage) [LVS × HAND]
+
+1. Trunk rise at `bb.right+2` shared the vdg supply spine (gnd at +4.5). Fix: rise at `right+7`.
+2. All four NAND rows reused the same drop X (`pin_a-2`), so q1 and q1b shared one M3 column. Net tracer: inv W=0.5 NMOS had **D=G** (a↔y), not S=D. Fix: one drop X per phase net.
+3. `lift_to_m2(face=…)` without via12 left `lo_nand2.b` (M1-only) open; via12 placed in the face gap (V1.a/b avoided).
+4. Clock column at `left-2` collided with ring-wrap q2→d1; clock moved to `right+9` with a south drop clear of the gnd face via.
+
+Floorplan unchanged. Stages power→ring→nand→retime→clock→full each DRC/LVS/netgen PASS.
+
+## Measured y-load vs floors [PEX-RC][SCH]
+
+| | C on y | UHF floor | VHF floor | I/Q | 8-phase |
+|---|---:|---:|---:|---:|---:|
+| step-1 estimate | 94.3 / 183.6 fF | −154.0 | −158.9 | 0.21° | 0.08° |
+| measured (+ VHF scaled) | **187.7** / 365.2 fF | **−153.8** | **−160.2** | **0.19°** | **0.07°** |
+
+All PASS vs UHF ≤ −151, VHF ≤ −151, I/Q ≤ 0.46°, 8-phase ≈ 1°. Continue Johnson VHF / buffer.

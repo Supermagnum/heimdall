@@ -1,0 +1,12 @@
+# lo_johnson_uhf inv NMOS net trace [LVS]
+- extracted: `/foss/designs/analog/lo/layout/p274b/out/lvs_lo_johnson_uhf/lo_johnson_uhf_extracted.cir`
+- total MOSFET: 98
+- W=0.5 NMOS count: 2 (expect 2 = Xi1+Xi2)
+- S=D shorted devices: 0
+
+- invNMOS[0]: D=\$147 G=\$148 S=gnd S==D=False drain_is_supply=False
+- invNMOS[1]: D=\$5 G=\$150 S=gnd S==D=False drain_is_supply=False
+
+## Root cause (nand stage) [LVS × HAND]
+1. Supply-spine collision: trunk rise at `src_bb.right+2` shared the vdg M3 spine (gnd at +4.5). Fix: rise at `right+7`.
+2. Phase-net short (observed): all four NAND rows reused the same drop X (`pin_a-2` / `pin_b-4`), so q1 and q1b shared one M3 column and merged. Net tracer: inv W=0.5 NMOS had D=G (a↔y), not S=D. Fix: one drop X per phase net west of the decode stack; keep floorplan.

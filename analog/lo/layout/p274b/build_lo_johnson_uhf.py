@@ -190,12 +190,41 @@ def build(stage: str) -> float:
             box(m1, x - h, y - h, x + h, y + h, tag, "M1")
 
     def lift_to_m2(x, y, tag, face=None):
+        # Via12 in the gap outside the face: leaf pins may be M1-only
+        # (lo_nand2.b), and on-pin vias hit leaf V1 (V1.a/b) [LVS][DRC].
         m1_pad(x, y, f"{tag}_m1", face=face)
-        box(m2, x - HW, y - HW, x + HW, y + HW, f"{tag}_m2p", "M2")
-        if face is not None:
-            return x, y
-        vx, vy = via(vs12, x, y, f"{tag}_v12", allow_face=True)
+        box(m2, x - HW, y - HW, x + HW, y + HW, f"{tag}_m2pin", "M2")
+        # gap - 2*HW >= M2.b (0.21): 0.70 - 0.40 = 0.30 [DRC]
+        gap = 0.70
+        if face == "E":
+            x0, y0 = x + gap, y
+        elif face == "W":
+            x0, y0 = x - gap, y
+        elif face == "N":
+            x0, y0 = x, y + gap
+        elif face == "S":
+            x0, y0 = x, y - gap
+        else:
+            x0, y0 = x, y
+        if face in ("E", "W"):
+            box(m1, min(x, x0) - 0.5 * M1_PAD, y - 0.5 * M1_PAD,
+                max(x, x0) + 0.5 * M1_PAD, y + 0.5 * M1_PAD,
+                f"{tag}_m1jog", "M1")
+            m2_h(x, y, x0, f"{tag}_m2face")
+        elif face in ("N", "S"):
+            box(m1, x - 0.5 * M1_PAD, min(y, y0) - 0.5 * M1_PAD,
+                x + 0.5 * M1_PAD, max(y, y0) + 0.5 * M1_PAD,
+                f"{tag}_m1jog", "M1")
+            box(m2, x - HW, min(y, y0) - HW, x + HW, max(y, y0) + HW,
+                f"{tag}_m2face", "M2")
+        box(m2, x0 - HW, y0 - HW, x0 + HW, y0 + HW, f"{tag}_m2p", "M2")
+        vx, vy = via(vs12, x0, y0, f"{tag}_v12", allow_face=True)
         box(m2, vx - HW, vy - HW, vx + HW, vy + HW, f"{tag}_m2v", "M2")
+        if abs(vx - x0) > 1e-6 or abs(vy - y0) > 1e-6:
+            m2_h(x0, y0, vx, f"{tag}_m2jog")
+            if abs(vy - y0) > 1e-6:
+                box(m2, vx - HW, min(y0, vy) - HW, vx + HW,
+                    max(y0, vy) + HW, f"{tag}_m2jyv", "M2")
         return vx, vy
 
     def m2_h(x0, y, x1, tag):
@@ -222,19 +251,21 @@ def build(stage: str) -> float:
         box(m4, vx - HW, vy - HW, vx + HW, vy + HW, f"{tag}_m4p", "M4")
         return vx, vy
 
-    def signal_ew(pin_a, pin_b, tag, face_a="E", face_b="W"):
+    def signal_ew(pin_a, pin_b, tag, face_a="E", face_b="W", x_via=None):
         ya, yb = pin_a[1], pin_b[1]
         lift_to_m2(pin_a[0], ya, f"{tag}_a", face=face_a)
         lift_to_m2(pin_b[0], yb, f"{tag}_b", face=face_b)
         if abs(ya - yb) < 0.05:
             m2_h(pin_a[0], ya, pin_b[0], f"{tag}_h")
         else:
-            x_mid = 0.5 * (pin_a[0] + pin_b[0])
+            # Default mid-X can land on supply spines (right+2/+4.5) [DRC M3.b]
+            x_mid = (x_via if x_via is not None
+                     else 0.5 * (pin_a[0] + pin_b[0]))
             m2_h(pin_a[0], ya, x_mid, f"{tag}_h1")
-            m2_to_m3(x_mid, ya, f"{tag}_up")
-            m3_v(x_mid, ya, yb, f"{tag}_v")
-            m2_to_m3(x_mid, yb, f"{tag}_dn")
-            m2_h(x_mid, yb, pin_b[0], f"{tag}_h2")
+            vx_u, vy_u = m2_to_m3(x_mid, ya, f"{tag}_up")
+            vx_d, vy_d = m2_to_m3(vx_u, yb, f"{tag}_dn")
+            m3_v(vx_u, vy_u, vy_d, f"{tag}_v")
+            m2_h(vx_d, vy_d, pin_b[0], f"{tag}_h2")
         print(f"  {tag} EW", flush=True)
 
     def signal_to_track(pin, face, track_y, tag):
@@ -300,8 +331,8 @@ def build(stage: str) -> float:
     y_vdg = max(b.top for b in child_bbs) + 6.0
     y_gnd = min(b.bottom for b in child_bbs) - 6.0
     x_left = min(b.left for b in child_bbs) - 4.0
-    # Cover gnd spines at bb.right+4.5 so M4 via pads sit on the rail [DRC M4.b]
-    x_right = max(b.right for b in child_bbs) + 7.0
+    # Cover supply spines (+4.5) and clock columns (+9) [DRC M4.b]
+    x_right = max(b.right for b in child_bbs) + 10.0
 
     def supply_to_rail(pin, face, rail_y, tag, bb, gx):
         """Face stub → M2 jog to gap X → M3 in gap → M4 rail (no through-child)."""
@@ -338,19 +369,18 @@ def build(stage: str) -> float:
         # wrap: f2.q → f1.d on track south of ring (clear of nand trunks) [DRC]
         y_q2 = min(b.bottom for b in (
             placed["f1"]["bb"], placed["f2"]["bb"])) - 4.0
-        # Jog to gap X then down — avoid M3 through children
-        for tag, pin, face in (
-                ("q2t", placed["f2"]["pins"]["q"], "E"),
-                ("d1t", placed["f1"]["pins"]["d"], "W")):
-            bb = placed["f2"]["bb"] if tag == "q2t" else placed["f1"]["bb"]
-            gx = bb.right + 2.0 if tag == "q2t" else bb.left - 2.0
+        # Gap X clears supply spines (right+2 / +4.5) [LVS]
+        gx_q2 = placed["f2"]["bb"].right + 7.0
+        gx_d1 = placed["f1"]["bb"].left - 2.0
+        for tag, pin, face, gx in (
+                ("q2t", placed["f2"]["pins"]["q"], "E", gx_q2),
+                ("d1t", placed["f1"]["pins"]["d"], "W", gx_d1)):
             lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
             m2_h(pin[0], pin[1], gx, f"{tag}_jog")
             m2_to_m3(gx, pin[1], f"{tag}_u")
             m3_v(gx, pin[1], y_q2, f"{tag}_v")
             m2_to_m3(gx, y_q2, f"{tag}_d")
-        m2_h(placed["f2"]["bb"].right + 2.0, y_q2,
-             placed["f1"]["bb"].left - 2.0, "q2_to_d1")
+        m2_h(gx_q2, y_q2, gx_d1, "q2_to_d1")
 
     # ---- nand inputs from ring phases (over-the-top tracks; no through-child) ----
     if stage_ge(stage, "nand"):
@@ -368,77 +398,108 @@ def build(stage: str) -> float:
             "q2": y_vdg + 6.0,
             "q2b": y_vdg + 8.0,
         }
-        # Lift each source once to its trunk
+        # Lift each source once to its trunk. Rise X must NOT reuse supply
+        # spines (vdg=bb.right+2, gnd=bb.right+4.5) or signal shorts to
+        # vdg/gnd and LVS drops MOSFET (S=D) — netgen lost inv W=0.5 [LVS].
         trunk_x = {}
         for name, spin in src.items():
             ty = trunk[name]
             lift_to_m2(spin[0], spin[1], f"{name}_s", face="E")
-            gx = spin[0]  # rise at source X (east face; outside child)
-            # jog east of source cell first if needed
             src_bb = {"q1": placed["f1"]["bb"], "q1b": placed["i1"]["bb"],
                       "q2": placed["f2"]["bb"], "q2b": placed["i2"]["bb"]}[name]
-            gx = src_bb.right + 2.0
+            gx = src_bb.right + 7.0
             m2_h(spin[0], spin[1], gx, f"{name}_jog")
-            m2_to_m3(gx, spin[1], f"{name}_u")
-            m3_v(gx, spin[1], ty, f"{name}_rise")
-            m2_to_m3(gx, ty, f"{name}_dn")
-            trunk_x[name] = gx
+            vx_u, vy_u = m2_to_m3(gx, spin[1], f"{name}_u")
+            vx_d, vy_d = m2_to_m3(vx_u, ty, f"{name}_dn")
+            m3_v(vx_u, vy_u, vy_d, f"{name}_rise")
+            trunk_x[name] = vx_d
+        # One M3 drop X per phase net. Rows share pin X, so per-pin
+        # xa=pin_a-2 would put q1 and q1b on the same column and short
+        # them (inv a↔y, D=G on W=0.5 NMOS) [LVS].
+        x_dec = min(placed[f"g{k}"]["bb"].left for k in range(4))
+        drop_x = {
+            "q1": x_dec - 8.0,
+            "q1b": x_dec - 6.0,
+            "q2": x_dec - 4.0,
+            "q2b": x_dec - 2.0,
+        }
         pairs = [("q1", "q2b"), ("q1", "q2"), ("q1b", "q2"), ("q1b", "q2b")]
         for k, (sa, sb) in enumerate(pairs):
-            xa = placed[f"g{k}"]["pins"]["a"][0] - 2.0
-            xb = placed[f"g{k}"]["pins"]["b"][0] - 4.0
-            # Drop columns west of nand (in corridor between ring and decode)
-            for label, sname, xcol, npin in (
-                    (f"g{k}a", sa, xa, placed[f"g{k}"]["pins"]["a"]),
-                    (f"g{k}b", sb, xb, placed[f"g{k}"]["pins"]["b"])):
+            for label, sname, npin in (
+                    (f"g{k}a", sa, placed[f"g{k}"]["pins"]["a"]),
+                    (f"g{k}b", sb, placed[f"g{k}"]["pins"]["b"])):
                 ty = trunk[sname]
+                xcol = drop_x[sname]
                 m2_h(trunk_x[sname], ty, xcol, f"{label}_trk")
-                trunk_x[sname] = max(trunk_x[sname], xcol)  # extend trunk
-                m2_to_m3(xcol, ty, f"{label}_u")
-                m3_v(xcol, ty, npin[1], f"{label}_v")
-                m2_to_m3(xcol, npin[1], f"{label}_d")
-                m2_h(xcol, npin[1], npin[0], f"{label}_h1")
+                trunk_x[sname] = max(trunk_x[sname], xcol)
+                vx_u, vy_u = m2_to_m3(xcol, ty, f"{label}_u")
+                vx_d, vy_d = m2_to_m3(vx_u, npin[1], f"{label}_d")
+                m3_v(vx_u, vy_u, vy_d, f"{label}_v")
+                m2_h(vx_d, vy_d, npin[0], f"{label}_h1")
                 lift_to_m2(npin[0], npin[1], f"{label}_n", face="W")
 
     # ---- nand.y → retimer.d ----
     if stage_ge(stage, "retime"):
         print("nand→retimer", flush=True)
         for k in range(4):
+            # Clear nand supply spines in the nand↔retime gap [DRC]
+            x_via = placed[f"g{k}"]["bb"].right + 7.0
             signal_ew(placed[f"g{k}"]["pins"]["y"],
-                      placed[f"r{k}"]["pins"]["d"], f"n{k}_d")
+                      placed[f"r{k}"]["pins"]["d"], f"n{k}_d",
+                      x_via=x_via)
 
     # ---- clock spine on all tspc ck (S faces) ----
     if stage_ge(stage, "clock"):
         print("clock spine x_clk", flush=True)
         y_ck = y_gnd + 3.0
-        ck_pins = []
+        ck_xs = []
         for tag in ("f1", "f2", "r0", "r1", "r2", "r3"):
             ck = placed[tag]["pins"]["ck"]
-            x, _ = signal_to_track(ck, "S", y_ck, f"{tag}_ck")
-            ck_pins.append(x)
-        m2_h(min(ck_pins), y_ck, max(ck_pins), "clk_spine")
-        # face pin x_clk on west
+            bb = placed[tag]["bb"]
+            # East column clear of supply/signal/wrap; drop south of the
+            # face first so the jog does not hit gnd's south-face via [LVS].
+            gx = bb.right + 9.0
+            y_clear = bb.bottom - 3.0
+            vx_p, vy_p = lift_to_m2(ck[0], ck[1], f"{tag}_ck_p", face="S")
+            vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_ck_sa")
+            vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_ck_sb")
+            m3_v(vx_a, vy_a, vy_b, f"{tag}_ck_sdrop")
+            m2_h(vx_b, vy_b, gx, f"{tag}_ck_jog")
+            vx_u, vy_u = m2_to_m3(gx, y_clear, f"{tag}_ck_u")
+            vx_d, vy_d = m2_to_m3(vx_u, y_ck, f"{tag}_ck_d")
+            m3_v(vx_u, vy_u, vy_d, f"{tag}_ck_v")
+            ck_xs.append(vx_d)
+        m2_h(min(ck_xs), y_ck, max(ck_xs), "clk_spine")
         x_clk_pin = x_left + 0.5
-        m2_h(x_clk_pin, y_ck, min(ck_pins), "clk_to_pin")
+        m2_h(x_clk_pin, y_ck, min(ck_xs), "clk_to_pin")
         lift_to_m2(x_clk_pin, y_ck, "clk_pin")
         PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
+        # clock spice ports are x_clk + supplies; phases stay internal [LVS]
+        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
+        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
+        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
+        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
+        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
+        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
+        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
 
     # ---- full: phase outs + supply face pins ----
     if stage_ge(stage, "full"):
         print("phase outs + supply pins", flush=True)
         for k in range(4):
             q = placed[f"r{k}"]["pins"]["q"]
-            x_out = placed[f"r{k}"]["bb"].right + 2.0
+            # Clear retimer supply spines (right+2 / +4.5) [LVS]
+            x_out = placed[f"r{k}"]["bb"].right + 7.0
             lift_to_m2(q[0], q[1], f"p{k}_l", face="E")
             m2_h(q[0], q[1], x_out, f"p{k}_h")
             lift_to_m2(x_out, q[1], f"p{k}_d")
             PF.place_pin(top, m1, m1pin, m1txt, x_out, q[1], f"x_p{k}")
-        # vdg / gnd face pins
+        # vdg / gnd already pinned at clock; refresh east/west face
         PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
         m3_to_m4(x_right - 0.5, y_vdg, "vdg_pin")
         m3_v(x_right - 0.5, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
         lift_to_m2(x_right - 0.5, y_vdg, "vdg_m1")
-        # connect pin M1 into M4 via stack already at rail — ensure M1-M4
         via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
         via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
         via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
@@ -627,9 +688,14 @@ Xr3 x_n3 r3_ck x_p3 vdg gnd tspc_dff_r
         return (leaves + f"* stage retime\n.subckt {CELL} {ports} vdg gnd\n"
                 + body + ".ends\n")
 
-    # clock and full
+    if stage == "clock":
+        # Phases driven but not yet exported as ports [LVS]
+        ports = "x_clk vdg gnd"
+        return (leaves + f"* stage clock\n.subckt {CELL} {ports}\n"
+                + full_body + ".ends\n")
+
     ports = "x_clk x_p0 x_p1 x_p2 x_p3 vdg gnd"
-    return (leaves + f"* stage {stage}\n.subckt {CELL} {ports}\n"
+    return (leaves + f"* stage full\n.subckt {CELL} {ports}\n"
             + full_body + ".ends\n")
 
 
