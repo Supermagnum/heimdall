@@ -1,0 +1,45 @@
+# lo_buffer prove — 2026-11-21 [TOOL]
+
+| check | result | source |
+|---|---|---|
+| build | PASS | summary_build_lo_buffer.txt |
+| DRC (density waived) | PASS | summary_drc_lvs_lo_buffer.txt |
+| KLayout LVS | PASS | summary_drc_lvs_lo_buffer.txt |
+| netgen unique | PASS | summary_drc_lvs_lo_buffer.txt |
+| fingers 20x ng1 | PASS | summary_fingers_lo_buffer.txt |
+| wiring C | PASS (reported) | summary_wiring_c_lo_buffer.txt |
+| render | PASS | out/lo_buffer.png |
+| area | **0.01783 mm²** [GDS] | summary_build_lo_buffer.txt |
+| swing output C gate | **FAIL** | below |
+
+## Swing / output C gate [SCH vs PEX-RC]
+
+| quantity | value | tag |
+|---|---:|---|
+| Swing reference (B2=4 @ 4.20 GHz ss V_min) | **0.516 V/side** | [SCH] summary_vhf_buffer_size.txt |
+| Assumed layout C in that sizing | **0 fF** (schematic only) | [SCH] |
+| ckp wiring C (cell port) | **16.099 fF** | [PEX-RC] |
+| ckn wiring C (cell port) | **15.934 fF** | [PEX-RC] |
+| max(ckp, ckn) | **16.099 fF** | [PEX-RC] |
+| Divider clock budget (per side, pre-assembly) | **15 fF** | spec |
+
+Extracted output wiring C exceeds both the swing assumption (0 fF) and the
+15 fF/side clock budget. **Re-run buffer swing at 4.20 GHz ss V_min with
+ck load ≈ 16 fF/side** [SCH] before tape-out. Do not rely on 0.516 V/side
+until that passes.
+
+## LVS / pin note [LVS]
+
+LVS spice matches layout (series cmim bottom/top + ckp/ckn pin labels on east
+rim). Top-level **ckp/ckn text pins are swapped vs xschem net names** relative
+to tp/tn chains (p-side physical net is labelled `ckn`, n-side `ckp`). Band
+assembly must swap interconnect or fix pin placement in a follow-up layout pass.
+
+## Running divider area [GDS]
+
+| prior cell-sum | lo_buffer | new sum |
+|---:|---:|---:|
+| 0.05165 mm² | 0.01783 mm² | **0.06948 mm²** |
+
+Found, not done (prompt 06): `p27-layout-notes`, `lo-divider-topology`,
+`p27-floorplan` §8, `phase2-plan` §3 spec line updates.

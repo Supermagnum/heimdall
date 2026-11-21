@@ -1,0 +1,19 @@
+# lo_buffer wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+- 4x series cmim: 2x100 fF (tp/tn) + 2x50 fF (middle); plate C not in wiring C [PEX-RC].
+
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| tp | 3.537 | 0.834 | **4.371** | fF | [PEX-RC] | bound |
+| tn | 3.537 | 0.834 | **4.371** | fF | [PEX-RC] | bound |
+| ckp | 13.517 | 2.582 | **16.099** | fF | [PEX-RC] | bound |
+| ckn | 13.335 | 2.599 | **15.934** | fF | [PEX-RC] | bound |
+| vbuf | 53.525 | 13.799 | **67.325** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 87.452 | **87.452** | fF | [PEX-RC] | substrate_ref |
+
+- cmim plate C (PCell): **100.0 fF** x2 + **50.0 fF** x2; not in wiring C [DS].
+- clock max(ckp,ckn) wiring C: **16.099 fF** [PEX-RC]
+- swing gate [SCH]: B2=4 sizing assumed **0 intrinsic output C**; compare extracted ck vs post-layout load.

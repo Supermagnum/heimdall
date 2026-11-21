@@ -54,6 +54,9 @@ EXPECT: dict[str, list[int]] = {
     "lo_johnson_uhf": [1] * 98,
     # 12×tspc×13 + 7×inv×2 = 170×ng1 [SCH]
     "lo_johnson_vhf": [1] * 170,
+    # 10 inv x2 MOS: 2/4 p,n + 05_1 xc + 3_6 mid + 4_8 out + 1_2 ap [SCH]
+    "lo_buffer": [1] * 20,
+    "lo_inv_4_8": [1, 1],
 }
 
 

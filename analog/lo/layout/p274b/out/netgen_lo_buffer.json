@@ -1,0 +1,65 @@
+
+Subcircuit summary:
+Circuit 1: lo_buffer                       |Circuit 2: lo_buffer                       
+-------------------------------------------|-------------------------------------------
+cap_cmim (4)                               |cap_cmim (4)                               
+gnd (4)                                    |gnd (4)                                    
+sg13_lv_pmos (10)                          |sg13_lv_pmos (10)                          
+sg13_lv_nmos (10)                          |sg13_lv_nmos (10)                          
+Number of devices: 28                      |Number of devices: 28                      
+Number of nets: 14                         |Number of nets: 14                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+gnd:rfn vs. gnd:$23:
+Property ps in circuit2 has no matching property in circuit1
+gnd:rfp vs. gnd:$21:
+Property ps in circuit2 has no matching property in circuit1
+gnd:rfmn vs. gnd:$24:
+Property ps in circuit2 has no matching property in circuit1
+gnd:rfmp vs. gnd:$22:
+Property ps in circuit2 has no matching property in circuit1
+cap_cmim:ccmp vs. cap_cmim:$25:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:ccmp vs. cap_cmim:$25:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:ccmp vs. cap_cmim:$25:
+Property area in circuit2 has no matching property in circuit1
+cap_cmim:ccmn vs. cap_cmim:$27:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:ccmn vs. cap_cmim:$27:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:ccmn vs. cap_cmim:$27:
+Property area in circuit2 has no matching property in circuit1
+cap_cmim:ccp vs. cap_cmim:$26:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:ccp vs. cap_cmim:$26:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:ccp vs. cap_cmim:$26:
+Property area in circuit2 has no matching property in circuit1
+cap_cmim:ccn vs. cap_cmim:$28:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:ccn vs. cap_cmim:$28:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:ccn vs. cap_cmim:$28:
+Property area in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: lo_buffer                       |Circuit 2: lo_buffer                       
+-------------------------------------------|-------------------------------------------
+ckn                                        |ckn                                        
+ckp                                        |ckp                                        
+gnd                                        |gnd                                        
+vbuf                                       |vbuf                                       
+tp                                         |tp                                         
+tn                                         |tn                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lo_buffer and lo_buffer are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ lo_buffer
