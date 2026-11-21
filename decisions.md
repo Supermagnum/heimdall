@@ -1258,11 +1258,12 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - **LO row area:** the 0.20–0.30 mm² figure only fits a **split-die** (one band per die).
   One-die both bands before top routing [GDS]:
   - Johnsons + buffer only: 0.12807 + 0.23039 + **0.01783 ≈ 0.38 mm²**
-  - Johnsons + all shared leaves outside Johnson bboxes: 0.12807 + 0.23039 +
-    **0.06948 ≈ 0.43 mm²**, where **0.06948** =
-    `cml_latch_uhf` 0.01286 + `cml_latch_vhf_tl` 0.01019 + `cml_nor_vhf` 0.00669 +
-    `cml_conv` 0.01591 + `tspc_dff` 0.00600 + `lo_buffer` 0.01783 (nand / `tspc_dff_r`
-    sit inside the Johnson cells and are not added again).
+  - Johnsons + outside leaves (no double-count): 0.12807 + 0.23039 +
+    **0.06348 ≈ 0.42 mm²**. Outside = CML latches + NOR + conv + buffer.
+    **CML latches are not inside the Johnson GDS** (Johnson is TSPC/inv/nand only;
+    latches are the CML ÷2/÷3 cells). `tspc_dff` / nand / `tspc_dff_r` / inv sit
+    inside Johnson bboxes — do not add their leaf areas again. The earlier 0.06948
+    inventory included `tspc_dff` 0.006 → 0.43; pack uses **0.42**.
   Split-die is still open. **P2.7.4c packs the one-die both-bands case** unless the
   owner chooses a split.
 - **y-load HAND estimator:** measured Johnson `x_clk` (= converter y at attach) was

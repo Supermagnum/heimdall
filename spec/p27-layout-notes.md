@@ -1290,10 +1290,10 @@ fingers **PASS**. ckp/ckn wiring **16.1 / 15.9 fF** [PEX-RC]; swing re-run
 the 15 fF/side leaf budget: gate is swing ≥ 0.50 V at assembled PEX; P2.7.4c
 reports C where swing hits 0.50 V and re-checks after band-top wire
 (`decisions.md`). Pin names follow sch AC-cross (tp with ckn, tn with ckp).
-Shared leaf sum **0.06948 mm²** [GDS] = latches + NOR + conv + `tspc_dff` +
-`lo_buffer` (0.01286+0.01019+0.00669+0.01591+0.00600+0.01783); buffer alone is
-**0.01783**. One-die LO ≈ **0.38 mm²** (Johnsons+buffer) or **0.43 mm²**
-(Johnsons+all shared leaves).
+Proved-leaf inventory **0.06948 mm²** includes `tspc_dff` 0.006 already inside
+Johnson bboxes. **Non-overlapping one-die pack ≈ 0.42 mm²** = Johnsons +
+outside CML latches + NOR + conv + buffer (**0.06348**; latches are not Johnson
+children). Buffer alone **0.01783**; Johnsons+buffer ≈ **0.38**.
 
 **Measured y-load note:** Johnson PEX port `x_clk` (UHF 187.66 / VHF 450.71 fF)
 is the converter `y` load at attach. HAND was only N×leaf ck + spine; PEX also

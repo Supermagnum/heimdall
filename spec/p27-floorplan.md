@@ -251,14 +251,17 @@ swing at assembled PEX — `decisions.md`).
 | pack | sum | what |
 |---|---:|---|
 | Johnsons + `lo_buffer` | **≈ 0.38 mm²** | 0.12807 + 0.23039 + **0.01783** |
-| Johnsons + shared leaves | **≈ 0.43 mm²** | 0.12807 + 0.23039 + **0.06948** |
+| Johnsons + outside leaves (no double-count) | **≈ 0.42 mm²** | 0.12807 + 0.23039 + **0.06348** |
 
-**0.06948 mm²** is not the buffer — it is the shared leaf sum outside Johnson
-bboxes: `cml_latch_uhf` 0.01286 + `cml_latch_vhf_tl` 0.01019 + `cml_nor_vhf`
-0.00669 + `cml_conv` 0.01591 + `tspc_dff` 0.00600 + `lo_buffer` 0.01783 [GDS].
-(`lo_nand2` / `tspc_dff_r` are inside the Johnson cells.) Split-die (still open):
-≈ **0.20–0.30 mm²** per die. **P2.7.4c packs one-die both bands** (use the
-≈ 0.43 mm² cell-sum for room) unless the owner picks a split. Die re-total
-unchanged (VCO **0.4624** [GDS]).
+Johnson children are CMOS only: UHF = `tspc_dff` + `lo_inv` + `lo_nand2` +
+`tspc_dff_r`; VHF = `tspc_dff` + `lo_inv`. **`cml_latch_uhf` /
+`cml_latch_vhf_tl` are not inside the Johnson GDS** — they are the CML ÷2 / ÷3
+prescaler leaves, placed outside [GDS]. Outside sum **0.06348** =
+latches 0.01286+0.01019 + `cml_nor_vhf` 0.00669 + `cml_conv` 0.01591 +
+`lo_buffer` 0.01783. The older **0.06948** inventory also listed `tspc_dff`
+0.00600, which is already inside both Johnson bboxes — drop it for pack
+(0.43 → **0.42**). Split-die (still open): ≈ **0.20–0.30 mm²** per die.
+**P2.7.4c packs one-die both bands** (≈ 0.42 mm² cell-sum) unless the owner
+picks a split. Die re-total unchanged (VCO **0.4624** [GDS]).
 
 **Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX area after topology.

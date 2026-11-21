@@ -239,10 +239,10 @@ Detail: `analog/lo/sch/out/summary_equiv_lo.txt`, `summary_stage_noise.txt`,
 
 LO buffer input faces VCO tank south; CML ÷2/÷3 next; converter + TSPC south
 toward mixers; away from inductor and V_tune (NE). Symmetric clock trees for
-I/Q and 8-phase. Pre-layout HAND **≈ 0.05–0.09 mm²**; P2.7.4b GDS shared leaves
-(latches+NOR+conv+`tspc_dff`+buffer) **0.06948 mm²** (buffer alone **0.01783**),
-Johnson UHF/VHF **0.12807 / 0.23039 mm²**. One-die: ≈ **0.38 mm²**
-(Johnsons+buffer) or ≈ **0.43 mm²** (Johnsons+all shared leaves); split still
+I/Q and 8-phase. Pre-layout HAND **≈ 0.05–0.09 mm²**; P2.7.4b Johnson UHF/VHF
+**0.12807 / 0.23039 mm²** (TSPC/inv/nand children only — CML latches are
+outside). One-die pack ≈ **0.38 mm²** (Johnsons+buffer) or ≈ **0.42 mm²**
+(Johnsons + CML latches/NOR/conv/buffer, no tspc double-count); split still
 open — P2.7.4c packs one-die (`p27-floorplan` §8 / `decisions.md`).
 
 ## 11. P2.7.4a3 — VHF ÷3 diagnosis before topology (2026-11-19) [SCH]
