@@ -1,0 +1,42 @@
+# P2.7.4c — stop after step 0 [TOOL/GDS/SCH]
+
+## Step 0 y-load recal — PASS [PEX-RC×HAND]
+
+See `summary_yload_recal.txt`. Corrected:
+`C = N×leaf_ck + spine_HAND + N×20.024 fF` trunk/tap.
+UHF C_hat 214.48 vs PEX 187.66 (+14.3%); VHF 423.88 vs 450.70 (−6.0%).
+Both within ±15%. Leaf/spine not scaled; missing-wiring term added.
+
+## Assumption wrong — stop (do not work around)
+
+Prompt pack **≈ 0.42 mm²** used **one library copy** of each latch type:
+`cml_latch_uhf` + `cml_latch_vhf_tl` + nor + conv + buffer + both Johnsons.
+
+Sch tops (`gen_hier_lo.py` / `lo_*_top`) instance:
+
+| block | count | area each | sum |
+|---|---:|---:|---:|
+| `cml_latch_uhf` (÷2 = 2 DFF × 2) | **4** | 0.01286 | **0.05144** |
+| `cml_latch_vhf_tl` (÷3 latches) | **4** | 0.01019 | **0.04076** |
+| `cml_nor_vhf` | 1 | 0.00669 | 0.00669 |
+| `cml_conv` / band | 2 | 0.01591 | 0.03182 |
+| `lo_johnson_uhf` / `vhf` | 1+1 | 0.12807 / 0.23039 | 0.35846 |
+| `lo_buffer` shared once | 1 | 0.01783 | 0.01783 |
+| **One-die instance sum** | | | **≈ 0.507 mm²** |
+
+If each band top keeps its own buffer (as in sch): **≈ 0.525 mm²**.
+
+Delta vs stated 0.42: **+0.09 mm²** (shared buffer) to **+0.10 mm²** (2× buffer)
+before any top routing. Also: layout has no proved `cml_dff_uhf` /
+`cml_div3_vhf` join cells yet — band tops would assemble them first.
+
+## Decision needed (owner)
+
+1. Accept one-die LO row budget **≈ 0.51–0.53 mm²** (+ routing), and continue
+   P2.7.4c packing that figure; or
+2. Keep 0.42 and change topology/sharing (not proposed here — owner call); or
+3. Re-open split-die (was left open).
+
+## Found, not done
+
+Steps 1–6 (band tops, LO assembly, assembled PEX, swing waiver check, specs).
