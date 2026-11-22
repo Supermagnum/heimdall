@@ -1248,6 +1248,31 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - lo_johnson_uhf netgen device loss (inverter NMOS W = 0.5) root-caused and fixed in the existing
   floorplan.
 
+## 2026-11-22 — Divider band-top blockers
+- cml_dff_uhf (0.03305 mm²), cml_dff_vhf (0.02620 mm²), cml_div3_vhf (0.07618 mm²) accepted (DRC,
+  KLayout LVS, netgen) [GDS / TOOL].
+- Leaves with inset join pins (lo_buffer ckp / ckn, Johnson x_clk / x_p* / vdg, cml_div3_vhf ck /
+  nb_lo) get face escapes inside the leaf and are re-proven; the parent / child guard is not
+  relaxed.
+- lo_bias added to the divider inventory; its orphan PMOS bulk (n-well without a vdd tap) is fixed.
+  The inventory is checked against every instance in the divider tops.
+- Divider footprint re-totalled against the floorplan estimate (0.05–0.08 mm²) and the die.
+
+## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
+- **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
+  escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /
+  23.33 fF) — a leaf property (pair d1/d2 substrate), not an escape defect.
+  Equal-length M2 escape cannot meet 0.5 fF absolute without leaf rebalance.
+- **Recorded known:** pre-escape `|C_qp − C_qn| ≈ 3.84 fF` [PEX-RC] on
+  `cml_latch_uhf`; VHF TL pre-escape ≈ 3.82 fF (18.42 / 22.24).
+- **New gates (escape):**
+  - (a) escape-added mismatch `|ΔC_qp,added − ΔC_qn,added| ≤ 1.0 fF` [PEX-RC].
+    UHF measured **0.67 fF** → PASS.
+  - (b) latch differential skew and duty-cycle error at max fin pre- vs
+    post-escape [SCH×PEX-RC]; band-top I/Q and 8-ph max|φ| must stay within
+    `lo-divider-topology` §8 (Prompt 07 step 4). Leaf rebalance only if (b)
+    fails.
+
 ## 2026-11-21 — P2.7.4c resume: 0.52 mm² pack, y-load in-sample
 - **LO row budget:** accept instance-true one-die pack ≈ **0.52 mm²** [GDS] + routing
   (4× `cml_latch_uhf`, 4× `cml_latch_vhf_tl`, NOR, 2× conv, both Johnsons, **2× `lo_buffer`**

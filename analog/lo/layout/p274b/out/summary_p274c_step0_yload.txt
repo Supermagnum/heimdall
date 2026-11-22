@@ -1,0 +1,24 @@
+# P2.7.4c step 0 — y-load floors / phase [SCH+PEX-RC]
+
+Already run (P2.7.4b / recal). Not re-run.
+
+## Floors with measured/estimated Cy on converter y (= Johnson x_clk)
+
+| band | Cy fF | LO floor | limit | gate | tag |
+|---|---:|---:|---:|---|---|
+| UHF | 187.66 | −153.8 dBc/Hz | ≤ −151 | **PASS** | [SCH+PEX-RC×HAND] |
+| VHF | 450.70 | −158.5 dBc/Hz | ≤ −151 | **PASS** | [SCH+PEX-RC×HAND] |
+
+Sources: `analog/lo/sch/out/summary_yload_both_measured_floor_phase.txt`
+
+## Phase
+
+| band | f_VCO | Cy fF | max\|φ\| ° | limit | gate | tag |
+|---|---:|---:|---:|---:|---|---|
+| UHF | 3.84 GHz | 187.66 | 0.189 | 0.46 (I/Q) | **PASS** | [SCH] |
+| VHF | 4.20 GHz | 450.70 | 0.068 | 1.00 (8-ph) | **PASS** | [SCH] |
+
+## Estimator recal (in-sample)
+
+`C = N×leaf + spine_HAND + N×20.024 fF` within ±15% of PEX both bands
+(`summary_yload_recal.txt`) — **PASS**. Accepted in decisions.md 2026-11-21.

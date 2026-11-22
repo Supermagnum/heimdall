@@ -1,0 +1,40 @@
+# P2.7.4c step 1 — divider top instance inventory [SCH → GDS]
+
+## UHF `lo_uhf_top` [SCH]
+
+| inst | subckt | laid-out leaf | GDS area | status |
+|---|---|---|---:|---|
+| Xbias | lo_bias | lo_bias | ~0.00188 | LVS FAIL (orphan bulk) — step 3 |
+| Xbuf | lo_buffer | lo_buffer | 0.01783 | inset ckp/ckn — step 2 |
+| Xdiv | cml_dff_uhf | cml_dff_uhf | 0.03305 | PASS; nb_lo W-flush |
+| Xconv | lo_converter | cml_conv | 0.01591 | PASS (name alias) |
+| Xjohn | lo_johnson_uhf | lo_johnson_uhf | 0.12807 | inset x_clk/x_p*/vdg — step 2 |
+
+## VHF `lo_vhf_top` [SCH]
+
+| inst | subckt | laid-out leaf | GDS area | status |
+|---|---|---|---:|---|
+| Xbias | lo_bias | lo_bias | ~0.00188 | same cell as UHF |
+| Xbuf | lo_buffer | lo_buffer | 0.01783 | same |
+| Xdiv | cml_div3_vhf | cml_div3_vhf | 0.07618 | PASS; ck/nb_lo inset — step 2 |
+| Xconv | lo_converter | cml_conv | 0.01591 | same |
+| Xjohn | lo_johnson_vhf | lo_johnson_vhf | 0.23039 | inset — step 2 |
+
+## Nested (inside join cells; not top instances)
+
+| leaf | used by | status |
+|---|---|---|
+| cml_latch_uhf | cml_dff_uhf ×2 | PASS |
+| cml_latch_vhf_tl | cml_dff_vhf ×2 → div3 | PASS |
+| cml_nor_vhf | cml_div3_vhf ×1 | PASS |
+| tspc_dff / tspc_dff_r / lo_nand2 / lo_inv_* | Johnsons | inside Johnson bbox |
+
+## Missing before this job
+
+- `lo_bias` — added to inventory; prove in step 3.
+
+## Instance-true one-die cell-sum (library leaves, before band-top routing) [GDS]
+
+2× buffer + 2× conv + dff_uhf + div3 + johnson_uhf + johnson_vhf + 2× bias
+≈ 2×0.01783 + 2×0.01591 + 0.03305 + 0.07618 + 0.12807 + 0.23039 + 2×0.00188
+≈ **0.5389 mm²** [GDS] (aligns with accepted ≈ 0.52 pack + bias).
