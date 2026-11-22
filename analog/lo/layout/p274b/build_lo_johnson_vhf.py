@@ -36,6 +36,11 @@ HW = 0.5 * MW
 M1_PAD = 0.50
 FACE_IN = 0.25
 VIA_PITCH = 0.42
+PHASE_YOFF = 2.0  # *a/*b E-face pins split on Y at same X [LVS]
+# M3 drop stagger: must be > MW (0.40) + M3.b (~0.28) [DRC]
+PHASE_XSTEP = 1.50
+# Parent E-face east of all phase M3 drop columns [LVS pin match]
+PHASE_FACE_CLEAR = 6.0
 STAGES = ("power", "ring", "retime", "clock", "full")
 
 
@@ -271,6 +276,145 @@ def build(stage: str) -> float:
         m3_v(vx_u2, vy_u2, vy_d2, f"{tag}_v2")
         m2_h(vx_d2, vy_d2, px, f"{tag}_h")
 
+    def south_bus_to_e_face(pin, x_south, x_bus, x_face, y_face, y_lo, tag,
+                            bus_only=False):
+        """South of row on M3, east on M2, rise + flush E face on M2 only."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        if x_south - x_e > 0.05:
+            m2_h(x_e, y, x_south, f"{tag}_j")
+            x_e = x_south
+        vx, vy = m2_to_m3(x_e, y, f"{tag}_su")
+        m3_v(vx, vy, y_lo, f"{tag}_sdrop")
+        m2_h(vx, y_lo, x_bus, f"{tag}_east")
+        if bus_only:
+            return
+        ya, yb = min(y_lo, y_face), max(y_lo, y_face)
+        box(m2, x_bus - HW, ya - HW, x_bus + HW, yb + HW,
+            f"{tag}_rise", "M2")
+        m2_h(x_bus, y_face, x_face, f"{tag}_ef")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def spine_safe_face_rise(x_col, y_lo, x_face, y_face, y_ck, tag):
+        """Bridge clk spine on M3 then E-face M2 drop [LVS]."""
+        y_hi = y_ck + 0.5
+        vx1, vy1 = m2_to_m3(x_col, y_lo, f"{tag}_b1")
+        vx2, vy2 = m2_to_m3(x_col, y_hi, f"{tag}_b2")
+        m3_v(vx1, vy1, vy2, f"{tag}_bk")
+        m2_h(vx2, y_hi, x_face, f"{tag}_tr")
+        ya, yb = min(y_hi, y_face), max(y_hi, y_face)
+        box(m2, x_face - HW, ya - HW, x_face + HW, yb + HW,
+            f"{tag}_rs", "M2")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def row4_a_north_over_rb(pin, x_jog, x_col, x_face, y_face, y_bus, tag):
+        """r4a: M3 over r4b, dedicated drop column, M2 E face [LVS]."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        if x_jog - x_e > 0.05:
+            m2_h(x_e, y, x_jog, f"{tag}_j")
+            x_e = x_jog
+        vx, vy = m2_to_m3(x_e, y, f"{tag}_u")
+        vx2, vy2 = m2_to_m3(x_e, y_bus, f"{tag}_bu")
+        ya, yb = min(vy, vy2), max(vy, vy2)
+        m3_v(vx, ya, yb, f"{tag}_rise")
+        m2_h(vx2, y_bus, x_col, f"{tag}_to_col")
+        vx3, vy3 = m2_to_m3(x_col, y_bus, f"{tag}_cu")
+        vx4, vy4 = m2_to_m3(x_col, y_face, f"{tag}_cd")
+        m3_v(vx3, vy3, vy4, f"{tag}_drop")
+        m2_h(x_col, y_face, x_face, f"{tag}_ef")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def row4_b_e_face(pin, x_face, y_face, x_col, tag):
+        """r4b: short M2 east, M3 drop at x_col — above clk spine [LVS]."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        m2_h(x_e, y, x_col, f"{tag}_hj")
+        if abs(y - y_face) > 0.05:
+            vx, vy = m2_to_m3(x_col, y, f"{tag}_u")
+            vx2, vy2 = m2_to_m3(x_col, y_face, f"{tag}_d")
+            m3_v(vx, vy, vy2, f"{tag}_v")
+        m2_h(x_col, y_face, x_face, f"{tag}_ef")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def north_bus_to_e_face(pin, x_south, x_face, y_face, y_bus, tag):
+        """To y_bus on M3, east on M2 (clear clk + row3 M3) [LVS]."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        if x_south - x_e > 0.05:
+            m2_h(x_e, y, x_south, f"{tag}_j")
+            x_e = x_south
+        vx, vy = m2_to_m3(x_e, y, f"{tag}_u")
+        vx2, vy2 = m2_to_m3(vx, y_bus, f"{tag}_bu")
+        ya, yb = min(vy, vy2), max(vy, vy2)
+        m3_v(vx, ya, yb, f"{tag}_rise")
+        m2_h(vx2, y_bus, x_face, f"{tag}_ef")
+        if abs(y_bus - y_face) > 0.05:
+            ya, yb = min(y_bus, y_face), max(y_bus, y_face)
+            box(m2, x_face - HW, ya - HW, x_face + HW, yb + HW,
+                f"{tag}_fd", "M2")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def phase_a_to_e_face(pin, x_face, y_face, x_ra, y_over, x_drop, tag):
+        """r*a q: east inside r*a, over row, M3 at x_drop, M2 into E face."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        m2_h(x_e, y, x_ra, f"{tag}_j0")
+        vx_b, vy_b = m2_to_m3(x_ra, y, f"{tag}_b0")
+        vx_t, vy_t = m2_to_m3(x_ra, y_over, f"{tag}_top")
+        m3_v(vx_b, vy_b, vy_t, f"{tag}_ov")
+        m2_h(x_ra, y_over, x_drop, f"{tag}_tr")
+        vx_d, vy_d = m2_to_m3(x_drop, y_over, f"{tag}_d0")
+        vx_f, vy_f = m2_to_m3(x_drop, y_face, f"{tag}_f0")
+        m3_v(vx_d, vy_d, vy_f, f"{tag}_dn")
+        m2_h(x_drop, y_face, x_face, f"{tag}_ef")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def row4_a_spine_bypass(pin, x_south, x_bus, x_face, y_face, y_lo,
+                            y_ck, x_ck_w, tag):
+        """r4a: south bus, west of clk spine, M3 over spine, E face [LVS]."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        if x_south - x_e > 0.05:
+            m2_h(x_e, y, x_south, f"{tag}_j")
+            x_e = x_south
+        vx, vy = m2_to_m3(x_e, y, f"{tag}_su")
+        m3_v(vx, vy, y_lo, f"{tag}_sdrop")
+        m2_h(vx, y_lo, x_bus, f"{tag}_east")
+        x_w = x_ck_w - 4.0
+        m2_h(x_bus, y_lo, x_w, f"{tag}_west")
+        y_hi = y_ck + 2.0
+        vx1, vy1 = m2_to_m3(x_w, y_lo, f"{tag}_wu")
+        vx2, vy2 = m2_to_m3(x_w, y_hi, f"{tag}_wd")
+        m3_v(vx1, vy1, vy2, f"{tag}_wm")
+        m2_h(x_w, y_hi, x_face, f"{tag}_tr")
+        vx3, vy3 = m2_to_m3(x_face, y_hi, f"{tag}_tu")
+        vx4, vy4 = m2_to_m3(x_face, y_face, f"{tag}_td")
+        m3_v(vx3, vy3, vy4, f"{tag}_fd")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
+    def phase_b_to_e_face(pin, x_face, y_face, x_drop, y_jog, tag):
+        """r*b q: south under row, east on M2, M3 at x_drop, M2 into E face."""
+        x, y = pin
+        lift_to_m2(x, y, f"{tag}_l", face="E")
+        x_e = x + 0.70
+        vx0, vy0 = m2_to_m3(x_e, y, f"{tag}_s0")
+        vx1, vy1 = m2_to_m3(x_e, y_jog, f"{tag}_s1")
+        ya, yb = min(vy0, vy1), max(vy0, vy1)
+        m3_v(vx0, ya, yb, f"{tag}_sd")
+        m2_h(vx1, y_jog, x_drop, f"{tag}_ej")
+        vx_u, vy_u = m2_to_m3(x_drop, y_jog, f"{tag}_u")
+        vx_d, vy_d = m2_to_m3(vx_u, y_face, f"{tag}_d")
+        m3_v(vx_u, vy_u, vy_d, f"{tag}_v")
+        m2_h(vx_d, y_face, x_face, f"{tag}_ef")
+        lift_to_m2(x_face, y_face, f"{tag}_pd", face="W")
+
     tspc_h = leaves["tspc"]["bb"].top - leaves["tspc"]["bb"].bottom
     inv_h = leaves["inv"]["bb"].top - leaves["inv"]["bb"].bottom
     row_h = max(tspc_h, inv_h) + GAP
@@ -322,7 +466,15 @@ def build(stage: str) -> float:
     y_gnd = min(b.bottom for b in child_bbs) - 6.0
     y_ck_rail = y_gnd + 3.0  # clock spine Y when clock stage is built [LVS]
     x_left = min(b.left for b in child_bbs) - 4.0
-    x_right = max(b.right for b in child_bbs) + 14.0
+    x_sup_e = max(b.right for b in child_bbs) + 4.5
+    x_ck_e = max(placed[f"f{k}"]["bb"].right for k in range(2, 5)) + 11.0
+    # a-drop at right+9+(k-1)*STEP; b uses direct M2 (no drop col) [P2.7.4c]
+    x_phase_e = max(
+        placed[f"r{k}b"]["bb"].right + 9.0 + (k - 1) * PHASE_XSTEP
+        for k in range(1, 5)) + PHASE_FACE_CLEAR
+    x_right = max(x_sup_e, x_ck_e, x_phase_e) + FACE_IN - HW
+    x_face_w = x_left - HW + FACE_IN
+    x_face_e = x_right + HW - FACE_IN
 
     def supply_to_rail(pin, face, rail_y, tag, bb, gx):
         lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
@@ -436,48 +588,72 @@ def build(stage: str) -> float:
             m3_v(vx_u, vy_u, vy_d, f"{tag}_ck_v")
             ck_xs.append(vx_d)
         m2_h(min(ck_xs), y_ck, max(ck_xs), "clk_spine")
-        x_clk_pin = x_left + 0.5
+        # W-face flush with ck jog column (lift gap 0.70 past gx) [DS]
+        x_clk_pin = x_ck_west - HW - 0.70 + FACE_IN
         m2_h(x_clk_pin, y_ck, min(ck_xs), "clk_to_pin")
         lift_to_m2(x_clk_pin, y_ck, "clk_pin")
         PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
-        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
-        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
-        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
-        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
-        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
-        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
-        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
-        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
+        via(vs12, x_face_e, y_vdg, "vdg_v12")
+        via(vs23, x_face_e, y_vdg, "vdg_v23")
+        via(vs34, x_face_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
+        via(vs12, x_face_w, y_gnd, "gnd_v12")
+        via(vs23, x_face_w, y_gnd, "gnd_v23")
+        via(vs34, x_face_w, y_gnd, "gnd_v34")
 
     if stage_ge(stage, "full"):
         print("phase outs + supply pins", flush=True)
+        # a-side: rise to tracks above y_vdg (clear clk + retime), east, drop
+        # to E face. b-side: direct M2 like UHF (easternmost) [P2.7.4c]
         for k in range(1, 5):
-            y_row_top = max(placed[f"r{k}a"]["bb"].top,
-                            placed[f"r{k}b"]["bb"].top)
-            for suffix, rtag, y_off in (
-                    ("", f"r{k}a", 2.0),
-                    ("b", f"r{k}b", 5.0)):
-                pin = placed[rtag]["pins"]["q"]
-                x_out = placed[rtag]["bb"].right + 7.0
-                y_top = y_row_top + y_off
-                label = f"x_r{k}{suffix}"
-                lift_to_m2(pin[0], pin[1], f"{label}_l", face="E")
-                x_e = pin[0] + 0.70
-                over_row_to_pin(x_e, pin[1], (x_out, pin[1]), x_out,
-                                y_top, label)
-                lift_to_m2(x_out, pin[1], f"{label}_pd")
-                PF.place_pin(top, m1, m1pin, m1txt, x_out, pin[1], label)
-        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
-        m3_to_m4(x_right - 0.5, y_vdg, "vdg_pin")
-        m3_v(x_right - 0.5, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
-        lift_to_m2(x_right - 0.5, y_vdg, "vdg_m1")
-        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
-        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
-        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
-        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
-        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
-        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
-        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
+            pin_a = placed[f"r{k}a"]["pins"]["q"]
+            pin_b = placed[f"r{k}b"]["pins"]["q"]
+            # Face Y above retime. Local rise to top+8.5 (top+7 == row-above
+            # ck jog at bottom-3); east on unique x_col; rise to face [LVS]
+            y_face_a = y_vdg + 15.0 + (k - 1) * PHASE_XSTEP
+            y_face_b = pin_b[1]
+            y_local = max(placed[f"r{k}a"]["bb"].top,
+                          placed[f"r{k}b"]["bb"].top) + 8.5
+            x_jog = placed[f"r{k}a"]["bb"].right + 5.5
+            x_col_a = (placed[f"r{k}b"]["bb"].right + 9.0
+                       + (k - 1) * PHASE_XSTEP)
+            lift_to_m2(pin_a[0], pin_a[1], f"x_r{k}_l", face="E")
+            x_e = pin_a[0] + 0.70
+            if x_jog - x_e > 0.05:
+                m2_h(x_e, pin_a[1], x_jog, f"x_r{k}_j")
+                x_e = x_jog
+            vx0, vy0 = m2_to_m3(x_e, pin_a[1], f"x_r{k}_u")
+            vx1, vy1 = m2_to_m3(x_e, y_local, f"x_r{k}_lu")
+            m3_v(vx0, vy0, vy1, f"x_r{k}_local")
+            m2_h(vx1, y_local, x_col_a, f"x_r{k}_to_col")
+            vx2, vy2 = m2_to_m3(x_col_a, y_local, f"x_r{k}_cu")
+            vx3, vy3 = m2_to_m3(x_col_a, y_face_a, f"x_r{k}_cd")
+            m3_v(vx2, vy2, vy3, f"x_r{k}_rise")
+            m2_h(x_col_a, y_face_a, x_face_e, f"x_r{k}_ef")
+            lift_to_m2(x_face_e, y_face_a, f"x_r{k}_pd", face="W")
+            PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_face_a,
+                         f"x_r{k}")
+            # b: M2 east in parent gap only (no through-child) [GUARD]
+            lift_to_m2(pin_b[0], pin_b[1], f"x_r{k}b_l", face="E")
+            x_e = pin_b[0] + 0.70
+            x_clear = placed[f"r{k}b"]["bb"].right + 7.0
+            m2_h(x_e, pin_b[1], x_clear, f"x_r{k}b_clr")
+            m2_h(x_clear, pin_b[1], x_face_e, f"x_r{k}b_ef")
+            lift_to_m2(x_face_e, y_face_b, f"x_r{k}b_pd", face="W")
+            PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_face_b,
+                         f"x_r{k}b")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
+        m3_to_m4(x_face_e, y_vdg, "vdg_pin")
+        m3_v(x_face_e, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
+        lift_to_m2(x_face_e, y_vdg, "vdg_m1", face="W")
+        via(vs12, x_face_e, y_vdg, "vdg_v12")
+        via(vs23, x_face_e, y_vdg, "vdg_v23")
+        via(vs34, x_face_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
+        via(vs12, x_face_w, y_gnd, "gnd_v12")
+        via(vs23, x_face_w, y_gnd, "gnd_v23")
+        via(vs34, x_face_w, y_gnd, "gnd_v34")
         m4_h(x_left, y_gnd, x_left + 1.0, "gnd_pin_m4")
 
     if not stage_ge(stage, "clock"):
@@ -508,14 +684,14 @@ def build(stage: str) -> float:
         for tag, pname in open_pins:
             x, y = placed[tag]["pins"][pname]
             PF.place_pin(top, m1, m1pin, m1txt, x, y, f"{tag}_{pname}")
-        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
-        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
-        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
-        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
-        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
-        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
-        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
-        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
+        via(vs12, x_face_e, y_vdg, "vdg_v12")
+        via(vs23, x_face_e, y_vdg, "vdg_v23")
+        via(vs34, x_face_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
+        via(vs12, x_face_w, y_gnd, "gnd_v12")
+        via(vs23, x_face_w, y_gnd, "gnd_v23")
+        via(vs34, x_face_w, y_gnd, "gnd_v34")
 
     guard.check_top_shapes(
         top, [(m1, "M1"), (m2, "M2"), (m3, "M3"), (m4, "M4")],
@@ -637,6 +813,7 @@ Xr4b x_q4 r4b_ck x_r4b vdg gnd tspc_dff
         return (leaves + f"* stage clock\n.subckt {CELL} {ports}\n"
                 + full_body + ".ends\n")
 
+    # Port order matches SCH (and UHF Johnson) for netgen pin match [LVS]
     ports = ("x_clk x_r1 x_r2 x_r3 x_r4 x_r1b x_r2b x_r3b x_r4b vdg gnd")
     return (leaves + f"* stage full\n.subckt {CELL} {ports}\n"
             + full_body + ".ends\n")

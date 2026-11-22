@@ -6,10 +6,8 @@
 |---|---:|---|---|---|
 | lo_buffer | 0.01783 | PASS | ckp/ckn E 0.30 | **PASS** |
 | lo_johnson_uhf | 0.12787 | PASS | x_clk W 0.25; x_p* E 0.25; vdg E 0.25 | **PASS** |
-| lo_johnson_vhf | 0.22906 | PASS LVS | x_clk W 0.25; x_r*b E 0.25; vdg E 0.25; **x_r1..4 E≈162 INT** | **FAIL faces** |
+| lo_johnson_vhf | 0.23994 | PASS | x_clk W 0.25; x_r*/x_r*b E 0.25; vdg E 0.25 | **PASS** |
 | cml_div3_vhf | 0.07597 | PASS | ckp/ckn E 0.30; nb_lo W 0.20 | **PASS** |
-
-Fingers/PEX: buffer + both Johnsons PASS where scripts exist [TOOL].
 
 ## Step 3 — lo_bias
 
@@ -17,8 +15,6 @@ Fingers/PEX: buffer + both Johnsons PASS where scripts exist [TOOL].
 |---|---:|---|---|
 | lo_bias | 0.00184 | **PASS** | nbias/en_lodiv W; nb_lo E; vdd N; gnd S |
 
-Fix: west M1 bus for en_lodiv (no M3 through xenb_p NWell); per-PMOS ntap to vdd.
-
 ## Open
 
-Finish `lo_johnson_vhf` x_r1..x_r4 E-face escape, then band tops (step 4).
+Step 4 band tops blocked by step 5 area gate (leaf sum 0.548 mm² ≫ 0.05–0.08).

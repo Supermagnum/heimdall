@@ -1,23 +1,27 @@
-# lo_johnson_vhf prove — 2026-11-21 [TOOL]
-
-| stage | build | DRC | KLayout LVS | netgen |
-|---|---|---|---|---|
-| power | PASS | PASS | PASS | PASS |
-| ring | PASS | PASS | PASS | PASS |
-| retime | PASS | PASS | PASS | PASS |
-| clock | PASS | PASS | PASS | PASS |
-| full | PASS | PASS | PASS | PASS |
+# lo_johnson_vhf prove — 2026-11-22 [TOOL]
 
 | check | result | source |
 |---|---|---|
-| fingers (170×ng1) | PASS | summary_fingers_lo_johnson_vhf.txt |
-| render | PASS | out/lo_johnson_vhf.png |
-| area | **0.23039 mm²** [GDS] | summary_build_lo_johnson_vhf.txt |
-| wiring C / x_clk | **450.71 fF** [PEX-RC] | summary_wiring_c_lo_johnson_vhf.txt |
+| DRC clean (density waived) | **PASS** | summary_drc_lvs_lo_johnson_vhf.txt |
+| KLayout LVS | **PASS** | Congratulations! Netlists match |
+| netgen unique | **PASS** | Circuits match uniquely |
+| fingers (170×ng1) | **PASS** | summary_fingers_lo_johnson_vhf.txt |
+| render | **PASS** | out/lo_johnson_vhf.png |
+| area | **0.23994 mm²** [GDS] | summary_build_lo_johnson_vhf.txt |
+| wiring C / x_clk | **450.73 fF** [PEX-RC] | summary_wiring_c_lo_johnson_vhf.txt |
 
-## Clock / LVS notes [LVS × HAND]
+## Face pins (face_allow 0.55) [GDS]
 
-1. Ring-wrap M2 at `min(bb)-4` collided with `f*_ck_jog` at `bottom-3`; wrap bus at `y_ck+3`.
-2. Ring `f2+` ck jog at `right+9` shorted `q2_jog` at `+7`; east bus at `max(f2..f4 right)+11`, `f1` west bus.
-3. Retimer ck on west bus (`r*`, `f1`); shared `x_ck_west` / `x_ck_east` (M3.b spacing).
-4. Phase outs: per-cell `right+7`, M3 over-row; stagger `y_top+3` for `*b` ports.
+| pin | face | inset |
+|---|---|---|
+| x_clk | W | 0.25 µm |
+| x_r1..x_r4 | E | 0.25 µm (north tracks above y_vdg) |
+| x_r1b..x_r4b | E | 0.25 µm |
+| vdg | E | 0.25 µm |
+| gnd | W | 0.25 µm |
+
+## Escape notes [LVS]
+
+1. a-side: local M3 in a↔b gap to top+8.5 (top+7 landed on row-above ck jog at bottom−3), M2 east to unique x_col, M3 to y_vdg+15+(k−1)·1.5, M2 to E face.
+2. b-side: direct M2 east like UHF x_p* (clear supply spines at right+7).
+3. PHASE_XSTEP 1.50 on east drop columns; PHASE_FACE_CLEAR 6.0 so face ≠ drop X.
