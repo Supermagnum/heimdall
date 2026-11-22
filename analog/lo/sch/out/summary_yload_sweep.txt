@@ -1,0 +1,26 @@
+# P2.7.4c clock-load sweep on converter y / x_clk [SCH]
+
+Targets: UHF floor ≤ −151 dBc/Hz; VHF floor ≤ −151 dBc/Hz; I/Q ≤ 0.46°; 8-phase ≤ 1.00°.
+Budget = largest Cy that PASSes both floor and phase, ÷ 1.20 (≈ 20 % margin) [HAND].
+
+## Sweep table
+
+| band | Cy fF | LO floor | floor gate | max\|φ\| ° | φ limit | phase gate | both |
+|---|---:|---:|---|---:|---:|---|---|
+| uhf | 75 | -153.7 | **PASS** | 0.217 | 0.46 | **PASS** | **PASS** |
+| vhf | 75 | -159.3 | **PASS** | 0.082 | 1.00 | **PASS** | **PASS** |
+| uhf | 150 | -153.5 | **PASS** | 0.197 | 0.46 | **PASS** | **PASS** |
+| vhf | 150 | -159.4 | **PASS** | 0.078 | 1.00 | **PASS** | **PASS** |
+| uhf | 300 | -153.5 | **PASS** | 0.185 | 0.46 | **PASS** | **PASS** |
+| vhf | 300 | -159.6 | **PASS** | 0.073 | 1.00 | **PASS** | **PASS** |
+| uhf | 450 | -151.5 | **PASS** | 999.000 | 0.46 | **FAIL** | **FAIL** |
+| vhf | 450 | -159.1 | **PASS** | 0.069 | 1.00 | **PASS** | **PASS** |
+
+## Budget
+
+| band | max PASS Cy fF | budget (= max/1.20) fF | tag |
+|---|---:|---:|---|
+| uhf | **300** | **250.0** | [SCH×HAND] |
+| vhf | **450** | **375.0** | [SCH×HAND] |
+
+**Clock-net budget (min band):** **250.0 fF** [SCH×HAND] — Johnson `x_clk` wiring C must be ≤ this.

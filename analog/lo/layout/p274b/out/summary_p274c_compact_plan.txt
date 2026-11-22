@@ -1,0 +1,56 @@
+# P2.7.4c step 3 — compact plan (written before rebuild) [HAND]
+
+## Budget
+
+Clock-net budget **250 fF** [SCH×HAND] (UHF-limited; see `summary_p274c_clk_sweep.txt`).
+
+| cell | current x_clk C | vs budget | current area |
+|---|---:|---|---:|
+| lo_johnson_vhf | 450.73 fF [PEX-RC] | **+200.73 over** | 0.23994 mm² |
+| lo_johnson_uhf | 187.70 fF [PEX-RC] | under | 0.12787 mm² |
+| cml_div3_vhf | (ckp/ckn, not x_clk) | n/a | 0.07597 mm² |
+
+## VHF C breakdown and target [PEX-RC×HAND]
+
+| part | now fF | target fF |
+|---|---:|---:|
+| 12× leaf ck | 148.60 | 148.60 (unchanged leaf) |
+| spine / trunk / vias | 302.13 | **≤ 101** |
+| **total** | 450.73 | **≤ 250** |
+
+Spine length now ≈ **970 µm** M2 [GDS]. At ~0.31 fF/µm [HAND], target spine ≤ ~325 µm.
+
+## Placement plan — lo_johnson_vhf
+
+1. **GAP** 10 → **3.0 µm** between leaf instances [HAND].
+2. **Clock:** replace the long south M2 spine with a **short vertical M3 trunk** at one X in the retime↔ring gap; each TSPC drops south then east/west with a short M2 jog to the trunk. No horizontal M2 that spans all taps.
+3. **Ring:** keep f1–i2–f2–i3–f3–i4–f4 topology; pack with GAP=3 (X span drops ~7×10→~7×3).
+4. **Retimers:** four rows under the ring (unchanged), GAP=3; east extent set by r*b only.
+5. **Pins:** x_clk on W face of the trunk; x_r*/x_r*b/vdg on E face; gnd on W/S. face_allow 0.55 stubs only.
+6. **Layer:** clock trunk on **M3** (vertical); short M2 face jogs only [HAND low-C vs long M2].
+7. **Estimated spine C after:** trunk ~150–200 µm × ~0.25 fF/µm ≈ 40–50 fF + 12×~4 fF jogs ≈ 50 fF → spine ~90–100 fF; total ~240–250 fF [HAND]. **Meets budget on paper.**
+
+## Area estimate after pack [HAND]
+
+Leaf floor ≈ 0.075 mm² (12×tspc + 7×inv, no gap). With GAP=3 + rails ≈ **0.10–0.12 mm²** (vs 0.240 now).
+
+## lo_johnson_uhf
+
+Already under 250 fF. Compact GAP 10→3 and shorten spine the same way for area; re-prove C stays ≤ 250.
+
+## cml_div3_vhf
+
+No x_clk; compact GAP only for area. Re-prove DRC/LVS/netgen/fingers/render.
+
+## If rebuild cannot meet 250 fF [HAND → owner]
+
+| opt | change | ΔI vs D7 | floor/phase |
+|---|---|---|---|
+| (a) local ck buffers | inv_05_1 per 2–3 TSPC; conv sees ~20 fF | +0.15–0.3 mA [HAND] | restores y-load |
+| (b) stronger converter out | last taper ×2 | +0.1–0.2 mA [HAND] | edges / phase |
+
+Do not raise D7 without owner. Stop with measured C and current if (a)/(b) needed.
+
+## Gate for step 4
+
+Rebuild VHF first. Pass: DRC (density waived), KLayout LVS, netgen unique, fingers, **x_clk C ≤ 250 fF** [PEX-RC], render, area. Then UHF, then div3.
