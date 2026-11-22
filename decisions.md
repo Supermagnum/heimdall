@@ -1258,6 +1258,17 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   The inventory is checked against every instance in the divider tops.
 - Divider footprint re-totalled against the floorplan estimate (0.05–0.08 mm²) and the die.
 
+## 2026-11-22 — Divider area and clock load
+- Leaf face escapes and lo_bias accepted; inventory complete. lo_johnson_vhf proven (DRC, LVS,
+  fingers) but x_clk wiring C 450.73 fF [PEX-RC], against ≈ 74 fF estimated when the y-load check
+  passed: that pass no longer stands.
+- Divider leaf sum 0.548 mm² [GDS] not accepted; the floorplan estimate is not replaced yet. The
+  y-load the divider tolerates is found by simulation (floors, I/Q, 8-phase), and the Johnson cells
+  and cml_div3_vhf are compacted to meet it (short clock spine, tight placement). If no compact
+  layout meets it: local clock buffers or a stronger converter output stage, with current against
+  D7, for the owner.
+- face_allow 0.55 µm allowed only for stubs landing on face pins.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

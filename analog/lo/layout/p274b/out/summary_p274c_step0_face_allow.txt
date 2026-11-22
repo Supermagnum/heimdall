@@ -1,0 +1,19 @@
+# P2.7.4c step 0 — face_allow stubs-only [TOOL]
+
+## Rule (assembly_guard.py)
+
+- `FACE_ALLOW = 0.55` µm: max penetration of a parent shape into a child bbox.
+- `penetration_depth` = min distance from overlap into the child past the nearest face.
+- Parent shape with `d > face_allow` raises `RuntimeError` (through-child metal forbidden).
+- Parent M1 additionally capped at `M1_STUB_MAX = 2.50` µm longest edge (no straps).
+
+## Check
+
+| check | result |
+|---|---|
+| face_allow admits only face stubs (≤ 0.55 µm into child) | **YES** [TOOL] |
+| parent metal through child interior | **blocked** (d ≫ 0.55) |
+| tighten needed | **no** |
+
+`allow_face=True` on parent boxes/vias is the stub path; vias on face pads use the same limit.
+No code change.
