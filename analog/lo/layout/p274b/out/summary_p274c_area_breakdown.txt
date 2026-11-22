@@ -1,0 +1,21 @@
+# P2.7.4c step 2 — area breakdown Johnson / div3 [GDS]
+
+Leaf = sum of child instance bboxes (overlap not subtracted). Empty = max(0, parent bbox − leaf sum). Routing metal is not separated from empty [GDS/HAND].
+
+| cell | W×H µm | area mm² | leaf µm² | empty µm² | N child | x_clk spine M2 µm | x_clk C fF |
+|---|---|---:|---:|---:|---:|---:|---:|
+| lo_johnson_vhf | 1088.5×220.4 | 0.23994 | 74030 | 165912 | 334 | 970.5 | 450.73 [PEX-RC] |
+| lo_johnson_uhf | 589.6×216.9 | 0.12787 | 41996 | 85871 | 207 | 425.0 | 187.70 [PEX-RC] |
+| cml_div3_vhf | 644.3×117.9 | 0.07597 | 59093 | 16880 | 97 | 274.3 | — [PEX-RC] |
+
+## x_clk C share [PEX-RC × HAND]
+
+| cell | total x_clk fF | leaf Σ ck (prior) | spine/trunk (rest) | tag |
+|---|---:|---:|---:|---|
+| lo_johnson_uhf | 187.66 | 74.34 | **113.32** | [PEX-RC×HAND] |
+| lo_johnson_vhf | 450.73 | 148.60 | **302.13** | [PEX-RC×HAND] |
+
+VHF spine/trunk is **~67 %** of x_clk C (302/451) — shorting the parent clock spine is the main compaction lever [PEX-RC×HAND].
+UHF spine/trunk **~60 %** (113/188).
+
+cml_div3_vhf: no x_clk port (ckp/ckn); area only [GDS].
