@@ -631,6 +631,8 @@ def main():
         signal_ew(mp["y"], mid_p_bb, op["a"], out_p_bb, "midp_to_outp")
         signal_ew(mn["y"], mid_n_bb, on["a"], out_n_bb, "midn_to_outn")
 
+    x_e_face_ck = None  # anti-phase east spine; ck pins flush here [P2.7.4c]
+    y_ap_lo = y_ap_hi = None
     if stage_ge(stage, "ap"):
         print("Anti-phase ckp/ckn (1/2 inv)", flush=True)
         y_lo = max(out_n_bb.top, ap_b_bb.top) + 1.5
@@ -638,6 +640,8 @@ def main():
         assert y_hi >= y_lo + 1.0, (y_lo, y_hi)
         x_e_a = max(ap_a_bb.right, ap_b_bb.right) + 2.0
         x_e_b = x_e_a + 2.0
+        x_e_face_ck = x_e_b
+        y_ap_lo, y_ap_hi = y_lo, y_hi
         x_c_a = out_n_bb.right + 1.5
         x_c_b = out_p_bb.right + 1.5
         signal_ew(op["y"], out_p_bb, apa["a"], ap_a_bb, "ckp_to_apa")
@@ -693,20 +697,23 @@ def main():
         drop_m2_to_m1(bb.left + 0.5, m5_tn[1], "tn_drop")
         pin_m1("tn", bb.left + 0.5, m5_tn[1])
     if stage_ge(stage, "ap"):
-        x_ckp = out_p_bb.right + 2.0
-        x_ckn = out_n_bb.right + 2.0
-        lift_to_m2(op["y"][0], op["y"][1], "ckp_lift", face="E")
-        m2_h(op["y"][0], op["y"][1], x_ckp, "ckp_m2")
-        drop_m2_to_m1(x_ckp, op["y"][1], "ckp_drop")
+        assert x_e_face_ck is not None and y_ap_hi is not None, "ap spine"
+        x_ck_e = x_e_face_ck
+        x_ckp_col = x_ck_e - 2.0  # match cross_ap x_e_a/x_e_b split
+        # E-face taps on spine (M3 columns east of ap; no M2 through ap).
+        m3_v(x_ck_e, y_ap_hi, op["y"][1], "ckn_pin_v")
+        m2_to_m3(x_ck_e, op["y"][1], "ckn_pin_u")
+        drop_m2_to_m1(x_ck_e, op["y"][1], "ckn_drop")
         # Sch AC-cross: Cccp from tn→p-chain→ckp, Cccn from tp→n-chain→ckn.
         # Layout places tp on the physical p-pocket and tn on n; name the
         # east pins so each input shares a chain with the matching sch clock
         # (tp with ckn, tn with ckp). Not a routing fault — pin naming.
-        pin_m1("ckn", x_ckp, op["y"][1])
-        lift_to_m2(on["y"][0], on["y"][1], "ckn_lift", face="E")
-        m2_h(on["y"][0], on["y"][1], x_ckn, "ckn_m2")
-        drop_m2_to_m1(x_ckn, on["y"][1], "ckn_drop")
-        pin_m1("ckp", x_ckn, on["y"][1])
+        pin_m1("ckn", x_ck_e, op["y"][1])
+        m3_v(x_ckp_col, y_ap_lo, on["y"][1], "ckp_pin_v")
+        m2_to_m3(x_ckp_col, on["y"][1], "ckp_pin_u")
+        m2_h(x_ckp_col, on["y"][1], x_ck_e, "ckp_pin_h")
+        drop_m2_to_m1(x_ck_e, on["y"][1], "ckp_drop")
+        pin_m1("ckp", x_ck_e, on["y"][1])
 
     if not stage_ge(stage, "ap"):
         for name, (x, y) in (

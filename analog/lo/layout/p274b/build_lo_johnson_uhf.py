@@ -331,8 +331,13 @@ def build(stage: str) -> float:
     y_vdg = max(b.top for b in child_bbs) + 6.0
     y_gnd = min(b.bottom for b in child_bbs) - 6.0
     x_left = min(b.left for b in child_bbs) - 4.0
-    # Cover supply spines (+4.5) and clock columns (+9) [DRC M4.b]
-    x_right = max(b.right for b in child_bbs) + 10.0
+    x_sup_e = max(b.right for b in child_bbs) + 4.5
+    x_ck_e = max(placed[f"r{k}"]["bb"].right for k in range(4)) + 9.0
+    x_phase_e = max(placed[f"r{k}"]["bb"].right for k in range(4)) + 7.0
+    x_right = max(x_sup_e, x_ck_e, x_phase_e) + FACE_IN - HW
+    # Face pins at FACE_IN inside M4 rail AABB (rail half-width HW) [DS]
+    x_face_w = x_left - HW + FACE_IN
+    x_face_e = x_right + HW - FACE_IN
 
     def supply_to_rail(pin, face, rail_y, tag, bb, gx):
         """Face stub → M2 jog to gap X → M3 in gap → M4 rail (no through-child)."""
@@ -470,19 +475,19 @@ def build(stage: str) -> float:
             m3_v(vx_u, vy_u, vy_d, f"{tag}_ck_v")
             ck_xs.append(vx_d)
         m2_h(min(ck_xs), y_ck, max(ck_xs), "clk_spine")
-        x_clk_pin = x_left + 0.5
+        x_clk_pin = x_face_w
         m2_h(x_clk_pin, y_ck, min(ck_xs), "clk_to_pin")
         lift_to_m2(x_clk_pin, y_ck, "clk_pin")
         PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
         # clock spice ports are x_clk + supplies; phases stay internal [LVS]
-        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
-        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
-        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
-        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
-        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
-        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
-        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
-        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
+        via(vs12, x_face_e, y_vdg, "vdg_v12")
+        via(vs23, x_face_e, y_vdg, "vdg_v23")
+        via(vs34, x_face_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
+        via(vs12, x_face_w, y_gnd, "gnd_v12")
+        via(vs23, x_face_w, y_gnd, "gnd_v23")
+        via(vs34, x_face_w, y_gnd, "gnd_v34")
 
     # ---- full: phase outs + supply face pins ----
     if stage_ge(stage, "full"):
@@ -490,23 +495,23 @@ def build(stage: str) -> float:
         for k in range(4):
             q = placed[f"r{k}"]["pins"]["q"]
             # Clear retimer supply spines (right+2 / +4.5) [LVS]
-            x_out = placed[f"r{k}"]["bb"].right + 7.0
+            x_out = x_face_e
             lift_to_m2(q[0], q[1], f"p{k}_l", face="E")
             m2_h(q[0], q[1], x_out, f"p{k}_h")
-            lift_to_m2(x_out, q[1], f"p{k}_d")
+            lift_to_m2(x_out, q[1], f"p{k}_d", face="W")
             PF.place_pin(top, m1, m1pin, m1txt, x_out, q[1], f"x_p{k}")
         # vdg / gnd already pinned at clock; refresh east/west face
-        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
-        m3_to_m4(x_right - 0.5, y_vdg, "vdg_pin")
-        m3_v(x_right - 0.5, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
-        lift_to_m2(x_right - 0.5, y_vdg, "vdg_m1")
-        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
-        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
-        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
-        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
-        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
-        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
-        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
+        m3_to_m4(x_face_e, y_vdg, "vdg_pin")
+        m3_v(x_face_e, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
+        lift_to_m2(x_face_e, y_vdg, "vdg_m1", face="W")
+        via(vs12, x_face_e, y_vdg, "vdg_v12")
+        via(vs23, x_face_e, y_vdg, "vdg_v23")
+        via(vs34, x_face_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
+        via(vs12, x_face_w, y_gnd, "gnd_v12")
+        via(vs23, x_face_w, y_gnd, "gnd_v23")
+        via(vs34, x_face_w, y_gnd, "gnd_v34")
         m4_h(x_left, y_gnd, x_left + 1.0, "gnd_pin_m4")
 
     # Early-stage ports for LVS — only pins that remain open at this stage
@@ -545,14 +550,14 @@ def build(stage: str) -> float:
             x, y = placed[tag]["pins"][pname]
             PF.place_pin(top, m1, m1pin, m1txt, x, y, f"{tag}_{pname}")
         # supplies always ports
-        PF.place_pin(top, m1, m1pin, m1txt, x_right - 0.5, y_vdg, "vdg")
-        via(vs12, x_right - 0.5, y_vdg, "vdg_v12")
-        via(vs23, x_right - 0.5, y_vdg, "vdg_v23")
-        via(vs34, x_right - 0.5, y_vdg, "vdg_v34")
-        PF.place_pin(top, m1, m1pin, m1txt, x_left + 0.5, y_gnd, "gnd")
-        via(vs12, x_left + 0.5, y_gnd, "gnd_v12")
-        via(vs23, x_left + 0.5, y_gnd, "gnd_v23")
-        via(vs34, x_left + 0.5, y_gnd, "gnd_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
+        via(vs12, x_face_e, y_vdg, "vdg_v12")
+        via(vs23, x_face_e, y_vdg, "vdg_v23")
+        via(vs34, x_face_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
+        via(vs12, x_face_w, y_gnd, "gnd_v12")
+        via(vs23, x_face_w, y_gnd, "gnd_v23")
+        via(vs34, x_face_w, y_gnd, "gnd_v34")
 
     guard.check_top_shapes(
         top, [(m1, "M1"), (m2, "M2"), (m3, "M3"), (m4, "M4")],

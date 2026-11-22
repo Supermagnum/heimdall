@@ -1,0 +1,59 @@
+# P2.7.4c stop — leaf face escapes / lo_bias; band tops not started [TOOL]
+
+## Results vs pass criteria
+
+### Step 0 — y-load [SCH+PEX-RC]
+| band | Cy fF | floor | phase | gate |
+|---|---:|---|---|---|
+| UHF | 187.66 | −153.8 ≤ −151 | 0.189° ≤ 0.46° | **PASS** |
+| VHF | 450.70 | −158.5 ≤ −151 | 0.068° ≤ 1.00° | **PASS** |
+
+(`summary_p274c_step0_yload.txt`; already run, not re-run.)
+
+### Step 1 — inventory
+Every `lo_uhf_top` / `lo_vhf_top` instance maps to a leaf; `lo_bias` added.
+See `summary_p274c_step1_inventory.txt`. Instance-true one-die sum ≈ **0.54 mm²** [GDS].
+
+### Step 2 — face escapes (face_allow 0.55 not relaxed)
+
+| cell | area | DRC | KLayout | netgen | faces | gate |
+|---|---:|---|---|---|---|---|
+| lo_buffer | 0.01783 | PASS | PASS | PASS | ckp/ckn E 0.30 | **PASS** |
+| lo_johnson_uhf | 0.12787 | PASS | PASS | PASS | x_clk W; x_p* E; vdg E @ 0.25 | **PASS** |
+| cml_div3_vhf | 0.07597 | PASS | PASS | PASS | ckp/ckn E 0.30; nb_lo W 0.20 | **PASS** |
+| lo_johnson_vhf | ~0.230 | **FAIL M3.b** | PASS | **FAIL** pin match | x_r* E-face WIP | **FAIL** |
+
+### Step 3 — lo_bias
+| cell | area | prove | faces |
+|---|---:|---|---|
+| lo_bias | 0.00184 | DRC/LVS/netgen **PASS** | W/E/N/S as planned |
+
+## Area table (leaves, before band-top routing) [GDS]
+
+| item | mm² |
+|---|---:|
+| 2× lo_buffer | 0.03566 |
+| 2× cml_conv | 0.03182 |
+| cml_dff_uhf | 0.03305 |
+| cml_div3_vhf | 0.07597 |
+| lo_johnson_uhf | 0.12787 |
+| lo_johnson_vhf | ~0.230 |
+| 2× lo_bias | 0.00368 |
+| **sum** | **≈ 0.54** |
+
+Floorplan §2 estimate **0.05–0.08 mm²** (buffer+CML+conv+TSPC) is **not met** by instance-true GDS (accepted pack ≈ 0.52 in decisions). Step 5 would stop here even after Johnson VHF closes.
+
+## Failed / uncertain
+- `lo_johnson_vhf` E-face escape: topology/KLayout LVS OK; netgen “match uniquely with port errors” / pin matching FAIL; latest rebuild also **M3.b**. Row-4 path vs `x_clk` spine was fixed; remaining is port matching + M3 spacing on staggered drops.
+- Band tops (step 4), die re-total (step 5), specs (step 6) **not started**.
+
+## Decision needed
+1. Continue iterating `lo_johnson_vhf` until netgen unique + M3.b clean, then band tops; or
+2. Accept KLayout LVS + “uniquely with port errors” for this leaf (owner waive netgen pin match); or
+3. Raise / replace the 0.05–0.08 mm² floorplan LO estimate with the accepted ≈ 0.52 mm² pack before step 5.
+
+## Found, not done
+Band tops UHF/VHF; one-die assembly; assembled PEX + gate (b); buffer waiver; spec updates for this job beyond decisions.md; finish johnson_vhf prove.
+
+## Next run
+**P2.7.4d** — finish `lo_johnson_vhf` face escape + prove; then divider band tops / post-layout checks (after owner decision on area estimate).

@@ -178,31 +178,39 @@ def main():
         box(m3, vx - HW, vy - HW, vx + HW, vy + HW, f"{tag}_m3p", "M3")
         return vx, vy
 
-    def lift_to_m2(x, y, tag, face=None):
+    def lift_to_m2(x, y, tag, face=None, clear_m2=False):
+        """Lift face pin to M2. clear_m2: M1-jog off the face first so a
+        via12 M2 pad cannot land on another net's M2 that crosses this X
+        at the pin Y (latch qn eastbound crosses qp pin X) [P2.7.4c]."""
         m1_pad(x, y, f"{tag}_m1", face=face)
-        box(m2, x - HW, y - HW, x + HW, y + HW, f"{tag}_m2pin", "M2")
         gap = 0.70
+        clear = 1.20 if clear_m2 else 0.0
         if face == "E":
-            x0, y0 = x + gap, y
+            x0, y0 = x + gap + clear, y
         elif face == "W":
-            x0, y0 = x - gap, y
+            x0, y0 = x - gap - clear, y
         elif face == "N":
-            x0, y0 = x, y + gap
+            x0, y0 = x, y + gap + clear
         elif face == "S":
-            x0, y0 = x, y - gap
+            x0, y0 = x, y - gap - clear
         else:
             x0, y0 = x, y
         if face in ("E", "W"):
             box(m1, min(x, x0) - 0.5 * M1_PAD, y - 0.5 * M1_PAD,
                 max(x, x0) + 0.5 * M1_PAD, y + 0.5 * M1_PAD,
                 f"{tag}_m1jog", "M1")
-            m2_h(x, y, x0, f"{tag}_m2face")
+            if not clear_m2:
+                box(m2, x - HW, y - HW, x + HW, y + HW, f"{tag}_m2pin", "M2")
+                m2_h(x, y, x0, f"{tag}_m2face")
         elif face in ("N", "S"):
             box(m1, x - 0.5 * M1_PAD, min(y, y0) - 0.5 * M1_PAD,
                 x + 0.5 * M1_PAD, max(y, y0) + 0.5 * M1_PAD,
                 f"{tag}_m1jog", "M1")
-            box(m2, x - HW, min(y, y0) - HW, x + HW, max(y, y0) + HW,
-                f"{tag}_m2face", "M2")
+            if not clear_m2:
+                box(m2, x - HW, y - HW, x + HW, y + HW, f"{tag}_m2pin", "M2")
+                box(m2, x - HW, min(y, y0) - HW, x + HW, max(y, y0) + HW,
+                    f"{tag}_m2face", "M2")
+        # M1 stub length check: clear_m2 N jog is gap+clear=1.9 ≤ 2.5
         box(m2, x0 - HW, y0 - HW, x0 + HW, y0 + HW, f"{tag}_m2p", "M2")
         vx, vy = via(vs12, x0, y0, f"{tag}_v12", allow_face=True)
         box(m2, vx - HW, vy - HW, vx + HW, vy + HW, f"{tag}_m2v", "M2")
@@ -238,40 +246,62 @@ def main():
     ps = map_pins(ox_s, oy_s)
     print(f"master bb={bb_m} slave bb={bb_s}", flush=True)
 
-    # Intermediate: master qp/qn (E face) → slave dp/dn (N face)
-    x_gap = 0.5 * (bb_m.right + bb_s.left)
-    print("master→slave data", flush=True)
-    for src, dst, tag in (
-            (pm["qp"], ps["dp"], "qp_dp"),
-            (pm["qn"], ps["dn"], "qn_dn")):
-        signal_ew(src, dst, tag, face_a="E", face_b="N", x_via=x_gap)
+    # Intermediate: master qp/qn (N-face) → slave dp/dn (N). Stagger bus Y so
+    # the two M2 H runs never share a track (same-Y shorted qp|qn) [P2.7.4c].
+    y_data0 = max(bb_m.top, bb_s.top) + 2.5
+    BUS_PITCH = 1.0  # center-center; HW=0.20 → edge-gap 0.60 ≥ 0.21
+    print("master→slave data (N→N overhead)", flush=True)
+    for (src, dst, tag), y_data in (
+            ((pm["qp"], ps["dp"], "qp_dp"), y_data0),
+            ((pm["qn"], ps["dn"], "qn_dn"), y_data0 + BUS_PITCH)):
+        # master qp/qn: clear_m2 (qn M2 H crosses qp X at pin Y)
+        sx, sy = lift_to_m2(src[0], src[1], f"{tag}_a", face="N",
+                            clear_m2=True)
+        dx, dy = lift_to_m2(dst[0], dst[1], f"{tag}_b", face="N")
+        m2_to_m3(sx, sy, f"{tag}_au")
+        m3_v(sx, sy, y_data, f"{tag}_av")
+        m2_to_m3(sx, y_data, f"{tag}_ad")
+        m2_to_m3(dx, dy, f"{tag}_bu")
+        m3_v(dx, dy, y_data, f"{tag}_bv")
+        m2_to_m3(dx, y_data, f"{tag}_bd")
+        m2_h(sx, y_data, dx, f"{tag}_bus")
+        print(f"  {tag} y_bus={y_data:.3f}", flush=True)
 
-    # Clock: parent ckp → master.ckp + slave.ckn; ckn → master.ckn + slave.ckp
-    print("clock swap bus", flush=True)
-    y_ckp = max(bb_m.top, bb_s.top) + 4.0
-    y_ckn = y_ckp + 2.0
-    for pin_m, pin_s, y_tr, tag in (
-            (pm["ckp"], ps["ckn"], y_ckp, "ckp"),
-            (pm["ckn"], ps["ckp"], y_ckn, "ckn")):
+    # Clock: east spine. Master routes S-around (never H through slave).
+    # Separate gap-X and south-Y per net (shared track shorted ckp|ckn) [P2.7.4c].
+    print("clock swap bus (east spine)", flush=True)
+    x_gap0 = bb_m.right + 1.0
+    x_spine0 = bb_s.right + 2.0
+    y_south0 = min(bb_m.bottom, bb_s.bottom) - 3.0
+    for pin_m, pin_s, tag, dx in (
+            (pm["ckp"], ps["ckn"], "ckp", 0.0),
+            (pm["ckn"], ps["ckp"], "ckn", BUS_PITCH)):
+        x_g = x_gap0 + dx
+        x_sp = x_spine0 + dx
+        y_s = y_south0 - dx
         lift_to_m2(pin_m[0], pin_m[1], f"{tag}_m", face="E")
         lift_to_m2(pin_s[0], pin_s[1], f"{tag}_s", face="E")
-        m2_to_m3(pin_m[0] + 0.7, pin_m[1], f"{tag}_mu")
-        m3_v(pin_m[0] + 0.7, pin_m[1], y_tr, f"{tag}_mv")
-        m2_to_m3(pin_m[0] + 0.7, y_tr, f"{tag}_md")
-        m2_to_m3(pin_s[0] + 0.7, pin_s[1], f"{tag}_su")
-        m3_v(pin_s[0] + 0.7, pin_s[1], y_tr, f"{tag}_sv")
-        m2_to_m3(pin_s[0] + 0.7, y_tr, f"{tag}_sd")
-        m2_h(pin_m[0] + 0.7, y_tr, pin_s[0] + 0.7, f"{tag}_bus")
-        print(f"  {tag} bus", flush=True)
+        m2_h(pin_m[0], pin_m[1], x_g, f"{tag}_m_e")
+        m2_to_m3(x_g, pin_m[1], f"{tag}_m_u")
+        m3_v(x_g, pin_m[1], y_s, f"{tag}_m_sv")
+        m2_to_m3(x_g, y_s, f"{tag}_m_sd")
+        m2_h(x_g, y_s, x_sp, f"{tag}_m_se")
+        m2_to_m3(x_sp, y_s, f"{tag}_m_su")
+        m3_v(x_sp, y_s, pin_s[1], f"{tag}_m_nv")
+        m2_to_m3(x_sp, pin_s[1], f"{tag}_m_nd")
+        m2_h(pin_s[0], pin_s[1], x_sp, f"{tag}_s_e")
+        print(f"  {tag} spine x={x_sp:.3f} y_s={y_s:.3f}", flush=True)
 
-    # Supplies: M4 rails above/below
+    # Supplies: M4 rails. Keep N/E extents at signal pins (no rail inset) [P2.7.4c].
+    # Y stack south of cells: nb (-1.5) > ck south (-3/-4) > gnd (-8) [P2.7.4c].
     print("supplies", flush=True)
-    y_vdd = max(bb_m.top, bb_s.top) + 8.0
-    y_gnd = min(bb_m.bottom, bb_s.bottom) - 6.0
+    y_nb = min(bb_m.bottom, bb_s.bottom) - 1.5
+    y_gnd = y_south0 - BUS_PITCH - 4.0  # below ck south tracks
     x_lo = min(bb_m.left, bb_s.left) - 4.0
-    x_hi = max(bb_m.right, bb_s.right) + 10.0
-    m4_h(x_lo, y_vdd, x_hi, "vdv_rail")
-    m4_h(x_lo, y_gnd, x_hi, "gnd_rail")
+    x_e_face = x_spine0 + BUS_PITCH
+    y_vdd = y_data0 + BUS_PITCH + 2.0
+    m4_h(x_lo, y_vdd, bb_s.right + 0.5, "vdv_rail")
+    m4_h(x_lo, y_gnd, x_e_face, "gnd_rail")
 
     def tap_rail(pin, y_rail, tag, face):
         lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
@@ -291,8 +321,7 @@ def main():
     tap_rail(pm["gnd"], y_gnd, "m_gnd", "W")
     tap_rail(ps["gnd"], y_gnd, "s_gnd", "W")
 
-    # nb_lo bus (south of both)
-    y_nb = min(pm["nb_lo"][1], ps["nb_lo"][1]) - 3.0
+    # nb_lo bus above ck south-tracks (not on gnd Y) [P2.7.4c]
     lift_to_m2(pm["nb_lo"][0], pm["nb_lo"][1], "m_nb", face="S")
     lift_to_m2(ps["nb_lo"][0], ps["nb_lo"][1], "s_nb", face="S")
     m2_to_m3(pm["nb_lo"][0], pm["nb_lo"][1] - 0.7, "m_nb_u")
@@ -307,38 +336,42 @@ def main():
     def pin_m1(name, x, y):
         PF.place_pin(top, m1, m1pin, m1txt, x, y, name)
 
-    # dp/dn from master N (pin just outside face)
+    # N-face pins at y_vdd (= AABB north). Rise on M3 past data-bus M2 [P2.7.4c].
+    y_n_face = y_vdd
+
+    def n_face_pin(pin_xy, name, clear_m2=False):
+        vx, vy = lift_to_m2(pin_xy[0], pin_xy[1], f"{name}_lift",
+                            face="N", clear_m2=clear_m2)
+        m2_to_m3(vx, vy, f"{name}_u")
+        m3_v(vx, vy, y_n_face, f"{name}_nv")
+        m2_to_m3(vx, y_n_face, f"{name}_d")
+        drop_m2_to_m1(vx, y_n_face, f"{name}_drop")
+        pin_m1(name, vx, y_n_face)
+
     for name in ("dp", "dn"):
-        x, y = pm[name]
-        y_pin = y + 1.5
-        lift_to_m2(x, y, f"{name}_lift", face="N")
-        drop_m2_to_m1(x, y_pin, f"{name}_drop")
-        pin_m1(name, x, y_pin)
-
-    # qp/qn from slave — east of slave
+        n_face_pin(pm[name], name)
     for name in ("qp", "qn"):
-        x, y = ps[name]
-        x_pin = bb_s.right + 3.0
-        lift_to_m2(x, y, f"{name}_lift")
-        m2_h(x, y, x_pin, f"{name}_h")
-        drop_m2_to_m1(x_pin, y, f"{name}_drop")
-        pin_m1(name, x_pin, y)
+        n_face_pin(ps[name], name, clear_m2=True)
 
-    # ckp/ckn on clock bus east
-    x_ck = max(bb_m.right, bb_s.right) + 6.0
-    for name, y_tr in (("ckp", y_ckp), ("ckn", y_ckn)):
-        m2_h(bb_s.right + 0.7, y_tr, x_ck, f"{name}_out")
-        drop_m2_to_m1(x_ck, y_tr, f"{name}_drop")
-        pin_m1(name, x_ck, y_tr)
+    # Both ck pins on E face (same X); inner spine jogs east [P2.7.4c].
+    for name, dx, pin_s in (
+            ("ckp", 0.0, ps["ckn"]),
+            ("ckn", BUS_PITCH, ps["ckp"])):
+        x_sp = x_spine0 + dx
+        y_pin = pin_s[1]
+        if abs(x_sp - x_e_face) > 1e-6:
+            m2_h(x_sp, y_pin, x_e_face, f"{name}_e_face")
+        drop_m2_to_m1(x_e_face, y_pin, f"{name}_drop")
+        pin_m1(name, x_e_face, y_pin)
 
-    # nb_lo west
-    x_nb = min(bb_m.left, bb_s.left) - 3.0
+    # nb_lo west pin; keep as westernmost signal (x_lo ≤ x_nb) [P2.7.4c]
+    x_nb = x_lo
     m2_h(x_nb, y_nb, pm["nb_lo"][0], "nb_out")
     drop_m2_to_m1(x_nb, y_nb, "nb_drop")
     pin_m1("nb_lo", x_nb, y_nb)
 
     # vdv / gnd on rails
-    xp = 0.5 * (x_lo + x_hi)
+    xp = 0.5 * (bb_m.left + bb_s.right)
     via(vs34, xp, y_vdd, "vdv_p34")
     via(vs23, xp, y_vdd, "vdv_p23")
     vx, vy = via(vs12, xp, y_vdd, "vdv_p12")
@@ -350,17 +383,9 @@ def main():
     m1_pad(gx, gy, "gnd_m1")
     pin_m1("gnd", gx, gy)
 
-    guard.check_top_shapes(
-        [(sh.bbox().to_dtype(ly.dbu), "M1")
-         for sh in top.shapes(m1).each()],
-        [(sh.bbox().to_dtype(ly.dbu), "M2")
-         for sh in top.shapes(m2).each()],
-        [(sh.bbox().to_dtype(ly.dbu), "M3")
-         for sh in top.shapes(m3).each()],
-        [(sh.bbox().to_dtype(ly.dbu), "M4")
-         for sh in top.shapes(m4).each()],
-    )
-    msg = guard.check()
+    guard.check_top_shapes(top, [(m1, "M1"), (m2, "M2"),
+                                 (m3, "M3"), (m4, "M4")])
+    msg = f"GUARD PASS: {guard.summary()}"
     print(msg, flush=True)
 
     bb = top.bbox().to_dtype(ly.dbu)
@@ -375,7 +400,6 @@ def main():
 
     # Hierarchical LVS spice: 2× latch with clock swap
     latch_sp = open(os.path.join(OUT, "cml_latch_uhf.spice")).read()
-    # rename latch subckt ports stay; instantiate
     spice = f"""* P2.7.4c {CELL} = 2× cml_latch_uhf [SCH]
 {latch_sp}
 .subckt {CELL} dp dn ckp ckn qp qn nb_lo vdv gnd
