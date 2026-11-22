@@ -1269,6 +1269,17 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   D7, for the owner.
 - face_allow 0.55 µm allowed only for stubs landing on face pins.
 
+## 2026-11-22 — Johnson VHF clock trunk: C still over budget
+- Clock-load sweep [SCH]: UHF max PASS Cy **300 fF**, VHF **450 fF**; clock-net budget
+  **250 fF** (= 300/1.20) [SCH×HAND]. See `analog/lo/layout/p274b/out/summary_p274c_clk_sweep.txt`.
+- lo_johnson_vhf rebuilt with per-row M2 → vertical M3 trunk: DRC (density waived) / KLayout LVS /
+  netgen / fingers PASS; area 0.23869 mm² [GDS]; x_clk **327.00 fF** [PEX-RC] (was 450.73).
+  Still **+77 fF over** the 250 fF budget. GAP=3 and folded ring not landed (M3.b / parent-child).
+- **Stop for owner (D7):** (a) local ck buffers (~+0.15–0.3 mA [HAND]), (b) stronger converter
+  output (~+0.1–0.2 mA [HAND]), (c) further layout pack, or re-sweep SCH at 327 fF and revisit
+  the budget. Do not raise D7 without the owner. UHF Johnson / div3 compact deferred until this
+  gate clears.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

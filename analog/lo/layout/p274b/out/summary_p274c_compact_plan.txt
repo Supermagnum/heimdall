@@ -54,3 +54,10 @@ Do not raise D7 without owner. Stop with measured C and current if (a)/(b) neede
 ## Gate for step 4
 
 Rebuild VHF first. Pass: DRC (density waived), KLayout LVS, netgen unique, fingers, **x_clk C ≤ 250 fF** [PEX-RC], render, area. Then UHF, then div3.
+
+## Step 4 result (2026-11-22) [TOOL]
+
+M3 trunk landed; GAP=3 / fold not landed. DRC/LVS/netgen/fingers/render PASS.
+x_clk **327.00 fF** [PEX-RC] — **FAIL** vs 250. Area 0.23869 mm² [GDS].
+Owner gate: buffers / stronger conv / further pack / SCH re-sweep at 327 fF.
+See `summary_p274c_step4_johnson_vhf.txt`.

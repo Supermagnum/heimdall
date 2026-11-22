@@ -1273,14 +1273,16 @@ Running divider cell-sum **0.05165 mm²** [GDS].
 `lo_nand2` **0.00105 mm²**, y **7.56 fF**; `tspc_dff_r` Wp=4, ck **12.39 fF**,
 **0.00630 mm²** [GDS/PEX-RC]. Accepted for Johnson leaves.
 
-##### `lo_johnson_uhf` / `lo_johnson_vhf` (2026-11-21) — PASS [TOOL]
+##### `lo_johnson_uhf` / `lo_johnson_vhf` (2026-11-21 / 22) — UHF PASS; VHF C open [TOOL]
 
 y-load gate first: estimated Cy **94.3 / 183.6 fF** → floors **−154.0 /
 −158.9**, I/Q **0.21°**, 8-ph **0.08°** PASS [SCH+PEX-RC×HAND]. Netgen inv
 NMOS W=0.5 loss: **D=G** from shared NAND drop X (not S=D); one drop X per
-phase net, floorplan kept. UHF **0.12807 mm²**, x_clk **187.66 fF**; VHF
-**0.23039 mm²**, x_clk **450.71 fF** [GDS/PEX-RC]. Measured Cy floors
-**−153.8 / −158.5** PASS [SCH+PEX-RC].
+phase net, floorplan kept. UHF **0.12807 mm²**, x_clk **187.66 fF** [GDS/PEX-RC].
+VHF M3-trunk rebuild (2026-11-22): DRC/LVS/netgen/fingers PASS; area
+**0.23869 mm²**; x_clk **327.00 fF** [PEX-RC] (was 450.73). Clock-net budget
+**250 fF** [SCH×HAND] not met (+77 fF). Owner: buffers / stronger conv / pack /
+re-sweep (`decisions.md` 2026-11-22 Johnson VHF clock trunk).
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
 

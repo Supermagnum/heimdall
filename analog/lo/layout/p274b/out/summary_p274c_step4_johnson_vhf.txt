@@ -1,0 +1,55 @@
+# P2.7.4c step 4 — lo_johnson_vhf M3 trunk rebuild [TOOL]
+
+## Pass criteria
+
+| check | result | tag |
+|---|---|---|
+| DRC clean (density waived) | **PASS** | [TOOL] |
+| KLayout LVS | **PASS** | [TOOL] |
+| netgen unique | **PASS** | [TOOL] |
+| fingers (170× ng=1) | **PASS** | [TOOL] |
+| x_clk C ≤ 250 fF | **FAIL** 327.00 fF | [PEX-RC] |
+| render PNG | **PASS** | [TOOL] |
+| area | 0.23869 mm² | [GDS] |
+
+## What changed vs prior proved build
+
+- Clock: long south M2 spine (~970 µm) → per-row M2 bus + vertical **M3 trunk** in ring↔retime gap (~147 µm) [GDS].
+- GAP left at **10 µm** (GAP=3 aborted: supply spines + corridor M3 hit M3.b / ParentChildGuard).
+- Folded ring aborted (stacked supply M3 through children).
+- Phase a east track at row top+3.0 (clears row-above ck bus) [GDS].
+
+## x_clk C [PEX-RC]
+
+| | fF |
+|---|---:|
+| prior (long M2 spine) | 450.73 |
+| after M3 trunk | **327.00** |
+| leaf Σ ck (unchanged) | 148.60 |
+| parent wiring (rest) | 178.40 |
+| budget | 250.0 |
+| **over budget** | **+77.00** |
+
+UHF sweep max PASS Cy = 300 fF [SCH]; 327 fF is also above that gate (not only the 20 % margin).
+
+## Area [GDS]
+
+bbox (−4.2, −155.08; 1078.57, 65.36) → **0.23869 mm²** (was 0.23994; trunk does not shrink X).
+
+## If budget not met — options vs D7 [HAND]
+
+D7: LO ≤ 10 mA typical (`decisions.md` 2026-10-21). Do not raise without owner.
+
+| opt | change | ΔI [HAND] | expected y-load at converter | floor / phase |
+|---|---|---|---|---|
+| (a) local ck buffers | `lo_inv_05_1` every 2–3 TSPC; converter sees ~1 buffer input | +0.15–0.3 mA | ~20–40 fF at y | restores Cy≪250; re-check VHF floor |
+| (b) stronger converter out | last taper stage ×2 | +0.1–0.2 mA | drives 327 fF | UHF φ at 300 was PASS; 327 untested [SCH] — re-sweep |
+| (c) further layout | fold ring + GAP=3 with west-only supplies | 0 mA | target ≤250 | blocked this run by M3.b / guard |
+
+**Stop for owner:** choose (a), (b), (c), or accept a higher Cy budget after a SCH re-sweep at 327 fF.
+
+## Not done this step
+
+- lo_johnson_uhf / cml_div3_vhf rebuild (gate was VHF C ≤ 250).
+- Divider / die area re-total (step 5).
+- Spec updates beyond this summary (step 6 partial).

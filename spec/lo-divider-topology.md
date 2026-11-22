@@ -202,7 +202,7 @@ templates [SCH]. Multifinger `ng` not used (single finger widths).
 | CML→CMOS converter (AC) | ≈ **20–24** | 50 fF / 50 kΩ stages; ck drv 3/6→9/18 | Duty 47–52 % [SCH] §9 |
 | TSPC FF (size 2) | **9** | — | Toggle ≥4 GHz slow [SCH] §7; layout ck **12.38 fF**, **0.00600 mm²** [PEX-RC/GDS] |
 | UHF Johnson ÷4 + 25 % + retimes | 2×TSPC + 2 inv + 4×(NAND+TSPC) ≈ **70** | x_clk **187.66 fF** [PEX-RC] | Phase ≤0.46° [SCH]; layout **0.12807 mm²** [GDS]; floors with Cy PASS |
-| VHF Johnson ÷8 + retimes | 4×TSPC + invs + 8×TSPC ≈ **120** | x_clk **450.71 fF** [PEX-RC] | Phase ≤0.13° [SCH]; layout **0.23039 mm²** [GDS]; floors with Cy PASS |
+| VHF Johnson ÷8 + retimes | 4×TSPC + invs + 8×TSPC ≈ **120** | x_clk **327.00 fF** [PEX-RC] (M3 trunk; was 450.73) | DRC/LVS PASS; **0.23869 mm²** [GDS]; C still over 250 fF budget — owner gate |
 | Bias / enables | D15 `en_lodiv` in deck | Ideal Itail until bias cell | Sequencer 1 µs after `en_vco` [D15] |
 | LO output buffers to mixers | **not sized** | Phase 3 | — |
 

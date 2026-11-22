@@ -30,7 +30,10 @@ from assembly_guard import ParentChildGuard, M1_STUB_MAX  # noqa: E402
 
 DBU = 0.001
 CELL = "lo_johnson_vhf"
+# Proven GAP=10 (supplies +2/+4.5, phase +5.5). C lever = M3 trunk [P2.7.4c]
 GAP = 10.0
+RING_RET_GAP = 20.0
+ROW_GAP = 10.0
 MW = 0.40
 HW = 0.5 * MW
 M1_PAD = 0.50
@@ -417,7 +420,7 @@ def build(stage: str) -> float:
 
     tspc_h = leaves["tspc"]["bb"].top - leaves["tspc"]["bb"].bottom
     inv_h = leaves["inv"]["bb"].top - leaves["inv"]["bb"].bottom
-    row_h = max(tspc_h, inv_h) + GAP
+    row_h = max(tspc_h, inv_h) + ROW_GAP
     y_ring = 0.0
 
     def ox_at_left(leaf_key, left_x):
@@ -427,7 +430,8 @@ def build(stage: str) -> float:
         return bot_y - leaves[leaf_key]["bb"].bottom
 
     placed = {}
-    # Ring row west: f1 | i2 | f2 | i3 | f3 | i4 | f4
+    # Single ring row (fold deferred — supply spines collide when stacked)
+    # GAP=3 + M3 ck trunk is the C lever [P2.7.4c]
     x = 0.0
     ring_seq = (
         ("f1", "tspc"),
@@ -446,11 +450,12 @@ def build(stage: str) -> float:
         x = bb.right + GAP
         print(f"  place {tag} bb={bb}", flush=True)
 
-    x_ret0 = max(p["bb"].right for p in placed.values()) + 2 * GAP
+    x_ret0 = max(p["bb"].right for p in placed.values()) + RING_RET_GAP
     for k in range(1, 5):
         y_row = y_ring - (k - 1) * row_h
         xrow = x_ret0
-        for tag, key in ((f"o{k}", "inv"), (f"r{k}a", "tspc"), (f"r{k}b", "tspc")):
+        for tag, key in ((f"o{k}", "inv"), (f"r{k}a", "tspc"),
+                         (f"r{k}b", "tspc")):
             ox = ox_at_left(key, xrow)
             oy = oy_at_bottom(key, y_row)
             bb, _ = place_inst(leaves[key]["cid"], ox, oy, tag)
@@ -507,9 +512,8 @@ def build(stage: str) -> float:
                   "q3_a")
         signal_ew(placed["i4"]["pins"]["y"], placed["f4"]["pins"]["d"],
                   "d4_f4")
-        # Above future clk spine; ring-bottom M2 collides with f*_ck_jog [LVS]
         y_wrap = y_ck_rail + 3.0
-        gx_q4 = placed["f4"]["bb"].right + 7.0
+        gx_q4 = placed["f4"]["bb"].right + 3.0
         gx_d1 = placed["f1"]["bb"].left - 2.0
         for tag, pin, face, gx in (
                 ("q4t", placed["f4"]["pins"]["q"], "E", gx_q4),
@@ -558,41 +562,41 @@ def build(stage: str) -> float:
                             f"q{k}_rb")
 
     if stage_ge(stage, "clock"):
-        print("clock spine x_clk", flush=True)
-        y_ck = y_ck_rail
-        ck_xs = []
+        print("clock M3 trunk x_clk (short) [P2.7.4c]", flush=True)
+        # One south M2 bus per row → vertical M3 trunk (avoids M2.b) [P2.7.4c]
+        x_trunk = placed["o1"]["bb"].left - 3.0
         ck_tags = [f"f{i}" for i in range(1, 5)]
         for k in range(1, 5):
             ck_tags += [f"r{k}a", f"r{k}b"]
-        x_ck_west = min(placed["f1"]["bb"].left,
-                        *(placed[f"r{k}a"]["bb"].left for k in range(1, 5))) - 9.0
-        x_ck_east = max(placed[f"f{k}"]["bb"].right for k in range(2, 5)) + 11.0
+        by_row = {}
         for tag in ck_tags:
-            ck = placed[tag]["pins"]["ck"]
             bb = placed[tag]["bb"]
-            if tag.startswith("r") or tag == "f1":
-                gx = x_ck_west
-            elif tag.startswith("f"):
-                # +9 collides with q*_jog at +7 on ring retime taps [LVS]
-                gx = x_ck_east
-            else:
-                gx = bb.right + 9.0
-            y_clear = bb.bottom - 3.0
-            vx_p, vy_p = lift_to_m2(ck[0], ck[1], f"{tag}_ck_p", face="S")
-            vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_ck_sa")
-            vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_ck_sb")
-            m3_v(vx_a, vy_a, vy_b, f"{tag}_ck_sdrop")
-            m2_h(vx_b, vy_b, gx, f"{tag}_ck_jog")
-            vx_u, vy_u = m2_to_m3(gx, y_clear, f"{tag}_ck_u")
-            vx_d, vy_d = m2_to_m3(vx_u, y_ck, f"{tag}_ck_d")
-            m3_v(vx_u, vy_u, vy_d, f"{tag}_ck_v")
-            ck_xs.append(vx_d)
-        m2_h(min(ck_xs), y_ck, max(ck_xs), "clk_spine")
-        # W-face flush with ck jog column (lift gap 0.70 past gx) [DS]
-        x_clk_pin = x_ck_west - HW - 0.70 + FACE_IN
-        m2_h(x_clk_pin, y_ck, min(ck_xs), "clk_to_pin")
-        lift_to_m2(x_clk_pin, y_ck, "clk_pin")
-        PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
+            y_clear = round(bb.bottom - 2.0, 2)
+            by_row.setdefault(y_clear, []).append(tag)
+        trunk_ys = []
+        for y_clear, tags in sorted(by_row.items()):
+            xs = []
+            for tag in tags:
+                ck = placed[tag]["pins"]["ck"]
+                vx_p, vy_p = lift_to_m2(ck[0], ck[1], f"{tag}_ck_p", face="S")
+                vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_ck_sa")
+                vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_ck_sb")
+                m3_v(vx_a, vy_a, vy_b, f"{tag}_ck_sdrop")
+                xs.append(vx_b)
+            x_lo = min(xs)
+            m2_h(x_lo, y_clear, x_trunk, f"ck_row_{y_clear}_bus")
+            for x in xs:
+                if abs(x - x_lo) > 0.05:
+                    m2_h(x_lo, y_clear, x, f"ck_row_{y_clear}_{x}_tie")
+            m2_to_m3(x_trunk, y_clear, f"ck_row_{y_clear}_tu")
+            trunk_ys.append(y_clear)
+        y_t0, y_t1 = min(trunk_ys), max(trunk_ys)
+        m3_v(x_trunk, y_t0, y_t1, "clk_trunk")
+        y_ck_pin = 0.5 * (y_t0 + y_t1)
+        m2_to_m3(x_trunk, y_ck_pin, "clk_pin_u")
+        m2_h(x_trunk, y_ck_pin, x_face_w, "clk_to_pin")
+        lift_to_m2(x_face_w, y_ck_pin, "clk_pin", face="E")
+        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_ck_pin, "x_clk")
         PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
         via(vs12, x_face_e, y_vdg, "vdg_v12")
         via(vs23, x_face_e, y_vdg, "vdg_v23")
@@ -613,8 +617,10 @@ def build(stage: str) -> float:
             # ck jog at bottom-3); east on unique x_col; rise to face [LVS]
             y_face_a = y_vdg + 15.0 + (k - 1) * PHASE_XSTEP
             y_face_b = pin_b[1]
+            # In ROW_GAP above this row, below row-above bottom and its ck bus
+            # (+8.5 hit ck→M2.b; +12 hit r1b; north-of-all shorted x_r* on x_jog)
             y_local = max(placed[f"r{k}a"]["bb"].top,
-                          placed[f"r{k}b"]["bb"].top) + 8.5
+                          placed[f"r{k}b"]["bb"].top) + 3.0
             x_jog = placed[f"r{k}a"]["bb"].right + 5.5
             x_col_a = (placed[f"r{k}b"]["bb"].right + 9.0
                        + (k - 1) * PHASE_XSTEP)
