@@ -45,8 +45,8 @@ EXPECT: dict[str, list[int]] = {
     # VHF TL latch: no tail → 6×ng1 + 6×ng5
     "cml_latch_vhf_tl": [1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5],
     # 3×2_4 + 2×05_1 + 3_6 + 9_18(2×45_9) = 8 inv × 2 MOS = 16×ng1
-    # CKDRV=2: t3=2×3_6 (4), t9=2×9_18 (8); rest 10 → 22 [SCH 2026-11-23]
-    "cml_conv": [1] * 22,
+    # CKDRV=1 (per-band 2026-11-23); CKDRV=2 was 22 [SCH]
+    "cml_conv": [1] * 16,
     "lo_inv_6_12": [1, 1, 1, 1],
     "lo_inv_18_36": [1] * 8,
     # lo_tspc size-2 + Q keepers: 13 MOS × ng=1 [SCH]
@@ -57,6 +57,8 @@ EXPECT: dict[str, list[int]] = {
     "lo_johnson_uhf": [1] * 98,
     # 12×tspc×13 + 7×inv×2 = 170×ng1 [SCH]
     "lo_johnson_vhf": [1] * 170,
+    # NOR + 2×DFF_vhf: 28×ng1 + 28×ng5 [GDS discover P2.7.4c]
+    "cml_div3_vhf": [1] * 28 + [5] * 28,
     # 10 inv x2 MOS: 2/4 p,n + 05_1 xc + 3_6 mid + 4_8 out + 1_2 ap [SCH]
     "lo_buffer": [1] * 20,
     "lo_inv_4_8": [1, 1],

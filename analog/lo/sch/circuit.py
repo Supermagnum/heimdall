@@ -22,9 +22,9 @@ VHF_I_LATCH = 0.30e-3      # VHF ÷3 tailless (sized a3; D7 PASS)
 SWING = 0.5
 K_REGEN = 1.5
 B2 = 4.0
-# Converter clock-driver taper scale (cv3/cv4). Owner 2026-11-23: CKDRV=2
-# for Johnson x_clk ≈ 327 fF [PEX-RC]; keeps stage ratio, raises Cy limit.
-CKDRV = 2.0
+# Converter clock-driver taper scale (cv3/cv4). Per-band budgets 2026-11-23:
+# CKDRV=2 does not raise VHF limit in 450–600 fF and lowers UHF → keep 1.
+CKDRV = 1.0
 # Short-L 1:1 with TB diode (UHF/VHF smoke PASS). Do not widen to 500u@2u —
 # that slows VHF and was only a TB OP hack [SCH].
 TAIL_L = "0.13u"

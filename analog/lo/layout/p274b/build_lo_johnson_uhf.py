@@ -453,16 +453,15 @@ def build(stage: str) -> float:
                       placed[f"r{k}"]["pins"]["d"], f"n{k}_d",
                       x_via=x_via)
 
-    # ---- clock spine on all tspc ck (S faces) ----
+    # ---- clock spine on all tspc ck (S faces); south M2 bus [P2.7.4c] ----
+    # M3 trunk raised x_clk C (212 fF) vs prior spine (187 fF); keep spine [PEX-RC].
     if stage_ge(stage, "clock"):
-        print("clock spine x_clk", flush=True)
+        print("clock spine x_clk (south M2) [P2.7.4c]", flush=True)
         y_ck = y_gnd + 3.0
         ck_xs = []
         for tag in ("f1", "f2", "r0", "r1", "r2", "r3"):
             ck = placed[tag]["pins"]["ck"]
             bb = placed[tag]["bb"]
-            # East column clear of supply/signal/wrap; drop south of the
-            # face first so the jog does not hit gnd's south-face via [LVS].
             gx = bb.right + 9.0
             y_clear = bb.bottom - 3.0
             vx_p, vy_p = lift_to_m2(ck[0], ck[1], f"{tag}_ck_p", face="S")
@@ -479,7 +478,6 @@ def build(stage: str) -> float:
         m2_h(x_clk_pin, y_ck, min(ck_xs), "clk_to_pin")
         lift_to_m2(x_clk_pin, y_ck, "clk_pin")
         PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
-        # clock spice ports are x_clk + supplies; phases stay internal [LVS]
         PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
         via(vs12, x_face_e, y_vdg, "vdg_v12")
         via(vs23, x_face_e, y_vdg, "vdg_v23")

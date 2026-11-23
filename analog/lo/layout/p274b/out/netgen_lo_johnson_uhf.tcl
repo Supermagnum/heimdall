@@ -1,0 +1,1 @@
+lvs {/foss/designs/analog/lo/layout/p274b/out/lo_johnson_uhf.spice lo_johnson_uhf} {/foss/designs/analog/lo/layout/p274b/out/lvs_lo_johnson_uhf/lo_johnson_uhf_extracted.cir lo_johnson_uhf} /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl /foss/designs/analog/lo/layout/p274b/out/netgen_lo_johnson_uhf.json

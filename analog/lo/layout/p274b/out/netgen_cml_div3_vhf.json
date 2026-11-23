@@ -1,0 +1,32 @@
+Flattening unmatched subcell cml_nor_vhf in circuit cml_div3_vhf (0)(1 instance)
+Flattening unmatched subcell cml_dff_vhf in circuit cml_div3_vhf (0)(2 instances)
+Flattening unmatched subcell cml_latch_vhf_tl in circuit cml_div3_vhf (0)(4 instances)
+
+Class cml_div3_vhf (0):  Merged 4 parallel devices.
+Subcircuit summary:
+Circuit 1: cml_div3_vhf                    |Circuit 2: cml_div3_vhf                    
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (33->29)                      |sg13_lv_nmos (29)                          
+gnd (10)                                   |gnd (10)                                   
+Number of devices: 39                      |Number of devices: 39                      
+Number of nets: 25                         |Number of nets: 25                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: cml_div3_vhf                    |Circuit 2: cml_div3_vhf                    
+-------------------------------------------|-------------------------------------------
+gnd                                        |gnd                                        
+vdv                                        |vdv                                        
+ckn                                        |ckn                                        
+ckp                                        |ckp                                        
+q2n                                        |q2n                                        
+nb_lo                                      |nb_lo                                      
+vref                                       |vref                                       
+q2p                                        |q2p                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cml_div3_vhf and cml_div3_vhf are equivalent.
+
+Final result: Circuits match uniquely.
+.

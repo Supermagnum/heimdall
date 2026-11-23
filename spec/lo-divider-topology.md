@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + `cml_nor_vhf` + `cml_conv` + `tspc_dff` layout **PASS** (DRC density waived); floors with extracted wiring C on all latch nets **PASS** (UHF −155.6 / VHF −159.7 dBc/Hz vs ≤ −151) [SCH+PEX-RC]; `tspc_dff` ck wiring C **12.38 fF** ≤ 15 fF/side [PEX-RC]. Remaining: Johnson, buffer, band tops / assembly (P2.7.4c). Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1); Johnsons + `cml_div3_vhf` compacted. **Next: band tops.** Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
 
@@ -199,10 +199,11 @@ templates [SCH]. Multifinger `ng` not used (single finger widths).
 | CML ÷2 (1 MS DFF) | **12** NMOS | 4×RL, 2×Itail (1.0 mA) | Slow: divides with ≥0.5 V/side; f_max ≫ 4.41 GHz [SCH] §7 |
 | CML ÷3 (2 DFF + NOR) | **27** NMOS | ~6×RL, 5×I (2.5 mA) | Same; regenerative k=1.5, swing 0.5 V [SCH] §9 |
 | LO buffer (final) | ≈ **16–20** | 100 fF + 50 kΩ AC; anti-phase | ≥0.5 V/side into CML; duty fixed by AC middle [SCH] §8–9; layout **0.01783 mm²**, swing **0.579 V** @ 16.1 fF [GDS/SCH×PEX-RC]; 15 fF leaf budget conditionally waived — gate is assembled-PEX swing (`decisions.md`) |
-| CML→CMOS converter (AC) | ≈ **20–24** | 50 fF / 50 kΩ stages; ck drv 3/6→9/18 | Duty 47–52 % [SCH] §9 |
-| TSPC FF (size 2) | **9** | — | Toggle ≥4 GHz slow [SCH] §7; layout ck **12.38 fF**, **0.00600 mm²** [PEX-RC/GDS] |
-| UHF Johnson ÷4 + 25 % + retimes | 2×TSPC + 2 inv + 4×(NAND+TSPC) ≈ **70** | x_clk **187.66 fF** [PEX-RC] | Phase ≤0.46° [SCH]; layout **0.12807 mm²** [GDS]; floors with Cy PASS |
-| VHF Johnson ÷8 + retimes | 4×TSPC + invs + 8×TSPC ≈ **120** | x_clk **327.00 fF** [PEX-RC] (M3 trunk; was 450.73) | DRC/LVS PASS; **0.23869 mm²** [GDS]; C still over 250 fF budget — owner gate |
+| CML→CMOS converter (AC) | ≈ **16–20** | 50 fF / 50 kΩ; CKDRV=1 (3/6→9/18) | Duty 47–52 % [SCH]; layout **0.01591 mm²** [GDS]; CKDRV=2 not kept (per-band) |
+| TSPC FF (size 2) | **9** | — | Toggle ≥4 GHz slow [SCH] §7; layout ck **11.94 fF**, **0.00570 mm²** [PEX-RC/GDS] |
+| UHF Johnson ÷4 + 25 % + retimes | 2×TSPC + 2 inv + 4×(NAND+TSPC) ≈ **70** | x_clk **183.68 fF** [PEX-RC] | **0.12315 mm²** [GDS]; need 223.68 ≤ UHF budget **250** (CKDRV=1) **PASS** |
+| VHF Johnson ÷8 + retimes | 4×TSPC + invs + 8×TSPC ≈ **120** | x_clk **319.93 fF** [PEX-RC] (M3 trunk) | **0.23002 mm²** [GDS]; need 359.93 ≤ VHF budget **500** **PASS** |
+| VHF CML ÷3 (`cml_div3_vhf`) | NOR + 2×DFF | — | GAP=3 compact; **0.07432 mm²** [GDS]; DRC/LVS PASS |
 | Bias / enables | D15 `en_lodiv` in deck | Ideal Itail until bias cell | Sequencer 1 µs after `en_vco` [D15] |
 | LO output buffers to mixers | **not sized** | Phase 3 | — |
 
@@ -239,11 +240,11 @@ Detail: `analog/lo/sch/out/summary_equiv_lo.txt`, `summary_stage_noise.txt`,
 
 LO buffer input faces VCO tank south; CML ÷2/÷3 next; converter + TSPC south
 toward mixers; away from inductor and V_tune (NE). Symmetric clock trees for
-I/Q and 8-phase. Pre-layout HAND **≈ 0.05–0.09 mm²**; P2.7.4b Johnson UHF/VHF
-**0.12807 / 0.23039 mm²** (TSPC/inv/nand children only — CML latches are
-outside). One-die pack ≈ **0.38 mm²** (Johnsons+buffer) or ≈ **0.42 mm²**
-(Johnsons + CML latches/NOR/conv/buffer, no tspc double-count); split still
-open — P2.7.4c packs one-die (`p27-floorplan` §8 / `decisions.md`).
+I/Q and 8-phase. P2.7.4c Johnson UHF/VHF **0.12315 / 0.23002 mm²** [GDS];
+`cml_div3_vhf` **0.07432**; `cml_conv` CKDRV=1 **0.01591**. One-die pack ≈
+**0.47 mm²** (Johnsons + div3 + UHF latch + conv + buffer) [GDS]. Per-band Cy
+budgets UHF **250** / VHF **500** fF with CKDRV=1; band tops next
+(`p27-floorplan` §8 / `decisions.md`).
 
 ## 11. P2.7.4a3 — VHF ÷3 diagnosis before topology (2026-11-19) [SCH]
 

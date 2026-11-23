@@ -1,0 +1,72 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 23/11/2026 13:07
+
+.SUBCKT cml_div3_vhf ckn ckp gnd nb_lo q2n q2p vdv vref
+M$1 gnd gnd gnd gnd sg13_lv_nmos L=0.13u W=20.4u AS=6.936p AD=6.936p PS=59.84u
++ PD=59.84u rfmode=0
+M$2 \$6 nb_lo gnd gnd sg13_lv_nmos L=0.13u W=6u AS=1.32p AD=1.32p PS=9.4u
++ PD=9.4u rfmode=0
+M$9 \$31 ckp gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$14 \$32 ckn gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$21 \$33 ckn gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$26 \$34 ckp gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$33 \$35 ckp gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$38 \$36 ckn gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$45 \$37 ckn gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$50 \$38 ckp gnd gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$57 \$77 vref \$6 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$62 \$78 \$122 \$6 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$67 \$78 q2p \$6 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$74 \$125 \$78 \$31 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$79 \$121 \$77 \$31 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$86 \$32 \$125 \$121 gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p PS=7.6u
++ PD=7.6u rfmode=0
+M$91 \$32 \$121 \$125 gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p PS=7.6u
++ PD=7.6u rfmode=0
+M$98 \$126 \$121 \$33 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$103 \$122 \$125 \$33 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$110 \$34 \$126 \$122 gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p
++ PS=7.6u PD=7.6u rfmode=0
+M$115 \$34 \$122 \$126 gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p
++ PS=7.6u PD=7.6u rfmode=0
+M$122 \$127 \$122 \$35 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$127 \$123 \$126 \$35 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$134 \$36 \$127 \$123 gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p
++ PS=7.6u PD=7.6u rfmode=0
+M$139 \$36 \$123 \$127 gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p
++ PS=7.6u PD=7.6u rfmode=0
+M$146 q2n \$123 \$37 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$151 q2p \$127 \$37 gnd sg13_lv_nmos L=0.13u W=3u AS=0.66p AD=0.66p PS=5.8u
++ PD=5.8u rfmode=0
+M$158 \$38 q2n q2p gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p PS=7.6u
++ PD=7.6u rfmode=0
+M$163 \$38 q2p q2n gnd sg13_lv_nmos L=0.13u W=4.5u AS=0.99p AD=0.99p PS=7.6u
++ PD=7.6u rfmode=0
+R$169 \$77 vdv gnd rppd w=2u l=13.334u ps=0u b=0 m=1
+R$170 \$78 vdv gnd rppd w=2u l=13.334u ps=0u b=0 m=1
+R$171 \$125 vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$172 \$121 vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$173 \$126 vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$174 \$122 vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$175 \$127 vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$176 \$123 vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$177 q2n vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+R$178 q2p vdv gnd rppd w=2u l=13.335u ps=0u b=0 m=1
+.ENDS cml_div3_vhf

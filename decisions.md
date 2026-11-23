@@ -1299,6 +1299,26 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   ΔI ~0.15–0.3 mA; skew/noise risk on 8-phase / I/Q. Owner chooses (a) with a skew gate, or
   another path. Do not raise D7. See `summary_p274c_ckdrv2_stop.txt`.
 
+## 2026-11-23 — Clock budget per band
+- cml_conv with CKDRV = 2 (0.02020 mm²) and tightened TSPC ck (11.94 fF) proven [PEX-RC / TOOL]; LO
+  typ 9.20 / 9.70 mA (D7 met).
+- The clock-load budget is set per band (own converter and Johnson per band), not as the minimum
+  of both. UHF: passes to 250 fF (functional edge) → ≈ 208 fF budget. VHF: passes to ≥ 450 fF; the
+  sweep is extended to find its limit.
+- lo_johnson_vhf x_clk 327 fF + band-top estimate checked against the VHF budget; lo_johnson_uhf
+  compacted and extracted against the UHF budget. Local clock buffers only for a band that fails
+  its own budget. CKDRV = 2 kept only if it helps the band that needs it.
+
+## 2026-11-23 — Per-band Cy budgets met; CKDRV=1 kept
+- VHF Cy extend 450–600 fF: both CKDRV=1 and 2 **PASS** all points → budget **500 fF** each
+  [SCH×HAND]; hard fail limit not found above 600. Chosen CKDRV=1 (2 does not raise budget).
+- UHF stays CKDRV=1 budget **250 fF** (CKDRV=2 → 208). `cml_conv` reverted to CKDRV=1
+  (**0.01591 mm²**) [GDS/TOOL].
+- `lo_johnson_vhf` x_clk **319.93 fF** + 40 = **359.93** ≤ 500 **PASS**; `lo_johnson_uhf`
+  **183.68** + 40 = **223.68** ≤ 250 **PASS** [PEX-RC×HAND]. Local buffers **not** required.
+- `cml_div3_vhf` GAP=3 **0.07432 mm²** PASS. Next: band tops. See
+  `summary_p274c_perband_budget.txt`.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

@@ -1,0 +1,34 @@
+# P2.7.4c VHF Cy extend — per-band budget [SCH]
+
+Sweep 450/500/550/600 fF × CKDRV=1 and 2. VHF budget = max PASS / 1.20 [HAND]. UHF budget stays separate (250→208 with CKDRV=2; 300→250 with CKDRV=1).
+
+## Sweep table
+
+| CKDRV | Cy fF | LO floor | floor | max\|φ\| ° | phase | both |
+|---:|---:|---:|---|---:|---|---|
+| 1 | 450 | -159.1 | **PASS** | 0.069 | **PASS** | **PASS** |
+| 1 | 500 | -159.4 | **PASS** | 0.068 | **PASS** | **PASS** |
+| 1 | 550 | -159.4 | **PASS** | 0.066 | **PASS** | **PASS** |
+| 1 | 600 | -159.5 | **PASS** | 0.065 | **PASS** | **PASS** |
+| 2 | 450 | -159.2 | **PASS** | 0.067 | **PASS** | **PASS** |
+| 2 | 500 | -159.6 | **PASS** | 0.066 | **PASS** | **PASS** |
+| 2 | 550 | -159.6 | **PASS** | 0.066 | **PASS** | **PASS** |
+| 2 | 600 | -159.7 | **PASS** | 0.066 | **PASS** | **PASS** |
+
+## VHF budgets
+
+| CKDRV | max PASS Cy fF | budget (=max/1.20) | tag |
+|---:|---:|---:|---|
+| 1 | **600** | **500.0** | [SCH×HAND] |
+| 2 | **600** | **500.0** | [SCH×HAND] |
+
+**Chosen for VHF:** CKDRV=1 → budget **500.0 fF** [SCH×HAND] (higher of the two that have a PASS).
+
+## UHF budgets (prior sweeps) [SCH×HAND]
+
+| CKDRV | max PASS Cy | budget |
+|---:|---:|---:|
+| 1 | 300 | **250.0** |
+| 2 | 250 | **208.3** |
+
+**Chosen for UHF:** CKDRV=1 → **250.0 fF** (CKDRV=2 lowers the UHF limit).

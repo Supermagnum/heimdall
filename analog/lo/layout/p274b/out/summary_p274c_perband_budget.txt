@@ -1,0 +1,96 @@
+# P2.7.4c — per-band clock budget (Prompt 06) [SCH / PEX-RC / TOOL]
+
+Decision: `decisions.md` 2026-11-23 — Clock budget per band.
+
+## Step 1 — VHF Cy extend + johnson_vhf re-PEX
+
+Sweep 450/500/550/600 fF × CKDRV=1 and 2 [SCH] (`summary_vhf_cy_extend.txt`).
+
+| CKDRV | Cy fF | floor dBc/Hz | φ ° | both |
+|---:|---:|---:|---:|---|
+| 1 | 450 | −159.1 | 0.069 | **PASS** |
+| 1 | 500 | −159.4 | 0.068 | **PASS** |
+| 1 | 550 | −159.4 | 0.066 | **PASS** |
+| 1 | 600 | −159.5 | 0.065 | **PASS** |
+| 2 | 450 | −159.2 | 0.067 | **PASS** |
+| 2 | 500 | −159.6 | 0.066 | **PASS** |
+| 2 | 550 | −159.6 | 0.066 | **PASS** |
+| 2 | 600 | −159.7 | 0.066 | **PASS** |
+
+| CKDRV | max PASS Cy | budget (=max/1.20) |
+|---:|---:|---:|
+| 1 | **600** | **500.0 fF** [SCH×HAND] |
+| 2 | **600** | **500.0 fF** [SCH×HAND] |
+
+VHF hard limit **not found** above 600 fF in this extend [SCH].
+
+`lo_johnson_vhf` re-built with tightened TSPC + M3 trunk: x_clk **319.93 fF** [PEX-RC]
+(was 327.00). Area **0.23002 mm²** [GDS]. DRC (density waived) / KLayout / netgen /
+fingers / render **PASS** [TOOL].
+
+Need = 319.93 + 40 band-top [HAND] = **359.93 fF** ≤ budget **500** → **PASS**.
+
+## Step 2 — lo_johnson_uhf
+
+South M2 spine kept (M3 trunk raised C to 212 fF — rejected) [PEX-RC].
+Tightened TSPC leaves. Area **0.12315 mm²** [GDS] (was 0.12787).
+x_clk **183.68 fF** [PEX-RC]. DRC / KLayout / netgen / fingers / render **PASS**.
+
+UHF budgets (prior) [SCH×HAND]: CKDRV=1 → **250.0**; CKDRV=2 → **208.3**.
+Need = 183.68 + 40 = **223.68 fF** ≤ 250 → **PASS**; > 208 → fails if CKDRV=2.
+
+## Step 3 — CKDRV per band + D7
+
+| band | CKDRV choice | reason |
+|---|---:|---|
+| UHF | **1** | CKDRV=2 lowers budget 250→208; need 223.68 needs 250 |
+| VHF | **1** | CKDRV=2 does not raise max PASS in 450–600; same 500 fF budget |
+
+`cml_conv` rebuilt CKDRV=1 (t3=3/6, t9=9/18): area **0.01591 mm²** [GDS];
+DRC/LVS/netgen/fingers **PASS**. `circuit.py` CKDRV=1.0.
+
+LO current vs D7 (prior measure, same taper) [SCH]:
+
+| band | CKDRV | I_LO typ mA | vs ≤10 |
+|---|---:|---:|---|
+| uhf | 1 | 8.928 | **PASS** |
+| vhf | 1 | 9.508 | **PASS** |
+
+## Step 4 — local buffers
+
+**Not required** — both bands meet their own budgets.
+
+## Step 5 — cml_div3_vhf compact
+
+GAP 10→3. Area **0.07432 mm²** [GDS] (was 0.07597). DRC/LVS/netgen/fingers/render **PASS**.
+
+## Step 6 — area re-total [GDS]
+
+| cell | area mm² | x_clk fF | notes |
+|---|---:|---:|---|
+| lo_johnson_uhf | 0.12315 | 183.68 | [GDS/PEX-RC] |
+| lo_johnson_vhf | 0.23002 | 319.93 | [GDS/PEX-RC] |
+| cml_div3_vhf | 0.07432 | — | GAP=3 |
+| cml_conv | 0.01591 | — | CKDRV=1 |
+| lo_buffer | 0.01783 | — | prior |
+| cml_latch_uhf | 0.01286 | — | prior |
+
+Johnsons + outside (UHF latch + conv + buffer; VHF uses div3 not separate NOR/latch_tl):
+≈ **0.12315 + 0.23002 + 0.07432 + 0.01591 + 0.01783 + 0.01286 ≈ 0.474 mm²** [GDS].
+Die re-total unchanged (VCO **0.4624** [GDS]).
+
+## Pass criteria
+
+| criterion | result |
+|---|---|
+| VHF budget vs johnson_vhf+band-top | **PASS** 359.93 ≤ 500 |
+| UHF budget vs johnson_uhf+band-top | **PASS** 223.68 ≤ 250 (CKDRV=1) |
+| CKDRV=2 only if it helps | **PASS** (neither band; both CKDRV=1) |
+| buffers only if fail | **PASS** (none) |
+| div3 compact prove | **PASS** |
+
+## Uncertain / Found not done
+
+- VHF Cy limit > 600 fF not mapped [SCH].
+- Band-top routing C is **40 fF** [HAND] — prove at P2.7.4c band tops.
+- Dual physical converters not split in GDS (one `cml_conv` at CKDRV=1 serves both).

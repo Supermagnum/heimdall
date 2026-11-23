@@ -1273,16 +1273,19 @@ Running divider cell-sum **0.05165 mm²** [GDS].
 `lo_nand2` **0.00105 mm²**, y **7.56 fF**; `tspc_dff_r` Wp=4, ck **12.39 fF**,
 **0.00630 mm²** [GDS/PEX-RC]. Accepted for Johnson leaves.
 
-##### `lo_johnson_uhf` / `lo_johnson_vhf` (2026-11-21 / 22) — UHF PASS; VHF C open [TOOL]
+##### `lo_johnson_uhf` / `lo_johnson_vhf` (2026-11-21 / 23) — per-band Cy PASS [TOOL]
 
 y-load gate first: estimated Cy **94.3 / 183.6 fF** → floors **−154.0 /
 −158.9**, I/Q **0.21°**, 8-ph **0.08°** PASS [SCH+PEX-RC×HAND]. Netgen inv
 NMOS W=0.5 loss: **D=G** from shared NAND drop X (not S=D); one drop X per
-phase net, floorplan kept. UHF **0.12807 mm²**, x_clk **187.66 fF** [GDS/PEX-RC].
-VHF M3-trunk rebuild (2026-11-22): DRC/LVS/netgen/fingers PASS; area
-**0.23869 mm²**; x_clk **327.00 fF** [PEX-RC] (was 450.73). CKDRV=2 converter
-(2026-11-23): layout PASS; UHF phase fails at Cy≥327 → budget **208 fF**; need
-327+40 FAIL. Stop for local buffers (a) (`decisions.md` 2026-11-23 CKDRV=2).
+phase net, floorplan kept. **P2.7.4c per-band budgets** (`decisions.md`
+2026-11-23): UHF CKDRV=1 budget **250 fF**; VHF extend 450–600 both CKDRV
+PASS → budget **500 fF** [SCH×HAND]. UHF south-spine + tight TSPC: area
+**0.12315 mm²**, x_clk **183.68 fF** [GDS/PEX-RC]; need 223.68 ≤ 250 **PASS**.
+VHF M3 trunk + tight TSPC: area **0.23002 mm²**, x_clk **319.93 fF**; need
+359.93 ≤ 500 **PASS**. CKDRV=2 not kept (does not raise VHF; lowers UHF).
+Local buffers not required. `cml_div3_vhf` GAP=3: **0.07432 mm²** PASS.
+`cml_conv` reverted CKDRV=1: **0.01591 mm²** PASS. Next: band tops.
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
 
