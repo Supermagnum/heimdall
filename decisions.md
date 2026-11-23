@@ -1319,6 +1319,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - `cml_div3_vhf` GAP=3 **0.07432 mm²** PASS. Next: band tops. See
   `summary_p274c_perband_budget.txt`.
 
+## 2026-11-23 — Per-band clock budgets met
+- Both bands at CKDRV = 1, no local clock buffers; LO typ 8.93 / 9.51 mA (D7 met) [SCH].
+- UHF: x_clk 183.68 fF [PEX-RC] + 40 fF band-top estimate = 223.68 fF against 240 fF (300 fF limit
+  −20 %). VHF: 319.93 + 40 = 359.93 fF against 500 fF (passes to ≥ 600 fF) [SCH / PEX-RC / HAND].
+- lo_johnson_uhf, lo_johnson_vhf and cml_div3_vhf (0.07432 mm²) accepted (DRC, KLayout LVS, netgen,
+  fingers).
+- Band-top gates: extracted y-net C per band within its budget (UHF ≤ 240 fF); LO phase outputs
+  with matched routing, C per phase and worst mismatch reported.
+- One `cml_conv` (CKDRV=1) cell, instanced twice (UHF and VHF tops).
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

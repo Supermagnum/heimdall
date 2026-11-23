@@ -1,0 +1,104 @@
+# P2.7.4c band-top plans (written before build) [HAND]
+
+Gates (`decisions.md` 2026-11-23 — Per-band clock budgets met):
+- y-net C [PEX-RC]: UHF ≤ **240 fF** (300−20 %), VHF ≤ **500 fF**
+- LO phases: matched length/layer to mixer-facing edge; report C and worst mismatch
+- One `cml_conv` (CKDRV=1) cell, instanced in each top
+
+Leaf pin faces used [GDS dump]:
+
+| leaf | key faces |
+|---|---|
+| lo_bias | nbias/en W; nb_lo E; vdd E/N; gnd S |
+| lo_buffer | tp/tn W; ckp/ckn E; vbuf N; gnd S |
+| cml_dff_uhf | ckp/ckn E; dp/dn/qp/qn N; nb_lo W; vdv N; gnd S |
+| cml_div3_vhf | ckp/ckn E; q2p/q2n N; nb_lo W; vdv/vref N; gnd S |
+| cml_conv | dp/dn W; **y E**; vcv N; gnd S |
+| lo_johnson_uhf | **x_clk W**; x_p0..3 E; vdg E; gnd W/S |
+| lo_johnson_vhf | **x_clk W**; x_r*/x_r*b E; vdg E; gnd W/S |
+
+## Shared rules
+
+- ParentChildGuard: face_allow 0.55; no parent M1 over children; gap stubs only.
+- Supplies on own layer (M4 H rails + M3 drops); signal on M2/M3.
+- Build order: power → bias → buffer → divider → converter → **y** → Johnson → LO outs.
+- After each net group: DRC (density waived) + KLayout LVS + netgen + pin fan-out.
+- LVS spice: hierarchical instances of proved leaf `.spice` (cell `cml_conv` ≡ sch `lo_converter`).
+
+## UHF top — `lo_uhf_top`
+
+**SCH:** `Xbias` lo_bias; `Xbuf` lo_buffer; `Xdiv` cml_dff_uhf; `Xconv` lo_converter;
+`Xjohn` lo_johnson_uhf. Ports: tp tn nbias en_lodiv x_p0..x_p3 vbuf vdv vcv vdg vdd gnd.
+
+**Placement (N = VCO / tank, S = mixer edge) [HAND]:**
+
+```
+W                         E
+| bias | buffer |         |          johnson
+|      |   dff  |  conv   |←── y abut (conv.y E ↔ john.x_clk W)
+|      |        |         |     phases x_p* on john E
+```
+
+1. **Johnson** east anchor (largest).
+2. **cml_conv** immediately west of johnson; align `y` to `x_clk` (GAP ≤ 3 µm) — **shortest y**.
+3. **cml_dff_uhf** west of conv; qp/qn (N) → conv dp/dn (W) via short N→W jog (matched pair).
+4. **lo_buffer** west of dff; ckp/ckn (E) → dff ckp/ckn (E) via south U-bus (matched ΔL).
+5. **lo_bias** NW of buffer; nb_lo → dff nb_lo (W).
+6. **LO outs:** from johnson E pins, equal Manhattan M2 (or M3) runs south then to **S face**
+   pins `x_p0..x_p3` at equal pitch; parallel gnd shield tracks between phases.
+
+**Top pins:**
+| port | face | note |
+|---|---|---|
+| tp, tn | N or W | toward VCO |
+| nbias, en_lodiv | W | |
+| x_p0..x_p3 | **S** | mixer; matched |
+| vbuf, vdv, vcv, vdg, vdd | N/E strip | split supplies |
+| gnd | S/W | |
+
+**y-net C budget:** johnson x_clk 183.68 + parent y routing ≤ 240 → parent add ≤ **56.3 fF** [PEX-RC×HAND].
+
+## VHF top — `lo_vhf_top`
+
+**SCH:** bias, buffer, `cml_div3_vhf`, conv, `lo_johnson_vhf`. Ports include vref and
+x_r1..4 + x_r1b..4b.
+
+**Placement:** same west→east chain; johnson larger (~1080 µm wide).
+
+1. Johnson east; conv abut on y/x_clk (GAP ≤ 3 µm).
+2. `cml_div3_vhf` west of conv; q2p/q2n (N) → conv dp/dn (W).
+3. Buffer west; ckp/ckn U-bus to div3 E (matched).
+4. Bias NW; nb_lo → div3 W; vref pin on N.
+5. **LO outs:** eight phases from johnson E to **S face** with one common layer, equal
+   Manhattan length (include the E-face stagger of x_r* vs x_r*b in the length match),
+   gnd shields between tracks.
+
+**y-net C budget:** 319.93 + parent ≤ 500 → parent add ≤ **180 fF** [PEX-RC×HAND] (loose vs UHF).
+
+## LO-output mismatch gate [HAND]
+
+Report per-phase wiring C [PEX-RC]. Worst |C_i − C_j|.
+Estimated Δφ ≈ 180° × (ΔC / C_nom) × (t_edge / T_lo) rough; compare to I/Q ≤ 0.46° and
+8-phase ≈ 1° (MC 0.51° already used). Prefer keep |ΔC|/C < ~2 % until SCH skew check.
+
+## Build stages (both tops)
+
+| stage | nets |
+|---|---|
+| power | M4 rails, local supply taps |
+| bias | nb_lo, en, nbias, vdd |
+| buffer | tp/tn, ckp/ckn, vbuf |
+| divider | dff or div3 data/ck/nb |
+| converter | dp/dn, vcv |
+| y | conv.y ↔ john.x_clk |
+| johnson | already internal |
+| lo_out | phase escapes to S |
+| full | all pins + prove |
+
+## Area estimate before routing [GDS leaves]
+
+| top | leaf sum mm² |
+|---|---:|
+| UHF | 0.00184+0.01783+0.03305+0.01591+0.12315 ≈ **0.192** |
+| VHF | 0.00184+0.01783+0.07432+0.01591+0.23002 ≈ **0.340** |
+| both + routing | ≈ **0.55–0.60** [HAND] |
