@@ -1,0 +1,39 @@
+# P2.7.4c band tops — stop [TOOL]
+
+Decision recorded: `decisions.md` 2026-11-23 — Per-band clock budgets met.
+Plan: `summary_p274c_bandtop_plan.txt` (commit `8d4568f`).
+
+## Results vs pass criteria
+
+| Step | Result |
+|---|---|
+| 1 Plans UHF/VHF | **PASS** (written before build) |
+| 2 Build + prove | **FAIL / WIP** — `lo_uhf_top` GDS builds (0.462 mm²); DRC non-density **M3.b**; KLayout/netgen **FAIL** (92 vs 88 nets — layout shorts). VHF top **not started**. |
+| 3 y-net PEX ≤240/500 | **Not run** (blocked by LVS) |
+| 4 LO-out C / mismatch | **Not run** |
+| 5 Area / floorplan | Partial: UHF top bbox area **0.46166 mm²** [GDS]; leaf sum was ~0.192 |
+| 6 Specs | Plan + decision only; topology/notes/phase2 not updated for tops |
+
+## y-net / LO-out C tables
+
+Not extracted — tool stop before PEX.
+
+## Failed / uncertain
+
+- `lo_uhf_top`: parent routing still merges ~4 nets [netgen]; M3.b remains [DRC].
+- Suspected earlier: shared M3 spine shorted all `x_p*` (fixed to per-phase spines); shared supply rail shorted domains (split). Residual shorts not yet identified.
+- VHF top not built.
+- Band-top routing C vs 40 fF HAND unknown until PEX.
+
+## Decision needed
+
+Whether to continue debugging `lo_uhf_top` parent shorts / M3.b in the next run before VHF, or accept a different placement (e.g. rotate johnson so phases face S and drop y abut complexity).
+
+## Found, not done
+
+- VHF top; PEX y-net and phase C; fingers/render prove; die re-total; spec updates for accepted tops.
+- Unrelated latch M2-escape edits still unstaged.
+
+## Next run
+
+**P2.7.4c, band tops (UHF LVS/DRC fix → VHF → PEX gates)** — or **P2.7.4d** only after both tops pass.
