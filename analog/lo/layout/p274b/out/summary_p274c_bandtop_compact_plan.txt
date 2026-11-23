@@ -1,0 +1,54 @@
+# P2.7.4c UHF band-top compact plan (written before rebuild) [HAND]
+
+## Target
+
+Footprint ≈ leaf sum 0.19178 mm² + channels (GAP 3–5 µm, one routing channel
+per face) → **≈ 0.22–0.26 mm²** [HAND]. y-net parent add ≤ **~10 fF** so total
+y ≤ 240 fF (183.68 + margin) [PEX-RC×HAND].
+
+## Rotations (KLayout)
+
+| cell | rot | effect on key pins |
+|---|---|---|
+| lo_johnson_uhf | **R270** (90° CW) | x_clk **N**; x_p0..3 **S** (mixer); vdg W; gnd E/S |
+| cml_conv | **R90** (90° CCW) | y **S**; dp/dn **N**; vcv W; gnd E |
+| cml_dff_uhf | **R180** | qp/qn **S**; ckp/ckn **W**; nb_lo E; gnd N |
+| lo_buffer | R0 | tp/tn W; ckp/ckn E; toward VCO (N) |
+| lo_bias | R0 | tucked W of buffer |
+
+## Placement (N = VCO, S = mixer)
+
+```
+N  [bias][ buffer ]          tp/tn to VCO
+      [ dff R180 ]           ck: buffer E ↔ dff W (GAP abut)
+      [ conv R90 ]           qp/qn S → dp/dn N (GAP)
+      [ john R270]           y S ↔ x_clk N (Y_GAP ≤ 2 µm)
+S  x_p0..x_p3 on johnson S   matched stubs to top S pins
+```
+
+Width ≈ max(buf+bias, dff, conv, john_rot) ≈ **262 µm** (dff).
+Height ≈ buf 102 + dff 126 + conv 172 + john 590 + 4×GAP ≈ **~1000 µm**.
+Planned area ≈ 0.26 × 1.00 ≈ **0.26 mm²** [HAND] (still dominated by johnson
+height after rotate; width no longer 1.5 mm).
+
+## y-net C [HAND]
+
+Johnson x_clk 183.68 fF [PEX-RC] + abut ≤ 2 µm M2 + 2 vias ≈ **+4–8 fF**
+→ **≈ 192 fF** ≪ 240 fF budget. UHF margin preserved.
+
+## LO outs
+
+Phases already on johnson S after R270: short equal-length M2 stubs south to
+top-cell S pins; gnd shields between; no E→S detour.
+
+## Channels / rules
+
+- GAP 3 µm leaf-leaf; Y_GAP 2 µm on y abut.
+- No parent M1 straps; face stubs only (outward pads, via in gap).
+- Supplies: separate domain rails (vbuf/vdv/vcv/vdg/vdd never share metal).
+- M2 H / M3 V; pitch ≥ 2 µm on M3 (M3.b).
+
+## Build order + prove
+
+power → bias → buffer → ÷2 → converter → y → johnson (placed) → LO outs → full.
+After **each**: DRC (density waived) + KLayout LVS + netgen. Stop at first merge.

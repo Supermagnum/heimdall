@@ -1329,6 +1329,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   with matched routing, C per phase and worst mismatch reported.
 - One `cml_conv` (CKDRV=1) cell, instanced twice (UHF and VHF tops).
 
+## 2026-11-23 — Band-top placement
+- lo_uhf_top first build (0.462 mm² [GDS]; M3.b; LVS 92 vs 88 nets) not accepted.
+- Band tops re-placed compactly before debugging: converter beside the Johnson (shortest y),
+  Johnson phase outputs facing the mixer edge (south), buffer toward the VCO, bias tucked in.
+  Footprint target close to the sum of the leaf cells plus channels.
+- Built one net group at a time with DRC + both LVS tools after each; first merge stopped and
+  traced.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /
