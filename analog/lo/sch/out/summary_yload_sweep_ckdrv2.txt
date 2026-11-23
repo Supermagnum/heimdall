@@ -1,0 +1,46 @@
+# P2.7.4c clock-load sweep — stronger converter (CKDRV=2) [SCH]
+
+Taper: cv3 6/12 µm, cv4 18/36 µm (was 3/6, 9/18) [SCH].
+Targets: UHF floor ≤ −151 dBc/Hz; VHF floor ≤ −151 dBc/Hz; I/Q ≤ 0.46°; 8-phase ≤ 1.00°.
+Budget = largest Cy that PASSes both floor and phase, ÷ 1.20 (≈ 20 % margin) [HAND]. Margin is not reduced.
+
+## Sweep table (CKDRV=2)
+
+| band | Cy fF | LO floor | floor gate | max\|φ\| ° | φ limit | phase gate | both |
+|---|---:|---:|---|---:|---:|---|---|
+| uhf | 150 | -152.7 | **PASS** | 0.191 | 0.46 | **PASS** | **PASS** |
+| vhf | 150 | -159.4 | **PASS** | 0.073 | 1.00 | **PASS** | **PASS** |
+| uhf | 250 | -152.8 | **PASS** | 0.202 | 0.46 | **PASS** | **PASS** |
+| vhf | 250 | -159.7 | **PASS** | 0.070 | 1.00 | **PASS** | **PASS** |
+| uhf | 327 | -152.5 | **PASS** | 175.179 | 0.46 | **FAIL** | **FAIL** |
+| vhf | 327 | -159.0 | **PASS** | 0.068 | 1.00 | **PASS** | **PASS** |
+| uhf | 400 | -152.1 | **PASS** | 999.000 | 0.46 | **FAIL** | **FAIL** |
+| vhf | 400 | -159.1 | **PASS** | 0.068 | 1.00 | **PASS** | **PASS** |
+| uhf | 450 | -151.2 | **PASS** | 999.000 | 0.46 | **FAIL** | **FAIL** |
+| vhf | 450 | -159.2 | **PASS** | 0.067 | 1.00 | **PASS** | **PASS** |
+
+## Budget
+
+| band | max PASS Cy fF | budget (= max/1.20) fF | tag |
+|---|---:|---:|---|
+| uhf | **250** | **208.3** | [SCH×HAND] |
+| vhf | **450** | **375.0** | [SCH×HAND] |
+
+**Clock-net budget (min band):** **208.3 fF** [SCH×HAND].
+
+## Need vs budget
+
+| x_clk measured | band-top est | need | budget | gate |
+|---:|---:|---:|---:|---|
+| 327.00 [PEX-RC] | 40.0 [HAND] | **367.0** | 208.3 | **FAIL** |
+
+## Converter / LO current vs D7 [SCH]
+
+| band | CKDRV | I_conv mA | I_LO typ mA | vs D7 ≤10 |
+|---|---:|---:|---:|---|
+| uhf | 1 | 0.531 | 8.928 | **PASS** |
+| uhf | 2 | 0.787 | 9.196 | **PASS** |
+| uhf | Δ(2−1) | **+0.256** | +0.268 | [SCH] |
+| vhf | 1 | 0.473 | 9.508 | **PASS** |
+| vhf | 2 | 0.660 | 9.703 | **PASS** |
+| vhf | Δ(2−1) | **+0.187** | +0.195 | [SCH] |

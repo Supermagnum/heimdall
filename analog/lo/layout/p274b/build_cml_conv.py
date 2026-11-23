@@ -156,7 +156,8 @@ def main():
         "R": "50e3", "w": "0.5u", "b": "0",
         "Calculate": "l", "guardRingType": "none"})
 
-    ensure_gds(["lo_inv_2_4", "lo_inv_05_1", "lo_inv_3_6", "lo_inv_9_18"])
+    # CKDRV=2: t3=6/12, t9=18/36 (was 3/6, 9/18) [SCH 2026-11-23]
+    ensure_gds(["lo_inv_2_4", "lo_inv_05_1", "lo_inv_6_12", "lo_inv_18_36"])
 
     invs = {}
     for key, gds, cname in (
@@ -165,8 +166,8 @@ def main():
             ("b", "lo_inv_2_4.gds", "lo_inv_2_4"),
             ("xc_a", "lo_inv_05_1.gds", "lo_inv_05_1"),
             ("xc_b", "lo_inv_05_1.gds", "lo_inv_05_1"),
-            ("t3", "lo_inv_3_6.gds", "lo_inv_3_6"),
-            ("t9", "lo_inv_9_18.gds", "lo_inv_9_18"),
+            ("t3", "lo_inv_6_12.gds", "lo_inv_6_12"),
+            ("t9", "lo_inv_18_36.gds", "lo_inv_18_36"),
     ):
         cid = load_cell(ly, gds, cname, as_name=f"{cname}_{key}")
         pins = parse_pins(ly, cid, m1txt)
@@ -688,10 +689,10 @@ Mxp_xca y_xca a_xca vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xca y_xca a_xca gnd gnd sg13_lv_nmos w=0.5u l=0.13u
 Mxp_xcb y_xcb a_xcb vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xcb y_xcb a_xcb gnd gnd sg13_lv_nmos w=0.5u l=0.13u
-Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=6.0u l=0.13u
-Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=3.0u l=0.13u
-Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
-Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=4.5u l=0.13u m=2
+Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=12.0u l=0.13u
+Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=6.0u l=0.13u
+Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=18.0u l=0.13u m=2
+Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=9.0u l=0.13u m=2
 """
     if stage == "power":
         ports = ("vcv gnd a_p y_p a_n y_n a_b y_b "
@@ -716,10 +717,10 @@ Mxp_xca y_xca a_xca vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xca y_xca a_xca gnd gnd sg13_lv_nmos w=0.5u l=0.13u
 Mxp_xcb y_xcb a_xcb vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xcb y_xcb a_xcb gnd gnd sg13_lv_nmos w=0.5u l=0.13u
-Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=6.0u l=0.13u
-Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=3.0u l=0.13u
-Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
-Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=4.5u l=0.13u m=2
+Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=12.0u l=0.13u
+Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=6.0u l=0.13u
+Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=18.0u l=0.13u m=2
+Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=9.0u l=0.13u m=2
 .ends
 """
 
@@ -742,10 +743,10 @@ Mxp_xca y_xca a_xca vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xca y_xca a_xca gnd gnd sg13_lv_nmos w=0.5u l=0.13u
 Mxp_xcb y_xcb a_xcb vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xcb y_xcb a_xcb gnd gnd sg13_lv_nmos w=0.5u l=0.13u
-Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=6.0u l=0.13u
-Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=3.0u l=0.13u
-Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
-Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=4.5u l=0.13u m=2
+Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=12.0u l=0.13u
+Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=6.0u l=0.13u
+Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=18.0u l=0.13u m=2
+Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=9.0u l=0.13u m=2
 .ends
 """
 
@@ -768,10 +769,10 @@ Mxp_xcb y_p y_n vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn_xcb y_p y_n gnd gnd sg13_lv_nmos w=0.5u l=0.13u
 Mxp_b y_b a_b vcv vcv sg13_lv_pmos w=4u l=0.13u
 Mxn_b y_b a_b gnd gnd sg13_lv_nmos w=2u l=0.13u
-Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=6.0u l=0.13u
-Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=3.0u l=0.13u
-Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
-Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=4.5u l=0.13u m=2
+Mxp_t3 y_t3 a_t3 vcv vcv sg13_lv_pmos w=12.0u l=0.13u
+Mxn_t3 y_t3 a_t3 gnd gnd sg13_lv_nmos w=6.0u l=0.13u
+Mxp_t9 y_t9 a_t9 vcv vcv sg13_lv_pmos w=18.0u l=0.13u m=2
+Mxn_t9 y_t9 a_t9 gnd gnd sg13_lv_nmos w=9.0u l=0.13u m=2
 .ends
 """
 
@@ -794,10 +795,10 @@ Cccb x_cbi x_o2p cap_cmim w={cm:.3f}u l={cm:.3f}u m=1
 Rrcb x_cbi x_cy gnd rhigh w=0.5u l={rh:.2f}u b=0 m=1
 Mxcbp x_cy x_cbi vcv vcv sg13_lv_pmos w=4u l=0.13u
 Mxcbn x_cy x_cbi gnd gnd sg13_lv_nmos w=2u l=0.13u
-Mxcv3p x_cz x_cy vcv vcv sg13_lv_pmos w=6.0u l=0.13u
-Mxcv3n x_cz x_cy gnd gnd sg13_lv_nmos w=3.0u l=0.13u
-Mxcv4p y x_cz vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
-Mxcv4n y x_cz gnd gnd sg13_lv_nmos w=4.5u l=0.13u m=2
+Mxcv3p x_cz x_cy vcv vcv sg13_lv_pmos w=12.0u l=0.13u
+Mxcv3n x_cz x_cy gnd gnd sg13_lv_nmos w=6.0u l=0.13u
+Mxcv4p y x_cz vcv vcv sg13_lv_pmos w=18.0u l=0.13u m=2
+Mxcv4n y x_cz gnd gnd sg13_lv_nmos w=9.0u l=0.13u m=2
 .ends
 """
 

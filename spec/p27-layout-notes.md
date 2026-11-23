@@ -1280,9 +1280,9 @@ y-load gate first: estimated Cy **94.3 / 183.6 fF** → floors **−154.0 /
 NMOS W=0.5 loss: **D=G** from shared NAND drop X (not S=D); one drop X per
 phase net, floorplan kept. UHF **0.12807 mm²**, x_clk **187.66 fF** [GDS/PEX-RC].
 VHF M3-trunk rebuild (2026-11-22): DRC/LVS/netgen/fingers PASS; area
-**0.23869 mm²**; x_clk **327.00 fF** [PEX-RC] (was 450.73). Clock-net budget
-**250 fF** [SCH×HAND] not met (+77 fF). Owner: buffers / stronger conv / pack /
-re-sweep (`decisions.md` 2026-11-22 Johnson VHF clock trunk).
+**0.23869 mm²**; x_clk **327.00 fF** [PEX-RC] (was 450.73). CKDRV=2 converter
+(2026-11-23): layout PASS; UHF phase fails at Cy≥327 → budget **208 fF**; need
+327+40 FAIL. Stop for local buffers (a) (`decisions.md` 2026-11-23 CKDRV=2).
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
 

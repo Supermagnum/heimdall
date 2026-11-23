@@ -338,7 +338,8 @@ class Tspc:
             nets[ns].append(info["s"])
 
         # M2 track bay south of source vias; spines east of last device
-        y_bay0 = y_s - 3.0
+        # y_s-2 (was -3): shorter M3 drops → lower ck C [P2.7.4c]
+        y_bay0 = y_s - 2.0
         track = {n: y_bay0 - TRACK_PITCH * i for i, n in enumerate(NET_ORDER)}
         x_right = max(b.right for b in p_bbs + n_bbs)
         spine0 = x_right + 4.0
@@ -398,7 +399,7 @@ class Tspc:
             top, self.m1, self.m1pin, self.m1txt, "q", "E",
             xq, track["q"], bb=top.bbox().to_dtype(self.ly.dbu))
         # ck → S from median ck terminal (no east spine spur) [PEX-RC]
-        yc = track[NET_ORDER[-1]] - 3.0
+        yc = track[NET_ORDER[-1]] - 2.0  # was -3; shorter face drop [P2.7.4c]
         xck = sorted(x for x, _ in nets["ck"])[len(nets["ck"]) // 2]
         xck, _ = self.via23(top, vs23, xck, track["ck"])
         xck2, _ = self.via23(top, vs23, xck, yc)

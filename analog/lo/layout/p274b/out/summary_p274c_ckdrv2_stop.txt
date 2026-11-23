@@ -1,0 +1,63 @@
+# P2.7.4c stop — stronger converter (CKDRV=2) does not clear Cy budget [SCH]
+
+## Step results
+
+| Step | Result |
+|---|---|
+| 1 Converter + sweep + D7 | **FAIL** need vs budget (see below) |
+| 2 TSPC ck tighten | **PASS** ck 12.383 → **11.938** fF [PEX-RC]; DRC/LVS/netgen PASS |
+| 3 cml_conv layout | **PASS** DRC/LVS/netgen/fingers/render; area 0.02020 mm² [GDS]; y wiring 21.29 fF |
+| 4 uhf / div3 compact | **not done** (budget gate) |
+| 5–6 floorplan / full specs | **partial** (this stop note + decisions) |
+
+## Sweep (CKDRV=2) [SCH]
+
+| band | 150 | 250 | 327 | 400 | 450 fF |
+|---|---|---|---|---|---|
+| UHF both | PASS | PASS | **FAIL** φ=175° | FAIL φ=999 | FAIL φ=999 |
+| VHF both | PASS | PASS | PASS | PASS | PASS |
+
+Max PASS Cy: UHF **250**, VHF **450** → clock-net budget **208.3 fF** (=250/1.20) [SCH×HAND].
+(Was 250 fF with CKDRV=1; stronger drive **regressed** the UHF Cy limit.)
+
+Need: 327 [PEX-RC] + 40 band-top [HAND] = **367 fF** ≫ 208 → **FAIL**.
+
+## D7 current [SCH]
+
+| | I_conv Δ | I_LO typ (CKDRV=2) |
+|---|---:|---:|
+| UHF | **+0.256 mA** | 9.196 mA PASS |
+| VHF | **+0.187 mA** | 9.703 mA PASS |
+
+D7 ≤ 10 mA met; added current is small as expected.
+
+## Why (b) failed [SCH / HAND]
+
+UHF Johnson phase at Cy≥327 fails (miscount / analyse φ≫0.46°) with CKDRV=2 even though floors stay PASS.
+Matches step-3 history: enlarging the clock driver can hurt UHF duty / edge timing into the TSPC.
+VHF is fine through 450 fF.
+
+## Local clock buffers (a) — evaluation for owner [HAND]
+
+| item | estimate |
+|---|---|
+| Topology | 3–4× `lo_inv_05_1` (or 1_2) splitting the 12 TSPC ck loads |
+| Converter y-load | ~1 buffer Cin ≈ **15–25 fF** [HAND] (≪250) |
+| ΔI | ~0.15–0.30 mA [HAND] (similar order to CKDRV=2) |
+| Skew risk | buffer mismatch ~5–20 ps [HAND] → at f_ck≈1.4 GHz, 1°≈2 ps; can eat 8-phase / I/Q margin |
+| Noise | extra inverter noise on each group clock |
+| Layout | extra cells + short spines inside Johnson; re-prove phases |
+
+**Proposal:** accept (a) with a skew budget (e.g. max group-to-group ≤ 2 ps [HAND] from matched layout) and re-sweep floors/phases with Cy≈25 fF at the converter, **or** keep CKDRV=1 and revisit packing / leaf ck only. Do not raise D7.
+
+## TSPC ΔC effect on x_clk [PEX-RC×HAND]
+
+12 × (−0.445 fF) ≈ **−5.3 fF** on Johnson x_clk if all leaves updated — still far from closing 327→208.
+
+## Found, not done
+
+- lo_johnson_uhf / cml_div3_vhf compact
+- Re-PEX lo_johnson_vhf with new tspc leaves
+- tspc_dff_r rebuild to same bay shorten
+- Full floorplan §8 re-total
+- Buffer schematic / layout (awaits owner)

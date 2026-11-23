@@ -45,7 +45,10 @@ EXPECT: dict[str, list[int]] = {
     # VHF TL latch: no tail → 6×ng1 + 6×ng5
     "cml_latch_vhf_tl": [1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5],
     # 3×2_4 + 2×05_1 + 3_6 + 9_18(2×45_9) = 8 inv × 2 MOS = 16×ng1
-    "cml_conv": [1] * 16,
+    # CKDRV=2: t3=2×3_6 (4), t9=2×9_18 (8); rest 10 → 22 [SCH 2026-11-23]
+    "cml_conv": [1] * 22,
+    "lo_inv_6_12": [1, 1, 1, 1],
+    "lo_inv_18_36": [1] * 8,
     # lo_tspc size-2 + Q keepers: 13 MOS × ng=1 [SCH]
     "tspc_dff": [1] * 13,
     "tspc_dff_r": [1] * 13,  # retimer Wp=4; same finger count [SCH]

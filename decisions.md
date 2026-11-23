@@ -1280,6 +1280,25 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   the budget. Do not raise D7 without the owner. UHF Johnson / div3 compact deferred until this
   gate clears.
 
+## 2026-11-23 — Clock load: stronger converter output
+- lo_johnson_vhf with M3 trunk proven (ab06825; DRC, LVS, netgen, fingers); x_clk 327.00 fF
+  [PEX-RC] against the 250 fF budget (sweep limit −20 %).
+- Fix (D7 option b): larger last stage of the converter output taper; the load sweep is re-run
+  with it and the budget re-set at the new limit −20 %. Measured x_clk + band-top routing estimate
+  must fit it. Added current reported against D7 (≤ 10 mA). Margin is not reduced.
+- Also: TSPC internal clock wiring tightened if it lowers x_clk without other changes.
+- Local clock buffers (a) only if (b) cannot meet the budget, for the owner.
+
+## 2026-11-23 — CKDRV=2 tried; UHF Cy limit not raised — stop for (a)
+- Converter taper ×2 (cv3 6/12, cv4 18/36 µm): cml_conv DRC/LVS/netgen/fingers PASS; area
+  0.02020 mm² [GDS]. ΔI_conv +0.26 mA UHF / +0.19 mA VHF [SCH]; D7 still PASS (≤ 10 mA).
+- Sweep with CKDRV=2: UHF max PASS Cy **250 fF** (phase FAIL at 327/400/450); VHF PASS to 450.
+  Budget **208.3 fF** [SCH×HAND] — worse than the prior 250 fF. Need 327+40≈367 fF FAIL.
+- TSPC bay shorten: ck **12.383 → 11.938 fF** [PEX-RC] (~−5 fF on 12× Johnson if applied).
+- **(b) does not meet the budget.** Local buffers (a) evaluated [HAND]: converter sees ~15–25 fF;
+  ΔI ~0.15–0.3 mA; skew/noise risk on 8-phase / I/Q. Owner chooses (a) with a skew gate, or
+  another path. Do not raise D7. See `summary_p274c_ckdrv2_stop.txt`.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

@@ -90,10 +90,10 @@ def converter_ac_body(dp="dp", dn="dn", y="y"):
         "rcb (x_cbi x_cy) resistor r=50k\n"
         "xcbp (x_cy x_cbi vcv vcv) sg13_lv_pmos w=4u l=0.13u\n"
         "xcbn (x_cy x_cbi 0 0) sg13_lv_nmos w=2u l=0.13u\n"
-        "xcv3p (x_cz x_cy vcv vcv) sg13_lv_pmos w=6.0u l=0.13u\n"
-        "xcv3n (x_cz x_cy 0 0) sg13_lv_nmos w=3.0u l=0.13u\n"
-        f"xcv4p ({y} x_cz vcv vcv) sg13_lv_pmos w=18.0u l=0.13u\n"
-        f"xcv4n ({y} x_cz 0 0) sg13_lv_nmos w=9.0u l=0.13u\n"
+        "xcv3p (x_cz x_cy vcv vcv) sg13_lv_pmos w=12.0u l=0.13u\n"
+        "xcv3n (x_cz x_cy 0 0) sg13_lv_nmos w=6.0u l=0.13u\n"
+        f"xcv4p ({y} x_cz vcv vcv) sg13_lv_pmos w=36.0u l=0.13u\n"
+        f"xcv4n ({y} x_cz 0 0) sg13_lv_nmos w=18.0u l=0.13u\n"
     )
     return s
 

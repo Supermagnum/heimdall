@@ -22,6 +22,9 @@ VHF_I_LATCH = 0.30e-3      # VHF ÷3 tailless (sized a3; D7 PASS)
 SWING = 0.5
 K_REGEN = 1.5
 B2 = 4.0
+# Converter clock-driver taper scale (cv3/cv4). Owner 2026-11-23: CKDRV=2
+# for Johnson x_clk ≈ 327 fF [PEX-RC]; keeps stage ratio, raises Cy limit.
+CKDRV = 2.0
 # Short-L 1:1 with TB diode (UHF/VHF smoke PASS). Do not widen to 500u@2u —
 # that slows VHF and was only a TB OP hack [SCH].
 TAIL_L = "0.13u"
@@ -148,8 +151,9 @@ def _sync_cml_params():
 
 def apply_knobs(i_latch=None, b2=None, k=None, swing=None,
                 tail_um_per_ma=None, tail_l=None, vhf_tailless=None,
-                vhf_i_latch=None):
-    global I_LATCH, VHF_I_LATCH, B2, SWING, K_REGEN, TAIL_UM_PER_MA, TAIL_L, VHF_TAILLESS
+                vhf_i_latch=None, ckdrv=None):
+    global I_LATCH, VHF_I_LATCH, B2, SWING, K_REGEN, TAIL_UM_PER_MA, TAIL_L
+    global VHF_TAILLESS, CKDRV
     if i_latch is not None:
         I_LATCH = i_latch
     if vhf_i_latch is not None:
@@ -170,10 +174,24 @@ def apply_knobs(i_latch=None, b2=None, k=None, swing=None,
     if k is not None:
         K_REGEN = k
         L1.VARIANT["k"] = k
+    if ckdrv is not None:
+        CKDRV = float(ckdrv)
+        L3.CKDRV = CKDRV
+        # Re-bind AC converter so cv3/cv4 pick up the new scale [SCH].
+        if getattr(L3, "ACCONV", True):
+            L2.converter = L3.converter_ac
+        else:
+            L2.converter = L3.converter_scaled
 
 
 # Sync once at import so default I_LATCH=0.75 mA sizes RL correctly.
 _sync_cml_params()
+# Apply default CKDRV (step3 loads with ckdrv=1 from empty argv).
+L3.CKDRV = CKDRV
+if getattr(L3, "ACCONV", True):
+    L2.converter = L3.converter_ac
+else:
+    L2.converter = L3.converter_scaled
 
 
 def build_band_body(band: str, vdd: float, i_latch=None) -> tuple[str, list, dict, int, float]:
