@@ -1345,6 +1345,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Footprint 0.599 mm² against 0.192 mm² of leaf cells not accepted. Supplies as a mesh on upper
   metal over the cells, channels sized by track count; target ≈ 1.3–1.5 × the leaf sum.
 
+## 2026-11-27 — UHF top floorplan
+- y and x_clk are one net in the schematic; the 88 / 87 NMOS difference was an m = 2 merge (87 = 87
+  after merge). Schematic and layout y-join kept.
+- Supplies on a TM2 mesh over the cells (leaves use no TM2), with vias dropped onto cell supply face
+  pins, no separate via columns. TM2 mesh kept out of the inductor EM keep-out and the chip-art
+  TM2-free region.
+- Buffer placed against cml_dff_uhf so the CML clock is a gap stub.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

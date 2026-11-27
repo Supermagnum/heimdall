@@ -1,0 +1,64 @@
+# P2.7.4c abut + face-via TM2 mesh plan (written before rebuild) [HAND]
+
+## Decisions (2026-11-27 — UHF top floorplan)
+
+- y = x_clk one net; m=2 merge explains 88→87 NMOS; keep both.
+- TM2 mesh over cells; vias on supply **face pins** (no via columns).
+- Buffer against `cml_dff_uhf` so ckp/ckn are gap stubs.
+
+## Keep-outs [spec/p27-floorplan.md §8]
+
+| Keep-out | Rule | Check for `lo_uhf_top` |
+|---|---|---|
+| Inductor EM | L2n0 NW; LO south of VCO | Band-top sits **south of VCO** — no overlap with NW coil when placed per Option A [HAND] |
+| Chip-art TM2-free | ≈ 0.9 × 1.0 mm | Checked at **synthesizer top / Phase 5**. Die place must keep this cell’s TM2 out of that region [HAND] |
+
+## Placement (N = VCO, S = mixer)
+
+Leaf pins already face for ck — **no leaf pin move** this run [GDS].
+
+```
+N  [bias north of buffer]
+   [ buffer R0 | dff R180 ]   ck: buffer E ↔ dff W  (GAP stubs)
+         [ conv R270 ]
+         [ john R270 ]         y S ↔ x_clk N; phases S
+S
+```
+
+| cell | rot | why |
+|---|---|---|
+| lo_johnson_uhf | R270 | x_clk N; phases S |
+| cml_conv | R270 | y S; dp/dn N |
+| cml_dff_uhf | R180 | qp/qn/dp/dn S; **ckp/ckn W** |
+| lo_buffer | R0 | **ckp/ckn E** against dff W |
+| lo_bias | R0 | north of buffer (cut west apron) |
+
+## Channels
+
+| channel | tracks | width |
+|---|---:|---|
+| BUF_DFF_GAP (ck) | 2 stubs | 3 µm |
+| DFF_CONV_GAP (÷2) | 2 | 6 µm |
+| Y_GAP | 1 | 4 µm |
+| Supply via columns | **0** | face vias only |
+
+## Supplies
+
+- TM2 H stripes over cell X (pitch ≥ 5 µm).
+- Face stub → via_stack Metal3→TM2 at pin → TM2 into stripe (over child OK).
+- No east/west supply columns.
+
+## Area [HAND]
+
+- Width ≈ buf 174 + GAP + dff 262 ≈ **439 µm** (john rot 209 fits inside).
+- Height ≈ bias 33 + GAP + 126 + 6 + 172 + 4 + 590 ≈ **934 µm**.
+- Planned ≈ **0.41 mm²** [HAND] — **above** 0.25–0.29; side abut forces buf+dff width.
+  N-stack with pin moves could hit ~0.27; deferred unless owner requires.
+
+## y-net C [HAND]
+
+183.68 fF [PEX-RC] + abut ≈ **190–196 fF** ≪ 240.
+
+## Build order
+
+power → bias → buffer → divider → converter → y → lo_out → full.

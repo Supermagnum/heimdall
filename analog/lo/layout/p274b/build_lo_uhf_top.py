@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""P2.7.4c — mesh lo_uhf_top [SCH / decisions 2026-11-27].
+"""P2.7.4c — lo_uhf_top abut + TM2 face-via mesh [SCH / decisions 2026-11-27].
 
-Placement (N=VCO, S=mixer): bias|buffer north of dff; dff R180; conv R270;
-johnson R270. Supplies: M4 mesh over cells; channels sized by track count.
-y: conv.y(S) ↔ john.x_clk(N). Phases on johnson S.
+Placement: buffer R0 against dff R180 (ck gap stubs); conv R270; john R270.
+Supplies: TM2 mesh over cells; vias on supply face pins (no via columns).
 Stages: power|bias|buffer|divider|converter|y|lo_out|full
 """
 from __future__ import annotations
@@ -36,17 +35,13 @@ MW = 0.40
 HW = 0.5 * MW
 M1_PAD = 0.50
 VIA_GAP = 0.70
-BUS = 2.0  # M3 pitch [DRC M3.b]
-# Track-count channels [HAND mesh plan]
-DFF_CONV_GAP = 2 * BUS + 2.0   # ÷2 buses
-BIAS_BUF_GAP = BUS + 1.0       # nb_lo
-EAST_CH = 2 * 3.0 + 1.0        # ckp/ckn at SUP_VIA_PITCH [M3.b]
-BUF_DFF_GAP = 2 * 3.0 + 2.0    # 2 ck tracks @ 3 µm pitch [M3.b]
-TM2_W = 2.0                    # TopMetal2 min width [DS]
+BUS = 2.0
+DFF_CONV_GAP = 2 * BUS + 2.0
+BUF_DFF_GAP = GAP          # ck gap stubs only
+BIAS_BUF_GAP = GAP
+TM2_W = 2.0
 TM2_HW = 0.5 * TM2_W
-TM2_PITCH = 5.0                # supply stripe pitch (> TM2 space) [HAND]
-# Metal3→TM2 via_stack bbox ≈ 2×2 µm; pitch must keep vias from kissing [LVS]
-SUP_VIA_PITCH = 3.0
+TM2_PITCH = 5.0
 STAGES = ("power", "bias", "buffer", "divider", "converter", "y",
           "lo_out", "full")
 ROT = {0: pya.Trans.R0, 90: pya.Trans.R90, 180: pya.Trans.R180,
@@ -71,6 +66,14 @@ def rot_xy(px, py, rot):
     if rot == 270:
         return py, -px
     raise ValueError(rot)
+
+
+def rot_bb_extents(bb0, rot):
+    corners = [(bb0.left, bb0.bottom), (bb0.right, bb0.bottom),
+               (bb0.left, bb0.top), (bb0.right, bb0.top)]
+    rc = [rot_xy(x, y, rot) for x, y in corners]
+    return (min(x for x, _ in rc), min(y for _, y in rc),
+            max(x for x, _ in rc), max(y for _, y in rc))
 
 
 def load_cell(ly, gds_name, cell_name):
@@ -108,16 +111,8 @@ def parse_pins(ly, cid, m1txt):
     return pins
 
 
-def rot_bb_extents(bb0, rot):
-    corners = [(bb0.left, bb0.bottom), (bb0.right, bb0.bottom),
-               (bb0.left, bb0.top), (bb0.right, bb0.top)]
-    rc = [rot_xy(x, y, rot) for x, y in corners]
-    return (min(x for x, _ in rc), min(y for _, y in rc),
-            max(x for x, _ in rc), max(y for _, y in rc))
-
-
 def build(stage: str) -> float:
-    print(f"=== build {CELL} stage={stage} mesh ===", flush=True)
+    print(f"=== build {CELL} stage={stage} abut-mesh ===", flush=True)
     ly = pya.Layout()
     ly.dbu = DBU
     ly.technology_name = "sg13g2"
@@ -134,10 +129,6 @@ def build(stage: str) -> float:
     vs23 = pcell("via_stack", {
         "b_layer": "Metal2", "t_layer": "Metal3",
         "vn_columns": 1, "vn_rows": 1})
-    vs34 = pcell("via_stack", {
-        "b_layer": "Metal3", "t_layer": "Metal4",
-        "vn_columns": 1, "vn_rows": 1})
-    # Mesh on TopMetal2 — leaves use M4/TM1; no leaf TM2 [GDS/_leaf_metal]
     vs3tm2 = pcell("via_stack", {
         "b_layer": "Metal3", "t_layer": "TopMetal2",
         "vn_columns": 1, "vn_rows": 1})
@@ -147,7 +138,6 @@ def build(stage: str) -> float:
     m1txt = ly.layer(8, 25)
     m2 = ly.layer(10, 0)
     m3 = ly.layer(30, 0)
-    m4 = ly.layer(50, 0)
     tm2 = ly.layer(134, 0)
 
     top = ly.create_cell(CELL)
@@ -213,20 +203,16 @@ def build(stage: str) -> float:
         box(m3, x - HW, min(y0, y1) - HW, x + HW, max(y0, y1) + HW,
             tag, "M3")
 
-    def m3_h(x0, y, x1, tag):
-        box(m3, min(x0, x1) - HW, y - HW, max(x0, x1) + HW, y + HW,
-            tag, "M3")
-
-    def m4_h(x0, y, x1, tag):
-        box(m4, min(x0, x1) - HW, y - HW, max(x0, x1) + HW, y + HW,
-            tag, "M4")
+    def m2_to_m3(x, y, tag):
+        via(vs23, x, y, f"{tag}_v23")
 
     def tm2_h(x0, y, x1, tag):
         box(tm2, min(x0, x1) - TM2_HW, y - TM2_HW,
             max(x0, x1) + TM2_HW, y + TM2_HW, tag, "TM2")
 
-    def m2_to_m3(x, y, tag):
-        via(vs23, x, y, f"{tag}_v23")
+    def tm2_v(x, y0, y1, tag):
+        box(tm2, x - TM2_HW, min(y0, y1) - TM2_HW,
+            x + TM2_HW, max(y0, y1) + TM2_HW, tag, "TM2")
 
     def place(cid, ox, oy, tag, pins0, rot=0):
         tr = pya.Trans(ROT[rot], um(ox), um(oy))
@@ -243,7 +229,6 @@ def build(stage: str) -> float:
               flush=True)
         return {"bb": bb, "pins": pins, "ox": ox, "oy": oy, "rot": rot}
 
-    # ---- load ----
     leaves = {}
     for key, gds, cname in (
             ("bias", "lo_bias.gds", "lo_bias"),
@@ -258,7 +243,7 @@ def build(stage: str) -> float:
         leaves[key] = {"cid": cid, "pins0": pins0, "bb0": bb0}
         print(f"  leaf {key} pins={sorted(pins0)}", flush=True)
 
-    # ---- mesh place: john R270; stack north; buffer N of dff ----
+    # ---- place: john; conv; dff; buffer WEST (ck abut); bias north of buf ----
     j = leaves["john"]
     placed = {}
     placed["john"] = place(j["cid"], 0.0, 0.0, "john", j["pins0"], rot=270)
@@ -278,14 +263,16 @@ def build(stage: str) -> float:
     dy = placed["conv"]["bb"].top + DFF_CONV_GAP - d_ymin
     placed["dff"] = place(d["cid"], dx, dy, "dff", d["pins0"], rot=180)
 
-    # buffer north of dff (VCO)
+    # buffer west of dff: E face ck against dff W ck
     b = leaves["buf"]
     dff_bb = placed["dff"]["bb"]
-    bx = dff_bb.left - b["bb0"].left
-    by = dff_bb.top + BUF_DFF_GAP - b["bb0"].bottom
+    # align ckp Y: buf ckp leaf y → place so pin Y matches dff ckp
+    dck = placed["dff"]["pins"]["ckp"]
+    bck0 = b["pins0"]["ckp"]
+    by = dck[1] - bck0[1]
+    bx = dff_bb.left - BUF_DFF_GAP - b["bb0"].right
     placed["buf"] = place(b["cid"], bx, by, "buf", b["pins0"], rot=0)
 
-    # bias north of buffer (same width budget; nb_lo south into buf/dff) [HAND]
     bi = leaves["bias"]
     bix = placed["buf"]["bb"].left - bi["bb0"].left
     biy = placed["buf"]["bb"].top + BIAS_BUF_GAP - bi["bb0"].bottom
@@ -296,11 +283,6 @@ def build(stage: str) -> float:
     x_right = max(bb.right for bb in bbs)
     y_bot = min(bb.bottom for bb in bbs)
     y_top = max(bb.top for bb in bbs)
-    # Channels OUTSIDE the union bbox so M3 climbs never hit children [GUARD]
-    x_east0 = x_right + 1.0          # ck channel (2 tracks)
-    x_east1 = x_east0 + EAST_CH
-    x_sup0 = x_east1 + 1.0          # supply via columns (east of ck)
-    x_west0 = x_left - 1.0
 
     def nearest_face(tag, pname):
         bb = placed[tag]["bb"]
@@ -311,87 +293,88 @@ def build(stage: str) -> float:
         }
         return min(dists, key=dists.get)
 
-    def tap_to_mesh(pin, face, tag, y_m, x_ch, x_edge):
-        """Face → walk own perimeter to channel → M3 to mesh Y → via34 → M4.
-
-        Stay in the 1.5 µm apron of *this* child only, then enter the global
-        outside channel. No M4 verticals across foreign mesh Y.
-        """
-        own = tag.split("_")[0]
-        bb = placed[own]["bb"]
-        vx, vy = lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
-        # Target corner of own apron toward the channel
-        if x_ch < bb.left:
-            x_ap = bb.left - 1.5
-        else:
-            x_ap = bb.right + 1.5
-        if face == "S":
-            y_ap = bb.bottom - 1.5
-        elif face == "N":
-            y_ap = bb.top + 1.5
-        else:
-            # E/W: prefer the apron toward y_m to shorten the later climb
-            y_ap = bb.top + 1.5 if y_m >= 0.5 * (bb.top + bb.bottom) else (
-                bb.bottom - 1.5)
-        # Along-face then out: M3 only in own-apron / channel (not through body)
-        if face in ("N", "S"):
-            if abs(vy - y_ap) > 0.01:
-                m2_to_m3(vx, vy, f"{tag}_u0")
-                m3_v(vx, vy, y_ap, f"{tag}_ap")
-                m2_to_m3(vx, y_ap, f"{tag}_d0")
-                vy = y_ap
-            if abs(vx - x_ap) > 0.01:
-                m2_h(vx, vy, x_ap, f"{tag}_along")
-                vx = x_ap
-        else:
-            if abs(vx - x_ap) > 0.01:
-                m2_h(vx, vy, x_ap, f"{tag}_out")
-                vx = x_ap
-            if abs(vy - y_ap) > 0.01:
-                m2_to_m3(vx, vy, f"{tag}_u0")
-                m3_v(vx, vy, y_ap, f"{tag}_ap")
-                m2_to_m3(vx, y_ap, f"{tag}_d0")
-                vy = y_ap
-        # Now (vx,vy) is at own corner apron — H/V into global channel
-        if abs(vx - x_ch) > 0.01:
-            m2_h(vx, vy, x_ch, f"{tag}_to_ch")
-        m2_to_m3(x_ch, vy, f"{tag}_u")
-        m3_v(x_ch, vy, y_m, f"{tag}_m3")
-        via(vs3tm2, x_ch, y_m, f"{tag}_v3tm2")
-        tm2_h(x_ch, y_m, x_edge, f"{tag}_tm2feed")
-
-    # TM2 mesh stripes spanning cell X (over children; no leaf TM2) [HAND]
+    # Domains: one face via each; TM2 stripe at that pin Y (no TM2 V across
+    # foreign stripes — that shorted domains / TM2.b) [LVS/DRC].
     domains = [
-        ("gnd", None, "gnd"),
         ("vdd", "bias", "vdd"),
         ("vbuf", "buf", "vbuf"),
         ("vdv", "dff", "vdv"),
         ("vcv", "conv", "vcv"),
         ("vdg", "john", "vdg"),
     ]
-    y_mesh = {}
-    n_dom = len(domains)
-    span = max(y_top - y_bot, (n_dom + 1) * TM2_PITCH)
-    for i, (net, _tag, _pin) in enumerate(domains):
-        y_mesh[net] = y_bot + (i + 1) * (span / (n_dom + 1))
+    face_ports = {}
+    gnd_via_xy = []  # collect for west TM2 spine
 
-    # ---- power: TM2 mesh + outside-channel taps ----
+    def face_via_tm2(pin, face, tag):
+        """Face stub → jog out → TM2 via [GUARD].
+
+        Returns (pin_x, pin_y, via_x, via_y): M1 pin stays at face stub;
+        large TM2 via is jogged out.
+        """
+        px, py = lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
+        vx, vy = px, py
+        out = 1.2
+        if face == "N":
+            m2_to_m3(vx, vy, f"{tag}_u0")
+            m3_v(vx, vy, vy + out, f"{tag}_out")
+            vy = vy + out
+        elif face == "S":
+            m2_to_m3(vx, vy, f"{tag}_u0")
+            m3_v(vx, vy, vy - out, f"{tag}_out")
+            vy = vy - out
+        elif face == "E":
+            m2_h(vx, vy, vx + out, f"{tag}_out")
+            vx = vx + out
+            m2_to_m3(vx, vy, f"{tag}_u")
+        else:
+            m2_h(vx, vy, vx - out, f"{tag}_out")
+            vx = vx - out
+            m2_to_m3(vx, vy, f"{tag}_u")
+        via(vs3tm2, vx, vy, f"{tag}_v3tm2")
+        return px, py, vx, vy
+
+    # ---- power ----
     if stage_ge(stage, "power"):
-        print("power: TM2 mesh over cells + channel taps", flush=True)
-        for net, _tag, _pin in domains:
-            tm2_h(x_left, y_mesh[net], x_right, f"{net}_mesh")
-        x_gnd = x_west0 - 0.5 * BUS
+        print("power: TM2 face vias + per-pin-Y stripes", flush=True)
+        # Unique mesh Y + private west spine X per domain [LVS].
+        # Face via → that spine → mesh Y → H over cells.
+        x_mesh0 = x_left + TM2_HW + 0.5
+        x_mesh1 = x_right - TM2_HW - 0.5
+        y_track = {}
+        x_sp = {}
+        all_nets = ["gnd"] + [n for n, _, _ in domains]
+        for i, net in enumerate(all_nets):
+            y_track[net] = y_bot + (i + 1) * TM2_PITCH
+            x_sp[net] = x_left - (i + 1) * TM2_PITCH
+            tm2_h(x_mesh0, y_track[net], x_mesh1, f"{net}_mesh")
+
+        def feed_to_mesh(vx, vy, net, tag):
+            # M3 from face via → north apron → private spine → mesh [LVS]
+            xs = x_sp[net]
+            y_ap = y_top + 1.5 + all_nets.index(net) * BUS
+            m2_to_m3(vx, vy, f"{tag}_u1")
+            m3_v(vx, vy, y_ap, f"{tag}_to_ap")
+            box(m3, min(vx, xs) - HW, y_ap - HW,
+                max(vx, xs) + HW, y_ap + HW, f"{tag}_ap_h", "M3")
+            m3_v(xs, y_ap, y_track[net], f"{tag}_sp_v")
+            via(vs3tm2, xs, y_track[net], f"{tag}_sp_via")
+            tm2_h(xs, y_track[net], x_mesh0, f"{tag}_to_mesh")
+
+        for net, tag, pin in domains:
+            face = nearest_face(tag, pin)
+            px, py, vx, vy = face_via_tm2(
+                placed[tag]["pins"][pin], face, f"{tag}_{pin}")
+            feed_to_mesh(vx, vy, net, f"{tag}_{pin}")
+            face_ports[net] = (px, py)
         for tag in ("bias", "buf", "dff", "conv", "john"):
             face = nearest_face(tag, "gnd")
-            tap_to_mesh(placed[tag]["pins"]["gnd"], face, f"{tag}_gnd",
-                        y_mesh["gnd"], x_gnd, x_left)
-        for i, (net, tag, pin) in enumerate(domains[1:]):
-            face = nearest_face(tag, pin)
-            x_ch = x_sup0 + (0.5 + i) * SUP_VIA_PITCH
-            tap_to_mesh(placed[tag]["pins"][pin], face, f"{tag}_{pin}",
-                        y_mesh[net], x_ch, x_right)
+            px, py, vx, vy = face_via_tm2(
+                placed[tag]["pins"]["gnd"], face, f"{tag}_gnd")
+            feed_to_mesh(vx, vy, "gnd", f"{tag}_gnd")
+            gnd_via_xy.append((vx, vy, px, py))
+        face_ports["gnd"] = (gnd_via_xy[0][2], gnd_via_xy[0][3])
 
-    # ---- bias nb_lo → dff (east of ck channel; keep clear of gnd west spine) ----
+    # ---- bias nb_lo: bias E/S → dff W/S via west apron of dff only ----
     if stage_ge(stage, "bias"):
         print("bias nb_lo → dff", flush=True)
         a = placed["bias"]["pins"]["nb_lo"]
@@ -400,66 +383,48 @@ def build(stage: str) -> float:
         fb = nearest_face("dff", "nb_lo")
         xa, ya = lift_to_m2(a[0], a[1], "nb_a", face=fa)
         xb, yb = lift_to_m2(bpin[0], bpin[1], "nb_b", face=fb)
-        # private column east of ck, west of supply vias
-        x_nb = x_east1 + 0.5 * BUS
-        y_north = max(placed["bias"]["bb"].top, placed["buf"]["bb"].top) + 1.5
-        y_gap = placed["dff"]["bb"].top + 1.5
-        if fb == "E":
-            x_ent = placed["dff"]["bb"].right + 1.5
-        elif fb == "W":
-            x_ent = placed["dff"]["bb"].left - 1.5
-        else:
-            x_ent = x_nb
-        # bias face → north → east to x_nb → down to dff gap → into dff face
-        m2_to_m3(xa, ya, "nb_au0")
-        m3_v(xa, ya, y_north, "nb_ap")
-        m2_to_m3(xa, y_north, "nb_ad0")
-        m2_h(xa, y_north, x_nb, "nb_to_ch")
-        m2_to_m3(x_nb, y_north, "nb_au")
-        m3_v(x_nb, y_north, y_gap, "nb_av")
-        m2_to_m3(x_nb, y_gap, "nb_ad")
-        if abs(x_nb - x_ent) > 0.01:
-            m2_h(x_nb, y_gap, x_ent, "nb_gap")
-        m2_to_m3(x_ent, y_gap, "nb_eu")
-        m3_v(x_ent, y_gap, yb, "nb_edn")
-        m2_to_m3(x_ent, yb, "nb_ed")
-        if abs(x_ent - xb) > 0.01:
-            m2_h(x_ent, yb, xb, "nb_be")
+        # north of bias → west of stack → dff west face
+        y_n = placed["bias"]["bb"].top + 1.5
+        x_w = min(placed["bias"]["bb"].left, placed["dff"]["bb"].left) - 1.5
+        m2_to_m3(xa, ya, "nb_u0")
+        m3_v(xa, ya, y_n, "nb_ap")
+        m2_to_m3(xa, y_n, "nb_d0")
+        m2_h(xa, y_n, x_w, "nb_n")
+        m2_to_m3(x_w, y_n, "nb_u1")
+        m3_v(x_w, y_n, yb, "nb_v")
+        m2_to_m3(x_w, yb, "nb_d1")
+        m2_h(x_w, yb, xb, "nb_in")
 
-    # ---- buffer ck → dff: east ch → dff-conv gap → west face (no H through dff) ----
+    # ---- buffer ck gap stubs ----
     if stage_ge(stage, "buffer"):
-        print("buffer ckp/ckn → dff (east channel + gap)", flush=True)
-        for i, name in enumerate(("ckp", "ckn")):
-            x_ch = x_east0 + (0.5 + i) * SUP_VIA_PITCH
+        print("buffer ckp/ckn gap stubs", flush=True)
+        for name in ("ckp", "ckn"):
             pa = placed["buf"]["pins"][name]
             pb = placed["dff"]["pins"][name]
             xa, ya = lift_to_m2(pa[0], pa[1], f"{name}_a", face="E")
             xb, yb = lift_to_m2(pb[0], pb[1], f"{name}_b", face="W")
-            # use buf↔dff gap (not dff↔conv — reserved for ÷2) [LVS]
-            y_bus = placed["dff"]["bb"].top + 1.5 + i * SUP_VIA_PITCH
-            x_w = placed["dff"]["bb"].left - 1.5
-            m2_h(xa, ya, x_ch, f"{name}_ae")
-            m2_to_m3(x_ch, ya, f"{name}_au")
-            m3_v(x_ch, ya, y_bus, f"{name}_av")
-            m2_to_m3(x_ch, y_bus, f"{name}_ad")
-            m2_h(x_ch, y_bus, x_w, f"{name}_gap")
-            m2_to_m3(x_w, y_bus, f"{name}_wu")
-            m3_v(x_w, y_bus, yb, f"{name}_wv")
-            m2_to_m3(x_w, yb, f"{name}_wd")
-            m2_h(x_w, yb, xb, f"{name}_be")
+            # gap is clear — M2 H at each pin Y, M3 jog if Y differs
+            if abs(ya - yb) < 0.05:
+                m2_h(xa, ya, xb, f"{name}_stub")
+            else:
+                x_mid = 0.5 * (placed["buf"]["bb"].right
+                               + placed["dff"]["bb"].left)
+                m2_h(xa, ya, x_mid, f"{name}_a_gap")
+                m2_to_m3(x_mid, ya, f"{name}_u")
+                m3_v(x_mid, ya, yb, f"{name}_jog")
+                m2_to_m3(x_mid, yb, f"{name}_d")
+                m2_h(x_mid, yb, xb, f"{name}_b_gap")
 
-    # ---- dff ÷2 + qp/qn → conv ----
+    # ---- divider ÷2 + qp/qn → conv ----
     if stage_ge(stage, "divider"):
-        print("dff ÷2 feedback + qp/qn → conv", flush=True)
+        print("dff ÷2 + qp/qn → conv", flush=True)
         for i, (q, d_in, c_pin) in enumerate((
                 ("qn", "dp", "dn"),
                 ("qp", "dn", "dp"),
         )):
             y_bus = placed["conv"]["bb"].top + 1.5 + i * BUS
-            x_col = placed["dff"]["bb"].right + 1.0 + i * BUS
-            # keep ÷2 cols out of east ck channel if possible
-            if x_col >= x_east0:
-                x_col = placed["dff"]["bb"].left - 1.0 - i * BUS
+            x_col = max(placed["dff"]["bb"].right,
+                        placed["conv"]["bb"].right) + 1.0 + i * BUS
             for pname, face, cell in (
                     (q, "S", "dff"), (d_in, "S", "dff"), (c_pin, "N", "conv")):
                 px, py = placed[cell]["pins"][pname]
@@ -473,21 +438,17 @@ def build(stage: str) -> float:
             box(m2, x_col - HW, y_bus - HW, x_col + HW, y_bus + HW,
                 f"div_{q}_cap", "M2")
 
-    # ---- converter stage placeholder (cells already placed) ----
     if stage_ge(stage, "converter"):
-        print("converter placed (dp/dn wired in divider)", flush=True)
+        print("converter placed", flush=True)
 
-    # ---- y abut ----
+    # ---- y ----
     if stage_ge(stage, "y"):
         print("y: conv.y(S) → john.x_clk(N)", flush=True)
         pa = placed["conv"]["pins"]["y"]
         pb = placed["john"]["pins"]["x_clk"]
         xa, ya = lift_to_m2(pa[0], pa[1], "y_a", face="S")
         xb, yb = lift_to_m2(pb[0], pb[1], "y_b", face="N")
-        x_y = max(xa, xb) + BUS
-        # keep y col clear of john body
-        if x_y < placed["john"]["bb"].right + 1.0:
-            x_y = placed["john"]["bb"].right + 1.0 + BUS
+        x_y = placed["john"]["bb"].right + 1.0 + BUS
         if abs(xa - x_y) > 0.01:
             m2_h(xa, ya, x_y, "y_a_jog")
         m2_to_m3(x_y, ya, "y_au")
@@ -498,7 +459,7 @@ def build(stage: str) -> float:
 
     # ---- LO outs ----
     if stage_ge(stage, "lo_out"):
-        print("LO outs x_p* on S (matched stubs)", flush=True)
+        print("LO outs x_p* S stubs", flush=True)
         names = ["x_p0", "x_p1", "x_p2", "x_p3"]
         pins = [placed["john"]["pins"][n] for n in names]
         y_pin = min(p[1] for p in pins) - 4.0
@@ -513,64 +474,41 @@ def build(stage: str) -> float:
                 f"{name}_m1p", "M1")
             PF.place_pin(top, m1, m1pin, m1txt, xa, y_pin, name)
 
-    # ---- top ports ----
+    # ---- top ports: labels at face-via landings (no extra columns) ----
     if stage_ge(stage, "power"):
-        print("top supply ports on mesh", flush=True)
-        for i, net in enumerate(("vdd", "vbuf", "vdv", "vcv", "vdg")):
-            x_ch = x_sup0 + (0.5 + i) * SUP_VIA_PITCH
-            cx = x_sup0 + (0.5 + 5) * SUP_VIA_PITCH + 2.0 + i * BUS
-            yy = y_mesh[net]
-            tm2_h(x_ch, yy, cx, f"{net}_port_tm2")
-            via(vs3tm2, cx, yy, f"{net}_p3tm2")
-            via(vs23, cx, yy, f"{net}_p23")
-            via(vs12, cx, yy, f"{net}_p12")
-            box(m1, cx - 0.25, yy - 0.25, cx + 0.25, yy + 0.25,
+        print("top supply ports at face vias", flush=True)
+        for net, (vx, vy) in face_ports.items():
+            box(m1, vx - 0.25, vy - 0.25, vx + 0.25, vy + 0.25,
                 f"{net}_m1p", "M1")
-            PF.place_pin(top, m1, m1pin, m1txt, cx, yy, net)
-        gx = x_west0 - 3 * BUS - 2.0
-        gy = y_mesh["gnd"]
-        tm2_h(gx, gy, x_west0 - 0.5 * BUS, "gnd_port_tm2")
-        via(vs3tm2, gx, gy, "gnd_p3tm2")
-        via(vs23, gx, gy, "gnd_p23")
-        via(vs12, gx, gy, "gnd_p12")
-        box(m1, gx - 0.25, gy - 0.25, gx + 0.25, gy + 0.25, "gnd_m1p", "M1")
-        PF.place_pin(top, m1, m1pin, m1txt, gx, gy, "gnd")
+            PF.place_pin(top, m1, m1pin, m1txt, vx, vy, net)
 
     if stage_ge(stage, "bias"):
         for i, name in enumerate(("nbias", "en_lodiv")):
             p = placed["bias"]["pins"][name]
-            vx, vy = lift_to_m2(p[0], p[1], f"{name}_l", face="W")
-            x_col = x_left - 3.0 - (2 + i) * BUS
-            m2_h(vx, vy, x_col, f"{name}_bus")
-            via(vs12, x_col, vy, f"{name}_p12")
-            box(m1, x_col - 0.25, vy - 0.25, x_col + 0.25, vy + 0.25,
+            face = nearest_face("bias", name)
+            vx, vy = lift_to_m2(p[0], p[1], f"{name}_l", face=face)
+            # short stub north of bias for top pin (face apron)
+            y_p = placed["bias"]["bb"].top + 1.5 + i * BUS
+            m2_to_m3(vx, vy, f"{name}_u")
+            m3_v(vx, vy, y_p, f"{name}_up")
+            m2_to_m3(vx, y_p, f"{name}_d")
+            via(vs12, vx, y_p, f"{name}_p12")
+            box(m1, vx - 0.25, y_p - 0.25, vx + 0.25, y_p + 0.25,
                 f"{name}_m1p", "M1")
-            PF.place_pin(top, m1, m1pin, m1txt, x_col, vy, name)
+            PF.place_pin(top, m1, m1pin, m1txt, vx, y_p, name)
 
     if stage_ge(stage, "buffer") or stage_ge(stage, "full"):
         for i, name in enumerate(("tp", "tn")):
             p = placed["buf"]["pins"][name]
-            vx, vy = lift_to_m2(p[0], p[1], f"{name}_l", face="W")
-            # private west columns + private north Y (was tn|tp + M3.b) [LVS]
-            x_up = placed["buf"]["bb"].left - 1.5 - i * SUP_VIA_PITCH
-            x_col = x_west0 - (4 + i) * SUP_VIA_PITCH
-            y_pin = y_top + 3.0 + i * SUP_VIA_PITCH
-            if abs(vx - x_up) > 0.01:
-                m2_h(vx, vy, x_up, f"{name}_to_up")
-            m2_to_m3(x_up, vy, f"{name}_u0")
-            m3_v(x_up, vy, y_pin, f"{name}_up")
-            m2_to_m3(x_up, y_pin, f"{name}_d0")
-            m2_h(x_up, y_pin, x_col, f"{name}_bus")
-            via(vs12, x_col, y_pin, f"{name}_p12")
-            via(vs23, x_col, y_pin, f"{name}_p23")
-            box(m2, x_col - HW, y_pin - HW, x_col + HW, y_pin + HW,
-                f"{name}_m2p", "M2")
-            box(m1, x_col - 0.25, y_pin - 0.25, x_col + 0.25, y_pin + 0.25,
+            face = nearest_face("buf", name)
+            vx, vy = lift_to_m2(p[0], p[1], f"{name}_l", face=face)
+            # west face of buffer — pin stays at face (VCO side)
+            box(m1, vx - 0.25, vy - 0.25, vx + 0.25, vy + 0.25,
                 f"{name}_m1p", "M1")
-            PF.place_pin(top, m1, m1pin, m1txt, x_col, y_pin, name)
+            PF.place_pin(top, m1, m1pin, m1txt, vx, vy, name)
 
     guard.check_top_shapes(top, [(m1, "M1"), (m2, "M2"), (m3, "M3"),
-                                 (m4, "M4"), (tm2, "TM2")])
+                                 (tm2, "TM2")])
     print(f"GUARD PASS children={len(guard.children)} "
           f"boxes={len(guard.parent_boxes)}", flush=True)
 
@@ -588,7 +526,7 @@ def build(stage: str) -> float:
                  "lo_johnson_uhf"):
         parts.append(open(os.path.join(OUT, f"{leaf}.spice")).read().rstrip())
     parts.append(
-        f"* {CELL} hierarchical LVS mesh [SCH]\n"
+        f"* {CELL} hierarchical LVS abut-mesh [SCH]\n"
         f".subckt {CELL} tp tn nbias en_lodiv "
         f"x_p0 x_p1 x_p2 x_p3 vbuf vdv vcv vdg vdd gnd\n"
         f"Xbias nbias en_lodiv nb_lo vdd gnd lo_bias\n"
@@ -600,7 +538,7 @@ def build(stage: str) -> float:
     )
     open(os.path.join(OUT, f"{CELL}.spice"), "w").write("\n".join(parts) + "\n")
     open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(
-        f"stage={stage}\narea={area:.5f}\nbb={bb}\nmesh=1\n")
+        f"stage={stage}\narea={area:.5f}\nbb={bb}\nabut_mesh=1\n")
     return area
 
 

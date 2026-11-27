@@ -1,0 +1,61 @@
+# P2.7.4c abut + face-via TM2 mesh stop — 2026-11-27 [TOOL]
+
+## Results vs pass criteria
+
+| Step | Result |
+|---|---|
+| Push ae88364 + 61e7ee5 | **PASS** — on `origin/main` |
+| decisions.md floorplan | **PASS** — recorded |
+| 1 Placement plan + keep-outs | **PASS** — plan written; inductor/art keep-outs noted (§8) |
+| 1 Leaf pin move | **not needed** for side abut (buf E ↔ dff W already) |
+| 2 Rebuild net groups | **STOP** at power — mega-short / guard |
+| 3–5 PEX / VHF / specs | **not done** |
+
+## Keep-outs [spec/p27-floorplan.md §8]
+
+| Keep-out | Finding |
+|---|---|
+| Inductor EM (NW) | LO band-top sits south of VCO — no overlap when placed per Option A [HAND] |
+| Chip-art TM2-free ≈0.9×1.0 mm | Phase 5 / synth-top check; die place must keep this cell’s TM2 out [HAND] |
+
+## What was tried (power stage)
+
+1. Buffer R0 west of dff R180 (ck gap stubs) — pins already face [GDS].
+2. TM2 vias on supply face pins; stripes over cells.
+3. Failures traced:
+   - TM2 V across foreign H stripes → domain shorts.
+   - Full-width TM2 at pin Y with shared west spine → `gnd|vbuf|vcv|…`.
+   - M3 climb from face to north apron through children → ParentChildGuard.
+
+Face via + over-cell TM2 mesh without a clear outside climb path still merges supplies or violates the guard.
+
+## Area [GDS]
+
+| Item | mm² |
+|---|---:|
+| Leaf sum | 0.19178 |
+| Target 1.3–1.5× | 0.249–0.288 |
+| Abut WIP (power) | **≈ 0.50** |
+
+Side abut (buf\|dff) forces width ≈ 439 µm + west spines → ~0.50 mm², above 0.25–0.29.
+
+## y-net / LO C
+
+| Net | C | tag |
+|---|---|---|
+| y planned | ≈190–196 fF | [PEX-RC×HAND] plan only |
+| LO phase | — | **not run** |
+
+## Decision needed
+
+1. Allow a **thin west M3 apron** (track-count spines) to reach unique TM2 mesh Y from face vias, accepting some width; continue LVS, **or**
+2. Move ck pins to N/S and put buffer **north** of dff (area ~0.27) with the same mesh rules, **or**
+3. Other supply scheme (channel M4/TM2 only, no over-cell mesh)?
+
+## Found, not done
+
+- Power unique LVS; buffer→full; fingers; render; PEX; VHF; §8 re-total; specs
+
+## Next run
+
+**P2.7.4c** continued after owner picks (1)/(2)/(3). After both tops pass: **P2.7.4d**.
