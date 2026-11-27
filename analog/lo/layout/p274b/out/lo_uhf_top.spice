@@ -6,7 +6,6 @@ Mtgn nb_lo en_lodiv nbias gnd sg13_lv_nmos w=4u l=0.13u
 Mtgp nb_lo en_n nbias vdd sg13_lv_pmos w=8u l=0.13u
 Mmpd nb_lo en_n gnd gnd sg13_lv_nmos w=2u l=0.13u
 .ends
-
 * P2.7.4b lo_buffer B2=4 [SCH] stage=full
 .subckt lo_buffer tp tn ckp ckn vbuf gnd
 Cccp x_bip tn cap_cmim w=8.100u l=8.100u m=1
@@ -38,7 +37,6 @@ Mxbopn ckn ckp gnd gnd sg13_lv_nmos w=1u l=0.13u
 Mxbonp ckp ckn vbuf vbuf sg13_lv_pmos w=2u l=0.13u
 Mxbonn ckp ckn gnd gnd sg13_lv_nmos w=1u l=0.13u
 .ends
-
 * P2.7.4c cml_dff_uhf = 2× cml_latch_uhf [SCH]
 * P2.7.4b cml_latch_uhf flat LVS [SCH]
 .subckt cml_latch_uhf dp dn ckp ckn qp qn nb_lo vdd gnd
@@ -58,7 +56,6 @@ Mdum gnd gnd gnd gnd sg13_lv_nmos w=16.5u l=0.13u
 Xm dp dn ckp ckn mid_p mid_n nb_lo vdv gnd cml_latch_uhf
 Xs mid_p mid_n ckn ckp qp qn nb_lo vdv gnd cml_latch_uhf
 .ends
-
 * P2.7.4b cml_conv = lo_converter [SCH] stage=full
 .subckt cml_conv dp dn y vcv gnd
 Cccap x_cip dp cap_cmim w=5.710u l=5.710u m=1
@@ -82,7 +79,6 @@ Mxcv3n x_cz x_cy gnd gnd sg13_lv_nmos w=3.0u l=0.13u
 Mxcv4p y x_cz vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
 Mxcv4n y x_cz gnd gnd sg13_lv_nmos w=4.5u l=0.13u m=2
 .ends
-
 * tspc_dff LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]
 .subckt tspc_dff d ck q vdg gnd
 Mxp1 nx1 d vdg vdg sg13_lv_pmos w=2u l=0.13u
@@ -143,8 +139,7 @@ Xr1 x_n1 x_clk x_p1 vdg gnd tspc_dff_r
 Xr2 x_n2 x_clk x_p2 vdg gnd tspc_dff_r
 Xr3 x_n3 x_clk x_p3 vdg gnd tspc_dff_r
 .ends
-
-* lo_uhf_top hierarchical LVS [SCH≡layout]
+* lo_uhf_top hierarchical LVS compact [SCH]
 .subckt lo_uhf_top tp tn nbias en_lodiv x_p0 x_p1 x_p2 x_p3 vbuf vdv vcv vdg vdd gnd
 Xbias nbias en_lodiv nb_lo vdd gnd lo_bias
 Xbuf tp tn ckp ckn vbuf gnd lo_buffer
@@ -152,3 +147,4 @@ Xdiv qn qp ckp ckn qp qn nb_lo vdv gnd cml_dff_uhf
 Xconv qp qn x_clk vcv gnd cml_conv
 Xjohn x_clk x_p0 x_p1 x_p2 x_p3 vdg gnd lo_johnson_uhf
 .ends
+

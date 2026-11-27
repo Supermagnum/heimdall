@@ -1,0 +1,69 @@
+# P2.7.4c band tops — compact placement stop [2026-11-23]
+
+## Results vs pass criteria
+
+| Step | Result |
+|---|---|
+| 1 Area breakdown (spread top) | **PASS** — leaves 0.19178; empty 58.5 % of 0.462 [GDS] |
+| 2 Compact plan | **PASS** — conv **R270** (leaf y is E → S); john R270; dff R180 |
+| 3 UHF net-group build | **STOP** — see stages / merges |
+| 4–6 PEX, VHF, specs/commit | **not done** |
+
+### Stage gates (merge = lay nets < sch nets)
+
+| Stage | DRC | sch/lay | Notes |
+|---|---|---|---|
+| power | PASS | 92/95 | opens-ok after private ring tracks |
+| bias | FAIL M2.b | 92/91 **MERGE** | after S-face escape change; **current stop** |
+| buffer | PASS (earlier) | 92/92 | after tp/tn + ring fixes |
+| divider+ | not clean | — | ÷2 vs vdv on S face; WIP |
+
+## Area [GDS]
+
+| Item | mm² |
+|---|---:|
+| Leaf sum | 0.19178 |
+| Rejected spread top | 0.46166 |
+| Compact WIP bbox | **~0.55–0.56** |
+
+Width ≈ bias\|buf\|dff (~500 µm); height ≈ john R270 + stack (~900 µm).
+
+## Compact placement (built)
+
+- john R270: x_clk N, phases S
+- conv R270: y S ↔ x_clk (Y_GAP 2 µm); dp/dn N
+- dff R180; buffer W of dff; bias W of buffer
+
+## Merges traced
+
+1. **Buffer (first):** shared M2 `y_ring_n` shorted `vbuf|vcv|vdg|vdv`; tp\|tn same XY. Fixed: private tracks; distinct tp/tn; tp/tn west of gnd corridors.
+2. **Divider:** S-face ÷2 strap crossed `vdv` (same face); also long S-face M2 from supply escape. Fix WIP: short S-face escape to cell edge + north climb; ÷2 join in gap east of dff.
+3. **Bias (current):** after (2) power change → 92/91 MERGE + M2.b. Cause not yet re-flooded.
+
+## y-net / LO C
+
+| Net | C | tag |
+|---|---|---|
+| y planned | ≈192 fF | [PEX-RC×HAND] plan only |
+| LO phase C | — | **not run** |
+
+## What failed / uncertain
+
+- Bias-stage merge after S-face power fix — needs net tracer again.
+- Area 0.55 ≫ 0.22–0.26 plan (buf beside dff).
+- VHF / PEX / specs / commit not started.
+
+## Decision needed
+
+1. Continue debugging bias/divider on this placement, **or** move buffer north of dff (VCO) to cut width and free the dff W face before more routing?
+2. OK to keep ~0.55 mm² if y ≤ 240 fF, or require a narrower re-place first?
+
+## Found, not done
+
+- Clear bias merge; finish divider → full; fingers; render
+- PEX y ≤ 240 fF; LO phase C vs 0.46°
+- VHF top; floorplan §8; spec updates; commits (ask first)
+
+## Next run
+
+**P2.7.4c** continued (bias merge + remaining stages) unless the owner chooses a re-place — then still P2.7.4c. After both tops pass: **P2.7.4d** divider post-layout checks.

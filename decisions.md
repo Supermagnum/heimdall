@@ -1337,6 +1337,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Built one net group at a time with DRC + both LVS tools after each; first merge stopped and
   traced.
 
+## 2026-11-27 — UHF top: missing device, footprint
+- lo_uhf_top DRC clean, no mega-shorts; unique LVS fails (layout 87 NMOS / 91 nets against 88 / 92).
+  Likely cause: y joined directly to x_clk where the schematic has a device between them. Fixed so
+  layout and schematic agree (layout corrected, or schematic corrected and re-simulated); the gap
+  is not accepted.
+- Footprint 0.599 mm² against 0.192 mm² of leaf cells not accepted. Supplies as a mesh on upper
+  metal over the cells, channels sized by track count; target ≈ 1.3–1.5 × the leaf sum.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

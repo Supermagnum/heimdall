@@ -11,7 +11,7 @@ y ≤ 240 fF (183.68 + margin) [PEX-RC×HAND].
 | cell | rot | effect on key pins |
 |---|---|---|
 | lo_johnson_uhf | **R270** (90° CW) | x_clk **N**; x_p0..3 **S** (mixer); vdg W; gnd E/S |
-| cml_conv | **R90** (90° CCW) | y **S**; dp/dn **N**; vcv W; gnd E |
+| cml_conv | **R270** (leaf y is E) | y **S**; dp/dn **N**; vcv E; gnd W |
 | cml_dff_uhf | **R180** | qp/qn **S**; ckp/ckn **W**; nb_lo E; gnd N |
 | lo_buffer | R0 | tp/tn W; ckp/ckn E; toward VCO (N) |
 | lo_bias | R0 | tucked W of buffer |
@@ -21,7 +21,7 @@ y ≤ 240 fF (183.68 + margin) [PEX-RC×HAND].
 ```
 N  [bias][ buffer ]          tp/tn to VCO
       [ dff R180 ]           ck: buffer E ↔ dff W (GAP abut)
-      [ conv R90 ]           qp/qn S → dp/dn N (GAP)
+      [ conv R270]           qp/qn S → dp/dn N (GAP)
       [ john R270]           y S ↔ x_clk N (Y_GAP ≤ 2 µm)
 S  x_p0..x_p3 on johnson S   matched stubs to top S pins
 ```

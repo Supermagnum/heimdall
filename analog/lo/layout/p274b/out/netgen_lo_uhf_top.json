@@ -1,0 +1,49 @@
+Flattening unmatched subcell lo_bias in circuit lo_uhf_top (0)(1 instance)
+Flattening unmatched subcell lo_buffer in circuit lo_uhf_top (0)(1 instance)
+Flattening unmatched subcell cml_dff_uhf in circuit lo_uhf_top (0)(1 instance)
+Flattening unmatched subcell cml_latch_uhf in circuit lo_uhf_top (0)(2 instances)
+Flattening unmatched subcell cml_conv in circuit lo_uhf_top (0)(1 instance)
+Flattening unmatched subcell lo_johnson_uhf in circuit lo_uhf_top (0)(1 instance)
+Flattening unmatched subcell tspc_dff in circuit lo_uhf_top (0)(2 instances)
+Flattening unmatched subcell lo_inv_05_1 in circuit lo_uhf_top (0)(2 instances)
+Flattening unmatched subcell lo_nand2 in circuit lo_uhf_top (0)(4 instances)
+Flattening unmatched subcell tspc_dff_r in circuit lo_uhf_top (0)(4 instances)
+
+Class lo_uhf_top (0):  Merged 1 parallel devices.
+Subcircuit summary:
+Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
+-------------------------------------------|-------------------------------------------
+sg13_lv_pmos (66->65)                      |sg13_lv_pmos (65)                          
+sg13_lv_nmos (89->87)                      |sg13_lv_nmos (87)                          
+cap_cmim (7)                               |cap_cmim (7)                               
+gnd (11)                                   |gnd (11)                                   
+Number of devices: 170                     |Number of devices: 170                     
+Number of nets: 92 **Mismatch**            |Number of nets: 91 **Mismatch**            
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
+
+---------------------------------------------------------------------------------------
+Net: vdv                                   |Net: vdv                                   
+  gnd/(end_a|end_b) = 4                    |  gnd/(end_a|end_b) = 5                    
+                                           |  sg13_lv_nmos/(drain|source) = 2          
+                                           |  sg13_lv_nmos/gate = 2                    
+                                           |  cap_cmim/bottom = 1                      
+                                           |                                           
+Net: qp                                    |(no matching net)                          
+  sg13_lv_nmos/gate = 2                    |                                           
+  sg13_lv_nmos/(drain|source) = 2          |                                           
+  gnd/(end_a|end_b) = 1                    |                                           
+  cap_cmim/bottom = 1                      |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Port matching may fail to disambiguate symmetries.
+
+Subcircuit pins:
+Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
+-------------------------------------------|-------------------------------------------
+Cell pin lists are equivalent.
+Device classes lo_uhf_top and lo_uhf_top are equivalent.
+
+Final result: Netlists do not match.
+Port matching may fail to disambiguate symmetries.
