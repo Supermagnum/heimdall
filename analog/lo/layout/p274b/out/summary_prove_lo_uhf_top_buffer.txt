@@ -1,6 +1,6 @@
 # lo_uhf_top stage=buffer
-- DRC: PASS []
+- DRC: FAIL ['M3.b']
 - KLayout: FAIL
 - netgen: FAIL
-- nets: sch=92 layout=97 no-merge [netgen]
-- stage_gate: PASS
+- nets: sch=92 layout=93 MERGE mega-short [netgen]
+- stage_gate: FAIL

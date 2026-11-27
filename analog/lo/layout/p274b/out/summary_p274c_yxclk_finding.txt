@@ -1,0 +1,52 @@
+# P2.7.4c step 1 — y / x_clk device finding [SCH / LVS]
+
+## Path between converter.y and johnson.x_clk
+
+In `lo_uhf_top.sch` / hierarchical LVS spice [SCH]:
+
+| instance | pin | net |
+|---|---|---|
+| xconv (lo_converter / cml_conv) | y | **x_clk** |
+| xjohn (lo_johnson_uhf) | x_clk | **x_clk** |
+
+Labels: `l_xconv_y lab=x_clk`, `l_xjohn_x_clk lab=x_clk`.
+
+**Devices between them: none.** Nets between them: the single net `x_clk`.
+No series MOSFET, resistor, or buffer sits between converter output and Johnson clock.
+
+## Converter output devices on that net (not “between”)
+
+From `cml_conv` [SCH]:
+
+| device | W / L | m | terminals |
+|---|---|---|---|
+| Mxcv4p | 9.0 µm / 0.13 µm | 2 | D=y(=x_clk), G=x_cz, S/B=vcv |
+| Mxcv4n | 4.5 µm / 0.13 µm | 2 | D=y(=x_clk), G=x_cz, S/B=gnd |
+
+These drive `y`; they are not series elements between `y` and `x_clk`.
+
+## Why PMOS counts match; NMOS 88 vs 87 before merge
+
+| side | PMOS | NMOS | nets |
+|---|---:|---:|---:|
+| sch (pre-merge) | 65 | 88 | 92 |
+| layout extract | 65 | 87 | 91 |
+| after parallel/series merge | 65 / 65 | 87 / 87 | 92 / 91 |
+
+- Mxcv4p `m=2` of W=9 → extract one W=18; netgen merges sch the same way → **PMOS always 65=65**.
+- Mxcv4n `m=2` of W=4.5 → extract one W=9; sch merges 2→1 → explains the **pre-merge +1 NMOS on sch**, not a missing drawn device.
+- Dummy `Mdum` W=16.5 (per latch, all terminals gnd) similarly parallel-combines (ext W=33).
+
+**Conclusion:** no NMOS is missing from the layout. The owner hypothesis “device between y and x_clk” does not match the schematic.
+
+## Which side is right
+
+**Schematic is right:** `y` and `x_clk` are one net. Layout must (and does) join them. Do **not** change the schematic or re-simulate floors/phase errors for this.
+
+Remaining unique-LVS fail is **layout nets 91 vs sch 92** after merge — one extra short elsewhere (present even before the y bridge in stage counts). Chase during mesh rebuild; gap not accepted.
+
+## Fix applied this step
+
+- None to schematic.
+- Keep layout y↔x_clk hard join.
+- Proceed to mesh footprint + rebuild to clear the residual net short and area.

@@ -13,28 +13,349 @@ Class lo_uhf_top (0):  Merged 1 parallel devices.
 Subcircuit summary:
 Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
 -------------------------------------------|-------------------------------------------
-sg13_lv_pmos (66->65)                      |sg13_lv_pmos (65)                          
-sg13_lv_nmos (89->87)                      |sg13_lv_nmos (87)                          
+sg13_lv_pmos (66->65)                      |sg13_lv_pmos (64) **Mismatch**             
+sg13_lv_nmos (89->87)                      |sg13_lv_nmos (85) **Mismatch**             
 cap_cmim (7)                               |cap_cmim (7)                               
-gnd (11)                                   |gnd (11)                                   
-Number of devices: 170                     |Number of devices: 170                     
-Number of nets: 92 **Mismatch**            |Number of nets: 91 **Mismatch**            
+gnd (11)                                   |(no matching element)                      
+(no matching element)                      |gnd|vdd (11)                               
+Number of devices: 170 **Mismatch**        |Number of devices: 167 **Mismatch**        
+Number of nets: 92 **Mismatch**            |Number of nets: 93 **Mismatch**            
 ---------------------------------------------------------------------------------------
 NET mismatches: Class fragments follow (with fanout counts):
 Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
 
 ---------------------------------------------------------------------------------------
-Net: vdv                                   |Net: vdv                                   
-  gnd/(end_a|end_b) = 4                    |  gnd/(end_a|end_b) = 5                    
-                                           |  sg13_lv_nmos/(drain|source) = 2          
-                                           |  sg13_lv_nmos/gate = 2                    
-                                           |  cap_cmim/bottom = 1                      
+Net: vdd                                   |Net: \$270                                 
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
+  sg13_lv_pmos/bulk = 2                    |  sg13_lv_pmos/(drain|source) = 1          
                                            |                                           
-Net: qp                                    |(no matching net)                          
-  sg13_lv_nmos/gate = 2                    |                                           
+Net: nb_lo                                 |Net: \$290                                 
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
+  sg13_lv_nmos/gate = 2                    |  sg13_lv_pmos/gate = 1                    
+                                           |  sg13_lv_pmos/(drain|source) = 1          
+                                           |  gnd|vdd/(end_a|end_b) = 1                
+                                           |                                           
+Net: lo_buffer:buf/x_bmp                   |Net: \$348                                 
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 2                    
+  sg13_lv_nmos/(drain|source) = 1          |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_pmos/gate = 1                    |                                           
+  sg13_lv_nmos/gate = 1                    |                                           
+                                           |                                           
+Net: lo_buffer:buf/x_bmn                   |Net: \$350                                 
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/gate = 2                    
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_nmos/(drain|source) = 1          |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_pmos/gate = 1                    |                                           
+  sg13_lv_nmos/gate = 1                    |                                           
+                                           |                                           
+Net: cml_dff_uhf:div/mid_p                 |Net: \$499                                 
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 1          
+  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_pmos/(drain|source) = 1          
+                                           |  sg13_lv_pmos/gate = 1                    
+                                           |  gnd|vdd/(end_a|end_b) = 1                
+                                           |                                           
+Net: cml_dff_uhf:div/mid_n                 |Net: \$454                                 
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 1          
+  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_pmos/(drain|source) = 1          
+                                           |  sg13_lv_pmos/gate = 1                    
+                                           |  gnd|vdd/(end_a|end_b) = 1                
+                                           |                                           
+Net: cml_conv:conv/x_cy                    |Net: \$331                                 
+  gnd/(end_a|end_b) = 1                    |  cap_cmim/bottom = 1                      
+  sg13_lv_pmos/(drain|source) = 1          |                                           
+  sg13_lv_nmos/(drain|source) = 1          |                                           
+  sg13_lv_pmos/gate = 1                    |                                           
+  sg13_lv_nmos/gate = 1                    |                                           
+                                           |                                           
+Net: gnd                                   |Net: \$334                                 
+  sg13_lv_nmos/(drain|source) = 59         |  cap_cmim/bottom = 1                      
+  sg13_lv_nmos/bulk = 87                   |                                           
+  sg13_lv_nmos/gate = 1                    |                                           
+                                           |                                           
+Net: tp                                    |Net: tp                                    
+  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
+                                           |                                           
+Net: tn                                    |Net: tn                                    
+  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
+                                           |                                           
+Net: ckp                                   |Net: \$339                                 
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
   sg13_lv_nmos/(drain|source) = 2          |                                           
-  gnd/(end_a|end_b) = 1                    |                                           
-  cap_cmim/bottom = 1                      |                                           
+  sg13_lv_pmos/gate = 1                    |                                           
+  sg13_lv_nmos/gate = 3                    |                                           
+                                           |                                           
+Net: ckn                                   |Net: \$340                                 
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(drain|source) = 2          |                                           
+  sg13_lv_pmos/gate = 1                    |                                           
+  sg13_lv_nmos/gate = 3                    |                                           
+                                           |                                           
+Net: lo_buffer:buf/x_bop                   |Net: \$303                                 
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
+  cap_cmim/bottom = 1                      |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |  cap_cmim/bottom = 1                      
+                                           |                                           
+Net: lo_buffer:buf/x_bon                   |Net: \$495                                 
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
+  cap_cmim/bottom = 1                      |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |  cap_cmim/bottom = 1                      
+                                           |                                           
+Net: cml_conv:conv/x_o2p                   |Net: \$451                                 
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
+  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_nmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
+                                           |                                           
+Net: vbuf                                  |Net: vbuf                                  
+  sg13_lv_pmos/(drain|source) = 10         |  sg13_lv_pmos/(drain|source) = 9          
+  sg13_lv_pmos/bulk = 10                   |  sg13_lv_pmos/bulk = 9                    
+                                           |                                           
+Net: qn                                    |Net: \$322                                 
+  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  cap_cmim/bottom = 1                      |  cap_cmim/top = 1                         
+                                           |                                           
+Net: qp                                    |Net: \$321                                 
+  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  cap_cmim/bottom = 1                      |  cap_cmim/top = 1                         
+                                           |                                           
+Net: vdv                                   |Net: vdv                                   
+  gnd/(end_a|end_b) = 4                    |  gnd|vdd/(end_a|end_b) = 4                
+                                           |                                           
+Net: lo_buffer:buf/x_bip                   |Net: \$347                                 
+  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |                                           
+                                           |                                           
+Net: lo_buffer:buf/x_mip                   |Net: \$503                                 
+  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
+                                           |                                           
+Net: lo_buffer:buf/x_bin                   |Net: \$461                                 
+  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
+                                           |                                           
+Net: lo_buffer:buf/x_min                   |Net: \$505                                 
+  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
+                                           |                                           
+Net: cml_conv:conv/x_cip                   |Net: \$463                                 
+  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
+                                           |                                           
+Net: cml_conv:conv/x_cbi                   |Net: \$345                                 
+  cap_cmim/top = 1                         |  sg13_lv_nmos/(drain|source) = 2          
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_pmos/gate = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_nmos/gate = 1                    |                                           
+                                           |                                           
+Net: cml_conv:conv/x_cin                   |Net: gnd|vdd                               
+  cap_cmim/top = 1                         |  sg13_lv_nmos/(drain|source) = 61         
+  gnd/(end_a|end_b) = 1                    |  sg13_lv_nmos/bulk = 85                   
+  sg13_lv_pmos/gate = 1                    |  sg13_lv_nmos/gate = 7                    
+  sg13_lv_nmos/gate = 1                    |  sg13_lv_pmos/(drain|source) = 5          
+                                           |  sg13_lv_pmos/gate = 1                    
+                                           |  sg13_lv_pmos/bulk = 2                    
+                                           |                                           
+Net: x_clk                                 |Net: \$2                                   
+  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 12                   
+  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_pmos/gate = 12                   
+  sg13_lv_pmos/gate = 12                   |                                           
+  sg13_lv_nmos/gate = 12                   |                                           
+                                           |                                           
+(no matching net)                          |Net: \$295                                 
+                                           |  sg13_lv_nmos/gate = 1                    
+                                           |  sg13_lv_pmos/gate = 1                    
+                                           |  gnd|vdd/(end_a|end_b) = 1                
+                                           |  cap_cmim/top = 1                         
+---------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------
+Net: cml_conv:conv/x_o2n                   |Net: \$304                                 
+  gnd/(end_a|end_b) = 1                    |  gnd|vdd/(end_a|end_b) = 1                
+  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
+  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/gate = 1                    
+  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/gate = 1                    
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
+
+---------------------------------------------------------------------------------------
+Instance: lo_buffer:buf/sg13_lv_pmos:xb1pp |Instance: sg13_lv_pmos:$214                
+  (drain,source) = (20,8)                  |  (drain,source) = (18,8)                  
+  gate = 4                                 |  gate = 4                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xbmpp |Instance: sg13_lv_pmos:$215                
+  (drain,source) = (20,5)                  |  (drain,source) = (18,8)                  
+  gate = 4                                 |  gate = 8                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xb2pp |Instance: sg13_lv_pmos:$216                
+  (drain,source) = (20,8)                  |  (drain,source) = (18,5)                  
+  gate = 5                                 |  gate = 4                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xb1np |Instance: sg13_lv_pmos:$217                
+  (drain,source) = (20,8)                  |  (drain,source) = (18,8)                  
+  gate = 4                                 |  gate = 4                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xbmnp |Instance: sg13_lv_pmos:$218                
+  (drain,source) = (20,5)                  |  (drain,source) = (161,18)                
+  gate = 4                                 |  gate = 5                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xb2np |Instance: sg13_lv_pmos:$219                
+  (drain,source) = (20,8)                  |  (drain,source) = (161,18)                
+  gate = 5                                 |  gate = 161                               
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xbxpp |Instance: sg13_lv_pmos:$220                
+  (drain,source) = (20,8)                  |  (drain,source) = (18,8)                  
+  gate = 8                                 |  gate = 8                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xbxnp |Instance: sg13_lv_pmos:$221                
+  (drain,source) = (20,8)                  |  (drain,source) = (18,5)                  
+  gate = 8                                 |  gate = 4                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xbopp |Instance: sg13_lv_pmos:$224                
+  (drain,source) = (20,8)                  |  (drain,source) = (161,18)                
+  gate = 8                                 |  gate = 5                                 
+  bulk = 20                                |  bulk = 18                                
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_pmos:xbonp |Instance: sg13_lv_nmos:$56                 
+  (drain,source) = (20,8)                  |  (drain,source) = (161,5)                 
+  gate = 8                                 |  gate = 4                                 
+  bulk = 20                                |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xb1pn |Instance: sg13_lv_nmos:$60                 
+  (drain,source) = (147,8)                 |  (drain,source) = (161,8)                 
+  gate = 4                                 |  gate = 4                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xbmpn |Instance: sg13_lv_nmos:$61                 
+  (drain,source) = (147,5)                 |  (drain,source) = (161,161)               
+  gate = 4                                 |  gate = 161                               
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xb2pn |Instance: sg13_lv_nmos:$115                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,8)                 
+  gate = 5                                 |  gate = 4                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xb1nn |Instance: sg13_lv_nmos:$116                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,8)                 
+  gate = 4                                 |  gate = 4                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xbmnn |Instance: sg13_lv_nmos:$118                
+  (drain,source) = (147,5)                 |  (drain,source) = (161,8)                 
+  gate = 4                                 |  gate = 8                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xb2nn |Instance: sg13_lv_nmos:$131                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,5)                 
+  gate = 5                                 |  gate = 4                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xbxpn |Instance: sg13_lv_nmos:$132                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,5)                 
+  gate = 8                                 |  gate = 4                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xbxnn |Instance: sg13_lv_nmos:$133                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,161)               
+  gate = 8                                 |  gate = 5                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xbopn |Instance: sg13_lv_nmos:$134                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,161)               
+  gate = 8                                 |  gate = 5                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: lo_buffer:buf/sg13_lv_nmos:xbonn |Instance: sg13_lv_nmos:$155                
+  (drain,source) = (147,8)                 |  (drain,source) = (161,8)                 
+  gate = 8                                 |  gate = 8                                 
+  bulk = 147                               |  bulk = 161                               
+                                           |                                           
+Instance: cml_dff_uhf:div/cml_latch_uhf:m/ |Instance: gnd|vdd:$226                     
+  (drain,source) = (147,147)               |  (end_a,end_b) = (4,4)                    
+  gate = 147                               |                                           
+  bulk = 147                               |                                           
+                                           |                                           
+Instance: cml_conv:conv/sg13_lv_nmos:xcapn |Instance: gnd|vdd:$227                     
+  (drain,source) = (147,8)                 |  (end_a,end_b) = (4,4)                    
+  gate = 4                                 |                                           
+  bulk = 147                               |                                           
+                                           |                                           
+Instance: cml_conv:conv/sg13_lv_nmos:xcbn  |Instance: gnd|vdd:$228                     
+  (drain,source) = (147,5)                 |  (end_a,end_b) = (5,4)                    
+  gate = 4                                 |                                           
+  bulk = 147                               |                                           
+                                           |                                           
+Instance: lo_buffer:buf/gnd:rfp            |Instance: gnd|vdd:$229                     
+  (end_a,end_b) = (8,4)                    |  (end_a,end_b) = (5,4)                    
+                                           |                                           
+Instance: lo_buffer:buf/gnd:rfmp           |Instance: gnd|vdd:$230                     
+  (end_a,end_b) = (5,4)                    |  (end_a,end_b) = (5,4)                    
+                                           |                                           
+Instance: lo_buffer:buf/gnd:rfn            |Instance: gnd|vdd:$232                     
+  (end_a,end_b) = (8,4)                    |  (end_a,end_b) = (8,4)                    
+                                           |                                           
+Instance: lo_buffer:buf/gnd:rfmn           |Instance: gnd|vdd:$233                     
+  (end_a,end_b) = (5,4)                    |  (end_a,end_b) = (8,4)                    
+                                           |                                           
+Instance: cml_dff_uhf:div/cml_latch_uhf:m/ |Instance: gnd|vdd:$234                     
+  (end_a,end_b) = (5,4)                    |  (end_a,end_b) = (5,4)                    
+                                           |                                           
+Instance: cml_dff_uhf:div/cml_latch_uhf:m/ |Instance: gnd|vdd:$235                     
+  (end_a,end_b) = (5,4)                    |  (end_a,end_b) = (8,4)                    
+                                           |                                           
+Instance: cml_dff_uhf:div/cml_latch_uhf:s/ |Instance: gnd|vdd:$236                     
+  (end_a,end_b) = (6,4)                    |  (end_a,end_b) = (5,4)                    
+                                           |                                           
+Instance: cml_dff_uhf:div/cml_latch_uhf:s/ |Instance: gnd|vdd:$231                     
+  (end_a,end_b) = (6,4)                    |  (end_a,end_b) = (7,4)                    
+                                           |                                           
+Instance: cml_conv:conv/gnd:rcap           |(no matching instance)                     
+  (end_a,end_b) = (8,4)                    |                                           
+                                           |                                           
+                                           |                                           
+Instance: cml_conv:conv/gnd:rcb            |(no matching instance)                     
+  (end_a,end_b) = (5,4)                    |                                           
+                                           |                                           
+                                           |                                           
+Instance: cml_conv:conv/gnd:rcan           |(no matching instance)                     
+  (end_a,end_b) = (7,4)                    |                                           
+                                           |                                           
 ---------------------------------------------------------------------------------------
 Netlists do not match.
 Port matching may fail to disambiguate symmetries.
@@ -42,8 +363,26 @@ Port matching may fail to disambiguate symmetries.
 Subcircuit pins:
 Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
 -------------------------------------------|-------------------------------------------
-Cell pin lists are equivalent.
+vdd                                        |(no pin, node is \$270)                    
+gnd                                        |(no pin, node is \$334)                    
+tp                                         |(no pin, node is \$331)                    
+tn                                         |tp **Mismatch**                            
+vbuf                                       |(no pin, node is \$295)                    
+vdv                                        |(no pin, node is \$345)                    
+x_p3                                       |(no pin, node is \$4)                      
+x_p2                                       |(no pin, node is \$5)                      
+x_p1                                       |(no pin, node is \$6)                      
+x_p0                                       |(no pin, node is \$7)                      
+en_lodiv                                   |en_lodiv                                   
+nbias                                      |nbias                                      
+vdg                                        |vdg                                        
+vcv                                        |vcv                                        
+(no pin, node is x_clk)                    |gnd|vdd                                    
+(no pin, node is x_clk)                    |tn                                         
+(no pin, node is x_clk)                    |vbuf                                       
+(no pin, node is x_clk)                    |vdv                                        
+---------------------------------------------------------------------------------------
+Cell pin lists for lo_uhf_top and lo_uhf_top altered to match.
 Device classes lo_uhf_top and lo_uhf_top are equivalent.
 
-Final result: Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Final result: Top level cell failed pin matching.

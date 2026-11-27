@@ -79,12 +79,12 @@ Circuit lo_uhf_top contains 171 device instances.
   Class: gnd                   instances:  11
 Circuit contains 92 nets.
 Contents of circuit 2:  Circuit: 'lo_uhf_top'
-Circuit lo_uhf_top contains 170 device instances.
-  Class: sg13_lv_pmos          instances:  65
-  Class: sg13_lv_nmos          instances:  87
+Circuit lo_uhf_top contains 167 device instances.
+  Class: sg13_lv_pmos          instances:  64
+  Class: sg13_lv_nmos          instances:  85
+  Class: gnd|vdd               instances:  11
   Class: cap_cmim              instances:   7
-  Class: gnd                   instances:  11
-Circuit contains 91 nets.
+Circuit contains 93 nets.
 
 Circuit was modified by parallel/series device merging.
 New circuit summary:
@@ -97,19 +97,19 @@ Circuit lo_uhf_top contains 170 device instances.
   Class: gnd                   instances:  11
 Circuit contains 92 nets.
 Contents of circuit 2:  Circuit: 'lo_uhf_top'
-Circuit lo_uhf_top contains 170 device instances.
-  Class: sg13_lv_pmos          instances:  65
-  Class: sg13_lv_nmos          instances:  87
+Circuit lo_uhf_top contains 167 device instances.
+  Class: sg13_lv_pmos          instances:  64
+  Class: sg13_lv_nmos          instances:  85
+  Class: gnd|vdd               instances:  11
   Class: cap_cmim              instances:   7
-  Class: gnd                   instances:  11
-Circuit contains 91 nets.
+Circuit contains 93 nets.
 
-Circuit 1 contains 170 devices, Circuit 2 contains 170 devices.
-Circuit 1 contains 92 nets,    Circuit 2 contains 91 nets. *** MISMATCH ***
+Circuit 1 contains 170 devices, Circuit 2 contains 167 devices. *** MISMATCH ***
+Circuit 1 contains 92 nets,    Circuit 2 contains 93 nets. *** MISMATCH ***
 
 
 Final result: 
-Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Top level cell failed pin matching.
+
 Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_lo_uhf_top.json" disabled
 LVS Done.

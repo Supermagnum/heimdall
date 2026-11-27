@@ -139,7 +139,7 @@ Xr1 x_n1 x_clk x_p1 vdg gnd tspc_dff_r
 Xr2 x_n2 x_clk x_p2 vdg gnd tspc_dff_r
 Xr3 x_n3 x_clk x_p3 vdg gnd tspc_dff_r
 .ends
-* lo_uhf_top hierarchical LVS compact [SCH]
+* lo_uhf_top hierarchical LVS mesh [SCH]
 .subckt lo_uhf_top tp tn nbias en_lodiv x_p0 x_p1 x_p2 x_p3 vbuf vdv vcv vdg vdd gnd
 Xbias nbias en_lodiv nb_lo vdd gnd lo_bias
 Xbuf tp tn ckp ckn vbuf gnd lo_buffer

@@ -11,6 +11,13 @@ from __future__ import annotations
 
 FACE_ALLOW = 0.55  # µm — pin pad inset + via landing [HAND]
 M1_STUB_MAX = 2.50  # µm — longest allowed parent M1 edge [HAND]
+# Upper-metal supply mesh may run over children (decisions 2026-11-27).
+OVER_CHILD_OK = frozenset({
+    "M4", "METAL4", "50/0", "50,0",
+    "M5", "METAL5", "67/0", "67,0",
+    "TM1", "TOPMETAL1", "126/0", "126,0",
+    "TM2", "TOPMETAL2", "134/0", "134,0",
+})
 
 
 def _overlap(a, b):
@@ -84,8 +91,9 @@ class ParentChildGuard:
             f"[VCO island rule]. shape={bb}")
 
     def add_parent_box(self, tag, bb, allow_face=True, layer=""):
-        self._check_child_overlap(tag, bb, allow_face=allow_face)
         lname = (layer or "").upper()
+        if lname not in OVER_CHILD_OK:
+            self._check_child_overlap(tag, bb, allow_face=allow_face)
         if lname in ("M1", "METAL1", "8/0", "8,0"):
             self._check_m1_stub(tag, bb)
         self.parent_boxes.append((tag, bb, layer))

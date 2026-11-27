@@ -1,0 +1,71 @@
+# P2.7.4c step 2 — UHF top mesh footprint plan (written before rebuild) [HAND]
+
+## Target
+
+| item | value | tag |
+|---|---|---|
+| Leaf sum | 0.19178 mm² | [GDS] |
+| Rejected corridor top | 0.599 mm² | [GDS] |
+| Target | **1.3–1.5 × leaf ≈ 0.249–0.288 mm²** | [HAND] |
+| Planned footprint | **≈ 0.27 mm²** (267 × 1005 µm) | [HAND] |
+
+## Supply method (owner 2026-11-27)
+
+- Supplies as an **upper-metal mesh over the cells**, not corridors beside them.
+- Leaves already use M4 (and some TM1 for MIM) [GDS] — parent **TopMetal2** mesh
+  (no leaf TM2) so stripes do not short leaf M4 fills.
+- Face stub (M1/M2) → M3 in a **track-count channel** → via_stack Metal3→TopMetal2
+  onto the domain’s TM2 stripe.
+- ParentChildGuard: M1/M2/M3 still face-only; **TM2 may overlap children** (mesh).
+- Domains never share metal: gnd, vdd, vbuf, vdv, vcv, vdg each own TM2 stripe.
+
+## Placement (N = VCO, S = mixer)
+
+```
+N  [bias | buffer R0]     tp/tn north; ck east channel ↓
+      [ dff R180 ]        ck W ← east ch; qp/qn S
+      [ conv R270 ]       dp/dn N; y S
+      [ john R270 ]       x_clk N; x_p0..3 S
+S  LO phases → south edge pins (matched stubs)
+```
+
+| cell | rot | reason |
+|---|---|---|
+| lo_johnson_uhf | R270 | x_clk N; phases S (mixer) |
+| cml_conv | R270 | y S (leaf y is E); dp/dn N |
+| cml_dff_uhf | R180 | qp/qn S; ckp/ckn W |
+| lo_buffer | R0 | north of dff (VCO); cut width vs west stack |
+| lo_bias | R0 | west of buffer |
+
+## Channels (track count → width)
+
+| channel | tracks | width [HAND] |
+|---|---:|---|
+| Y_GAP (conv↔john) | 1 (y) | 4 µm |
+| DFF_CONV_GAP | 2 (÷2 qp/qn buses) | 2×BUS+2 = 6 µm |
+| BUF_DFF_GAP (N/S abut) | 0 signal (ck via east) | 3 µm |
+| EAST_CH (ckp/ckn) | 2 | 2×BUS+1 = 5 µm |
+| BIAS_BUF (nb_lo) | 1 | BUS+1 = 3 µm |
+
+No west/east **supply** aprons (removed vs corridor build).
+
+## Area arithmetic [HAND]
+
+- Width ≈ max(dff 262.3, john_rot 208.9, conv_rot 92.3) + EAST_CH ≈ **267 µm**
+- Height ≈ buf 102.5 + GAP + dff 126 + DFF_CONV + conv_rot 172.4 + Y_GAP + john_rot 589.6
+  ≈ **1005 µm**
+- Area ≈ 267 × 1005 / 1e6 ≈ **0.268 mm²** ≈ **1.40 ×** leaf sum — inside 1.3–1.5×.
+
+## y-net C [HAND]
+
+Johnson x_clk **183.68 fF** [PEX-RC] + abut ≤ 4 µm M3 + 2 vias ≈ **+6–12 fF**
+→ **≈ 190–196 fF** ≪ 240 fF budget. UHF margin preserved.
+
+## LO outs
+
+Phases already on johnson S after R270: equal-length M3 stubs south to top S pins; no E→S detour.
+
+## Build order + prove
+
+power → bias → buffer → divider → converter → y → lo_out → full.
+After **each**: DRC (density waived) + KLayout LVS + netgen + pin fan-out. Stop at first hard merge.
