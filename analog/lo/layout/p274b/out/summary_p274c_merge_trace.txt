@@ -1,0 +1,39 @@
+# P2.7.4c merge traces [LVS / HAND / TOOL]
+
+## gnd | vbuf (vbuf stage) — FIXED
+
+**Join chain (three causes, sequential) [TOOL]:**
+
+1. **M2 H mid-gap abutment:** bias-gnd S-face and vbuf N-face M2 H in the
+   3 µm bias–buffer gap abutted at Y=181.54 (also M2.b) [TOOL].
+2. **M4 H × west column:** after M4 climb, vbuf M4 H to apron crossed the
+   continuous gnd west column at X≈-65.5 [TOOL].
+3. **Pin-X M4 V through children:** M4 drops at pin X overlapped lo_buffer
+   child M4 (0.64 µm²) and shared X with buf-gnd; lower-strap M4 V also
+   pierced upper full-width M4 straps [TOOL].
+
+**Fix [HAND]:** M3 H in the face channel to a **west-apron** column (no parent
+metal over children); M4 V only in the apron; M3 land pads at the column;
+via34 only at own landings. E-face (conv.vcv) drops east then M3 H along
+the south rail (M3 H west would cross the child — ParentChildGuard).
+
+## bias mega-short en_lodiv|gnd|nbias|vbuf|vdd|vdv — FIXED
+
+1. **nb_lo M3 V** at x≈x_left-1.5 crossed every supply M3 H [TOOL].
+   Fix: M3 V at `x_left - 3 - 6·4 - 2` (west of all apron columns).
+2. **nbias/en_lodiv M3 V** crossed vdd N-face M3 H at Y≈215.8 [TOOL].
+   Fix: top-pin stubs stay on **M2** only.
+
+## vdg | x_p0|x_p1|x_p2|x_p3 (lo_out) — FIXED
+
+**Cause:** LO-phase M3 V from the S-face lift up through Y≈-832.9 met vdg
+M3 H along that face [TOOL].
+
+**Fix:** LO outs use **M2** south from the face to private y_stub, then M2
+east (no M3 at face Y).
+
+## full stage (current stop)
+
+No `|` mega-short. Ports distinct [LVS]. DRC clean [DRC].
+netgen: sch 92 nets / 170 devices vs lay 91 / 168 — bridge-ok net count,
+**not** unique match. KLayout: Netlists don't match [LVS].

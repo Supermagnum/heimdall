@@ -1,0 +1,38 @@
+# P2.7.4c band-top supply domains [HAND / D21 / SCH]
+
+Source rail: **VR_ANA1** pad (LDO → 10 Ω → pad → board 100 nF). VCO, LO and
+charge pump feed from the pad side (`decisions.md` D21, `spec/p27-layout-notes.md`).
+
+## UHF / VHF top ports
+
+| net | used by | on-chip source | keep separate? | isolation reason |
+|---|---|---|---|---|
+| gnd | all leaves | analog gnd star (VR_ANA1 return) | yes (single gnd) | common return; star at synth top |
+| vbuf | lo_buffer | VR_ANA1 pad spur | **yes** | GHz CML buffer switching; local MIM/MOS bypass at tap [D21] |
+| vdv | cml_dff / cml_div3 | VR_ANA1 pad spur | **yes** | CML ÷2/÷3 latch supply; isolate from CMOS Johnson kick [HAND] |
+| vcv | cml_conv | VR_ANA1 pad spur | **yes** | Converter CMOS/CML edge; short spur to mixer side [HAND] |
+| vdg | lo_johnson_* | VR_ANA1 pad spur | **yes** | TSPC/CMOS Johnson largest di/dt; keep off CML taps [HAND] |
+| vdd | lo_bias | VR_ANA1 pad spur | **yes** | Bias/enable; quiet DC, not shared with GHz straps [HAND] |
+| nbias | lo_bias (in) | bias DAC / nbias bus | n/a (signal) | not a supply domain |
+| en_lodiv | lo_bias (in) | digital | n/a | control |
+
+VHF top uses the same net names and the same sources [SCH `lo_vhf_top.sch`].
+
+## Join proposal (band-top schematic)
+
+| option | action | when |
+|---|---|---|
+| A (proposed) | **No joins** at `lo_uhf_top` / `lo_vhf_top` — keep separate ports | default; star at VR_ANA1 pad / synth top |
+| B | Join vbuf+vdv+vcv+vdg+vdd → one `vdd_lo` port | only if pin count or floorplan forces it; loses per-block spur control |
+
+**This run:** Option A — no schematic join, no SVG/PDF re-export, no floor/phase re-run
+(no noise-path join). Same-rail identity is at the **VR_ANA1 pad**, not inside the
+band-top cell.
+
+## Layout strap rules (after gnd|vbuf fix) [TOOL]
+
+- Face escape: M3 H in the face **channel** (not over children) to a west-apron
+  column; E-face drops east then M3 along the south rail.
+- West apron: private M4 vertical per domain (pitch ≥ 4 µm); via34 lands onto
+  M3 pads at the column (foreign M4 V must not share M3 with another domain).
+- No pin-X M4 drops through leaf cells (overlapped child M4 → gnd|vbuf).

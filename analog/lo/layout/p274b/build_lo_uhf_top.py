@@ -296,56 +296,53 @@ def build(stage: str) -> float:
     gnd_cells = ("bias", "buf", "dff", "conv", "john")
     face_ports = {}
 
-    def escape_to_rail(pin, face, x_col, y_rail, tag, jog=2.0):
-        """Face pin → jog off face → west apron → M4 rail [HAND].
+    def m4_v(x, y0, y1, tag):
+        box(m4, x - HW, min(y0, y1) - HW, x + HW, max(y0, y1) + HW,
+            tag, "M4")
 
-        1) Lift face stub. 2) M3 further off-face by `jog` (private per
-        domain so gnd/vbuf M2 H never share a Y). 3) M2 H at that jog Y to
-        x_col. 4) M3 at x_col to y_rail.
+    def escape_to_rail(pin, face, x_col, y_rail, tag):
+        """Face → channel M3 to west apron → M4 V → M3 land [HAND].
+
+        gnd|vbuf join chain [LVS/TOOL]: M2 mid-gap; M4 H×column; pin-X M4
+        through child M4. Fix: M3 H in face channel to west apron; M4 V only
+        outside cells; M3 strap lands.
+
+        E-face (conv.vcv): M3 H west would cross the child (ParentChildGuard
+        75 µm). Fix: M3 V down the **east** side to y_rail, then M3 H along
+        the rail to x_col [GUARD].
         """
         px, py = lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
-        if face == "N":
-            y_j = py + jog
-        elif face == "S":
-            y_j = py - jog
-        elif face == "E":
-            m2_to_m3(px, py, f"{tag}_u")
-            m3_v(px, py, y_rail, f"{tag}_ev")
-            m2_to_m3(px, y_rail, f"{tag}_d")
-            m2_h(px, y_rail, x_col, f"{tag}_to_col")
-            m2_to_m3(x_col, y_rail, f"{tag}_u2")
-            via(vs34, x_col, y_rail, f"{tag}_v34")
-            box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
-                f"{tag}_m3p", "M3")
-            box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
-                f"{tag}_m4p", "M4")
-            return px, py
-        else:  # W
-            m2_h(px, py, x_col, f"{tag}_to_col")
-            m2_to_m3(x_col, py, f"{tag}_u")
-            m3_v(x_col, py, y_rail, f"{tag}_v")
-            via(vs34, x_col, y_rail, f"{tag}_v34")
-            box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
-                f"{tag}_m3p", "M3")
-            box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
-                f"{tag}_m4p", "M4")
-            return px, py
         m2_to_m3(px, py, f"{tag}_u")
-        m3_v(px, py, y_j, f"{tag}_jog")
-        m2_to_m3(px, y_j, f"{tag}_d")
-        m2_h(px, y_j, x_col, f"{tag}_to_col")
-        m2_to_m3(x_col, y_j, f"{tag}_u2")
-        m3_v(x_col, y_j, y_rail, f"{tag}_v")
-        via(vs34, x_col, y_rail, f"{tag}_v34")
-        box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
-            f"{tag}_m3p", "M3")
+        if face == "E":
+            # Stay east of the cell; drop to rail Y; M3 H to west column
+            m3_v(px, py, y_rail, f"{tag}_m3ev")
+            box(m3, min(px, x_col) - HW, y_rail - HW,
+                max(px, x_col) + HW, y_rail + HW, f"{tag}_m3eh", "M3")
+            via(vs34, x_col, y_rail, f"{tag}_land")
+            box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+                f"{tag}_m3land", "M3")
+            box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+                f"{tag}_m4land", "M4")
+            return px, py
+        # N/S/W: M3 H to west column at lift Y (channel / open)
+        box(m3, min(px, x_col) - HW, py - HW, max(px, x_col) + HW, py + HW,
+            f"{tag}_m3h", "M3")
+        via(vs34, x_col, py, f"{tag}_v34")
+        box(m3, x_col - HW, py - HW, x_col + HW, py + HW,
+            f"{tag}_m3c", "M3")
+        box(m4, x_col - HW, py - HW, x_col + HW, py + HW,
+            f"{tag}_m4c", "M4")
+        m4_v(x_col, py, y_rail, f"{tag}_m4v")
+        via(vs34, x_col, y_rail, f"{tag}_land")
         box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
-            f"{tag}_m4p", "M4")
+            f"{tag}_m4land", "M4")
+        box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+            f"{tag}_m3land", "M3")
         return px, py
 
     if stage_ge(stage, "gnd"):
-        print("power: channel M4 straps (per-domain)", flush=True)
-        x_apron0 = x_left - 2.0
+        print("power: west-apron M4 + M3 channel H + M3 straps", flush=True)
+        SUP_PITCH = 4.0
         active = []
         for net in SUPPLY_ORDER:
             if net == "gnd" or stage_ge(stage, net):
@@ -358,60 +355,30 @@ def build(stage: str) -> float:
         y_rail = {}
         x_col = {}
         for i, net in enumerate(active):
-            y_rail[net] = y_bot - 3.0 - i * BUS
-            x_col[net] = x_apron0 - 1.5 - i * BUS
-            m4_h(x_col[net], y_rail[net], x_right + 2.0, f"{net}_strap")
-
-        def face_jog(tag, face, py, domain_i=0):
-            """Off-face jog Y that stays in the channel, not in a neighbor."""
-            bb = placed[tag]["bb"]
-            # Base 1.0 µm off-face; domain_i staggers within the channel.
-            base = 1.0 + domain_i * 0.5
-            if face == "N":
-                # stay below next cell above (if any)
-                y_lim = y_top + 2.0
-                for t2, p2 in placed.items():
-                    if t2 == tag:
-                        continue
-                    if p2["bb"].bottom > bb.top - 0.1:
-                        y_lim = min(y_lim, p2["bb"].bottom - 0.7)
-                return min(py + base, y_lim)
-            if face == "S":
-                y_lim = y_bot - 2.0
-                for t2, p2 in placed.items():
-                    if t2 == tag:
-                        continue
-                    if p2["bb"].top < bb.bottom + 0.1:
-                        y_lim = max(y_lim, p2["bb"].top + 0.7)
-                return max(py - base, y_lim)
-            return py
-
+            y_rail[net] = y_bot - 3.0 - i * SUP_PITCH
+            x_col[net] = x_left - 3.0 - i * SUP_PITCH
         if "gnd" in y_rail:
             for tag in gnd_cells:
                 face = nearest_face(tag, "gnd")
-                py0 = placed[tag]["pins"]["gnd"][1]
-                jog = abs(face_jog(tag, face, py0, 0) - py0)
-                if face == "S":
-                    jog = py0 - face_jog(tag, face, py0, 0)
                 px, py = escape_to_rail(
                     placed[tag]["pins"]["gnd"], face,
-                    x_col["gnd"], y_rail["gnd"], f"{tag}_gnd",
-                    jog=max(0.8, jog))
+                    x_col["gnd"], y_rail["gnd"], f"{tag}_gnd")
                 face_ports["gnd"] = (px, py)
 
-        for net, (tag, pin) in domain_pins.items():
+        for net, (tag, pin_name) in domain_pins.items():
             if net not in y_rail:
                 continue
-            face = nearest_face(tag, pin)
-            ji = active.index(net)
-            py0 = placed[tag]["pins"][pin][1]
-            y_j = face_jog(tag, face, py0, ji)
-            jog = abs(y_j - py0)
+            face = nearest_face(tag, pin_name)
             px, py = escape_to_rail(
-                placed[tag]["pins"][pin], face,
-                x_col[net], y_rail[net], f"{tag}_{pin}",
-                jog=max(0.8, jog))
+                placed[tag]["pins"][pin_name], face,
+                x_col[net], y_rail[net], f"{tag}_{pin_name}")
             face_ports[net] = (px, py)
+
+        # M3 straps at apron only (column X span), not under the cells
+        for net in active:
+            box(m3, x_col[net] - HW, y_rail[net] - HW,
+                x_col[net] + HW, y_rail[net] + HW,
+                f"{net}_strap", "M3")
 
     if stage_ge(stage, "bias"):
         print("bias nb_lo → dff", flush=True)
@@ -424,7 +391,9 @@ def build(stage: str) -> float:
         # Keep nb_lo bus Y clear of nbias/en_lodiv top-pin tracks
         # (same Y shorted en_lodiv|nbias|nb_lo) [LVS].
         y_n = placed["bias"]["bb"].top + 1.5 + 3.0 * BUS
-        x_w = min(placed["bias"]["bb"].left, placed["dff"]["bb"].left) - 1.5
+        # M3 V west of supply apron — was x_left-1.5 and crossed every
+        # supply M3 H → en_lodiv|gnd|nbias|vbuf|vdd|vdv [LVS/TOOL].
+        x_w = x_left - 3.0 - len(SUPPLY_ORDER) * 4.0 - 2.0
         m2_to_m3(xa, ya, "nb_u0")
         m3_v(xa, ya, y_n, "nb_ap")
         m2_to_m3(xa, y_n, "nb_d0")
@@ -504,8 +473,9 @@ def build(stage: str) -> float:
     if stage_ge(stage, "lo_out"):
         print("LO outs x_p* face stubs", flush=True)
         names = ["x_p0", "x_p1", "x_p2", "x_p3"]
-        # Private Y south of john, then east — never M2 along the S face
-        # (would kiss vdg face pad) [LVS].
+        # Private Y south of john, then east. Stay on M2 from the S-face
+        # lift down to y_stub — M3 V from the face met vdg M3 H at
+        # Y≈-832.9 → vdg|x_p0|…|x_p3 [LVS/TOOL].
         x0 = placed["john"]["bb"].right + 2.0
         for i, name in enumerate(names):
             px, py = placed["john"]["pins"][name]
@@ -513,9 +483,8 @@ def build(stage: str) -> float:
             xa, ya = lift_to_m2(px, py, f"{name}_p", face=face)
             y_stub = placed["john"]["bb"].bottom - 2.0 - i * BUS
             x_pin = x0 + i * BUS
-            m2_to_m3(xa, ya, f"{name}_u")
-            m3_v(xa, ya, y_stub, f"{name}_v")
-            m2_to_m3(xa, y_stub, f"{name}_d")
+            box(m2, xa - HW, min(ya, y_stub) - HW, xa + HW,
+                max(ya, y_stub) + HW, f"{name}_vs", "M2")
             m2_h(xa, y_stub, x_pin, f"{name}_e")
             via(vs12, x_pin, y_stub, f"{name}_p12")
             box(m1, x_pin - 0.25, y_stub - 0.25, x_pin + 0.25,
@@ -534,13 +503,13 @@ def build(stage: str) -> float:
             p = placed["bias"]["pins"][name]
             face = nearest_face("bias", name)
             vx, vy = lift_to_m2(p[0], p[1], f"{name}_l", face=face)
-            # Private X and Y per pin (W-face pins can share X after jog).
+            # Private X/Y; stay on M2 (no M3 V) — M3 V crossed vdd's N-face
+            # M3 H at Y≈215.8 → en_lodiv|nbias|vdd [LVS/TOOL].
             x_p = vx - 1.0 - i * BUS
             y_p = placed["bias"]["bb"].top + 1.5 + i * BUS
             m2_h(vx, vy, x_p, f"{name}_xj")
-            m2_to_m3(x_p, vy, f"{name}_u")
-            m3_v(x_p, vy, y_p, f"{name}_up")
-            m2_to_m3(x_p, y_p, f"{name}_d")
+            box(m2, x_p - HW, min(vy, y_p) - HW, x_p + HW,
+                max(vy, y_p) + HW, f"{name}_up", "M2")
             via(vs12, x_p, y_p, f"{name}_p12")
             box(m1, x_p - 0.25, y_p - 0.25, x_p + 0.25, y_p + 0.25,
                 f"{name}_m1p", "M1")

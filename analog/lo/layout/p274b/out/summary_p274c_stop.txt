@@ -1,0 +1,62 @@
+# P2.7.4c stop — 2026-11-28 [HAND]
+
+## Pass criteria vs result
+
+| Step | Criterion | Result |
+|------|-----------|--------|
+| 0 Commit last run | UHF not accepted, own commit | done earlier (b1f4e56) [GIT] |
+| 1 Supply domains | table + join proposal; Option A no sch joins | done — `summary_p274c_supply_domains.txt` [HAND] |
+| 2 gnd\|vbuf + vdg\|x_p* | trace + fix | **fixed** — see `summary_p274c_merge_trace.txt` [LVS/TOOL] |
+| 3 Net-group prove | DRC; KLayout+netgen unique at full; fingers; area | stages gnd→lo_out **stage_gate PASS**; **full FAIL** unique LVS [LVS] |
+| 4 PEX y/x_clk ≤240 fF; LO phase C / 0.46° | not run | blocked on full unique LVS [TOOL] |
+| 5 VHF top | same path | not started [HAND] |
+| 6 Specs / floorplan / commits | — | pending [HAND] |
+
+## Supply-domain table (Option A — no band-top joins) [HAND]
+
+See `summary_p274c_supply_domains.txt`. Domains stay separate at the band top;
+star at VR_ANA1 pad. Layout: west-apron M4 + M3 channel H + M3 lands.
+
+## Area [GDS]
+
+| Stage | area mm² |
+|-------|----------|
+| gnd | 0.32985 |
+| vbuf | 0.33532 |
+| full | **0.37003** |
+
+Target acceptance ≈0.33 mm² if y≤240 fF — **area above target** before PEX;
+compaction still required if area gate is hard [HAND].
+
+## y-net / LO-output C
+
+**Not measured** — PEX not run (full LVS unique match failed) [TOOL].
+
+## What failed / uncertain
+
+- **full LVS:** 170 vs 168 devices, 92 vs 91 nets; no port mega-short;
+  KLayout/netgen fail unique match [LVS].
+- **Area** 0.370 mm² > ≈0.33 mm² [GDS].
+- **PEX gates** and **VHF** not attempted [HAND].
+- Pin fan-out / render for the assembled top not re-run this stop [TOOL].
+
+## Decision needed
+
+1. Accept bridge-ok / chase the 2 missing layout devices before PEX?
+2. Compact apron / placement now (area), or PEX y first on current GDS
+   (informational, non-accept)?
+
+## Found, not done
+
+- Unique KLayout + netgen match on lo_uhf_top full
+- PEX-RC y/x_clk and LO phase C tables
+- VHF top prove + PEX
+- spec/p27-floorplan.md §8 die re-total; lo-divider-topology /
+  p27-layout-notes / phase2-plan §3 updates
+- Per-step commits for this job's delta (ask before commit)
+- SVG/PDF re-export (no schematic joins this run)
+
+## Next run
+
+**P2.7.4d** — divider post-layout checks (after UHF full unique LVS + y PEX
+gate, or as redirected by the area/LVS decision above).
