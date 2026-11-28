@@ -1359,6 +1359,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Buffer stacked north of cml_dff_uhf, ck pins moved to the N / S faces (both leaves re-proven);
   footprint target ≈ 0.27 mm².
 
+## 2026-11-28 — UHF top supplies fixed
+- Supply domains gnd, vbuf, vdv, vcv, vdg, vdd kept separate (star from the VR_ANA1 pad); gnd | vbuf
+  and vdg | x_p* merges fixed (cause recorded). Net groups gnd → lo_out pass; DRC clean.
+- Full unique LVS (91 / 92 nets, 168 / 170 devices) is resolved before PEX: m-weighted after-merge
+  counts and netgen's unmatched list decide whether it is a merge artefact or a real open.
+- Footprint 0.370 mm² [GDS] accepted for now; the y / x_clk gate (≤ 240 fF) decides compaction.
+
 ## 2026-11-28 — UHF top area, supply domains
 - Leaves with N / S clock pins accepted (lo_buffer ck 18.7 fF, cml_dff_uhf ck 40.5 fF [PEX-RC]).
 - UHF top footprint ≈ 0.33 mm² accepted if the y / x_clk gate (≤ 240 fF) passes after extraction;
