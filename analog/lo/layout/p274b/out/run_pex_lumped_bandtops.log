@@ -1,0 +1,92 @@
+=== lo_uhf_top ===
+stamped x_clk label at (-28.390,-243.110)
+lo_uhf_top: magic exit=0 ext=True spice=True
+WROTE /foss/designs/analog/lo/layout/p274b/out/pex_lumped_lo_uhf_top/pex_lumped.json
+=== lo_vhf_top ===
+stamped x_clk label at (-494.550,-196.135)
+lo_vhf_top: magic exit=0 ext=True spice=True
+WROTE /foss/designs/analog/lo/layout/p274b/out/pex_lumped_lo_vhf_top/pex_lumped.json
+# P2.7.4d — lumped PEX for lo_uhf_top / lo_vhf_top [PEX-RC]
+
+## Method
+
+- Magic flatten + `extract do resistance` + `ext2spice extresist on` (same family as VCO P2.7.3a) [TOOL].
+- **Wiring C** per port from `.ext` (substrate + coupling) [decisions 2026-11-20].
+- Couplings listed if ≥ **1 fF** [PEX-RC].
+- Series R: min metal stub (< 5 Ω) from bare port to `port.n*` [PEX-RC].
+- Post-layout sims use **schematic PDK devices** + these lumped C/R (not the full flattened RC graph) [PEX-RC lumped].
+
+## lo_uhf_top
+
+- C(y/x_clk) = **219.24 fF** [PEX-RC]
+- LVS unique: 170 devices / 92 nets [TOOL]
+- Magic PEX MOS count (flat): **225** [PEX-RC]
+- sch/LVS/PEX spice lines: 114 / 170 / 2760
+
+### Phase / LO wiring C
+
+| net | wiring C | unit | tag |
+|---|---:|---|---|
+| x_p0 | **24.034** | fF | [PEX-RC] |
+| x_p1 | **24.147** | fF | [PEX-RC] |
+| x_p2 | **24.145** | fF | [PEX-RC] |
+| x_p3 | **24.076** | fF | [PEX-RC] |
+
+### Couplings ≥ 1 fF (top 15)
+
+- `vdg`−`x_clk`: **19.68 fF** [PEX-RC]
+- `a_9104_n131410#`−`x_clk`: **9.17 fF** [PEX-RC]
+- `vdg`−`a_9104_n131410#`: **6.91 fF** [PEX-RC]
+- `vdv`−`vbuf`: **6.37 fF** [PEX-RC]
+- `vdg`−`a_19026_n129410#`: **6.26 fF** [PEX-RC]
+- `a_782_n159098#`−`x_p3`: **4.43 fF** [PEX-RC]
+- `a_10704_n159098#`−`x_p2`: **4.43 fF** [PEX-RC]
+- `a_20626_n159098#`−`x_p1`: **4.43 fF** [PEX-RC]
+- `a_30548_n159098#`−`x_p0`: **4.43 fF** [PEX-RC]
+- `vdg`−`x_p0`: **3.71 fF** [PEX-RC]
+- `vdg`−`x_p1`: **3.68 fF** [PEX-RC]
+- `vdg`−`x_p2`: **3.68 fF** [PEX-RC]
+- `vdg`−`x_p3`: **3.61 fF** [PEX-RC]
+- `vdg`−`a_n818_n129410#`: **3.07 fF** [PEX-RC]
+- `a_12099_22269#`−`vbuf`: **2.89 fF** [PEX-RC]
+
+## lo_vhf_top
+
+- C(y/x_clk) = **330.60 fF** [PEX-RC]
+- LVS unique: 262 devices / 141 nets [TOOL]
+- Magic PEX MOS count (flat): **379** [PEX-RC]
+- sch/LVS/PEX spice lines: 113 / 262 / 4413
+
+### Phase / LO wiring C
+
+| net | wiring C | unit | tag |
+|---|---:|---|---|
+| x_r1 | **48.217** | fF | [PEX-RC] |
+| x_r1b | **56.141** | fF | [PEX-RC] |
+| x_r2 | **49.687** | fF | [PEX-RC] |
+| x_r2b | **56.146** | fF | [PEX-RC] |
+| x_r3 | **51.944** | fF | [PEX-RC] |
+| x_r3b | **56.083** | fF | [PEX-RC] |
+| x_r4 | **57.232** | fF | [PEX-RC] |
+| x_r4b | **55.938** | fF | [PEX-RC] |
+
+### Couplings ≥ 1 fF (top 15)
+
+- `vdg`−`x_clk`: **19.21 fF** [PEX-RC]
+- `a_n85398_n18622#`−`vdg`: **8.56 fF** [PEX-RC]
+- `vdg`−`a_n97340_n18122#`: **6.84 fF** [PEX-RC]
+- `a_n48604_n18622#`−`vdg`: **6.15 fF** [PEX-RC]
+- `vdg`−`a_n11810_n18622#`: **5.95 fF** [PEX-RC]
+- `vdg`−`x_r1`: **4.95 fF** [PEX-RC]
+- `x_r3`−`x_r4`: **4.89 fF** [PEX-RC]
+- `vdd`−`a_94852_5396#`: **4.80 fF** [PEX-RC]
+- `x_r1b`−`a_102072_n18622#`: **4.43 fF** [PEX-RC]
+- `a_102072_n47188#`−`x_r4b`: **4.43 fF** [PEX-RC]
+- `x_r2`−`a_69778_n28144#`: **4.43 fF** [PEX-RC]
+- `a_69778_n47188#`−`x_r4`: **4.43 fF** [PEX-RC]
+- `a_102072_n37666#`−`x_r3b`: **4.43 fF** [PEX-RC]
+- `x_r3`−`a_69778_n37666#`: **4.43 fF** [PEX-RC]
+- `x_r2b`−`a_102072_n28144#`: **4.43 fF** [PEX-RC]
+
+
+WROTE /foss/designs/analog/lo/layout/p274b/out/summary_pex_lumped_bandtops.txt
