@@ -1359,6 +1359,17 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Buffer stacked north of cml_dff_uhf, ck pins moved to the N / S faces (both leaves re-proven);
   footprint target ≈ 0.27 mm².
 
+## 2026-11-28 — VHF band top
+- lo_vhf_top connectivity accepted (4259c02): Johnson at R0; DRC clean (density waived); KLayout LVS
+  and netgen unique (262 devices, 141 nets); fingers; render. Real shorts fixed (vbuf | vdg, ckp | ckn,
+  q2p | gnd). x_clk 330.49 fF ≤ 500 fF [PEX-RC].
+- 8-phase outputs not accepted yet: C 46.6–56.1 fF (≈ 20 % spread) gives Δφ 0.547° [HAND], which with
+  the 0.51° MC share leaves no margin to ≈ 1°. Phase routing is equalised (length, layer, dummy
+  length) to a few-percent mismatch.
+- Area 0.75850 mm² (divider 1.12956 mm²) accepted only if the die re-total with real numbers (VCO,
+  divider, PLL incl. loop filter, RX / TX estimate, pads, chip-art region) fits 2.5 × 2.5 mm with
+  margin; otherwise divider compaction or a die-size decision.
+
 ## 2026-11-28 — VHF top placement
 - lo_vhf_top first build (2a07452): 1.52 mm² [GDS] against ≈ 0.55–0.65 mm² planned, Johnson at R270;
   not accepted. Re-placed with the Johnson at R0 before LVS debug.
