@@ -1,0 +1,56 @@
+# P2.7.4c plan — lo_vhf_top [HAND / GDS / PEX-RC / SCH]
+
+Reuse UHF N-stack + channel straps (`build_lo_uhf_top.py` lessons in
+`spec/p27-layout-notes.md` and decisions 2026-11-28 UHF accepted):
+separate supply domains, no over-cell mesh, private clock tracks, BUF–divider
+gap ≥ 6 µm.
+
+## Cells (xschem lo_vhf_top)
+
+| role | leaf | area [GDS] | ports used |
+|------|------|------------|------------|
+| bias | lo_bias | 0.00184 mm² | nbias, en_lodiv, nb_lo, vdd, gnd |
+| buffer | lo_buffer | 0.01787 mm² | tp, tn, ckp, ckn, vbuf, gnd |
+| ÷3 | cml_div3_vhf | 0.07432 mm² | ckp, ckn, q2p, q2n, vref, nb_lo, vdv, gnd |
+| converter | cml_conv | 0.01591 mm² | dp, dn, y, vcv, gnd |
+| Johnson | lo_johnson_vhf | 0.23002 mm² | x_clk, x_r1..4, x_r1b..4b, vdg, gnd |
+| **leaf sum** | | **0.33996 mm²** | |
+
+## Placement
+
+- Buffer N of ÷3; ckp/ckn as mid-gap stubs on **private** Y/X tracks (BUF_DIV_GAP=6 µm).
+- Bias N of buffer (shared vdd/nb_lo).
+- Converter R270 S of ÷3 (q2p/q2n → dp/dn; short y S).
+- Johnson R270 S of converter (x_clk N; 8 phases S toward mixer edge).
+- Supplies: west-apron M4 + M3 channel H per domain (gnd, vbuf, vdv, vcv, vdg, vdd).
+
+## Footprint estimate [HAND]
+
+UHF assembled/leaf ≈ 0.371 / ~0.19 ≈ 2× with apron + buses.
+VHF leaf sum 0.340 → assembled **≈ 0.55–0.65 mm²** [HAND]. Johnson alone is
+0.230 mm²; width driven by ÷3 + Johnson after R270.
+
+## y / x_clk estimate [PEX-RC × HAND]
+
+| term | C | tag |
+|------|--:|---|
+| Johnson leaf x_clk | 319.93 fF | [PEX-RC] |
+| UHF top add (assembled−leaf) | ≈ 35 fF | [PEX-RC] |
+| **VHF assembled estimate** | **≈ 355 fF** | [HAND] |
+| Gate | ≤ 500 fF | [decisions / SCH] |
+| Margin | ≈ 145 fF | [HAND] |
+
+## LO 8-phase gate [HAND]
+
+Leaf wiring C already spans ≈ 23.6–47.6 fF (true vs complement pins)
+[PEX-RC]. Band-top uses equal-Manhattan private stubs (UHF method). Estimated
+Δφ with t_edge=50 ps, f_LO≈175 MHz max [DS]: report worst |ΔC|/C and Δφ vs
+≈ 1° (MC 0.51° already used). 50 ps is a gate only; P2.7.4d simulates
+extracted netlist.
+
+## Build order (prove after each)
+
+gnd → vbuf → vdv → vcv → vdg → vdd → bias → buffer → divider → converter →
+y → lo_out → full.
+
+Stop at first merge; trace; fix; record.

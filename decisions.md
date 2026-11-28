@@ -1359,6 +1359,17 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Buffer stacked north of cml_dff_uhf, ck pins moved to the N / S faces (both leaves re-proven);
   footprint target ≈ 0.27 mm².
 
+## 2026-11-28 — UHF band top accepted
+- lo_uhf_top accepted (f0eb61b): DRC clean (density waived); KLayout LVS and netgen unique (170
+  devices, 92 nets); fingers; render; 0.37106 mm² [GDS]. The earlier gap was a real ckp | ckn short in
+  the buffer–÷2 gap (fixed: 6 µm gap, private track per clock).
+- Gates [PEX-RC]: x_clk 219.17 fF ≤ 240 fF; LO phases 24.03–24.14 fF, mismatch 0.47 %, Δφ ≈ 0.02°
+  [HAND, 50 ps edge] ≤ 0.46°. No compaction.
+- Carry-forward: the 50 ps edge in the Δφ HAND estimate is a band-top gate only; P2.7.4d simulates
+  phase error on the extracted netlist. UHF y/x_clk margin is ≈ 21 fF (240 − 219.17); nothing else
+  may be added to y / x_clk at the synthesizer top.
+- Next: VHF band top, same method.
+
 ## 2026-11-28 — UHF top supplies fixed
 - Supply domains gnd, vbuf, vdv, vcv, vdg, vdd kept separate (star from the VR_ANA1 pad); gnd | vbuf
   and vdg | x_p* merges fixed (cause recorded). Net groups gnd → lo_out pass; DRC clean.
