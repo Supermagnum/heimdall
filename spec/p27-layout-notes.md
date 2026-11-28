@@ -1296,6 +1296,16 @@ gap was merge artefact (m×W matched). Fix: `BUF_DFF_GAP` 6 µm + private ck
 Y-tracks. Assembled y/x_clk **219.17 fF** ≤ 240; LO phases **24.03–24.14 fF**,
 \|ΔC\| **0.113 fF**, Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]. Next: `lo_vhf_top`.
 
+##### `lo_vhf_top` (2026-11-28) — unique LVS + y/LO PEX PASS [TOOL]
+
+Johnson **R0** (R270 1.52 mm² not accepted). Area **0.75850 mm²** [GDS] vs
+plan ≈ 0.55–0.65 (over). DRC (density waived) / KLayout LVS / netgen unique
+(262 / 141) / fingers (239×ng1+28×ng5) / render **PASS**. Fixes: vdg M4 gap
+drop (M3 crossed vbuf rail); q2 north-then-west + M4 west of apron
+(q2p\|gnd); dual private ck columns + Y (`BUF_DIV_GAP` 8 µm); *b east
+equalize (+90 µm). Cy **330.49 fF** ≤ 500; LO **40.28–56.06 fF**, Δφ
+**0.547°** ≤ 1.0° [PEX-RC/HAND]. Next: P2.7.4d post-layout checks.
+
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
 

@@ -1,0 +1,44 @@
+# P2.7.4c stop — lo_vhf_top Johnson R0 (2026-11-28)
+
+## Results vs pass criteria
+
+| Step | Result |
+|---|---|
+| 1 Plan R0 | Done. Area landed **0.75850 mm²** [GDS] vs plan ≈ 0.55–0.65 (over). |
+| 2 Stage proves | gnd…full: DRC clean (density waived); no mega-short after fixes. |
+| 3 Unique LVS | **PASS** — KLayout + netgen unique (262 devices, 141 nets) [TOOL]. |
+| Fingers / render | **PASS** (239×ng1 + 28×ng5); PNG written. |
+| 4 PEX-RC Cy | **330.49 fF** ≤ 500 **PASS** [PEX-RC]. |
+| 4 PEX-RC 8-ph | Δφ **0.547°** ≤ 1.0° **PASS** [PEX-RC/HAND, 50 ps / 175 MHz]. |
+| 5 Floorplan/specs | §8 + lo-divider-topology + p27-layout-notes + phase2-plan §3 updated. |
+
+## Unmatched-net finding
+
+Pre-fix named shorts (not merge artefacts):
+- **vbuf|vdg**: M3 V drop of john.vdg crossed full-width M3 south rail of vbuf → M4 gap drop.
+- **ckp|ckn**: shared face-X M3 V and/or shared pin-Y M2 H (R270 crossed pair) → dual private columns + private Y; BUF_DIV_GAP 8 µm.
+- **q2p|gnd**: q2 M4 column coincided with gnd apron x_col → columns west of supply apron.
+- Soft 141/139 during WIP was real shorts; final match uniquely 141=141.
+
+## Area / y-net / LO C
+
+- Area **0.75850 mm²** [GDS] (bb −699.95…804.93 × −299…205.03).
+- C(y/x_clk) **330.49 fF** [PEX-RC].
+- LO: x_r1…4 **46.55 / 48.33 / 50.73 / 56.06 fF**; x_r*b **40.28–40.54 fF**; Δφ **0.547°**.
+
+## Failed or uncertain
+
+- Footprint **over** plan 0.55–0.65 (≈ +0.11 mm²). Electrical gates PASS.
+- 50 ps edge HAND for Δφ is band-top only; P2.7.4d simulates extracted.
+
+## Decision needed
+
+- Accept `lo_vhf_top` at **0.75850 mm²** with Cy/Δφ PASS, or require compaction toward ≤ 0.65?
+
+## Found, not done
+
+- Owner acceptance of VHF top area overshoot.
+- P2.7.4d divider post-layout checks (extracted swing / Δφ sim).
+- Die place of both tops next to VCO island (coords).
+
+Next run: **P2.7.4d** (divider post-layout checks).

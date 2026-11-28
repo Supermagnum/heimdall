@@ -1,0 +1,43 @@
+# lo_vhf_top wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| x_clk | 255.152 | 75.334 | **330.486** | fF | [PEX-RC] | bound |
+| y | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
+| x_r1 | 30.255 | 16.290 | **46.545** | fF | [PEX-RC] | bound |
+| x_r2 | 28.815 | 19.517 | **48.333** | fF | [PEX-RC] | bound |
+| x_r3 | 29.369 | 21.356 | **50.725** | fF | [PEX-RC] | bound |
+| x_r4 | 38.197 | 17.863 | **56.060** | fF | [PEX-RC] | bound |
+| x_r1b | 28.368 | 11.914 | **40.281** | fF | [PEX-RC] | bound |
+| x_r2b | 28.593 | 11.847 | **40.440** | fF | [PEX-RC] | bound |
+| x_r3b | 28.747 | 11.784 | **40.531** | fF | [PEX-RC] | bound |
+| x_r4b | 28.904 | 11.636 | **40.540** | fF | [PEX-RC] | bound |
+| ckp | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
+| ckn | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
+| gnd | 0.000 | 496.400 | **496.400** | fF | [PEX-RC] | substrate_ref |
+
+## y / x_clk gate
+
+- Magic net name used: **x_clk** [PEX-RC]
+- C(y/x_clk) = **330.49 fF** [PEX-RC] vs ≤ **500 fF** → **PASS**
+
+## LO 8-phase outputs
+
+| phase | wiring C | unit | tag |
+|---|---:|---|---|
+| x_r1 | **46.545** | fF | [PEX-RC] |
+| x_r2 | **48.333** | fF | [PEX-RC] |
+| x_r3 | **50.725** | fF | [PEX-RC] |
+| x_r4 | **56.060** | fF | [PEX-RC] |
+| x_r1b | **40.281** | fF | [PEX-RC] |
+| x_r2b | **40.440** | fF | [PEX-RC] |
+| x_r3b | **40.531** | fF | [PEX-RC] |
+| x_r4b | **40.540** | fF | [PEX-RC] |
+
+- C_nom = **45.432 fF**, |ΔC|_max = **15.779 fF** (|ΔC|/C = **34.73 %**) [PEX-RC]
+- Estimated Δφ = 180° × (ΔC/C_nom) × (t_edge/T_lo) with t_edge=**50 ps**, f_LO=**175 MHz** → **0.547°** [HAND] vs 8-ph ≤ **1.0°** → **PASS**
+- Note: 50 ps edge is a band-top gate; P2.7.4d simulates extracted.

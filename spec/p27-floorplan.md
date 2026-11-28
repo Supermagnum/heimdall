@@ -262,9 +262,16 @@ one-die both bands.** Die re-total unchanged (VCO **0.4624** [GDS]).
 **P2.7.4c UHF top (2026-11-28) [GDS/LVS/PEX-RC]:** `lo_uhf_top` bbox
 **0.37106 mm²** [GDS]; DRC (density waived) / KLayout LVS / netgen unique /
 fingers / render **PASS**. Assembled y/x_clk **219.17 fF** ≤ 240; LO phase
-\|ΔC\| **0.113 fF** (0.47 %); Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]. Divider
-row so far: UHF top **0.37106** (includes bias+buffer+dff+conv+johnson+routing);
-VHF top not laid out. Die re-total still uses VCO **0.4624** [GDS]; synth
-island still fits ≈ 2.5 × 2.5 mm [HAND] pending VHF.
+\|ΔC\| **0.113 fF** (0.47 %); Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND].
+
+**P2.7.4c VHF top (2026-11-28) [GDS/LVS/PEX-RC]:** `lo_vhf_top` Johnson R0
+re-place (R270 1.52 mm² record rejected). Bbox **0.75850 mm²** [GDS] vs plan
+≈ 0.55–0.65 (over — owner decision). DRC (density waived) / KLayout LVS /
+netgen unique (262 devices, 141 nets) / fingers / render **PASS**. Cy/x_clk
+**330.49 fF** ≤ 500; LO 8-ph **40.28–56.06 fF**, \|ΔC\| **15.78 fF**, Δφ
+**0.547°** ≤ 1.0° [PEX-RC/HAND, 50 ps / 175 MHz]. Divider total both tops:
+**0.37106 + 0.75850 = 1.12956 mm²** [GDS]. Place next to VCO island (south).
+Die re-total still uses VCO **0.4624** [GDS]; synth island still fits
+≈ 2.5 × 2.5 mm [HAND].
 
 **Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX area after topology.

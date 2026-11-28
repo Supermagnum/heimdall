@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """P2.7.4c — lo_vhf_top N-stack + channel supply straps [SCH / 2026-11-28].
 
-Placement: buffer north of ÷3 (ck gap stubs); conv R270 south of ÷3;
-johnson R270 south (y short; 8 LO phases S). Supplies: M4 channel straps,
-one track per domain (no over-cell mesh). Lessons from lo_uhf_top:
+Re-place (decisions VHF top placement): johnson **R0** (phases E → mixer);
+buffer **east** of ÷3 (ckp/ckn are on ÷3 E-face); conv R0 west of johnson
+(short y). Supplies: M4 channel straps, no over-cell mesh. UHF lessons:
 private clock tracks, BUF_DIV_GAP ≥ 6 µm, M3 west apron escapes.
 
 Stages: gnd|vbuf|vdv|vcv|vdg|vdd|bias|buffer|divider|converter|y|lo_out|full
@@ -41,7 +41,7 @@ VIA_GAP = 0.70
 BUS = 2.0
 DIV_CONV_GAP = 2 * BUS + 2.0
 # 6 µm: same as UHF (ckp|ckn short at 3 µm) [LVS / decisions 2026-11-28]
-BUF_DIV_GAP = 6.0
+BUF_DIV_GAP = 8.0  # dual private columns + pitch; 6 µm was too tight [LVS]
 BIAS_BUF_GAP = GAP
 STAGES = ("gnd", "vbuf", "vdv", "vcv", "vdg", "vdd", "bias", "buffer",
           "divider", "converter", "y", "lo_out", "full")
@@ -249,37 +249,44 @@ def build(stage: str) -> float:
     d = leaves["div"]
     placed["div"] = place(d["cid"], 0.0, 0.0, "div", d["pins0"], rot=0)
 
+    # Buffer EAST of ÷3 at R270: leaf ckp/ckn are on S/E; R270 puts them on
+    # W facing ÷3's E-face clocks [GDS]. Gap ≥ 6 µm, private tracks.
     b = leaves["buf"]
-    bx = placed["div"]["pins"]["ckp"][0] - b["pins0"]["ckp"][0]
-    by = placed["div"]["bb"].top + BUF_DIV_GAP - b["bb0"].bottom
-    placed["buf"] = place(b["cid"], bx, by, "buf", b["pins0"], rot=0)
+    b_xmin, b_ymin, b_xmax, b_ymax = rot_bb_extents(b["bb0"], 270)
+    ck_rx, ck_ry = rot_xy(b["pins0"]["ckp"][0], b["pins0"]["ckp"][1], 270)
+    cn_rx, cn_ry = rot_xy(b["pins0"]["ckn"][0], b["pins0"]["ckn"][1], 270)
+    bx = placed["div"]["bb"].right + BUF_DIV_GAP - b_xmin
+    by = (0.5 * (placed["div"]["pins"]["ckp"][1]
+                 + placed["div"]["pins"]["ckn"][1])
+          - 0.5 * (ck_ry + cn_ry))
+    placed["buf"] = place(b["cid"], bx, by, "buf", b["pins0"], rot=270)
 
     bi = leaves["bias"]
     bix = placed["buf"]["bb"].left - bi["bb0"].left
     biy = placed["buf"]["bb"].top + BIAS_BUF_GAP - bi["bb0"].bottom
     placed["bias"] = place(bi["cid"], bix, biy, "bias", bi["pins0"], rot=0)
 
-    # conv R270 south of ÷3: dp/dn (leaf W) → N; y (leaf E) → S.
-    c = leaves["conv"]
-    c_xmin, _, c_xmax, c_ymax = rot_bb_extents(c["bb0"], 270)
-    data_x = 0.5 * (placed["div"]["pins"]["q2p"][0]
-                    + placed["div"]["pins"]["q2n"][0])
-    cx = data_x - 0.5 * (c_xmin + c_xmax)
-    cy = placed["div"]["bb"].bottom - DIV_CONV_GAP - c_ymax
-    placed["conv"] = place(c["cid"], cx, cy, "conv", c["pins0"], rot=270)
-
+    # john R0 south of ÷3. Keep right edge and top clear of buffer — a 3 µm
+    # butt joint shorted vbuf|vdg at the E-face/W-face [LVS bias stage].
     j = leaves["john"]
-    j_xmin, _, j_xmax, j_ymax = rot_bb_extents(j["bb0"], 270)
-    jy = placed["conv"]["bb"].bottom - Y_GAP - j_ymax
-    # Align john.x_clk (R270 → N) under conv.y (R270 → S). Centering under
-    # ÷3 left a ~105 µm X gap; the y M2/M3 jog shorted an extra net [LVS].
-    y_pin0 = c["pins0"]["y"]
-    y_rx, y_ry = rot_xy(y_pin0[0], y_pin0[1], 270)
-    conv_y_x = placed["conv"]["ox"] + y_rx
-    clk0 = j["pins0"]["x_clk"]
-    clk_rx, clk_ry = rot_xy(clk0[0], clk0[1], 270)
-    jx = conv_y_x - clk_rx
-    placed["john"] = place(j["cid"], jx, jy, "john", j["pins0"], rot=270)
+    JOHN_BUF_GAP = 8.0
+    jx = placed["buf"]["bb"].left - JOHN_BUF_GAP - j["bb0"].right
+    jy = placed["div"]["bb"].bottom - DIV_CONV_GAP - j["bb0"].top
+    j_top = jy + j["bb0"].top
+    clear = placed["buf"]["bb"].bottom - JOHN_BUF_GAP
+    if j_top > clear:
+        jy -= (j_top - clear)
+    placed["john"] = place(j["cid"], jx, jy, "john", j["pins0"], rot=0)
+
+    c = leaves["conv"]
+    clk = placed["john"]["pins"]["x_clk"]
+    cx = clk[0] - Y_GAP - c["pins0"]["y"][0]
+    cy = clk[1] - c["pins0"]["y"][1]
+    # Keep conv south of ÷3
+    c_top = cy + c["bb0"].top
+    if c_top > placed["div"]["bb"].bottom - GAP:
+        cy -= (c_top - (placed["div"]["bb"].bottom - GAP))
+    placed["conv"] = place(c["cid"], cx, cy, "conv", c["pins0"], rot=0)
 
     bbs = [p["bb"] for p in placed.values()]
     x_left = min(bb.left for bb in bbs)
@@ -306,17 +313,47 @@ def build(stage: str) -> float:
     gnd_cells = ("bias", "buf", "div", "conv", "john")
     face_ports = {}
 
-    def escape_to_rail(pin, face, x_col, y_rail, tag):
+    def escape_to_rail(pin, face, x_col, y_rail, tag, east_i=0):
         """Face → channel M3 to west apron → M4 V → M3 land [HAND / UHF].
 
-        E-face: do not drop M3 V through cells south of the pin (john under
-        conv is wider than conv → east drop hit john) [GUARD]. Jog east past
-        x_right first, then down in open space, then west along the rail.
+        E-face: jog east past x_right on a **per-net** column (shared x_e
+        shorted vbuf|vdg when buf and john both escape E) [LVS], then down,
+        then west along the rail to x_col.
         """
         px, py = lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
         m2_to_m3(px, py, f"{tag}_u")
         if face == "E":
-            x_e = x_right + 3.0
+            # Interior E-face (john next to buf): jog into the john–buf gap,
+            # then **M4** V to y_rail (not M3 — a M3 drop crossed the
+            # full-width M3 south rails of vbuf etc. at the same X →
+            # vbuf|vdg [LVS]), then M3 H along this net's rail to x_col.
+            if px < x_right - 2.0:
+                x_j = px + 2.0
+                box(m3, min(px, x_j) - HW, py - HW,
+                    max(px, x_j) + HW, py + HW, f"{tag}_m3ej", "M3")
+                via(vs34, x_j, py, f"{tag}_v34j")
+                box(m3, x_j - HW, py - HW, x_j + HW, py + HW,
+                    f"{tag}_m3j", "M3")
+                box(m4, x_j - HW, py - HW, x_j + HW, py + HW,
+                    f"{tag}_m4j", "M4")
+                m4_v(x_j, py, y_rail, f"{tag}_m4sv")
+                via(vs34, x_j, y_rail, f"{tag}_v34r")
+                box(m4, x_j - HW, y_rail - HW, x_j + HW, y_rail + HW,
+                    f"{tag}_m4r", "M4")
+                box(m3, x_j - HW, y_rail - HW, x_j + HW, y_rail + HW,
+                    f"{tag}_m3r", "M3")
+                box(m3, min(x_j, x_col) - HW, y_rail - HW,
+                    max(x_j, x_col) + HW, y_rail + HW, f"{tag}_m3eh", "M3")
+                via(vs34, x_col, y_rail, f"{tag}_land")
+                box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+                    f"{tag}_m3land", "M3")
+                box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+                    f"{tag}_m4land", "M4")
+                return px, py
+            # Frontier E-face (buf): drop east of x_right on M3, then H on
+            # this net's rail. Keep the H east-of-gap only via M4 if a later
+            # interior drop would cross — M4 interior path above avoids that.
+            x_e = x_right + 3.0 + east_i * 4.0
             box(m3, min(px, x_e) - HW, py - HW,
                 max(px, x_e) + HW, py + HW, f"{tag}_m3ee", "M3")
             m3_v(x_e, py, y_rail, f"{tag}_m3ev")
@@ -346,9 +383,8 @@ def build(stage: str) -> float:
     if stage_ge(stage, "gnd"):
         print("power: west-apron M4 + M3 channel H + M3 straps", flush=True)
         SUP_PITCH = 4.0
-        # Reserve south of johnson for 8-phase private Y tracks (drawn later
-        # at lo_out). Without this, phase M2 lands on supply apron [LVS/DRC].
-        LO_RESERVE = 2.0 + len(LO_PHASES) * BUS + 4.0
+        # Phases escape east (R0); keep a small south margin for apron clearance.
+        LO_RESERVE = 4.0
         y_bot_sup = y_bot - LO_RESERVE
         active = []
         for net in SUPPLY_ORDER:
@@ -367,18 +403,20 @@ def build(stage: str) -> float:
         if "gnd" in y_rail:
             for tag in gnd_cells:
                 face = nearest_face(tag, "gnd")
+                ei = active.index("gnd") if "gnd" in active else 0
                 px, py = escape_to_rail(
                     placed[tag]["pins"]["gnd"], face,
-                    x_col["gnd"], y_rail["gnd"], f"{tag}_gnd")
+                    x_col["gnd"], y_rail["gnd"], f"{tag}_gnd", east_i=ei)
                 face_ports["gnd"] = (px, py)
 
         for net, (tag, pin_name) in domain_pins.items():
             if net not in y_rail:
                 continue
             face = nearest_face(tag, pin_name)
+            ei = active.index(net) if net in active else 0
             px, py = escape_to_rail(
                 placed[tag]["pins"][pin_name], face,
-                x_col[net], y_rail[net], f"{tag}_{pin_name}")
+                x_col[net], y_rail[net], f"{tag}_{pin_name}", east_i=ei)
             face_ports[net] = (px, py)
 
         for net in active:
@@ -406,84 +444,95 @@ def build(stage: str) -> float:
         m2_h(x_w, yb, xb, "nb_in")
 
     if stage_ge(stage, "buffer"):
-        print("buffer ckp/ckn N/S gap stubs", flush=True)
+        # Dual private columns (one off each face) + private Y. A single
+        # mid-gap x_tr forced M3 V on the shared face X (same-face ckp/ckn)
+        # and H at crossed pin Y → ckp|ckn [LVS / netgen unmatched ckn].
+        print("buffer ckp/ckn E–W gap stubs", flush=True)
         CK_PITCH = 1.0
-        y_tr0 = (placed["div"]["bb"].top + VIA_GAP + 1.0)
-        x_base = min(
-            placed["buf"]["pins"]["ckp"][0], placed["buf"]["pins"]["ckn"][0],
-            placed["div"]["pins"]["ckp"][0], placed["div"]["pins"]["ckn"][0],
-        )
+        x_div0 = placed["div"]["bb"].right + VIA_GAP + 1.0
+        x_buf0 = placed["buf"]["bb"].left - VIA_GAP - 1.0
+        ys = []
+        for name in ("ckp", "ckn"):
+            ys.append(placed["buf"]["pins"][name][1])
+            ys.append(placed["div"]["pins"][name][1])
+        y_tr0 = min(ys) - 2.0
         for i, name in enumerate(("ckp", "ckn")):
             pa = placed["buf"]["pins"][name]
             pb = placed["div"]["pins"][name]
-            xa, ya = lift_to_m2(pa[0], pa[1], f"{name}_a", face="S")
-            xb, yb = lift_to_m2(pb[0], pb[1], f"{name}_b", face="N")
-            y_tr = y_tr0 + i * CK_PITCH
-            x_col = x_base - 1.0 - i * CK_PITCH
-            if y_tr >= placed["buf"]["bb"].bottom - VIA_GAP - HW:
+            fa = nearest_face("buf", name)
+            fb = nearest_face("div", name)
+            xa, ya = lift_to_m2(pa[0], pa[1], f"{name}_a", face=fa)
+            xb, yb = lift_to_m2(pb[0], pb[1], f"{name}_b", face=fb)
+            x_d = x_div0 + i * CK_PITCH
+            x_b = x_buf0 - i * CK_PITCH
+            y_tr = y_tr0 - i * CK_PITCH
+            if x_d >= x_b - 2 * HW - 0.21:
                 raise RuntimeError(
-                    f"ck track {name} y_tr={y_tr:.3f} hits buf face lift; "
+                    f"ck tracks meet x_d={x_d:.3f} x_b={x_b:.3f}; "
                     f"widen BUF_DIV_GAP")
-            if y_tr <= placed["div"]["bb"].top + VIA_GAP + HW:
-                raise RuntimeError(
-                    f"ck track {name} y_tr={y_tr:.3f} hits div face lift; "
-                    f"widen BUF_DIV_GAP")
+            # short face stubs at pin Y (do not span the gap), V on
+            # private columns, H only on private y_tr
             m2_to_m3(xa, ya, f"{name}_au")
-            m3_v(xa, ya, y_tr, f"{name}_av")
-            box(m2, xa - HW, y_tr - HW, xa + HW, y_tr + HW,
-                f"{name}_m2a", "M2")
-            m2_to_m3(xa, y_tr, f"{name}_ad")
-            if abs(xa - xb) > 0.05:
-                m2_h(xa, y_tr, x_col, f"{name}_a_gap")
-                box(m2, x_col - HW, y_tr - HW, x_col + HW, y_tr + HW,
-                    f"{name}_cap", "M2")
-                m2_h(x_col, y_tr, xb, f"{name}_b_gap")
-            elif abs(xa - xb) > 0.01:
-                m2_h(xa, y_tr, xb, f"{name}_gap")
-            box(m2, xb - HW, y_tr - HW, xb + HW, y_tr + HW,
-                f"{name}_m2b", "M2")
-            m2_to_m3(xb, y_tr, f"{name}_bu")
-            m3_v(xb, y_tr, yb, f"{name}_bv")
+            m2_h(xa, ya, x_b, f"{name}_a_stub")
+            m2_to_m3(x_b, ya, f"{name}_abu")
+            m3_v(x_b, ya, y_tr, f"{name}_abv")
+            m2_to_m3(x_b, y_tr, f"{name}_abd")
+            m2_h(x_b, y_tr, x_d, f"{name}_gap")
+            m2_to_m3(x_d, y_tr, f"{name}_bdu")
+            m3_v(x_d, y_tr, yb, f"{name}_bdv")
+            m2_to_m3(x_d, yb, f"{name}_bdd")
+            m2_h(x_d, yb, xb, f"{name}_b_stub")
             m2_to_m3(xb, yb, f"{name}_bd")
-            print(f"  {name} x_col={x_col:.3f} y_tr={y_tr:.3f}", flush=True)
+            print(f"  {name} x_d={x_d:.3f} x_b={x_b:.3f} y_tr={y_tr:.3f} "
+                  f"ya={ya:.3f} yb={yb:.3f}", flush=True)
 
     if stage_ge(stage, "divider"):
-        # q2* sit on ÷3 N-face [GDS]; route east then south to conv N.
+        # q2* on ÷3 N-face → conv W-face dp/dn [GDS].
+        # Never M2-H along the N-face (q2 / vref / vdv share Y →
+        # gnd|vcv|vdv|vref [LVS]). North stub, west above the cell, M4 V
+        # west of conv (M3 V crossed supply M3 rails), then in to conv.
         print("÷3 q2p/q2n → conv", flush=True)
+        # West of the supply apron M4 columns (x_col[gnd] ≈ x_left-3); a
+        # shared X with gnd M4 shorted q2p|gnd [LVS / netgen unmatched q2p].
+        x_sup_w = x_left - 3.0 - (len(SUPPLY_ORDER) - 1) * 4.0
         for i, (q, c_pin) in enumerate((
                 ("q2n", "dn"),
                 ("q2p", "dp"),
         )):
-            y_bus = placed["div"]["bb"].bottom - 1.5 - i * BUS
-            x_col = max(placed["div"]["bb"].right,
-                        placed["conv"]["bb"].right) + 1.0 + i * BUS
+            y_n = placed["div"]["bb"].top + 3.0 + i * BUS
+            x_w = x_sup_w - 2.0 - i * BUS
             fq = nearest_face("div", q)
             px, py = placed["div"]["pins"][q]
             vx, vy = lift_to_m2(px, py, f"div_{q}_q", face=fq)
-            tag = f"div_{q}_q"
-            m2_to_m3(vx, vy, f"{tag}_u")
-            # Go to east column at lift Y, then M3 V down to y_bus
-            m2_h(vx, vy, x_col, f"{tag}_to_e")
-            m2_to_m3(x_col, vy, f"{tag}_eu")
-            m3_v(x_col, vy, y_bus, f"{tag}_ev")
-            m2_to_m3(x_col, y_bus, f"{tag}_ed")
-            box(m2, x_col - HW, y_bus - HW, x_col + HW, y_bus + HW,
-                f"div_{q}_cap", "M2")
-            # converter N-face pin
             fc = nearest_face("conv", c_pin)
             cx, cy = placed["conv"]["pins"][c_pin]
             wx, wy = lift_to_m2(cx, cy, f"div_{q}_{c_pin}", face=fc)
-            t2 = f"div_{q}_{c_pin}"
-            m2_to_m3(wx, wy, f"{t2}_u")
-            m3_v(wx, wy, y_bus, f"{t2}_v")
-            m2_to_m3(wx, y_bus, f"{t2}_d")
-            if abs(wx - x_col) > 0.01:
-                m2_h(wx, y_bus, x_col, f"{t2}_bus")
+            tag = f"div_{q}"
+            m2_to_m3(vx, vy, f"{tag}_qu")
+            m3_v(vx, vy, y_n, f"{tag}_up")
+            m2_to_m3(vx, y_n, f"{tag}_nu")
+            m2_h(vx, y_n, x_w, f"{tag}_nw")
+            m2_to_m3(x_w, y_n, f"{tag}_wu")
+            via(vs34, x_w, y_n, f"{tag}_v34n")
+            box(m3, x_w - HW, y_n - HW, x_w + HW, y_n + HW,
+                f"{tag}_m3n", "M3")
+            box(m4, x_w - HW, y_n - HW, x_w + HW, y_n + HW,
+                f"{tag}_m4n", "M4")
+            m4_v(x_w, y_n, wy, f"{tag}_m4v")
+            via(vs34, x_w, wy, f"{tag}_v34c")
+            box(m4, x_w - HW, wy - HW, x_w + HW, wy + HW,
+                f"{tag}_m4c", "M4")
+            box(m3, x_w - HW, wy - HW, x_w + HW, wy + HW,
+                f"{tag}_m3c", "M3")
+            m2_to_m3(x_w, wy, f"{tag}_cd")
+            m2_h(x_w, wy, wx, f"{tag}_in")
+            m2_to_m3(wx, wy, f"{tag}_cu")
 
     if stage_ge(stage, "converter"):
         print("converter placed", flush=True)
 
     if stage_ge(stage, "y"):
+        # Short H: conv.y E → john.x_clk W (R0, same Y) [HAND].
         print("y: conv.y → john.x_clk", flush=True)
         pa = placed["conv"]["pins"]["y"]
         pb = placed["john"]["pins"]["x_clk"]
@@ -491,54 +540,41 @@ def build(stage: str) -> float:
         fb = nearest_face("john", "x_clk")
         xa, ya = lift_to_m2(pa[0], pa[1], "y_a", face=fa)
         xb, yb = lift_to_m2(pb[0], pb[1], "y_b", face=fb)
-        if abs(xa - xb) < 0.05:
-            m2_to_m3(xa, ya, "y_u")
-            m3_v(xa, ya, yb, "y_v")
-            m2_to_m3(xa, yb, "y_d")
+        if abs(ya - yb) < 0.05:
+            m2_h(xa, ya, xb, "y_h")
         else:
-            x_y = 0.5 * (xa + xb)
-            m2_h(xa, ya, x_y, "y_a_jog")
-            m2_to_m3(x_y, ya, "y_au")
-            m3_v(x_y, ya, yb, "y_v")
-            m2_to_m3(x_y, yb, "y_bd")
-            m2_h(x_y, yb, xb, "y_b_jog")
+            y_m = 0.5 * (ya + yb)
+            m2_to_m3(xa, ya, "y_au")
+            m3_v(xa, ya, y_m, "y_av")
+            m2_to_m3(xa, y_m, "y_ad")
+            m2_h(xa, y_m, xb, "y_h")
+            m2_to_m3(xb, y_m, "y_bu")
+            m3_v(xb, y_m, yb, "y_bv")
+            m2_to_m3(xb, yb, "y_bd")
 
     if stage_ge(stage, "lo_out"):
-        # S-face pins share Y; true phases only 1.5 µm apart [GDS]. Private Y
-        # south (spatial X order), then east. Equalize with extra EAST on the
-        # private track — south pads crossed other nets' H runs [LVS].
-        print("LO outs x_r* S→east stubs (8-phase, matched L)", flush=True)
-        x_edge = placed["john"]["bb"].right + 2.0
-        raw = []
-        for name in LO_PHASES:
+        # E-face phases (R0): private east stubs **past buf** (not into the
+        # john–buf gap). Leaf true vs complement C differed (~40 vs ~24 fF)
+        # with equal L → Δφ 1.13° [PEX-RC]; extra east length on *b.
+        print("LO outs x_r* E-face stubs (8-phase, C-equalize)", flush=True)
+        x_base = max(p["bb"].right for p in placed.values()) + 2.0
+        EXTRA_B = 90.0  # µm extra east on *b [HAND / PEX-RC]
+        lifts = []
+        for i, name in enumerate(LO_PHASES):
             px, py = placed["john"]["pins"][name]
             face = nearest_face("john", name)
             xa, ya = lift_to_m2(px, py, f"{name}_p", face=face)
-            raw.append((xa, name, ya))
-        raw.sort(key=lambda t: t[0])  # west → east
-        n = len(raw)
-        lifts = []
-        for i, (xa, name, ya) in enumerate(raw):
-            # West nets deepest: an eastbound H on a shallow track crosses
-            # every deeper net's vertical [LVS mega-short of all x_r*].
-            y_tr = placed["john"]["bb"].bottom - 2.0 - (n - 1 - i) * BUS
-            x_pin = x_edge + i * BUS
-            lifts.append((name, xa, ya, y_tr, x_pin))
-        manh = [
-            abs(ya - y_tr) + abs(x_pin - xa) for _, xa, ya, y_tr, x_pin in lifts
-        ]
-        l_max = max(manh)
-        for (name, xa, ya, y_tr, x_pin), l0 in zip(lifts, manh):
-            box(m2, xa - HW, min(ya, y_tr) - HW, xa + HW,
-                max(ya, y_tr) + HW, f"{name}_vs", "M2")
-            extra = l_max - l0
-            x_end = x_pin + extra
-            m2_h(xa, y_tr, x_end, f"{name}_e")
-            via(vs12, x_end, y_tr, f"{name}_p12")
-            box(m1, x_end - 0.25, y_tr - 0.25, x_end + 0.25,
-                y_tr + 0.25, f"{name}_m1p", "M1")
-            PF.place_pin(top, m1, m1pin, m1txt, x_end, y_tr, name)
-            print(f"  {name} L={l_max:.3f} pad_e={extra:.3f}", flush=True)
+            extra = EXTRA_B if name.endswith("b") else 0.0
+            x_end = x_base + i * BUS + extra
+            lifts.append((name, xa, ya, x_end, extra))
+        for name, xa, ya, x_end, extra in lifts:
+            m2_h(xa, ya, x_end, f"{name}_e")
+            via(vs12, x_end, ya, f"{name}_p12")
+            box(m1, x_end - 0.25, ya - 0.25, x_end + 0.25, ya + 0.25,
+                f"{name}_m1p", "M1")
+            PF.place_pin(top, m1, m1pin, m1txt, x_end, ya, name)
+            print(f"  {name} L={x_end - xa:.1f} extra={extra:.1f}",
+                  flush=True)
 
     if stage_ge(stage, "gnd"):
         print("top supply ports at face vias", flush=True)
@@ -563,16 +599,13 @@ def build(stage: str) -> float:
             PF.place_pin(top, m1, m1pin, m1txt, x_p, y_p, name)
 
     if stage_ge(stage, "divider") or stage_ge(stage, "full"):
-        # vref and vdv both on ÷3 N-face ~16 µm apart [GDS]. West jog →
-        # vdv|vref. North into buf–div gap at Y near ckp track (66.26) →
-        # vref|ckp [LVS]. Keep stub just above N-face, below ck Y-tracks.
+        # vref on ÷3 N-face near vdv [GDS]. Local north stub east of vref
+        # (not west across vdv) [LVS].
         p = placed["div"]["pins"]["vref"]
         face = nearest_face("div", "vref")
         vx, vy = lift_to_m2(p[0], p[1], "vref_l", face=face)
         x_p = vx + 2.0
-        # ckp y_tr0 = div.top+VIA_GAP+1.0; stay ≥0.21 below that M2
-        y_ck0 = placed["div"]["bb"].top + VIA_GAP + 1.0
-        y_p = min(vy + 0.5, y_ck0 - HW - 0.21 - HW)
+        y_p = vy + 1.0
         m2_h(vx, vy, x_p, "vref_xj")
         box(m2, x_p - HW, min(vy, y_p) - HW, x_p + HW,
             max(vy, y_p) + HW, "vref_up", "M2")

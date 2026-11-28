@@ -66,6 +66,7 @@ EXPECT: dict[str, list[int]] = {
     "lo_inv_4_8": [1, 1],
     # bias + buffer + dff + conv + johnson [GDS discover P2.7.4c]
     "lo_uhf_top": [1] * 155 + [5] * 14,
+    "lo_vhf_top": [1] * 239 + [5] * 28,
 }
 
 
