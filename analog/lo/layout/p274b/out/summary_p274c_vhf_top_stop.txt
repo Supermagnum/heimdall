@@ -1,0 +1,52 @@
+# P2.7.4c VHF band top — stop report [2026-11-28]
+
+## Results vs pass criteria
+
+| Step | Criterion | Result |
+|------|-----------|--------|
+| 1 Plan | written first | **PASS** `summary_plan_lo_vhf_top.txt` |
+| 2 Build + prove | DRC (density waived); KLayout+netgen unique; fingers; render; area | **IN PROGRESS** — DRC PASS through full; unique LVS **FAIL** |
+| 3 PEX gates | Cy ≤ 500 fF; 8-ph Δφ ≈ 1° [HAND] | **not started** (blocked by unique LVS) |
+| 4 Divider total / floorplan §8 | both tops | **not started** |
+| 5 Specs + commit | | plan + decisions committed; builder WIP |
+
+### Stage gates (partial / full)
+
+| stage | DRC | nets sch/lay | stage_gate |
+|-------|-----|--------------|------------|
+| gnd…bias, buffer, divider, y, lo_out | PASS | opens/bridge-ok | PASS |
+| full | PASS | 141 / 139 | **FAIL** (KLayout+netgen unique) |
+
+### Area / y / LO [GDS]
+
+- Assembled bbox area **1.52422 mm²** [GDS] (plan was ≈ 0.55–0.65 [HAND]).
+- Driver: `lo_johnson_vhf` R270 turns 1082 µm leaf width into height; east matched stubs add width.
+- y/LO PEX: **not run**.
+
+### Device inventory [LVS]
+
+- m*W nmos **233** / pmos **199.2** sch = lay [TOOL] → instance gap is S==D / parallel merge, not missing silicon.
+- Netgen after merge: **262 vs 258** devices, **141 vs 139** nets. No mega-short on ports.
+- Leaves alone (johnson, ÷3, conv, buffer, bias): DRC/KLayout/netgen **PASS**.
+
+### Failed / uncertain
+
+1. Unique LVS on `lo_vhf_top` (2-net gap; pin matching fail). Open vs naming vs residual soft-bridge bookkeeping TBD.
+2. Footprint ~2.5× plan — R270 johnson orientation likely wrong for VHF aspect ratio.
+3. 8-phase leaf C already imbalanced (≈ 23.6–47.6 fF) [PEX-RC]; band-top stubs matched L only.
+
+### Decision needed
+
+1. Re-place johnson **R0** (long axis horizontal) to cut area toward plan, then re-prove? Or accept tall R270 and continue unique-LVS debug first?
+2. Commit/push current VHF builder WIP?
+
+### Found, not done
+
+- Unique LVS fix; fingers/render; PEX Cy + 8-ph gates
+- Divider one-die total + `spec/p27-floorplan.md` §8 re-total
+- Spec updates (`lo-divider-topology`, `p27-layout-notes`, `phase2-plan` §3)
+- VHF top acceptance decision
+
+### Next run
+
+**P2.7.4c continued** — unique LVS on `lo_vhf_top` (and orientation/area if owner chooses). Then PEX. After both tops: **P2.7.4d**.
