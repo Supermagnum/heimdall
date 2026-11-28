@@ -1359,16 +1359,20 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Buffer stacked north of cml_dff_uhf, ck pins moved to the N / S faces (both leaves re-proven);
   footprint target ≈ 0.27 mm².
 
+## 2026-11-28 — VHF top and die accepted
+- lo_vhf_top accepted (4c9fb61): equal-length phase routing; unique LVS; 0.76004 mm² [GDS]; x_clk
+  330.49 fF. Phase C 48.2–57.2 fF (16.7 %, leaf Johnson spread); Δφ 0.263° [HAND] → 0.773° linear /
+  0.574° RSS with MC, ≤ ≈ 1°. Leaf Johnson matching only if the P2.7.4d simulated phase error
+  exceeds 1°.
+- Die re-total ≈ 4.92 mm² of 6.25 (21 % margin) accepted as provisional: RX / TX, PLL and pads are
+  [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
+  placement coordinates recorded.
+
 ## 2026-11-28 — VHF band top
 - lo_vhf_top connectivity accepted (4259c02): Johnson at R0; DRC clean (density waived); KLayout LVS
   and netgen unique (262 devices, 141 nets); fingers; render. Real shorts fixed (vbuf | vdg, ckp | ckn,
   q2p | gnd). x_clk 330.49 fF ≤ 500 fF [PEX-RC].
-- 8-phase outputs not accepted yet: C 46.6–56.1 fF (≈ 20 % spread) gives Δφ 0.547° [HAND], which with
-  the 0.51° MC share leaves no margin to ≈ 1°. Phase routing is equalised (length, layer, dummy
-  length) to a few-percent mismatch.
-- Area 0.75850 mm² (divider 1.12956 mm²) accepted only if the die re-total with real numbers (VCO,
-  divider, PLL incl. loop filter, RX / TX estimate, pads, chip-art region) fits 2.5 × 2.5 mm with
-  margin; otherwise divider compaction or a die-size decision.
+- 8-phase / area gates superseded by **VHF top and die accepted** (4c9fb61) above.
 
 ## 2026-11-28 — VHF top placement
 - lo_vhf_top first build (2a07452): 1.52 mm² [GDS] against ≈ 0.55–0.65 mm² planned, Johnson at R270;
