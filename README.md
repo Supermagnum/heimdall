@@ -4,6 +4,8 @@
 
 Chip art cell text remains **HEIMDALL X1** for this migration (repo name is heimdall).
 
+**Glossary:** [`docs/glossary.md`](docs/glossary.md) defines abbreviations and technical terms used in the specs, decisions, and summaries (design flow, layout, devices, circuits, performance, tools, D-numbers / P2 steps, and source tags on numbers).
+
 ## Chip art
 
 Standalone TopMetal2 cell (not placed on the die until Phase 5). Art text on the die is **HEIMDALL X1** (repo name: heimdall).
