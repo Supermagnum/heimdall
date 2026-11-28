@@ -259,4 +259,12 @@ UHF ÷2 latch stays outside. Per-band Cy: UHF need **223.68** ≤ budget **250**
 VHF need **359.93** ≤ budget **500** [PEX-RC×SCH×HAND]. **P2.7.4c packs
 one-die both bands.** Die re-total unchanged (VCO **0.4624** [GDS]).
 
+**P2.7.4c UHF top (2026-11-28) [GDS/LVS/PEX-RC]:** `lo_uhf_top` bbox
+**0.37106 mm²** [GDS]; DRC (density waived) / KLayout LVS / netgen unique /
+fingers / render **PASS**. Assembled y/x_clk **219.17 fF** ≤ 240; LO phase
+\|ΔC\| **0.113 fF** (0.47 %); Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]. Divider
+row so far: UHF top **0.37106** (includes bias+buffer+dff+conv+johnson+routing);
+VHF top not laid out. Die re-total still uses VCO **0.4624** [GDS]; synth
+island still fits ≈ 2.5 × 2.5 mm [HAND] pending VHF.
+
 **Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX area after topology.

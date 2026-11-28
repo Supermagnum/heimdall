@@ -64,6 +64,8 @@ EXPECT: dict[str, list[int]] = {
     # 10 inv x2 MOS: 2/4 p,n + 05_1 xc + 3_6 mid + 4_8 out + 1_2 ap [SCH]
     "lo_buffer": [1] * 20,
     "lo_inv_4_8": [1, 1],
+    # bias + buffer + dff + conv + johnson [GDS discover P2.7.4c]
+    "lo_uhf_top": [1] * 155 + [5] * 14,
 }
 
 

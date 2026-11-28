@@ -1,0 +1,41 @@
+=== prove stage=full ===
+=== build lo_uhf_top stage=full nstack-channel ===
+Technology SG13_dev is loaded.
+GRID : 0.01
+GRID inverse : 100.0
+EPSILON1  : 0.001
+EPSILON2  : 1e-9
+Success.
+  leaf bias pins=['en_lodiv', 'gnd', 'nb_lo', 'nbias', 'vdd']
+  leaf buf pins=['ckn', 'ckp', 'gnd', 'tn', 'tp', 'vbuf']
+  leaf dff pins=['ckn', 'ckp', 'dn', 'dp', 'gnd', 'nb_lo', 'qn', 'qp', 'vdv']
+  leaf conv pins=['dn', 'dp', 'gnd', 'vcv', 'y']
+  leaf john pins=['gnd', 'vdg', 'x_clk', 'x_p0', 'x_p1', 'x_p2', 'x_p3']
+  place dff rot=0 bb=(-60.3,-60.4;205.9,74.1)
+  place buf rot=0 bb=(29.0,80.1;202.9,182.8)
+  place bias rot=0 bb=(29.0,185.8;85.5,218.3)
+  place conv rot=270 bb=(158.1,-238.9;250.3,-66.4)
+  place john rot=270 bb=(-31.6,-832.4;177.2,-242.9)
+power: west-apron M4 + M3 channel H + M3 straps
+bias nb_lo → dff
+buffer ckp/ckn N/S gap stubs
+  ckp x_col=199.695 y_tr=75.784
+  ckn x_col=198.695 y_tr=76.784
+dff ÷2 + qp/qn → conv
+converter placed
+y: conv.y → john.x_clk
+LO outs x_p* face stubs
+  x_p0 L=9.550 pad=6.000
+  x_p1 L=9.550 pad=4.000
+  x_p2 L=9.550 pad=2.000
+  x_p3 L=9.550 pad=0.000
+top supply ports at face vias
+GUARD PASS children=5 boxes=549
+lo_uhf_top stage=full bbox (-89.535,-855.61;253.53,226.004); area 0.37106 mm² [GDS]
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py --path=/foss/designs/analog/lo/layout/p274b/out/lo_uhf_top.gds --topcell=lo_uhf_top --minimum_drc --run_dir=/foss/designs/analog/lo/layout/p274b/out/drc_lo_uhf_top --mp=2
+  exit 1; log /foss/designs/analog/lo/layout/p274b/out/drc_lo_uhf_top.log
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py --layout=/foss/designs/analog/lo/layout/p274b/out/lo_uhf_top.gds --netlist=/foss/designs/analog/lo/layout/p274b/out/lo_uhf_top.spice --topcell=lo_uhf_top --run_dir=/foss/designs/analog/lo/layout/p274b/out/lvs_lo_uhf_top --disable_tap_extraction --ignore_top_ports_mismatch --combine_devices --top_lvl_pins
+  exit 0; log /foss/designs/analog/lo/layout/p274b/out/lvs_klayout_lo_uhf_top.log
++ netgen -batch source /foss/designs/analog/lo/layout/p274b/out/netgen_lo_uhf_top.tcl
+  exit 0; log /foss/designs/analog/lo/layout/p274b/out/netgen_lo_uhf_top.log
+STAGE full: DRC=PASS KLayout=PASS netgen=PASS nets sch=92 lay=92 opens-ok

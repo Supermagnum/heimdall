@@ -1,0 +1,14 @@
+=== S==D in sch leaves ===
+lo_bias: 0 S==D of 5
+lo_buffer: 0 S==D of 20
+cml_dff_uhf: 1 S==D of 8
+  Mdum nmos W=16.5 L=0.13 D=S=gnd G=gnd B=gnd
+cml_conv: 0 S==D of 14
+lo_johnson_uhf: 0 S==D of 32
+cml_latch_uhf: 1 S==D of 8
+  Mdum nmos W=16.5 L=0.13 D=S=gnd G=gnd B=gnd
+=== S==D in layout extract ===
+extract: 1 S==D of 150
+  M$61 nmos W=33.0 D=S=gnd G=gnd
+
+Sch S==D count=2 — layout extract typically drops these (netgen device gap) [LVS]

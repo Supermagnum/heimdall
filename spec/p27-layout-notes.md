@@ -1287,6 +1287,16 @@ VHF M3 trunk + tight TSPC: area **0.23002 mm²**, x_clk **319.93 fF**; need
 Local buffers not required. `cml_div3_vhf` GAP=3: **0.07432 mm²** PASS.
 `cml_conv` reverted CKDRV=1: **0.01591 mm²** PASS. Next: band tops.
 
+##### `lo_uhf_top` (2026-11-28) — unique LVS + y/LO PEX PASS [TOOL]
+
+Area **0.37106 mm²** [GDS]; DRC (density waived) / KLayout LVS / netgen unique /
+fingers (155×ng1+14×ng5) / render **PASS**. Pre-fix 170 vs 168 devices /
+92 vs 91 nets: **ckp\|ckn** short in buffer–dff gap (shared-Y M2 H); device
+gap was merge artefact (m×W matched). Fix: `BUF_DFF_GAP` 6 µm + private ck
+Y-tracks. Assembled y/x_clk **219.17 fF** ≤ 240; LO phases **24.03–24.14 fF**,
+\|ΔC\| **0.113 fF**, Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]. Next: `lo_vhf_top`.
+
+
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
 
 Area **0.01783 mm²** [GDS]; DRC density waived / KLayout / netgen unique /

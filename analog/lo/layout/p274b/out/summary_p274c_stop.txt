@@ -1,62 +1,68 @@
-# P2.7.4c stop — 2026-11-28 [HAND]
+# P2.7.4c stop — 2026-11-28 (unique LVS + UHF PEX) [LVS / PEX-RC / GDS]
 
 ## Pass criteria vs result
 
 | Step | Criterion | Result |
 |------|-----------|--------|
-| 0 Commit last run | UHF not accepted, own commit | done earlier (b1f4e56) [GIT] |
-| 1 Supply domains | table + join proposal; Option A no sch joins | done — `summary_p274c_supply_domains.txt` [HAND] |
-| 2 gnd\|vbuf + vdg\|x_p* | trace + fix | **fixed** — see `summary_p274c_merge_trace.txt` [LVS/TOOL] |
-| 3 Net-group prove | DRC; KLayout+netgen unique at full; fingers; area | stages gnd→lo_out **stage_gate PASS**; **full FAIL** unique LVS [LVS] |
-| 4 PEX y/x_clk ≤240 fF; LO phase C / 0.46° | not run | blocked on full unique LVS [TOOL] |
-| 5 VHF top | same path | not started [HAND] |
-| 6 Specs / floorplan / commits | — | pending [HAND] |
+| 1 Unique LVS | KLayout + netgen match xschem; fingers; render | **PASS** [LVS/GDS] |
+| 2 PEX y/x_clk ≤240 fF; LO Δφ ≤0.46° | measured | **PASS** / **PASS** [PEX-RC/HAND] |
+| 3 VHF top same method | builder + prove + PEX | **not started** — no `build_lo_vhf_top.py` [HAND] |
+| 4 Specs / floorplan / commit | this stop | UHF numbers written; VHF die row open [HAND] |
 
-## Supply-domain table (Option A — no band-top joins) [HAND]
+## Unmatched-device / net finding (resolved) [LVS]
 
-See `summary_p274c_supply_domains.txt`. Domains stay separate at the band top;
-star at VR_ANA1 pad. Layout: west-apron M4 + M3 channel H + M3 lands.
+| Item | Finding |
+|------|---------|
+| 170 vs 168 devices (pre-fix) | **Merge artefact** after `ckp\|ckn` short: total m×W matched (n 255.3 / p 158.6); 2×Mdum W=16.5 → extract W=33; `m=2` → W×2; cross-couple collapsed when clocks shorted |
+| 92 vs 91 nets | **Real short:** sch net **ckn** had no layout counterpart; layout `$387` was `ckp\|ckn` [netgen json] |
+| Cause | Buffer→dff gap: shared-Y M2 H for `ckn` crossed `ckp` face-lift (pins 1–2 µm apart on N/S faces) [GDS] |
+| Fix | `BUF_DFF_GAP` 3→**6 µm**; private mid-gap Y + jog-X per clock (same pattern as `cml_dff_uhf` spine) [TOOL] |
+| After fix | devices **170=170**, nets **92=92**; netgen **Circuits match uniquely**; KLayout **PASS**; DRC non-density **[]**; fingers **155×ng1+14×ng5 PASS**; PNG written [LVS/DRC/GDS] |
+
+## y-net and LO-output C tables [PEX-RC]
+
+| net | wiring C | gate | result |
+|-----|----------|------|--------|
+| x_clk (y joined) | **219.17 fF** | ≤ 240 fF | **PASS** |
+| x_p0 | **24.027 fF** | — | — |
+| x_p1 | **24.140 fF** | — | — |
+| x_p2 | **24.138 fF** | — | — |
+| x_p3 | **24.069 fF** | — | — |
+
+| LO mismatch | value | gate | result |
+|-------------|-------|------|--------|
+| \|ΔC\|_max / C_nom | 0.113 fF / 24.094 fF = **0.47 %** | — | — |
+| Δφ [HAND] | **0.020°** (t_edge=50 ps, f_LO=480 MHz) | ≤ 0.46° I/Q | **PASS** |
+
+Detail: `summary_wiring_c_lo_uhf_top.txt`. Magic x_clk label stamped on PEX GDS only (LVS GDS unchanged).
 
 ## Area [GDS]
 
-| Stage | area mm² |
-|-------|----------|
-| gnd | 0.32985 |
-| vbuf | 0.33532 |
-| full | **0.37003** |
+| cell | area mm² |
+|------|----------|
+| lo_uhf_top full | **0.37106** |
 
-Target acceptance ≈0.33 mm² if y≤240 fF — **area above target** before PEX;
-compaction still required if area gate is hard [HAND].
-
-## y-net / LO-output C
-
-**Not measured** — PEX not run (full LVS unique match failed) [TOOL].
+Decision 2026-11-28: footprint accepted for now; y≤240 decides compaction. y **PASS** → no compaction required by that gate [HAND]. Still above earlier ≈0.33 sketch.
 
 ## What failed / uncertain
 
-- **full LVS:** 170 vs 168 devices, 92 vs 91 nets; no port mega-short;
-  KLayout/netgen fail unique match [LVS].
-- **Area** 0.370 mm² > ≈0.33 mm² [GDS].
-- **PEX gates** and **VHF** not attempted [HAND].
-- Pin fan-out / render for the assembled top not re-run this stop [TOOL].
+- **VHF top** not built this run (no assembler yet) [HAND].
+- Die re-total / divider total incomplete until VHF area exists [HAND].
+- Assembled buffer ck C not re-PEX'd at top (internal; leaf numbers stand) [PEX-RC].
+- Δφ formula is HAND (50 ps edge); SCH skew check still open [HAND].
 
 ## Decision needed
 
-1. Accept bridge-ok / chase the 2 missing layout devices before PEX?
-2. Compact apron / placement now (area), or PEX y first on current GDS
-   (informational, non-accept)?
+1. Accept UHF top **0.37106 mm²** [GDS] with unique LVS + y/LO PEX **PASS**, and proceed to **VHF top** (still P2.7.4c)?
+2. Or require UHF compaction toward ≈0.33 mm² before VHF?
 
 ## Found, not done
 
-- Unique KLayout + netgen match on lo_uhf_top full
-- PEX-RC y/x_clk and LO phase C tables
-- VHF top prove + PEX
-- spec/p27-floorplan.md §8 die re-total; lo-divider-topology /
-  p27-layout-notes / phase2-plan §3 updates
-- Per-step commits for this job's delta (ask before commit)
-- SVG/PDF re-export (no schematic joins this run)
+- `lo_vhf_top` build / DRC / unique LVS / PEX (y≤500 fF; 8-phase ≈1°) — Prompt 06 / P2.7.4c
+- Floorplan §8 die re-total with both tops
+- SVG/PDF re-export (no sch change this run)
+- Push (ask owner)
 
 ## Next run
 
-**P2.7.4d** — divider post-layout checks (after UHF full unique LVS + y PEX
-gate, or as redirected by the area/LVS decision above).
+**P2.7.4c** continued — VHF band top (same N-stack / channel-strap method), then die re-total. After both tops pass: **P2.7.4d** divider post-layout checks.

@@ -1,0 +1,34 @@
+# lo_uhf_top wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| x_clk | 165.341 | 53.831 | **219.172** | fF | [PEX-RC] | bound |
+| y | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
+| x_p0 | 12.153 | 11.874 | **24.027** | fF | [PEX-RC] | bound |
+| x_p1 | 12.224 | 11.916 | **24.140** | fF | [PEX-RC] | bound |
+| x_p2 | 12.224 | 11.914 | **24.138** | fF | [PEX-RC] | bound |
+| x_p3 | 12.227 | 11.842 | **24.069** | fF | [PEX-RC] | bound |
+| ckp | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
+| ckn | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
+| gnd | 0.000 | 214.169 | **214.169** | fF | [PEX-RC] | substrate_ref |
+
+## y / x_clk gate
+
+- Magic net name used: **x_clk** [PEX-RC]
+- C(y/x_clk) = **219.17 fF** [PEX-RC] vs ≤ **240 fF** → **PASS**
+
+## LO phase outputs
+
+| phase | wiring C | unit | tag |
+|---|---:|---|---|
+| x_p0 | **24.027** | fF | [PEX-RC] |
+| x_p1 | **24.140** | fF | [PEX-RC] |
+| x_p2 | **24.138** | fF | [PEX-RC] |
+| x_p3 | **24.069** | fF | [PEX-RC] |
+
+- C_nom = **24.094 fF**, |ΔC|_max = **0.113 fF** (|ΔC|/C = **0.47 %**) [PEX-RC]
+- Estimated Δφ = 180° × (ΔC/C_nom) × (t_edge/T_lo) with t_edge=**50 ps**, f_LO=**480 MHz** → **0.020°** [HAND] vs I/Q ≤ **0.46°** → **PASS**

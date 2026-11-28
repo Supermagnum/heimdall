@@ -1,0 +1,25 @@
+--- SCH flattened ---
+SCH: instances n=88 p=65 cap=7
+  m-sum n=89 p=66
+  m*W  n=255.3 p=158.6
+  S==D instances: 2
+  nets_touched=109
+  SD Xdiv.Xm.Mdum nmos W=16.5 D=S=gnd G=gnd
+  SD Xdiv.Xs.Mdum nmos W=16.5 D=S=gnd G=gnd
+--- LAY extracted ---
+LAY: instances n=87 p=65 cap=7
+  m-sum n=87 p=65
+  m*W  n=255.3 p=158.6
+  S==D instances: 1
+  nets_in_extract≈92
+  SD M$61 nmos W=33.0 D=S=gnd G=gnd
+--- delta m-count (sch - lay) by (typ,W,L) ---
+  ('nmos', 4.5, 0.13): sch_m=2 lay_m=0 d_m=2  mW_sch=9 mW_lay=0 d_mW=9
+  ('nmos', 9.0, 0.13): sch_m=0 lay_m=1 d_m=-1  mW_sch=0 mW_lay=9 d_mW=-9
+  ('nmos', 16.5, 0.13): sch_m=2 lay_m=0 d_m=2  mW_sch=33 mW_lay=0 d_mW=33
+  ('nmos', 33.0, 0.13): sch_m=0 lay_m=1 d_m=-1  mW_sch=0 mW_lay=33 d_mW=-33
+  ('pmos', 9.0, 0.13): sch_m=2 lay_m=0 d_m=2  mW_sch=18 mW_lay=0 d_mW=18
+  ('pmos', 18.0, 0.13): sch_m=0 lay_m=1 d_m=-1  mW_sch=0 mW_lay=18 d_mW=-18
+total m*W nmos sch=255.3 lay=255.3 d=0
+total m*W pmos sch=158.6 lay=158.6 d=0
+m*W match → instance-count gap is parallel/S==D merge representation, not a missing drawn device [LVS]

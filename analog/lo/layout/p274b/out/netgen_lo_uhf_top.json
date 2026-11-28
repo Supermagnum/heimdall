@@ -13,78 +13,88 @@ Class lo_uhf_top (0):  Merged 1 parallel devices.
 Subcircuit summary:
 Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
 -------------------------------------------|-------------------------------------------
-sg13_lv_pmos (66->65)                      |sg13_lv_pmos (64) **Mismatch**             
-sg13_lv_nmos (89->87)                      |sg13_lv_nmos (86) **Mismatch**             
+sg13_lv_pmos (66->65)                      |sg13_lv_pmos (65)                          
+sg13_lv_nmos (89->87)                      |sg13_lv_nmos (87)                          
 cap_cmim (7)                               |cap_cmim (7)                               
 gnd (11)                                   |gnd (11)                                   
-Number of devices: 170 **Mismatch**        |Number of devices: 168 **Mismatch**        
-Number of nets: 92 **Mismatch**            |Number of nets: 91 **Mismatch**            
+Number of devices: 170                     |Number of devices: 170                     
+Number of nets: 92                         |Number of nets: 92                         
 ---------------------------------------------------------------------------------------
-NET mismatches: Class fragments follow (with fanout counts):
-Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
-
----------------------------------------------------------------------------------------
-Net: ckp                                   |Net: \$387                                 
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 5                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 3          
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/(drain|source) = 3          
-  sg13_lv_nmos/gate = 3                    |  sg13_lv_pmos/gate = 1                    
-                                           |                                           
-Net: gnd                                   |Net: gnd                                   
-  sg13_lv_nmos/(drain|source) = 59         |  sg13_lv_nmos/(drain|source) = 58         
-  sg13_lv_nmos/bulk = 87                   |  sg13_lv_nmos/bulk = 86                   
-  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/gate = 1                    
-                                           |                                           
-Net: vbuf                                  |Net: vbuf                                  
-  sg13_lv_pmos/(drain|source) = 10         |  sg13_lv_pmos/(drain|source) = 9          
-  sg13_lv_pmos/bulk = 10                   |  sg13_lv_pmos/bulk = 9                    
-                                           |                                           
-Net: ckn                                   |(no matching net)                          
-  sg13_lv_pmos/(drain|source) = 2          |                                           
-  sg13_lv_nmos/(drain|source) = 2          |                                           
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 3                    |                                           
----------------------------------------------------------------------------------------
-DEVICE mismatches: Class fragments follow (with node fanout counts):
-Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
-
----------------------------------------------------------------------------------------
-Instance: lo_buffer:buf/sg13_lv_pmos:xbopp |Instance: sg13_lv_pmos:$219                
-  (drain,source) = (20,8)                  |  (drain,source) = (18,12)                 
-  gate = 8                                 |  gate = 12                                
-  bulk = 20                                |  bulk = 18                                
-                                           |                                           
-Instance: lo_buffer:buf/sg13_lv_pmos:xbonp |Instance: sg13_lv_nmos:$61                 
-  (drain,source) = (20,8)                  |  (drain,source) = (145,145)               
-  gate = 8                                 |  gate = 145                               
-  bulk = 20                                |  bulk = 145                               
-                                           |                                           
-Instance: lo_buffer:buf/sg13_lv_nmos:xbopn |Instance: sg13_lv_nmos:$158                
-  (drain,source) = (147,8)                 |  (drain,source) = (145,12)                
-  gate = 8                                 |  gate = 12                                
-  bulk = 147                               |  bulk = 145                               
-                                           |                                           
-Instance: lo_buffer:buf/sg13_lv_nmos:xbonn |(no matching instance)                     
-  (drain,source) = (147,8)                 |                                           
-  gate = 8                                 |                                           
-  bulk = 147                               |                                           
-                                           |                                           
-                                           |                                           
-Instance: cml_dff_uhf:div/cml_latch_uhf:m/ |(no matching instance)                     
-  (drain,source) = (147,147)               |                                           
-  gate = 147                               |                                           
-  bulk = 147                               |                                           
-                                           |                                           
----------------------------------------------------------------------------------------
-Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Netlists match uniquely with property errors.
+cml_conv:conv/gnd:rcan vs. gnd:$231:
+Property ps in circuit2 has no matching property in circuit1
+cml_conv:conv/gnd:rcap vs. gnd:$232:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfn vs. gnd:$235:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfp vs. gnd:$233:
+Property ps in circuit2 has no matching property in circuit1
+cml_conv:conv/gnd:rcb vs. gnd:$230:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfmn vs. gnd:$236:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfmp vs. gnd:$234:
+Property ps in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$237:
+Property P in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$237:
+Property A in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$239:
+Property P in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$239:
+Property A in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$238:
+Property P in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$238:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$240:
+Property area in circuit1 has no matching property in circuit2
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$240:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$240:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$242:
+Property area in circuit1 has no matching property in circuit2
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$242:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$242:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$241:
+Property area in circuit1 has no matching property in circuit2
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$241:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$241:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$243:
+Property area in circuit1 has no matching property in circuit2
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$243:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$243:
+Property A in circuit2 has no matching property in circuit1
 
 Subcircuit pins:
 Circuit 1: lo_uhf_top                      |Circuit 2: lo_uhf_top                      
 -------------------------------------------|-------------------------------------------
-gnd                                        |(no pin, node is \$387)                    
+vdg                                        |vdg                                        
+vcv                                        |vcv                                        
+vdv                                        |vdv                                        
+x_p3                                       |x_p3                                       
+x_p2                                       |x_p2                                       
+x_p1                                       |x_p1                                       
+x_p0                                       |x_p0                                       
+vbuf                                       |vbuf                                       
+tn                                         |tn                                         
+tp                                         |tp                                         
+gnd                                        |gnd                                        
+en_lodiv                                   |en_lodiv                                   
+vdd                                        |vdd                                        
+nbias                                      |nbias                                      
+---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes lo_uhf_top and lo_uhf_top are equivalent.
 
-Final result: Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ lo_uhf_top

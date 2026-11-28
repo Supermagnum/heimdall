@@ -39,7 +39,8 @@ M1_PAD = 0.50
 VIA_GAP = 0.70
 BUS = 2.0
 DFF_CONV_GAP = 2 * BUS + 2.0
-BUF_DFF_GAP = GAP
+# 6 µm: 2×VIA_GAP lifts + 2×1 µm ck Y-tracks + margins (3 µm shorted ckp|ckn) [LVS]
+BUF_DFF_GAP = 6.0
 BIAS_BUF_GAP = GAP
 STAGES = ("gnd", "vbuf", "vdv", "vcv", "vdg", "vdd", "bias", "buffer",
           "divider", "converter", "y", "lo_out", "full")
@@ -404,25 +405,51 @@ def build(stage: str) -> float:
         m2_h(x_w, yb, xb, "nb_in")
 
     if stage_ge(stage, "buffer"):
+        # Separate mid-gap Y and jog-X per net. Shared-Y M2 H (or an H that
+        # crosses the other net's face-lift M2) shorted ckp|ckn when leaf pins
+        # are 1–2 µm apart [LVS / P2.7.4c; cml_dff_uhf clock-spine pattern].
         print("buffer ckp/ckn N/S gap stubs", flush=True)
+        CK_PITCH = 1.0  # center-center; HW=0.20 → edge-gap 0.60 ≥ 0.21
+        # Tracks clear of both face lifts (VIA_GAP outside each face)
+        y_tr0 = (placed["dff"]["bb"].top + VIA_GAP + 1.0)
+        x_base = min(
+            placed["buf"]["pins"]["ckp"][0], placed["buf"]["pins"]["ckn"][0],
+            placed["dff"]["pins"]["ckp"][0], placed["dff"]["pins"]["ckn"][0],
+        )
         for i, name in enumerate(("ckp", "ckn")):
             pa = placed["buf"]["pins"][name]
             pb = placed["dff"]["pins"][name]
             xa, ya = lift_to_m2(pa[0], pa[1], f"{name}_a", face="S")
             xb, yb = lift_to_m2(pb[0], pb[1], f"{name}_b", face="N")
+            y_tr = y_tr0 + i * CK_PITCH
+            x_col = x_base - 1.0 - i * CK_PITCH
+            if y_tr >= placed["buf"]["bb"].bottom - VIA_GAP - HW:
+                raise RuntimeError(
+                    f"ck track {name} y_tr={y_tr:.3f} hits buf face lift; "
+                    f"widen BUF_DFF_GAP")
+            if y_tr <= placed["dff"]["bb"].top + VIA_GAP + HW:
+                raise RuntimeError(
+                    f"ck track {name} y_tr={y_tr:.3f} hits dff face lift; "
+                    f"widen BUF_DFF_GAP")
+            # buf S → y_tr → (optional X jog) → dff N; H only on y_tr
+            m2_to_m3(xa, ya, f"{name}_au")
+            m3_v(xa, ya, y_tr, f"{name}_av")
+            box(m2, xa - HW, y_tr - HW, xa + HW, y_tr + HW,
+                f"{name}_m2a", "M2")
+            m2_to_m3(xa, y_tr, f"{name}_ad")
             if abs(xa - xb) > 0.05:
-                x_mid = min(xa, xb) - 1.0 - i * BUS
-                m2_h(xa, ya, x_mid, f"{name}_a_gap")
-                m2_to_m3(x_mid, ya, f"{name}_u")
-                m3_v(x_mid, ya, yb, f"{name}_jog")
-                m2_to_m3(x_mid, yb, f"{name}_d")
-                m2_h(x_mid, yb, xb, f"{name}_b_gap")
-            else:
-                m2_to_m3(xa, ya, f"{name}_u")
-                m3_v(xa, ya, yb, f"{name}_stub")
-                m2_to_m3(xa, yb, f"{name}_d")
-                if abs(xa - xb) > 0.01:
-                    m2_h(xa, yb, xb, f"{name}_b")
+                m2_h(xa, y_tr, x_col, f"{name}_a_gap")
+                box(m2, x_col - HW, y_tr - HW, x_col + HW, y_tr + HW,
+                    f"{name}_cap", "M2")
+                m2_h(x_col, y_tr, xb, f"{name}_b_gap")
+            elif abs(xa - xb) > 0.01:
+                m2_h(xa, y_tr, xb, f"{name}_gap")
+            box(m2, xb - HW, y_tr - HW, xb + HW, y_tr + HW,
+                f"{name}_m2b", "M2")
+            m2_to_m3(xb, y_tr, f"{name}_bu")
+            m3_v(xb, y_tr, yb, f"{name}_bv")
+            m2_to_m3(xb, yb, f"{name}_bd")
+            print(f"  {name} x_col={x_col:.3f} y_tr={y_tr:.3f}", flush=True)
 
     if stage_ge(stage, "divider"):
         print("dff ÷2 + qp/qn → conv", flush=True)
@@ -471,25 +498,42 @@ def build(stage: str) -> float:
             m2_h(x_y, yb, xb, "y_b_jog")
 
     if stage_ge(stage, "lo_out"):
+        # Local matched stubs: pin east of each lift by stub_h; private Y
+        # per net so H runs cannot share a track. Avoids the shared east
+        # bus (|ΔL| huge) and same-Y H short of all x_p* [LVS / PEX-RC].
         print("LO outs x_p* face stubs", flush=True)
         names = ["x_p0", "x_p1", "x_p2", "x_p3"]
-        # Private Y south of john, then east. Stay on M2 from the S-face
-        # lift down to y_stub — M3 V from the face met vdg M3 H at
-        # Y≈-832.9 → vdg|x_p0|…|x_p3 [LVS/TOOL].
-        x0 = placed["john"]["bb"].right + 2.0
+        # Pins on S face are ~50 µm apart (R270 of leaf E-face); local
+        # stub_h keeps H segments disjoint. Private y_tr avoids any shared
+        # track; equalize L with a short south pad on the pin column.
+        y_stub = placed["john"]["bb"].bottom - 2.0
+        stub_h = 2.0
+        lifts = []
         for i, name in enumerate(names):
             px, py = placed["john"]["pins"][name]
             face = nearest_face("john", name)
             xa, ya = lift_to_m2(px, py, f"{name}_p", face=face)
-            y_stub = placed["john"]["bb"].bottom - 2.0 - i * BUS
-            x_pin = x0 + i * BUS
-            box(m2, xa - HW, min(ya, y_stub) - HW, xa + HW,
-                max(ya, y_stub) + HW, f"{name}_vs", "M2")
-            m2_h(xa, y_stub, x_pin, f"{name}_e")
-            via(vs12, x_pin, y_stub, f"{name}_p12")
-            box(m1, x_pin - 0.25, y_stub - 0.25, x_pin + 0.25,
-                y_stub + 0.25, f"{name}_m1p", "M1")
-            PF.place_pin(top, m1, m1pin, m1txt, x_pin, y_stub, name)
+            y_tr = y_stub - i * BUS
+            x_pin = xa + stub_h
+            lifts.append((name, xa, ya, y_tr, x_pin))
+        manh = [
+            abs(ya - y_tr) + abs(x_pin - xa) for _, xa, ya, y_tr, x_pin in lifts
+        ]
+        l_max = max(manh)
+        for (name, xa, ya, y_tr, x_pin), l0 in zip(lifts, manh):
+            box(m2, xa - HW, min(ya, y_tr) - HW, xa + HW,
+                max(ya, y_tr) + HW, f"{name}_vs", "M2")
+            m2_h(xa, y_tr, x_pin, f"{name}_e")
+            extra = l_max - l0
+            y_end = y_tr - extra
+            if extra > 0.01:
+                box(m2, x_pin - HW, min(y_tr, y_end) - HW, x_pin + HW,
+                    max(y_tr, y_end) + HW, f"{name}_pad", "M2")
+            via(vs12, x_pin, y_end, f"{name}_p12")
+            box(m1, x_pin - 0.25, y_end - 0.25, x_pin + 0.25,
+                y_end + 0.25, f"{name}_m1p", "M1")
+            PF.place_pin(top, m1, m1pin, m1txt, x_pin, y_end, name)
+            print(f"  {name} L={l_max:.3f} pad={extra:.3f}", flush=True)
 
     if stage_ge(stage, "gnd"):
         print("top supply ports at face vias", flush=True)
