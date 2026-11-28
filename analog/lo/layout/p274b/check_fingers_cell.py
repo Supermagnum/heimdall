@@ -42,6 +42,8 @@ EXPECT: dict[str, list[int]] = {
     "lo_inv_9_18": [1, 1, 1, 1],
     # UHF latch: clk+loads+regen+tail = 4×(2×ng1+2×ng5) wait: 8×ng1 + 7×ng5
     "cml_latch_uhf": [1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5],
+    # 2× latch = 16×ng1 + 14×ng5 [GDS discover P2.7.4c]
+    "cml_dff_uhf": [1] * 16 + [5] * 14,
     # VHF TL latch: no tail → 6×ng1 + 6×ng5
     "cml_latch_vhf_tl": [1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5],
     # 3×2_4 + 2×05_1 + 3_6 + 9_18(2×45_9) = 8 inv × 2 MOS = 16×ng1

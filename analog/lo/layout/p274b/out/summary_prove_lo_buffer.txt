@@ -1,4 +1,4 @@
-# lo_buffer prove — 2026-11-21 [TOOL]
+# lo_buffer prove — 2026-11-28 ck→S face [TOOL]
 
 | check | result | source |
 |---|---|---|
@@ -6,42 +6,12 @@
 | DRC (density waived) | PASS | summary_drc_lvs_lo_buffer.txt |
 | KLayout LVS | PASS | summary_drc_lvs_lo_buffer.txt |
 | netgen unique | PASS | summary_drc_lvs_lo_buffer.txt |
-| fingers 20x ng1 | PASS | summary_fingers_lo_buffer.txt |
+| fingers 20× ng1 | PASS | summary_fingers_lo_buffer.txt |
 | wiring C | PASS (reported) | summary_wiring_c_lo_buffer.txt |
 | render | PASS | out/lo_buffer.png |
-| area | **0.01783 mm²** [GDS] | summary_build_lo_buffer.txt |
-| swing @ 16.1 fF/side | **PASS 0.579 V/side** | summary_buffer_swing_pex_c.txt [SCH×PEX-RC] |
+| area | **0.01787 mm²** [GDS] | run_build_lo_buffer_ckS.log |
 
-## Swing / output C gate [SCH×PEX-RC]
+## Pin move (decisions 2026-11-28)
 
-| quantity | value | tag |
-|---|---:|---|
-| Swing @ 0 fF (sizing) | 0.516 V/side | [SCH] summary_vhf_buffer_size.txt |
-| ckp / ckn wiring C | 16.099 / 15.934 fF | [PEX-RC] |
-| max C used in re-run | 16.1 fF/side | [PEX-RC] |
-| Swing @ 16.1 fF, 4.20 GHz ss V_min | **0.579 V/side** | [SCH×PEX-RC] |
-| Target ≥ 0.50 | **PASS** | [SCH×PEX-RC] |
-| Divider 15 fF/side budget | exceeded by ~1.1 fF (wiring only) | [PEX-RC vs SCH] |
-
-Output wiring C exceeds the 15 fF/side pre-assembly clock budget by ~1 fF;
-swing still meets ≥0.50 V/side with margin. Owner may waive the 15 fF leaf
-budget for the buffer outputs (CML load is separate) or tighten ckp/ckn
-routing in a follow-up.
-
-## Pin naming vs sch AC-cross [LVS]
-
-Schematic: Cccp from tn→p-chain→ckp, Cccn from tp→n-chain→ckn.
-Layout places text tp on the physical p-pocket and tn on n; east pins are
-named so each input shares a chain with the matching sch clock (tp with
-ckn, tn with ckp). KLayout + netgen unique PASS with that naming.
-Not a routing fault.
-
-## Running divider area [GDS]
-
-| prior cell-sum | lo_buffer | new sum |
-|---:|---:|---:|
-| 0.05165 mm² | 0.01783 mm² | **0.06948 mm²** |
-
-With Johnson UHF 0.12807 + VHF 0.23039 [GDS] the leaf+Johnson+buffer running
-sum exceeds the §8 HAND band 0.05–0.09 — floorplan §8 updated with GDS;
-band tops (P2.7.4c) pack them.
+ckp / ckn moved from E face to **S face** for N-stack abut with `cml_dff_uhf`.
+max(ckp,ckn) wiring C: **18.676 fF** [PEX-RC] (was 16.1 fF before S-face route).

@@ -1,0 +1,80 @@
+# P2.7.4c UHF top N-stack + channel supplies — stop report [TOOL]
+
+## Results vs pass criteria
+
+### 1. Leaves (ck pin moves)
+
+| cell | DRC | KLayout | netgen | fingers | wiring C | render | area |
+|---|---|---|---|---|---|---|---|
+| lo_buffer (ck→S) | PASS | PASS | PASS | PASS | 18.7 fF ck [PEX-RC] | PASS | 0.01787 mm² [GDS] |
+| cml_dff_uhf (ck→N, data→S) | PASS | PASS | PASS | PASS | 40.5 fF ck [PEX-RC] | PASS | 0.03581 mm² [GDS] |
+
+### 2. Plan
+
+Written: `out/summary_p274c_nstack_channel_plan.txt` (N-stack, channel straps,
+domains, ≈0.27 mm² target, y-net estimate).
+
+### 3. UHF top build (net groups)
+
+| stage | DRC | merge gate | notes |
+|---|---|---|---|
+| gnd | PASS | opens-ok | area ≈ 0.333 mm² [GDS] |
+| vbuf | FAIL M2.b | MERGE gnd\|vbuf | stop — channel escape shorts domains |
+| vdv…full | not re-run after last escape fix | | |
+| earlier pass (pre-escape rewrite) | | | gnd…y opens/bridge-ok; lo_out MERGE vdg\|x_p* |
+
+Best prior connectivity (before escape rewrite that re-broke vbuf): stages through
+**y** were opens-ok / bridge-ok; **lo_out** merged `vdg|x_p0|x_p1|x_p2|x_p3`.
+
+### 4. PEX-RC gates
+
+Not run on band-top (blocked on LVS). Leaf buffer/dff wiring C reported above.
+
+### 5. VHF top
+
+Not started (UHF not passed).
+
+### 6. Specs / floorplan §8
+
+Not updated (UHF not passed).
+
+## Area / y-net / LO C tables
+
+| quantity | value | tag |
+|---|---:|---|
+| Planned footprint | ≈ 0.27 mm² | [HAND] plan |
+| Built bbox (gnd stage) | **0.333 mm²** | [GDS] |
+| Leaf sum | 0.195 mm² | [GDS] |
+| y-net C | not extracted | — |
+| LO phase C / mismatch | not extracted | — |
+
+## Failed / uncertain
+
+- Channel-supply M2/M3 escapes: face-jog into neighbor gaps still yields
+  **gnd|vbuf** mega-short + M2.b at vbuf stage [LVS/DRC].
+- Earlier lo_out: S-face M2 along john shorted phases into vdg [LVS] — fix
+  sketched (private Y south) but not re-proven through full after supply fix.
+- Area **0.33 mm²** vs target **0.27 mm²** (john R270 height dominates) [GDS].
+- KLayout LVS “PASS” on partial tops is not authoritative while netgen shows
+  opens; unique match required only at `full`.
+
+## Decision needed
+
+1. Accept ~0.33 mm² UHF band-top (or require further compaction / john
+   re-pack), and
+2. Prefer continuing channel-strap debug (west-apron spine only, no face H),
+   vs a different supply style for the N-stack.
+
+## Found, not done
+
+- Finish UHF top LVS unique + PEX y/LO gates (this prompt).
+- VHF top same method (this prompt §5).
+- Update `spec/lo-divider-topology.md`, `spec/p27-layout-notes.md`,
+  `spec/phase2-plan.md` §3, `spec/p27-floorplan.md` §8 (this prompt §6).
+- Commits for leaf prove + WIP top (owner: ask-before-commit rule).
+- P2.7.4d divider post-layout checks (next after UHF/VHF tops pass).
+
+## Next run
+
+**P2.7.4c continued** — fix gnd|vbuf channel escape, then lo_out, full LVS,
+PEX, VHF — or after UHF+VHF pass: **P2.7.4d** divider post-layout checks.

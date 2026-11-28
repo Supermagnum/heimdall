@@ -1,0 +1,18 @@
+# cml_dff_uhf wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| ckp | 24.555 | 14.610 | **39.165** | fF | [PEX-RC] | bound |
+| ckn | 23.236 | 17.218 | **40.455** | fF | [PEX-RC] | bound |
+| dp | 16.382 | 17.963 | **34.345** | fF | [PEX-RC] | bound |
+| dn | 13.975 | 19.816 | **33.791** | fF | [PEX-RC] | bound |
+| qp | 19.403 | 20.288 | **39.690** | fF | [PEX-RC] | bound |
+| qn | 27.896 | 15.257 | **43.153** | fF | [PEX-RC] | bound |
+| vdv | 24.088 | 2.078 | **26.166** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 174.438 | **174.438** | fF | [PEX-RC] | substrate_ref |
+| nb_lo | 24.903 | 2.765 | **27.668** | fF | [PEX-RC] | bound |
+
+- clock max(ckp,ckn) wiring C: **40.455 fF** [PEX-RC]

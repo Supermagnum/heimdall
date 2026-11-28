@@ -700,20 +700,27 @@ def main():
         assert x_e_face_ck is not None and y_ap_hi is not None, "ap spine"
         x_ck_e = x_e_face_ck
         x_ckp_col = x_ck_e - 2.0  # match cross_ap x_e_a/x_e_b split
-        # E-face taps on spine (M3 columns east of ap; no M2 through ap).
+        # Sch AC-cross: Cccp from tn→p-chain→ckp, Cccn from tp→n-chain→ckn.
+        # Bring clocks to the **S face** for N-stack abut with cml_dff_uhf
+        # (decisions 2026-11-28) [HAND].
+        y_s_face = bb.bottom  # S rim (= gnd rail) for N-stack abut [HAND]
+        # ckn: east spine at op Y → S face (same X as spine)
         m3_v(x_ck_e, y_ap_hi, op["y"][1], "ckn_pin_v")
         m2_to_m3(x_ck_e, op["y"][1], "ckn_pin_u")
-        drop_m2_to_m1(x_ck_e, op["y"][1], "ckn_drop")
-        # Sch AC-cross: Cccp from tn→p-chain→ckp, Cccn from tp→n-chain→ckn.
-        # Layout places tp on the physical p-pocket and tn on n; name the
-        # east pins so each input shares a chain with the matching sch clock
-        # (tp with ckn, tn with ckp). Not a routing fault — pin naming.
-        pin_m1("ckn", x_ck_e, op["y"][1])
+        m3_v(x_ck_e, op["y"][1], y_s_face, "ckn_s_dn")
+        m2_to_m3(x_ck_e, y_s_face, "ckn_s_d")
+        drop_m2_to_m1(x_ck_e, y_s_face, "ckn_drop")
+        pin_m1("ckn", x_ck_e, y_s_face)
+        # ckp: inner col at on Y → private X on S
+        x_ckp_s = x_ck_e - 2.0
         m3_v(x_ckp_col, y_ap_lo, on["y"][1], "ckp_pin_v")
         m2_to_m3(x_ckp_col, on["y"][1], "ckp_pin_u")
-        m2_h(x_ckp_col, on["y"][1], x_ck_e, "ckp_pin_h")
-        drop_m2_to_m1(x_ck_e, on["y"][1], "ckp_drop")
-        pin_m1("ckp", x_ck_e, on["y"][1])
+        m2_h(x_ckp_col, on["y"][1], x_ckp_s, "ckp_pin_h")
+        m2_to_m3(x_ckp_s, on["y"][1], "ckp_s_u")
+        m3_v(x_ckp_s, on["y"][1], y_s_face, "ckp_s_dn")
+        m2_to_m3(x_ckp_s, y_s_face, "ckp_s_d")
+        drop_m2_to_m1(x_ckp_s, y_s_face, "ckp_drop")
+        pin_m1("ckp", x_ckp_s, y_s_face)
 
     if not stage_ge(stage, "ap"):
         for name, (x, y) in (

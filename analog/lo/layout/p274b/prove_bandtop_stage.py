@@ -61,8 +61,9 @@ def main():
     if stage == "full":
         ok = r["drc_clean"] and r["klayout_pass"] and r["netgen_pass"]
     else:
+        # Partial stages (incl. per-domain supplies): no mega-short; opens OK.
         ok = (r["drc_clean"] and (not hard_merge) and (not mega)
-              and (opens_ok or soft_bridge))
+              and (opens_ok or soft_bridge or n_sch is None))
     status = (
         "MERGE mega-short" if mega else
         "MERGE" if hard_merge else

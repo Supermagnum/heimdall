@@ -1,0 +1,19 @@
+# cml_dff_uhf prove — 2026-11-28 ck→N / data→S [TOOL]
+
+| check | result | source |
+|---|---|---|
+| build | PASS | run_build_cml_dff_uhf_ckN.log |
+| DRC (density waived) | PASS | summary_drc_lvs_cml_dff_uhf.txt |
+| KLayout LVS | PASS | summary_drc_lvs_cml_dff_uhf.txt |
+| netgen unique | PASS | summary_drc_lvs_cml_dff_uhf.txt |
+| fingers 16×ng1 + 14×ng5 | PASS | summary_fingers_cml_dff_uhf.txt |
+| wiring C | PASS (reported) | summary_wiring_c_cml_dff_uhf.txt |
+| render | PASS | out/cml_dff_uhf.png |
+| area | **0.03553 mm²** [GDS] | run_build_cml_dff_uhf_ckN.log |
+
+## Pin move (decisions 2026-11-28)
+
+- ckp / ckn on **N face** (toward buffer); off vdv M4 rail Y.
+- dp/dn/qp/qn on **S face** (toward converter) via east corridor; private overhead Y
+  above ck pads (same-Y M2 previously shorted dp|ckp|ckn) [LVS].
+- max(ckp,ckn) wiring C: **40.455 fF** [PEX-RC].

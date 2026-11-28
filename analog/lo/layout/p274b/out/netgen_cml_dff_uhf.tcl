@@ -1,0 +1,1 @@
+lvs {/foss/designs/analog/lo/layout/p274b/out/cml_dff_uhf.spice cml_dff_uhf} {/foss/designs/analog/lo/layout/p274b/out/lvs_cml_dff_uhf/cml_dff_uhf_extracted.cir cml_dff_uhf} /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl /foss/designs/analog/lo/layout/p274b/out/netgen_cml_dff_uhf.json

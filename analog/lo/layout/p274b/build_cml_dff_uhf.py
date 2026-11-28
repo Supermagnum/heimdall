@@ -336,33 +336,48 @@ def main():
     def pin_m1(name, x, y):
         PF.place_pin(top, m1, m1pin, m1txt, x, y, name)
 
-    # N-face pins at y_vdd (= AABB north). Rise on M3 past data-bus M2 [P2.7.4c].
-    y_n_face = y_vdd
+    # Data on **S face** (toward converter); ck/vdv on **N face** (toward
+    # buffer) for N-stack abut (decisions 2026-11-28) [HAND]. Data escapes
+    # N→overhead→east corridor→S. N-face Y is set **after** overhead so ck/vdv
+    # pins sit on the final north rim (ParentChildGuard) [GUARD].
+    y_s_face = y_gnd
+    y_over0 = y_vdd + 2.5
+    x_data0 = x_spine0 + 2.0 * BUS_PITCH  # east of ck spines
 
-    def n_face_pin(pin_xy, name, clear_m2=False):
+    def s_face_pin(pin_xy, name, dx, y_over, clear_m2=False):
+        x_col = x_data0 + dx
         vx, vy = lift_to_m2(pin_xy[0], pin_xy[1], f"{name}_lift",
                             face="N", clear_m2=clear_m2)
         m2_to_m3(vx, vy, f"{name}_u")
-        m3_v(vx, vy, y_n_face, f"{name}_nv")
-        m2_to_m3(vx, y_n_face, f"{name}_d")
-        drop_m2_to_m1(vx, y_n_face, f"{name}_drop")
-        pin_m1(name, vx, y_n_face)
+        m3_v(vx, vy, y_over, f"{name}_ov")
+        m2_to_m3(vx, y_over, f"{name}_od")
+        m2_h(vx, y_over, x_col, f"{name}_oh")
+        m2_to_m3(x_col, y_over, f"{name}_ou")
+        m3_v(x_col, y_over, y_s_face, f"{name}_sv")
+        m2_to_m3(x_col, y_s_face, f"{name}_sd")
+        drop_m2_to_m1(x_col, y_s_face, f"{name}_drop")
+        pin_m1(name, x_col, y_s_face)
 
-    for name in ("dp", "dn"):
-        n_face_pin(pm[name], name)
-    for name in ("qp", "qn"):
-        n_face_pin(ps[name], name, clear_m2=True)
+    for i, name in enumerate(("dp", "dn")):
+        s_face_pin(pm[name], name, i * BUS_PITCH,
+                   y_over0 + i * BUS_PITCH)
+    for i, name in enumerate(("qp", "qn")):
+        s_face_pin(ps[name], name, (2 + i) * BUS_PITCH,
+                   y_over0 + (2 + i) * BUS_PITCH, clear_m2=True)
 
-    # Both ck pins on E face (same X); inner spine jogs east [P2.7.4c].
+    y_n_face = y_over0 + 4.0 * BUS_PITCH + 2.0  # north of all data overhead
+
+    # ck pins on N face — private X from east spine [2026-11-28].
     for name, dx, pin_s in (
             ("ckp", 0.0, ps["ckn"]),
             ("ckn", BUS_PITCH, ps["ckp"])):
         x_sp = x_spine0 + dx
         y_pin = pin_s[1]
-        if abs(x_sp - x_e_face) > 1e-6:
-            m2_h(x_sp, y_pin, x_e_face, f"{name}_e_face")
-        drop_m2_to_m1(x_e_face, y_pin, f"{name}_drop")
-        pin_m1(name, x_e_face, y_pin)
+        m2_to_m3(x_sp, y_pin, f"{name}_u")
+        m3_v(x_sp, y_pin, y_n_face, f"{name}_nv")
+        m2_to_m3(x_sp, y_n_face, f"{name}_d")
+        drop_m2_to_m1(x_sp, y_n_face, f"{name}_drop")
+        pin_m1(name, x_sp, y_n_face)
 
     # nb_lo west pin; keep as westernmost signal (x_lo ≤ x_nb) [P2.7.4c]
     x_nb = x_lo
@@ -370,13 +385,16 @@ def main():
     drop_m2_to_m1(x_nb, y_nb, "nb_drop")
     pin_m1("nb_lo", x_nb, y_nb)
 
-    # vdv / gnd on rails
+    # vdv pin on N face (same Y as ck) [GUARD].
     xp = 0.5 * (bb_m.left + bb_s.right)
     via(vs34, xp, y_vdd, "vdv_p34")
     via(vs23, xp, y_vdd, "vdv_p23")
-    vx, vy = via(vs12, xp, y_vdd, "vdv_p12")
-    m1_pad(vx, vy, "vdv_m1")
-    pin_m1("vdv", vx, vy)
+    via(vs12, xp, y_vdd, "vdv_rail12")
+    m2_to_m3(xp, y_vdd, "vdv_u")
+    m3_v(xp, y_vdd, y_n_face, "vdv_nv")
+    m2_to_m3(xp, y_n_face, "vdv_d")
+    drop_m2_to_m1(xp, y_n_face, "vdv_drop")
+    pin_m1("vdv", xp, y_n_face)
     via(vs34, xp, y_gnd, "gnd_p34")
     via(vs23, xp, y_gnd, "gnd_p23")
     gx, gy = via(vs12, xp, y_gnd, "gnd_p12")

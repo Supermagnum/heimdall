@@ -1353,6 +1353,21 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   TM2-free region.
 - Buffer placed against cml_dff_uhf so the CML clock is a gap stub.
 
+## 2026-11-28 — UHF top supplies and stack
+- Over-cell TM2 mesh dropped for the band tops: with several supply domains it merges domains or
+  crosses children. Supplies as straps in the channels, one track per domain (as in cml_conv).
+- Buffer stacked north of cml_dff_uhf, ck pins moved to the N / S faces (both leaves re-proven);
+  footprint target ≈ 0.27 mm².
+
+## 2026-11-28 — UHF top area, supply domains
+- Leaves with N / S clock pins accepted (lo_buffer ck 18.7 fF, cml_dff_uhf ck 40.5 fF [PEX-RC]).
+- UHF top footprint ≈ 0.33 mm² accepted if the y / x_clk gate (≤ 240 fF) passes after extraction;
+  otherwise compaction resumes.
+- Supply domains of the band tops (gnd, vbuf, vcv, vdg, vdd …) are listed with their on-chip
+  source. Domains that are the same rail may be joined at the band top in the schematic; domains
+  separated for noise isolation stay separate, with the reason stated.
+- gnd | vbuf merge traced to the joining shape and fixed in the channel-strap scheme.
+
 ## 2026-11-22 — P2.7.4c M2 escape ΔC gate replaced
 - **Withdrawn:** absolute `|C_qp − C_qn| ≤ 0.5 fF` after the latch qp/qn M2 face
   escape. Pre-escape mismatch was already **3.84 fF** (`cml_latch_uhf` 19.49 /

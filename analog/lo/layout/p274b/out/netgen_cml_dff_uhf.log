@@ -1,0 +1,74 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Reading netlist file /foss/designs/analog/lo/layout/p274b/out/cml_dff_uhf.spice for /foss/designs/analog/lo/layout/p274b/out/cml_dff_uhf.spice cml_dff_uhf
+Reading netlist file /foss/designs/analog/lo/layout/p274b/out/lvs_cml_dff_uhf/cml_dff_uhf_extracted.cir for /foss/designs/analog/lo/layout/p274b/out/lvs_cml_dff_uhf/cml_dff_uhf_extracted.cir cml_dff_uhf
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property rfmode found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+Comparison output logged to file /foss/designs/analog/lo/layout/p274b/out/netgen_cml_dff_uhf.json
+Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_cml_dff_uhf.json" enabled
+
+Contents of circuit 1:  Circuit: 'cml_dff_uhf'
+Circuit cml_dff_uhf contains 20 device instances.
+  Class: sg13_lv_nmos          instances:  16
+  Class: gnd                   instances:   4
+Circuit contains 17 nets.
+Contents of circuit 2:  Circuit: 'cml_dff_uhf'
+Circuit cml_dff_uhf contains 19 device instances.
+  Class: sg13_lv_nmos          instances:  15
+  Class: gnd                   instances:   4
+Circuit contains 17 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'cml_dff_uhf'
+Circuit cml_dff_uhf contains 19 device instances.
+  Class: sg13_lv_nmos          instances:  15
+  Class: gnd                   instances:   4
+Circuit contains 17 nets.
+Contents of circuit 2:  Circuit: 'cml_dff_uhf'
+Circuit cml_dff_uhf contains 19 device instances.
+  Class: sg13_lv_nmos          instances:  15
+  Class: gnd                   instances:   4
+Circuit contains 17 nets.
+
+Circuit 1 contains 19 devices, Circuit 2 contains 19 devices.
+Circuit 1 contains 17 nets,    Circuit 2 contains 17 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_cml_dff_uhf.json" disabled
+LVS Done.
