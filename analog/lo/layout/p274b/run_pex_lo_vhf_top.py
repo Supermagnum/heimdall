@@ -180,6 +180,9 @@ def main() -> int:
     )
     for p, c in zip(PHASES, pcs):
         lines.append(f"| {p} | **{c:.3f}** | fF | [PEX-RC] |\n")
+    mc_share = 0.51  # ° Monte-Carlo share [SCH / decisions]
+    lin_tot = d_phi + mc_share
+    rss_tot = (d_phi * d_phi + mc_share * mc_share) ** 0.5
     lines.append(
         f"\n- C_nom = **{c_nom:.3f} fF**, |ΔC|_max = **{d_c:.3f} fF** "
         f"(|ΔC|/C = **{100 * d_c / c_nom:.2f} %**) [PEX-RC]\n"
@@ -187,6 +190,8 @@ def main() -> int:
         f"t_edge=**{T_EDGE_S * 1e12:.0f} ps**, f_LO=**{F_LO_HZ / 1e6:.0f} MHz** "
         f"→ **{d_phi:.3f}°** [HAND] vs 8-ph ≤ **{PHASE_GATE_DEG}°** → "
         f"**{'PASS' if phi_pass else 'FAIL'}**\n"
+        f"- Budget vs MC {mc_share:.2f}°: linear Δφ+MC = **{lin_tot:.3f}°**; "
+        f"RSS = **{rss_tot:.3f}°** vs ≈ **{PHASE_GATE_DEG}°** [HAND].\n"
         f"- Note: 50 ps edge is a band-top gate; P2.7.4d simulates extracted.\n"
     )
 

@@ -8,17 +8,17 @@
 |---|---:|---:|---:|---|---|---|
 | x_clk | 255.152 | 75.334 | **330.486** | fF | [PEX-RC] | bound |
 | y | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
-| x_r1 | 30.255 | 16.290 | **46.545** | fF | [PEX-RC] | bound |
-| x_r2 | 28.815 | 19.517 | **48.333** | fF | [PEX-RC] | bound |
-| x_r3 | 29.369 | 21.356 | **50.725** | fF | [PEX-RC] | bound |
-| x_r4 | 38.197 | 17.863 | **56.060** | fF | [PEX-RC] | bound |
-| x_r1b | 28.368 | 11.914 | **40.281** | fF | [PEX-RC] | bound |
-| x_r2b | 28.593 | 11.847 | **40.440** | fF | [PEX-RC] | bound |
-| x_r3b | 28.747 | 11.784 | **40.531** | fF | [PEX-RC] | bound |
-| x_r4b | 28.904 | 11.636 | **40.540** | fF | [PEX-RC] | bound |
+| x_r1 | 31.404 | 16.806 | **48.210** | fF | [PEX-RC] | bound |
+| x_r2 | 29.245 | 20.435 | **49.680** | fF | [PEX-RC] | bound |
+| x_r3 | 29.750 | 22.186 | **51.937** | fF | [PEX-RC] | bound |
+| x_r4 | 38.991 | 18.234 | **57.225** | fF | [PEX-RC] | bound |
+| x_r1b | 44.220 | 11.914 | **56.133** | fF | [PEX-RC] | bound |
+| x_r2b | 44.291 | 11.847 | **56.139** | fF | [PEX-RC] | bound |
+| x_r3b | 44.291 | 11.784 | **56.076** | fF | [PEX-RC] | bound |
+| x_r4b | 44.295 | 11.636 | **55.931** | fF | [PEX-RC] | bound |
 | ckp | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
 | ckn | 0.000 | 0.000 | **0.000** | fF | [PEX-RC] | unbound |
-| gnd | 0.000 | 496.400 | **496.400** | fF | [PEX-RC] | substrate_ref |
+| gnd | 0.000 | 561.640 | **561.640** | fF | [PEX-RC] | substrate_ref |
 
 ## y / x_clk gate
 
@@ -29,15 +29,16 @@
 
 | phase | wiring C | unit | tag |
 |---|---:|---|---|
-| x_r1 | **46.545** | fF | [PEX-RC] |
-| x_r2 | **48.333** | fF | [PEX-RC] |
-| x_r3 | **50.725** | fF | [PEX-RC] |
-| x_r4 | **56.060** | fF | [PEX-RC] |
-| x_r1b | **40.281** | fF | [PEX-RC] |
-| x_r2b | **40.440** | fF | [PEX-RC] |
-| x_r3b | **40.531** | fF | [PEX-RC] |
-| x_r4b | **40.540** | fF | [PEX-RC] |
+| x_r1 | **48.210** | fF | [PEX-RC] |
+| x_r2 | **49.680** | fF | [PEX-RC] |
+| x_r3 | **51.937** | fF | [PEX-RC] |
+| x_r4 | **57.225** | fF | [PEX-RC] |
+| x_r1b | **56.133** | fF | [PEX-RC] |
+| x_r2b | **56.139** | fF | [PEX-RC] |
+| x_r3b | **56.076** | fF | [PEX-RC] |
+| x_r4b | **55.931** | fF | [PEX-RC] |
 
-- C_nom = **45.432 fF**, |ΔC|_max = **15.779 fF** (|ΔC|/C = **34.73 %**) [PEX-RC]
-- Estimated Δφ = 180° × (ΔC/C_nom) × (t_edge/T_lo) with t_edge=**50 ps**, f_LO=**175 MHz** → **0.547°** [HAND] vs 8-ph ≤ **1.0°** → **PASS**
+- C_nom = **53.916 fF**, |ΔC|_max = **9.015 fF** (|ΔC|/C = **16.72 %**) [PEX-RC]
+- Estimated Δφ = 180° × (ΔC/C_nom) × (t_edge/T_lo) with t_edge=**50 ps**, f_LO=**175 MHz** → **0.263°** [HAND] vs 8-ph ≤ **1.0°** → **PASS**
+- Budget vs MC 0.51°: linear Δφ+MC = **0.773°**; RSS = **0.574°** vs ≈ **1.0°** [HAND].
 - Note: 50 ps edge is a band-top gate; P2.7.4d simulates extracted.

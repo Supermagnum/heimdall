@@ -1298,13 +1298,15 @@ Y-tracks. Assembled y/x_clk **219.17 fF** ≤ 240; LO phases **24.03–24.14 fF*
 
 ##### `lo_vhf_top` (2026-11-28) — unique LVS + y/LO PEX PASS [TOOL]
 
-Johnson **R0** (R270 1.52 mm² not accepted). Area **0.75850 mm²** [GDS] vs
-plan ≈ 0.55–0.65 (over). DRC (density waived) / KLayout LVS / netgen unique
-(262 / 141) / fingers (239×ng1+28×ng5) / render **PASS**. Fixes: vdg M4 gap
-drop (M3 crossed vbuf rail); q2 north-then-west + M4 west of apron
-(q2p\|gnd); dual private ck columns + Y (`BUF_DIV_GAP` 8 µm); *b east
-equalize (+90 µm). Cy **330.49 fF** ≤ 500; LO **40.28–56.06 fF**, Δφ
-**0.547°** ≤ 1.0° [PEX-RC/HAND]. Next: P2.7.4d post-layout checks.
+Johnson **R0** (R270 1.52 mm² not accepted). Connectivity accepted
+(`decisions.md`). Equal-L M2 east stubs past the supply column + *b M2
+load plates (83×10 µm; dens. calibrated [PEX-RC]). Area **0.76004 mm²**
+[GDS]. DRC (density waived) / KLayout LVS / netgen unique (262 / 141) /
+fingers (239×ng1+28×ng5) / render **PASS**. Cy **330.49 fF** ≤ 500; LO
+**48.21–57.23 fF**, \|ΔC\|/C **16.72 %** (few-% open — leaf true-phase
+spread); Δφ **0.263°**; linear+MC **0.773°**; RSS **0.574°** vs ≈ 1°
+[PEX-RC/HAND]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. Place
+south of VCO, outs east. Next: P2.7.4d post-layout checks.
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]

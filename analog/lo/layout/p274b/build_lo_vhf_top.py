@@ -553,27 +553,47 @@ def build(stage: str) -> float:
             m2_to_m3(xb, yb, "y_bd")
 
     if stage_ge(stage, "lo_out"):
-        # E-face phases (R0): private east stubs **past buf** (not into the
-        # john–buf gap). Leaf true vs complement C differed (~40 vs ~24 fF)
-        # with equal L → Δφ 1.13° [PEX-RC]; extra east length on *b.
-        print("LO outs x_r* E-face stubs (8-phase, C-equalize)", flush=True)
+        # E-face 8-phase: equal-L M2 stubs (no south jog — *b H at pin Y
+        # crossed true-phase V → all shorted [LVS]). Leaf true vs *b C
+        # differs ~16 fF; thin stubs alone do not close it [PEX-RC].
+        # Equal-L M2 stubs past the supply east column. M2 load plates on
+        # *b only (true-phase 1.5 µm pitch: side-by-side plates couple /
+        # private-Y jogs shorted [LVS/PEX-RC]). M2 only — M3 hits supply
+        # east column [LVS]. *b pin pitch ~48 µm → plate H=10 µm.
+        # Leaf true-phase C still spreads ~48–57 fF with equal L; few-%
+        # needs leaf matching [PEX-RC / decisions 2026-11-28].
+        print("LO outs x_r* equal-L M2 + *b load plates", flush=True)
         x_base = max(p["bb"].right for p in placed.values()) + 2.0
-        EXTRA_B = 90.0  # µm extra east on *b [HAND / PEX-RC]
+        x_sup_e = x_right + 3.0 + (len(SUPPLY_ORDER) - 1) * 4.0 + 2.0
+        # *b: 107.8×10 raised ~40.2→62.3 [PEX-RC]; scale to x_r4=57.2.
+        C_TGT = 57.225
+        P_H = 10.0
+        p_len_b = 107.8 * max(0.0, (C_TGT - 40.2) / (62.3 - 40.2))
         lifts = []
         for i, name in enumerate(LO_PHASES):
             px, py = placed["john"]["pins"][name]
             face = nearest_face("john", name)
             xa, ya = lift_to_m2(px, py, f"{name}_p", face=face)
-            extra = EXTRA_B if name.endswith("b") else 0.0
-            x_end = x_base + i * BUS + extra
-            lifts.append((name, xa, ya, x_end, extra))
-        for name, xa, ya, x_end, extra in lifts:
-            m2_h(xa, ya, x_end, f"{name}_e")
-            via(vs12, x_end, ya, f"{name}_p12")
-            box(m1, x_end - 0.25, ya - 0.25, x_end + 0.25, ya + 0.25,
+            p_len = p_len_b if name.endswith("b") else 0.0
+            lifts.append((name, xa, ya, p_len))
+        x_eq = max(x_base + 4.0, x_sup_e)
+        l_stub = max(x_eq - xa for _, xa, _, _ in lifts)
+        x_eq = max(xa + l_stub for _, xa, _, _ in lifts)
+        for name, xa, ya, p_len in lifts:
+            m2_h(xa, ya, x_eq, f"{name}_e")
+            x_pin = x_eq
+            if p_len > 0.5:
+                x0 = x_eq + 1.0
+                x1 = x0 + p_len
+                y0, y1 = ya - 0.5 * P_H, ya + 0.5 * P_H
+                box(m2, x0, y0, x1, y1, f"{name}_p2", "M2")
+                m2_h(x_eq, ya, x0 + min(0.5, 0.5 * p_len), f"{name}_ptie")
+                x_pin = x1
+            via(vs12, x_pin, ya, f"{name}_p12")
+            box(m1, x_pin - 0.25, ya - 0.25, x_pin + 0.25, ya + 0.25,
                 f"{name}_m1p", "M1")
-            PF.place_pin(top, m1, m1pin, m1txt, x_end, ya, name)
-            print(f"  {name} L={x_end - xa:.1f} extra={extra:.1f}",
+            PF.place_pin(top, m1, m1pin, m1txt, x_pin, ya, name)
+            print(f"  {name} L={x_eq - xa:.1f} plate={p_len:.1f}x{P_H:.0f}",
                   flush=True)
 
     if stage_ge(stage, "gnd"):

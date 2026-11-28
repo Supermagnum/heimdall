@@ -1,0 +1,84 @@
+# P2.7.4c stop — VHF 8-phase match + die re-total (2026-11-28)
+
+## Results vs pass criteria
+
+| Step | Result |
+|---|---|
+| 1 8-phase match | Equal-L M2 east stubs + *b M2 load plates (83×10 µm). Unique LVS PASS. \|ΔC\|/C **16.72 %** (target few %, UHF 0.47 %) — **FAIL few-%**. Δφ **0.263°**; linear+MC **0.773°**; RSS **0.574°** vs ≈ 1° — **PASS** with margin [PEX-RC/HAND]. |
+| 2 Die re-total §8 | Active sum ≈ **4.27 mm²** + 15 % routing ≈ **4.92 mm²** vs 2.5×2.5 = 6.25 → fill **79 %**, margin **21 %** ≥ 15 % — **PASS** [GDS/HAND]. |
+| 3 Placement coords | Both tops south of VCO; LO outs east toward mixer pocket — see below. |
+| 4 Specs | floorplan §8, lo-divider-topology, p27-layout-notes, phase2-plan §3 updated. |
+
+## Phase-C table [PEX-RC]
+
+| phase | C (fF) |
+|---|---:|
+| x_r1 | 48.210 |
+| x_r2 | 49.680 |
+| x_r3 | 51.937 |
+| x_r4 | 57.225 |
+| x_r1b | 56.133 |
+| x_r2b | 56.139 |
+| x_r3b | 56.076 |
+| x_r4b | 55.931 |
+
+- C_nom **53.916 fF**; \|ΔC\|_max **9.015 fF** (**16.72 %**); Δφ **0.263°** [HAND, 50 ps / 175 MHz].
+- Cy/x_clk **330.49 fF** ≤ 500 PASS. Area **0.76004 mm²** [GDS].
+
+## Die table vs ≈ 2.5 × 2.5 mm
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top | **0.37106** | [GDS] |
+| lo_vhf_top | **0.76004** | [GDS] |
+| PLL (PFD/CP/bias/hold/mon) + LF | **0.14** | [HAND]: ≈0.04 + MOS C1/C2 **465 pF C2** dens. ≈0.062 (D19) +0.02+0.02 |
+| RX chain | **0.90** | [HAND] rf-frontend §7 / §8 |
+| TX chain | **0.65** | [HAND] same |
+| LDOs (4 rails) | **0.10** | [HAND] §8 |
+| phase1l digital | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] §8 |
+| **Sum (no art double-count)** | **≈ 4.27** | |
+| Routing / guard / fill (~15 %) | **≈ 0.64** | [HAND] |
+| **Total** | **≈ 4.92** | |
+| Chip-art TM2-free keep-out | **0.90** (0.9×1.0 mm) | [GDS] overlay — not added to sum |
+| Die 2.5×2.5 | **6.25** | fill **79 %**, margin **21 %** ≥ 15 % |
+
+## Compaction potential (top vs leaf sum) [GDS]
+
+| Top | Top area | Leaf sum | Slack |
+|---|---:|---:|---:|
+| lo_uhf_top | 0.37106 | john 0.12315 + buf 0.01787 + conv 0.01591 + latch_uhf ≈0.01286 ≈ **0.170** | **≈ 0.20** |
+| lo_vhf_top | 0.76004 | john 0.23002 + div3 0.07432 + conv 0.01591 + buf 0.01787 + bias 0.00184 ≈ **0.340** | **≈ 0.42** |
+
+## Placement (chip-local µm, pad-in ~200 µm)
+
+VCO bb native (−219.28,−15.20)–(409.40,720.26). Place LL of VCO bb at (200, 1100):
+
+| Cell | Instance origin (µm) | Cell bb → chip | LO outs |
+|---|---|---|---|
+| vco_top | (419.28, 1115.20) | (200, 1100)–(829, 1835) | — |
+| lo_vhf_top | (900, 555) | (200, 256)–(1708, 760) | east (+X) → mixer E-S pocket |
+| lo_uhf_top | (900, 50) | (810, −806)–(1154, 276)* | south / east toward RF |
+
+\*UHF R270-style bb (−89.5,−856)–(254,226); origin chosen so pack sits west-south of VHF, outs toward RF south. Gap VCO↔VHF ≥ 50 µm [HAND].
+
+## Failed or uncertain
+
+- Few-% C match **not** met (16.7 %); residual is leaf true-phase spread (x_r1…x_r4 48–57 fF) with equal L. *b plates matched complements to ≈56 fF. True-phase side plates / private-Y jogs shorted or overshot [LVS/PEX-RC].
+- 50 ps edge HAND; P2.7.4d simulates extracted.
+- PLL / RX / TX / pad rows remain [HAND] until those layouts exist.
+- Latch_uhf leaf area ≈0.01286 from earlier floorplan note (summary file lacks area line).
+
+## Decision needed
+
+1. Accept 8-phase at **16.7 %** / Δφ+MC **0.773°** (RSS 0.574°), or require leaf Johnson true-phase C matching for few-%?
+2. Die margin **21 %** on 2.5×2.5 — accept, or still compact dividers?
+
+## Found, not done
+
+- Leaf-level true-phase C equalisation inside `lo_johnson_vhf`.
+- Extracted post-layout Δφ sim (P2.7.4d).
+- Physical chip-top place/route of the coordinates above.
+
+Next run: **P2.7.4d** (divider post-layout checks).

@@ -265,13 +265,39 @@ fingers / render **PASS**. Assembled y/x_clk **219.17 fF** ≤ 240; LO phase
 \|ΔC\| **0.113 fF** (0.47 %); Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND].
 
 **P2.7.4c VHF top (2026-11-28) [GDS/LVS/PEX-RC]:** `lo_vhf_top` Johnson R0
-re-place (R270 1.52 mm² record rejected). Bbox **0.75850 mm²** [GDS] vs plan
-≈ 0.55–0.65 (over — owner decision). DRC (density waived) / KLayout LVS /
-netgen unique (262 devices, 141 nets) / fingers / render **PASS**. Cy/x_clk
-**330.49 fF** ≤ 500; LO 8-ph **40.28–56.06 fF**, \|ΔC\| **15.78 fF**, Δφ
-**0.547°** ≤ 1.0° [PEX-RC/HAND, 50 ps / 175 MHz]. Divider total both tops:
-**0.37106 + 0.75850 = 1.12956 mm²** [GDS]. Place next to VCO island (south).
-Die re-total still uses VCO **0.4624** [GDS]; synth island still fits
-≈ 2.5 × 2.5 mm [HAND].
+re-place (R270 1.52 mm² record rejected). Connectivity accepted
+(`decisions.md` 2026-11-28). Equal-L M2 east stubs + *b M2 load plates:
+bbox **0.76004 mm²** [GDS]; DRC (density waived) / KLayout LVS / netgen
+unique (262 devices, 141 nets) / fingers / render **PASS**. Cy/x_clk
+**330.49 fF** ≤ 500; LO 8-ph **48.21–57.23 fF**, \|ΔC\|/C **16.72 %**
+(few-% target not met — leaf true-phase spread); Δφ **0.263°**; linear+MC
+**0.773°**; RSS **0.574°** vs ≈ 1° [PEX-RC/HAND, 50 ps / 175 MHz].
+Divider total both tops: **0.37106 + 0.76004 = 1.13110 mm²** [GDS].
 
-**Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX area after topology.
+**P2.7.4c die re-total (2026-11-28) [GDS/HAND]:**
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.13110** | [GDS] |
+| PLL + LF (MOS C2 **465 pF**, dens. ≈0.062 with C1; + PFD/CP/bias/hold) | **≈ 0.14** | [HAND] D19 |
+| RX (LNA+mixer+TIA/AAF+Σ-Δ) | **0.90** | [HAND] rf-frontend §7 |
+| TX (DAC+recon+IQ+PA drv) | **0.65** | [HAND] same |
+| LDOs | **0.10** | [HAND] |
+| phase1l | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] |
+| **Sum** | **≈ 4.27** | |
+| Routing / spacing (~15 %) | **≈ 0.64** | [HAND] |
+| **Total** | **≈ 4.92** | |
+| Chip-art TM2-free keep-out | **0.90** (0.9×1.0) | [GDS] overlay |
+| vs 2.5×2.5 = 6.25 | fill **79 %**, margin **21 %** ≥ 15 % | **PASS** |
+
+Compaction headroom: UHF top 0.371 vs leaf ≈0.170 (slack ≈0.20); VHF top
+0.760 vs leaf ≈0.340 (slack ≈0.42) [GDS]. Next die size not required.
+
+**Placement (chip-local µm):** VCO LL (200, 1100); `lo_vhf_top` origin
+(900, 555) south of VCO, LO outs east toward mixer E-S; `lo_uhf_top` origin
+(900, 50) further south/west. Detail:
+`analog/lo/layout/p274b/out/summary_stop_p274c_vhf_match.txt`.
+
+**Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX area after topology. The measured 2.5×2.5 tally above still fits with ≥ 15 % margin.
