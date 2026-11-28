@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **Next: P2.7.4d.** Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **P2.7.4d ran (2026-11-28): FAIL — stop for owner** (ss Cy divide + VHF simulated φ 1.071°; floors/D7 PASS). Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
 
@@ -357,3 +357,40 @@ All UHF/VHF tt+ss band-edge cases divide. Duty filled: UHF ~24–26 %, VHF
 ~48–51 %. UHF I/Q max **0.33°** ≤ 0.46°. VHF 8-phase corner max **0.11°**;
 MC 20/20 at ss 4.20, max|φ| **0.51°** (mean 0.32°). f_max_ss ≈ **4.8 GHz**
 (FAIL at 5.2; was ≈5.2 GHz at I=0.75 mA).
+
+## 14. P2.7.4d — post-layout checks [SCH + PEX-RC lumped] (2026-11-28) — FAIL
+
+Sources: `analog/lo/layout/p274b/out/summary_pex_lumped_bandtops.txt`,
+`analog/lo/sch/out/summary_p274d_postlayout.txt`.
+
+### Lumped PEX [PEX-RC]
+
+| Cell | Cy fF | phase C fF | first-hop R | LVS unique |
+|---|---:|---|---|---|
+| `lo_uhf_top` | **219.24** | 24.03–24.15 | ~37–45 Ω | 170 / 92 |
+| `lo_vhf_top` | **330.60** | 48.22–57.23 | ~28–183 Ω | 262 / 141 |
+
+Couplings ≥ 1 fF listed in the PEX summary. Top-level `ckp`/`ckn` unbound;
+buffer leaf **16.1 fF** [PEX-RC].
+
+### Gates
+
+| Check | Result | tag |
+|---|---|---|
+| Corners tt/ss/ff × −40/27/125, V_min/V_max | **16 FAIL** (ss + some 125 °C / high-f) | [SCH+PEX-RC] |
+| f_max ss/125/V_min | **FAIL** at 4.20 GHz | [SCH+PEX-RC] |
+| MC N=20 ss phase | UHF 0/20, VHF 0/20 | [SCH+PEX-RC] |
+| Floors (Cy on path) | UHF **−152.6**, VHF **−160.0** ≤ −151 | **PASS** |
+| D7 current | UHF **8.77**, VHF **9.15** mA | **PASS** (VHF divide FAIL) |
+| Buffer swing @ 16.1 fF | **did not run** (numpy [TOOL]); prior 0.579 V | uncertain |
+| VCO CML C vs 15 fF HAND | **16.1 fF** (+1.1) → PN re-run decision | [PEX-RC/HAND] |
+
+### Diagnosis
+
+- VHF tt 4.20: Cy-only φ **0.072°**; + extracted phase C → φ **1.071°** >
+  ≈ 1° → **leaf Johnson matching is back** (as deferred).
+- UHF ss 3.84: Cy-only **FAIL** divide → Cy budget was tt-only; ss needs
+  less Cy or more drive.
+
+**Stop for owner.** Fix options A–D in the post-layout summary. P2.7.4
+**not** complete.

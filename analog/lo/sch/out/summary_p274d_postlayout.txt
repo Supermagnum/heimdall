@@ -1,0 +1,147 @@
+# P2.7.4d — divider post-layout checks [SCH + PEX-RC lumped]
+
+## Loads from band-top PEX
+
+| Band | Cy fF | phase C range fF | tag |
+|---|---:|---|---|
+| uhf | 219.24 | 24.03–24.15 | [PEX-RC] |
+| vhf | 330.60 | 48.22–57.23 | [PEX-RC] |
+
+## Function / timing corners [SCH + PEX-RC lumped]
+
+| Band | Corner | f (GHz) | VDD | T | divide | max\|φ\| ° | duty min/max % | gate |
+|---|---|---:|---:|---:|---|---:|---|---|
+| uhf | tt_m40 | 3.20 | 1.200 | -40 | OK | 0.137 | 27.1/28.4 | **PASS** |
+| uhf | tt_m40 | 3.84 | 1.200 | -40 | OK | 0.156 | 49.8/50.3 | **PASS** |
+| uhf | tt | 3.20 | 1.200 | 27 | OK | 0.147 | 27.3/28.3 | **PASS** |
+| uhf | tt | 3.84 | 1.200 | 27 | OK | 0.160 | 49.8/50.2 | **PASS** |
+| uhf | tt_125 | 3.20 | 1.200 | 125 | FAIL | 160.350 | 27.8/35.5 | **FAIL** |
+| uhf | tt_125 | 3.84 | 1.200 | 125 | OK | 0.160 | 50.2/50.7 | **PASS** |
+| uhf | ss_m40 | 3.20 | 1.181 | -40 | OK | 0.168 | 49.8/50.8 | **PASS** |
+| uhf | ss_m40 | 3.84 | 1.181 | -40 | FAIL | 999.000 | — | **FAIL** |
+| uhf | ss_27 | 3.20 | 1.181 | 27 | OK | 0.178 | 49.6/50.7 | **PASS** |
+| uhf | ss_27 | 3.84 | 1.181 | 27 | FAIL | 999.000 | — | **FAIL** |
+| uhf | ss | 3.20 | 1.181 | 125 | FAIL | 69.588 | 50.3/55.5 | **FAIL** |
+| uhf | ss | 3.84 | 1.181 | 125 | FAIL | 999.000 | — | **FAIL** |
+| uhf | ff_m40 | 3.20 | 1.208 | -40 | OK | 0.117 | 26.6/27.9 | **PASS** |
+| uhf | ff_m40 | 3.84 | 1.208 | -40 | OK | 0.135 | 28.1/28.6 | **PASS** |
+| uhf | ff_27 | 3.20 | 1.208 | 27 | OK | 0.120 | 26.7/28.0 | **PASS** |
+| uhf | ff_27 | 3.84 | 1.208 | 27 | OK | 0.139 | 28.4/28.8 | **PASS** |
+| uhf | ff_125 | 3.20 | 1.208 | 125 | OK | 0.118 | 27.7/28.7 | **PASS** |
+| uhf | ff_125 | 3.84 | 1.208 | 125 | FAIL | 175.311 | 35.6/40.1 | **FAIL** |
+| vhf | tt_m40 | 3.12 | 1.200 | -40 | OK | 0.750 | 50.1/52.0 | **PASS** |
+| vhf | tt_m40 | 4.20 | 1.200 | -40 | OK | 1.014 | 60.9/63.3 | **PASS** |
+| vhf | tt | 3.12 | 1.200 | 27 | OK | 0.793 | 50.0/52.0 | **PASS** |
+| vhf | tt | 4.20 | 1.200 | 27 | OK | 1.071 | 60.9/63.4 | **FAIL** |
+| vhf | tt_125 | 3.12 | 1.200 | 125 | OK | 0.810 | 50.3/52.3 | **PASS** |
+| vhf | tt_125 | 4.20 | 1.200 | 125 | FAIL | 67.406 | 60.9/73.2 | **FAIL** |
+| vhf | ss_m40 | 3.12 | 1.181 | -40 | FAIL | 160.823 | 59.2/62.8 | **FAIL** |
+| vhf | ss_m40 | 4.20 | 1.181 | -40 | FAIL | 101.340 | 86.5/98.4 | **FAIL** |
+| vhf | ss_27 | 3.12 | 1.181 | 27 | FAIL | 165.878 | 60.9/62.9 | **FAIL** |
+| vhf | ss_27 | 4.20 | 1.181 | 27 | FAIL | 1.616 | 98.7/99.5 | **FAIL** |
+| vhf | ss | 3.12 | 1.181 | 125 | OK | 1.054 | 61.3/63.2 | **FAIL** |
+| vhf | ss | 4.20 | 1.181 | 125 | FAIL | 999.000 | — | **FAIL** |
+| vhf | ff_m40 | 3.12 | 1.208 | -40 | OK | 0.574 | 49.8/51.8 | **PASS** |
+| vhf | ff_m40 | 4.20 | 1.208 | -40 | OK | 0.773 | 49.9/52.3 | **PASS** |
+| vhf | ff_27 | 3.12 | 1.208 | 27 | OK | 0.599 | 50.0/51.8 | **PASS** |
+| vhf | ff_27 | 4.20 | 1.208 | 27 | FAIL | 101.378 | 50.3/60.3 | **FAIL** |
+| vhf | ff_125 | 3.12 | 1.208 | 125 | OK | 0.611 | 50.5/52.1 | **PASS** |
+| vhf | ff_125 | 4.20 | 1.208 | 125 | FAIL | 162.662 | 61.0/63.8 | **FAIL** |
+
+## f_max at ss / 125 °C / V_min [SCH + PEX-RC lumped]
+
+- 4.20 GHz: FAIL (φ=999.000°) [SCH+PEX-RC]
+
+**f_max_ss ≈ None GHz** [SCH+PEX-RC lumped]
+
+## Monte Carlo phase N=20 [SCH + PEX-RC lumped]
+
+| Band | Corner | f | pass | mean/σ/max ° | lim | gate |
+|---|---|---:|---|---|---:|---|
+| uhf | ss/125/Vmin | 3.84 | 0/20 | 999.000/0.000/999.000 | 0.46 | **FAIL** |
+  - φ_sys(mean)+MC_share 0.51°: linear **999.510°** / RSS **999.000°**; mean+σ: linear **999.000°** / RSS **999.000°** vs ≈ 0.46° [SCH+PEX-RC]
+| vhf | ss/125/Vmin | 4.20 | 0/20 | 810.523/377.849/999.000 | 1.00 | **FAIL** |
+  - φ_sys(mean)+MC_share 0.51°: linear **811.033°** / RSS **810.523°**; mean+σ: linear **1188.372°** / RSS **894.269°** vs ≈ 1.00° [SCH+PEX-RC]
+
+## Noise floors with extracted Cy [SCH + PEX-RC lumped]
+
+### UHF
+
+Cy = **219.24 fF** [PEX-RC]. Summed LO floor **-152.6** dBc/Hz vs ≤ -151 → **PASS** [SCH+PEX-RC]
+
+| Stage | L→LO |
+|---|---:|
+| buffer | -168.5 |
+| cml | -163.7 |
+| converter | -159.5 |
+| logic | -154.2 |
+
+### VHF
+
+Cy = **330.60 fF** [PEX-RC]. Summed LO floor **-160.0** dBc/Hz vs ≤ -151 → **PASS** [SCH+PEX-RC]
+
+| Stage | L→LO |
+|---|---:|
+| buffer | -176.7 |
+| cml | -169.9 |
+| converter | -164.1 |
+| logic | -163.1 |
+
+
+## VCO interface / buffer swing [SCH + PEX-RC]
+
+- Buffer leaf max(ckp,ckn) wiring C = **16.1 fF** [PEX-RC] (lo_buffer; top-level ckp/ckn unbound in Magic).
+- VCO PN bound assumed CML load ≈ **15.0 fF** (+0.5 dB [HAND] in vco-topology §9 / open point 6).
+- Extracted buffer input C is **+1.1 fF** above the VCO assumption → VCO swing/PN **should be re-run** with 16.1 fF [PEX-RC/HAND].
+- Swing sim **did not run**: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() [TOOL]
+- Buffer swing @ 4.20 GHz ss V_min with C_ck=16.1 fF: **nan V**/side (gate ≥ 0.50) → **FAIL** [SCH+PEX-RC]
+
+## Current vs D7 [SCH + PEX-RC lumped]
+
+- uhf @ 3.84 GHz tt: buf/cml/conv/logic **1.066/1.176/1.031/0.406 mA** + VCO 3.59 + PLL 1.50 [SCH/HAND] → **8.77 mA** vs D7 ≤ 10 (divide OK) → **PASS**
+- vhf @ 4.20 GHz ss: buf/cml/conv/logic **1.012/1.719/0.936/0.390 mA** + VCO 3.59 + PLL 1.50 [SCH/HAND] → **9.15 mA** vs D7 ≤ 10 (divide FAIL) → **PASS**
+
+## Gate summary
+
+- Corner/phase failures counted: **16**
+- Overall fail tally (phases/floors/swing/I): **19**
+- f_max_ss ≈ **None** GHz
+- **Decision:** re-run VCO swing/PN with buffer C 16.1 fF, or accept +0.5 dB HAND bound as-is.
+
+## Diagnosis [SCH + PEX-RC] — stop for owner
+
+Method note: post-layout decks are **sch PDK devices + lumped wiring C** on
+`x_clk` and LO phases (series R recorded in PEX JSON, not injected). Prior
+yload Cy budgets were **tt-only** and did not load mismatched phase C.
+
+| Probe | Result | tag |
+|---|---|---|
+| VHF tt 4.20 Cy-only (330.60 fF) | divide OK, max\|φ\| **0.072°** | [SCH+PEX-RC] |
+| VHF tt 4.20 Cy + extracted phase C | divide OK, max\|φ\| **1.071°** | [SCH+PEX-RC] |
+| UHF ss 3.84 Cy-only (219.24 fF) | divide **FAIL** (φ≈171°) | [SCH+PEX-RC] |
+| UHF ss 3.84 Cy + phase C | divide **FAIL** | [SCH+PEX-RC] |
+
+**Cause**
+
+1. **VHF 8-phase:** simulated edge with leaf Johnson C spread (48.2–57.2 fF,
+   16.7 %) pushes max\|φ\| to **1.071°** at tt 4.20 — over ≈ 1°. The 50 ps HAND
+   Δφ 0.263° understated the real edge. Matches the deferred leaf-matching
+   trigger in `decisions.md` “VHF top and die accepted”.
+2. **UHF / VHF ss:** Cy alone at ss/125/V_min fails divide at band-top f
+   (UHF 3.84; VHF 4.20). Prior Cy budgets were sized at tt; ss headroom for
+   219 / 330 fF was not closed.
+3. **Buffer swing:** numpy truth-value bug aborted the swing probe [TOOL];
+   prior leaf re-run was 0.579 V/side @ 16.1 fF [SCH×PEX-RC]. Buffer C
+   **16.1 fF** vs VCO CML assumption **≈ 15 fF** → +1.1 fF.
+4. **Floors / D7 (where divide OK):** PASS (−152.6 / −160.0 dBc/Hz; 8.77 /
+   9.15 mA).
+
+**Fix options (owner)**
+
+A. Leaf Johnson matching (VHF) to cut \|ΔC\|/C; re-run P2.7.4d phase.  
+B. Reduce Cy (UHF routing/compaction and/or VHF) until ss divide closes; or
+   raise buffer / CKDRV.  
+C. Accept weaker ss f_max / raise VHF phase budget above 1° (spec change).  
+D. VCO: re-run swing/PN with 16.1 fF CML load, or keep +0.5 dB HAND bound.
+
+**P2.7.4d incomplete.** Next run deferred until owner picks A–D.

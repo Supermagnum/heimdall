@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-28 — P2.7.4d stop (gates FAIL)
+- Lumped PEX done (UHF Cy 219.24 / VHF 330.60 fF). Post-layout: **16 corner FAILs**; VHF tt 4.20
+  simulated φ **1.071°** (> ≈ 1°) with extracted phase C (Cy-only 0.072°); UHF ss 3.84 Cy-only
+  divide FAIL. Floors −152.6 / −160.0 PASS; D7 8.77 / 9.15 mA PASS. Buffer swing probe aborted
+  [TOOL]; CML load 16.1 vs 15 fF → VCO PN re-run decision open.
+- **Owner pick:** (A) leaf Johnson match; (B) cut Cy / raise drive; (C) raise phase budget /
+  accept ss f_max; (D) VCO 16.1 fF PN re-run or keep +0.5 dB HAND. P2.7.4 incomplete; P2.7.5 after
+  4d PASS.
+
 ## 2026-11-28 — VHF band top
 - lo_vhf_top connectivity accepted (4259c02): Johnson at R0; DRC clean (density waived); KLayout LVS
   and netgen unique (262 devices, 141 nets); fingers; render. Real shorts fixed (vbuf | vdg, ckp | ckn,

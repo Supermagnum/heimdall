@@ -1306,7 +1306,17 @@ fingers (239×ng1+28×ng5) / render **PASS**. Cy **330.49 fF** ≤ 500; LO
 **48.21–57.23 fF**, \|ΔC\|/C **16.72 %** (few-% open — leaf true-phase
 spread); Δφ **0.263°**; linear+MC **0.773°**; RSS **0.574°** vs ≈ 1°
 [PEX-RC/HAND]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. Place
-south of VCO, outs east. Next: P2.7.4d post-layout checks.
+south of VCO, outs east.
+
+##### P2.7.4d post-layout (2026-11-28) — FAIL [SCH + PEX-RC lumped]
+
+Lumped Magic RC: UHF Cy **219.24** / VHF **330.60** fF; phase C as 4c;
+first-hop R ~37–183 Ω; C_ij ≥ 1 fF. Corners: **16 FAIL** (ss + some high-T /
+high-f). VHF tt 4.20 simulated φ **1.071°** (Cy-only 0.072°) → leaf Johnson
+matching triggered. UHF ss 3.84 Cy-only divide FAIL. Floors **−152.6 /
+−160.0** PASS; D7 **8.77 / 9.15** mA PASS. Buffer swing probe aborted
+[TOOL]; VCO CML load 16.1 vs 15 fF HAND. **Stop for owner** — P2.7.4 not
+complete. Next: owner A–D then re-run 4d; then P2.7.5 PLL block layout.
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
