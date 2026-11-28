@@ -1359,6 +1359,12 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Buffer stacked north of cml_dff_uhf, ck pins moved to the N / S faces (both leaves re-proven);
   footprint target ≈ 0.27 mm².
 
+## 2026-11-28 — VHF top placement
+- lo_vhf_top first build (2a07452): 1.52 mm² [GDS] against ≈ 0.55–0.65 mm² planned, Johnson at R270;
+  not accepted. Re-placed with the Johnson at R0 before LVS debug.
+- The 141 / 139 net gap is treated as a possible real short (as in the UHF top) until netgen's
+  unmatched list shows otherwise.
+
 ## 2026-11-28 — UHF band top accepted
 - lo_uhf_top accepted (f0eb61b): DRC clean (density waived); KLayout LVS and netgen unique (170
   devices, 92 nets); fingers; render; 0.37106 mm² [GDS]. The earlier gap was a real ckp | ckn short in

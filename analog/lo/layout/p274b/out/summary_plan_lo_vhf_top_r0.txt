@@ -1,0 +1,48 @@
+# P2.7.4c plan — lo_vhf_top re-place Johnson R0 [HAND / GDS / PEX-RC]
+
+Decision 2026-11-28 VHF top placement: first build 1.52 mm² at R270 not accepted.
+Re-place `lo_johnson_vhf` at **R0** before LVS debug.
+
+## Leaf faces (no leaf re-prove)
+
+| leaf | size [GDS] | clocks / y / phases |
+|------|------------|---------------------|
+| cml_div3_vhf | 630.3 × 117.9 µm | ckp/ckn **E**; q2p/q2n **N** |
+| lo_buffer | ~174 × 103 µm | ckp/ckn typically S/N of leaf |
+| cml_conv | 172.4 × 92.3 µm | dp/dn **W**; y **E** |
+| lo_johnson_vhf | 1082.8 × 212.4 µm | x_clk **W**; x_r* **E** (mixer); vdg E |
+
+R0 fits without moving leaf pins: phases already face east (mixer edge).
+
+## Placement
+
+```
+                    [bias]
+[÷3 ============] |6 µm| [buffer]
+        [conv][johnson R0 =========================] → x_r*
+                 y→x_clk (short H)
+```
+
+- Buffer **east** of ÷3 (ckp/ckn are on ÷3 E-face — UHF N/S gap was wrong for VHF).
+- Private clock tracks in the E–W gap; BUF_DIV_GAP ≥ 6 µm [UHF lesson].
+- Converter west of Johnson; y (conv E) → x_clk (john W) short M2 H.
+- Both south of ÷3; supply channel straps west apron (UHF method).
+
+## Footprint estimate [HAND]
+
+| dim | µm | note |
+|-----|---:|------|
+| W | ≈ 630 + 6 + 174 ≈ 810 for N row; south row ≈ 172 + 4 + 1083 ≈ 1260 | johnson dominates |
+| H | ≈ 33+6+103+6+118 + 4 + 212 ≈ 480 | bias+buf+div+john |
+| **area** | **≈ 0.55–0.65 mm²** | 1260 × 480 / 1e6 ≈ **0.60** [HAND] |
+
+vs rejected R270: 1.52 mm² [GDS].
+
+## y-net estimate [PEX-RC × HAND]
+
+Johnson leaf x_clk 319.93 fF + top add ≈ 35 fF → **≈ 355 fF** ≤ 500 [HAND].
+
+## Build order
+
+gnd → vbuf → vdv → vcv → vdg → vdd → bias → buffer → divider → converter →
+y → lo_out → full. Stop at first merge; unmatched list; fix.
