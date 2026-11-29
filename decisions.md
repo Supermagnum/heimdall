@@ -1368,6 +1368,17 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-29 — Divider: CML / CMOS boundary
+- Extracted TSPC f_max at ss / 125 °C / V_min: tspc_dff 1.60 GHz, tspc_dff_r 1.40 GHz [SCH + PEX-RC],
+  against UHF 1.92 GHz and VHF 1.40 GHz Johnson clocks. CMOS flip-flops are used only where their ss
+  f_max has ≥ 15 % margin.
+- UHF: all-CML ÷2 chain (3.84 → 1.92 → 0.96 → 0.48 GHz), I / Q from the last master-slave CML ÷2,
+  conversion to CMOS at the LO frequency; later CML stages scaled down in current. Accepted subject to
+  D7 (≤ 10 mA), floors and I / Q ≤ 0.46° in simulation.
+- VHF: TSPC flip-flop and retimer resized / internal wiring tightened to ≥ 1.61 GHz at ss. If that
+  fails, a CML Johnson for VHF, with its current against D7, for the owner.
+- The tspc_dff_r mid-band hole is re-swept finely.
+
 ## 2026-11-29 — Clock buffers: load split result
 - Load split accepted as the clock-tree layout target [PEX-RC + HAND]: trunk 47.3 fF (UHF) /
   61.3 fF (VHF); buffer loads 13.9–28.8 fF. With 1/2 → 2/4 µm buffers, tt and ff pass; ss at the
