@@ -1368,6 +1368,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-29 — Divider clock fix: local buffers
+- Slow-corner clock budgets [SCH + PEX-RC, π-RC]: UHF ≈ 100 fF (measured 219 fF), VHF division to
+  ≈ 150 fF with φ ≈ 1.4°; UHF division non-monotonic with load at ss (TSPC edge-rate sensitivity).
+  A shorter clock tree alone cannot reach these.
+- Fix: local clock buffers per flip-flop group (identical cells, matched tree), plus shorter clock
+  routing where cheap, and VHF leaf Johnson true-phase matching. Current against D7 at the worst
+  corner (est. +0.6 / +0.8 mA); skew and phase errors checked with the buffers.
+- VCO PN with the measured 16.1 fF CML load −117.5 dBc/Hz (+1.5 dB) replaces the hand bound;
+  duplex-offset PN margin recomputed.
+
 ## 2026-11-29 — P2.7.4d failure: slow-corner division, VHF phases
 - Divider post-layout [PEX-RC lumped]: floors pass (UHF −152.6, VHF −160.0 dBc/Hz), current pass
   (8.77 / 9.15 mA); division fails at ss (incl. UHF at x_clk 219 fF), f_max at ss fails at 4.20 GHz,
@@ -1380,6 +1390,7 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - VHF leaf Johnson true-phase matching is done (deferred condition met). VCO PN re-run with the
   measured 16.1 fF CML load.
 - The slow-corner division requirement and the ≈ 1° 8-phase budget are not relaxed.
+- Superseded by **Divider clock fix: local buffers** above.
 
 ## 2026-11-28 — P2.7.4d stop (gates FAIL)
 - Lumped PEX done (UHF Cy 219.24 / VHF 330.60 fF). Post-layout: **16 corner FAILs**; VHF tt 4.20
