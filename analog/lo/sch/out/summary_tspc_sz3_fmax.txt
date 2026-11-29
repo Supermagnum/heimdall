@@ -1,0 +1,47 @@
+# Resized TSPC W×1.5 f_max [SCH + PEX-RC / HAND]
+
+- Need ss ≥ **2.21 GHz** (UHF) and **1.61 GHz** (VHF) at **C×1.0**.
+- Also report C×0.75 (layout tighten target).
+
+| Cell | W× | C× | Corner | f_max GHz | vs UHF | vs VHF | gate | note |
+|---|---:|---:|---|---:|---:|---:|---|---|
+| `tspc_dff` | 1.50 | 1.00 | tt | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×1.0 (today's extract) [PEX-RC] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff` | 1.50 | 1.00 | ss | 2.40 | 1.09× | 1.49× | **PASS** | W×1.5; wiring C×1.0 (today's extract) [PEX-RC] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6- 2.8- 3-`
+| `tspc_dff` | 1.50 | 1.00 | ff_m40 | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×1.0 (today's extract) [PEX-RC] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff` | 1.50 | 0.75 | tt | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×0.75 [PEX-RC×HAND] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff` | 1.50 | 0.75 | ss | 2.80 | 1.27× | 1.74× | **PASS** | W×1.5; wiring C×0.75 [PEX-RC×HAND] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3-`
+| `tspc_dff` | 1.50 | 0.75 | ff_m40 | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×0.75 [PEX-RC×HAND] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff_r` | 1.50 | 1.00 | tt | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×1.0 (today's extract) [PEX-RC] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff_r` | 1.50 | 1.00 | ss | 3.00 | 1.36× | 1.86× | **PASS** | W×1.5; wiring C×1.0 (today's extract) [PEX-RC] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff_r` | 1.50 | 1.00 | ff_m40 | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×1.0 (today's extract) [PEX-RC] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff_r` | 1.50 | 0.75 | tt | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×0.75 [PEX-RC×HAND] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff_r` | 1.50 | 0.75 | ss | 3.00 | 1.36× | 1.86× | **PASS** | W×1.5; wiring C×0.75 [PEX-RC×HAND] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+| `tspc_dff_r` | 1.50 | 0.75 | ff_m40 | 3.00 | 1.36× | 1.86× | **—** | W×1.5; wiring C×0.75 [PEX-RC×HAND] |
+  - `1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.2+ 2.4+ 2.6+ 2.8+ 3+`
+
+## Clock C [PEX-RC×HAND]
+
+- `tspc_dff` C×1.00: ck **11.94 fF** (was 11.94) [PEX-RC×HAND]
+- `tspc_dff` C×0.75: ck **8.95 fF** (was 11.94) [PEX-RC×HAND]
+- `tspc_dff_r` C×1.00: ck **12.39 fF** (was 12.39) [PEX-RC×HAND]
+- `tspc_dff_r` C×0.75: ck **9.29 fF** (was 12.39) [PEX-RC×HAND]
+
+## Added clock C / current [HAND]
+
+- vs sz2 extract: ck C ×1.0 → **same wiring fF**; MOS gate C scales ≈ W×1.5 in the sch devices [HAND].
+- Dynamic current scale ≈ W×1.5 (same f, V) vs size-2 [HAND]; measured chain currents in the tree run [SCH].
+
+## Gate (C×1.0 ss)
+
+**PASS** — tspc_dff 2.40 GHz, tspc_dff_r 3.00 GHz vs ≥ 2.21 (covers VHF 1.61).
