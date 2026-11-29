@@ -1,0 +1,108 @@
+# P2.7.4e — split-load local ckbuf sch [SCH + PEX-RC + HAND]
+
+- Cell: inv **1/2 → 2/4 µm** non-inverting on `vdg` [SCH].
+- UHF groups: f1 | f2 | (r0,r1) | (r2,r3).
+- VHF groups: f1..f4 | (rka,rkb) ×4.
+- Trunk: UHF **47.29 fF**, VHF **61.29 fF** (not 219 / 331 fF).
+
+# P2.7.4e clock load split (layout target) [PEX-RC + HAND]
+
+MOS gate C is in the schematic devices, not in this table.
+
+- `tspc_dff` ck **11.938 fF**, `tspc_dff_r` ck **12.393 fF** [PEX-RC].
+- Converter y **21.287 fF** [PEX-RC].
+- Routing C' **0.10 fF/µm** at 2 µm [HAND].
+- Buffer cell: inv 1/2 → 2/4 µm on `vdg` (identical, matched) [SCH].
+- 9aa3c8e used top Cy **219.24 / 330.60 fF** on `x_clk`; not this split.
+
+## UHF
+
+- Johnson `x_clk` today (no buffers): **183.677 fF** [PEX-RC].
+- Band-top Cy today: **219.24 fF** [PEX-RC].
+- **Converter / trunk target: 47.287 fF** (y 21.287 + stem 2.00 + spine 20.00 + 4×ain 4.00) [PEX-RC+HAND]; R **20.0 Ω** [HAND].
+
+| Net | Group | n FF | leaf ck | stub µm | C fF | tag |
+|---|---|---:|---:|---:|---:|---|
+| `x_ck_f1` | f1 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f2` | f2 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_r01` | r0,r1 tspc_dff_r | 2 | 12.393 | 40 | **28.786** | [PEX-RC+HAND] |
+| `x_ck_r23` | r2,r3 tspc_dff_r | 2 | 12.393 | 40 | **28.786** | [PEX-RC+HAND] |
+| *(sum local)* | | | | | **85.448** | |
+
+## VHF
+
+- Johnson `x_clk` today (no buffers): **319.928 fF** [PEX-RC].
+- Band-top Cy today: **330.60 fF** [PEX-RC].
+- **Converter / trunk target: 61.287 fF** (y 21.287 + stem 2.00 + spine 30.00 + 8×ain 8.00) [PEX-RC+HAND]; R **20.0 Ω** [HAND].
+
+| Net | Group | n FF | leaf ck | stub µm | C fF | tag |
+|---|---|---:|---:|---:|---:|---|
+| `x_ck_f1` | f1 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f2` | f2 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f3` | f3 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f4` | f4 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_r1` | r1a,r1b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| `x_ck_r2` | r2a,r2b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| `x_ck_r3` | r3a,r3b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| `x_ck_r4` | r4a,r4b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| *(sum local)* | | | | | **167.256** | |
+
+## Corners [SCH + PEX-RC π-RC + HAND trunk]
+
+| Band | Corner | f | divide | max\|φ\| | duty | gate |
+|---|---|---:|---|---:|---|---|
+| uhf | tt | 3.20 | OK | 0.208 | 24.4/26.2 | **PASS** |
+| uhf | tt | 3.84 | OK | 0.247 | 25.4/26.0 | **PASS** |
+| uhf | ss | 3.20 | OK | 0.261 | 25.5/26.2 | **PASS** |
+| uhf | ss | 3.84 | FAIL | 171.862 | 36.0/41.9 | **FAIL** |
+| uhf | ff_m40 | 3.20 | OK | 0.136 | 24.6/26.4 | **PASS** |
+| uhf | ff_m40 | 3.84 | OK | 0.163 | 25.4/26.3 | **PASS** |
+| vhf | tt | 3.12 | OK | 0.745 | 49.4/51.6 | **PASS** |
+| vhf | tt | 4.20 | OK | 1.005 | 49.0/52.2 | **PASS** |
+| vhf | ss | 3.12 | OK | 0.997 | 49.7/51.7 | **PASS** |
+| vhf | ss | 4.20 | FAIL | 115.793 | 49.6/61.8 | **FAIL** |
+| vhf | ff_m40 | 3.12 | OK | 0.532 | 49.4/51.5 | **PASS** |
+| vhf | ff_m40 | 4.20 | OK | 0.717 | 49.3/52.1 | **PASS** |
+
+## ±30 % local buffer load (all branches) ss / 125 / V_min
+
+| Band | f | scale | divide | max\|φ\| | gate |
+|---|---:|---:|---|---:|---|
+| uhf | 3.84 | 0.70 | OK | 0.143 | **PASS** |
+| uhf | 3.84 | 1.00 | FAIL | 171.862 | **FAIL** |
+| uhf | 3.84 | 1.30 | FAIL | 50.648 | **FAIL** |
+| vhf | 4.20 | 0.70 | FAIL | 93.306 | **FAIL** |
+| vhf | 4.20 | 1.00 | FAIL | 115.793 | **FAIL** |
+| vhf | 4.20 | 1.30 | FAIL | 163.603 | **FAIL** |
+
+## ±30 % trunk load ss / 125 / V_min
+
+| Band | f | scale | divide | max\|φ\| | gate |
+|---|---:|---:|---|---:|---|
+| uhf | 3.84 | 0.70 | FAIL | 175.297 | **FAIL** |
+| uhf | 3.84 | 1.00 | FAIL | 171.862 | **FAIL** |
+| uhf | 3.84 | 1.30 | FAIL | 172.777 | **FAIL** |
+| vhf | 4.20 | 0.70 | FAIL | 112.927 | **FAIL** |
+| vhf | 4.20 | 1.00 | FAIL | 115.793 | **FAIL** |
+| vhf | 4.20 | 1.30 | FAIL | 177.972 | **FAIL** |
+
+## Monte Carlo N=20 ss / 125 / V_min [SCH+PEX-RC+HAND]
+
+| Band | pass | mean/σ/max ° | lim | gate |
+|---|---|---|---:|---|
+| uhf | 0/20 | 150.922/33.168/178.598 | 0.46 | **FAIL** |
+  - linear mean+0.51° = **151.432°**; RSS = **150.923°** [SCH+PEX-RC]
+| vhf | 0/20 | 114.213/52.035/177.295 | 1.00 | **FAIL** |
+  - linear mean+0.51° = **114.723°**; RSS = **114.214°** [SCH+PEX-RC]
+
+## Current vs D7 [SCH+PEX-RC+HAND]
+
+- uhf ss: buf/cml/conv/logic 1.079/0.983/0.545/0.788 mA + VCO/PLL → **8.48 mA** vs ≤ 10 (div FAIL) → **PASS** [SCH/HAND]
+- vhf ss: buf/cml/conv/logic 1.142/1.567/0.476/1.105 mA + VCO/PLL → **9.38 mA** vs ≤ 10 (div FAIL) → **PASS** [SCH/HAND]
+
+## Gate tally: **15** fails
+- Failed cases: uhf ss 3.84 GHz, vhf ss 4.20 GHz, uhf local×1.0, uhf local×1.3, vhf local×0.7, vhf local×1.0, vhf local×1.3, uhf trunk×0.7, uhf trunk×1.0, uhf trunk×1.3, vhf trunk×0.7, vhf trunk×1.0, vhf trunk×1.3, uhf MC, vhf MC.
+
+If divide fails at ss high-f: larger ckbuf (2/4→4/8), fewer FF per group, or a shorter spine than 200/300 µm.
+
+**STOP for owner** — do not continue to layout.
