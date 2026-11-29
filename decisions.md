@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-29 — Clock buffers: load split result
+- Load split accepted as the clock-tree layout target [PEX-RC + HAND]: trunk 47.3 fF (UHF) /
+  61.3 fF (VHF); buffer loads 13.9–28.8 fF. With 1/2 → 2/4 µm buffers, tt and ff pass; ss at the
+  top frequency fails (UHF 3.84, VHF 4.20 GHz); D7 8.48 / 9.38 mA [SCH].
+- Next: the extracted TSPC flip-flops' own maximum frequency at ss / 125 °C / V_min with an ideal
+  clock. If above the needed rates with margin: buffer size / one buffer per flip-flop swept to the
+  smallest passing option. If not: the flip-flop design changes (owner decision).
+- No layout until the schematic passes.
+
 ## 2026-11-29 — Local buffer test set-up
 - First local-buffer schematic run (9aa3c8e) not accepted: it kept the full measured x_clk load
   (219 / 331 fF) on the converter as well as adding buffers, so it does not test the fix.
