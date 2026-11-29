@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-29 — Local buffer test set-up
+- First local-buffer schematic run (9aa3c8e) not accepted: it kept the full measured x_clk load
+  (219 / 331 fF) on the converter as well as adding buffers, so it does not test the fix.
+- The test splits the extracted clock C: each buffer output carries its group's TSPC clock C +
+  local routing; the converter carries buffer inputs + a planned trunk. This split is the layout
+  target for the clock tree. Buffers are sized for sharp edges at ss / 125 °C / V_min.
+- D7 with buffers 8.76 / 9.68 mA [SCH].
+
 ## 2026-11-29 — Divider clock fix: local buffers
 - Slow-corner clock budgets [SCH + PEX-RC, π-RC]: UHF ≈ 100 fF (measured 219 fF), VHF division to
   ≈ 150 fF with φ ≈ 1.4°; UHF division non-monotonic with load at ss (TSPC edge-rate sensitivity).

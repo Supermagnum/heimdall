@@ -1,0 +1,42 @@
+# P2.7.4e clock load split (layout target) [PEX-RC + HAND]
+
+MOS gate C is in the schematic devices, not in this table.
+
+- `tspc_dff` ck **11.938 fF**, `tspc_dff_r` ck **12.393 fF** [PEX-RC].
+- Converter y **21.287 fF** [PEX-RC].
+- Routing C' **0.10 fF/µm** at 2 µm [HAND].
+- Buffer cell: inv 1/2 → 2/4 µm on `vdg` (identical, matched) [SCH].
+- 9aa3c8e used top Cy **219.24 / 330.60 fF** on `x_clk`; not this split.
+
+## UHF
+
+- Johnson `x_clk` today (no buffers): **183.677 fF** [PEX-RC].
+- Band-top Cy today: **219.24 fF** [PEX-RC].
+- **Converter / trunk target: 47.287 fF** (y 21.287 + stem 2.00 + spine 20.00 + 4×ain 4.00) [PEX-RC+HAND]; R **20.0 Ω** [HAND].
+
+| Net | Group | n FF | leaf ck | stub µm | C fF | tag |
+|---|---|---:|---:|---:|---:|---|
+| `x_ck_f1` | f1 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f2` | f2 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_r01` | r0,r1 tspc_dff_r | 2 | 12.393 | 40 | **28.786** | [PEX-RC+HAND] |
+| `x_ck_r23` | r2,r3 tspc_dff_r | 2 | 12.393 | 40 | **28.786** | [PEX-RC+HAND] |
+| *(sum local)* | | | | | **85.448** | |
+
+## VHF
+
+- Johnson `x_clk` today (no buffers): **319.928 fF** [PEX-RC].
+- Band-top Cy today: **330.60 fF** [PEX-RC].
+- **Converter / trunk target: 61.287 fF** (y 21.287 + stem 2.00 + spine 30.00 + 8×ain 8.00) [PEX-RC+HAND]; R **20.0 Ω** [HAND].
+
+| Net | Group | n FF | leaf ck | stub µm | C fF | tag |
+|---|---|---:|---:|---:|---:|---|
+| `x_ck_f1` | f1 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f2` | f2 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f3` | f3 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_f4` | f4 tspc_dff | 1 | 11.938 | 20 | **13.938** | [PEX-RC+HAND] |
+| `x_ck_r1` | r1a,r1b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| `x_ck_r2` | r2a,r2b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| `x_ck_r3` | r3a,r3b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| `x_ck_r4` | r4a,r4b tspc_dff | 2 | 11.938 | 40 | **27.876** | [PEX-RC+HAND] |
+| *(sum local)* | | | | | **167.256** | |
+
