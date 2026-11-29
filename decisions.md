@@ -1368,14 +1368,25 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-29 — P2.7.4d failure: slow-corner division, VHF phases
+- Divider post-layout [PEX-RC lumped]: floors pass (UHF −152.6, VHF −160.0 dBc/Hz), current pass
+  (8.77 / 9.15 mA); division fails at ss (incl. UHF at x_clk 219 fF), f_max at ss fails at 4.20 GHz,
+  MC 0 / 20; VHF 8-phase simulated 1.071° > ≈ 1°. Not accepted.
+- Before fixes: the MC failure is checked for a test-bench / corner cause, and series R is injected
+  on the clock nets (lumped C alone is not used for timing).
+- Clock-load budgets are re-derived at ss / 125 °C / V_min with R, per band; the fix for slow-corner
+  division (shorter clock tree, local clock buffers, or stronger converter with its earlier UHF
+  behaviour explained) is chosen from those numbers.
+- VHF leaf Johnson true-phase matching is done (deferred condition met). VCO PN re-run with the
+  measured 16.1 fF CML load.
+- The slow-corner division requirement and the ≈ 1° 8-phase budget are not relaxed.
+
 ## 2026-11-28 — P2.7.4d stop (gates FAIL)
 - Lumped PEX done (UHF Cy 219.24 / VHF 330.60 fF). Post-layout: **16 corner FAILs**; VHF tt 4.20
   simulated φ **1.071°** (> ≈ 1°) with extracted phase C (Cy-only 0.072°); UHF ss 3.84 Cy-only
   divide FAIL. Floors −152.6 / −160.0 PASS; D7 8.77 / 9.15 mA PASS. Buffer swing probe aborted
   [TOOL]; CML load 16.1 vs 15 fF → VCO PN re-run decision open.
-- **Owner pick:** (A) leaf Johnson match; (B) cut Cy / raise drive; (C) raise phase budget /
-  accept ss f_max; (D) VCO 16.1 fF PN re-run or keep +0.5 dB HAND. P2.7.4 incomplete; P2.7.5 after
-  4d PASS.
+- Superseded by **P2.7.4d failure: slow-corner division, VHF phases** (2026-11-29) above.
 
 ## 2026-11-28 — VHF band top
 - lo_vhf_top connectivity accepted (4259c02): Johnson at R0; DRC clean (density waived); KLayout LVS

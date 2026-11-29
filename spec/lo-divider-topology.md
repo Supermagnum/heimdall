@@ -1,6 +1,9 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **P2.7.4d ran (2026-11-28): FAIL — stop for owner** (ss Cy divide + VHF simulated φ 1.071°; floors/D7 PASS). Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **P2.7.4d FAIL (not accepted).** Follow-up 2026-11-29: π-RC inject; ss Cy budget
+UHF ≤ **100 fF** combined / VHF divide ≤ ≈ **150 fF** (φ still > 1°); VCO PN
+@ 16.1 fF **PASS** (−117.5, +1.5 dB). Stop for owner clock fix + Johnson match.
+Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
 
@@ -394,3 +397,20 @@ buffer leaf **16.1 fF** [PEX-RC].
 
 **Stop for owner.** Fix options A–D in the post-layout summary. P2.7.4
 **not** complete.
+
+## 15. P2.7.4d follow-up — π-RC, ss budget, VCO PN (2026-11-29)
+
+Sources: `summary_p274d_rc_budget.txt`, `summary_p274d_vco_pn_c16.txt`.
+
+| Item | Result | tag |
+|---|---|---|
+| Prior MC 0/20 corner | ss / 125 °C / V_min 1.181 V; divide FAIL | [SCH] |
+| tt MC N=5 with π-RC | UHF 2/5, VHF 0/5 — phase gate; TB OK | [SCH+PEX-RC] |
+| π-RC method | C/2—R—C/2 on x_clk, phases; ckp/ckn 16.1 fF + 40 Ω | [PEX-RC/HAND] |
+| UHF ss Cy (combined) | max PASS **100 fF**; measured 219 → need −119 fF | [SCH+PEX-RC] |
+| VHF ss Cy (divide-only) | OK to ≈ **150 fF**; measured 330 FAIL; φ ≈ 1.4° | [SCH+PEX-RC] |
+| CKDRV=2 | lowers UHF tt Cy budget 250→208 fF | [SCH] |
+| VCO PN 16.1 fF ss85/4.20 | L **−117.5** (no CML HAND); margin +1.5 dB | **PASS** [SCH] |
+
+**Recommend:** shorter clock tree (a) + VHF Johnson matching; not CKDRV=2.
+**Stop for owner.**

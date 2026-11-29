@@ -1316,7 +1316,9 @@ high-f). VHF tt 4.20 simulated φ **1.071°** (Cy-only 0.072°) → leaf Johnson
 matching triggered. UHF ss 3.84 Cy-only divide FAIL. Floors **−152.6 /
 −160.0** PASS; D7 **8.77 / 9.15** mA PASS. Buffer swing probe aborted
 [TOOL]; VCO CML load 16.1 vs 15 fF HAND. **Stop for owner** — P2.7.4 not
-complete. Next: owner A–D then re-run 4d; then P2.7.5 PLL block layout.
+complete. Follow-up 2026-11-29: π-RC; ss Cy UHF ≤100 fF / VHF divide ≈150 fF;
+VCO PN @ 16.1 fF PASS. Recommend shorter ck tree + VHF Johnson match; re-run
+4d after implement; then P2.7.5.
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]

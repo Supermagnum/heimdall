@@ -179,7 +179,7 @@ Slow MOS corner, 85 °C, 4 mA cap: 3.12 / 3.65 / 4.20 GHz at 1 MHz −122.8 / �
    - Divider pulling: |Δf| ≤ 55 ppm, |ΔAmp| ≤ 0.0001 V (tt 3.65 / ss85 4.20) `[SCH]`. Kick-back (coherent |Δ|mag) f0/2 and f0/3 ≤ **−107 dBc**; sidebands ≤ −95 dBc `[SCH]`. Buffer reverse isolation **67.8 dB** `[SCH]`.
    - PSS with CML: still aborts (tolerances + longer warm + lower maxharm + CML always-on; no separate autonomous-shooting option in VACASK) `[SCH]`.
    - **[HAND] PN bound:** buffer SCH +0.14 dB + CML ≤ +0.3 dB → total real-load ΔL(1 MHz) ≤ **+0.5 dB** gate (limit met). Open point closed.
-   - **P2.7.4d (2026-11-28):** LO buffer leaf wiring C max(ckp,ckn) = **16.1 fF** [PEX-RC] vs ≈ **15 fF** assumed here. **+1.1 fF** — owner: re-run VCO swing/PN with 16.1 fF, or keep the +0.5 dB HAND bound.
+   - **P2.7.4d (2026-11-28 / 29):** LO buffer leaf wiring C max(ckp,ckn) = **16.1 fF** [PEX-RC]. Re-run ss/85/4.20 with real buffer + 16.1 fF on ckp/ckn: L@1 MHz **−118.1** raw → **−117.5** with bank +0.59 (CML +0.5 HAND dropped); margin **+1.5 dB** vs ≤ −116 → **PASS** [SCH] (`summary_p274d_vco_pn_c16.txt`). ΔL vs nobank +1.26 dB; vs prior HAND total +0.76 dB.
 7. **HBT core comparison (D1) — closed 2026-11-11** (`analog/vco/step3/out/summary_hbt_compare.txt`): comparison only; **keep NMOS**.
    - Model: `npn13G2` op/tran PASS; PSS converges but L ~35 dB optimistic vs Leeson — **HBT PSS L untrusted** `[SCH]`/`[HAND]`. BVCEO 1.4/1.6 V, BVCBO 3.8/4.8 V, BVEBO 1.0/1.6 V `[DS]`. Flicker params present in VBIC.
    - Same tank / 8-bit bank / D21 1.2 V / D12 4 mA / nx=8: Amp ≈ **0.99 V** (NMOS 1.16 V) `[SCH]`; VCE peaks OK at that Amp; paper 1.6 V swing would exceed BVCEO min and needs ≈ 1.8–2.5 V CT (D21 unchanged → not proposed).

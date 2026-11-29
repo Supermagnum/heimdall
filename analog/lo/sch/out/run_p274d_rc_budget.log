@@ -1,0 +1,134 @@
+MC_TT uhf 0
+MC_TT uhf 1
+MC_TT uhf 2
+MC_TT uhf 3
+MC_TT uhf 4
+MC_TT uhf 2/5 FAIL
+MC_TT vhf 0
+MC_TT vhf 1
+MC_TT vhf 2
+MC_TT vhf 3
+MC_TT vhf 4
+MC_TT vhf 0/5 FAIL
+DIV uhf tt 3.84
+DIV uhf ss 3.84
+DIV vhf tt 4.20
+DIV vhf ss 4.20
+DIV uhf tt 3.20
+DIV uhf ss 3.20
+DIV vhf tt 3.12
+DIV vhf ss 3.12
+BUD uhf ss 50
+BUD uhf ss 75
+BUD uhf ss 100
+BUD uhf ss 125
+BUD uhf ff_m40 50
+BUD uhf ff_m40 75
+BUD uhf ff_m40 100
+BUD uhf ff_m40 125
+BUD uhf ff_m40 150
+BUD uhf ff_m40 175
+BUD uhf ff_m40 200
+BUD uhf ff_m40 219.24
+BUD uhf ff_m40 240
+BUD vhf ss 50
+BUD vhf ff_m40 50
+BUD vhf ff_m40 100
+BUD vhf ff_m40 150
+BUD vhf ff_m40 200
+BUD vhf ff_m40 250
+BUD vhf ff_m40 300
+BUD vhf ff_m40 330.6
+BUD vhf ff_m40 400
+WROTE /foss/designs/analog/lo/sch/out/summary_p274d_rc_budget.txt
+# P2.7.4d follow-up — MC TB, π-RC inject, slow-corner budget [SCH + PEX-RC]
+
+## Method
+
+- Prior MC 0/20: corner **ss**, mos_ss, **V_min = 1.181 V**, **T = 125 °C**, f = UHF 3.84 / VHF 4.20 GHz; failure mode = **no valid LO edges / divide FAIL** (max|φ| = 999° sentinel) same as the deterministic ss case [SCH+PEX-RC prior].
+- π-RC per net: C/2 — R_firsthop — C/2 on `x_clk`, LO phases; ckp/ckn use leaf C **16.1 fF** and R **40 Ω** [PEX-RC/HAND] (top-level ckp/ckn unbound; buffer leaf extresist not run).
+- Sch `cpl*` mixer stubs stripped when injecting phase C (replace, not double-count) [SCH].
+
+## 1. Monte Carlo TB check N=5 at tt / 27 °C / 1.20 V [SCH + PEX-RC π-RC]
+
+| Band | f | pass | mean/σ/max ° | lim | gate |
+|---|---:|---|---|---:|---|
+| uhf | 3.84 | 2/5 | 0.561/0.222/0.813 | 0.46 | **FAIL** |
+| vhf | 4.20 | 0/5 | 12.323/22.245/56.811 | 1.00 | **FAIL** |
+
+If tt MC PASS while ss MC was 0/20, the prior MC fail is the **ss corner / Cy load**, not a TB race [SCH].
+
+## 2. Division with π-RC at measured Cy [SCH + PEX-RC]
+
+| Band | Corner | f | Cy fF | divide | max\|φ\| ° | duty | gate |
+|---|---|---:|---:|---|---:|---|---|
+| uhf | tt/1.20/27 | 3.84 | 219.24 | OK | 0.170 | 26.1/26.3 | **PASS** |
+| uhf | ss/1.181/125 | 3.84 | 219.24 | OK | 7.193 | 93.4/95.7 | **FAIL** |
+| vhf | tt/1.20/27 | 4.20 | 330.60 | OK | 1.046 | 60.9/63.4 | **PASS** |
+| vhf | ss/1.181/125 | 4.20 | 330.60 | FAIL | 999.000 | — | **FAIL** |
+| uhf | tt/1.20/27 | 3.20 | 219.24 | OK | 0.152 | 25.0/26.2 | **PASS** |
+| uhf | ss/1.181/125 | 3.20 | 219.24 | OK | 0.182 | 25.6/26.7 | **PASS** |
+| vhf | tt/1.20/27 | 3.12 | 330.60 | OK | 0.774 | 50.0/52.0 | **PASS** |
+| vhf | ss/1.181/125 | 3.12 | 330.60 | OK | 1.035 | 61.4/63.2 | **PASS** |
+
+## 3. Slow-corner clock-load budget with π-RC [SCH + PEX-RC]
+
+Sweep Cy on x_clk (phase C/R kept at measured). ss / 125 °C / V_min and ff / −40 °C / V_max; high band-edge f. Ascending; stop at first FAIL.
+
+| Band | Corner | f | Cy fF | divide | max\|φ\| | gate |
+|---|---|---:|---:|---|---:|---|
+| uhf | ss | 3.84 | 50.00 | OK | 0.290 | **PASS** |
+| uhf | ss | 3.84 | 75.00 | OK | 0.287 | **PASS** |
+| uhf | ss | 3.84 | 100.00 | OK | 0.288 | **PASS** |
+| uhf | ss | 3.84 | 125.00 | FAIL | 157.573 | **FAIL** |
+
+- **uhf ss**: max PASS Cy = **100.00 fF**; measured **219.24 fF**; Δ = **-119.24 fF** → **FAIL** [SCH+PEX-RC]
+
+| uhf | ff_m40 | 3.84 | 50.00 | OK | 0.166 | **PASS** |
+| uhf | ff_m40 | 3.84 | 75.00 | OK | 0.162 | **PASS** |
+| uhf | ff_m40 | 3.84 | 100.00 | OK | 0.154 | **PASS** |
+| uhf | ff_m40 | 3.84 | 125.00 | OK | 0.154 | **PASS** |
+| uhf | ff_m40 | 3.84 | 150.00 | OK | 0.148 | **PASS** |
+| uhf | ff_m40 | 3.84 | 175.00 | OK | 0.141 | **PASS** |
+| uhf | ff_m40 | 3.84 | 200.00 | OK | 0.142 | **PASS** |
+| uhf | ff_m40 | 3.84 | 219.24 | OK | 0.142 | **PASS** |
+| uhf | ff_m40 | 3.84 | 240.00 | OK | 0.141 | **PASS** |
+
+- **uhf ff_m40**: max PASS Cy = **240.00 fF**; measured **219.24 fF**; Δ = **+20.76 fF** → **PASS** [SCH+PEX-RC]
+
+| vhf | ss | 4.20 | 50.00 | FAIL | 1.398 | **FAIL** |
+
+- **vhf ss**: max PASS Cy = **0.00 fF**; measured **330.60 fF**; Δ = **-330.60 fF** → **FAIL** [SCH+PEX-RC]
+
+| vhf | ff_m40 | 4.20 | 50.00 | OK | 0.745 | **PASS** |
+| vhf | ff_m40 | 4.20 | 100.00 | OK | 0.745 | **PASS** |
+| vhf | ff_m40 | 4.20 | 150.00 | OK | 0.745 | **PASS** |
+| vhf | ff_m40 | 4.20 | 200.00 | OK | 0.746 | **PASS** |
+| vhf | ff_m40 | 4.20 | 250.00 | OK | 0.746 | **PASS** |
+| vhf | ff_m40 | 4.20 | 300.00 | OK | 0.746 | **PASS** |
+| vhf | ff_m40 | 4.20 | 330.60 | OK | 0.746 | **PASS** |
+| vhf | ff_m40 | 4.20 | 400.00 | FAIL | 111.597 | **FAIL** |
+
+- **vhf ff_m40**: max PASS Cy = **330.60 fF**; measured **330.60 fF**; Δ = **+0.00 fF** → **PASS** [SCH+PEX-RC]
+
+
+## 4. Fix options (not implemented) [HAND/SCH]
+
+CKDRV=2 lowered the UHF tt Cy limit (250→208 fF budget with /1.20) because the stronger converter increases self-loading / duty distortion on the UHF Johnson path: at Cy=327 fF CKDRV=2, max|φ| blew to 175° while floor still PASS (`summary_yload_sweep_ckdrv2.txt` [SCH]). VHF Cy limit was not helped. Keep CKDRV=1 unless a new ss sweep shows otherwise.
+
+| Band | option | plan / estimate | extra I vs D7 | phase risk | note |
+|---|---|---|---:|---|---|
+| uhf | (a) shorter clock tree | cut ≥ **119 fF** wiring (and R) on x_clk; plan: fold converter→Johnson, widen M2, shorten spine ≈ 596 µm×1 µm M2 @ ~0.2 fF/µm [HAND] | ~0 | low if match kept | layout rework |
+| uhf | (b) local ck buffers / FF group | 4× ~0.15 mA buffers near latches; skew [HAND] ~1–3 ps; φ impact small if matched | **+0.60** mA | skew→φ | area + current |
+| uhf | (c) stronger converter (CKDRV=2) | known: UHF tt budget **drops** 250→208 fF [SCH]; ss benefit unproven until re-swept with R | **+0.26** mA | UHF φ risk | not preferred |
+| vhf | (a) shorter clock tree | cut ≥ **331 fF** wiring (and R) on x_clk; plan: fold converter→Johnson, widen M2, shorten spine ≈ 1653 µm×1 µm M2 @ ~0.2 fF/µm [HAND] | ~0 | low if match kept | layout rework |
+| vhf | (b) local ck buffers / FF group | 8× ~0.10 mA buffers near latches; skew [HAND] ~1–3 ps; φ impact small if matched | **+0.80** mA | skew→φ | area + current |
+| vhf | (c) stronger converter (CKDRV=2) | known: UHF tt budget **drops** 250→208 fF [SCH]; ss benefit unproven until re-swept with R | **+0.19** mA | UHF φ risk | not preferred |
+
+### Recommendation [HAND]
+
+**Primary: (a) shorter clock tree** on any band whose measured Cy exceeds ss max (UHF Δ=-119.2 fF, VHF Δ=-330.6 fF), plus **VHF leaf Johnson true-phase matching** (deferred condition met; φ 1.071° at tt). Local buffers (b) only if tree cut cannot reach ss max without floorplan break. Do **not** lead with CKDRV=2 (c) given the UHF tt regression [SCH].
+D7 headroom today ≈ 10 − 9.15 = **0.85 mA** (VHF prior) — (b) at 8×0.10 mA would consume most of it [HAND].
+
+**Stop for owner** — do not implement until chosen.
+

@@ -1,0 +1,24 @@
+PN ss85_4.20 I_tail=3.52 mA C_ck=16.1
+# P2.7.4d — VCO PN with measured 16.1 fF clock load [SCH + PEX-RC]
+
+Load: real P2.4 buffer + C_ck = **16.1 fF**/side on ckp/ckn [PEX-RC]. Replaces CML +0.5 dB [HAND] for this point.
+Corner: **ss / 85 °C / 4.20 GHz** (worst prior). Bank bypass omitted (PSS); tail+var on. Bank-switch bound +0.59 dB [SCH] still applied; detector +0.0; **CML HAND not added**.
+
+## Result [SCH]
+
+| quantity | value | tag |
+|---|---:|---|
+| f_osc | 4.3111 GHz | [SCH] |
+| Amp | 1.279 V | [SCH] |
+| L@1 MHz (raw) | **-118.1** dBc/Hz | [SCH] |
+| + bank-switch | 0.59 dB | [SCH] |
+| L@1 MHz (no CML HAND) | **-117.5** | [SCH] |
+| prior with CML +0.5 HAND | -118.3 | [SCH/HAND] |
+| Δ vs prior HAND total | +0.76 dB | [SCH] |
+| vs ≤ -116 | margin **+1.5** dB | [SCH] |
+| stand-in nobank baseline | -119.4 | [SCH] |
+| ΔL vs nobank (raw) | +1.26 dB | [SCH] |
+
+**Gate:** **PASS** (CML +0.5 dB HAND replaced by 16.1 fF sch load).
+
+WROTE /foss/designs/analog/vco/step3/out/summary_p274d_vco_pn_c16.txt
