@@ -17,9 +17,9 @@ Circuit per run (one chain per run, as band_sel powers one chain):
             second inverter; weak cross-coupled inverters keep the two sides in anti-phase. Output common
             mode about V_DD/2 = V_DD - 0.6 V, swing rail to rail: meets the step-1 requirement of
             >= 0.5 V per side at about V_DD - 0.55 V for the CML dividers
-  UHF       CML ÷2 (step 1, 0.5 mA per latch) -> CML-to-CMOS converter (step 1) -> TSPC Johnson ÷4
-            (2 flip-flops) -> four 25 % pulses (NAND + inverter) = I+, Q+, I-, Q- (D13)
-  VHF       CML ÷3 (step 1) -> converter -> TSPC Johnson ÷8 (4 flip-flops) -> 8 phases at 45° (D4)
+  UHF       all-CML ÷2×3 (3.84→1.92→0.96→0.48) + CML→CMOS at LO; I/Q from last MS ÷2
+            [decisions 2026-11-29 CML/CMOS]; Johnson/TSPC path removed when UHF_ALL_CML
+  VHF       CML ÷3 -> converter -> TSPC Johnson ÷8 (sz=TSPC_SZ_VHF) + local ckbufs; 8 phases (D4)
 Separate ideal supplies for buffer (vbuf), CML divider (vdv), converter (vcv) and CMOS logic (vdg), so each
 current is measured. Results are [SCH].
 """
@@ -75,6 +75,15 @@ LOCAL_CKBUF = True
 # Two-stage CMOS: 1/2 → 2/4 µm — sharp edges at ss with 1–2 TSPC ck loads [SCH]
 CKBUF_WN1, CKBUF_WP1 = 1.0, 2.0
 CKBUF_WN2, CKBUF_WP2 = 2.0, 4.0
+# UHF: all-CML ÷2×3 (no Johnson/TSPC) [decisions 2026-11-29 CML/CMOS boundary]
+UHF_ALL_CML = True
+# Later-stage latch currents (stage1 = 0.75 mA); sized for ss cascade [SCH]
+UHF_I2 = 0.50e-3
+UHF_I3 = 0.40e-3
+# Interstage CML buffer current (restores CM / swing for next ÷2) [SCH]
+UHF_IBUF = 0.50e-3
+# VHF TSPC size after resize PASS (W×1.5 ≈ sz3) [SCH+PEX-RC]
+TSPC_SZ_VHF = 3.0
 
 
 def inv(n, a, y, sup="vdg", wn=0.5, wp=1.0):
@@ -151,8 +160,114 @@ def converter(dp, dn, y):
             + inv("cv3", "x_cy", "x_cz", "vcv", 3, 6) + inv("cv4", "x_cz", y, "vcv", 9, 18))
 
 
+def converter_lo(tag, dp, dn, y):
+    """CML→CMOS at LO rate: AC-coupled self-biased, light taper [SCH].
+
+    Same structure as step3 converter_ac, tagged for four I/Q converters;
+    last stage 2/4 µm (LO rate, light load) instead of 9/18 µm TSPC driver.
+    """
+    s = ""
+    for side, src in (("p", dp), ("n", dn)):
+        s += (f"cca{tag}{side} ({src} x_ci{tag}{side}) capacitor c=50f\n"
+              f"rca{tag}{side} (x_ci{tag}{side} x_o2{tag}{side}) "
+              f"resistor r=50k\n"
+              + inv(f"ca{tag}{side}", f"x_ci{tag}{side}",
+                    f"x_o2{tag}{side}", "vcv", 2, 4))
+    s += (inv(f"cx{tag}p", f"x_o2{tag}p", f"x_o2{tag}n", "vcv", 0.5, 1)
+          + inv(f"cx{tag}n", f"x_o2{tag}n", f"x_o2{tag}p", "vcv", 0.5, 1))
+    s += (f"ccb{tag} (x_o2{tag}p x_cbi{tag}) capacitor c=50f\n"
+          f"rcb{tag} (x_cbi{tag} x_cy{tag}) resistor r=50k\n"
+          + inv(f"cb{tag}", f"x_cbi{tag}", f"x_cy{tag}", "vcv", 2, 4)
+          + inv(f"cv{tag}", f"x_cy{tag}", y, "vcv", 2, 4))
+    return s
+
+
+def cml_latch_ck(name, dp, dn, ckp, ckn, qp, qn, i, rl, w):
+    """CML latch with explicit clock nets (cascaded ÷2) [SCH]."""
+    k = L1.VARIANT.get("k", 1.0)
+    tl = L1.VARIANT.get("tailless", False)
+    t = "0" if tl else f"t{name}"
+    return (
+        f"rl{name}p (vdv {qp}) resistor r={rl:.1f}\n"
+        f"rl{name}n (vdv {qn}) resistor r={rl:.1f}\n"
+        f"m{name}1 ({qn} {dp} s1{name} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+        f"m{name}2 ({qp} {dn} s1{name} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+        f"m{name}3 ({qn} {qp} s2{name} 0) sg13_lv_nmos w={w*k:.2f}u l=0.13u\n"
+        f"m{name}4 ({qp} {qn} s2{name} 0) sg13_lv_nmos w={w*k:.2f}u l=0.13u\n"
+        f"m{name}5 (s1{name} {ckp} {t} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+        f"m{name}6 (s2{name} {ckn} {t} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+        + ("" if tl else f"i{name} (t{name} 0) isource dc={i:.4e}\n")
+    )
+
+
+def cml_dff_ck(name, dp, dn, ckp, ckn, qp, qn, i, rl, w):
+    return (
+        cml_latch_ck(name + "m", dp, dn, ckp, ckn,
+                     f"m{name}p", f"m{name}n", i, rl, w)
+        + cml_latch_ck(name + "s", f"m{name}p", f"m{name}n", ckn, ckp,
+                       qp, qn, i, rl, w)
+    )
+
+
+def cml_params_i(i, vdd, swing=0.5):
+    return i, swing / i, max(1.0, 10.0 * i / 1e-3)
+
+
+def cml_buf(name, ip, inn, op, on, i, rl, w):
+    """CML buffer (diff pair + RL). Tail node t{name} for replace_tails [SCH]."""
+    return (
+        f"rl{name}p (vdv {op}) resistor r={rl:.1f}\n"
+        f"rl{name}n (vdv {on}) resistor r={rl:.1f}\n"
+        f"m{name}1 ({on} {ip} t{name} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+        f"m{name}2 ({op} {inn} t{name} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+        f"i{name} (t{name} 0) isource dc={i:.4e}\n"
+    )
+
+
+def uhf_cml_bias_i():
+    """Total CML tail current for nbias stand-in (6 latch + 2 buf) [SCH]."""
+    return 2 * (0.75e-3 + UHF_I2 + UHF_I3) + 2 * UHF_IBUF
+
+
+def uhf_all_cml_chain(vdd):
+    """UHF: CML ÷2 → buf → ÷2 → buf → MS ÷2 (I/Q) → CMOS at LO.
+
+    Interstage CML buffers restore CM/swing so the next ÷2 clocks at ss
+    [SCH]; direct cascade fails (stage-1 CM too high / SE swing too small).
+    """
+    L1.VARIANT["tailless"] = False
+    L1.VARIANT["k"] = 1.5
+    i1, rl1, w1 = cml_params_i(0.75e-3, vdd)
+    i2, rl2, w2 = cml_params_i(UHF_I2, vdd)
+    i3, rl3, w3 = cml_params_i(UHF_I3, vdd)
+    ib, rlb, wb = cml_params_i(UHF_IBUF, vdd, swing=0.55)
+    s = cml_dff_ck("a", "qn", "qp", "ckp", "ckn", "qp", "qn", i1, rl1, w1)
+    s += L1.kick("qp")
+    s += cml_buf("u1", "qp", "qn", "u1p", "u1n", ib, rlb, wb)
+    s += cml_dff_ck("b", "qbn", "qbp", "u1p", "u1n", "qbp", "qbn", i2, rl2, w2)
+    s += L1.kick("qbp")
+    s += cml_buf("u2", "qbp", "qbn", "u2p", "u2n", ib, rlb, wb)
+    # Stage 3: slave qcp/qcn = I, master mcp/mcn = Q [SCH]
+    s += cml_dff_ck("c", "qcn", "qcp", "u2p", "u2n", "qcp", "qcn", i3, rl3, w3)
+    s += L1.kick("qcp")
+    s += converter_lo("i", "qcp", "qcn", "x_p0")
+    s += converter_lo("ib", "qcn", "qcp", "x_p2")
+    # Master Q is 90° ahead of slave I; invert sense so Q+ = +90° [SCH]
+    s += converter_lo("q", "mcn", "mcp", "x_p1")
+    s += converter_lo("qb", "mcp", "mcn", "x_p3")
+    s += "".join(f"cpl{k} (x_p{k} 0) capacitor c=20f\n" for k in range(4))
+    names = [("I+", "x_p0"), ("Q+", "x_p1"), ("I-", "x_p2"), ("Q-", "x_p3")]
+    ideal = {"x_p0": 0.0, "x_p1": 90.0, "x_p2": 180.0, "x_p3": 270.0}
+    return s, names, ideal, 8, 50.0
+
+
 def chain(band, vdd):
     """Divider chain for one band, its CMOS phase outputs and their ideal phases (degrees)."""
+    if band == "uhf" and UHF_ALL_CML:
+        s, names, ideal, ndiv, duty = uhf_all_cml_chain(vdd)
+        if EN_NS is not None:
+            s = L1.enable_at(s, EN_NS * 1e-9)
+        return s, names, ideal, ndiv, duty
     i_, rl, w = L1.cml_params(0.5e-3, vdd)
     body, out = L1.div_body(2 if band == "uhf" else 3, i_, rl, w, vdd)
     body = body.replace("(vdd ", "(vdv ")
@@ -187,28 +302,33 @@ def chain(band, vdd):
             names.append((lab, node))
             ideal[node] = 90 * k
         return s, names, ideal, 8, 25.0
-    # Johnson ÷8 — groups (8 ckbufs): f1..f4 each; (rka,rkb) per k=1..4
+    # Johnson ÷8 — one local ckbuf per FF (retimers not shared) [decisions
+    # 2026-11-29 CML/CMOS]; TSPC size TSPC_SZ_VHF after resize PASS.
+    sz = TSPC_SZ_VHF
     if LOCAL_CKBUF:
         for k in range(1, 5):
             s += ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
-            s += ckbuf(f"cr{k}", "x_clk", f"x_ck_r{k}")
+            s += ckbuf(f"cra{k}", "x_clk", f"x_ck_ra{k}")
+            s += ckbuf(f"crb{k}", "x_clk", f"x_ck_rb{k}")
         ck_f = {k: f"x_ck_f{k}" for k in range(1, 5)}
-        ck_r = {k: f"x_ck_r{k}" for k in range(1, 5)}
+        ck_ra = {k: f"x_ck_ra{k}" for k in range(1, 5)}
+        ck_rb = {k: f"x_ck_rb{k}" for k in range(1, 5)}
     else:
         ck_f = {k: "x_clk" for k in range(1, 5)}
-        ck_r = {k: "x_clk" for k in range(1, 5)}
-    s += tspc("f1", "x_q4", ck_f[1], "x_q1")
+        ck_ra = ck_rb = {k: "x_clk" for k in range(1, 5)}
+    s += tspc("f1", "x_q4", ck_f[1], "x_q1", sz=sz)
     for k in range(2, 5):
         s += (inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
-              + tspc(f"f{k}", f"x_d{k}", ck_f[k], f"x_q{k}"))
-    # All 8 phases retimed; each true/comp pair shares one local ckbuf.
+              + tspc(f"f{k}", f"x_d{k}", ck_f[k], f"x_q{k}", sz=sz))
     names, ideal = [], {}
     for k in range(1, 5):
         s += inv(f"o{k}", f"x_q{k}", f"x_q{k}b")
-        s += (tspc(f"r{k}a", f"x_q{k}b", ck_r[k], f"x_r{k}")
-              + tspc(f"r{k}b", f"x_q{k}", ck_r[k], f"x_r{k}b"))
-        s += f"cr{k} (x_r{k} 0) capacitor c=10f\ncrb{k} (x_r{k}b 0) capacitor c=10f\n"
-        names += [(f"{45*(k-1)}°", f"x_r{k}"), (f"{45*(k-1)+180}°", f"x_r{k}b")]
+        s += (tspc(f"r{k}a", f"x_q{k}b", ck_ra[k], f"x_r{k}", sz=sz)
+              + tspc(f"r{k}b", f"x_q{k}", ck_rb[k], f"x_r{k}b", sz=sz))
+        s += (f"cr{k} (x_r{k} 0) capacitor c=10f\n"
+              f"crb{k} (x_r{k}b 0) capacitor c=10f\n")
+        names += [(f"{45*(k-1)}°", f"x_r{k}"),
+                  (f"{45*(k-1)+180}°", f"x_r{k}b")]
         ideal[f"x_r{k}"], ideal[f"x_r{k}b"] = 45 * (k - 1), 45 * (k - 1) + 180
     return s, names, ideal, 24, 50.0
 
@@ -315,17 +435,35 @@ def main():
                 # Stage-by-stage check (third run: two slow-corner cases gave no or partial output):
                 # frequency and swing at each stage, expected f in brackets
                 t = np.real(d["time"])
-                dv = ("qp", "qn") if band == "uhf" else ("q2p", "q2n")
-                nd = 2 if band == "uhf" else 3
-                stages = [("buffer ckp-ckn", np.real(d["ckp"]) - np.real(d["ckn"]), fv),
-                          ("CML divider out", np.real(d[dv[0]]) - np.real(d[dv[1]]), fv / nd),
-                          ("converter x_o2", np.real(d["x_o2"]), fv / nd),
-                          ("clock x_clk", np.real(d["x_clk"]), fv / nd),
-                          ("counter x_q1", np.real(d["x_q1"]), fv / ndiv)]
+                if band == "uhf" and UHF_ALL_CML:
+                    stages = [
+                        ("buffer ckp-ckn",
+                         np.real(d["ckp"]) - np.real(d["ckn"]), fv),
+                        ("CML ÷2 s1 qp-qn",
+                         np.real(d["qp"]) - np.real(d["qn"]), fv / 2),
+                        ("CML ÷2 s2 qbp-qbn",
+                         np.real(d["qbp"]) - np.real(d["qbn"]), fv / 4),
+                        ("CML ÷2 s3 qcp-qcn",
+                         np.real(d["qcp"]) - np.real(d["qcn"]), fv / 8),
+                        ("LO x_p0", np.real(d["x_p0"]), fv / ndiv),
+                    ]
+                else:
+                    dv = ("qp", "qn") if band == "uhf" else ("q2p", "q2n")
+                    nd = 2 if band == "uhf" else 3
+                    stages = [
+                        ("buffer ckp-ckn",
+                         np.real(d["ckp"]) - np.real(d["ckn"]), fv),
+                        ("CML divider out",
+                         np.real(d[dv[0]]) - np.real(d[dv[1]]), fv / nd),
+                        ("converter x_o2", np.real(d["x_o2"]), fv / nd),
+                        ("clock x_clk", np.real(d["x_clk"]), fv / nd),
+                        ("counter x_q1", np.real(d["x_q1"]), fv / ndiv),
+                    ]
                 diag = []
                 for lab, v, fexp in stages:
                     fo, amp = L1.freq(t, v, frac=0.5)
-                    diag.append(f"{lab} {fo/1e9:.3f} GHz ({fexp/1e9:.3f}), {amp:.2f} V")
+                    diag.append(
+                        f"{lab} {fo/1e9:.3f} GHz ({fexp/1e9:.3f}), {amp:.2f} V")
                 print("Stages: " + "; ".join(diag) + ".")
                 # ckp / ckn crossing skew: rising ckp against falling ckn at their common mode
                 cp, cn = np.real(d["ckp"]), np.real(d["ckn"])

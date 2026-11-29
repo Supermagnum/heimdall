@@ -1,0 +1,65 @@
+# UHF all-CML ÷2×3 chain [SCH]
+
+- Topology: CML ÷2 (0.75 mA) → CML buf → ÷2 (I2) → CML buf → MS ÷2 I/Q (I3) → CML→CMOS at LO [decisions 2026-11-29].
+- Currents: I1=0.75, I2=0.50, I3=0.40, Ibuf=0.50 mA/latch or buffer [SCH].
+- Ideal isource tails (en_lodiv TG cannot pass Σ≈4.3 mA MOSFET mirror); layout bias tree is Found-not-done.
+- Wiring C estimate **15 fF**/net [HAND].
+- Johnson / TSPC UHF path removed. D13 25 % duty superseded by ~50 % CML I/Q [SCH].
+
+## Corners / division / duty / phase [SCH]
+
+| Corner | f GHz | divide | max\|φ\| ° | duty % | I_chain mA | I_LO mA | gate |
+|---|---:|---|---:|---|---:|---:|---|
+| tt | 3.20 | OK | 0.000 | 49.5/50.5 | 10.07 | 15.16 | **PASS** |
+| tt | 3.84 | OK | 0.000 | 50.0/50.1 | 10.27 | 15.36 | **PASS** |
+| ss | 3.20 | OK | 0.001 | 49.5/50.5 | 9.93 | 15.02 | **PASS** |
+| ss | 3.84 | OK | 0.288 | 50.0/50.2 | 10.12 | 15.21 | **PASS** |
+| ff_m40 | 3.20 | OK | 0.000 | 49.5/50.5 | 10.22 | 15.31 | **PASS** |
+| ff_m40 | 3.84 | OK | 0.000 | 50.0/50.0 | 10.42 | 15.51 | **PASS** |
+
+## f_max ss / 125 / V_min [SCH]
+
+Need ≥ 4.42 GHz (3.84 × 115% margin).
+
+| f GHz | divide | max\|φ\| | note |
+|---:|---|---:|---|
+| 3.20 | OK | 0.001 | in run |
+| 3.50 | OK | 0.014 | in run |
+| 3.84 | OK | 0.288 | in run |
+| 4.00 | FAIL | 5.795 | break |
+
+**f_max = 3.84 GHz** → **FAIL** (need ≥ 4.42) [SCH]
+
+## Monte Carlo I/Q N=20 at ss / 125 / V_min / 3.84 GHz [SCH]
+
+- Divide OK: **20/20**
+- max\|φ\| max **1.774°**, p95 **1.602°** vs ≤ 0.46° → **FAIL** [SCH]
+
+## UHF floor per-stage [SCH + HAND wiring C]
+
+| Stage | L@f_out | L→LO | jit fs |
+|---|---:|---:|---:|
+| buffer | -150.3 | -168.3 | 53 |
+| cml1 | -159.7 | -171.8 | 51 |
+| cml2 | -160.0 | -166.0 | 66 |
+| cml3 | -160.3 | -160.3 | 80 |
+| buf1 | -160.2 | -172.3 | 66 |
+| buf2 | -161.0 | -167.0 | 71 |
+| conv | -146.8 | -146.8 | 326 |
+
+**Summed LO floor: -146.5 dBc/Hz** vs ≤ −151 → **FAIL** [SCH]
+
+## D7 current
+
+- Worst I_LO (chain+VCO+PLL) **15.51 mA** vs ≤ 10 → **FAIL** [SCH+HAND]
+- VCO 3.59 mA [SCH] + PLL 1.5 mA [HAND]
+
+## xschem
+
+- Regenerated `lo_uhf_top.sch` (165 devices); SVG/PDF under `exports/` [TOOL].
+
+## Gate
+
+**FAIL** — fails=4: f_max 3.84 < 4.42, MC I/Q, floor -146.5, D7
+
+If fail: report failing gate and options; stop for owner.

@@ -88,6 +88,10 @@ def build(band, f, corner, rng=None, tag="", amp=None, i_latch=None):
         i_l = C.VHF_I_LATCH
     else:
         i_l = C.I_LATCH
+    # UHF all-CML: many MOSFET tails share nb_lo — size TB diode for Σ I [SCH]
+    i_bias = i_l
+    if band == "uhf" and getattr(C.L2, "UHF_ALL_CML", False):
+        i_bias = C.L2.uhf_cml_bias_i()
     # D15: enable after supplies/clock settle (2 ns matches step-3 default)
     en = ('en_lodiv (en_lodiv 0) vsource type="pulse" val0=0 '
           f'val1={vdd} delay=2n rise=100p fall=100p width=1\n')
@@ -109,7 +113,7 @@ def build(band, f, corner, rng=None, tag="", amp=None, i_latch=None):
         f"vcvs (vcv 0) vsource {sup}\n"
         f"vdgs (vdg 0) vsource {sup}\n"
         f"vdds (vdd 0) vsource {sup}\n"
-        + en + nbias_standin(i_l)
+        + en + nbias_standin(i_bias)
     )
     stop = 3e-9 + (24 * 8 if band == "uhf" else 20 * 24) / f
     name = f"lo_eq_{band}_{ctag}_{f/1e9:.2f}{tag}"

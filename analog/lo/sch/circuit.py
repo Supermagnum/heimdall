@@ -77,25 +77,39 @@ def lo_bias_netlist(vdd_name="vdd"):
 
 
 def replace_tails(body: str, i_latch=None) -> str:
-    """Replace CML isource tails (dc or pulsed enable) with MOSFET to nb_lo."""
-    i_latch = I_LATCH if i_latch is None else i_latch
-    w = tail_w(i_latch)
+    """Replace CML isource tails (dc or pulsed enable) with MOSFET to nb_lo.
+
+    Width follows each isource's dc/val1 so multi-current UHF ÷2 stages
+    (0.75 / 0.40 / 0.25 mA) get correctly scaled mirrors [SCH].
+    """
+    i_default = I_LATCH if i_latch is None else i_latch
+
+    def _i_from_line(ln: str) -> float:
+        m = re.search(r"dc=([0-9.eE+-]+)", ln)
+        if m:
+            return float(m.group(1))
+        m = re.search(r"val1=([0-9.eE+-]+)", ln)
+        if m:
+            return float(m.group(1))
+        return i_default
 
     def repl_tail(m):
         name = m.group(1)
+        i = _i_from_line(m.group(0))
+        w = tail_w(i)
         return (f"mt{name} (t{name} nb_lo 0 0) sg13_lv_nmos "
                 f"w={w:g}u l={TAIL_L}\n")
 
-    # iNAME (tNAME 0) isource dc=...  OR pulse enable form
     body = re.sub(
         r"^i(\S+) \(t\1 0\) isource .*$",
         repl_tail,
         body,
         flags=re.M,
     )
+    w_g = tail_w(i_default)
     body = re.sub(
         r"^ig \(tg 0\) isource .*$",
-        f"mtg (tg nb_lo 0 0) sg13_lv_nmos w={w:g}u l={TAIL_L}\n",
+        f"mtg (tg nb_lo 0 0) sg13_lv_nmos w={w_g:g}u l={TAIL_L}\n",
         body,
         flags=re.M,
     )
@@ -213,7 +227,11 @@ def build_band_body(band: str, vdd: float, i_latch=None) -> tuple[str, list, dic
     body = body.replace("(vdd ", "(vdv ")
     buf = L2.buffer()
     lo = buf + body
-    lo = replace_tails(lo, i_use)
+    # UHF all-CML has 8 tails (~4 mA): en_lodiv TG cannot pass that for a
+    # shared MOSFET mirror TB [SCH]. Keep ideal isource tails for sch checks;
+    # layout bias tree is a follow-up. VHF / old UHF still use MOSFET tails.
+    if not (band == "uhf" and getattr(L2, "UHF_ALL_CML", False)):
+        lo = replace_tails(lo, i_use)
     lo = replace_holds(lo)
     # Keep body vref (VHF CML NOR); vacask rejects dc=0.9500 — use 3 decimals.
     lo = re.sub(
