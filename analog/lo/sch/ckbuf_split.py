@@ -10,8 +10,10 @@ MOS gate C stays in the PDK devices on the schematic and is not added here
 from __future__ import annotations
 
 # TSPC ck wiring C, device C excluded [PEX-RC]
+# Baseline extracted; VHF resize uses CK_TSPC_SZ (W×1.5 C×0.75) [PEX-RC×HAND]
 CK_TSPC = 11.938   # tspc_dff, summary_pex_wiring_tspc_dff.txt
 CK_TSPC_R = 12.393  # tspc_dff_r, summary_pex_wiring_tspc_dff_r.txt
+CK_TSPC_SZ = 8.954  # tspc_dff W×1.5 C×0.75 [PEX-RC×HAND summary_tspc_pex_resize]
 
 # Converter y leaf wiring [PEX-RC] summary_pex_wiring_cml_conv.txt
 CY_CONV = 21.287
@@ -47,13 +49,16 @@ def groups_uhf():
     ]
 
 
-def groups_vhf():
+def groups_vhf(resized: bool = True):
+    """VHF local groups. resized=True: sz3 wiring C, one buf per FF [decisions]."""
+    ck = CK_TSPC_SZ if resized else CK_TSPC
     g = []
     for k in range(1, 5):
-        g.append((f"x_ck_f{k}", 1, CK_TSPC, STUB_1FF_UM, f"f{k} tspc_dff"))
+        g.append((f"x_ck_f{k}", 1, ck, STUB_1FF_UM, f"f{k} tspc_dff sz3"))
     for k in range(1, 5):
-        g.append((f"x_ck_r{k}", 2, CK_TSPC, STUB_2FF_UM,
-                  f"r{k}a,r{k}b tspc_dff"))
+        # One buffer per retimer FF (not shared pair) [decisions 2026-11-29]
+        g.append((f"x_ck_ra{k}", 1, ck, STUB_1FF_UM, f"r{k}a tspc_dff sz3"))
+        g.append((f"x_ck_rb{k}", 1, ck, STUB_1FF_UM, f"r{k}b tspc_dff sz3"))
     return g
 
 
@@ -78,14 +83,15 @@ def trunk(n_buf: int, spine_um: float) -> dict:
     }
 
 
-def split_band(band: str) -> dict:
+def split_band(band: str, vhf_resized: bool = True) -> dict:
     if band == "uhf":
         groups = groups_uhf()
         tr = trunk(4, SPINE_UHF_UM)
         john, top = JOHN_UHF_XCLK, TOP_UHF_CY
     else:
-        groups = groups_vhf()
-        tr = trunk(8, SPINE_VHF_UM)
+        groups = groups_vhf(resized=vhf_resized)
+        # 4 ring + 8 retimer buffers (one per FF)
+        tr = trunk(12, SPINE_VHF_UM)
         john, top = JOHN_VHF_XCLK, TOP_VHF_CY
     locs = []
     for net, n, ck, stub, note in groups:

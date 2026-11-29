@@ -3,8 +3,13 @@
 Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **P2.7.4d FAIL (not accepted).** Follow-up 2026-11-29: π-RC inject; ss Cy budget
 UHF ≤ **100 fF** combined / VHF divide ≤ ≈ **150 fF** (φ still > 1°); VCO PN
 @ 16.1 fF **PASS** (−117.5, +1.5 dB). Load-split target accepted; local-buffer
-sch ss FAIL. **Extracted TSPC f_max ss FAIL** (1.60 / 1.40 GHz vs ≥ 2.21 need)
-— buffer sweep deferred; owner FF redesign.
+sch ss FAIL. **Extracted TSPC f_max ss FAIL** (1.60 / 1.40 GHz vs ≥ 2.21 need).
+**2026-11-29 CML/CMOS boundary** (decisions): CMOS FF only with ≥15 % ss f_max margin;
+UHF → all-CML ÷2×3 + CMOS at LO; VHF → TSPC W×1.5 / C×0.75 (sz3) PASS ≥1.61 GHz
+[SCH+PEX-RC]. **UHF all-CML sch FAIL** (f_max 3.84 < 4.42; MC I/Q 1.77°; floor −146.5;
+I_LO ≈ 15.5 mA vs D7) [`summary_uhf_all_cml.txt`]. **VHF sz3 + local
+ckbuf sch:** divide / ±30 % / φ PASS at 2/4 µm; MC divide 16/20; **D7 FAIL**
+(I_LO 10.97 mA) [`summary_vhf_buf_sz3.txt`]. Stop for owner.
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---

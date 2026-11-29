@@ -1,0 +1,67 @@
+# VHF buffer sweep with resized TSPC sz3 [SCH + π-RC + HAND]
+
+- TSPC **sz=3** (W×1.5), wiring C×0.75 → ck **8.95 fF** [PEX-RC×HAND].
+- One local ckbuf per FF (12 buffers: 4 ring + 8 retimer) [decisions 2026-11-29].
+- Load split trunk + local π-RC (45467da style) [PEX-RC+HAND].
+- Options: last stage **2/4**, **4/8**, **6/12** µm (first = half) [SCH].
+
+## Buffer 2x4 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.12 | OK | 0.006 |
+| tt | 4.20 | OK | 0.007 |
+| ss | 3.12 | OK | 0.007 |
+| ss | 4.20 | OK | 0.009 |
+| ff_m40 | 3.12 | OK | 0.005 |
+| ff_m40 | 4.20 | OK | 0.007 |
+| ls0.70 | 4.20 | OK | 0.010 |
+| ls1.00 | 4.20 | OK | 0.009 |
+| ls1.30 | 4.20 | OK | 0.008 |
+
+- MC 16/20: max\|φ\| **0.811°** p95 **0.692°** vs ≤ 1.0°
+- I_LO worst **10.97 mA** D7 FAIL
+- Fails: ['D7']
+- Gate: **FAIL**
+
+## Buffer 4x8 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.12 | OK | 0.008 |
+| tt | 4.20 | OK | 0.010 |
+| ss | 3.12 | OK | 0.008 |
+| ss | 4.20 | OK | 0.012 |
+| ff_m40 | 3.12 | OK | 0.007 |
+| ff_m40 | 4.20 | OK | 0.010 |
+| ls0.70 | 4.20 | OK | 0.012 |
+| ls1.00 | 4.20 | OK | 0.012 |
+| ls1.30 | 4.20 | OK | 0.013 |
+
+- MC 13/20: max\|φ\| **0.670°** p95 **0.621°** vs ≤ 1.0°
+- I_LO worst **11.66 mA** D7 FAIL
+- Fails: ['D7']
+- Gate: **FAIL**
+
+## Buffer 6x12 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.12 | OK | 0.008 |
+| tt | 4.20 | OK | 0.011 |
+| ss | 3.12 | OK | 0.010 |
+| ss | 4.20 | OK | 0.013 |
+| ff_m40 | 3.12 | OK | 0.008 |
+| ff_m40 | 4.20 | OK | 0.010 |
+| ls0.70 | 4.20 | OK | 0.013 |
+| ls1.00 | 4.20 | OK | 0.013 |
+| ls1.30 | 4.20 | OK | 0.013 |
+
+- MC 14/20: max\|φ\| **0.628°** p95 **0.588°** vs ≤ 1.0°
+- I_LO worst **12.40 mA** D7 FAIL
+- Fails: ['D7']
+- Gate: **FAIL**
+
+## Pick
+
+**FAIL** — no buffer size meets divide / ±30 % / MC / D7. Stop for owner.
