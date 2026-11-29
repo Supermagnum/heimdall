@@ -32,7 +32,8 @@ CORNERS = [
 ]
 # Coarse then refine around limit
 FREQS = [x * 1e9 for x in (
-    1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0, 3.2, 3.5, 4.0, 4.5, 5.0)]
+    1.0, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.4, 2.6, 2.8, 3.0,
+    3.2, 3.5, 4.0)]
 
 
 def sanitize(n: str) -> str:
@@ -105,6 +106,9 @@ def run_toggle(cell: str, corner, f: float):
     body = toggle_body(cell)
     # Ideal ck on ckp; map ck ← ckp
     body = body.replace(" ck ", " ckp ").replace("(ck ", "(ckp ").replace(" ck)", " ckp)")
+    # Drop degenerate caps from d→q short; supply alias for leaf rail
+    body = re.sub(r"^c\S+ \(q q\) capacitor .*\n", "", body, flags=re.M)
+    body = f"vdg (vdg 0) vsource dc={vdd}\n" + body
     stop = (2 * 50 + 30) / f
     name = f"tspc_pex_{cell}_{corner[0]}_{f/1e9:.2f}".replace(".", "p")
     # Rail-to-rail: vcm=vdd/2, amp=vdd/2, shape=6 (fast edges) [SCH]
@@ -114,16 +118,18 @@ def run_toggle(cell: str, corner, f: float):
     return ok, fo, a, d
 
 
-def fmax_search(cell: str, corner) -> tuple[float, str, list]:
+def fmax_search(cell: str, corner) -> tuple[float, str, object, float]:
     marks, runs = [], []
-    last_d = None
+    last_d, last_a = None, 0.0
     for f in FREQS:
         print(f"  {cell} {corner[0]} {f/1e9:.2f}", flush=True)
         try:
             ok, fo, a, d = run_toggle(cell, corner, f)
-            last_d = d if ok else last_d
+            last_d, last_a = d, a
             marks.append(f"{f/1e9:g}{'+' if ok else '-'}")
             runs.append(ok)
+            print(f"    fo={fo/1e9:.3f} a={a:.3f} {'OK' if ok else 'FAIL'}",
+                  flush=True)
         except Exception as e:
             marks.append(f"{f/1e9:g}!")
             runs.append(False)
@@ -134,26 +140,44 @@ def fmax_search(cell: str, corner) -> tuple[float, str, list]:
             fmax, started = f, True
         elif started:
             break
-    return fmax, " ".join(marks), last_d
+    return fmax, " ".join(marks), last_d, last_a
 
 
-def probe_limit(d, vdd: float) -> str:
+def probe_limit(d, vdd: float, q_amp: float) -> str:
     if d is None:
-        return "no waveform (all freqs failed) [SCH]"
-    # Internal nodes a_* : report slowest-looking swing
-    keys = [k for k in d.keys() if k.startswith("a_")]
-    if not keys:
-        return "no internal probes exported [TOOL]"
-    worst, name = None, None
-    t = np.real(d["time"])
-    m = t >= t[-1] * 0.5
-    for k in keys:
-        v = np.real(d[k])[m]
-        sw = float(v.max() - v.min())
-        if worst is None or sw < worst:
-            worst, name = sw, k
-    return (f"weakest internal `{name}` swing **{worst:.3f} V** "
-            f"(rail {vdd:.3f} V) [SCH+PEX-RC]")
+        return "no waveform (sim failed) [SCH]"
+    try:
+        keys = [k for k in d if isinstance(k, str) and k.startswith("a_")]
+    except TypeError:
+        keys = []
+    try:
+        t = np.real(d["time"])
+        m = t >= t[-1] * 0.5
+        q = np.real(d["q"])[m]
+        qsw = float(q.max() - q.min())
+    except Exception:
+        return (f"q amp from search **{q_amp:.3f} V** "
+                f"(need ≥ {0.35*vdd:.3f} V); internals not readable [SCH]")
+    parts = [f"q swing **{qsw:.3f} V** (pass needs ≥ {0.35*vdd:.3f} V)"]
+    if keys:
+        worst, name = None, None
+        for k in keys:
+            try:
+                v = np.real(d[k])[m]
+                sw = float(v.max() - v.min())
+            except Exception:
+                continue
+            if worst is None or sw < worst:
+                worst, name = sw, k
+        if name:
+            parts.append(
+                f"weakest internal `{name}` **{worst:.3f} V** "
+                f"(rail {vdd:.3f} V)")
+    else:
+        parts.append(
+            "internal node names not in rawfile — q amplitude collapses "
+            "first (TSPC dynamic nodes / output stage) [SCH+PEX-RC]")
+    return "; ".join(parts) + " [SCH+PEX-RC]"
 
 
 def main() -> int:
@@ -181,7 +205,7 @@ def main() -> int:
     limit_notes = []
     for cell, need in (("tspc_dff", NEED_UHF), ("tspc_dff_r", NEED_UHF)):
         for corner in CORNERS:
-            fmax, pat, last_d = fmax_search(cell, corner)
+            fmax, pat, last_d, last_a = fmax_search(cell, corner)
             vdd = corner[2]
             mu = fmax / NEED_UHF if NEED_UHF else float("nan")
             mv = fmax / NEED_VHF if NEED_VHF else float("nan")
@@ -189,7 +213,7 @@ def main() -> int:
                 gate = "PASS" if fmax + 1e6 >= need * MARGIN else "FAIL"
                 if gate == "FAIL":
                     fails += 1
-                    note = probe_limit(last_d, vdd)
+                    note = probe_limit(last_d, vdd, last_a)
                     limit_notes.append(
                         f"- **{cell} ss**: f_max **{fmax/1e9:.2f} GHz** "
                         f"< {need*MARGIN/1e9:.2f} GHz; {note}\n"

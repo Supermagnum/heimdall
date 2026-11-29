@@ -2,7 +2,9 @@
 
 Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **P2.7.4d FAIL (not accepted).** Follow-up 2026-11-29: π-RC inject; ss Cy budget
 UHF ≤ **100 fF** combined / VHF divide ≤ ≈ **150 fF** (φ still > 1°); VCO PN
-@ 16.1 fF **PASS** (−117.5, +1.5 dB). Stop for owner clock fix + Johnson match.
+@ 16.1 fF **PASS** (−117.5, +1.5 dB). Load-split target accepted; local-buffer
+sch ss FAIL. **Extracted TSPC f_max ss FAIL** (1.60 / 1.40 GHz vs ≥ 2.21 need)
+— buffer sweep deferred; owner FF redesign.
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -414,3 +416,27 @@ Sources: `summary_p274d_rc_budget.txt`, `summary_p274d_vco_pn_c16.txt`.
 
 **Recommend:** shorter clock tree (a) + VHF Johnson matching; not CKDRV=2.
 **Stop for owner.**
+
+## 16. P2.7.4e — load split + extracted TSPC f_max (2026-11-29)
+
+Sources: `summary_p274e_load_split.txt`, `summary_p274e_split_sch.txt`,
+`summary_tspc_pex_fmax.txt`. Load split accepted as layout target
+(`decisions.md` 2026-11-29). Buffer sch with that split: tt/ff PASS; ss
+top-f FAIL; D7 8.48 / 9.38 mA [SCH].
+
+| Cell | Corner | f_max GHz | vs need 1.92 / 1.40 | ss ≥15% | tag |
+|---|---|---:|---|---|---|
+| `tspc_dff` | ss | **1.60** | 0.83× / 1.14× | **FAIL** | [SCH+PEX-RC] |
+| `tspc_dff_r` | ss | **1.40** | 0.73× / 1.00× | **FAIL** | [SCH+PEX-RC] |
+| `tspc_dff` | tt / ff | 2.10 / 2.80 | — | — | [SCH+PEX-RC] |
+| `tspc_dff_r` | tt / ff | 2.00 / 2.40 | — | — | [SCH+PEX-RC] |
+
+Ideal-clock toggle on Magic pex.spice. Needed Johnson ck: UHF 1.92 GHz,
+VHF 1.40 GHz; ss pass ≥ 2.21 / 1.61 GHz. Limit: q amplitude collapses
+above f_max (dynamic TSPC / output stage) [SCH+PEX-RC]. `tspc_dff_r` ss
+pattern has a mid-band hole then recovers to 2.4 GHz (first unbroken run
+= 1.40 GHz) — note for owner.
+
+**Buffer sweep not run** (prereq fail). No layout. **Stop for owner** on
+flip-flop redesign (resize, tighter internal wiring, or faster type for
+UHF first stage).

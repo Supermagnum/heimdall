@@ -1,0 +1,26 @@
+# P2.7.4e — extracted TSPC f_max, ideal clock [SCH + PEX-RC]
+
+- Netlist: Magic `pex_tspc_dff{,_r}/*.pex.spice` (MOS + wiring C).
+- Toggle: `d` tied to `q`; ck = ideal rail-to-rail, shape=6.
+- Needed: UHF Johnson ck **1.92 GHz**, VHF **1.40 GHz**; ss margin ≥ **15 %** (≥ 2.21 / 1.61 GHz).
+- `tspc_dff` must cover both bands (max need = UHF); `tspc_dff_r` is UHF retimer only.
+
+| Cell | Corner | f_max GHz | vs UHF 1.92 | vs VHF 1.40 | ss ≥15% | pattern | tag |
+|---|---|---:|---:|---:|---|---|---|
+| `tspc_dff` | tt | 2.10 | 1.09× | 1.50× | **—** | `1+ 1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.1+ 2.2- 2.4- 2.6- 2.8- 3- 3.2- 3.5- 4-` | [SCH+PEX-RC] |
+| `tspc_dff` | ss | 1.60 | 0.83× | 1.14× | **FAIL** | `1+ 1.2+ 1.4+ 1.5+ 1.6+ 1.7- 1.8- 1.9- 2- 2.1- 2.2- 2.4- 2.6- 2.8- 3- 3.2- 3.5- 4-` | [SCH+PEX-RC] |
+| `tspc_dff` | ff_m40 | 2.80 | 1.46× | 2.00× | **—** | `1+ 1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.1+ 2.2+ 2.4+ 2.6+ 2.8+ 3- 3.2- 3.5- 4-` | [SCH+PEX-RC] |
+| `tspc_dff_r` | tt | 2.00 | 1.04× | 1.43× | **—** | `1+ 1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.1- 2.2- 2.4- 2.6+ 2.8+ 3+ 3.2+ 3.5- 4-` | [SCH+PEX-RC] |
+| `tspc_dff_r` | ss | 1.40 | 0.73× | 1.00× | **FAIL** | `1+ 1.2+ 1.4+ 1.5- 1.6- 1.7- 1.8+ 1.9+ 2+ 2.1+ 2.2+ 2.4+ 2.6- 2.8- 3- 3.2- 3.5- 4-` | [SCH+PEX-RC] |
+| `tspc_dff_r` | ff_m40 | 2.40 | 1.25× | 1.71× | **—** | `1+ 1.2+ 1.4+ 1.5+ 1.6+ 1.7+ 1.8+ 1.9+ 2+ 2.1+ 2.2+ 2.4+ 2.6- 2.8- 3- 3.2+ 3.5+ 4+` | [SCH+PEX-RC] |
+
+## Gate
+
+**FAIL** — 2 cell(s) miss ≥15 % margin at ss.
+
+- **tspc_dff ss**: f_max **1.60 GHz** < 2.21 GHz; q swing **0.279 V** (pass needs ≥ 0.413 V); internal node names not in rawfile — q amplitude collapses first (TSPC dynamic nodes / output stage) [SCH+PEX-RC] [SCH+PEX-RC]
+- **tspc_dff_r ss**: f_max **1.40 GHz** < 2.21 GHz; q swing **0.323 V** (pass needs ≥ 0.413 V); internal node names not in rawfile — q amplitude collapses first (TSPC dynamic nodes / output stage) [SCH+PEX-RC] [SCH+PEX-RC]
+
+Fix options (owner): resize TSPC transistors; tighten internal ck/d/q wiring; faster flip-flop type for the first UHF Johnson stage.
+
+**STOP for owner** — no buffer sweep / no layout.
