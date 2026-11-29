@@ -17,9 +17,9 @@ Circuit per run (one chain per run, as band_sel powers one chain):
             second inverter; weak cross-coupled inverters keep the two sides in anti-phase. Output common
             mode about V_DD/2 = V_DD - 0.6 V, swing rail to rail: meets the step-1 requirement of
             >= 0.5 V per side at about V_DD - 0.55 V for the CML dividers
-  UHF       all-CML ÷2×3 (3.84→1.92→0.96→0.48) + CML→CMOS at LO; I/Q from last MS ÷2
-            [decisions 2026-11-29 CML/CMOS]; Johnson/TSPC path removed when UHF_ALL_CML
-  VHF       CML ÷3 -> converter -> TSPC Johnson ÷8 (sz=TSPC_SZ_VHF) + local ckbufs; 8 phases (D4)
+  UHF       CML ÷2 -> converter -> TSPC Johnson ÷4 (D13, 25 %); sz=TSPC_SZ
+            [decisions 2026-11-29 Johnson kept, faster TSPC]. UHF_ALL_CML kept in history only.
+  VHF       CML ÷3 -> converter -> TSPC Johnson ÷8 (sz=TSPC_SZ); 8 phases (D4)
 Separate ideal supplies for buffer (vbuf), CML divider (vdv), converter (vcv) and CMOS logic (vdg), so each
 current is measured. Results are [SCH].
 """
@@ -70,20 +70,18 @@ STANDIN = ("mb1 ", "mb2 ", "rl1 ", "rl2 ", "ib ", "ctb ", "cl1 ", "cl2 ")
 
 
 # ---------------------------------------------------------------- CMOS cells (prefix x_ avoids VCO names)
-# P2.7.4 local clock buffers (matched tree per FF group) [decisions 2026-11-29]
-LOCAL_CKBUF = True
-# Two-stage CMOS: 1/2 → 2/4 µm — sharp edges at ss with 1–2 TSPC ck loads [SCH]
+# Local ckbufs only if converter-driven tree fails [decisions 2026-11-29 Johnson/faster TSPC]
+LOCAL_CKBUF = False
 CKBUF_WN1, CKBUF_WP1 = 1.0, 2.0
 CKBUF_WN2, CKBUF_WP2 = 2.0, 4.0
-# UHF: all-CML ÷2×3 (no Johnson/TSPC) [decisions 2026-11-29 CML/CMOS boundary]
-UHF_ALL_CML = True
-# Later-stage latch currents (stage1 = 0.75 mA); sized for ss cascade [SCH]
+# UHF all-CML kept in history only; default off (Johnson D13) [decisions 2026-11-29]
+UHF_ALL_CML = False
 UHF_I2 = 0.50e-3
 UHF_I3 = 0.40e-3
-# Interstage CML buffer current (restores CM / swing for next ÷2) [SCH]
 UHF_IBUF = 0.50e-3
-# VHF TSPC size after resize PASS (W×1.5 ≈ sz3) [SCH+PEX-RC]
-TSPC_SZ_VHF = 3.0
+# Resized TSPC W×1.5 ≈ sz3 both bands [SCH+PEX-RC]
+TSPC_SZ = 3.0
+TSPC_SZ_VHF = TSPC_SZ  # alias
 
 
 def inv(n, a, y, sup="vdg", wn=0.5, wp=1.0):
@@ -285,37 +283,36 @@ def chain(band, vdd):
                 "x_ck_f1", "x_ck_f2", "x_ck_r01", "x_ck_r23")
         else:
             ck_f1 = ck_f2 = ck_r01 = ck_r23 = "x_clk"
+        sz = TSPC_SZ
         # Johnson ÷4: q1 = NOT q2 (inverting flip-flop), q2 = q1 (inverter in front)
-        s += (tspc("f1", "x_q2", ck_f1, "x_q1") + inv("i1", "x_q1", "x_q1b")
-              + tspc("f2", "x_q1b", ck_f2, "x_q2"))
+        s += (tspc("f1", "x_q2", ck_f1, "x_q1", sz=sz)
+              + inv("i1", "x_q1", "x_q1b")
+              + tspc("f2", "x_q1b", ck_f2, "x_q2", sz=sz))
         s += inv("i2", "x_q2", "x_q2b")
         pulses = {"I+": ("x_q1", "x_q2b"), "Q+": ("x_q1", "x_q2"),
                   "I-": ("x_q1b", "x_q2"), "Q-": ("x_q1b", "x_q2b")}
         names, ideal = [], {}
-        # Retimers: each pulse retimed by TSPC; r0/r1 share ckbuf, r2/r3 share.
+        # Retimers: r0/r1 share ckbuf, r2/r3 share (shared option first)
         for k, (lab, (a, b)) in enumerate(pulses.items()):
             node = f"x_p{k}"
             ck_r = ck_r01 if k < 2 else ck_r23
             s += nand2(f"g{k}", a, b, f"x_n{k}") + tspc(
-                f"r{k}", f"x_n{k}", ck_r, node, pq=PQ)
+                f"r{k}", f"x_n{k}", ck_r, node, sz=sz, pq=PQ)
             s += f"cpl{k} ({node} 0) capacitor c=20f\n"
             names.append((lab, node))
             ideal[node] = 90 * k
         return s, names, ideal, 8, 25.0
-    # Johnson ÷8 — one local ckbuf per FF (retimers not shared) [decisions
-    # 2026-11-29 CML/CMOS]; TSPC size TSPC_SZ_VHF after resize PASS.
-    sz = TSPC_SZ_VHF
+    # Johnson ÷8 — shared ckbuf per retimer pair when LOCAL_CKBUF; sz=TSPC_SZ
+    sz = TSPC_SZ
     if LOCAL_CKBUF:
         for k in range(1, 5):
             s += ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
-            s += ckbuf(f"cra{k}", "x_clk", f"x_ck_ra{k}")
-            s += ckbuf(f"crb{k}", "x_clk", f"x_ck_rb{k}")
+            s += ckbuf(f"cr{k}", "x_clk", f"x_ck_r{k}")
         ck_f = {k: f"x_ck_f{k}" for k in range(1, 5)}
-        ck_ra = {k: f"x_ck_ra{k}" for k in range(1, 5)}
-        ck_rb = {k: f"x_ck_rb{k}" for k in range(1, 5)}
+        ck_r = {k: f"x_ck_r{k}" for k in range(1, 5)}
     else:
         ck_f = {k: "x_clk" for k in range(1, 5)}
-        ck_ra = ck_rb = {k: "x_clk" for k in range(1, 5)}
+        ck_r = {k: "x_clk" for k in range(1, 5)}
     s += tspc("f1", "x_q4", ck_f[1], "x_q1", sz=sz)
     for k in range(2, 5):
         s += (inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
@@ -323,8 +320,8 @@ def chain(band, vdd):
     names, ideal = [], {}
     for k in range(1, 5):
         s += inv(f"o{k}", f"x_q{k}", f"x_q{k}b")
-        s += (tspc(f"r{k}a", f"x_q{k}b", ck_ra[k], f"x_r{k}", sz=sz)
-              + tspc(f"r{k}b", f"x_q{k}", ck_rb[k], f"x_r{k}b", sz=sz))
+        s += (tspc(f"r{k}a", f"x_q{k}b", ck_r[k], f"x_r{k}", sz=sz)
+              + tspc(f"r{k}b", f"x_q{k}", ck_r[k], f"x_r{k}b", sz=sz))
         s += (f"cr{k} (x_r{k} 0) capacitor c=10f\n"
               f"crb{k} (x_r{k}b 0) capacitor c=10f\n")
         names += [(f"{45*(k-1)}°", f"x_r{k}"),

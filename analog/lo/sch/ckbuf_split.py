@@ -49,17 +49,26 @@ def groups_uhf():
     ]
 
 
-def groups_vhf(resized: bool = True):
-    """VHF local groups. resized=True: sz3 wiring C, one buf per FF [decisions]."""
+def groups_vhf(resized: bool = True, shared: bool = True):
+    """VHF local groups. shared=True: one buf per retimer pair [decisions]."""
     ck = CK_TSPC_SZ if resized else CK_TSPC
     g = []
     for k in range(1, 5):
-        g.append((f"x_ck_f{k}", 1, ck, STUB_1FF_UM, f"f{k} tspc_dff sz3"))
+        g.append((f"x_ck_f{k}", 1, ck, STUB_1FF_UM, f"f{k} tspc_dff"))
     for k in range(1, 5):
-        # One buffer per retimer FF (not shared pair) [decisions 2026-11-29]
-        g.append((f"x_ck_ra{k}", 1, ck, STUB_1FF_UM, f"r{k}a tspc_dff sz3"))
-        g.append((f"x_ck_rb{k}", 1, ck, STUB_1FF_UM, f"r{k}b tspc_dff sz3"))
+        if shared:
+            g.append((f"x_ck_r{k}", 2, ck, STUB_2FF_UM,
+                      f"r{k}a,r{k}b tspc_dff"))
+        else:
+            g.append((f"x_ck_ra{k}", 1, ck, STUB_1FF_UM, f"r{k}a"))
+            g.append((f"x_ck_rb{k}", 1, ck, STUB_1FF_UM, f"r{k}b"))
     return g
+
+
+def johnson_ck_rescaled(band: str, w_scale: float = 1.5) -> float:
+    """Extracted Johnson x_clk C rescaled for W×w_scale [PEX-RC×HAND]."""
+    base = JOHN_UHF_XCLK if band == "uhf" else JOHN_VHF_XCLK
+    return base * w_scale
 
 
 def local_c(n_ff: int, ck_each: float, stub_um: float) -> float:
@@ -83,15 +92,15 @@ def trunk(n_buf: int, spine_um: float) -> dict:
     }
 
 
-def split_band(band: str, vhf_resized: bool = True) -> dict:
+def split_band(band: str, vhf_resized: bool = True, shared: bool = True) -> dict:
     if band == "uhf":
         groups = groups_uhf()
         tr = trunk(4, SPINE_UHF_UM)
         john, top = JOHN_UHF_XCLK, TOP_UHF_CY
     else:
-        groups = groups_vhf(resized=vhf_resized)
-        # 4 ring + 8 retimer buffers (one per FF)
-        tr = trunk(12, SPINE_VHF_UM)
+        groups = groups_vhf(resized=vhf_resized, shared=shared)
+        n_buf = 8 if shared else 12
+        tr = trunk(n_buf, SPINE_VHF_UM)
         john, top = JOHN_VHF_XCLK, TOP_VHF_CY
     locs = []
     for net, n, ck, stub, note in groups:
