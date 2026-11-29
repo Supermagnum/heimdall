@@ -185,13 +185,16 @@ def cml_div3_vhf_body():
 
 
 def johnson_uhf_body():
-    """Johnson ÷4 + 25% pulse retimers (flat devices; leaf for hierarchy)."""
-    s = tspc_body(2, 1.0, "x_q2", "x_clk", "x_q1", "vdg")
-    # rename tspc devices to f1_* by rebuilding via L2 + replace_holds
+    """Johnson ÷4 + 25% pulse retimers + local ckbufs (flat devices)."""
     C.apply_knobs(i_latch=0.75e-3, b2=4.0)
-    s = C.L2.tspc("f1", "x_q2", "x_clk", "x_q1")
+    # Groups: f1 | f2 | (r0,r1) | (r2,r3) — matched tree from x_clk [SCH]
+    s = (C.L2.ckbuf("cf1", "x_clk", "x_ck_f1")
+         + C.L2.ckbuf("cf2", "x_clk", "x_ck_f2")
+         + C.L2.ckbuf("cr01", "x_clk", "x_ck_r01")
+         + C.L2.ckbuf("cr23", "x_clk", "x_ck_r23"))
+    s += C.L2.tspc("f1", "x_q2", "x_ck_f1", "x_q1")
     s += C.L2.inv("i1", "x_q1", "x_q1b")
-    s += C.L2.tspc("f2", "x_q1b", "x_clk", "x_q2")
+    s += C.L2.tspc("f2", "x_q1b", "x_ck_f2", "x_q2")
     s += C.L2.inv("i2", "x_q2", "x_q2b")
     pulses = {
         0: ("x_q1", "x_q2b"),
@@ -200,8 +203,9 @@ def johnson_uhf_body():
         3: ("x_q1b", "x_q2b"),
     }
     for k, (a, b) in pulses.items():
+        ck = "x_ck_r01" if k < 2 else "x_ck_r23"
         s += C.L2.nand2(f"g{k}", a, b, f"x_n{k}")
-        s += C.L2.tspc(f"r{k}", f"x_n{k}", "x_clk", f"x_p{k}", pq=C.L2.PQ)
+        s += C.L2.tspc(f"r{k}", f"x_n{k}", ck, f"x_p{k}", pq=C.L2.PQ)
         s += f"cpl{k} (x_p{k} 0) capacitor c=20f\n"
     s = C.replace_holds(s)
     return s
@@ -210,14 +214,19 @@ def johnson_uhf_body():
 def johnson_vhf_body():
     C.apply_knobs(i_latch=0.30e-3, vhf_i_latch=0.30e-3, b2=4.0,
                   vhf_tailless=True)
-    s = C.L2.tspc("f1", "x_q4", "x_clk", "x_q1")
+    # Groups: f1..f4 each; (rka,rkb) per k — 8 identical ckbufs [SCH]
+    s = ""
+    for k in range(1, 5):
+        s += C.L2.ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
+        s += C.L2.ckbuf(f"cr{k}", "x_clk", f"x_ck_r{k}")
+    s += C.L2.tspc("f1", "x_q4", "x_ck_f1", "x_q1")
     for k in range(2, 5):
         s += C.L2.inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
-        s += C.L2.tspc(f"f{k}", f"x_d{k}", "x_clk", f"x_q{k}")
+        s += C.L2.tspc(f"f{k}", f"x_d{k}", f"x_ck_f{k}", f"x_q{k}")
     for k in range(1, 5):
         s += C.L2.inv(f"o{k}", f"x_q{k}", f"x_q{k}b")
-        s += C.L2.tspc(f"r{k}a", f"x_q{k}b", "x_clk", f"x_r{k}")
-        s += C.L2.tspc(f"r{k}b", f"x_q{k}", "x_clk", f"x_r{k}b")
+        s += C.L2.tspc(f"r{k}a", f"x_q{k}b", f"x_ck_r{k}", f"x_r{k}")
+        s += C.L2.tspc(f"r{k}b", f"x_q{k}", f"x_ck_r{k}", f"x_r{k}b")
         s += (f"cr{k} (x_r{k} 0) capacitor c=10f\n"
               f"crb{k} (x_r{k}b 0) capacitor c=10f\n")
     s = C.replace_holds(s)

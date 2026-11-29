@@ -59,10 +59,10 @@ ccb (x_o2p x_cbi) capacitor c=50f
 rcb (x_cbi x_cy) resistor r=50k
 Mxcbp x_cy x_cbi vcv vcv sg13_lv_pmos w=4u l=0.13u
 Mxcbn x_cy x_cbi 0 0 sg13_lv_nmos w=2u l=0.13u
-Mxcv3p x_cz x_cy vcv vcv sg13_lv_pmos w=6.0u l=0.13u
-Mxcv3n x_cz x_cy 0 0 sg13_lv_nmos w=3.0u l=0.13u
-Mxcv4p y x_cz vcv vcv sg13_lv_pmos w=9.0u l=0.13u m=2
-Mxcv4n y x_cz 0 0 sg13_lv_nmos w=4.5u l=0.13u m=2
+Mxcv3p x_cz x_cy vcv vcv sg13_lv_pmos w=12.0u l=0.13u
+Mxcv3n x_cz x_cy 0 0 sg13_lv_nmos w=6.0u l=0.13u
+Mxcv4p y x_cz vcv vcv sg13_lv_pmos w=36.0u l=0.13u
+Mxcv4n y x_cz 0 0 sg13_lv_nmos w=18.0u l=0.13u
 .ends
 
 * P2.7.4b cml_dff_uhf LVS reference [SCH]
@@ -91,14 +91,30 @@ Mmtas tas nb_lo 0 0 sg13_lv_nmos w=15u l=0.13u
 
 * P2.7.4b lo_johnson_uhf LVS reference [SCH]
 .subckt lo_johnson_uhf x_clk x_p0 x_p1 x_p2 x_p3 vdg gnd
+Mxcf1ap x_cf1_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u
+Mxcf1an x_cf1_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u
+Mxcf1bp x_ck_f1 x_cf1_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u
+Mxcf1bn x_ck_f1 x_cf1_m 0 0 sg13_lv_nmos w=2.0u l=0.13u
+Mxcf2ap x_cf2_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u
+Mxcf2an x_cf2_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u
+Mxcf2bp x_ck_f2 x_cf2_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u
+Mxcf2bn x_ck_f2 x_cf2_m 0 0 sg13_lv_nmos w=2.0u l=0.13u
+Mxcr01ap x_cr01_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u
+Mxcr01an x_cr01_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u
+Mxcr01bp x_ck_r01 x_cr01_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u
+Mxcr01bn x_ck_r01 x_cr01_m 0 0 sg13_lv_nmos w=2.0u l=0.13u
+Mxcr23ap x_cr23_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u
+Mxcr23an x_cr23_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u
+Mxcr23bp x_ck_r23 x_cr23_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u
+Mxcr23bn x_ck_r23 x_cr23_m 0 0 sg13_lv_nmos w=2.0u l=0.13u
 Mxf1p1 x_f1_x1 x_q2 vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxf1p2 x_f1_a x_clk x_f1_x1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxf1p2 x_f1_a x_ck_f1 x_f1_x1 vdg sg13_lv_pmos w=2u l=0.13u
 Mxf1n1 x_f1_a x_q2 0 0 sg13_lv_nmos w=1u l=0.13u
-Mxf1p3 x_f1_b x_clk vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxf1p3 x_f1_b x_ck_f1 vdg vdg sg13_lv_pmos w=2u l=0.13u
 Mxf1n2 x_f1_b x_f1_a x_f1_x2 0 sg13_lv_nmos w=1u l=0.13u
-Mxf1n3 x_f1_x2 x_clk 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxf1n3 x_f1_x2 x_ck_f1 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxf1p4 x_q1 x_f1_b vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxf1n4 x_q1 x_clk x_f1_x3 0 sg13_lv_nmos w=1u l=0.13u
+Mxf1n4 x_q1 x_ck_f1 x_f1_x3 0 sg13_lv_nmos w=1u l=0.13u
 Mxf1n5 x_f1_x3 x_f1_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 
@@ -109,13 +125,13 @@ Mxf1n5 x_f1_x3 x_f1_b 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxi1p x_q1b x_q1 vdg vdg sg13_lv_pmos w=1.0u l=0.13u
 Mxi1n x_q1b x_q1 0 0 sg13_lv_nmos w=0.5u l=0.13u
 Mxf2p1 x_f2_x1 x_q1b vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxf2p2 x_f2_a x_clk x_f2_x1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxf2p2 x_f2_a x_ck_f2 x_f2_x1 vdg sg13_lv_pmos w=2u l=0.13u
 Mxf2n1 x_f2_a x_q1b 0 0 sg13_lv_nmos w=1u l=0.13u
-Mxf2p3 x_f2_b x_clk vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxf2p3 x_f2_b x_ck_f2 vdg vdg sg13_lv_pmos w=2u l=0.13u
 Mxf2n2 x_f2_b x_f2_a x_f2_x2 0 sg13_lv_nmos w=1u l=0.13u
-Mxf2n3 x_f2_x2 x_clk 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxf2n3 x_f2_x2 x_ck_f2 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxf2p4 x_q2 x_f2_b vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxf2n4 x_q2 x_clk x_f2_x3 0 sg13_lv_nmos w=1u l=0.13u
+Mxf2n4 x_q2 x_ck_f2 x_f2_x3 0 sg13_lv_nmos w=1u l=0.13u
 Mxf2n5 x_f2_x3 x_f2_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 
@@ -130,13 +146,13 @@ Mxg0pb x_n0 x_q2b vdg vdg sg13_lv_pmos w=1u l=0.13u
 Mxg0na x_n0 x_q1 x_g0m 0 sg13_lv_nmos w=1u l=0.13u
 Mxg0nb x_g0m x_q2b 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr0p1 x_r0_x1 x_n0 vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxr0p2 x_r0_a x_clk x_r0_x1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxr0p2 x_r0_a x_ck_r01 x_r0_x1 vdg sg13_lv_pmos w=2u l=0.13u
 Mxr0n1 x_r0_a x_n0 0 0 sg13_lv_nmos w=1u l=0.13u
-Mxr0p3 x_r0_b x_clk vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxr0p3 x_r0_b x_ck_r01 vdg vdg sg13_lv_pmos w=2u l=0.13u
 Mxr0n2 x_r0_b x_r0_a x_r0_x2 0 sg13_lv_nmos w=1u l=0.13u
-Mxr0n3 x_r0_x2 x_clk 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxr0n3 x_r0_x2 x_ck_r01 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr0p4 x_p0 x_r0_b vdg vdg sg13_lv_pmos w=4u l=0.13u
-Mxr0n4 x_p0 x_clk x_r0_x3 0 sg13_lv_nmos w=1u l=0.13u
+Mxr0n4 x_p0 x_ck_r01 x_r0_x3 0 sg13_lv_nmos w=1u l=0.13u
 Mxr0n5 x_r0_x3 x_r0_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 
@@ -150,13 +166,13 @@ Mxg1pb x_n1 x_q2 vdg vdg sg13_lv_pmos w=1u l=0.13u
 Mxg1na x_n1 x_q1 x_g1m 0 sg13_lv_nmos w=1u l=0.13u
 Mxg1nb x_g1m x_q2 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr1p1 x_r1_x1 x_n1 vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxr1p2 x_r1_a x_clk x_r1_x1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxr1p2 x_r1_a x_ck_r01 x_r1_x1 vdg sg13_lv_pmos w=2u l=0.13u
 Mxr1n1 x_r1_a x_n1 0 0 sg13_lv_nmos w=1u l=0.13u
-Mxr1p3 x_r1_b x_clk vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxr1p3 x_r1_b x_ck_r01 vdg vdg sg13_lv_pmos w=2u l=0.13u
 Mxr1n2 x_r1_b x_r1_a x_r1_x2 0 sg13_lv_nmos w=1u l=0.13u
-Mxr1n3 x_r1_x2 x_clk 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxr1n3 x_r1_x2 x_ck_r01 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr1p4 x_p1 x_r1_b vdg vdg sg13_lv_pmos w=4u l=0.13u
-Mxr1n4 x_p1 x_clk x_r1_x3 0 sg13_lv_nmos w=1u l=0.13u
+Mxr1n4 x_p1 x_ck_r01 x_r1_x3 0 sg13_lv_nmos w=1u l=0.13u
 Mxr1n5 x_r1_x3 x_r1_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 
@@ -170,13 +186,13 @@ Mxg2pb x_n2 x_q2 vdg vdg sg13_lv_pmos w=1u l=0.13u
 Mxg2na x_n2 x_q1b x_g2m 0 sg13_lv_nmos w=1u l=0.13u
 Mxg2nb x_g2m x_q2 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr2p1 x_r2_x1 x_n2 vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxr2p2 x_r2_a x_clk x_r2_x1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxr2p2 x_r2_a x_ck_r23 x_r2_x1 vdg sg13_lv_pmos w=2u l=0.13u
 Mxr2n1 x_r2_a x_n2 0 0 sg13_lv_nmos w=1u l=0.13u
-Mxr2p3 x_r2_b x_clk vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxr2p3 x_r2_b x_ck_r23 vdg vdg sg13_lv_pmos w=2u l=0.13u
 Mxr2n2 x_r2_b x_r2_a x_r2_x2 0 sg13_lv_nmos w=1u l=0.13u
-Mxr2n3 x_r2_x2 x_clk 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxr2n3 x_r2_x2 x_ck_r23 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr2p4 x_p2 x_r2_b vdg vdg sg13_lv_pmos w=4u l=0.13u
-Mxr2n4 x_p2 x_clk x_r2_x3 0 sg13_lv_nmos w=1u l=0.13u
+Mxr2n4 x_p2 x_ck_r23 x_r2_x3 0 sg13_lv_nmos w=1u l=0.13u
 Mxr2n5 x_r2_x3 x_r2_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 
@@ -190,13 +206,13 @@ Mxg3pb x_n3 x_q2b vdg vdg sg13_lv_pmos w=1u l=0.13u
 Mxg3na x_n3 x_q1b x_g3m 0 sg13_lv_nmos w=1u l=0.13u
 Mxg3nb x_g3m x_q2b 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr3p1 x_r3_x1 x_n3 vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxr3p2 x_r3_a x_clk x_r3_x1 vdg sg13_lv_pmos w=2u l=0.13u
+Mxr3p2 x_r3_a x_ck_r23 x_r3_x1 vdg sg13_lv_pmos w=2u l=0.13u
 Mxr3n1 x_r3_a x_n3 0 0 sg13_lv_nmos w=1u l=0.13u
-Mxr3p3 x_r3_b x_clk vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxr3p3 x_r3_b x_ck_r23 vdg vdg sg13_lv_pmos w=2u l=0.13u
 Mxr3n2 x_r3_b x_r3_a x_r3_x2 0 sg13_lv_nmos w=1u l=0.13u
-Mxr3n3 x_r3_x2 x_clk 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxr3n3 x_r3_x2 x_ck_r23 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxr3p4 x_p3 x_r3_b vdg vdg sg13_lv_pmos w=4u l=0.13u
-Mxr3n4 x_p3 x_clk x_r3_x3 0 sg13_lv_nmos w=1u l=0.13u
+Mxr3n4 x_p3 x_ck_r23 x_r3_x3 0 sg13_lv_nmos w=1u l=0.13u
 Mxr3n5 x_r3_x3 x_r3_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 

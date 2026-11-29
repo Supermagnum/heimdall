@@ -1,0 +1,53 @@
+# P2.7.4e — local ckbuf sch + π-RC [SCH + PEX-RC]
+
+## Grouping
+
+- **UHF (4):** `cf1`→f1, `cf2`→f2, `cr01`→(r0,r1), `cr23`→(r2,r3)
+- **VHF (8):** `cf1..cf4`→f1..f4; `cr1..cr4`→(rka,rkb) each
+- Cell: inv 1/2 → inv 2/4 µm non-inverting on `vdg` [SCH]
+
+## Corners [SCH + PEX-RC π-RC]
+
+| Band | Corner | f | divide | max\|φ\| | duty | gate |
+|---|---|---:|---|---:|---|---|
+| uhf | tt | 3.20 | OK | 0.040 | 24.6/26.2 | **PASS** |
+| uhf | tt | 3.84 | OK | 0.047 | 25.4/25.9 | **PASS** |
+| uhf | ss | 3.20 | OK | 0.046 | 25.6/26.2 | **PASS** |
+| uhf | ss | 3.84 | FAIL | 161.988 | 43.7/45.5 | **FAIL** |
+| uhf | ff_m40 | 3.20 | OK | 0.033 | 24.6/26.3 | **PASS** |
+| uhf | ff_m40 | 3.84 | OK | 0.036 | 25.2/26.1 | **PASS** |
+| vhf | tt | 3.12 | OK | 0.744 | 49.4/51.3 | **PASS** |
+| vhf | tt | 4.20 | OK | 1.003 | 49.0/52.3 | **PASS** |
+| vhf | ss | 3.12 | OK | 0.996 | 49.7/51.6 | **PASS** |
+| vhf | ss | 4.20 | FAIL | 170.178 | 58.6/62.3 | **FAIL** |
+| vhf | ff_m40 | 3.12 | OK | 0.531 | 49.4/51.5 | **PASS** |
+| vhf | ff_m40 | 4.20 | OK | 0.717 | 49.4/52.0 | **PASS** |
+
+## ±30 % local-ck load at ss / 125 / V_min [SCH+PEX-RC]
+
+| Band | f | scale | divide | max\|φ\| | gate |
+|---|---:|---:|---|---:|---|
+| uhf | 3.84 | 0.70 | FAIL | 158.238 | **FAIL** |
+| uhf | 3.84 | 1.00 | FAIL | 161.988 | **FAIL** |
+| uhf | 3.84 | 1.30 | FAIL | 50.194 | **FAIL** |
+| vhf | 4.20 | 0.70 | FAIL | 164.507 | **FAIL** |
+| vhf | 4.20 | 1.00 | FAIL | 170.178 | **FAIL** |
+| vhf | 4.20 | 1.30 | FAIL | 1.346 | **FAIL** |
+
+## Monte Carlo N=20 ss / 125 / V_min [SCH+PEX-RC]
+
+| Band | pass | mean/σ/max ° | lim | gate |
+|---|---|---|---:|---|
+| uhf | 0/20 | 130.173/51.023/178.135 | 0.46 | **FAIL** |
+  - linear mean+0.51° = **130.683°**; RSS = **130.174°** [SCH+PEX-RC]
+| vhf | 0/20 | 115.424/70.033/178.524 | 1.00 | **FAIL** |
+  - linear mean+0.51° = **115.934°**; RSS = **115.425°** [SCH+PEX-RC]
+
+## Current vs D7 [SCH+PEX-RC]
+
+- uhf ss: buf/cml/conv/logic 1.077/0.986/0.894/0.712 mA + VCO/PLL → **8.76 mA** vs ≤ 10 (div FAIL) → **PASS** [SCH/HAND]
+- vhf ss: buf/cml/conv/logic 1.137/1.570/0.874/1.013 mA + VCO/PLL → **9.68 mA** vs ≤ 10 (div FAIL) → **PASS** [SCH/HAND]
+
+## Gate tally: **10** fails
+
+**STOP for owner** — D7 or phase/divide gate failed; do not continue to layout.

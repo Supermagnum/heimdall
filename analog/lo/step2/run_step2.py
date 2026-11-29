@@ -70,9 +70,23 @@ STANDIN = ("mb1 ", "mb2 ", "rl1 ", "rl2 ", "ib ", "ctb ", "cl1 ", "cl2 ")
 
 
 # ---------------------------------------------------------------- CMOS cells (prefix x_ avoids VCO names)
+# P2.7.4 local clock buffers (matched tree per FF group) [decisions 2026-11-29]
+LOCAL_CKBUF = True
+# Two-stage CMOS: 1/2 → 2/4 µm — sharp edges at ss with 1–2 TSPC ck loads [SCH]
+CKBUF_WN1, CKBUF_WP1 = 1.0, 2.0
+CKBUF_WN2, CKBUF_WP2 = 2.0, 4.0
+
+
 def inv(n, a, y, sup="vdg", wn=0.5, wp=1.0):
     return (f"x{n}p ({y} {a} {sup} {sup}) sg13_lv_pmos w={wp}u l=0.13u\n"
             f"x{n}n ({y} {a} 0 0) sg13_lv_nmos w={wn}u l=0.13u\n")
+
+
+def ckbuf(n, cin, cout, sup="vdg"):
+    """Non-inverting local clock buffer: inv–inv pair [SCH]."""
+    mid = f"x_{n}_m"
+    return (inv(f"{n}a", cin, mid, sup, CKBUF_WN1, CKBUF_WP1)
+            + inv(f"{n}b", mid, cout, sup, CKBUF_WN2, CKBUF_WP2))
 
 
 def nand2(n, a, b, y, sup="vdg"):
@@ -146,32 +160,53 @@ def chain(band, vdd):
         body = L1.enable_at(body, EN_NS * 1e-9)
     s = body + converter(out[0], out[1], "x_clk")
     if band == "uhf":
+        # Groups (4 identical ckbufs from x_clk): f1 | f2 | (r0,r1) | (r2,r3)
+        if LOCAL_CKBUF:
+            s += (ckbuf("cf1", "x_clk", "x_ck_f1")
+                  + ckbuf("cf2", "x_clk", "x_ck_f2")
+                  + ckbuf("cr01", "x_clk", "x_ck_r01")
+                  + ckbuf("cr23", "x_clk", "x_ck_r23"))
+            ck_f1, ck_f2, ck_r01, ck_r23 = (
+                "x_ck_f1", "x_ck_f2", "x_ck_r01", "x_ck_r23")
+        else:
+            ck_f1 = ck_f2 = ck_r01 = ck_r23 = "x_clk"
         # Johnson ÷4: q1 = NOT q2 (inverting flip-flop), q2 = q1 (inverter in front)
-        s += tspc("f1", "x_q2", "x_clk", "x_q1") + inv("i1", "x_q1", "x_q1b") + tspc("f2", "x_q1b", "x_clk", "x_q2")
+        s += (tspc("f1", "x_q2", ck_f1, "x_q1") + inv("i1", "x_q1", "x_q1b")
+              + tspc("f2", "x_q1b", ck_f2, "x_q2"))
         s += inv("i2", "x_q2", "x_q2b")
-        pulses = {"I+": ("x_q1", "x_q2b"), "Q+": ("x_q1", "x_q2"), "I-": ("x_q1b", "x_q2"), "Q-": ("x_q1b", "x_q2b")}
+        pulses = {"I+": ("x_q1", "x_q2b"), "Q+": ("x_q1", "x_q2"),
+                  "I-": ("x_q1b", "x_q2"), "Q-": ("x_q1b", "x_q2b")}
         names, ideal = [], {}
-        # Second version: each pulse is retimed by a TSPC flip-flop on the same clock (the NAND output is NOT P,
-        # the inverting flip-flop gives P), so all four outputs leave through identical paths. The first run
-        # took the pulses straight from NAND + inverter: phase errors grew to +4..+12 deg (typical) and up to
-        # +52 deg with duty 18-35 % (slow corner, 480 MHz).
+        # Retimers: each pulse retimed by TSPC; r0/r1 share ckbuf, r2/r3 share.
         for k, (lab, (a, b)) in enumerate(pulses.items()):
             node = f"x_p{k}"
-            s += nand2(f"g{k}", a, b, f"x_n{k}") + tspc(f"r{k}", f"x_n{k}", "x_clk", node, pq=PQ)
+            ck_r = ck_r01 if k < 2 else ck_r23
+            s += nand2(f"g{k}", a, b, f"x_n{k}") + tspc(
+                f"r{k}", f"x_n{k}", ck_r, node, pq=PQ)
             s += f"cpl{k} ({node} 0) capacitor c=20f\n"
             names.append((lab, node))
             ideal[node] = 90 * k
         return s, names, ideal, 8, 25.0
-    # Johnson ÷8: q1 = NOT q4; qk = q(k-1) through an inverter in front of each inverting flip-flop
-    s += tspc("f1", "x_q4", "x_clk", "x_q1")
+    # Johnson ÷8 — groups (8 ckbufs): f1..f4 each; (rka,rkb) per k=1..4
+    if LOCAL_CKBUF:
+        for k in range(1, 5):
+            s += ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
+            s += ckbuf(f"cr{k}", "x_clk", f"x_ck_r{k}")
+        ck_f = {k: f"x_ck_f{k}" for k in range(1, 5)}
+        ck_r = {k: f"x_ck_r{k}" for k in range(1, 5)}
+    else:
+        ck_f = {k: "x_clk" for k in range(1, 5)}
+        ck_r = {k: "x_clk" for k in range(1, 5)}
+    s += tspc("f1", "x_q4", ck_f[1], "x_q1")
     for k in range(2, 5):
-        s += inv(f"i{k}", f"x_q{k-1}", f"x_d{k}") + tspc(f"f{k}", f"x_d{k}", "x_clk", f"x_q{k}")
-    # All 8 phases retimed by TSPC flip-flops on the same clock (true phase from the complement and vice
-    # versa, the flip-flop inverts), so the complements carry no extra inverter delay.
+        s += (inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
+              + tspc(f"f{k}", f"x_d{k}", ck_f[k], f"x_q{k}"))
+    # All 8 phases retimed; each true/comp pair shares one local ckbuf.
     names, ideal = [], {}
     for k in range(1, 5):
         s += inv(f"o{k}", f"x_q{k}", f"x_q{k}b")
-        s += tspc(f"r{k}a", f"x_q{k}b", "x_clk", f"x_r{k}") + tspc(f"r{k}b", f"x_q{k}", "x_clk", f"x_r{k}b")
+        s += (tspc(f"r{k}a", f"x_q{k}b", ck_r[k], f"x_r{k}")
+              + tspc(f"r{k}b", f"x_q{k}", ck_r[k], f"x_r{k}b"))
         s += f"cr{k} (x_r{k} 0) capacitor c=10f\ncrb{k} (x_r{k}b 0) capacitor c=10f\n"
         names += [(f"{45*(k-1)}°", f"x_r{k}"), (f"{45*(k-1)+180}°", f"x_r{k}b")]
         ideal[f"x_r{k}"], ideal[f"x_r{k}b"] = 45 * (k - 1), 45 * (k - 1) + 180
