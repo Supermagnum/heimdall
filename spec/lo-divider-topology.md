@@ -1,15 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b** latches + NOR + `cml_conv` + `tspc_dff` + Johnsons + buffer layout **PASS** (DRC density waived). **P2.7.4c** per-band Cy budgets met (UHF 250 / VHF 500 fF, CKDRV=1). **`lo_uhf_top` unique LVS + y/LO PEX PASS** (area **0.37106 mm²** [GDS]; y **219.17 fF** ≤ 240; LO Δφ **0.020°** ≤ 0.46° [PEX-RC/HAND]). **`lo_vhf_top` unique LVS + y/LO PEX PASS** (Johnson R0; area **0.76004 mm²** [GDS]; Cy **330.49 fF** ≤ 500; LO \|ΔC\|/C **16.72 %**, Δφ **0.263°**, linear+MC **0.773°** / RSS **0.574°** vs ≈ 1° [PEX-RC/HAND]; few-% C still open). Divider both tops **1.13110 mm²** [GDS]. Die re-total margin **21 %** on 2.5×2.5 [GDS/HAND]. **P2.7.4d FAIL (not accepted).** Follow-up 2026-11-29: π-RC inject; ss Cy budget
-UHF ≤ **100 fF** combined / VHF divide ≤ ≈ **150 fF** (φ still > 1°); VCO PN
-@ 16.1 fF **PASS** (−117.5, +1.5 dB). Load-split target accepted; local-buffer
-sch ss FAIL. **Extracted TSPC f_max ss FAIL** (1.60 / 1.40 GHz vs ≥ 2.21 need).
-**2026-11-29 CML/CMOS boundary** (decisions): CMOS FF only with ≥15 % ss f_max margin;
-UHF → all-CML ÷2×3 + CMOS at LO; VHF → TSPC W×1.5 / C×0.75 (sz3) PASS ≥1.61 GHz
-[SCH+PEX-RC]. **UHF all-CML sch FAIL** (f_max 3.84 < 4.42; MC I/Q 1.77°; floor −146.5;
-I_LO ≈ 15.5 mA vs D7) [`summary_uhf_all_cml.txt`]. **VHF sz3 + local
-ckbuf sch:** divide / ±30 % / φ PASS at 2/4 µm; MC divide 16/20; **D7 FAIL**
-(I_LO 10.97 mA) [`summary_vhf_buf_sz3.txt`]. Stop for owner.
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b–c** PASS as before. **P2.7.4d FAIL (not accepted).** **2026-11-29 Johnson kept, faster TSPC** (decisions): UHF all-CML rejected; both bands keep TSPC Johnson with W×1.5. Resized FF f_max **PASS** (ss C×1.0: 2.40 / 3.00 GHz; C×0.75: 2.80 / 3.00) [`summary_tspc_sz3_fmax.txt`]. Converter-driven tree **no local ckbuf FAIL** at ss both bands [`summary_johnson_sz3_nobuf.txt`]. Shared local ckbufs **FAIL** (UHF 4/8 µm: MC I/Q 1.38° + D7 10.14; VHF shared ss high-f divide FAIL + D7) [`summary_johnson_sz3_shared_buf.txt`]. Prior VHF one-buf-per-FF sz3: divide/φ PASS, **D7 10.97 FAIL** [`summary_vhf_buf_sz3.txt`]. **Stop for owner.**
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -445,3 +436,39 @@ pattern has a mid-band hole then recovers to 2.4 GHz (first unbroken run
 **Buffer sweep not run** (prereq fail). No layout. **Stop for owner** on
 flip-flop redesign (resize, tighter internal wiring, or faster type for
 UHF first stage).
+
+## 17. Johnson kept — faster TSPC sch (2026-11-29)
+
+Sources: `summary_tspc_sz3_fmax.txt`, `summary_johnson_sz3_nobuf.txt`,
+`summary_johnson_sz3_shared_buf.txt`; decisions **Johnson kept, faster TSPC**.
+UHF all-CML reverted to CML ÷2 → converter → TSPC Johnson ÷4 (D13).
+Schematic only; no layout.
+
+### Resized TSPC f_max (ideal ck, Magic pex W×1.5) [SCH+PEX-RC×HAND]
+
+| Cell | C× | ss f_max | vs ≥2.21 (UHF) | gate |
+|---|---:|---:|---:|---|
+| `tspc_dff` | 1.00 | **2.40** | 1.09× | **PASS** |
+| `tspc_dff` | 0.75 | **2.80** | 1.27× | **PASS** |
+| `tspc_dff_r` | 1.00 / 0.75 | **3.00** / **3.00** | ≥1.36× | **PASS** |
+
+### Converter tree, no local ckbuf (Cy = Johnson×1.5) [SCH+π-RC]
+
+| Band | Cy fF | ss divide | f_max ss | MC | floor | I_LO mA | D7 |
+|---|---:|---|---:|---|---:|---:|---|
+| UHF | 275.5 | **FAIL** | 0 | 0/20 | −152.9 **PASS** | 9.88 | **PASS** |
+| VHF | 479.9 | **FAIL** | 0 | 0/20 | −158.9 **PASS** | 10.97 | **FAIL** |
+
+### Shared local ckbufs + load split [SCH+π-RC+HAND]
+
+| Band | buf | ss high-f | f_max | MC maxφ | I_LO | gate |
+|---|---|---|---:|---:|---:|---|
+| UHF | 2/4 shared | FAIL 3.84 | 3.50 | — | 9.81 | **FAIL** |
+| UHF | 4/8 shared | PASS corners | 4.41 (need 4.42) | **1.376°** (>0.46) | **10.14** | **FAIL** |
+| VHF | 2/4 shared | FAIL 4.20 | 3.12 | — | 10.89 | **FAIL** |
+| VHF | 4/8 shared | FAIL 4.20 | 3.12 | — | 11.34 | **FAIL** |
+
+VHF one-buf-per-FF (prior): divide/φ/MC PASS at 2/4 µm; **D7 10.97 FAIL**
+[`summary_vhf_buf_sz3.txt`].
+
+**Stop for owner.** No layout until a sch path meets gates and D7.

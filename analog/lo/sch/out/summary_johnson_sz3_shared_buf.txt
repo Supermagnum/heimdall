@@ -1,0 +1,111 @@
+# Johnson sz3 + shared local ckbufs [SCH + π-RC + HAND]
+
+- TSPC **sz=3**; LOCAL_CKBUF=True; shared retimer pairs.
+- Load split trunk + local (45467da) [PEX-RC+HAND].
+- Buffer options: **2/4** then **4/8** µm last stage.
+- MC division failures = gate failures.
+
+## UHF buffer 2x4 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.20 | OK | 0.208 |
+| tt | 3.84 | OK | 0.247 |
+| ss | 3.20 | OK | 0.261 |
+| ss | 3.84 | FAIL | 171.862 |
+| ff_m40 | 3.20 | OK | 0.136 |
+| ff_m40 | 3.84 | OK | 0.163 |
+| ls0.70 | 3.84 | OK | 0.143 |
+| ls1.00 | 3.84 | FAIL | 171.862 |
+| ls1.30 | 3.84 | FAIL | 50.648 |
+| fm3.20 | 3.20 | OK | 0.261 |
+| fm3.50 | 3.50 | OK | 0.268 |
+| fm3.84 | 3.84 | FAIL | 171.862 |
+| fm4.00 | 4.00 | FAIL | 167.598 |
+
+- f_max **3.50** (need ≥ 4.42)
+- MC 0/20 (div fails 20): max\|φ\| **nan°** p95 **nan°**
+- I_LO **9.81 mA** D7 PASS
+- Fails: ['corner ss 3.84', 'load×1.0', 'load×1.3', 'f_max 3.50<4.42', 'MC div_fail=20 maxφ=nan']
+- Gate: **FAIL**
+
+## UHF buffer 4x8 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.20 | OK | 0.043 |
+| tt | 3.84 | OK | 0.048 |
+| ss | 3.20 | OK | 0.049 |
+| ss | 3.84 | OK | 0.059 |
+| ff_m40 | 3.20 | OK | 0.034 |
+| ff_m40 | 3.84 | OK | 0.044 |
+| ls0.70 | 3.84 | OK | 0.053 |
+| ls1.00 | 3.84 | OK | 0.059 |
+| ls1.30 | 3.84 | OK | 0.058 |
+| fm3.20 | 3.20 | OK | 0.049 |
+| fm3.50 | 3.50 | OK | 0.055 |
+| fm3.84 | 3.84 | OK | 0.059 |
+| fm4.00 | 4.00 | OK | 0.050 |
+| fm4.20 | 4.20 | OK | 0.048 |
+| fm4.41 | 4.41 | OK | 0.071 |
+
+- f_max **4.41** (need ≥ 4.42)
+- MC 20/20 (div fails 0): max\|φ\| **1.376°** p95 **1.105°**
+- I_LO **10.14 mA** D7 FAIL
+- Fails: ['f_max 4.41<4.42', 'MC div_fail=0 maxφ=1.376', 'D7 10.14']
+- Gate: **FAIL**
+
+**UHF STOP** — shared buffers failed gates / D7; owner decision.
+
+## VHF buffer 2x4 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.12 | OK | 0.745 |
+| tt | 4.20 | OK | 1.005 |
+| ss | 3.12 | OK | 0.997 |
+| ss | 4.20 | FAIL | 101.742 |
+| ff_m40 | 3.12 | OK | 0.532 |
+| ff_m40 | 4.20 | OK | 0.717 |
+| ls0.70 | 4.20 | FAIL | 117.988 |
+| ls1.00 | 4.20 | FAIL | 101.742 |
+| ls1.30 | 4.20 | FAIL | 117.177 |
+| fm3.12 | 3.12 | OK | 0.997 |
+| fm3.50 | 3.50 | FAIL | 1.120 |
+| fm3.84 | 3.84 | FAIL | 94.137 |
+| fm4.20 | 4.20 | FAIL | 101.742 |
+| fm4.41 | 4.41 | FAIL | 170.034 |
+
+- f_max **3.12** (need ≥ 4.83)
+- MC 0/20 (div fails 20): max\|φ\| **nan°** p95 **nan°**
+- I_LO **10.89 mA** D7 FAIL
+- Fails: ['corner ss 4.20', 'load×0.7', 'load×1.0', 'load×1.3', 'f_max 3.12<4.83', 'MC div_fail=20 maxφ=nan', 'D7 10.89']
+- Gate: **FAIL**
+
+## VHF buffer 4x8 µm
+
+| Case | f | divide+φ | max\|φ\| |
+|---|---:|---|---:|
+| tt | 3.12 | OK | 0.744 |
+| tt | 4.20 | OK | 1.004 |
+| ss | 3.12 | OK | 0.996 |
+| ss | 4.20 | FAIL | 90.217 |
+| ff_m40 | 3.12 | OK | 0.531 |
+| ff_m40 | 4.20 | OK | 0.717 |
+| ls0.70 | 4.20 | FAIL | 1.344 |
+| ls1.00 | 4.20 | FAIL | 90.217 |
+| ls1.30 | 4.20 | FAIL | 101.594 |
+| fm3.12 | 3.12 | OK | 0.996 |
+| fm3.50 | 3.50 | FAIL | 1.119 |
+| fm3.84 | 3.84 | FAIL | 1.229 |
+| fm4.20 | 4.20 | FAIL | 90.217 |
+| fm4.41 | 4.41 | FAIL | 83.776 |
+
+- f_max **3.12** (need ≥ 4.83)
+- MC 0/20 (div fails 20): max\|φ\| **nan°** p95 **nan°**
+- I_LO **11.34 mA** D7 FAIL
+- Fails: ['corner ss 4.20', 'load×0.7', 'load×1.0', 'load×1.3', 'f_max 3.12<4.83', 'MC div_fail=20 maxφ=nan', 'D7 11.34']
+- Gate: **FAIL**
+
+**VHF STOP** — shared buffers failed gates / D7; owner decision.
+
