@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-30 — VHF ÷3: standalone healthy, full-chain cause open
+- UHF I / Q gate ≤ 1.5° and host I / Q calibration recorded (07ec53f).
+- VHF ÷3 standalone [SCH]: A_min 0.20 V / side at 4.20 GHz, ss, against 0.516 V delivered; start-up
+  0 / 20 wrong modes; latch-ratio changes do not affect the full-chain failures.
+- No topology change yet. The failing seeds are diagnosed by mismatch bisection (mismatch removed
+  per block) and by the ÷3 output / converter input waveforms (real wrong mode vs collapsed swing
+  with feed-through). The fix targets the block found; MC N ≥ 100 then judges yield.
+
 ## 2026-11-30 — UHF I / Q gate, VHF ÷3 analysis
 - UHF I / Q: option A accepted. The 0.46° was a schematic-stage target; the system relies on host-side
   I / Q calibration for ≥ 40 dB image rejection (RX and TX). Divider raw I / Q gate: MC ≤ 1.5°; current
