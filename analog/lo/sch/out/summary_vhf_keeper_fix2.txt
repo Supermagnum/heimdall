@@ -1,0 +1,17 @@
+# VHF keeper fix2 — MC yield [SCH + π-RC + HAND]
+
+- Prior: L=0.50 → 3/3 known seeds OK, MC **80/100** FAIL.
+
+## Candidate screen
+
+| name | Wn | Wp | L | 3 seeds | note |
+|---|---:|---:|---:|---|---|
+| keep_W0.30_L0.50 | 0.3 | 0.6 | 0.5 | PASS | |
+| keep_W0.30_L0.50 prior-fail probe | | | | | still fail [61609175, 862198697, 2036519845] |
+| keep_W0.50_1.0 | 0.5 | 1 | 0.13 | FAIL [278687433, 1335484845] | |
+| keep_W0.50_L0.50 | 0.5 | 1 | 0.5 | PASS | |
+| keep_W0.50_L0.50 prior-fail probe | | | | | still fail [862198697, 2036519845] |
+| keep_W1.0_2.0 | 1 | 2 | 0.13 | FAIL [1529378280, 278687433, 1335484845] | |
+| keep_W1.0_L0.50 | 1 | 2 | 0.5 | FAIL [1529378280, 278687433, 1335484845] | |
+
+**No size clears 3 seeds + prior-fail probe.** Stop.

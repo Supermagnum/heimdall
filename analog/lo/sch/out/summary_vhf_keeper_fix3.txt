@@ -1,0 +1,35 @@
+# VHF keeper fix3 [SCH]
+
+- Probe best: W0.25_L0.75 left 1/8 fail seeds.
+
+| name | Wn | Wp | L | 3 orig | stubborn |
+|---|---:|---:|---:|---|---|
+| W0.25_L0.75 | 0.25 | 0.5 | 0.75 | PASS | [862198697] |
+| W0.30_L0.75 | 0.3 | 0.6 | 0.75 | PASS | [862198697] |
+| W0.35_L0.75 | 0.35 | 0.7 | 0.75 | PASS | PASS |
+
+**MC100 with** `W0.35_L0.75` {'name': 'W0.35_L0.75', 'wn': 0.35, 'wp': 0.7, 'fl': 0.75}
+
+## Corners
+
+| Corner | f | divide | max\|φ\| | I_LO | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.12 | OK | 0.004 | 10.19 | PASS |
+| tt | 4.20 | OK | 0.012 | 10.48 | PASS |
+| ss | 3.12 | OK | 0.012 | 9.33 | PASS |
+| ss | 4.20 | OK | 0.026 | 9.81 | PASS |
+| ff_m40 | 3.12 | OK | 0.007 | 10.50 | PASS |
+| ff_m40 | 4.20 | OK | 0.004 | 11.08 | PASS |
+
+## Floor -158.1 vs ≤-150 → PASS [SCH]
+
+## MC N=100
+
+- Divide **96/100** fails 4
+- maxφ **0.859°**; I_LO MC 9.87 / corners 11.08 D7 PASS
+- Rule-of-3 ~95%: n/a
+- Fail: 41:2106495999, 57:1862584618, 59:276509287, 86:1561210571
+
+## Gate
+
+**FAIL**

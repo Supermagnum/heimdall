@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA** (2026-11-30). TSPC W×1.5. **UHF** raw MC I/Q gate **≤ 1.5°** (option A); design **1.215°** at 10.17 mA **PASS**; host I/Q calibration **required**. **VHF** ÷3: standalone Amin 0.20 V (+0.32 V vs buffer 0.516), start-up 0/20; full-chain W-ratio / k / wscale screen **does not** clear the 3 MC seeds — **stop for topology** [`summary_vhf_div3_sens.txt`, `summary_vhf_div3_fix.txt`].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. **UHF** MC I/Q ≤ 1.5° **PASS**; host IQ cal required. **VHF** MC fails are **Johnson Q-keeper MM**, not ÷3 (÷3 fo/swing OK); keeper sizing best **96/100** (W0.35/0.7 L=0.75) — yield gate not met; **stop for owner** [`summary_vhf_div3_bisect.txt`, `summary_vhf_keeper_fix3.txt`].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -557,5 +557,41 @@ At 4.20 GHz ss: Amin **0.20 V** vs buffer **0.516 V/side** → margin **+0.316 V
 | **T2** | Buffer / CM / duty into ÷3 under mismatch | Standalone OK → clock path suspect |
 | **T3** | Stronger D15 / ÷3 reset or sequenced clear | Historic free-run lock (§8 start-up trap) |
 | **T4** | Keep tail-less; raise I_latch + RL retune beyond 0.35 mA | Prior +0.05 mA worsened MC; needs co-design |
+
+### Full-chain bisection (2026-11-30) [SCH]
+
+Sources: `summary_vhf_div3_bisect.txt`, `summary_vhf_keeper_fix*.txt`.
+
+**Waveforms** (ss / 4.20 GHz, fail + pass seeds): ÷3 `q2` fo = 1.400 GHz, swing ≈ 0.61 V on **all** failing seeds — class **ok_div3**. Prior “cml_div3 dead” from single-ended edge count was misleading; LO FAIL is downstream. Supply bounce on `vdv` ≈ 0 [SCH].
+
+**Bisection** (zero MM in one block, RNG sequence preserved):
+
+| Block MM removed | seed …280 | …433 | …845 |
+|---|---|---|---|
+| buffer / div3 / converter / bias / ckbuf | no | no | no |
+| **johnson** (ring + retimers + keepers) | **yes** | **yes** | **yes** |
+
+Culprit **johnson** 3/3. Top |dVt| on `*kq*` keepers W=0.15 µm (50–100 mV).
+
+**Keeper sizing trials** [SCH]:
+
+| Keepers Wn/Wp/L | Known-3 seeds | MC N=100 |
+|---|---|---|
+| 0.15/0.3/0.13 (baseline) | 0/3 | (17/20 prior) |
+| 0.15/0.3/0.50 | 3/3 | **80/100** |
+| 0.35/0.7/0.75 | 3/3 + stubborn cleared | **96/100** |
+| Wider / longer than that | regresses (fights TSPC) | — |
+
+Corners / floor / D7 PASS at W0.35_L0.75; maxφ of OK 0.86° ≤ 1° [SCH]. **100/100 not reached.** Leaves not updated (yield open).
+
+**Options for owner:**
+
+| Opt | Idea |
+|---|---|
+| **K1** | Accept 96/100 (conflicts with N≥100 decision) |
+| **K2** | Matched / common-centroid keepers in layout (cut MM without stronger fight) |
+| **K3** | Drop Q staticizers; other hold / DC strategy |
+| **K4** | Larger TSPC core (sz>3) + mild keepers |
+| **K5** | Johnson topology change |
 
 **Stop for owner.** Yield gate remains MC N ≥ 100, 100/100 divide.

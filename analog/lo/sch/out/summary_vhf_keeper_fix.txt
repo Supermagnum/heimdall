@@ -1,0 +1,52 @@
+# VHF TSPC keeper fix (Johnson MM) [SCH + π-RC + HAND]
+
+- Cause: Johnson/retimer Q-keeper MM (not ÷3) [`summary_vhf_div3_bisect.txt`].
+- MC N=100; D7 ≤ 11.5; 8-ph ≤ ≈ 1.0°.
+
+## Baseline keepers Wn/Wp/L = 0.15/0.30/0.13
+
+- Fail seeds: **3/3** [1529378280, 278687433, 1335484845]
+
+## Candidate screen
+
+| name | Wn | Wp | L | seeds |
+|---|---:|---:|---:|---|
+| keep_L0.26 | 0.15 | 0.3 | 0.26 | FAIL [1529378280, 278687433] |
+| keep_L0.50 | 0.15 | 0.3 | 0.5 | PASS |
+
+**Chosen:** `keep_L0.50` {'name': 'keep_L0.50', 'wn': 0.15, 'wp': 0.3, 'fl': 0.5}
+
+## Corners
+
+| Corner | f | divide | max\|φ\| | I_LO mA | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.12 | OK | 0.008 | 9.90 | PASS |
+| tt | 4.20 | OK | 0.009 | 10.42 | PASS |
+| ss | 3.12 | OK | 0.008 | 9.30 | PASS |
+| ss | 4.20 | OK | 0.005 | 9.75 | PASS |
+| ff_m40 | 3.12 | OK | 0.007 | 10.36 | PASS |
+| ff_m40 | 4.20 | OK | 0.010 | 11.15 | PASS |
+
+## Floor Cy=9.0 fF
+
+| Stage | L@f_out | L→LO |
+|---|---:|---:|
+| pex | -149.0 | -176.7 |
+| pex | -151.9 | -169.9 |
+| converter | -147.1 | -165.1 |
+| logic | -160.4 | -160.4 |
+
+Summed **-158.7** vs ≤ -150 → **PASS** [SCH]
+
+## MC N=100 ss / 4.20 GHz
+
+- Divide OK **80/100** (fails 20)
+- max\|φ\| of OK **0.835°** vs ≤ 1.0
+- I_LO worst MC **9.95 mA**; corners **11.15 mA** vs ≤ 11.5 → **PASS**
+- If 0 fails: rule-of-3 upper ~95 % fail rate ≤ **nan %** (≤ nan/100) [HAND]
+- Gate: **FAIL**
+- Fail seeds: 7:61609175, 10:862198697, 17:2036519845, 20:1864733255, 22:312974493, 26:2135758728, 34:985682912, 41:2106495999, 46:1769230732, 57:1862584618, 59:276509287, 62:1472519069, 63:595164124, 65:178492393, 66:2088797035, 69:923307785, 71:317164651, 78:2138824863, 86:1561210571, 99:2139829748
+
+## Gate
+
+**FAIL** — keepers `keep_L0.50`.
