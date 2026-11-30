@@ -1,0 +1,30 @@
+# VHF CML ÷3 sensitivity / self-osc / start-up [SCH]
+
+- Tailless CML, I_latch **0.30 mA**, k=1.5, wck=wlat=wscale=1 (baseline before fix).
+- Buffer swing reference: **0.516 V/side** at 4.20 GHz ss V_min [SCH a3].
+- Pass at a frequency if fo = f/3 ± 3 % and diff swing > 0.10 V.
+
+## Amin (V/side) vs frequency
+
+| Case | 1.00 | 2.00 | 3.00 | 3.12 | 4.00 | 4.20 | 5.00 | 6.00 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ss nom | 0.30 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 |
+| tt nom | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 |
+| ff_m40 nom | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 |
+| ss MC seed 1529378280 | 0.30 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.25 |
+| ss MC seed 278687433 | 0.30 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.25 |
+| ss MC seed 1335484845 | 0.30 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.25 |
+
+At 4.20 GHz ss: Amin = 0.20 V; buffer delivers **0.516 V** → margin **+0.316 V** [SCH].
+
+## Self-oscillation (no AC input, CM hold)
+
+| Corner | f_osc GHz | amp V |
+|---|---:|---:|
+| ss | 27.775 | 0.000 |
+| tt | 2.846 | 0.006 |
+| ff_m40 | 2.119 | 0.479 |
+
+## Start-up from random IC (20 trials) ss / 4.20 GHz / 0.516 V
+
+- Wrong / fail: **0/20** (PASS) [SCH]
