@@ -109,7 +109,7 @@ LinHT path after the RFIC `[SCH]`: RF_OP → high-pass T match (33 p / 10 nH / 3
 | Gain control | 0 to −9 dB (DAC, 3 dB steps) + ≈ 30 dB (mixer, 2 dB steps) | **≥ 30 dB analogue, ≤ 2 dB steps, after the DAC reconstruction filter** | Lowering power must lower noise too; digital scaling breaks R3 |
 | Noise at duplex offset (600 kHz, 2 MHz) | −135 dBc/Hz typ. at 10 MHz | **≤ −146 dBc/Hz** at the RFIC output (25 W, attenuator baseline; −149 with the LNA option) | R3, section 3 |
 | Reconstruction filter | — | ≥ 51 dB at 600 kHz and ≥ 71 dB at 2 MHz for IQ rates ≤ 200 kHz (+3 dB with the LNA option); selectable corner | `[DER]` §4, re-derived |
-| Image / carrier leakage | LO leakage −8 dBc before calibration | Image ≥ 40 dB after host calibration; LO leakage ≤ −30 dBc before calibration `[PROP]` | Host calibration replaces on-chip DC/IQ registers |
+| Image / carrier leakage | LO leakage −8 dBc before calibration | Image ≥ 40 dB after host calibration; LO leakage ≤ −30 dBc before calibration `[PROP]` | **Required host feature:** I/Q calibration (RX and TX). On-chip DC/IQ registers removed (`decisions.md` 2026-10-18; UHF gate 2026-11-30). Divider raw MC I/Q ≤ 1.5°; uncalibrated IR ≈ 39.5 dB at 1.215° [MODEL] |
 | Harmonics at RFIC output | — | ≤ −30 dBc `[PROP]`; the board filter takes the rest to the regulatory 50–57 dBc | `[DER]` R8 |
 
 ---

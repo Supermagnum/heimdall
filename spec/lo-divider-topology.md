@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA** (2026-11-30). TSPC W×1.5 xschem leaves. **VHF** one 2/4 µm buf/FF: corners / floor / D7 **PASS**; MC **17/20** — first dead stage **CML ÷3** in 3/3 fails; I_LATCH 0.30→0.35 mA re-MC **15/20** (worse) — no fix this run [`summary_vhf_mc_stage.txt`]. **UHF** common-retimer 4/8: divide / f_max / floor / D7 **PASS**; MC I/Q **1.215°** vs 0.46° — recommend **host digital IQ cal + relaxed divider phase gate** (do not implement) [`summary_uhf_iq_options.txt`]. **Stop for owner.**
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA** (2026-11-30). TSPC W×1.5. **UHF** raw MC I/Q gate **≤ 1.5°** (option A); design **1.215°** at 10.17 mA **PASS**; host I/Q calibration **required** for ≥ 40 dB image (RX/TX); uncalibrated IR ≈ 39.5 dB [MODEL]. **VHF** CML ÷3 MC wrong-mode: sensitivity / start-up / W-ratio fix in progress [`summary_vhf_mc_stage.txt`].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -527,8 +527,8 @@ Source: `summary_uhf_iq_options.txt`.
 
 | Option | Divider MC gate | I_LO | Recommend |
 |---|---|---|---|
-| **A. Host digital cal** + relax φ gate | ≤ ~1.2–1.5° or report-only | 10.17 mA | **yes** |
+| **A. Host digital cal** + relax φ gate | ≤ ~1.2–1.5° or report-only | 10.17 mA | **accepted** |
 | B. Analog Pelgrom ×7 | ≤ 0.46° | ~22 mA | no (breaks D7) |
 | C. Milder W×2–3 + digital | ~0.7–0.9° [HAND] | small Δ | optional later |
 
-**Stop for owner** (choose A vs B/C; VHF ÷3 MC fix still open).
+**Owner 2026-11-30:** option **A** accepted. Divider raw MC I/Q gate **≤ 1.5°**; current 1.215° **PASS**. Host I/Q calibration is a **required host feature** (code later). VHF ÷3 MC fix still open.

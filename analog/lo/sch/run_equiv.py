@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 import circuit as C  # noqa: E402
 
 REF = {
-    "uhf_phase_max_deg": 0.46,
+    "uhf_phase_max_deg": 1.5,  # owner 2026-11-30: host IQ cal; was 0.46 P2.4 hygiene
     "vhf_phase_max_deg": 0.13,
     "uhf_duty": (22.6, 25.8),
     "vhf_duty": (47.9, 51.1),

@@ -25,7 +25,7 @@ import run_stage_noise as SN  # noqa: E402
 import run_yload_floor_phase as YF  # noqa: E402
 
 V_MIN, V_MAX = 1.181, 1.208
-IQ_MAX = 0.46
+IQ_MAX = 1.5  # owner 2026-11-30; was 0.46 P2.4 hygiene
 MC_N = 20
 D7_MA = 11.5
 VCO_TYP, PLL_HAND = 3.59e-3, 1.5e-3

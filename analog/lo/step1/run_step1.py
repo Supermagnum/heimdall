@@ -111,21 +111,29 @@ def freq(t, v, frac=0.5):
 
 
 # ------------------------------------------------------------------ CML cells
-VARIANT = dict(k=1.0, tailless=False)   # latch-pair width ratio; clock pair sources to ground (no tail source)
+VARIANT = dict(k=1.0, tailless=False, wck=1.0, wlat=1.0, wscale=1.0)
+# k: regen/latch; wck: clock-pair / unit; wlat: data-pair / unit; wscale: all MOS W.
 
 
 def cml_latch(name, dp, dn, ckp, ckn, qp, qn, i, rl, w):
     """CML D-latch: tracks D while ckp is high. Outputs are the drains (qn = drain of the dp device).
-    VARIANT['k'] scales the regenerative pair; VARIANT['tailless'] grounds the clock pair (no tail source)."""
+    VARIANT['k'] scales the regenerative pair; VARIANT['tailless'] grounds the clock pair (no tail source).
+    VARIANT['wck'] / ['wlat'] / ['wscale'] size clock, data, and all devices."""
     k, tl = VARIANT["k"], VARIANT["tailless"]
+    wck = float(VARIANT.get("wck", 1.0))
+    wlat = float(VARIANT.get("wlat", 1.0))
+    ws = float(VARIANT.get("wscale", 1.0))
+    wd = w * wlat * ws
+    wc = w * wck * ws
+    wr = w * k * ws
     t = "0" if tl else f"t{name}"
     return (f"rl{name}p (vdd {qp}) resistor r={rl:.1f}\nrl{name}n (vdd {qn}) resistor r={rl:.1f}\n"
-            f"m{name}1 ({qn} {dp} s1{name} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
-            f"m{name}2 ({qp} {dn} s1{name} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
-            f"m{name}3 ({qn} {qp} s2{name} 0) sg13_lv_nmos w={w*k:.2f}u l=0.13u\n"
-            f"m{name}4 ({qp} {qn} s2{name} 0) sg13_lv_nmos w={w*k:.2f}u l=0.13u\n"
-            f"m{name}5 (s1{name} {ckp} {t} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
-            f"m{name}6 (s2{name} {ckn} {t} 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+            f"m{name}1 ({qn} {dp} s1{name} 0) sg13_lv_nmos w={wd:.2f}u l=0.13u\n"
+            f"m{name}2 ({qp} {dn} s1{name} 0) sg13_lv_nmos w={wd:.2f}u l=0.13u\n"
+            f"m{name}3 ({qn} {qp} s2{name} 0) sg13_lv_nmos w={wr:.2f}u l=0.13u\n"
+            f"m{name}4 ({qp} {qn} s2{name} 0) sg13_lv_nmos w={wr:.2f}u l=0.13u\n"
+            f"m{name}5 (s1{name} {ckp} {t} 0) sg13_lv_nmos w={wc:.2f}u l=0.13u\n"
+            f"m{name}6 (s2{name} {ckn} {t} 0) sg13_lv_nmos w={wc:.2f}u l=0.13u\n"
             + ("" if tl else f"i{name} (t{name} 0) isource dc={i:.4e}\n"))
 
 
@@ -371,10 +379,12 @@ def div_body(n_div, i_, rl, w, vdd):
     """Netlist body of the CML ÷2 or ÷3 (ideal tails, latch pair 1×), and its output nodes."""
     if n_div == 2:
         return cml_dff("a", "qn", "qp", "qp", "qn", i_, rl, w) + kick("qp"), ("qp", "qn")
+    ws = float(VARIANT.get("wscale", 1.0))
+    wn = w * ws
     gate = (f"rgp (vdd orp) resistor r={rl:.1f}\nrgn (vdd orn) resistor r={rl:.1f}\n"
-            f"mga (orn q1p tg 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
-            f"mgb (orn q2p tg 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
-            f"mgr (orp vref tg 0) sg13_lv_nmos w={w:.2f}u l=0.13u\n"
+            f"mga (orn q1p tg 0) sg13_lv_nmos w={wn:.2f}u l=0.13u\n"
+            f"mgb (orn q2p tg 0) sg13_lv_nmos w={wn:.2f}u l=0.13u\n"
+            f"mgr (orp vref tg 0) sg13_lv_nmos w={wn:.2f}u l=0.13u\n"
             f"ig (tg 0) isource dc={i_:.4e}\nvref (vref 0) vsource dc={vdd - i_ * rl / 2:.3f}\n")   # output common mode (0.2 V below V_DD by default)
     return (gate + cml_dff("a", "orn", "orp", "q1p", "q1n", i_, rl, w) +
             cml_dff("b", "q1p", "q1n", "q2p", "q2n", i_, rl, w) + kick("q1p")), ("q2p", "q2n")

@@ -1368,6 +1368,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-30 — UHF I / Q gate, VHF ÷3 analysis
+- UHF I / Q: option A accepted. The 0.46° was a schematic-stage target; the system relies on host-side
+  I / Q calibration for ≥ 40 dB image rejection (RX and TX). Divider raw I / Q gate: MC ≤ 1.5°; current
+  design 1.215° at 10.17 mA [SCH] passes. Host I / Q calibration is a required host feature (host code
+  later, owner decides when). Uncalibrated image rejection ≈ 39.5 dB [MODEL].
+- VHF ÷3: MC division failures are wrong-mode counts (outputs at 4.2 / 2.8 GHz) in cml_div3; a current
+  increase did not help. Next: sensitivity curve (input amplitude vs frequency, ss, nominal and MC),
+  start-up from random states, then clock-pair / latch-pair ratio and device-width tuning. Yield is
+  judged on MC N ≥ 100; lower yield is not accepted.
+
 ## 2026-11-30 — Divider MC results
 - VHF (one 2/4 µm buffer per flip-flop, 11.02 mA): MC 17 / 20 divide — not accepted. The failing
   stage in the three samples is identified before any change.

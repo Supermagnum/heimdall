@@ -165,7 +165,8 @@ def _sync_cml_params():
 
 def apply_knobs(i_latch=None, b2=None, k=None, swing=None,
                 tail_um_per_ma=None, tail_l=None, vhf_tailless=None,
-                vhf_i_latch=None, ckdrv=None):
+                vhf_i_latch=None, ckdrv=None, wck=None, wlat=None,
+                wscale=None):
     global I_LATCH, VHF_I_LATCH, B2, SWING, K_REGEN, TAIL_UM_PER_MA, TAIL_L
     global VHF_TAILLESS, CKDRV
     if i_latch is not None:
@@ -188,6 +189,12 @@ def apply_knobs(i_latch=None, b2=None, k=None, swing=None,
     if k is not None:
         K_REGEN = k
         L1.VARIANT["k"] = k
+    if wck is not None:
+        L1.VARIANT["wck"] = float(wck)
+    if wlat is not None:
+        L1.VARIANT["wlat"] = float(wlat)
+    if wscale is not None:
+        L1.VARIANT["wscale"] = float(wscale)
     if ckdrv is not None:
         CKDRV = float(ckdrv)
         L3.CKDRV = CKDRV
