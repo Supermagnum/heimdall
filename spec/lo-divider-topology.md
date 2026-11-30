@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA** (2026-11-30). TSPC W×1.5. **UHF** raw MC I/Q gate **≤ 1.5°** (option A); design **1.215°** at 10.17 mA **PASS**; host I/Q calibration **required** for ≥ 40 dB image (RX/TX); uncalibrated IR ≈ 39.5 dB [MODEL]. **VHF** CML ÷3 MC wrong-mode: sensitivity / start-up / W-ratio fix in progress [`summary_vhf_mc_stage.txt`].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA** (2026-11-30). TSPC W×1.5. **UHF** raw MC I/Q gate **≤ 1.5°** (option A); design **1.215°** at 10.17 mA **PASS**; host I/Q calibration **required**. **VHF** ÷3: standalone Amin 0.20 V (+0.32 V vs buffer 0.516), start-up 0/20; full-chain W-ratio / k / wscale screen **does not** clear the 3 MC seeds — **stop for topology** [`summary_vhf_div3_sens.txt`, `summary_vhf_div3_fix.txt`].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -531,4 +531,31 @@ Source: `summary_uhf_iq_options.txt`.
 | B. Analog Pelgrom ×7 | ≤ 0.46° | ~22 mA | no (breaks D7) |
 | C. Milder W×2–3 + digital | ~0.7–0.9° [HAND] | small Δ | optional later |
 
-**Owner 2026-11-30:** option **A** accepted. Divider raw MC I/Q gate **≤ 1.5°**; current 1.215° **PASS**. Host I/Q calibration is a **required host feature** (code later). VHF ÷3 MC fix still open.
+**Owner 2026-11-30:** option **A** accepted. Divider raw MC I/Q gate **≤ 1.5°**; current 1.215° **PASS**. Host I/Q calibration is a **required host feature** (code later).
+
+### VHF ÷3 sensitivity + W-ratio screen (2026-11-30) [SCH]
+
+Sources: `summary_vhf_div3_sens.txt`, `summary_vhf_div3_fix.txt`.
+
+**Amin (V/side) for correct ÷3** (ideal diff sine → standalone tailless ÷3):
+
+| Case | 1.00 | 2.00 | 3.00 | 3.12 | 4.00 | 4.20 | 5.00 | 6.00 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ss nom | 0.30 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 |
+| tt / ff_m40 nom | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 |
+| ss MC seeds (3) | 0.30 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.20 | 0.25 |
+
+At 4.20 GHz ss: Amin **0.20 V** vs buffer **0.516 V/side** → margin **+0.316 V** [SCH]. Self-osc: ff ~2.12 GHz @ 0.48 V; ss/tt flat (no usable free-run). Start-up random IC **0/20** wrong modes at ss / 4.20 / 0.516 V [SCH].
+
+**Full-chain fix screen** (wck 1.5–2, wscale 1.25–1.5, k 1.5–2, combinations): **0/8** candidates clear the 3 failing seeds [SCH]. Knobs reach the netlist (verified W); wrong-mode is robust to latch sizing. MC N=100 **not run** (no fix).
+
+**Topology options for owner** (not implemented):
+
+| Opt | Idea | Why |
+|---|---|---|
+| **T1** | Folded PMOS-load ÷3 (prior §11 opt b) | Headroom / mode stability; new cell |
+| **T2** | Buffer / CM / duty into ÷3 under mismatch | Standalone OK → clock path suspect |
+| **T3** | Stronger D15 / ÷3 reset or sequenced clear | Historic free-run lock (§8 start-up trap) |
+| **T4** | Keep tail-less; raise I_latch + RL retune beyond 0.35 mA | Prior +0.05 mA worsened MC; needs co-design |
+
+**Stop for owner.** Yield gate remains MC N ≥ 100, 100/100 divide.

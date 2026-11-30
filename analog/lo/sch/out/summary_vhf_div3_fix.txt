@@ -1,0 +1,23 @@
+# VHF ÷3 fix + full-chain verify [SCH + π-RC + HAND]
+
+- Standalone Amin ≪ 0.516 V and start-up 0/20 [`summary_vhf_div3_sens.txt`]; this run fixes the **full chain**.
+- MC N=100; D7 ≤ 11.5 mA; 8-phase ≤ ≈ 1.0°.
+
+## Baseline seeds ss / 4.20
+
+- Still fail: **3/3** [1529378280, 278687433, 1335484845]
+
+## Candidate screen (all 3 seeds must PASS)
+
+| name | wck | wscale | k | seeds |
+|---|---:|---:|---:|---|
+| wck1.5 | 1.5 | 1.0 | 1.5 | FAIL [1529378280, 278687433, 1335484845] |
+| wck2.0 | 2.0 | 1.0 | 1.5 | FAIL [1529378280, 278687433, 1335484845] |
+| k2.0 | 1.0 | 1.0 | 2.0 | FAIL [1529378280, 278687433, 1335484845] |
+| wck1.5_k2 | 1.5 | 1.0 | 2.0 | FAIL [1529378280, 278687433, 1335484845] |
+| wscale1.25 | 1.0 | 1.25 | 1.5 | FAIL [1529378280, 278687433, 1335484845] |
+| wck1.5_ws1.25 | 1.5 | 1.25 | 1.5 | FAIL [1529378280, 278687433, 1335484845] |
+| wscale1.5 | 1.0 | 1.5 | 1.5 | FAIL [1529378280, 278687433, 1335484845] |
+| wck2_ws1.25_k2 | 2.0 | 1.25 | 2.0 | FAIL [1529378280, 278687433, 1335484845] |
+
+**No candidate clears the 3 seeds.** Report curves; topology options for owner. Stop.
