@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-01 — TSPC keepers removed
+- VHF MC division failures traced by mismatch bisection to the TSPC keepers (staticizers) in the
+  Johnson (W = 0.15 µm, |ΔVt| 50–100 mV) [SCH]; ÷3 healthy (earlier "÷3 dead" was a single-ended
+  misread). Keeper upsizing peaks at 96 / 100; not accepted.
+- TSPC flip-flops become dynamic without keepers (clock runs continuously at ≥ ≈ 1 GHz while the LO is
+  on). Conditions: node hold at the lowest Johnson clock at ff / 125 °C with margin; correct phases
+  from ≥ 20 random start states (reset at enable or self-correcting Johnson); MC N = 100 at ss with
+  100 / 100 division.
+
 ## 2026-11-30 — VHF ÷3: standalone healthy, full-chain cause open
 - UHF I / Q gate ≤ 1.5° and host I / Q calibration recorded (07ec53f).
 - VHF ÷3 standalone [SCH]: A_min 0.20 V / side at 4.20 GHz, ss, against 0.516 V delivered; start-up

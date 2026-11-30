@@ -35,43 +35,45 @@ def main() -> int:
         "# TSPC leaves W×1.5 (sz=3) regen [SCH]\n\n",
         "- `tspc_dff` / `lo_tspc`: sz=3, pq=1 (PMOS 3 µm, NMOS 1.5 µm).\n",
         "- `tspc_dff_r`: sz=3, pq=2 (output PMOS 6 µm) for UHF 25 % duty.\n",
-        "- Keepers 0.3 / 0.15 µm unchanged [HAND].\n\n",
+        "- **No Q keepers** (2026-12-01); 100Meg on a/b/q for DC [SCH].\n\n",
     ]
     specs = [
-        ("lo_tspc", 1.0, "lo_tspc_sz3_keepers"),
-        ("tspc_dff", 1.0, "tspc_dff_sz3_W1p5"),
-        ("tspc_dff_r", 2.0, "tspc_dff_r_sz3_pq2"),
+        ("lo_tspc", 1.0, "lo_tspc_sz3_nokeep"),
+        ("tspc_dff", 1.0, "tspc_dff_sz3_W1p5_nokeep"),
+        ("tspc_dff_r", 2.0, "tspc_dff_r_sz3_pq2_nokeep"),
     ]
     for name, pq, title in specs:
         body = tspc_body(SZ, pq, "d", "ck", "q", "vdg")
         write_leaf(name, ["d", "ck", "q", "vdg", "0"], body, title)
         lines.append(f"## `{name}`\n\n")
         for n, w in widths_from_body(body):
-            if n.startswith("xkq"):
-                continue
             lines.append(f"- `{n}` **{w:g} µm**\n")
+        if "xkq" in body:
+            lines.append("- **FAIL**: keepers still present\n")
         lines.append("\n")
 
     leaf = tspc_body(SZ, 1.0)
     leaf_core = [
         w for n, w in widths_from_body(leaf) if not n.startswith("xkq")]
-    match = leaf_core == SIM_CORE
+    no_kq = "xkq" not in leaf
+    match = leaf_core == SIM_CORE and no_kq
     # Retimer pq=2: output PMOS 6u
     leaf_r = tspc_body(SZ, 2.0)
     r_core = [
         w for n, w in widths_from_body(leaf_r) if not n.startswith("xkq")]
-    r_ok = r_core[6] == 6.0
+    r_ok = r_core[6] == 6.0 and "xkq" not in leaf_r
     lines += [
         "## Sim vs leaf fingerprint\n\n",
         f"- Expected `run_step2.tspc(sz=3)` core: {SIM_CORE}\n",
         f"- `tspc_body(sz=3)` core: {leaf_core}\n",
+        f"- Keepers absent: **{'yes' if no_kq else 'no'}**\n",
         f"- `tspc_dff_r` xp4: **{r_core[6]:g} µm** (need 6) → "
         f"{'PASS' if r_ok else 'FAIL'}\n",
         f"- Match: **{'PASS' if match and r_ok else 'FAIL'}** "
         f"(sim uses L2.tspc with TSPC_SZ=3; leaves match).\n",
     ]
     match = match and r_ok
-    path = os.path.join(OUT, "summary_tspc_leaf_sz3.txt")
+    path = os.path.join(OUT, "summary_tspc_leaf_nokeep.txt")
     open(path, "w").write("".join(lines))
     print("WROTE", path, flush=True)
     print("TSPC_LEAF_" + ("PASS" if match else "FAIL"), flush=True)

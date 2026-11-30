@@ -1,0 +1,24 @@
+** sch_path: /foss/designs/analog/lo/sch/tspc_dff_r.sch
+**.subckt tspc_dff_r d ck q vdg 0
+*.iopin d
+*.iopin ck
+*.iopin q
+*.iopin vdg
+*.iopin 0
+Xxp1 nx1 d vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxp2 na ck nx1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxn1 na d 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxp3 nb ck vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxn2 nb na nx2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxn3 nx2 ck 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxp4 q nb vdg vdg sg13_lv_pmos w=6u l=0.13u ng=1 m=1 mm_ok=1
+Xxn4 q ck nx3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxn5 nx3 nb 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxkq1p nkq q vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
+Xxkq1n nkq q 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+Xxkq2p q nkq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
+Xxkq2n q nkq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rka na 0 100Meg
+rkb nb 0 100Meg
+**.ends
+.end

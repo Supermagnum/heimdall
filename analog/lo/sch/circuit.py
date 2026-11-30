@@ -3,7 +3,7 @@
 
 Builds on analog/lo/step3 (accepted). Substitutions for xschem / LVS:
   - CML isource tails -> NMOS mirrors gated from nb_lo (nbias via lo_bias TG)
-  - TSPC r=1G holds -> weak half-latch keepers on a/b/q
+  - TSPC r=1G holds -> 100Meg soft DC on a/b/q (no keepers; 2026-12-01)
 """
 from __future__ import annotations
 
@@ -35,10 +35,8 @@ TAIL_UM_PER_MA = 20.0
 # VHF ÷3 only: ground latch clock-pair sources (step1 VARIANT tailless).
 # Leaves ÷2 path unchanged when band=='uhf'. Owner 2026-11-19: tail-less CML.
 VHF_TAILLESS = True
-# TSPC Q staticizer (replace_holds). Tiny W → huge MM ΔVt; MC fails are
-# Johnson/retimer, not ÷3 [summary_vhf_div3_bisect.txt]. Tunable [SCH].
-# Defaults = present leaves. Trial W0.35/0.7 L=0.75 → MC 96/100 (not
-# accepted) [summary_vhf_keeper_fix3.txt]; set via KEEP_* in run scripts.
+# Keepers removed 2026-12-01 [decisions]. USE_KEEPERS=False → soft 100Meg only.
+USE_KEEPERS = False
 KEEP_WN = 0.15
 KEEP_WP = 0.3
 KEEP_L = 0.13
@@ -124,12 +122,10 @@ def replace_tails(body: str, i_latch=None) -> str:
 
 
 def replace_holds(body: str) -> str:
-    """Remove 1 GOhm TSPC holds; add weak keepers.
+    """Remove 1 GOhm TSPC holds; soft 100Meg on a/b/q (no keepers).
 
-    step-2 puts rk{n}0..5 on (q, a, b, x1, x2, x3). Half-latches on a/b fought
-    the TSPC at ss/125 °C (UHF Johnson miscount → ~÷2) [SCH out_a2_c27].
-    Keep: weak Q staticizer only + 100 MΩ on a/b for DC OP [HAND].
-    KEEP_WN / KEEP_WP / KEEP_L set the staticizer size [SCH].
+    Owner 2026-12-01: drop Q staticizers (MC MM). Dynamic TSPC while clocked.
+    USE_KEEPERS=True restores the old weak staticizer for A/B tests only.
     """
     holds = re.findall(
         r"^rk(\S+)([0-5]) \((\S+) 0\) resistor r=1G\s*$", body, flags=re.M)
@@ -142,17 +138,22 @@ def replace_holds(body: str) -> str:
     for tag, nodes in by_tag.items():
         if "0" in nodes:  # Q
             nd = nodes["0"]
-            mid = f"x_{tag}_kq"
-            extra.append(
-                f"x{tag}kq1p ({mid} {nd} vdg vdg) sg13_lv_pmos "
-                f"w={wp:g}u l={fl:g}u\n"
-                f"x{tag}kq1n ({mid} {nd} 0 0) sg13_lv_nmos "
-                f"w={wn:g}u l={fl:g}u\n"
-                f"x{tag}kq2p ({nd} {mid} vdg vdg) sg13_lv_pmos "
-                f"w={wp:g}u l={fl:g}u\n"
-                f"x{tag}kq2n ({nd} {mid} 0 0) sg13_lv_nmos "
-                f"w={wn:g}u l={fl:g}u\n"
-            )
+            if USE_KEEPERS:
+                mid = f"x_{tag}_kq"
+                extra.append(
+                    f"x{tag}kq1p ({mid} {nd} vdg vdg) sg13_lv_pmos "
+                    f"w={wp:g}u l={fl:g}u\n"
+                    f"x{tag}kq1n ({mid} {nd} 0 0) sg13_lv_nmos "
+                    f"w={wn:g}u l={fl:g}u\n"
+                    f"x{tag}kq2p ({nd} {mid} vdg vdg) sg13_lv_pmos "
+                    f"w={wp:g}u l={fl:g}u\n"
+                    f"x{tag}kq2n ({nd} {mid} 0 0) sg13_lv_nmos "
+                    f"w={wn:g}u l={fl:g}u\n"
+                )
+            else:
+                extra.append(
+                    f"rk{tag}0 ({nd} 0) resistor r=100Meg\n"
+                )
         for key in ("1", "2"):  # a, b — soft DC only
             if key in nodes:
                 extra.append(

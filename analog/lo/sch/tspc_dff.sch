@@ -10,7 +10,7 @@ C {devices/iopin.sym} -200 -120 0 0 {name=q lab=q}
 C {devices/iopin.sym} -200 -160 0 0 {name=vdg lab=vdg}
 C {devices/iopin.sym} -200 -200 0 0 {name=0 lab=0}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=tspc_dff_sz3_W1p5}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=tspc_dff_sz3_W1p5_nokeep}
 C {sg13g2_pr/sg13_lv_pmos.sym} 0 0 0 0 {name=xp1
 w=3u
 l=0.13u
@@ -155,89 +155,36 @@ N 460 150 460 150 {lab=0}
 C {devices/lab_pin.sym} 460 150 0 0 {name=p35 sig_type=std_logic lab=0}
 N 460 120 460 120 {lab=0}
 C {devices/lab_pin.sym} 460 120 0 0 {name=p36 sig_type=std_logic lab=0}
-C {sg13g2_pr/sg13_lv_pmos.sym} 660 120 0 0 {name=xkq1p
-w=0.3u
-l=0.13u
-ng=1
-m=1
-model=sg13_lv_pmos
-spiceprefix=X
-}
-N 680 150 680 150 {lab=nkq}
-C {devices/lab_pin.sym} 680 150 0 0 {name=p37 sig_type=std_logic lab=nkq}
-N 640 120 640 120 {lab=q}
-C {devices/lab_pin.sym} 640 120 0 1 {name=p38 sig_type=std_logic lab=q}
-N 680 90 680 90 {lab=vdg}
-C {devices/lab_pin.sym} 680 90 0 0 {name=p39 sig_type=std_logic lab=vdg}
-N 680 120 680 120 {lab=vdg}
-C {devices/lab_pin.sym} 680 120 0 0 {name=p40 sig_type=std_logic lab=vdg}
-C {sg13g2_pr/sg13_lv_nmos.sym} 880 120 0 0 {name=xkq1n
-w=0.15u
-l=0.13u
-ng=1
-m=1
-model=sg13_lv_nmos
-spiceprefix=X
-}
-N 900 90 900 90 {lab=nkq}
-C {devices/lab_pin.sym} 900 90 0 0 {name=p41 sig_type=std_logic lab=nkq}
-N 860 120 860 120 {lab=q}
-C {devices/lab_pin.sym} 860 120 0 1 {name=p42 sig_type=std_logic lab=q}
-N 900 150 900 150 {lab=0}
-C {devices/lab_pin.sym} 900 150 0 0 {name=p43 sig_type=std_logic lab=0}
-N 900 120 900 120 {lab=0}
-C {devices/lab_pin.sym} 900 120 0 0 {name=p44 sig_type=std_logic lab=0}
-C {sg13g2_pr/sg13_lv_pmos.sym} 1100 120 0 0 {name=xkq2p
-w=0.3u
-l=0.13u
-ng=1
-m=1
-model=sg13_lv_pmos
-spiceprefix=X
-}
-N 1120 150 1120 150 {lab=q}
-C {devices/lab_pin.sym} 1120 150 0 0 {name=p45 sig_type=std_logic lab=q}
-N 1080 120 1080 120 {lab=nkq}
-C {devices/lab_pin.sym} 1080 120 0 1 {name=p46 sig_type=std_logic lab=nkq}
-N 1120 90 1120 90 {lab=vdg}
-C {devices/lab_pin.sym} 1120 90 0 0 {name=p47 sig_type=std_logic lab=vdg}
-N 1120 120 1120 120 {lab=vdg}
-C {devices/lab_pin.sym} 1120 120 0 0 {name=p48 sig_type=std_logic lab=vdg}
-C {sg13g2_pr/sg13_lv_nmos.sym} 0 240 0 0 {name=xkq2n
-w=0.15u
-l=0.13u
-ng=1
-m=1
-model=sg13_lv_nmos
-spiceprefix=X
-}
-N 20 210 20 210 {lab=q}
-C {devices/lab_pin.sym} 20 210 0 0 {name=p49 sig_type=std_logic lab=q}
-N -20 240 -20 240 {lab=nkq}
-C {devices/lab_pin.sym} -20 240 0 1 {name=p50 sig_type=std_logic lab=nkq}
-N 20 270 20 270 {lab=0}
-C {devices/lab_pin.sym} 20 270 0 0 {name=p51 sig_type=std_logic lab=0}
-N 20 240 20 240 {lab=0}
-C {devices/lab_pin.sym} 20 240 0 0 {name=p52 sig_type=std_logic lab=0}
-C {devices/res.sym} 220 240 0 0 {name=rka
+C {devices/res.sym} 660 120 0 0 {name=rka
 value=100Meg
 m=1
 footprint=1206
 device=resistor
 sim_device=resistor
 }
-N 220 210 220 210 {lab=na}
-C {devices/lab_pin.sym} 220 210 0 0 {name=p53 sig_type=std_logic lab=na}
-N 220 270 220 270 {lab=0}
-C {devices/lab_pin.sym} 220 270 0 0 {name=p54 sig_type=std_logic lab=0}
-C {devices/res.sym} 440 240 0 0 {name=rkb
+N 660 90 660 90 {lab=na}
+C {devices/lab_pin.sym} 660 90 0 0 {name=p37 sig_type=std_logic lab=na}
+N 660 150 660 150 {lab=0}
+C {devices/lab_pin.sym} 660 150 0 0 {name=p38 sig_type=std_logic lab=0}
+C {devices/res.sym} 880 120 0 0 {name=rkb
 value=100Meg
 m=1
 footprint=1206
 device=resistor
 sim_device=resistor
 }
-N 440 210 440 210 {lab=nb}
-C {devices/lab_pin.sym} 440 210 0 0 {name=p55 sig_type=std_logic lab=nb}
-N 440 270 440 270 {lab=0}
-C {devices/lab_pin.sym} 440 270 0 0 {name=p56 sig_type=std_logic lab=0}
+N 880 90 880 90 {lab=nb}
+C {devices/lab_pin.sym} 880 90 0 0 {name=p39 sig_type=std_logic lab=nb}
+N 880 150 880 150 {lab=0}
+C {devices/lab_pin.sym} 880 150 0 0 {name=p40 sig_type=std_logic lab=0}
+C {devices/res.sym} 1100 120 0 0 {name=rkq
+value=100Meg
+m=1
+footprint=1206
+device=resistor
+sim_device=resistor
+}
+N 1100 90 1100 90 {lab=q}
+C {devices/lab_pin.sym} 1100 90 0 0 {name=p41 sig_type=std_logic lab=q}
+N 1100 150 1100 150 {lab=0}
+C {devices/lab_pin.sym} 1100 150 0 0 {name=p42 sig_type=std_logic lab=0}

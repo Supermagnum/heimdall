@@ -46,10 +46,10 @@ def nand2_body(a="a", b="b", y="y", mid="mid", sup="vdd"):
 
 
 def tspc_body(sz=3, pq=1.0, d="d", ck="ck", q="q", sup="vdg"):
-    """TSPC + Q keepers + 100Meg a/b (circuit.replace_holds) [SCH].
+    """TSPC dynamic (no Q keepers) + 100Meg a/b for DC OP [SCH].
 
     Default sz=3 = W×1.5 vs size-2 layout [decisions 2026-11-30].
-    Keepers stay weak (~1/8 of size-1), not scaled with sz [HAND].
+    Keepers removed 2026-12-01 (MC MM fails); clock ≥ ≈1 GHz while LO on.
     """
     a, b, x1, x2, x3 = "na", "nb", "nx1", "nx2", "nx3"
     s = (
@@ -62,15 +62,9 @@ def tspc_body(sz=3, pq=1.0, d="d", ck="ck", q="q", sup="vdg"):
         f"xp4 ({q} {b} {sup} {sup}) sg13_lv_pmos w={1.0*sz*pq:g}u l=0.13u\n"
         f"xn4 ({q} {ck} {x3} 0) sg13_lv_nmos w={0.5*sz:g}u l=0.13u\n"
         f"xn5 ({x3} {b} 0 0) sg13_lv_nmos w={0.5*sz:g}u l=0.13u\n"
-    )
-    mid = "nkq"
-    s += (
-        f"xkq1p ({mid} {q} {sup} {sup}) sg13_lv_pmos w=0.3u l=0.13u\n"
-        f"xkq1n ({mid} {q} 0 0) sg13_lv_nmos w=0.15u l=0.13u\n"
-        f"xkq2p ({q} {mid} {sup} {sup}) sg13_lv_pmos w=0.3u l=0.13u\n"
-        f"xkq2n ({q} {mid} 0 0) sg13_lv_nmos w=0.15u l=0.13u\n"
         f"rka ({a} 0) resistor r=100Meg\n"
         f"rkb ({b} 0) resistor r=100Meg\n"
+        f"rkq ({q} 0) resistor r=100Meg\n"
     )
     return s
 
@@ -282,7 +276,7 @@ def main():
     rows.append(write_leaf(
         "lo_tspc", ["d", "ck", "q", "vdg", "0"],
         tspc_body(3, 1.0, "d", "ck", "q", "vdg"),
-        "lo_tspc_sz3_keepers"))
+        "lo_tspc_sz3_nokeep"))
     rows.append(write_leaf(
         "tspc_dff", ["d", "ck", "q", "vdg", "0"],
         tspc_body(3, 1.0, "d", "ck", "q", "vdg"),
