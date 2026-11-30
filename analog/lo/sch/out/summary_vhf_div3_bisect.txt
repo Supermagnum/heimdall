@@ -1,0 +1,63 @@
+# VHF ÷3 full-chain waveforms + mismatch bisection [SCH + π-RC]
+
+- ss / 1.181 V / 125 °C / 4.20 GHz; fail seeds [1529378280, 278687433, 1335484845]; pass seed 287335974.
+- Bisection: draw full mismatch sequence; zero one block (dVt=0, nominal W/L); rest unchanged.
+
+## 1. Waveforms
+
+| seed | role | LO ok | q2 fo/exp GHz | q2 swing/CM V | ck swing/CM | x_clk fo/swing | ck_f1 fo/swing | vdv mean/pp | class |
+|---:|---|---|---|---|---|---|---|---|---|
+| 1529378280 | fail0 | FAIL | 1.400/1.400 | 0.618/0.899 | 1.152/0.574 | 1.400/0.625 | 1.400/0.635 | 1.181/0.0m | **ok_div3** |
+| 278687433 | fail1 | FAIL | 1.400/1.400 | 0.617/0.903 | 1.152/0.575 | 1.400/0.624 | 1.400/0.636 | 1.181/0.0m | **ok_div3** |
+| 1335484845 | fail2 | FAIL | 1.400/1.400 | 0.610/0.901 | 1.150/0.582 | 1.400/0.624 | 1.400/0.637 | 1.181/0.0m | **ok_div3** |
+| 287335974 | pass | OK | 1.400/1.400 | 0.621/0.898 | 1.152/0.577 | 1.400/0.625 | 1.400/0.634 | 1.181/0.0m | **ok_div3** |
+
+Classification: `wrong_mode_*` = ÷3 period wrong with usable swing; `collapsed_swing` = small q2 swing (counter may see feed-through); `ok_div3` = fo≈f/3 and swing≥0.12 V [SCH].
+
+## 2. Mismatch bisection
+
+### Seed 1529378280
+
+| Block MM removed | divides | note |
+|---|---|---|
+| (none — full MM) | no | top |dVt| kept: `xr1bkq1n`=54.2mV, `xr1akq2n`=-47.1mV, `xr3bkq1n`=45.7mV |
+| buffer | no |  |
+| div3 | no |  |
+| converter | no |  |
+| bias | no |  |
+| ckbuf | no |  |
+| johnson | yes | restores |
+
+- Culprit block(s): **johnson** [SCH]
+
+### Seed 278687433
+
+| Block MM removed | divides | note |
+|---|---|---|
+| (none — full MM) | no | top |dVt| kept: `xf2kq2n`=106.2mV, `xr2akq2n`=56.2mV, `xf2kq1n`=50.7mV |
+| buffer | no |  |
+| div3 | no |  |
+| converter | no |  |
+| bias | no |  |
+| ckbuf | no |  |
+| johnson | yes | restores |
+
+- Culprit block(s): **johnson** [SCH]
+
+### Seed 1335484845
+
+| Block MM removed | divides | note |
+|---|---|---|
+| (none — full MM) | no | top |dVt| kept: `xf2kq2n`=71.4mV, `xf1kq2n`=62.1mV, `xf4kq1n`=51.7mV |
+| buffer | no |  |
+| div3 | no |  |
+| converter | no |  |
+| bias | no |  |
+| ckbuf | no |  |
+| johnson | yes | restores |
+
+- Culprit block(s): **johnson** [SCH]
+
+### Culprit vote
+
+- **johnson**: 3/3 seeds
