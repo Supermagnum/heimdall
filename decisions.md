@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-11-30 — Divider MC results
+- VHF (one 2/4 µm buffer per flip-flop, 11.02 mA): MC 17 / 20 divide — not accepted. The failing
+  stage in the three samples is identified before any change.
+- UHF (common retimer buffer 4/8 µm, 10.17 mA): corners, f_max 4.50 GHz, floor −155.6 dBc/Hz pass; MC
+  I / Q 1.215° against 0.46° — random datapath mismatch, not skew.
+- Before deciding the UHF fix: the origin of the 0.46° requirement (image rejection, mode), what host-
+  side digital I / Q correction would need (description only), and the device size / current / area
+  for an analog fix to 0.46°.
+
 ## 2026-11-30 — D7 LO budget raised; divider clocking
 - Divider timing at ss with real wiring needs ≈ 1 mA more than D7 allows [SCH + PEX-RC]. D7 amended:
   LO share ≤ 11.5 mA per mode (VCO / PLL shares unchanged). Budget moved from the receive chain;
@@ -1377,6 +1386,7 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - UHF: per-group clock buffers with one common buffer for all retimers (I / Q edges from one
   clock); verified for division, I / Q ≤ 0.46° (MC N = 20 at ss) and current.
 - MC division failures are gate failures.
+- **MC acceptance open** — see **Divider MC results** (2026-11-30) above.
 
 ## 2026-11-29 — Divider: Johnson kept, faster TSPC
 - UHF all-CML chain rejected [SCH]: 15.5 mA LO (D7), floor −146.5 dBc/Hz, MC I / Q 1.77°, no f_max
