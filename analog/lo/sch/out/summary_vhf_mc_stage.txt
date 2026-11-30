@@ -1,0 +1,42 @@
+# VHF MC failing-stage diagnosis + fix [SCH + π-RC + HAND]
+
+- Replay seed chain from `run_vhf_d7_115` (SEED=11).
+- Probe order: buffer → CML ÷3 → converter → local ckbuf → TSPC ring → retimer.
+- CML ΔVt ranked with correct device prefixes (mga/mgb/mgr/mtg/mam/mas/mbm/mbs);
+  earlier q1/q2 substring filter incorrectly listed TSPC devices [HAND fix].
+
+## Baseline MC N=20 ss / 4.20 GHz
+
+- Divide OK **17/20** (fails **3**)
+- I_LO worst **9.91 mA** vs ≤ 11.5
+
+## Failing samples — first dead stage
+
+| MC# | seed | first fail | fo / expect GHz | note | top |dVt| in CML ÷3 |
+|---:|---:|---|---|---|---|
+| 6 | 1529378280 | **cml_div3** | 4.200 / 1.400 | fo at VCO (not ÷3); LO_ok=False | `mga` −12.7 mV, `mbs6` +9.1 mV, `mbs3` −8.9 mV |
+| 15 | 278687433 | **cml_div3** | 2.805 / 1.400 | fo ~2× expect; LO_ok=False | `mam2` −11.4 mV, `mbm5` −10.7 mV, `mgb` +9.9 mV |
+| 19 | 1335484845 | **cml_div3** | 4.215 / 1.400 | fo at VCO (not ÷3); LO_ok=False | `mam5` +16.6 mV, `mas6` +12.1 mV, `mbm6` −8.5 mV |
+
+### Stage vote
+
+- **cml_div3**: 3/3
+
+Mismatch note: CML |ΔVt| tops are modest (9–17 mV on W=3–4.5 µm). Global |ΔVt| is dominated by min-W TSPC devices, but those stages still toggle after CML fails — failure is at ÷3 [SCH].
+
+## Proposed fix
+
+- Majority fail stage: **cml_div3**
+- Fix: raise VHF_I_LATCH 0.30→0.35 mA [HAND]
+
+## Re-MC N=20 with fix
+
+- Divide OK **15/20** (fails **5**) — **worse** than baseline
+- I_LO worst **10.24 mA** vs ≤ 11.5 → **PASS**
+- Gate: **FAIL**
+
+N=50 not run (N=20 still fails). Bias bump does not fit; stop for owner (no further sizing tried this run).
+
+## Gate
+
+**FAIL** — baseline fails 3 at **cml_div3**; fix `raise VHF_I_LATCH 0.30→0.35 mA` → post-fix fails 5. No fix accepted.

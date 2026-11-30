@@ -1,0 +1,53 @@
+# UHF I/Q requirement, IR, digital vs analog options [SCH/HAND/MODEL/PROP]
+
+## 1. Origin of the 0.46° gate
+
+- **Source:** P2.4 step-2 systematic UHF phase error at ss / 3.84 GHz was **0.46°** [`spec/lo-divider-topology.md` §8, `[SCH]`]. `run_equiv.REF['uhf_phase_max_deg'] = 0.46` carries that number forward as the UHF I/Q gate.
+- **Not** a direct derivation from the 40 dB image spec alone: P2.4 step-3 MC already showed raw IR 35–40 dB at 3σ with larger σ, and said the **≥ 40 dB image target applies after host I/Q calibration** [`lo-divider-topology.md` §9; `rf-frontend.md` §4 `[PROP]`].
+- **Mode:** TX and RX quadrature mixing on UHF (zero-IF / low-IF host DSP). Image ≥ 40 dB **after host calibration** [`rf-frontend.md` §4]. Divider gate 0.46° is a **pre-cal schematic hygiene** limit from P2.4, reused in P2.7.
+
+## 2. Image rejection from measured MC phase
+
+| θ | IRR (phase-only, g=1) | note |
+|---:|---:|---|
+| 0.46° (gate) | **47.9 dB** | [MODEL] |
+| 1.138° (MC p95) | **40.1 dB** | [SCH+MODEL] |
+| 1.215° (MC max) | **39.5 dB** | [SCH+MODEL] |
+
+So 1.215° gives about **39 dB** raw image rejection (phase only, matched amplitude) [MODEL] — about **1 dB short** of the 40 dB post-cal target if left uncorrected, but the product requirement is **after host calibration** [PROP].
+
+## 3. Digital (host) I/Q correction — description only
+
+Per `decisions.md` 2026-10-18: DC and IQ correction for RX and TX are done by the **host**, not on-chip registers.
+
+**Needs:**
+- A calibration signal: CW tone at a known RF offset (TX loopback or RX with a test tone), captured as complex baseband I/Q.
+- Estimate of gain imbalance ε and phase imbalance θ (or equivalent 2×2 matrix); apply the inverse correction to TX samples and/or RX samples.
+- Re-check image (TX) or image/sideband (RX) after correction.
+
+**Residual after correction [HAND]:** well-run host cal typically reaches 45–55 dB image if LO leakage and baseband filters are clean; limited by SNR, nonlinearity, and time-variance — not by the divider’s static θ alone.
+
+**Divider phase error the host can tolerate [HAND]:** static θ of a few degrees is removable; **1.2° is well inside** usual digital IQ-cal capture range. What the divider must still meet: reliable divide, duty, and not inject time-varying / supply-sensitive skew that cal cannot track.
+
+## 4. Analog fix to MC ≤ 0.46° [SCH + Pelgrom/HAND]
+
+- Measured MC maxφ **1.215°** → gate **0.46°** needs reduction factor **2.64×** [SCH].
+- Pelgrom: device area scale ≈ r² = **7.0×** on the limiting datapath (retimers / NAND / tspc_dff_r), not the whole chip [HAND].
+- Logic current now ≈ 0.4×chain = **2.03 mA** [HAND]; after ×7.0: **14.18 mA** → I_LO ≈ **22.31 mA** vs D7 ≤ 11.5 → **FAIL** [HAND].
+- Area: ~70 % of Johnson UHF (0.123 mm² [GDS]) → **0.086 → 0.601 mm²** (Δ **+0.515 mm²**) [GDS×HAND].
+- Clock C: MOS gate C scales ≈ area; local retimer stub load rises ≈ ×7.0; may need a larger common retimer buffer (already 4/8 µm) — further current [HAND].
+- Uncertainty: Pelgrom scaling assumes the MC tail is device-mismatch dominated (supported by common-clock result) and that wiring C does not become the new limit [HAND].
+
+## 5. Option table
+
+| Option | Divider MC gate | I_LO | Area | Host | Risk |
+|---|---|---|---|---|---|
+| **A. Digital cal** (keep 4/8 common-retimer) | relax to ≤ ~1.2° or “divide+duty only” | **10.17 mA** (no change) [SCH] | none | host IQ cal (already decided) | cal quality / time-variance |
+| **B. Analog Pelgrom scale** | ≤ 0.46° | **~22.3 mA** (over D7) [HAND] | +0.52 mm² [HAND] | unchanged | large cells; ck C; may still need cal |
+| **C. Milder analog** (W×2–3 on retimers only) + digital | MC maybe ~0.7–0.9° [HAND] | small ΔI [HAND] | small | host cal | partial; still needs cal |
+
+## 6. Recommendation
+
+**Recommend A — host digital I/Q correction with a relaxed divider MC phase gate** (e.g. maxφ ≤ 1.5° or report-only), keeping the common-retimer 4/8 µm tree that already passes divide / f_max / floor / D7 [SCH]. Reasons: product image spec is post-cal [PROP]; on-chip IQ cal was removed by decision; analog path to 0.46° needs ~×7 datapath area and pushes or breaks D7 [HAND]; 1.215° is calibratable [HAND].
+
+Do **not** implement here — owner chooses.
