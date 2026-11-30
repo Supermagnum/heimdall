@@ -1,19 +1,17 @@
 """P2.7.4e load split: converter trunk vs local ckbuf loads [PEX-RC + HAND].
 
-Layout target: local ckbufs at each Johnson / retimer group. Converter y
-drives only buffer inputs plus a short matched trunk. Each buffer output
-drives that group's TSPC ck wiring plus a short local stub.
-
-MOS gate C stays in the PDK devices on the schematic and is not added here
-(same rule as leaf PEX summaries).
+Layout target [decisions 2026-11-30]:
+  VHF: one 2/4 µm ckbuf per FF (12 buffers).
+  UHF: f1 | f2 | one common retimer ckbuf driving all four tspc_dff_r.
 """
 from __future__ import annotations
 
 # TSPC ck wiring C, device C excluded [PEX-RC]
-# Baseline extracted; VHF resize uses CK_TSPC_SZ (W×1.5 C×0.75) [PEX-RC×HAND]
 CK_TSPC = 11.938   # tspc_dff, summary_pex_wiring_tspc_dff.txt
 CK_TSPC_R = 12.393  # tspc_dff_r, summary_pex_wiring_tspc_dff_r.txt
-CK_TSPC_SZ = 8.954  # tspc_dff W×1.5 C×0.75 [PEX-RC×HAND summary_tspc_pex_resize]
+# W×1.5 layout-tighten: wiring C×0.75 [PEX-RC×HAND summary_tspc_pex_resize]
+CK_TSPC_SZ = 8.954
+CK_TSPC_R_SZ = CK_TSPC_R * 0.75  # 9.295 [PEX-RC×HAND]
 
 # Converter y leaf wiring [PEX-RC] summary_pex_wiring_cml_conv.txt
 CY_CONV = 21.287
@@ -22,35 +20,42 @@ CY_CONV = 21.287
 C_PER_UM = 0.10  # fF/µm
 
 # Planned geometry [HAND]: buffer on group W-face; matched M3 spine.
-STEM_UM = 20.0          # conv y to spine
-SPINE_UHF_UM = 200.0    # 4 buffers, ~tspc pitch
-SPINE_VHF_UM = 300.0    # 8 buffers on johnson W-face
-STUB_1FF_UM = 20.0      # buffer y to one TSPC ck
-STUB_2FF_UM = 40.0      # matched pair
-AIN_FF = 1.0            # lo_inv_1_2 a-pin wiring; area-scaled vs tspc ck [HAND]
+STEM_UM = 20.0
+SPINE_UHF_UM = 160.0    # 3 buffers (f1, f2, common retimer)
+SPINE_VHF_UM = 300.0    # 12 buffers on johnson W-face
+STUB_1FF_UM = 20.0
+STUB_2FF_UM = 40.0
+STUB_4FF_UM = 80.0      # common retimer to 4 FF [HAND]
+AIN_FF = 1.0
 
-# Series R [HAND]: M2 ~0.16 ohm/sq, W=2 µm, plus vias.
 R_TRUNK = 20.0
 R_LOCAL = 8.0
 
-# Johnson shared x_clk today (no buffers) [PEX-RC]
 JOHN_UHF_XCLK = 183.677
 JOHN_VHF_XCLK = 319.928
 TOP_UHF_CY = 219.2426
 TOP_VHF_CY = 330.5976
 
 
-def groups_uhf():
-    return [
-        ("x_ck_f1", 1, CK_TSPC, STUB_1FF_UM, "f1 tspc_dff"),
-        ("x_ck_f2", 1, CK_TSPC, STUB_1FF_UM, "f2 tspc_dff"),
-        ("x_ck_r01", 2, CK_TSPC_R, STUB_2FF_UM, "r0,r1 tspc_dff_r"),
-        ("x_ck_r23", 2, CK_TSPC_R, STUB_2FF_UM, "r2,r3 tspc_dff_r"),
+def groups_uhf(resized: bool = True, common_retimer: bool = True):
+    """UHF: f1|f2 + common retimer (default) [decisions 2026-11-30]."""
+    ck = CK_TSPC_SZ if resized else CK_TSPC
+    ckr = CK_TSPC_R_SZ if resized else CK_TSPC_R
+    g = [
+        ("x_ck_f1", 1, ck, STUB_1FF_UM, "f1 tspc_dff"),
+        ("x_ck_f2", 1, ck, STUB_1FF_UM, "f2 tspc_dff"),
     ]
+    if common_retimer:
+        g.append(("x_ck_r", 4, ckr, STUB_4FF_UM,
+                  "r0..r3 tspc_dff_r common"))
+    else:
+        g.append(("x_ck_r01", 2, ckr, STUB_2FF_UM, "r0,r1 tspc_dff_r"))
+        g.append(("x_ck_r23", 2, ckr, STUB_2FF_UM, "r2,r3 tspc_dff_r"))
+    return g
 
 
-def groups_vhf(resized: bool = True, shared: bool = True):
-    """VHF local groups. shared=True: one buf per retimer pair [decisions]."""
+def groups_vhf(resized: bool = True, shared: bool = False):
+    """VHF: one buf per FF by default [decisions 2026-11-30]."""
     ck = CK_TSPC_SZ if resized else CK_TSPC
     g = []
     for k in range(1, 5):
@@ -92,16 +97,19 @@ def trunk(n_buf: int, spine_um: float) -> dict:
     }
 
 
-def split_band(band: str, vhf_resized: bool = True, shared: bool = True) -> dict:
+def split_band(band: str, vhf_resized: bool = True, shared: bool = False,
+               uhf_common_retimer: bool = True) -> dict:
     if band == "uhf":
-        groups = groups_uhf()
-        tr = trunk(4, SPINE_UHF_UM)
+        groups = groups_uhf(resized=True, common_retimer=uhf_common_retimer)
+        n_buf = len(groups)
+        spine = SPINE_UHF_UM
         john, top = JOHN_UHF_XCLK, TOP_UHF_CY
     else:
         groups = groups_vhf(resized=vhf_resized, shared=shared)
-        n_buf = 8 if shared else 12
-        tr = trunk(n_buf, SPINE_VHF_UM)
+        n_buf = len(groups)
+        spine = SPINE_VHF_UM
         john, top = JOHN_VHF_XCLK, TOP_VHF_CY
+    tr = trunk(n_buf, spine)
     locs = []
     for net, n, ck, stub, note in groups:
         c = local_c(n, ck, stub)
@@ -121,16 +129,15 @@ def split_band(band: str, vhf_resized: bool = True, shared: bool = True) -> dict
 
 def table_md() -> str:
     lines = [
-        "# P2.7.4e clock load split (layout target) [PEX-RC + HAND]\n\n",
+        "# Clock load split (layout target) [PEX-RC + HAND]\n\n",
         "MOS gate C is in the schematic devices, not in this table.\n\n",
-        "- `tspc_dff` ck **11.938 fF**, `tspc_dff_r` ck **12.393 fF** "
-        "[PEX-RC].\n",
+        f"- `tspc_dff` W×1.5 C×0.75 ck **{CK_TSPC_SZ:.3f} fF**, "
+        f"`tspc_dff_r` **{CK_TSPC_R_SZ:.3f} fF** [PEX-RC×HAND].\n",
         "- Converter y **21.287 fF** [PEX-RC].\n",
         f"- Routing C' **{C_PER_UM:.2f} fF/µm** at 2 µm [HAND].\n",
-        "- Buffer cell: inv 1/2 → 2/4 µm on `vdg` (identical, matched) "
-        "[SCH].\n",
-        "- 9aa3c8e used top Cy **219.24 / 330.60 fF** on `x_clk`; not this "
-        "split.\n\n",
+        "- Buffer cell: inv 1/2 → 2/4 µm on `vdg` [SCH].\n",
+        "- UHF: f1 | f2 | common retimer (4× tspc_dff_r).\n",
+        "- VHF: one buffer per FF (12).\n\n",
     ]
     for band in ("uhf", "vhf"):
         S = split_band(band)

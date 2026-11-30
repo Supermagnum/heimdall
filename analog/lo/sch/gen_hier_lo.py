@@ -45,8 +45,12 @@ def nand2_body(a="a", b="b", y="y", mid="mid", sup="vdd"):
     )
 
 
-def tspc_body(sz=2, pq=1.0, d="d", ck="ck", q="q", sup="vdg"):
-    """TSPC + Q keepers + 100Meg a/b (circuit.replace_holds) [SCH]."""
+def tspc_body(sz=3, pq=1.0, d="d", ck="ck", q="q", sup="vdg"):
+    """TSPC + Q keepers + 100Meg a/b (circuit.replace_holds) [SCH].
+
+    Default sz=3 = W×1.5 vs size-2 layout [decisions 2026-11-30].
+    Keepers stay weak (~1/8 of size-1), not scaled with sz [HAND].
+    """
     a, b, x1, x2, x3 = "na", "nb", "nx1", "nx2", "nx3"
     s = (
         f"xp1 ({x1} {d} {sup} {sup}) sg13_lv_pmos w={1.0*sz:g}u l=0.13u\n"
@@ -185,16 +189,18 @@ def cml_div3_vhf_body():
 
 
 def johnson_uhf_body():
-    """Johnson ÷4 + 25% pulse retimers + local ckbufs (flat devices)."""
+    """Johnson ÷4 + 25% retimers; f1|f2 + common retimer ck [decisions 2026-11-30]."""
     C.apply_knobs(i_latch=0.75e-3, b2=4.0)
-    # Groups: f1 | f2 | (r0,r1) | (r2,r3) — matched tree from x_clk [SCH]
+    C.L2.LOCAL_CKBUF = True
+    C.L2.UHF_COMMON_RETIMER_CK = True
+    C.L2.TSPC_SZ = 3.0
     s = (C.L2.ckbuf("cf1", "x_clk", "x_ck_f1")
          + C.L2.ckbuf("cf2", "x_clk", "x_ck_f2")
-         + C.L2.ckbuf("cr01", "x_clk", "x_ck_r01")
-         + C.L2.ckbuf("cr23", "x_clk", "x_ck_r23"))
-    s += C.L2.tspc("f1", "x_q2", "x_ck_f1", "x_q1")
+         + C.L2.ckbuf("cr", "x_clk", "x_ck_r"))
+    sz = C.L2.TSPC_SZ
+    s += C.L2.tspc("f1", "x_q2", "x_ck_f1", "x_q1", sz=sz)
     s += C.L2.inv("i1", "x_q1", "x_q1b")
-    s += C.L2.tspc("f2", "x_q1b", "x_ck_f2", "x_q2")
+    s += C.L2.tspc("f2", "x_q1b", "x_ck_f2", "x_q2", sz=sz)
     s += C.L2.inv("i2", "x_q2", "x_q2b")
     pulses = {
         0: ("x_q1", "x_q2b"),
@@ -203,30 +209,35 @@ def johnson_uhf_body():
         3: ("x_q1b", "x_q2b"),
     }
     for k, (a, b) in pulses.items():
-        ck = "x_ck_r01" if k < 2 else "x_ck_r23"
         s += C.L2.nand2(f"g{k}", a, b, f"x_n{k}")
-        s += C.L2.tspc(f"r{k}", f"x_n{k}", ck, f"x_p{k}", pq=C.L2.PQ)
+        s += C.L2.tspc(f"r{k}", f"x_n{k}", "x_ck_r", f"x_p{k}",
+                       sz=sz, pq=C.L2.PQ)
         s += f"cpl{k} (x_p{k} 0) capacitor c=20f\n"
     s = C.replace_holds(s)
     return s
 
 
 def johnson_vhf_body():
+    """Johnson ÷8; one 2/4 µm ckbuf per FF [decisions 2026-11-30]."""
     C.apply_knobs(i_latch=0.30e-3, vhf_i_latch=0.30e-3, b2=4.0,
                   vhf_tailless=True)
-    # Groups: f1..f4 each; (rka,rkb) per k — 8 identical ckbufs [SCH]
+    C.L2.LOCAL_CKBUF = True
+    C.L2.VHF_ONE_BUF_PER_FF = True
+    C.L2.TSPC_SZ = 3.0
+    sz = C.L2.TSPC_SZ
     s = ""
     for k in range(1, 5):
         s += C.L2.ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
-        s += C.L2.ckbuf(f"cr{k}", "x_clk", f"x_ck_r{k}")
-    s += C.L2.tspc("f1", "x_q4", "x_ck_f1", "x_q1")
+        s += C.L2.ckbuf(f"cra{k}", "x_clk", f"x_ck_ra{k}")
+        s += C.L2.ckbuf(f"crb{k}", "x_clk", f"x_ck_rb{k}")
+    s += C.L2.tspc("f1", "x_q4", "x_ck_f1", "x_q1", sz=sz)
     for k in range(2, 5):
         s += C.L2.inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
-        s += C.L2.tspc(f"f{k}", f"x_d{k}", f"x_ck_f{k}", f"x_q{k}")
+        s += C.L2.tspc(f"f{k}", f"x_d{k}", f"x_ck_f{k}", f"x_q{k}", sz=sz)
     for k in range(1, 5):
         s += C.L2.inv(f"o{k}", f"x_q{k}", f"x_q{k}b")
-        s += C.L2.tspc(f"r{k}a", f"x_q{k}b", f"x_ck_r{k}", f"x_r{k}")
-        s += C.L2.tspc(f"r{k}b", f"x_q{k}", f"x_ck_r{k}", f"x_r{k}b")
+        s += C.L2.tspc(f"r{k}a", f"x_q{k}b", f"x_ck_ra{k}", f"x_r{k}", sz=sz)
+        s += C.L2.tspc(f"r{k}b", f"x_q{k}", f"x_ck_rb{k}", f"x_r{k}b", sz=sz)
         s += (f"cr{k} (x_r{k} 0) capacitor c=10f\n"
               f"crb{k} (x_r{k}b 0) capacitor c=10f\n")
     s = C.replace_holds(s)
@@ -267,10 +278,19 @@ def main():
         "lo_converter", ["dp", "dn", "y", "vcv", "0"],
         converter_ac_body("dp", "dn", "y"),
         "lo_converter_acconv"))
+    # tspc_dff = lo_tspc W×1.5 (sz3); tspc_dff_r = retimer pq=2 [SCH]
     rows.append(write_leaf(
         "lo_tspc", ["d", "ck", "q", "vdg", "0"],
-        tspc_body(2, 1.0, "d", "ck", "q", "vdg"),
-        "lo_tspc_sz2_keepers"))
+        tspc_body(3, 1.0, "d", "ck", "q", "vdg"),
+        "lo_tspc_sz3_keepers"))
+    rows.append(write_leaf(
+        "tspc_dff", ["d", "ck", "q", "vdg", "0"],
+        tspc_body(3, 1.0, "d", "ck", "q", "vdg"),
+        "tspc_dff_sz3_W1p5"))
+    rows.append(write_leaf(
+        "tspc_dff_r", ["d", "ck", "q", "vdg", "0"],
+        tspc_body(3, 2.0, "d", "ck", "q", "vdg"),
+        "tspc_dff_r_sz3_pq2"))
     rows.append(write_leaf(
         "lo_nand2", ["a", "b", "y", "vdg", "0"],
         nand2_body("a", "b", "y", "mid", "vdg"),
