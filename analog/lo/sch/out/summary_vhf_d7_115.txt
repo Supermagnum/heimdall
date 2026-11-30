@@ -1,0 +1,47 @@
+# VHF one-buf-per-FF sz3 vs D7 ≤ 11.5 mA [SCH + π-RC + HAND]
+
+- TSPC **sz=3**; LOCAL_CKBUF; **12×** 1/2→2/4 µm buffers.
+- Trunk Cy≈65.3 fF; local sum 131.4 fF [PEX-RC×HAND].
+- D7 ≤ **11.5 mA** (VCO 3.59 + PLL 1.5 [HAND] unchanged).
+- MC division failures = gate failures.
+
+| Corner | f | divide | max\|φ\| | I_LO mA | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.12 | OK | 0.006 | 9.90 | **PASS** |
+| tt | 4.20 | OK | 0.007 | 10.42 | **PASS** |
+| ss | 3.12 | OK | 0.007 | 9.28 | **PASS** |
+| ss | 4.20 | OK | 0.010 | 9.74 | **PASS** |
+| ff_m40 | 3.12 | OK | 0.005 | 10.38 | **PASS** |
+| ff_m40 | 4.20 | OK | 0.007 | 11.02 | **PASS** |
+
+### ±30 % local load ss
+
+| scale | divide | max\|φ\| | I_LO | gate |
+|---:|---|---:|---:|---|
+| 0.70 | OK | 0.009 | 9.67 | **PASS** |
+| 1.00 | OK | 0.010 | 9.74 | **PASS** |
+| 1.30 | OK | 0.008 | 9.80 | **PASS** |
+
+### MC N=20
+
+- Divide OK **17/20** (div fails **3**)
+- max\|φ\| **0.743°** p95 **0.692°** → **FAIL** [SCH]
+
+### Floor Cy=9.0 fF
+
+| Stage | L@f_out | L→LO |
+|---|---:|---:|
+| pex | -149.0 | -176.7 |
+| pex | -151.9 | -169.9 |
+| converter | -147.1 | -165.1 |
+| logic | -161.9 | -161.9 |
+
+Summed **-159.7** vs ≤ -150 → **PASS** [SCH]
+
+### D7
+
+I_LO worst **11.02 mA** vs ≤ 11.5 → **PASS** [SCH+HAND]
+
+## Gate
+
+**FAIL**: MC div=3 maxφ=0.743

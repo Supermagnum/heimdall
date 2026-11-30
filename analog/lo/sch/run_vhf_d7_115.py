@@ -5,7 +5,6 @@
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import sys
@@ -14,7 +13,6 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-LAY = os.path.join(HERE, "..", "layout", "p274b", "out")
 os.environ["LO_SCH_OUT"] = "out"
 sys.path.insert(0, HERE)
 import circuit as C  # noqa: E402
@@ -52,9 +50,13 @@ def setup():
     C.L1.kick = lambda n: ""
 
 
-def one(corner, f, split, L, tag="", rng=None, local_scale=1.0):
+def one(corner, f, split, tag="", rng=None, local_scale=1.0):
     path, names, ideal, ndiv, duty, v = EQ.build(
         "vhf", f, corner, rng=rng, tag=f"_vd7{tag}")
+    # Phase stubs 10 fF / 8 Ω (same as summary_vhf_buf_sz3) [SCH];
+    # clock load is the resized load-split [PEX-RC×HAND].
+    L = {"phase_c_ff": {n: 10.0 for _, n in names},
+         "r_series_ohm": {n: 8.0 for _, n in names}}
     SPL.inject_split(path, L, split, trunk_scale=1.0, local_scale=local_scale)
     d = EQ.run(path)
     r = EQ.analyse(d, names, ideal, ndiv, duty, v, f)
@@ -78,7 +80,6 @@ def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     setup()
     split = SP.split_band("vhf", vhf_resized=True, shared=False)
-    L = json.load(open(os.path.join(LAY, "pex_lumped_lo_vhf_top.json")))
     lines = [
         "# VHF one-buf-per-FF sz3 vs D7 ≤ 11.5 mA [SCH + π-RC + HAND]\n\n",
         "- TSPC **sz=3**; LOCAL_CKBUF; **12×** 1/2→2/4 µm buffers.\n",
@@ -96,7 +97,7 @@ def main() -> int:
         for f in FREQS:
             print(f"vhf {cname} {f/1e9:.2f}", flush=True)
             try:
-                r = one((cname, mos, vdd, temp), f, split, L,
+                r = one((cname, mos, vdd, temp), f, split,
                         tag=f"_{cname}_{f/1e9:.2f}")
                 ok = bool(r["ok"]) and r["max_phase_err"] <= PHASE8_MAX + 0.05
                 mpe = float(r["max_phase_err"])
@@ -121,7 +122,7 @@ def main() -> int:
     for sc in (0.70, 1.00, 1.30):
         print(f"vhf local×{sc}", flush=True)
         try:
-            r = one(("ss", "mos_ss", V_MIN, 125), 4.20e9, split, L,
+            r = one(("ss", "mos_ss", V_MIN, 125), 4.20e9, split,
                     tag=f"_ls{sc:.2f}", local_scale=sc)
             ok = bool(r["ok"]) and r["max_phase_err"] <= PHASE8_MAX + 0.05
             mpe = float(r["max_phase_err"])
@@ -143,7 +144,7 @@ def main() -> int:
     for i in range(MC_N):
         print(f"vhf MC {i+1}/{MC_N}", flush=True)
         try:
-            r = one(("ss", "mos_ss", V_MIN, 125), 4.20e9, split, L,
+            r = one(("ss", "mos_ss", V_MIN, 125), 4.20e9, split,
                     tag=f"_mc{i}",
                     rng=np.random.default_rng(
                         int(rng.integers(0, 2**31 - 1))))

@@ -6,7 +6,6 @@ MC division failures = gate failures. f_max ss ≥ 4.42 GHz.
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import sys
@@ -15,7 +14,6 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-LAY = os.path.join(HERE, "..", "layout", "p274b", "out")
 os.environ["LO_SCH_OUT"] = "out"
 sys.path.insert(0, HERE)
 import circuit as C  # noqa: E402
@@ -60,10 +58,13 @@ def setup(wn1, wp1, wn2, wp2):
     C.L1.kick = lambda n: ""
 
 
-def one(corner, f, split, L, tag="", rng=None, local_scale=1.0):
+def one(corner, f, split, tag="", rng=None, local_scale=1.0):
     path, names, ideal, ndiv, duty, v = EQ.build(
         "uhf", f, corner, rng=rng, tag=f"_ucr{tag}")
-    SPL.inject_split(path, L, split, trunk_scale=1.0, local_scale=local_scale)
+    # Phase stubs 10 fF / 8 Ω [SCH]; clock C from resized load-split.
+    Lph = {"phase_c_ff": {n: 10.0 for _, n in names},
+           "r_series_ohm": {n: 8.0 for _, n in names}}
+    SPL.inject_split(path, Lph, split, trunk_scale=1.0, local_scale=local_scale)
     d = EQ.run(path)
     r = EQ.analyse(d, names, ideal, ndiv, duty, v, f)
     ib = CUR.mean_flow(d, "vbufs")
@@ -82,7 +83,7 @@ def one(corner, f, split, L, tag="", rng=None, local_scale=1.0):
     return r
 
 
-def check(wn1, wp1, wn2, wp2, L) -> dict:
+def check(wn1, wp1, wn2, wp2) -> dict:
     setup(wn1, wp1, wn2, wp2)
     split = SP.split_band("uhf", uhf_common_retimer=True)
     label = f"{wn2:g}x{wp2:g}"
@@ -94,7 +95,7 @@ def check(wn1, wp1, wn2, wp2, L) -> dict:
         for f in FREQS:
             print(f"uhf {label} {cname} {f/1e9:.2f}", flush=True)
             try:
-                r = one((cname, mos, vdd, temp), f, split, L,
+                r = one((cname, mos, vdd, temp), f, split,
                         tag=f"_{label}_{cname}_{f/1e9:.2f}")
                 ok = bool(r["ok"]) and r["max_phase_err"] <= IQ_MAX + 0.05
                 mpe = float(r["max_phase_err"])
@@ -110,7 +111,7 @@ def check(wn1, wp1, wn2, wp2, L) -> dict:
     for sc in (0.70, 1.00, 1.30):
         print(f"uhf {label} local×{sc}", flush=True)
         try:
-            r = one(("ss", "mos_ss", V_MIN, 125), 3.84e9, split, L,
+            r = one(("ss", "mos_ss", V_MIN, 125), 3.84e9, split,
                     tag=f"_{label}_ls{sc:.2f}", local_scale=sc)
             ok = bool(r["ok"]) and r["max_phase_err"] <= IQ_MAX + 0.05
             mpe = float(r["max_phase_err"])
@@ -127,7 +128,7 @@ def check(wn1, wp1, wn2, wp2, L) -> dict:
     for f in FMAX_SWEEP:
         print(f"uhf {label} fmax {f/1e9:.2f}", flush=True)
         try:
-            r = one(("ss", "mos_ss", V_MIN, 125), f, split, L,
+            r = one(("ss", "mos_ss", V_MIN, 125), f, split,
                     tag=f"_{label}_fm{f/1e9:.2f}")
             ok = bool(r["ok"]) and r["max_phase_err"] <= IQ_MAX + 0.05
             mpe = float(r["max_phase_err"])
@@ -147,7 +148,7 @@ def check(wn1, wp1, wn2, wp2, L) -> dict:
     for i in range(MC_N):
         print(f"uhf {label} MC {i+1}/{MC_N}", flush=True)
         try:
-            r = one(("ss", "mos_ss", V_MIN, 125), 3.84e9, split, L,
+            r = one(("ss", "mos_ss", V_MIN, 125), 3.84e9, split,
                     tag=f"_{label}_mc{i}",
                     rng=np.random.default_rng(
                         int(rng.integers(0, 2**31 - 1))))
@@ -212,7 +213,6 @@ def run_floor(lines):
 
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
-    L = json.load(open(os.path.join(LAY, "pex_lumped_lo_uhf_top.json")))
     lines = [
         "# UHF common-retimer ckbuf sz3 vs D7 ≤ 11.5 mA [SCH + π-RC + HAND]\n\n",
         "- TSPC **sz=3**; buffers: f1 | f2 | **common x_ck_r** (4 retimers).\n",
@@ -223,7 +223,7 @@ def main() -> int:
     ]
     pick = None
     for wn1, wp1, wn2, wp2 in BUF_OPTS:
-        res = check(wn1, wp1, wn2, wp2, L)
+        res = check(wn1, wp1, wn2, wp2)
         lines += [
             f"## Buffer last-stage {res['label']} µm\n\n",
             "| Case | f | divide+φ | max\\|φ\\| | I_LO |\n",
