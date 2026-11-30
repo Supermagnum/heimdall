@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3 sizing accepted** (D7 PASS 8.18 / 8.66 mA). **P2.7.4b–c** PASS as before. **P2.7.4d FAIL (not accepted).** **2026-11-29 Johnson kept, faster TSPC** (decisions): UHF all-CML rejected; both bands keep TSPC Johnson with W×1.5. Resized FF f_max **PASS** (ss C×1.0: 2.40 / 3.00 GHz; C×0.75: 2.80 / 3.00) [`summary_tspc_sz3_fmax.txt`]. Converter-driven tree **no local ckbuf FAIL** at ss both bands [`summary_johnson_sz3_nobuf.txt`]. Shared local ckbufs **FAIL** (UHF 4/8 µm: MC I/Q 1.38° + D7 10.14; VHF shared ss high-f divide FAIL + D7) [`summary_johnson_sz3_shared_buf.txt`]. Prior VHF one-buf-per-FF sz3: divide/φ PASS, **D7 10.97 FAIL** [`summary_vhf_buf_sz3.txt`]. **Stop for owner.**
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA** (2026-11-30). TSPC W×1.5 xschem leaves. **VHF** one 2/4 µm buf/FF: corners / ±30 % / floor / D7 **PASS** (I_LO 11.02 mA); MC **17/20** (3 div fails = gate FAIL) [`summary_vhf_d7_115.txt`]. **UHF** f1|f2 + common retimer 4/8 µm: corners / f_max 4.50 / floor / D7 **PASS**; MC I/Q **1.215°** FAIL [`summary_uhf_common_retim.txt`]. **Stop for owner.**
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -472,3 +472,36 @@ VHF one-buf-per-FF (prior): divide/φ/MC PASS at 2/4 µm; **D7 10.97 FAIL**
 [`summary_vhf_buf_sz3.txt`].
 
 **Stop for owner.** No layout until a sch path meets gates and D7.
+
+## 18. D7 11.5 mA — clocking sch (2026-11-30)
+
+Sources: `summary_tspc_leaf_sz3.txt`, `summary_vhf_d7_115.txt`,
+`summary_uhf_common_retim.txt`; decisions **D7 LO budget raised; divider
+clocking**. Schematic only.
+
+### Leaves
+
+`tspc_dff` / `lo_tspc` / `tspc_dff_r` at W×1.5 (sz3); retimer pq=2 →
+output PMOS 6 µm. Sim `TSPC_SZ=3` matches leaf widths [SCH].
+
+### VHF — one 2/4 µm buf per FF [SCH+π-RC+HAND]
+
+| Item | Result | gate |
+|---|---|---|
+| Corners 3.12/4.20 tt/ss/ff | divide OK; max\\|φ\\| ≤ 0.01° | **PASS** |
+| ±30 % local | OK | **PASS** |
+| MC N=20 ss | 17/20 div; max\\|φ\\| 0.74° (of OK) | **FAIL** (3 div) |
+| Floor | −159.7 | **PASS** |
+| I_LO / D7 | 11.02 / ≤ 11.5 mA | **PASS** |
+
+### UHF — f1|f2 + common retimer [SCH+π-RC+HAND]
+
+| buf | corners | f_max | MC maxφ | I_LO | gate |
+|---|---|---:|---:|---:|---|
+| 2/4 | FAIL φ | 0 | 11.4° | 9.63 | **FAIL** |
+| 4/8 | PASS ≤0.39° | **4.50** | **1.215°** | 10.17 | **FAIL** (MC I/Q) |
+
+Floor −155.6 **PASS**. Residual MC I/Q is datapath mismatch (common clock
+removes retimer-buffer skew); options in `summary_uhf_common_retim.txt`.
+
+**Stop for owner.**
