@@ -89,6 +89,9 @@ UHF_IBUF = 0.50e-3
 # Resized TSPC W×1.5 ≈ sz3 both bands [SCH+PEX-RC]; matches tspc_dff / tspc_dff_r leaves
 TSPC_SZ = 3.0
 TSPC_SZ_VHF = TSPC_SZ  # alias
+# UHF retimer / NAND upsizing (decision 2026-12-01 residual MC) — defaults = baseline
+TSPC_SZ_R = None   # None → use TSPC_SZ for retimers
+NAND_W = 1.0       # NAND2 finger width (µm)
 
 
 def inv(n, a, y, sup="vdg", wn=0.5, wp=1.0):
@@ -104,10 +107,11 @@ def ckbuf(n, cin, cout, sup="vdg"):
 
 
 def nand2(n, a, b, y, sup="vdg"):
-    return (f"x{n}pa ({y} {a} {sup} {sup}) sg13_lv_pmos w=1u l=0.13u\n"
-            f"x{n}pb ({y} {b} {sup} {sup}) sg13_lv_pmos w=1u l=0.13u\n"
-            f"x{n}na ({y} {a} x_{n}m 0) sg13_lv_nmos w=1u l=0.13u\n"
-            f"x{n}nb (x_{n}m {b} 0 0) sg13_lv_nmos w=1u l=0.13u\n")
+    w = NAND_W
+    return (f"x{n}pa ({y} {a} {sup} {sup}) sg13_lv_pmos w={w:g}u l=0.13u\n"
+            f"x{n}pb ({y} {b} {sup} {sup}) sg13_lv_pmos w={w:g}u l=0.13u\n"
+            f"x{n}na ({y} {a} x_{n}m 0) sg13_lv_nmos w={w:g}u l=0.13u\n"
+            f"x{n}nb (x_{n}m {b} 0 0) sg13_lv_nmos w={w:g}u l=0.13u\n")
 
 
 def tspc(n, d, ck, q, sup="vdg", sz=2, pq=1.0):
@@ -296,6 +300,7 @@ def chain(band, vdd):
             ck_f1 = ck_f2 = "x_clk"
             ck_r = "x_clk"
         sz = TSPC_SZ
+        sz_r = TSPC_SZ_R if TSPC_SZ_R is not None else TSPC_SZ
         # Johnson ÷4: q1 = NOT q2 (inverting flip-flop), q2 = q1 (inverter in front)
         s += (tspc("f1", "x_q2", ck_f1, "x_q1", sz=sz)
               + inv("i1", "x_q1", "x_q1b")
@@ -311,7 +316,7 @@ def chain(band, vdd):
             else:
                 ck_use = ck_r
             s += nand2(f"g{k}", a, b, f"x_n{k}") + tspc(
-                f"r{k}", f"x_n{k}", ck_use, node, sz=sz, pq=PQ)
+                f"r{k}", f"x_n{k}", ck_use, node, sz=sz_r, pq=PQ)
             s += f"cpl{k} ({node} 0) capacitor c=20f\n"
             names.append((lab, node))
             ideal[node] = 90 * k

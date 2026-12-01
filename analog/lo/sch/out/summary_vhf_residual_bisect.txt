@@ -1,0 +1,87 @@
+# VHF residual MC — waveforms + bisection [SCH + π-RC]
+
+- ss / 1.181 V / 125 °C / 4.20 GHz; self-corr on; keepers off.
+- Fail seeds [2106495999, 1862584618, 276509287, 1561210571]; pass 287335974.
+- Blocks: buffer, ÷3, converter, bias, ckbuf, johnson_core, **corr**, retimers.
+
+## 1. Waveforms
+
+| seed | LO | q2 fo/sw | x_clk fo | q1 fo/sw | d1 fo/sw | r1 fo/sw | Q-state | class | top |dVt| |
+|---:|---|---|---|---|---|---|---|---|---|
+| 2106495999 | FAIL | 1.050/0.62 | 1.050 | 0.131/0.70 | 0.131/0.65 | 0.131/0.69 | 1110 | **other_fo_1.05G** | xr4an3:+0mV, xbxnn:+0mV, xcor2nnb:-0mV |
+| 1862584618 | FAIL | 1.184/0.66 | 1.184 | 0.148/0.70 | 0.148/0.64 | 0.148/0.68 | 1111 | **other_fo_1.18G** | xr4an4:-0mV, xf1n2:+0mV, xr3bn1:+0mV |
+| 276509287 | FAIL | 1.200/0.66 | 1.200 | 0.150/0.70 | 0.150/0.64 | 0.150/0.68 | 1110 | **other_fo_1.20G** | xf3n4:-0mV, xcxnn:-0mV, xr4an1:-0mV |
+| 1561210571 | FAIL | 1.050/0.63 | 1.050 | 0.131/0.70 | 0.131/0.64 | 0.131/0.69 | 1000 | **other_fo_1.05G** | xf3n4:+0mV, xr2an4:+0mV, xr1an1:-0mV |
+| 287335974 | OK | 1.400/0.62 | 1.400 | 0.175/0.70 | 0.175/0.64 | 0.175/0.69 | 1000 | **ok_div3** | — |
+
+## 2. Mismatch bisection
+
+### Seed 2106495999
+
+| Block MM removed | divides |
+|---|---|
+| (none — full MM) | FAIL |
+| buffer | FAIL |
+| div3 | OK |
+| converter | FAIL |
+| bias | FAIL |
+| ckbuf | FAIL |
+| johnson_core | FAIL |
+| corr | FAIL |
+| retimers | FAIL |
+
+Culprits (removal restores): **div3**
+
+### Seed 1862584618
+
+| Block MM removed | divides |
+|---|---|
+| (none — full MM) | FAIL |
+| buffer | FAIL |
+| div3 | OK |
+| converter | FAIL |
+| bias | FAIL |
+| ckbuf | FAIL |
+| johnson_core | FAIL |
+| corr | FAIL |
+| retimers | FAIL |
+
+Culprits (removal restores): **div3**
+
+### Seed 276509287
+
+| Block MM removed | divides |
+|---|---|
+| (none — full MM) | FAIL |
+| buffer | FAIL |
+| div3 | OK |
+| converter | FAIL |
+| bias | FAIL |
+| ckbuf | FAIL |
+| johnson_core | FAIL |
+| corr | FAIL |
+| retimers | FAIL |
+
+Culprits (removal restores): **div3**
+
+### Seed 1561210571
+
+| Block MM removed | divides |
+|---|---|
+| (none — full MM) | FAIL |
+| buffer | FAIL |
+| div3 | OK |
+| converter | FAIL |
+| bias | FAIL |
+| ckbuf | FAIL |
+| johnson_core | FAIL |
+| corr | FAIL |
+| retimers | FAIL |
+
+Culprits (removal restores): **div3**
+
+## 3. Vote
+
+- **div3**: restores 4/4 seeds
+
+**Primary suspect: `div3`**
