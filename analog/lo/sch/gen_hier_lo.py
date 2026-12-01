@@ -224,15 +224,14 @@ def johnson_vhf_body():
         s += C.L2.ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
         s += C.L2.ckbuf(f"cra{k}", "x_clk", f"x_ck_ra{k}")
         s += C.L2.ckbuf(f"crb{k}", "x_clk", f"x_ck_rb{k}")
-    # D1 = Q4 & (Q2|Q3); inverting TSPC → Q1' = NAND(Q4, Q2|Q3) [HAND]
+    # D1 = Q4 & (~Q2|Q3); inverting TSPC → legal 8-cycle, ≤5 clk correct [HAND]
     s += C.L2.tspc("f1", "x_d1", "x_ck_f1", "x_q1", sz=sz)
     for k in range(2, 5):
         s += C.L2.inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
         s += C.L2.tspc(f"f{k}", f"x_d{k}", f"x_ck_f{k}", f"x_q{k}", sz=sz)
-    s += (C.L2.inv("cor2", "x_q2", "x_qc2b")
-         + C.L2.inv("cor3", "x_q3", "x_qc3b")
-         + C.L2.nand2("cor1", "x_qc2b", "x_qc3b", "x_or23")
-         + C.L2.nand2("cor2n", "x_q4", "x_or23", "x_d1n")
+    s += (C.L2.inv("cor3", "x_q3", "x_qc3b")
+         + C.L2.nand2("cor1", "x_q2", "x_qc3b", "x_nx")
+         + C.L2.nand2("cor2n", "x_q4", "x_nx", "x_d1n")
          + C.L2.inv("cord", "x_d1n", "x_d1"))
     for k in range(1, 5):
         s += C.L2.inv(f"o{k}", f"x_q{k}", f"x_q{k}b")

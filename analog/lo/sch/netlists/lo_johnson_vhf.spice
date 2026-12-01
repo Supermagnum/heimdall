@@ -114,18 +114,16 @@ Mxf4n5 x_f4_x3 x_f4_b 0 0 sg13_lv_nmos w=1u l=0.13u
 
 
 
-Mxcor2p x_qc2b x_q2 vdg vdg sg13_lv_pmos w=1.0u l=0.13u
-Mxcor2n x_qc2b x_q2 0 0 sg13_lv_nmos w=0.5u l=0.13u
 Mxcor3p x_qc3b x_q3 vdg vdg sg13_lv_pmos w=1.0u l=0.13u
 Mxcor3n x_qc3b x_q3 0 0 sg13_lv_nmos w=0.5u l=0.13u
-Mxcor1pa x_or23 x_qc2b vdg vdg sg13_lv_pmos w=1u l=0.13u
-Mxcor1pb x_or23 x_qc3b vdg vdg sg13_lv_pmos w=1u l=0.13u
-Mxcor1na x_or23 x_qc2b x_cor1m 0 sg13_lv_nmos w=1u l=0.13u
+Mxcor1pa x_nx x_q2 vdg vdg sg13_lv_pmos w=1u l=0.13u
+Mxcor1pb x_nx x_qc3b vdg vdg sg13_lv_pmos w=1u l=0.13u
+Mxcor1na x_nx x_q2 x_cor1m 0 sg13_lv_nmos w=1u l=0.13u
 Mxcor1nb x_cor1m x_qc3b 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxcor2npa x_d1n x_q4 vdg vdg sg13_lv_pmos w=1u l=0.13u
-Mxcor2npb x_d1n x_or23 vdg vdg sg13_lv_pmos w=1u l=0.13u
+Mxcor2npb x_d1n x_nx vdg vdg sg13_lv_pmos w=1u l=0.13u
 Mxcor2nna x_d1n x_q4 x_cor2nm 0 sg13_lv_nmos w=1u l=0.13u
-Mxcor2nnb x_cor2nm x_or23 0 0 sg13_lv_nmos w=1u l=0.13u
+Mxcor2nnb x_cor2nm x_nx 0 0 sg13_lv_nmos w=1u l=0.13u
 Mxcordp x_d1 x_d1n vdg vdg sg13_lv_pmos w=1.0u l=0.13u
 Mxcordn x_d1 x_d1n 0 0 sg13_lv_nmos w=0.5u l=0.13u
 Mxo1p x_q1b x_q1 vdg vdg sg13_lv_pmos w=1.0u l=0.13u

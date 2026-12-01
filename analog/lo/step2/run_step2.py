@@ -79,7 +79,7 @@ CKBUF_WN2, CKBUF_WP2 = 2.0, 4.0
 UHF_COMMON_RETIMER_CK = True
 # VHF: one buffer per FF (not shared retimer pairs) [decisions 2026-11-30]
 VHF_ONE_BUF_PER_FF = True
-# Self-correcting VHF Johnson: D1=Q4&(Q2|Q3) [decisions 2026-12-01]
+# Self-correcting VHF Johnson: D1=Q4&(~Q2|Q3) [decisions 2026-12-01]
 VHF_SELF_CORR = True
 # UHF all-CML kept in history only; default off (Johnson D13) [decisions 2026-11-29]
 UHF_ALL_CML = False
@@ -346,11 +346,12 @@ def chain(band, vdd):
         s += (inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
               + tspc(f"f{k}", f"x_d{k}", ck_f[k], f"x_q{k}", sz=sz))
     if VHF_SELF_CORR:
-        # D1 = Q4 & (Q2 | Q3) → Q1' = NAND(Q4, Q2|Q3); ≤5 clocks to legal [HAND]
-        s += (inv("cor2", "x_q2", "x_qc2b")
-              + inv("cor3", "x_q3", "x_qc3b")
-              + nand2("cor1", "x_qc2b", "x_qc3b", "x_or23")
-              + nand2("cor2n", "x_q4", "x_or23", "x_d1n")
+        # D1 = Q4 & (~Q2 | Q3) = Q4 & NAND(Q2, ~Q3); Q1' = ~D1.
+        # Preserves legal 8-cycle; steers illegal in ≤5 clocks [HAND].
+        # (Q4 & (Q2|Q3) is wrong — collapses to ÷7.)
+        s += (inv("cor3", "x_q3", "x_qc3b")
+              + nand2("cor1", "x_q2", "x_qc3b", "x_nx")
+              + nand2("cor2n", "x_q4", "x_nx", "x_d1n")
               + inv("cord", "x_d1n", "x_d1"))
     names, ideal = [], {}
     for k in range(1, 5):

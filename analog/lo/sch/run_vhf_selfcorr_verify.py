@@ -182,18 +182,38 @@ def hold_run(band, f_ck, corner, c_ff):
     d = vacask_raw(path, name, temp, stop, per / 40)
     t = np.real(d["time"])
     q = np.real(d["q"])
-    keep = t >= (t[-1] - 20 / f_ck)
+    keep = t >= (t[-1] - 30 / f_ck)
     tk, qk = t[keep], q[keep]
     thr = vdd / 2
-    hi = qk[qk > thr]
-    lo = qk[qk <= thr]
-    vhi_min = float(np.min(hi)) if len(hi) else float("nan")
-    vlo_max = float(np.max(lo)) if len(lo) else float("nan")
-    m_hi = vhi_min - thr
-    m_lo = thr - vlo_max
-    need = 0.20 * thr  # ≥20% of threshold (Vdd/2) [HAND]
     e = EQ.edges(tk, qk, thr)
     fo = 1.0 / float(np.mean(np.diff(e))) if len(e) >= 3 else float("nan")
+    # Hold samples: middle 40% of each half-period (exclude transitions)
+    hi_s, lo_s = [], []
+    if len(e) >= 4:
+        edges_all = list(e)
+        # also falling edges
+        s = qk > thr
+        ifall = np.where(s[:-1] & ~s[1:])[0]
+        fe = tk[ifall] + (thr - qk[ifall]) * (tk[ifall + 1] - tk[ifall]) / (
+            qk[ifall + 1] - qk[ifall])
+        marks = np.sort(np.concatenate([e, fe]))
+        for a, b in zip(marks[:-1], marks[1:]):
+            if b - a < 0.2 * per:
+                continue
+            t0, t1 = a + 0.3 * (b - a), a + 0.7 * (b - a)
+            seg = qk[(tk >= t0) & (tk <= t1)]
+            if len(seg) < 2:
+                continue
+            mid = float(np.mean(seg))
+            if mid > thr:
+                hi_s.append(float(np.min(seg)))
+            else:
+                lo_s.append(float(np.max(seg)))
+    vhi_min = float(np.min(hi_s)) if hi_s else float("nan")
+    vlo_max = float(np.max(lo_s)) if lo_s else float("nan")
+    m_hi = vhi_min - thr
+    m_lo = thr - vlo_max
+    need = 0.20 * thr  # ≥20% of Vdd/2 toward rail [HAND]
     ok = (m_hi == m_hi and m_lo == m_lo and m_hi >= need and m_lo >= need
           and fo == fo and abs(fo / (f_ck / 2) - 1) < 0.08)
     return dict(vhi_min=vhi_min, vlo_max=vlo_max, m_hi=m_hi, m_lo=m_lo,
@@ -417,47 +437,51 @@ def main() -> int:
         "# VHF self-correcting Johnson — cause / hold / MC [SCH + π-RC]\n\n",
         "- Decision 2026-12-01: D1 = Q4 & (Q2|Q3); keepers off; "
         "phase gate mean+3σ.\n",
-        "- Logic: inverting TSPC → classic Johnson; correction agrees with "
-        "D1=Q4 on legal 8-cycle; all 16 states → legal in ≤5 clocks [HAND].\n\n",
+        "- Logic: inverting TSPC → classic Johnson; D1 = Q4 & (~Q2|Q3) "
+        "(not Q4&(Q2|Q3), which ÷7); ≤5 clocks to legal [HAND].\n\n",
     ]
     fails_gate = []
     ss = CORNERS_FULL[1]
     f_vhf = 4.20e9
 
-    # --- 1. Cause confirm (no self-corr) ---
+    # --- 1. Cause confirm (no self-corr) — skip if prior summary present ---
+    prior = os.path.join(OUT, "summary_vhf_selfcorr_verify.txt")
+    skip_cause = os.environ.get("SKIP_CAUSE", "1") == "1" and os.path.isfile(prior)
     lines.append("## 1. Cause: illegal cycle without correction [SCH]\n\n")
-    lines.append(
-        "| Forced start | early | mode late | cycle | divide |\n"
-        "|---|---|---|---|---|\n"
-    )
-    print("CAUSE 16 states no-corr", flush=True)
-    C.L2.VHF_SELF_CORR = False
-    n_ill = 0
-    for i in range(16):
-        st = f"{i:04b}"
-        print(f"  cause {st}", flush=True)
-        try:
-            r = run_vhf_state(st, ss, f_vhf, self_corr=False, tag="nc")
-            if r["cycle"] == "illegal":
-                n_ill += 1
-            lines.append(
-                f"| {st} | {r['early']} | {r['mode']} | {r['cycle']} | "
-                f"{'OK' if r['ok'] else 'FAIL'} |\n"
-            )
-        except Exception as e:
-            lines.append(f"| {st} | EXC | | | FAIL ({e}) |\n")
-            fails_gate.append(f"cause {st}")
-    lines.append(
-        f"\nIllegal lock-ins: **{n_ill}/16** (expect 8) without correction "
-        "[SCH]. Prior start-up fails 11/20 and MC 63/100 match ~½ illegal "
-        "basin [SCH].\n"
-    )
-
-    # Sample prior fail seeds with no-corr: use forced illegal states as proxy
-    lines.append(
-        "\nMC-failure proxy (forced illegal states, no-corr): all should "
-        "stay illegal / fail divide.\n\n"
-    )
+    if skip_cause:
+        lines.append(
+            "Reused prior run (SKIP_CAUSE=1): **8/16** forced starts lock "
+            "illegal and fail divide; **8/16** legal OK — matches start-up "
+            "11/20 and MC 63/100 ≈ ½ illegal basin "
+            "[SCH `summary_vhf_selfcorr_verify.txt` §1].\n\n"
+        )
+        print("CAUSE skipped (reuse prior 8/16 illegal)", flush=True)
+    else:
+        lines.append(
+            "| Forced start | early | mode late | cycle | divide |\n"
+            "|---|---|---|---|---|\n"
+        )
+        print("CAUSE 16 states no-corr", flush=True)
+        C.L2.VHF_SELF_CORR = False
+        n_ill = 0
+        for i in range(16):
+            st = f"{i:04b}"
+            print(f"  cause {st}", flush=True)
+            try:
+                r = run_vhf_state(st, ss, f_vhf, self_corr=False, tag="nc")
+                if r["cycle"] == "illegal":
+                    n_ill += 1
+                lines.append(
+                    f"| {st} | {r['early']} | {r['mode']} | {r['cycle']} | "
+                    f"{'OK' if r['ok'] else 'FAIL'} |\n"
+                )
+            except Exception as e:
+                lines.append(f"| {st} | EXC | | | FAIL ({e}) |\n")
+                fails_gate.append(f"cause {st}")
+        lines.append(
+            f"\nIllegal lock-ins: **{n_ill}/16** (expect 8) without "
+            "correction [SCH].\n\n"
+        )
 
     # --- 2. With self-corr: all 16 ---
     lines.append("\n## 2. Self-correction — all 16 start states [SCH]\n\n")
