@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. **UHF** no-keeper MC **100/100**, I/Q max 1.526° (≤1.5+0.05) **PASS**. **VHF** keepers removed (decision 2026-12-01): hold / start-up / MC **FAIL** (MC **63/100**); **stop** [`summary_tspc_nokeep_verify.txt`].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. Keepers off; VHF Johnson **self-correct** D1=Q4&(~Q2|Q3): all-16 / start-up / hold / corners **PASS**; VHF MC **96/100** FAIL; UHF MC divide 100/100 but mean+3σ I/Q **1.632° > 1.5°** FAIL [`summary_vhf_selfcorr_verify.txt`].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -640,10 +640,29 @@ smallest change left for owner).
 
 † Script tolerance +0.05°; raw max 1.526° is **0.026° over** 1.5° hard.
 
-**Gate overall FAIL.** Removing keepers clears UHF yield but **worsens** VHF
-MC vs keeper-upsized 96/100. Nominal corners still pass.
+**Gate overall FAIL** (no-keeper, no self-correct). See §20.
 
-**Decision needed:** VHF Johnson async reset / self-correct at enable; and/or
-hold-TB IC + re-measure droop; and/or revisit K2–K5. Layout updates for
-resized TSPC / buffers / Johnsons / ÷3 / tops **blocked** until VHF yield path
-chosen.
+## 20. VHF self-correcting Johnson (2026-12-01) [SCH + π-RC]
+
+Source: `summary_vhf_selfcorr_verify.txt`. Keepers remain off.
+
+**Cause (no correction):** forced Q1..Q4 start — **8/16** lock the illegal
+8-cycle and fail divide; **8/16** legal OK [SCH]. Explains prior 11/20 and
+63/100.
+
+**Logic:** inverting TSPC → classic Johnson (Q1'=~Q4, Q2'=Q1, …). Feedback
+**D1 = Q4 & (~Q2 | Q3)** (NAND+AND); worst-case **≤ 5** clocks to legal [HAND].
+`Q4 & (Q2|Q3)` is wrong (÷7) — not used. Retimers unchanged; 8-phase from all
+16 starts ≤ 0.017° [SCH].
+
+| Gate | Result |
+|---|---|
+| All 16 starts → legal + divide | **16/16 PASS** |
+| Hold m≥20% of Vdd/2 @ 1.04/1.60 GHz ff&ss 125 °C | **PASS** (m_hi≥0.545 V) |
+| Start-up 20 random × {VHF,UHF}×{ss,ff} | **20/20 all PASS** |
+| Corners + ±30% + floor + D7 | **PASS** both (I_LO≤10.99 mA) |
+| VHF MC N=100 ss | divide **96/100** FAIL; mean+3σ φ **0.825° ≤ 1°** |
+| UHF MC N=100 ss | divide **100/100**; mean+3σ I/Q **1.632° > 1.5°** FAIL |
+
+**Decision needed:** VHF residual 4/100 (self-corr under MM?); UHF tighten
+mean+3σ (retiming / host cal already required). Layout still blocked on yield.
