@@ -1,7 +1,7 @@
-# TSPC leaves W×1.5 (sz=3) regen [SCH]
+# TSPC leaves regen [SCH]
 
 - `tspc_dff` / `lo_tspc`: sz=3, pq=1 (PMOS 3 µm, NMOS 1.5 µm).
-- `tspc_dff_r`: sz=3, pq=2 (output PMOS 6 µm) for UHF 25 % duty.
+- `tspc_dff_r`: sz=6, pq=2 (UHF W×2 retimer; output PMOS 12 µm).
 - **No Q keepers** (2026-12-01); 100Meg on a/b/q for DC [SCH].
 
 ## `lo_tspc`
@@ -30,20 +30,22 @@
 
 ## `tspc_dff_r`
 
-- `xp1` **3 µm**
-- `xp2` **3 µm**
-- `xn1` **1.5 µm**
-- `xp3` **3 µm**
-- `xn2` **1.5 µm**
-- `xn3` **1.5 µm**
-- `xp4` **6 µm**
-- `xn4` **1.5 µm**
-- `xn5` **1.5 µm**
+- `xp1` **6 µm**
+- `xp2` **6 µm**
+- `xn1` **3 µm**
+- `xp3` **6 µm**
+- `xn2` **3 µm**
+- `xn3` **3 µm**
+- `xp4` **12 µm**
+- `xn4` **3 µm**
+- `xn5` **3 µm**
 
 ## Sim vs leaf fingerprint
 
 - Expected `run_step2.tspc(sz=3)` core: [3.0, 3.0, 1.5, 3.0, 1.5, 1.5, 3.0, 1.5, 1.5]
 - `tspc_body(sz=3)` core: [3.0, 3.0, 1.5, 3.0, 1.5, 1.5, 3.0, 1.5, 1.5]
 - Keepers absent: **yes**
-- `tspc_dff_r` xp4: **6 µm** (need 6) → PASS
-- Match: **PASS** (sim uses L2.tspc with TSPC_SZ=3; leaves match).
+- Expected `tspc_dff_r` sz=6 pq=2: [6.0, 6.0, 3.0, 6.0, 3.0, 3.0, 12.0, 3.0, 3.0]
+- `tspc_body(sz=6,pq=2)` core: [6.0, 6.0, 3.0, 6.0, 3.0, 3.0, 12.0, 3.0, 3.0]
+- `tspc_dff_r` match: **PASS**
+- Match: **PASS** (ring TSPC_SZ=3; UHF retimer TSPC_SZ_R=6).

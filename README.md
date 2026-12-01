@@ -58,7 +58,9 @@ Source: [`graphic/graphic.svg`](graphic/graphic.svg), outlines [`graphic/graphic
 
 ## Status
 
-Phase 0–1 digital back end signed off. Phase 2 LO/VCO/PLL in progress: P2.0–P2.6 accepted; **P2.7.2c** tank PEX + fixed-C trim accepted (cfix 157.7 fF, margins 102/93 MHz [SCH]). Next: direct bank–core re-pack and join, then P2.7.3 VCO PEX. Live decision log: `decisions.md`. Handoff and reproduce steps: `docs/HANDOFF.md`.
+Phase 0–1 digital back end signed off. Phase 2 LO/VCO/PLL in progress: P2.0–P2.6 accepted; **P2.7.2c** tank PEX + fixed-C trim accepted (cfix 157.7 fF, margins 102/93 MHz [SCH]).
+
+**LO divider schematic (both bands) accepted 2026-12-01:** keepers off; VHF self-correcting Johnson + ÷3 I_latch 0.35 mA (MC 100/100, mean+3σ φ 0.819°); UHF I/Q mean+3σ 1.352° with NAND/retimer W×2 (host IQ cal required). **D7 ≤ 11.5 mA.** Next: layout updates for resized TSPC, buffers, Johnsons, ÷3 and band tops, then re-run **P2.7.4d**. Live decision log: `decisions.md`. Handoff and reproduce steps: `docs/HANDOFF.md`.
 
 Nothing in this repository has been submitted for fabrication.
 

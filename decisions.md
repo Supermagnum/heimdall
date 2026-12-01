@@ -1368,6 +1368,18 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-01 — LO divider schematic accepted (both bands)
+- Owner accepts the divider schematic for VHF and UHF; schematic work is closed. Next is layout
+  (resized TSPC, buffers, Johnsons, ÷3, band tops) then re-run P2.7.4d.
+- **VHF** [SCH]: keepers off; self-correct D1 = Q4 & (¬Q2 | Q3); ÷3 I_latch 0.35 mA; MC N = 100
+  divide 100 / 100; mean + 3σ 8-phase 0.819° ≤ ≈ 1°; I_LO ≤ 11.48 mA; hold / start-up / all-16 /
+  corners / floor PASS [`summary_vhf_div3_residual_fix.txt`].
+- **UHF** [SCH]: common-retimer path; NAND / tspc_dff_r W × 2 (NAND 2 µm, sz_r = 6, common buf
+  6 / 12 µm); MC N = 100 divide 100 / 100; mean + 3σ I / Q **1.352°** accepted (stricter 1.2°
+  target not met; host I / Q cal remains required); f_max 4.50 GHz; floor −151.3 dBc/Hz; I_LO
+  10.19 mA [`summary_uhf_iq_upsize.txt`]. Defaults and leaves set to that W × 2 sizing; `circuit.py`
+  re-binds step3 `tspc` so `TSPC_SZ` / explicit `sz=` (retimers) are not forced to sz = 2.
+
 ## 2026-12-01 — Self-correcting Johnson accepted; residual MC
 - Illegal-cycle cause confirmed (8 / 16 start states) [SCH]. VHF Johnson self-correction
   D1 = Q4 & (¬Q2 | Q3) accepted: all 16 states reach the legal cycle (≤ 5 clocks [HAND]), φ ≤ 0.017°;

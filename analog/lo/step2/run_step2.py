@@ -75,6 +75,9 @@ STANDIN = ("mb1 ", "mb2 ", "rl1 ", "rl2 ", "ib ", "ctb ", "cl1 ", "cl2 ")
 LOCAL_CKBUF = True
 CKBUF_WN1, CKBUF_WP1 = 1.0, 2.0
 CKBUF_WN2, CKBUF_WP2 = 2.0, 4.0
+# UHF common-retimer last stage 6/12 µm with W×2 retimers [decisions 2026-12-01]
+UHF_CKBUF_WN1, UHF_CKBUF_WP1 = 3.0, 6.0
+UHF_CKBUF_WN2, UHF_CKBUF_WP2 = 6.0, 12.0
 # UHF: one common retimer ckbuf (all I/Q from one clock) [decisions 2026-11-30]
 UHF_COMMON_RETIMER_CK = True
 # VHF: one buffer per FF (not shared retimer pairs) [decisions 2026-11-30]
@@ -89,9 +92,9 @@ UHF_IBUF = 0.50e-3
 # Resized TSPC W×1.5 ≈ sz3 both bands [SCH+PEX-RC]; matches tspc_dff / tspc_dff_r leaves
 TSPC_SZ = 3.0
 TSPC_SZ_VHF = TSPC_SZ  # alias
-# UHF retimer / NAND upsizing (decision 2026-12-01 residual MC) — defaults = baseline
-TSPC_SZ_R = None   # None → use TSPC_SZ for retimers
-NAND_W = 1.0       # NAND2 finger width (µm)
+# UHF retimer / NAND (accepted sch 2026-12-01): W×2 vs prior baseline
+TSPC_SZ_R = 6.0    # retimer TSPC size (ring stays TSPC_SZ)
+NAND_W = 2.0       # NAND2 finger width (µm)
 
 
 def inv(n, a, y, sup="vdg", wn=0.5, wp=1.0):
@@ -285,6 +288,11 @@ def chain(band, vdd):
     s = body + converter(out[0], out[1], "x_clk")
     if band == "uhf":
         # Core groups f1|f2 + one common retimer clock [decisions 2026-11-30]
+        # W×2 retimers: UHF ckbuf 3/6→6/12 [decisions 2026-12-01]
+        global CKBUF_WN1, CKBUF_WP1, CKBUF_WN2, CKBUF_WP2
+        _cw = (CKBUF_WN1, CKBUF_WP1, CKBUF_WN2, CKBUF_WP2)
+        CKBUF_WN1, CKBUF_WP1 = UHF_CKBUF_WN1, UHF_CKBUF_WP1
+        CKBUF_WN2, CKBUF_WP2 = UHF_CKBUF_WN2, UHF_CKBUF_WP2
         if LOCAL_CKBUF:
             s += (ckbuf("cf1", "x_clk", "x_ck_f1")
                   + ckbuf("cf2", "x_clk", "x_ck_f2"))
@@ -299,6 +307,7 @@ def chain(band, vdd):
         else:
             ck_f1 = ck_f2 = "x_clk"
             ck_r = "x_clk"
+        CKBUF_WN1, CKBUF_WP1, CKBUF_WN2, CKBUF_WP2 = _cw
         sz = TSPC_SZ
         sz_r = TSPC_SZ_R if TSPC_SZ_R is not None else TSPC_SZ
         # Johnson ÷4: q1 = NOT q2 (inverting flip-flop), q2 = q1 (inverter in front)

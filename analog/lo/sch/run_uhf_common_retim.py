@@ -39,20 +39,25 @@ CORNERS = [
 FREQS = [3.20e9, 3.84e9]
 FMAX_SWEEP = [3.20e9, 3.50e9, 3.84e9, 4.00e9, 4.20e9, 4.42e9, 4.50e9]
 
-# Escalate common-retimer last stage if 2/4 fails: (Wn1,Wp1,Wn2,Wp2)
+# Accepted sch first: last stage 6/12 µm with W×2 retimers [2026-12-01]
 BUF_OPTS = [
-    (1.0, 2.0, 2.0, 4.0),
+    (3.0, 6.0, 6.0, 12.0),
     (2.0, 4.0, 4.0, 8.0),
+    (1.0, 2.0, 2.0, 4.0),
 ]
 
 
 def setup(wn1, wp1, wn2, wp2):
-    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.30e-3, b2=4.0,
+    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.35e-3, b2=4.0,
                   vhf_tailless=True, ckdrv=1.0)
     C.L2.UHF_ALL_CML = False
     C.L2.LOCAL_CKBUF = True
     C.L2.UHF_COMMON_RETIMER_CK = True
     C.L2.TSPC_SZ = 3.0
+    C.L2.TSPC_SZ_R = 6.0
+    C.L2.NAND_W = 2.0
+    C.L2.UHF_CKBUF_WN1, C.L2.UHF_CKBUF_WP1 = wn1, wp1
+    C.L2.UHF_CKBUF_WN2, C.L2.UHF_CKBUF_WP2 = wn2, wp2
     C.L2.CKBUF_WN1, C.L2.CKBUF_WP1 = wn1, wp1
     C.L2.CKBUF_WN2, C.L2.CKBUF_WP2 = wn2, wp2
     C.L1.kick = lambda n: ""

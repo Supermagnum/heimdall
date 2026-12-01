@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. Self-corr accepted; VHF residual ÷3 fixed (I_latch **0.35 mA**) MC **100/100** PASS; UHF I/Q upsize W×2 trial mean+3σ **1.352° > 1.2°** FAIL — **stop** [`summary_vhf_div3_residual_fix.txt`, `summary_uhf_iq_upsize.txt`].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. **Divider schematic (VHF + UHF) accepted 2026-12-01** — VHF MC 100/100 (I_latch 0.35 mA, self-corr); UHF mean+3σ I/Q **1.352°** (NAND/retimer W×2) accepted with host IQ cal. Next: layout then P2.7.4d.
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -699,7 +699,7 @@ Prior mean+3σ **1.632°**. Trial NAND/tspc_dff_r W×2–3 + larger common buf
 | NAND 2 µm, sz_r=6, buf 6/12 | 1.431° | **1.352°** |
 | NAND 3 µm, sz_r=9 | 1.58–1.70° | — |
 
-Best N=100: mean **0.593°**, mean+3σ **1.352° vs ≤ 1.2° FAIL**. Divide
-100/100; f_max 4.50 GHz; floor −151.3; I_LO 10.19 mA — all else PASS.
-Defaults **not** changed (gate miss). Need larger / broader datapath scale or
-other skew cut.
+Best N=100: mean **0.593°**, mean+3σ **1.352°** (stricter 1.2° not met).
+Divide 100/100; f_max 4.50 GHz; floor −151.3; I_LO 10.19 mA. **Owner
+2026-12-01:** accept UHF schematic at W×2 (1.352°) with host IQ cal; defaults
+set to NAND 2 µm, sz_r=6, common buf 6/12 µm. Divider sch closed both bands.

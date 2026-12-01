@@ -59,6 +59,18 @@ def _load_step3():
 L3 = _load_step3()
 L2 = L3.L2
 L1 = L3.L1
+# step3 wraps tspc with forced SZ (default 2), which drops sz= kwargs and
+# ignores TSPC_SZ / TSPC_SZ_R. Re-bind so default follows TSPC_SZ and callers
+# (retimers) can pass sz= explicitly [SCH W×1.5 / UHF W×2 2026-12-01].
+L3.SZ = float(getattr(L2, "TSPC_SZ", 3.0))
+
+
+def _tspc_bind(*a, **kw):
+    default_sz = float(getattr(L2, "TSPC_SZ", L3.SZ))
+    return L3._tspc(*a, **{"sz": default_sz, **kw})
+
+
+L2.tspc = _tspc_bind
 
 
 def tail_w(i=None):

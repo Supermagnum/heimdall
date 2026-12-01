@@ -36,12 +36,14 @@ def inv_body(wn, wp, a="a", y="y", sup="vdd"):
     )
 
 
-def nand2_body(a="a", b="b", y="y", mid="mid", sup="vdd"):
+def nand2_body(a="a", b="b", y="y", mid="mid", sup="vdd", w=None):
+    if w is None:
+        w = float(getattr(C.L2, "NAND_W", 1.0))
     return (
-        f"xpa ({y} {a} {sup} {sup}) sg13_lv_pmos w=1u l=0.13u\n"
-        f"xpb ({y} {b} {sup} {sup}) sg13_lv_pmos w=1u l=0.13u\n"
-        f"xna ({y} {a} {mid} 0) sg13_lv_nmos w=1u l=0.13u\n"
-        f"xnb ({mid} {b} 0 0) sg13_lv_nmos w=1u l=0.13u\n"
+        f"xpa ({y} {a} {sup} {sup}) sg13_lv_pmos w={w:g}u l=0.13u\n"
+        f"xpb ({y} {b} {sup} {sup}) sg13_lv_pmos w={w:g}u l=0.13u\n"
+        f"xna ({y} {a} {mid} 0) sg13_lv_nmos w={w:g}u l=0.13u\n"
+        f"xnb ({mid} {b} 0 0) sg13_lv_nmos w={w:g}u l=0.13u\n"
     )
 
 
@@ -183,15 +185,22 @@ def cml_div3_vhf_body():
 
 
 def johnson_uhf_body():
-    """Johnson ÷4 + 25% retimers; f1|f2 + common retimer ck [decisions 2026-11-30]."""
+    """Johnson ÷4 + 25% retimers; W×2 retimer/NAND [decisions 2026-12-01]."""
     C.apply_knobs(i_latch=0.75e-3, b2=4.0)
     C.L2.LOCAL_CKBUF = True
     C.L2.UHF_COMMON_RETIMER_CK = True
     C.L2.TSPC_SZ = 3.0
+    C.L2.TSPC_SZ_R = 6.0
+    C.L2.NAND_W = 2.0
+    C.L2.CKBUF_WN1 = C.L2.UHF_CKBUF_WN1
+    C.L2.CKBUF_WP1 = C.L2.UHF_CKBUF_WP1
+    C.L2.CKBUF_WN2 = C.L2.UHF_CKBUF_WN2
+    C.L2.CKBUF_WP2 = C.L2.UHF_CKBUF_WP2
     s = (C.L2.ckbuf("cf1", "x_clk", "x_ck_f1")
          + C.L2.ckbuf("cf2", "x_clk", "x_ck_f2")
          + C.L2.ckbuf("cr", "x_clk", "x_ck_r"))
     sz = C.L2.TSPC_SZ
+    sz_r = C.L2.TSPC_SZ_R
     s += C.L2.tspc("f1", "x_q2", "x_ck_f1", "x_q1", sz=sz)
     s += C.L2.inv("i1", "x_q1", "x_q1b")
     s += C.L2.tspc("f2", "x_q1b", "x_ck_f2", "x_q2", sz=sz)
@@ -205,7 +214,7 @@ def johnson_uhf_body():
     for k, (a, b) in pulses.items():
         s += C.L2.nand2(f"g{k}", a, b, f"x_n{k}")
         s += C.L2.tspc(f"r{k}", f"x_n{k}", "x_ck_r", f"x_p{k}",
-                       sz=sz, pq=C.L2.PQ)
+                       sz=sz_r, pq=C.L2.PQ)
         s += f"cpl{k} (x_p{k} 0) capacitor c=20f\n"
     s = C.replace_holds(s)
     return s
@@ -218,6 +227,7 @@ def johnson_vhf_body():
     C.L2.LOCAL_CKBUF = True
     C.L2.VHF_ONE_BUF_PER_FF = True
     C.L2.TSPC_SZ = 3.0
+    C.L2.NAND_W = 1.0  # self-corr NANDs stay unit; UHF leaf is W×2
     sz = C.L2.TSPC_SZ
     s = ""
     for k in range(1, 5):
@@ -286,14 +296,16 @@ def main():
         "tspc_dff", ["d", "ck", "q", "vdg", "0"],
         tspc_body(3, 1.0, "d", "ck", "q", "vdg"),
         "tspc_dff_sz3_W1p5"))
+    # UHF retimer leaf W×2 (sz=6, pq=2) [decisions 2026-12-01]
     rows.append(write_leaf(
         "tspc_dff_r", ["d", "ck", "q", "vdg", "0"],
-        tspc_body(3, 2.0, "d", "ck", "q", "vdg"),
-        "tspc_dff_r_sz3_pq2"))
+        tspc_body(6, 2.0, "d", "ck", "q", "vdg"),
+        "tspc_dff_r_sz6_pq2_nokeep"))
+    C.L2.NAND_W = 2.0
     rows.append(write_leaf(
         "lo_nand2", ["a", "b", "y", "vdg", "0"],
-        nand2_body("a", "b", "y", "mid", "vdg"),
-        "lo_nand2"))
+        nand2_body("a", "b", "y", "mid", "vdg", w=2.0),
+        "lo_nand2_w2"))
     for tag, wn, wp in (("05_1", 0.5, 1), ("1_2", 1, 2), ("2_4", 2, 4),
                         ("3_6", 3, 6), ("4_8", 4, 8), ("9_18", 9, 18)):
         rows.append(write_inv_leaf(tag, wn, wp))
@@ -323,7 +335,7 @@ def main():
     rows.append(write_leaf(
         "lo_johnson_uhf",
         ["x_clk", "x_p0", "x_p1", "x_p2", "x_p3", "vdg", "0"],
-        juh, "lo_johnson_uhf_div4_25pct"))
+        juh, "lo_johnson_uhf_div4_Wx2"))
 
     jvh = johnson_vhf_body()
     rows.append(write_leaf(
