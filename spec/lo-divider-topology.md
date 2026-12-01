@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. Keepers off; VHF Johnson **self-correct** D1=Q4&(~Q2|Q3): all-16 / start-up / hold / corners **PASS**; VHF MC **96/100** FAIL; UHF MC divide 100/100 but mean+3σ I/Q **1.632° > 1.5°** FAIL [`summary_vhf_selfcorr_verify.txt`].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. Self-corr accepted; VHF residual ÷3 fixed (I_latch **0.35 mA**) MC **100/100** PASS; UHF I/Q upsize W×2 trial mean+3σ **1.352° > 1.2°** FAIL — **stop** [`summary_vhf_div3_residual_fix.txt`, `summary_uhf_iq_upsize.txt`].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -664,5 +664,42 @@ Source: `summary_vhf_selfcorr_verify.txt`. Keepers remain off.
 | VHF MC N=100 ss | divide **96/100** FAIL; mean+3σ φ **0.825° ≤ 1°** |
 | UHF MC N=100 ss | divide **100/100**; mean+3σ I/Q **1.632° > 1.5°** FAIL |
 
-**Decision needed:** VHF residual 4/100 (self-corr under MM?); UHF tighten
-mean+3σ (retiming / host cal already required). Layout still blocked on yield.
+**Decision needed:** see §21 (VHF residual closed; UHF I/Q still open).
+
+## 21. Residual MC — ÷3 fix + UHF I/Q upsize (2026-12-01) [SCH]
+
+### VHF residual (seeds 41 / 57 / 59 / 86)
+
+Waveforms: ÷3 fo **1.05–1.20 GHz** vs **1.40** (wrong mode); swing OK; Johnson
+self-corr on legal codes but LO rate wrong [`summary_vhf_residual_bisect.txt`].
+
+Bisection: removing MM from **÷3 only** restores all 4 seeds; corr / johnson /
+retimers do not.
+
+**Fix:** VHF_I_LATCH **0.30 → 0.35 mA** [SCH]. Leaves `cml_div3_vhf` /
+`cml_latch_vhf_tl` regenerated.
+
+| Gate | Result |
+|---|---|
+| 4 seeds | **PASS** |
+| All 16 starts | **16/16** |
+| Corners ±30% | **PASS** |
+| Floor | −158.9 ≤ −150 **PASS** |
+| MC N=100 | **100/100**; mean+3σ **0.819° ≤ 1°**; I_LO **11.48 ≤ 11.5** |
+| Rule-of-3 | ≤ 3.0% [HAND] |
+
+### UHF I/Q upsizing
+
+Prior mean+3σ **1.632°**. Trial NAND/tspc_dff_r W×2–3 + larger common buf
+[`summary_uhf_iq_upsize.txt`]:
+
+| Size | N=20 m3 | N=100 m3 |
+|---|---:|---:|
+| baseline (prior) | — | 1.632° |
+| NAND 2 µm, sz_r=6, buf 6/12 | 1.431° | **1.352°** |
+| NAND 3 µm, sz_r=9 | 1.58–1.70° | — |
+
+Best N=100: mean **0.593°**, mean+3σ **1.352° vs ≤ 1.2° FAIL**. Divide
+100/100; f_max 4.50 GHz; floor −151.3; I_LO 10.19 mA — all else PASS.
+Defaults **not** changed (gate miss). Need larger / broader datapath scale or
+other skew cut.
