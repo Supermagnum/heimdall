@@ -1368,6 +1368,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-01 — VHF Johnson self-correction
+- Without keepers: UHF Johnson ÷4 (4 states, all legal) passes start-up 20 / 20 and MC 100 / 100; VHF
+  Johnson ÷8 (16 states, 8 legal) fails start-up 11 / 20 and MC 63 / 100 [SCH] — consistent with lock-in
+  to the illegal cycle. D15 en_lodiv biases the CML only; it does not reset the Johnson.
+- VHF Johnson becomes self-correcting (one feedback gate steering illegal states into the legal
+  cycle); retimers keep the 8 phases aligned. Keepers stay removed.
+- Hold margin without keepers is measured with a working test bench (lowest Johnson clock,
+  ff / 125 °C).
+- MC phase gates use mean + 3σ (N = 100), not the maximum sample: I / Q ≤ 1.5°, 8-phase ≤ ≈ 1°.
+
 ## 2026-12-01 — TSPC keepers removed
 - VHF MC division failures traced by mismatch bisection to the TSPC keepers (staticizers) in the
   Johnson (W = 0.15 µm, |ΔVt| 50–100 mV) [SCH]; ÷3 healthy (earlier "÷3 dead" was a single-ended

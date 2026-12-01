@@ -79,6 +79,8 @@ CKBUF_WN2, CKBUF_WP2 = 2.0, 4.0
 UHF_COMMON_RETIMER_CK = True
 # VHF: one buffer per FF (not shared retimer pairs) [decisions 2026-11-30]
 VHF_ONE_BUF_PER_FF = True
+# Self-correcting VHF Johnson: D1=Q4&(Q2|Q3) [decisions 2026-12-01]
+VHF_SELF_CORR = True
 # UHF all-CML kept in history only; default off (Johnson D13) [decisions 2026-11-29]
 UHF_ALL_CML = False
 UHF_I2 = 0.50e-3
@@ -334,10 +336,22 @@ def chain(band, vdd):
     else:
         ck_f = {k: "x_clk" for k in range(1, 5)}
         ck_ra = ck_rb = {k: "x_clk" for k in range(1, 5)}
-    s += tspc("f1", "x_q4", ck_f[1], "x_q1", sz=sz)
+    # TSPC is inverting: with D1=Q4, Di=~Q{i-1} → classic Johnson
+    # Q1'=~Q4, Q2'=Q1, Q3'=Q2, Q4'=Q3. Two 8-cycles without correction.
+    if VHF_SELF_CORR:
+        s += tspc("f1", "x_d1", ck_f[1], "x_q1", sz=sz)
+    else:
+        s += tspc("f1", "x_q4", ck_f[1], "x_q1", sz=sz)
     for k in range(2, 5):
         s += (inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
               + tspc(f"f{k}", f"x_d{k}", ck_f[k], f"x_q{k}", sz=sz))
+    if VHF_SELF_CORR:
+        # D1 = Q4 & (Q2 | Q3) → Q1' = NAND(Q4, Q2|Q3); ≤5 clocks to legal [HAND]
+        s += (inv("cor2", "x_q2", "x_qc2b")
+              + inv("cor3", "x_q3", "x_qc3b")
+              + nand2("cor1", "x_qc2b", "x_qc3b", "x_or23")
+              + nand2("cor2n", "x_q4", "x_or23", "x_d1n")
+              + inv("cord", "x_d1n", "x_d1"))
     names, ideal = [], {}
     for k in range(1, 5):
         s += inv(f"o{k}", f"x_q{k}", f"x_q{k}b")

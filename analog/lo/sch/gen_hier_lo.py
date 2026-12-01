@@ -212,7 +212,7 @@ def johnson_uhf_body():
 
 
 def johnson_vhf_body():
-    """Johnson ÷8; one 2/4 µm ckbuf per FF [decisions 2026-11-30]."""
+    """Johnson ÷8 self-correcting; one 2/4 µm ckbuf per FF [2026-12-01]."""
     C.apply_knobs(i_latch=0.30e-3, vhf_i_latch=0.30e-3, b2=4.0,
                   vhf_tailless=True)
     C.L2.LOCAL_CKBUF = True
@@ -224,10 +224,16 @@ def johnson_vhf_body():
         s += C.L2.ckbuf(f"cf{k}", "x_clk", f"x_ck_f{k}")
         s += C.L2.ckbuf(f"cra{k}", "x_clk", f"x_ck_ra{k}")
         s += C.L2.ckbuf(f"crb{k}", "x_clk", f"x_ck_rb{k}")
-    s += C.L2.tspc("f1", "x_q4", "x_ck_f1", "x_q1", sz=sz)
+    # D1 = Q4 & (Q2|Q3); inverting TSPC → Q1' = NAND(Q4, Q2|Q3) [HAND]
+    s += C.L2.tspc("f1", "x_d1", "x_ck_f1", "x_q1", sz=sz)
     for k in range(2, 5):
         s += C.L2.inv(f"i{k}", f"x_q{k-1}", f"x_d{k}")
         s += C.L2.tspc(f"f{k}", f"x_d{k}", f"x_ck_f{k}", f"x_q{k}", sz=sz)
+    s += (C.L2.inv("cor2", "x_q2", "x_qc2b")
+         + C.L2.inv("cor3", "x_q3", "x_qc3b")
+         + C.L2.nand2("cor1", "x_qc2b", "x_qc3b", "x_or23")
+         + C.L2.nand2("cor2n", "x_q4", "x_or23", "x_d1n")
+         + C.L2.inv("cord", "x_d1n", "x_d1"))
     for k in range(1, 5):
         s += C.L2.inv(f"o{k}", f"x_q{k}", f"x_q{k}b")
         s += C.L2.tspc(f"r{k}a", f"x_q{k}b", f"x_ck_ra{k}", f"x_r{k}", sz=sz)
