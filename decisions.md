@@ -1368,6 +1368,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-01 — Self-correcting Johnson accepted; residual MC
+- Illegal-cycle cause confirmed (8 / 16 start states) [SCH]. VHF Johnson self-correction
+  D1 = Q4 & (¬Q2 | Q3) accepted: all 16 states reach the legal cycle (≤ 5 clocks [HAND]), φ ≤ 0.017°;
+  hold margin ≥ 0.545 V at the lowest clock, ff / ss 125 °C; start-up 20 / 20; corners, floors and current
+  pass (I_LO ≤ 10.99 mA).
+- VHF MC 96 / 100 (seeds 41, 57, 59, 86): diagnosed by waveforms and per-block mismatch bisection (the
+  correction gate as its own block); gate stays 100 / 100.
+- UHF MC I / Q mean + 3σ 1.632° against 1.5°: retimer / NAND path upsized (≈ W × 2–3) to mean + 3σ
+  ≤ ≈ 1.2°; retimer-buffer load and current (≤ 11.5 mA) re-checked. The gate is not relaxed.
+
 ## 2026-12-01 — VHF Johnson self-correction
 - Without keepers: UHF Johnson ÷4 (4 states, all legal) passes start-up 20 / 20 and MC 100 / 100; VHF
   Johnson ÷8 (16 states, 8 legal) fails start-up 11 / 20 and MC 63 / 100 [SCH] — consistent with lock-in
