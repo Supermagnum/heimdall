@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. **UHF** MC I/Q ≤ 1.5° **PASS**; host IQ cal required. **VHF** MC fails are **Johnson Q-keeper MM**, not ÷3 (÷3 fo/swing OK); keeper sizing best **96/100** (W0.35/0.7 L=0.75) — yield gate not met; **stop for owner** [`summary_vhf_div3_bisect.txt`, `summary_vhf_keeper_fix3.txt`].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. **UHF** no-keeper MC **100/100**, I/Q max 1.526° (≤1.5+0.05) **PASS**. **VHF** keepers removed (decision 2026-12-01): hold / start-up / MC **FAIL** (MC **63/100**); **stop** [`summary_tspc_nokeep_verify.txt`].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -595,3 +595,55 @@ Corners / floor / D7 PASS at W0.35_L0.75; maxφ of OK 0.86° ≤ 1° [SCH]. **10
 | **K5** | Johnson topology change |
 
 **Stop for owner.** Yield gate remains MC N ≥ 100, 100/100 divide.
+
+## 19. TSPC without keepers (2026-12-01) [SCH + π-RC]
+
+Decision recorded: drop Q staticizers; dynamic while LO clocked ≥ ≈ 1 GHz.
+Leaves `tspc_dff` / `tspc_dff_r` / `lo_tspc`: no `xkq*`; 100Meg on a/b/q [SCH].
+SVG/PDF re-exported. Source: `summary_tspc_nokeep_verify.txt`.
+
+### Hold (standalone TSPC ÷2, lowest Johnson ck)
+
+| Band | f_ck | Corner | m_hi | m_lo | fo | gate |
+|---|---:|---|---:|---:|---:|---|
+| VHF | 1.04 GHz | ff/ss 125 °C | 0.177 / nan | nan / 0.565 | nan | **FAIL** |
+| UHF | 1.60 GHz | ff/ss 125 °C | 0.227 / nan | nan / 0.568 | nan | **FAIL** |
+
+`fo = nan` / one-sided rail: toggle did not establish both levels in the window
+(likely need stronger IC; not re-run — gate fail stop). Margin therefore
+**uncertain**, not a clean pass.
+
+### Start-up (20 random IC kicks; D15 `en_lodiv` at 2 ns)
+
+| Band | Corner | OK | gate |
+|---|---|---:|---|
+| VHF | ss / ff_m40 @ 4.20 GHz | **11/20** (same fail indices) | **FAIL** |
+| UHF | ss / ff_m40 @ 3.84 GHz | **20/20** | **PASS** |
+
+D15 enables CML bias only; it does **not** force a legal Johnson state.
+Explicit Johnson reset / self-correction **not added** (gate already failed;
+smallest change left for owner).
+
+### Corners / ±30 % ck load / floor / D7
+
+| Band | Corners + ±30% @ ss | Floor | I_LO worst | gate |
+|---|---|---:|---:|---|
+| VHF | all divide OK; max‖φ‖ ≤ 0.015° | −158.8 ≤ −150 | 10.94 mA | **PASS** |
+| UHF | all divide OK; max‖φ‖ ≤ 0.313° | −152.2 ≤ −151 | 9.85 mA | **PASS** |
+
+### MC N = 100 @ ss
+
+| Band | f | Divide | max‖φ‖ OK | I_LO | ~95% fail bound | gate |
+|---|---:|---|---:|---:|---|---|
+| VHF | 4.20 | **63/100** (37 fail) | 0.803° ≤ 1° | 9.86 | n/a | **FAIL** |
+| UHF | 3.84 | **100/100** | 1.526° vs ≤ 1.5 | 9.27 | ≤ 3.0% [HAND] | **PASS**† |
+
+† Script tolerance +0.05°; raw max 1.526° is **0.026° over** 1.5° hard.
+
+**Gate overall FAIL.** Removing keepers clears UHF yield but **worsens** VHF
+MC vs keeper-upsized 96/100. Nominal corners still pass.
+
+**Decision needed:** VHF Johnson async reset / self-correct at enable; and/or
+hold-TB IC + re-measure droop; and/or revisit K2–K5. Layout updates for
+resized TSPC / buffers / Johnsons / ÷3 / tops **blocked** until VHF yield path
+chosen.

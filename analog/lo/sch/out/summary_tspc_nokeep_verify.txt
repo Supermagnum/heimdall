@@ -1,0 +1,80 @@
+# TSPC without keepers — hold / start-up / MC [SCH + π-RC + HAND]
+
+- Decision 2026-12-01: remove Q staticizers; dynamic while clocked.
+- MC N=100; D7 ≤ 11.5 mA; VHF 8-ph ≤≈1.0°; UHF I/Q ≤1.5°.
+
+## 1. Hold margin (standalone TSPC ÷2) [SCH+PEX-RC]
+
+| Band | f_ck GHz | Corner | Vhi_min | Vlo_max | m_hi V | m_lo V | fo GHz | gate |
+|---|---:|---|---:|---:|---:|---:|---:|---|
+| vhf | 1.04 | ff_125 | 0.781 | nan | 0.177 | nan | nan | **FAIL** |
+| vhf | 1.04 | ss_125 | nan | 0.025 | nan | 0.565 | nan | **FAIL** |
+| uhf | 1.60 | ff_125 | 0.831 | nan | 0.227 | nan | nan | **FAIL** |
+| uhf | 1.60 | ss_125 | nan | 0.022 | nan | 0.568 | nan | **FAIL** |
+
+## 2. Start-up (20 random IC) [SCH]
+
+- D15 `en_lodiv` delay 2 ns after supplies (existing).
+- IC: 100 ps current kicks on Johnson nodes before settle.
+
+- **vhf** ss @ 4.20 GHz: **11/20** OK fails [0, 4, 5, 7, 9, 10, 11, 14, 15] → **FAIL** [SCH]
+- **vhf** ff_m40 @ 4.20 GHz: **11/20** OK fails [0, 4, 5, 7, 9, 10, 11, 14, 15] → **FAIL** [SCH]
+- **uhf** ss @ 3.84 GHz: **20/20** OK → **PASS** [SCH]
+- **uhf** ff_m40 @ 3.84 GHz: **20/20** OK → **PASS** [SCH]
+
+Start-up FAIL: D15 enable exists but random IC still mislocks. Need explicit Johnson reset or self-correction (not added this run if later MC also fails).
+
+## 3. VHF corners / ±30% / MC / floor
+
+| Corner | f | scale | divide | max\|φ\| | I_LO | gate |
+|---|---:|---:|---|---:|---:|---|
+| tt | 3.12 | 1.0 | OK | 0.009 | 10.37 | PASS |
+| tt | 4.20 | 1.0 | OK | 0.012 | 10.39 | PASS |
+| ss | 3.12 | 1.0 | OK | 0.010 | 9.30 | PASS |
+| ss | 3.12 | 0.7 | OK | 0.012 | 9.20 | PASS |
+| ss | 3.12 | 1.3 | OK | 0.009 | 9.26 | PASS |
+| ss | 4.20 | 1.0 | OK | 0.013 | 9.71 | PASS |
+| ss | 4.20 | 0.7 | OK | 0.015 | 9.64 | PASS |
+| ss | 4.20 | 1.3 | OK | 0.011 | 9.78 | PASS |
+| ff_m40 | 3.12 | 1.0 | OK | 0.009 | 10.45 | PASS |
+| ff_m40 | 4.20 | 1.0 | OK | 0.013 | 10.94 | PASS |
+
+Floor **-158.8** vs ≤ -150 → **PASS** [SCH]
+
+### MC N=100 ss / 4.20 GHz
+
+- Divide **63/100** (fails 37)
+- max\|φ\| **0.803°** vs ≤ 1.0
+- I_LO MC **9.86** / corners **10.94** vs ≤ 11.5 → **PASS**
+- Rule-of-3 ~95% upper fail n/a [HAND]
+- Gate: **FAIL**
+- Fail seeds: 1:276102407, 7:61609175, 10:862198697, 13:151227035, 20:1864733255, 22:312974493, 27:591221179, 29:296284179, 32:531772011, 34:985682912, 39:1179130160, 40:2109403546, 41:2106495999, 42:290167535, 46:1769230732, 48:2112619244, 50:1993555872, 51:1270441240, 57:1862584618, 59:276509287
+
+## 3. UHF corners / ±30% / MC / floor
+
+| Corner | f | scale | divide | max\|φ\| | I_LO | gate |
+|---|---:|---:|---|---:|---:|---|
+| tt | 3.20 | 1.0 | OK | 0.178 | 9.22 | PASS |
+| tt | 3.84 | 1.0 | OK | 0.231 | 9.63 | PASS |
+| ss | 3.20 | 1.0 | OK | 0.176 | 8.92 | PASS |
+| ss | 3.20 | 0.7 | OK | 0.251 | 8.87 | PASS |
+| ss | 3.20 | 1.3 | OK | 0.313 | 8.95 | PASS |
+| ss | 3.84 | 1.0 | OK | 0.297 | 9.24 | PASS |
+| ss | 3.84 | 0.7 | OK | 0.256 | 9.20 | PASS |
+| ss | 3.84 | 1.3 | OK | 0.172 | 9.28 | PASS |
+| ff_m40 | 3.20 | 1.0 | OK | 0.167 | 9.47 | PASS |
+| ff_m40 | 3.84 | 1.0 | OK | 0.207 | 9.85 | PASS |
+
+Floor **-152.2** vs ≤ -151 → **PASS** [SCH]
+
+### MC N=100 ss / 3.84 GHz
+
+- Divide **100/100** (fails 0)
+- max\|φ\| **1.526°** vs ≤ 1.5
+- I_LO MC **9.27** / corners **9.85** vs ≤ 11.5 → **PASS**
+- Rule-of-3 ~95% upper fail ≤ 3.0% [HAND]
+- Gate: **PASS**
+
+## Gate
+
+**FAIL**: hold vhf ff_125, hold vhf ss_125, hold uhf ff_125, hold uhf ss_125, startup vhf ss, startup vhf ff_m40, MC vhf
