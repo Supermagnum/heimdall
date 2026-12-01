@@ -170,7 +170,7 @@ def cml_dff_uhf_body():
 
 def cml_div3_vhf_body():
     """VHF ÷3: NOR + two DFFs of tail-less latches [SCH]."""
-    C.apply_knobs(i_latch=0.30e-3, vhf_i_latch=0.30e-3, k=1.5, swing=0.5,
+    C.apply_knobs(i_latch=0.35e-3, vhf_i_latch=0.35e-3, k=1.5, swing=0.5,
                   vhf_tailless=True)
     i, rl, w = C.L1.cml_params(0.30e-3, 1.2)
     C.L1.VARIANT["k"] = 1.5
@@ -213,7 +213,7 @@ def johnson_uhf_body():
 
 def johnson_vhf_body():
     """Johnson ÷8 self-correcting; one 2/4 µm ckbuf per FF [2026-12-01]."""
-    C.apply_knobs(i_latch=0.30e-3, vhf_i_latch=0.30e-3, b2=4.0,
+    C.apply_knobs(i_latch=0.35e-3, vhf_i_latch=0.35e-3, b2=4.0,
                   vhf_tailless=True)
     C.L2.LOCAL_CKBUF = True
     C.L2.VHF_ONE_BUF_PER_FF = True
@@ -261,8 +261,8 @@ def build_flat_from_leaves(band: str) -> str:
     must set I_LATCH to the band current before any cml_params call (the
     patched lambda ignores its i argument).
     """
-    C.apply_knobs(i_latch=0.75e-3 if band == "uhf" else 0.30e-3,
-                  vhf_i_latch=0.30e-3, b2=4.0, vhf_tailless=True)
+    C.apply_knobs(i_latch=0.75e-3 if band == "uhf" else 0.35e-3,
+                  vhf_i_latch=0.35e-3, b2=4.0, vhf_tailless=True)
     body, *_rest = C.build_band_body(band, 1.2)
     return body
 

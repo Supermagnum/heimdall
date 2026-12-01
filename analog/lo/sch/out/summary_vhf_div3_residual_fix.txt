@@ -1,0 +1,36 @@
+# VHF ÷3 residual fix screen [SCH]
+
+- Culprit: ÷3 MM (wrong fo); self-corr on; keepers off.
+- Seeds [2106495999, 1862584618, 276509287, 1561210571].
+
+- **I0.35**: bad none
+
+## Chosen `I0.35` — corners / MC
+
+| Corner | f | divide | max\|φ\| | I_LO | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.12 | OK | 0.011 | 10.38 | PASS |
+| tt | 4.20 | OK | 0.015 | 10.86 | PASS |
+| ss | 3.12 | OK | 0.013 | 9.70 | PASS |
+| ss | 3.12 | OK | 0.014 | 9.67 | PASS |
+| ss | 3.12 | OK | 0.012 | 9.63 | PASS |
+| ss | 4.20 | OK | 0.017 | 10.04 | PASS |
+| ss | 4.20 | OK | 0.018 | 9.98 | PASS |
+| ss | 4.20 | OK | 0.015 | 10.11 | PASS |
+| ff_m40 | 3.12 | OK | 0.011 | 10.84 | PASS |
+| ff_m40 | 4.20 | OK | 0.014 | 11.48 | PASS |
+
+Floor **-158.9** vs ≤ -150 → **PASS**
+
+All-16: **16/16**
+
+### MC N=100
+
+- Divide **100/100**
+- mean+3σ **0.819°** vs ≤ 1.0
+- I_LO **11.48** vs ≤ 11.5
+- Rule-of-3 ≤ 3.0% [HAND] if 100/100
+
+## Gate
+
+**PASS** chosen={'name': 'I0.35', 'vhf_i_latch': 0.00035}

@@ -18,7 +18,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 # 0.5 mA MOSFET-tail chain fails UHF/VHF ss @ 125 °C (Johnson miscount /
 # dead outputs). 0.75 mA restores ÷N and phase at ss [SCH out_a2_fix].
 I_LATCH = 0.75e-3          # UHF ÷2 (floor / ss)
-VHF_I_LATCH = 0.30e-3      # VHF ÷3 tailless (sized a3; D7 PASS)
+VHF_I_LATCH = 0.35e-3      # VHF ÷3 tailless; 0.30→0.35 clears residual MM [SCH]
 SWING = 0.5
 K_REGEN = 1.5
 B2 = 4.0

@@ -38,7 +38,7 @@ FREQS = [3.12e9, 4.20e9]
 
 
 def setup():
-    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.30e-3, b2=4.0,
+    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.35e-3, b2=4.0,
                   vhf_tailless=True, ckdrv=1.0)
     C.L2.UHF_ALL_CML = False
     C.L2.LOCAL_CKBUF = True

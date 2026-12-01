@@ -1,0 +1,50 @@
+** sch_path: /foss/designs/analog/lo/sch/cml_div3_vhf.sch
+**.subckt cml_div3_vhf ckp ckn q2p q2n vref nb_lo vdv 0
+*.iopin ckp
+*.iopin ckn
+*.iopin q2p
+*.iopin q2n
+*.iopin vref
+*.iopin nb_lo
+*.iopin vdv
+*.iopin 0
+rgp vdv orp 1666.7
+rgn vdv orn 1666.7
+Xmga orn q1p tg 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmgb orn q2p tg 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmgr orp vref tg 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmtg tg nb_lo 0 0 sg13_lv_nmos w=6u l=0.13u ng=1 m=1 mm_ok=1
+rlamp vdv map 1666.7
+rlamn vdv man 1666.7
+Xmam1 man orn s1am 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmam2 map orp s1am 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmam3 man map s2am 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmam4 map man s2am 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmam5 s1am ckp 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmam6 s2am ckn 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+rlasp vdv q1p 1666.7
+rlasn vdv q1n 1666.7
+Xmas1 q1n map s1as 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmas2 q1p man s1as 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmas3 q1n q1p s2as 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmas4 q1p q1n s2as 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmas5 s1as ckn 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmas6 s2as ckp 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+rlbmp vdv mbp 1666.7
+rlbmn vdv mbn 1666.7
+Xmbm1 mbn q1p s1bm 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmbm2 mbp q1n s1bm 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmbm3 mbn mbp s2bm 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmbm4 mbp mbn s2bm 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmbm5 s1bm ckp 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmbm6 s2bm ckn 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+rlbsp vdv q2p 1666.7
+rlbsn vdv q2n 1666.7
+Xmbs1 q2n mbp s1bs 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmbs2 q2p mbn s1bs 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmbs3 q2n q2p s2bs 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmbs4 q2p q2n s2bs 0 sg13_lv_nmos w=4.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmbs5 s1bs ckn 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+Xmbs6 s2bs ckp 0 0 sg13_lv_nmos w=3.00u l=0.13u ng=1 m=1 mm_ok=1
+**.ends
+.end

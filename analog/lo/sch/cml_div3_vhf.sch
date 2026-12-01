@@ -13,9 +13,9 @@ C {devices/iopin.sym} -200 -240 0 0 {name=nb_lo lab=nb_lo}
 C {devices/iopin.sym} -200 -280 0 0 {name=vdv lab=vdv}
 C {devices/iopin.sym} -200 -320 0 0 {name=0 lab=0}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=cml_div3_vhf_tl_0p30}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=cml_div3_vhf_tl_0p35}
 C {devices/res.sym} 0 0 0 0 {name=rgp
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -26,7 +26,7 @@ C {devices/lab_pin.sym} 0 -30 0 0 {name=p1 sig_type=std_logic lab=vdv}
 N 0 30 0 30 {lab=orp}
 C {devices/lab_pin.sym} 0 30 0 0 {name=p2 sig_type=std_logic lab=orp}
 C {devices/res.sym} 220 0 0 0 {name=rgn
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -37,7 +37,7 @@ C {devices/lab_pin.sym} 220 -30 0 0 {name=p3 sig_type=std_logic lab=vdv}
 N 220 30 220 30 {lab=orn}
 C {devices/lab_pin.sym} 220 30 0 0 {name=p4 sig_type=std_logic lab=orn}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=mga
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -53,7 +53,7 @@ C {devices/lab_pin.sym} 460 30 0 0 {name=p7 sig_type=std_logic lab=tg}
 N 460 0 460 0 {lab=0}
 C {devices/lab_pin.sym} 460 0 0 0 {name=p8 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=mgb
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -69,7 +69,7 @@ C {devices/lab_pin.sym} 680 30 0 0 {name=p11 sig_type=std_logic lab=tg}
 N 680 0 680 0 {lab=0}
 C {devices/lab_pin.sym} 680 0 0 0 {name=p12 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 880 0 0 0 {name=mgr
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -85,7 +85,7 @@ C {devices/lab_pin.sym} 900 30 0 0 {name=p15 sig_type=std_logic lab=tg}
 N 900 0 900 0 {lab=0}
 C {devices/lab_pin.sym} 900 0 0 0 {name=p16 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1100 0 0 0 {name=mtg
-w=6u
+w=7u
 l=0.13u
 ng=1
 m=1
@@ -101,7 +101,7 @@ C {devices/lab_pin.sym} 1120 30 0 0 {name=p19 sig_type=std_logic lab=0}
 N 1120 0 1120 0 {lab=0}
 C {devices/lab_pin.sym} 1120 0 0 0 {name=p20 sig_type=std_logic lab=0}
 C {devices/res.sym} 0 120 0 0 {name=rlamp
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -112,7 +112,7 @@ C {devices/lab_pin.sym} 0 90 0 0 {name=p21 sig_type=std_logic lab=vdv}
 N 0 150 0 150 {lab=map}
 C {devices/lab_pin.sym} 0 150 0 0 {name=p22 sig_type=std_logic lab=map}
 C {devices/res.sym} 220 120 0 0 {name=rlamn
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -123,7 +123,7 @@ C {devices/lab_pin.sym} 220 90 0 0 {name=p23 sig_type=std_logic lab=vdv}
 N 220 150 220 150 {lab=man}
 C {devices/lab_pin.sym} 220 150 0 0 {name=p24 sig_type=std_logic lab=man}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 120 0 0 {name=mam1
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -139,7 +139,7 @@ C {devices/lab_pin.sym} 460 150 0 0 {name=p27 sig_type=std_logic lab=s1am}
 N 460 120 460 120 {lab=0}
 C {devices/lab_pin.sym} 460 120 0 0 {name=p28 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 120 0 0 {name=mam2
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -155,7 +155,7 @@ C {devices/lab_pin.sym} 680 150 0 0 {name=p31 sig_type=std_logic lab=s1am}
 N 680 120 680 120 {lab=0}
 C {devices/lab_pin.sym} 680 120 0 0 {name=p32 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 880 120 0 0 {name=mam3
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -171,7 +171,7 @@ C {devices/lab_pin.sym} 900 150 0 0 {name=p35 sig_type=std_logic lab=s2am}
 N 900 120 900 120 {lab=0}
 C {devices/lab_pin.sym} 900 120 0 0 {name=p36 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1100 120 0 0 {name=mam4
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -187,7 +187,7 @@ C {devices/lab_pin.sym} 1120 150 0 0 {name=p39 sig_type=std_logic lab=s2am}
 N 1120 120 1120 120 {lab=0}
 C {devices/lab_pin.sym} 1120 120 0 0 {name=p40 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 240 0 0 {name=mam5
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -203,7 +203,7 @@ C {devices/lab_pin.sym} 20 270 0 0 {name=p43 sig_type=std_logic lab=0}
 N 20 240 20 240 {lab=0}
 C {devices/lab_pin.sym} 20 240 0 0 {name=p44 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 220 240 0 0 {name=mam6
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -219,7 +219,7 @@ C {devices/lab_pin.sym} 240 270 0 0 {name=p47 sig_type=std_logic lab=0}
 N 240 240 240 240 {lab=0}
 C {devices/lab_pin.sym} 240 240 0 0 {name=p48 sig_type=std_logic lab=0}
 C {devices/res.sym} 440 240 0 0 {name=rlasp
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -230,7 +230,7 @@ C {devices/lab_pin.sym} 440 210 0 0 {name=p49 sig_type=std_logic lab=vdv}
 N 440 270 440 270 {lab=q1p}
 C {devices/lab_pin.sym} 440 270 0 0 {name=p50 sig_type=std_logic lab=q1p}
 C {devices/res.sym} 660 240 0 0 {name=rlasn
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -241,7 +241,7 @@ C {devices/lab_pin.sym} 660 210 0 0 {name=p51 sig_type=std_logic lab=vdv}
 N 660 270 660 270 {lab=q1n}
 C {devices/lab_pin.sym} 660 270 0 0 {name=p52 sig_type=std_logic lab=q1n}
 C {sg13g2_pr/sg13_lv_nmos.sym} 880 240 0 0 {name=mas1
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -257,7 +257,7 @@ C {devices/lab_pin.sym} 900 270 0 0 {name=p55 sig_type=std_logic lab=s1as}
 N 900 240 900 240 {lab=0}
 C {devices/lab_pin.sym} 900 240 0 0 {name=p56 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1100 240 0 0 {name=mas2
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -273,7 +273,7 @@ C {devices/lab_pin.sym} 1120 270 0 0 {name=p59 sig_type=std_logic lab=s1as}
 N 1120 240 1120 240 {lab=0}
 C {devices/lab_pin.sym} 1120 240 0 0 {name=p60 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 360 0 0 {name=mas3
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -289,7 +289,7 @@ C {devices/lab_pin.sym} 20 390 0 0 {name=p63 sig_type=std_logic lab=s2as}
 N 20 360 20 360 {lab=0}
 C {devices/lab_pin.sym} 20 360 0 0 {name=p64 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 220 360 0 0 {name=mas4
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -305,7 +305,7 @@ C {devices/lab_pin.sym} 240 390 0 0 {name=p67 sig_type=std_logic lab=s2as}
 N 240 360 240 360 {lab=0}
 C {devices/lab_pin.sym} 240 360 0 0 {name=p68 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 360 0 0 {name=mas5
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -321,7 +321,7 @@ C {devices/lab_pin.sym} 460 390 0 0 {name=p71 sig_type=std_logic lab=0}
 N 460 360 460 360 {lab=0}
 C {devices/lab_pin.sym} 460 360 0 0 {name=p72 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 360 0 0 {name=mas6
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -337,7 +337,7 @@ C {devices/lab_pin.sym} 680 390 0 0 {name=p75 sig_type=std_logic lab=0}
 N 680 360 680 360 {lab=0}
 C {devices/lab_pin.sym} 680 360 0 0 {name=p76 sig_type=std_logic lab=0}
 C {devices/res.sym} 880 360 0 0 {name=rlbmp
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -348,7 +348,7 @@ C {devices/lab_pin.sym} 880 330 0 0 {name=p77 sig_type=std_logic lab=vdv}
 N 880 390 880 390 {lab=mbp}
 C {devices/lab_pin.sym} 880 390 0 0 {name=p78 sig_type=std_logic lab=mbp}
 C {devices/res.sym} 1100 360 0 0 {name=rlbmn
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -359,7 +359,7 @@ C {devices/lab_pin.sym} 1100 330 0 0 {name=p79 sig_type=std_logic lab=vdv}
 N 1100 390 1100 390 {lab=mbn}
 C {devices/lab_pin.sym} 1100 390 0 0 {name=p80 sig_type=std_logic lab=mbn}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 480 0 0 {name=mbm1
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -375,7 +375,7 @@ C {devices/lab_pin.sym} 20 510 0 0 {name=p83 sig_type=std_logic lab=s1bm}
 N 20 480 20 480 {lab=0}
 C {devices/lab_pin.sym} 20 480 0 0 {name=p84 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 220 480 0 0 {name=mbm2
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -391,7 +391,7 @@ C {devices/lab_pin.sym} 240 510 0 0 {name=p87 sig_type=std_logic lab=s1bm}
 N 240 480 240 480 {lab=0}
 C {devices/lab_pin.sym} 240 480 0 0 {name=p88 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 480 0 0 {name=mbm3
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -407,7 +407,7 @@ C {devices/lab_pin.sym} 460 510 0 0 {name=p91 sig_type=std_logic lab=s2bm}
 N 460 480 460 480 {lab=0}
 C {devices/lab_pin.sym} 460 480 0 0 {name=p92 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 480 0 0 {name=mbm4
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -423,7 +423,7 @@ C {devices/lab_pin.sym} 680 510 0 0 {name=p95 sig_type=std_logic lab=s2bm}
 N 680 480 680 480 {lab=0}
 C {devices/lab_pin.sym} 680 480 0 0 {name=p96 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 880 480 0 0 {name=mbm5
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -439,7 +439,7 @@ C {devices/lab_pin.sym} 900 510 0 0 {name=p99 sig_type=std_logic lab=0}
 N 900 480 900 480 {lab=0}
 C {devices/lab_pin.sym} 900 480 0 0 {name=p100 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1100 480 0 0 {name=mbm6
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -455,7 +455,7 @@ C {devices/lab_pin.sym} 1120 510 0 0 {name=p103 sig_type=std_logic lab=0}
 N 1120 480 1120 480 {lab=0}
 C {devices/lab_pin.sym} 1120 480 0 0 {name=p104 sig_type=std_logic lab=0}
 C {devices/res.sym} 0 600 0 0 {name=rlbsp
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -466,7 +466,7 @@ C {devices/lab_pin.sym} 0 570 0 0 {name=p105 sig_type=std_logic lab=vdv}
 N 0 630 0 630 {lab=q2p}
 C {devices/lab_pin.sym} 0 630 0 0 {name=p106 sig_type=std_logic lab=q2p}
 C {devices/res.sym} 220 600 0 0 {name=rlbsn
-value=1666.7
+value=1428.6
 m=1
 footprint=1206
 device=resistor
@@ -477,7 +477,7 @@ C {devices/lab_pin.sym} 220 570 0 0 {name=p107 sig_type=std_logic lab=vdv}
 N 220 630 220 630 {lab=q2n}
 C {devices/lab_pin.sym} 220 630 0 0 {name=p108 sig_type=std_logic lab=q2n}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 600 0 0 {name=mbs1
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -493,7 +493,7 @@ C {devices/lab_pin.sym} 460 630 0 0 {name=p111 sig_type=std_logic lab=s1bs}
 N 460 600 460 600 {lab=0}
 C {devices/lab_pin.sym} 460 600 0 0 {name=p112 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 600 0 0 {name=mbs2
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -509,7 +509,7 @@ C {devices/lab_pin.sym} 680 630 0 0 {name=p115 sig_type=std_logic lab=s1bs}
 N 680 600 680 600 {lab=0}
 C {devices/lab_pin.sym} 680 600 0 0 {name=p116 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 880 600 0 0 {name=mbs3
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -525,7 +525,7 @@ C {devices/lab_pin.sym} 900 630 0 0 {name=p119 sig_type=std_logic lab=s2bs}
 N 900 600 900 600 {lab=0}
 C {devices/lab_pin.sym} 900 600 0 0 {name=p120 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 1100 600 0 0 {name=mbs4
-w=4.50u
+w=5.25u
 l=0.13u
 ng=1
 m=1
@@ -541,7 +541,7 @@ C {devices/lab_pin.sym} 1120 630 0 0 {name=p123 sig_type=std_logic lab=s2bs}
 N 1120 600 1120 600 {lab=0}
 C {devices/lab_pin.sym} 1120 600 0 0 {name=p124 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 720 0 0 {name=mbs5
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
@@ -557,7 +557,7 @@ C {devices/lab_pin.sym} 20 750 0 0 {name=p127 sig_type=std_logic lab=0}
 N 20 720 20 720 {lab=0}
 C {devices/lab_pin.sym} 20 720 0 0 {name=p128 sig_type=std_logic lab=0}
 C {sg13g2_pr/sg13_lv_nmos.sym} 220 720 0 0 {name=mbs6
-w=3.00u
+w=3.50u
 l=0.13u
 ng=1
 m=1
