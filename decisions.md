@@ -1368,6 +1368,17 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — Divider supply separated from the VCO rail (D21 amended)
+- Dividers today share the VCO's filtered VR_ANA1 node after the D21 10 Ω: ≈ 6.96 mA of divider current
+  through the filter, domain minimum ≈ 1.08 V [HAND] at maximum load, LO-enable shift ≈ 70 mV
+  (≈ 2–3.5 MHz VCO pushing [HAND]). Not accepted.
+- D21 amended: divider domains (vbuf, vdv, vcv, vdg, vdd) fed from the VR_ANA1 LDO output before the 10 Ω,
+  with their own on-chip decoupling; the 10 Ω + external 100 nF filter the VCO and charge pump only. No new
+  pin (SX1255 pin compatibility). If the LDO cannot take the divider load stably, a second on-chip LDO for
+  the dividers, for the owner.
+- Divider gates are re-run at the new divider supply minimum; VCO post-layout results re-confirmed at its
+  new supply.
+
 ## 2026-12-02 — Divider tops and current accepted; supply check
 - LO current (D7, typical): UHF 10.41 mA, VHF 11.31 mA [SCH]; maxima 10.70 / 12.05 mA. Band tops UHF 0.33464,
   VHF 1.07900 mm²; die ≈ 5.24 mm², margin ≈ 16 % [GDS]. Accepted.

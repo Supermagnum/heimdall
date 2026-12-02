@@ -5,8 +5,8 @@ Status: **P2.7.3a–c** VCO post-layout **complete** **[PEX-RC lumped / MODEL]**
 **Local-ckbuf loads + tops PASS** (2026-12-02): UHF/VHF measured loads accepted;
 `lo_uhf_top` **0.33464** / `lo_vhf_top` **1.07900** mm² [GDS]; unique LVS;
 die §8 margin **≈ 16 %**. **D7 typical** ≤ 11.5 mA.
-**P2.7.4d step 0 STOP (2026-12-02):** dividers share D21 filtered pad with VCO;
-domain V_min at I_max ≪ TB 1.181 V. Owner rail decision pending.
+**D21 amended (pre-R dividers) STOP (2026-12-02):** LDO PM fails with divider
+load on vout; second on-chip divider LDO for owner.
 Sign-off flattened `vco_top.sch` + `lvs_setup.tcl`. VCO full-cell bbox 0.4624 mm²
 [GDS]. Chip art PASS.
 
@@ -93,8 +93,18 @@ V_pad_min ≈ **1.087 V** (±5 % LDO / ±20 % R) [HAND]; domain ≈ **1.081 V**
 after R_route — vs prior TB **V_min 1.181 V** (−100 mV). Divider chain
 ≈ 7 mA through the filtered node; LO-enable ΔV ≈ 70 mV → Δf ≈ 2.1–3.5 MHz
 (K_push −30…−50 MHz/V) [HAND]. Detail:
-`analog/lo/sch/out/summary_p274d_supply_check.txt`. Owner: keep shared pad
-(re-check at true Vmin) or separate divider rail.
+`analog/lo/sch/out/summary_p274d_supply_check.txt`.
+
+**D21 amended pre-R attempt (2026-12-02) [SCH] — STOP:**
+Owner chose dividers from LDO output before 10 Ω + C_div; VCO+CP after R.
+Retarget V_LDO **1.2509 V** for pad ≈ 1.20 V at I_vco=5.09 mA. Proposed
+C_div = **100 pF MOS** (0.0125 mm²). Baseline Cg/Rz/ib: ss/125 PM **55.4°**,
+tt noC **58.2°**, tt light **57.9°** (MISS vs ≥ 60°). Comp sweep cannot hit
+ss RLC and noC together. LO-enable step ΔV_vout ≈ **−67…−73 mV**, ΔV_pad ≈
+**−24…−49 mV** [SCH]. Pad S_v @ 1 MHz ≈ **3.3 nV/√Hz PASS**; @ 100 kHz ≈ 92
+nV/√Hz (no 100 kHz limit in D21). Would-be divider V_min ≈ **1.243 V** ss
+[SCH]. Second LDO: I_q ≈ 40–80 µA, area ≈ 0.015–0.025 mm² [HAND].
+`summary_d21_preR_div.txt`, `summary_d21_preR_comp_tune.txt`.
 
 LDO compensation closed 2026-11-01: Rz=500 Ω + **Cg=100 pF** to gnd. Transient HOLD; PM ≥ 60°; S_v(pad)≈3.0 nV/√Hz @ 10 mA. `analog/vco/ldo/out/summary_ldo_verify.txt`.
 
@@ -1360,8 +1370,14 @@ Detail: `summary_lo_current_d7_basis.txt`, `summary_stop_prompt06_tops_die.txt`.
 
 Gate failed before PEX: dividers share VCO filtered pad; V_min mismatch
 (1.087 / 1.081 vs TB 1.181). No extracted netlists / corners this run.
-`summary_p274d_supply_check.txt`. **Next: owner rail decision**, then resume
-P2.7.4d (or P2.7.5 after all 4d gates pass).
+`summary_p274d_supply_check.txt`.
+
+##### D21 amended pre-R (2026-12-02 later) — STOP [SCH]
+
+Owner: dividers pre-R. LDO PM MISS with divider+C_div on vout (ss 55.4°,
+noC 58.2°, light 57.9°); comp tune no joint fix. Second divider LDO proposed
+(I_q 40–80 µA, ≈ 0.015–0.025 mm²) [HAND]. VCO re-confirm / tops / 4d **not
+run**. `summary_d21_preR_div.txt`. **Next: owner second-LDO (or soften PM).**
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]

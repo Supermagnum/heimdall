@@ -1,0 +1,104 @@
+# D21 amended — pre-R divider supply check [SCH + HAND]
+
+decisions.md **2026-12-02 — Divider supply separated from the VCO rail (D21 amended)**.
+
+Retarget: V_LDO=1.2509 V so V_pad≈1.20 V at I_vco=5.09 mA (VCO+CP only).
+
+# 1) Divider on-chip decoupling size [HAND]
+
+MOS dens. ≈ 8 fF/µm²; MIM ≈ 1.5 fF/µm² [HAND p27-layout-notes].
+Target: |Z_div| low at LO edges + LO-enable step droop ≤ ~50 mV.
+
+| C_div | MOS area | MIM area | |Z|@200 MHz | |Z|@1 GHz |
+|---|---:|---:|---:|---:|
+| 50 pF | 0.0063 mm² | 0.0333 mm² | 15.92 Ω | 3.18 Ω |
+| 100 pF | 0.0125 mm² | 0.0667 mm² | 7.96 Ω | 1.59 Ω |
+| 200 pF | 0.0250 mm² | 0.1333 mm² | 3.98 Ω | 0.80 Ω |
+| 400 pF | 0.0500 mm² | 0.2667 mm² | 1.99 Ω | 0.40 Ω |
+
+Proposal: **C_div = 100 pF MOS** (0.0125 mm²) at LDO out, plus
+existing per-tap MIM at CML/TSPC (D21 layout). Candidate for SCH.
+
+# 2) LDO stability with pre-R divider load [SCH]
+
+V_LDO set 1.2509 V (pad≈1.20 @ I_vco=5.09 mA).
+C_div=100 pF. Gate PM ≥ 60°.
+
+| case | mos | T | I_div | I_vco | board C | UGF | PM | gate |
+|---|---|---:|---:|---:|---|---:|---:|---|
+| tt_typ | mos_tt | 27 | 6.22 | 5.09 | 100n | 0.267 | 65.7 | PASS |
+| tt_max | mos_tt | 27 | 6.96 | 5.09 | 100n | 0.274 | 66.4 | PASS |
+| ss_max | mos_ss | 125 | 6.96 | 5.09 | 100n | 0.184 | 55.4 | MISS |
+| ff_max | mos_ff | -40 | 6.96 | 5.09 | 100n | 0.379 | 74.4 | PASS |
+| tt_noc | mos_tt | 27 | 6.96 | 5.09 | none | 5.330 | 58.2 | MISS |
+| ss_noc | mos_ss | 125 | 6.96 | 5.09 | none | 3.538 | 62.7 | PASS |
+| tt_light | mos_tt | 27 | 0.50 | 5.09 | 100n | 0.200 | 57.9 | MISS |
+| tt_c50 | mos_tt | 27 | 6.96 | 5.09 | 100n | 0.274 | 66.4 | PASS |
+| tt_c200 | mos_tt | 27 | 6.96 | 5.09 | 100n | 0.274 | 66.3 | PASS |
+
+# 3) LO-enable load step on divider rail [SCH]
+
+I_div: 0 → VHF max 6.96 mA at vout; I_vco fixed 5.09 mA on pad.
+
+| corner | ΔV_vout pk (mV) | settle to 1% (µs) | V0→V1 | ΔV_pad pk (mV) |
+|---|---:|---:|---|---:|
+| tt/27 | -67.6 | 8.50 | 1.252→1.248 | -33.0 |
+| ss/125 | -73.0 | 14.16 | 1.251→1.247 | -48.8 |
+| ff/-40 | -66.9 | 5.37 | 1.252→1.249 | -24.2 |
+
+# 4) Output noise at 100 kHz / 1 MHz [SCH]
+
+| node | I_div | offset | S_v (nV/√Hz) | vs 11 nV (VCO pad) |
+|---|---:|---|---:|---|
+| pad (typ) | 6.22 | 100 kHz | 92.16 | MISS |
+| pad (typ) | 6.22 | 1 MHz | 3.16 | PASS |
+| vout (typ) | 6.22 | 100 kHz | 109.00 | — |
+| vout (typ) | 6.22 | 1 MHz | 20.33 | — |
+| pad (max) | 6.96 | 100 kHz | 91.64 | MISS |
+| pad (max) | 6.96 | 1 MHz | 3.26 | PASS |
+| vout (max) | 6.96 | 100 kHz | 108.38 | — |
+| vout (max) | 6.96 | 1 MHz | 20.96 | — |
+
+# 5) Supply minima [SCH − HAND]
+
+| corner | I_div | I_vco | V_LDO | V_pad | IR_route_div | V_div_min | V_vco_pad |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ss_vhf | 6.96 | 5.09 | 1.2467 | 1.1958 | 3.48 mV | **1.2433** | 1.1958 |
+| ss_uhf | 5.61 | 5.09 | 1.2475 | 1.1966 | 2.81 mV | **1.2447** | 1.1966 |
+| tt_vhf | 6.22 | 5.09 | 1.2486 | 1.1977 | 2.49 mV | **1.2461** | 1.1977 |
+| ff_vhf | 6.96 | 5.09 | 1.2489 | 1.1980 | 2.44 mV | **1.2464** | 1.1980 |
+
+HAND stack: V_div_min ≈ V_LDO_ss·0.95 − I_div·R_route = 1.2467·0.95 − 3.48 mV = **1.1809 V** [HAND].
+Prior TB V_min was 1.181 V (shared pad). New divider V_min (ss SCH−route) = **1.2433 V**.
+
+VCO pad HAND min (±5% LDO / ±20% R): 1.2509·0.95 − 5.09·10·1.2 = **1.1273 V** [HAND] (prior shared-rail 1.087 at 12.05 mA).
+
+# Gate
+
+Stability: **FAIL** (3 cases). Second-LDO option:
+# Fallback — second on-chip LDO for dividers [HAND]
+
+If pre-R LDO fails PM / step: small replica LDO from VBAT → dividers.
+| item | estimate | tag |
+|---|---|---|
+| I_q | ≈ 40–80 µA (same bias class) | [HAND] |
+| Pass device | W≈200 µm LV PMOS (half of main) | [HAND] |
+| Comp Cg | ≈ 50 pF MOS ≈ 0.006 mm² | [HAND] |
+| Area total | ≈ 0.015–0.025 mm² | [HAND] |
+| Die impact | ≪ 1 % of 6.25 mm² | [HAND] |
+
+**STOP for owner** — pre-R LDO not accepted.
+
+## Compensation retune (follow-up) [SCH]
+
+Sweep Cg ∈ {100,150,200,300} pF × Rz ∈ {500,750,1000} × ib ∈ {40,60,80} µA
+(`summary_d21_preR_comp_tune.txt`): **no point** recovers PM ≥ 60° on all of
+ss/125 RLC, tt noC, tt light-load, and tt RLC together. Raising ib/Rz helps
+ss RLC but cuts noC PM (board-C missing) into the 40–50° range. Larger Cg
+helps noC but hurts ss/light RLC.
+
+Trade-off is structural with the pre-R divider + C_div load on the same
+compensated node that also drives the RLC pad filter.
+
+GATE=FAIL
+

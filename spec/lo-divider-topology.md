@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted — supply check STOP (2026-12-02).** **D7 ≤ 11.5 mA typical** (tt/27 °C/nom; worst-corner vs VR_ANA1). **Divider schematic final 2026-12-01**. **Local-ckbuf loads accepted** (UHF 061/103 fF; VHF trunk **178.2**, branches **17.1×12** [PEX-RC+SCH]). Band tops unique LVS: UHF **0.33464** / VHF **1.07900** mm² [GDS]. Die §8 margin **≈ 16 %** ≥ 15 %. **Open: divider rail (shared D21 pad vs separate).**
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted.** **D21 amended pre-R STOP (2026-12-02):** LDO cannot take divider load at PM ≥ 60°; second on-chip divider LDO for owner. **D7 ≤ 11.5 mA typical**. **Divider schematic final 2026-12-01**. **Local-ckbuf loads accepted**. Band tops: UHF **0.33464** / VHF **1.07900** mm² [GDS]. Die §8 margin **≈ 16 %**.
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -714,5 +714,16 @@ on the same pad star as the VCO CT [D21]. Prior TB V_min **1.181 V** was at
 I = 10.69 mA; at VHF I_max **12.05 mA**, V_pad_min ≈ **1.087 V** (domain
 ≈ 1.081 V) [HAND]. Divider chain ≈ 7 mA flows through the filtered node;
 LO-enable Δf ≈ 2.1–3.5 MHz [HAND]. Gate: shared filtered node **and**
-V_min < 1.181 → **stop**. No PEX / corner re-run. Owner chooses shared pad
-(re-check at true Vmin) or a separate divider rail.
+V_min < 1.181 → **stop**. Owner chose separate rail (pre-R).
+
+## 17. D21 amended — pre-R divider feed (2026-12-02) — STOP [SCH]
+
+Source: `analog/vco/ldo/out/summary_d21_preR_div.txt`,
+`summary_d21_preR_comp_tune.txt`.
+
+Dividers from LDO vout before 10 Ω + C_div=100 pF MOS (0.0125 mm²);
+VCO+CP after R; V_LDO retarget **1.2509 V**. Stability PM MISS: ss/125
+**55.4°**, tt noC **58.2°**, tt light **57.9°** (need ≥ 60°). Comp sweep
+cannot recover ss RLC and noC together. Load-step ΔV_vout ≈ −70 mV [SCH].
+Would-be divider V_min ≈ **1.243 V** [SCH]. **Second on-chip LDO** for
+dividers: I_q ≈ 40–80 µA, area ≈ 0.015–0.025 mm² [HAND]. No PEX / 4d.
