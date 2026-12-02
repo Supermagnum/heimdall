@@ -1,0 +1,47 @@
+# LO current vs D7 typical basis + VR_ANA1 LDO/pad [SCH + HAND + PEX-RC]
+
+decisions.md **2026-12-02 — VHF loads accepted; D7 basis**.
+D7 ≤ **11.5 mA** is tt / 27 °C / nominal supply per mode [decisions].
+Worst-corner currents recorded vs VR_ANA1 LDO + pad [D21].
+
+Measured loads [PEX-RC]: UHF trunk 61.2 / locals 22.6+22.6+103.3;
+VHF trunk 178.2 / 12×17.1. I_LO = chain + VCO 3.59 + PLL 1.5 [SCH+HAND]
+from `summary_uhf_measured_loads.txt` / `summary_vhf_measured_loads.txt`.
+
+## Per-mode current table
+
+| Mode | Typical (tt / 27 °C / nom) | f | I_LO mA | vs D7 11.5 | Max over corners | corner / f | tag |
+|---|---|---:|---:|---|---:|---|---|
+| UHF | tt | 3.84 GHz | **10.41** | PASS | **10.70** | ff_m40 / 3.84 | [SCH] |
+| UHF | tt | 3.20 GHz | 9.92 | PASS | (same max) | | [SCH] |
+| VHF | tt | 4.20 GHz | **11.31** | PASS | **12.05** | ff_m40 / 4.20 | [SCH] |
+| VHF | tt | 3.12 GHz | 10.69 | PASS | (same max) | | [SCH] |
+
+Gate typical: both modes ≤ 11.5 → **PASS** [SCH+decisions].
+
+## VR_ANA1 LDO / pad check at maxima [SCH/HAND/D21]
+
+Architecture: VBAT → LDO → **R = 10 Ω** → pad → bond → 100 nF; VCO+LO+CP from pad [D21].
+V_LDO set **1.2965 V** so V_pad ≈ 1.20 V at prior I_typ 9.65 mA [HAND/SCH].
+LDO load OP verified to **15 mA** with V_pad still ≈ 1.14 V [SCH]
+(`analog/vco/ldo/summaries/summary_ldo_verify.txt`).
+
+| Case | I_LO max mA | IR @ 10 Ω | V_pad_typ (V_LDO−IR) | V_pad_min ±5% LDO / ±20% R | ≥ 1.08 V | tag |
+|---|---:|---:|---:|---:|---|---|
+| UHF max | 10.70 | 107.0 mV | 1.1895 | **1.098** | PASS | [HAND] |
+| VHF max | 12.05 | 120.5 mV | 1.1760 | **1.087** | PASS | [HAND] |
+| LDO OP headroom | 12.05 vs 15 mA proven | | | | PASS | [SCH] |
+
+V_pad_min = V_LDO·(1−0.05) − I·R·(1.20) [HAND], same ε as D21 table.
+
+Pad / route current: SG13 bondpad + 10 Ω series R already carry the LO rail;
+prior D21 / verify runs used ≤ 15 mA continuous [SCH]. Max here **12.05 mA**
+leaves **≈ 2.95 mA** vs that OP, **≈ 24 %** margin [SCH+HAND]. Bondwire /
+pad EM dens. not re-extracted this run [TOOL not run]; continuous ≤ 15 mA
+is the SCH-proven LDO+pad load used for D21.
+
+## Gate
+
+- Typical D7: **PASS** (UHF 10.41, VHF 11.31 mA) [SCH].
+- LDO / pad at maxima: **PASS** (V_pad_min ≥ 1.08 V; I ≤ 15 mA OP) [HAND+SCH].
+- Continue to band tops.
