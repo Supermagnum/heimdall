@@ -1,11 +1,12 @@
 # P2.7 layout notes
 
 Status: **P2.7.3a–c** VCO post-layout **complete** **[PEX-RC lumped / MODEL]**
-(peak sch-style N=20 PASS 1.249+3σ). **P2.7.4a3 sizing accepted** (D7 PASS).
-**Prompt 06 divider layout sync PASS** (2026-12-02): schematic-final leaves +
-Johnsons + `lo_uhf_top` **0.34956** / `lo_vhf_top` **1.25230** mm² [GDS];
-DRC/KLayout/netgen unique. **Next: P2.7.4d re-run.** Sign-off flattened
-`vco_top.sch` + `lvs_setup.tcl`. VCO full-cell bbox 0.4624 mm² [GDS]. Chip art PASS.
+(peak sch-style N=20 PASS 1.249+3σ). **P2.7.4a3 sizing accepted**.
+**Local-ckbuf loads + tops PASS** (2026-12-02): UHF/VHF measured loads accepted;
+`lo_uhf_top` **0.33464** / `lo_vhf_top` **1.07900** mm² [GDS]; unique LVS;
+die §8 margin **≈ 16 %**. **D7 typical** ≤ 11.5 mA. **Next: P2.7.4d re-run.**
+Sign-off flattened `vco_top.sch` + `lvs_setup.tcl`. VCO full-cell bbox 0.4624 mm²
+[GDS]. Chip art PASS.
 
 ---
 
@@ -1332,6 +1333,17 @@ Schematic final → resized leaves (TSPC sz=3 nokeep / retimer sz=6 pq=2 as
 divider row **1.60186**; 2.5×2.5 fill ~87 % (**TIGHT**). Detail:
 `analog/lo/layout/p274b/out/summary_step4_bandtops.txt`,
 `summary_stop_prompt06.txt`. **Next run = P2.7.4d re-run.**
+
+##### Local-ckbuf loads + tops (2026-12-02 later) — PASS [GDS/SCH/PEX-RC]
+
+UHF johnson local buffers: trunk **61.2**, x_ck_f* **22.6**, x_ck_r **103.3** fF
+accepted after SCH gate [PEX-RC+SCH]. VHF: 12 branches **≈ 17.1** fF; trunk
+**178.2** fF accepted (division+MC; D7 = typical) [PEX-RC+SCH]. Johnsons
+**0.11874 / 0.46232** mm² [GDS]. Band tops rebuilt: UHF **0.33464** / VHF
+**1.07900** mm² [GDS]; DRC / KLayout / netgen unique **PASS**. Divider both tops
+**1.41364** mm². Die §8 fill ≈ **84 %**, margin **≈ 16 %** ≥ 15 % [GDS+HAND].
+Detail: `summary_lo_current_d7_basis.txt`, `summary_stop_prompt06_tops_die.txt`.
+**Next: P2.7.4d re-run.**
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]

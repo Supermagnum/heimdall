@@ -307,25 +307,27 @@ leaves (TSPC sz=3 / retimer sz=6 pq=2 parallel W=6; NAND W=2; VHF CML
 Both: DRC (density waived) / KLayout LVS / netgen unique **PASS**. Divider
 total both tops: **0.34956 + 1.25230 = 1.60186 mm²** [GDS].
 
-**Prompt 06 die re-total (2026-12-02) [GDS/HAND]:**
+**Prompt 06 die re-total (2026-12-02) [GDS/HAND]:** earlier sync used tops
+**1.60186** mm² → fill ~87 %, margin **13 %** (**TIGHT**). Superseded below.
+
+**Local-ckbuf tops die re-total (2026-12-02 later) [GDS/HAND]:**
 
 | Block | Area (mm²) | Tag |
 |---|---:|---|
 | VCO island | **0.4624** | [GDS] |
-| lo_uhf_top + lo_vhf_top | **1.60186** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.41364** | [GDS] 0.33464 + 1.07900 |
 | PLL + LF (MOS C2 **465 pF**, dens. ≈0.062 with C1; + PFD/CP/bias/hold) | **≈ 0.14** | [HAND] D19 |
 | RX (LNA+mixer+TIA/AAF+Σ-Δ) | **0.90** | [HAND] rf-frontend §7 |
 | TX (DAC+recon+IQ+PA drv) | **0.65** | [HAND] same |
 | LDOs | **0.10** | [HAND] |
 | phase1l | **0.340** | [SCH] |
 | Pad ring / ESD | **0.55** | [HAND] |
-| **Sum** | **≈ 4.74** | |
-| Routing / spacing (~15 %) | **≈ 0.71** | [HAND] |
-| **Total** | **≈ 5.45** | |
-| Prior compaction reserve (P2.7.4c) | UHF ≈0.20 / VHF ≈0.42 | [GDS] held vs new outlines |
+| **Sum** | **≈ 4.556** | |
+| Routing / spacing (~15 %) | **≈ 0.683** | [HAND] |
+| **Total** | **≈ 5.24** | |
 | Chip-art TM2-free keep-out | **0.90** (0.9×1.0) | [GDS] overlay |
-| vs 2.5×2.5 = 6.25 | fill **87 %**, margin **13 %** (~15 % gate) | **TIGHT** |
+| vs 2.5×2.5 = 6.25 | fill **≈ 84 %**, margin **≈ 16 %** ≥ 15 % | **PASS** |
 
-PEX Cy / phase match re-check is **P2.7.4d** (next run), not this sync.
+PEX Cy / phase match re-check is **P2.7.4d** (next run).
 
-**Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX / VHF Johnson area after topology. The Prompt 06 2.5×2.5 tally is **TIGHT** (~13 % margin vs 15 % gate) — driven by VHF top **1.25 mm²**.
+**Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX. The 2.5×2.5 tally now meets the **≥ 15 %** gate after VHF johnson local-ckbuf shrink.
