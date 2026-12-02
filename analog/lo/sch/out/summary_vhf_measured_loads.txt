@@ -1,0 +1,64 @@
+# VHF measured local-buffer loads re-check [SCH + π-RC + PEX-RC]
+
+- decisions.md **2026-12-02 — UHF loads accepted; VHF trunk check**.
+- Measured [PEX-RC]: trunk **178.2** fF; 12× branches **17.1** fF (sum local **205.2**).
+- Buffer input device C stays in MOSFET models [SCH]; π-RC injects wiring C only.
+- Need divide at 3.12/4.20; MC N=100 ss 100/100 and mean+3σ ≤ ≈1.0°; all 16 start states; floor ≤ -150; I_LO ≤ **11.5 mA**.
+- No converter upsizing on fail [decisions].
+
+## Corners
+
+| Corner | f | divide | max\|φ\| | I_LO | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.12 | OK | 0.009 | 10.69 | PASS |
+| tt | 4.20 | OK | 0.013 | 11.31 | PASS |
+| ss | 3.12 | OK | 0.010 | 9.94 | PASS |
+| ss | 4.20 | OK | 0.014 | 10.51 | PASS |
+| ff_m40 | 3.12 | OK | 0.010 | 11.27 | PASS |
+| ff_m40 | 4.20 | OK | 0.013 | 12.05 | PASS |
+
+- f_max ss last OK **4.83** GHz (need ≥ 4.20) → **PASS** [SCH]
+- Floor **-161.3** vs ≤ -150 → **PASS** [SCH]
+
+## Start-up — all 16 Johnson states ss / 3.12 GHz [SCH]
+
+| Start | mode | cycle | divide | max\|φ\| |
+|---|---|---|---|---:|
+| 0000 | 0001 | legal | OK | 0.010 |
+| 0001 | 0011 | legal | OK | 0.010 |
+| 0010 | 0111 | legal | OK | 0.010 |
+| 0011 | 1000 | legal | OK | 0.010 |
+| 0100 | 0001 | legal | OK | 0.010 |
+| 0101 | 1110 | legal | OK | 0.010 |
+| 0110 | 1000 | legal | OK | 0.010 |
+| 0111 | 0000 | legal | OK | 0.010 |
+| 1000 | 0000 | legal | OK | 0.010 |
+| 1001 | 1100 | legal | OK | 0.010 |
+| 1010 | 1111 | legal | OK | 0.010 |
+| 1011 | 1100 | legal | OK | 0.010 |
+| 1100 | 0111 | legal | OK | 0.010 |
+| 1101 | 0111 | legal | OK | 0.010 |
+| 1110 | 0011 | legal | OK | 0.010 |
+| 1111 | 0001 | legal | OK | 0.010 |
+
+- All-16 **16/16** → **PASS** [SCH]
+
+## MC N=100 ss / 4.20 GHz
+
+- Divide **100/100**
+- mean\|φ\| **0.475°**, mean+3σ **0.953°** vs ≤ ≈1.0 → **PASS** [SCH]
+- I_LO **12.05** mA vs ≤ 11.5 → **FAIL** [SCH+HAND]
+- Corner fails: none
+- All-16 fails: none
+
+## Gate
+
+Functional (division / f_max / floor / all-16 / MC): **PASS** [SCH].
+- Divide corners OK; f_max ss **4.83** GHz; floor **−161.3**; all-16 **16/16**;
+  MC **100/100**, mean+3σ **0.953°** ≤ ≈1°.
+
+D7 current: **FAIL** — I_LO **12.05** mA at ff_m40 / 4.20 vs ≤ **11.5** [SCH+HAND].
+Script overall **FAIL** (no converter upsizing). Owner decision:
+1. Accept trunk **178.2** fF on division+MC (D7 overrun to owner); continue tops; or
+2. Re-floorplan johnson (converter-central / H-tree spine) to cut trunk C and likely I_LO;
+   no converter upsize.

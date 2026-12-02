@@ -1,0 +1,55 @@
+# Prompt 06 stop — VHF trunk measured-load check (2026-12-02)
+
+## Step results vs pass criteria
+
+| Step | Criteria | Result |
+|---|---|---|
+| 0 Push / VHF proof commit | push 05eab9c+0681e30; commit proof | **PASS** — pushed through `5808bbf`; proof `a7796e0` |
+| 1 VHF SCH + measured loads | divide; f_max; MC≤≈1°; all-16; floor; I≤11.5 mA | **STOP** — functional **PASS**; **D7 FAIL** 12.05 mA |
+| 2 Band tops + die §8 ≥15% | unique LVS; area; margin | **not started** (blocked on D7 decision) |
+| 3 Specs | three specs | **not started** |
+
+## VHF re-check table [SCH + π-RC]
+
+| Corner | f | divide | max\|φ\| | I_LO mA | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.12 / 4.20 | OK | 0.009 / 0.013 | 10.69 / 11.31 | PASS |
+| ss | 3.12 / 4.20 | OK | 0.010 / 0.014 | 9.94 / 10.51 | PASS |
+| ff_m40 | 3.12 / 4.20 | OK | 0.010 / 0.013 | 11.27 / **12.05** | phase PASS; D7 fail at 4.20 |
+| f_max ss | **4.83** GHz | | | | PASS |
+| floor | **−161.3** | | | | PASS vs ≤−150 |
+| all-16 | **16/16** legal | | | | PASS |
+| MC N=100 ss | **100/100** | mean+3σ **0.953°** | | | PASS vs ≤≈1° |
+
+## C and area tables
+
+| net | C fF | tag |
+|---|---:|---|
+| trunk `x_clk` | **178.2** | [PEX-RC] |
+| each of 12 branches | **17.1** | [PEX-RC] |
+| sum local | **205.2** | [PEX-RC] |
+
+| cell | area mm² | tag |
+|---|---:|---|
+| `lo_johnson_uhf` | 0.11874 | [GDS] accepted |
+| `lo_johnson_vhf` | 0.46232 | [GDS] proof `a7796e0` |
+| band tops / die §8 | — | not run |
+
+## Failed or uncertain
+
+- **Failed:** D7 at ff_m40 / 4.20 — I_LO **12.05** mA > **11.5** [SCH+HAND].
+- **Uncertain:** whether an H-tree / converter-central floorplan cuts enough trunk C (and dynamic I) to recover ≤11.5 mA without upsizing.
+
+## Decision needed
+
+1. Accept **178.2 fF** trunk on division+MC (D7 overrun to owner) → continue tops + §8; or
+2. Re-floorplan `lo_johnson_vhf` (converter central, balanced spine); re-PEX; re-run this SCH gate; no converter upsize.
+
+## Found, not done
+
+- Band tops with final Johnsons; die §8 ≥15%; three spec updates.
+- H-tree re-floorplan (if decision 2).
+
+## Next run (expected)
+
+After D7 decision: tops + §8, or VHF H-tree floorplan — then **P2.7.4d re-run, divider post-layout checks**.
