@@ -1,0 +1,50 @@
+# Prompt 06 stop — D7 basis, band tops, die (2026-12-02)
+
+## Step results vs pass criteria
+
+| Step | Criteria | Result |
+|---|---|---|
+| 0 Push / decisions | push 044e09d; D7 basis recorded | **PASS** `0110b35` |
+| 1 Current typical + LDO/pad | tt ≤ 11.5; max vs VR_ANA1 | **PASS** [SCH+HAND] |
+| 2 Band tops + die §8 ≥15% | unique LVS; area; margin | **PASS** [GDS/LVS] |
+| 3 Specs | four specs updated | **PASS** (this commit) |
+
+## Current table [SCH]
+
+| Mode | Typical tt | Max corner | D7 typ | LDO/pad @ max |
+|---|---:|---:|---|---|
+| UHF | **10.41** mA @ 3.84 | **10.70** ff/3.84 | PASS | PASS V_pad_min ≈1.098 |
+| VHF | **11.31** mA @ 4.20 | **12.05** ff/4.20 | PASS | PASS V_pad_min ≈1.087 |
+
+LDO OP proven to 15 mA [SCH]; max 12.05 leaves ≈24 % vs that OP.
+
+## Area table [GDS]
+
+| cell | area mm² |
+|---|---:|
+| lo_johnson_uhf | 0.11874 |
+| lo_johnson_vhf | 0.46232 |
+| lo_uhf_top | **0.33464** |
+| lo_vhf_top | **1.07900** |
+| tops sum | **1.41364** |
+| die total (incl. HAND rows + 15 % route) | **≈ 5.24** |
+| vs 6.25 | margin **≈ 16 %** ≥ 15 % **PASS** |
+
+## Failed or uncertain
+
+- None that block this gate.
+- Bondwire / pad EM density not re-extracted [TOOL not run]; continuous ≤ 15 mA is the SCH-proven D21 load.
+- P2.7.4d post-layout Cy / corners / MC not re-run.
+
+## Decision needed
+
+None for this gate. Owner may still want a Phase-5 die outline closer to ≥ 2.2×2.2 mm vs the 1.6×1.6 sketch [HAND].
+
+## Found, not done
+
+- P2.7.4d re-run (divider post-layout checks with accepted Cy).
+- Push of commits after `044e09d` (ask before push).
+
+## Next run (expected)
+
+**P2.7.4d re-run, divider post-layout checks.**
