@@ -1,0 +1,23 @@
+# Prompt 06 Step 4 — band tops + die re-total (2026-12-02)
+
+## Fixes needed for unique LVS
+- `tspc_dff_r` xp4 W=12: ng=1 PCell collapsed to ~0.15 µm; place as 2× W=6 parallel.
+- VHF CML Mdum spice still at 0.30 widths (latch 4.2, NOR 3.6); set to layout 0.35 (4.9 / 4.2).
+- VHF top W-face supply: M3 H at pin Y crossed conv; M4 V then rail H.
+
+## Results
+| Cell | area mm² | DRC dens.waive | KLayout | netgen unique | fingers |
+|---|---:|---|---|---|---|
+| tspc_dff_r | 0.00473 | PASS | PASS | PASS | (leaf) |
+| lo_johnson_uhf | 0.11477 | PASS | PASS | PASS | — |
+| cml_latch_vhf_tl | — | PASS | PASS | PASS | — |
+| cml_nor_vhf | 0.00654 | PASS | PASS | PASS | — |
+| cml_div3_vhf | 0.07138 | PASS | PASS | PASS | — |
+| lo_uhf_top | **0.34956** | PASS | PASS | PASS | PASS |
+| lo_vhf_top | **1.25230** | PASS | PASS | PASS | PASS |
+
+Divider both tops: **1.60186 mm²** [GDS].
+Floorplan §8 updated; prior compaction reserve UHF≈0.20 / VHF≈0.42 kept.
+Die fill vs 2.5×2.5: ~87 % (TIGHT vs 15 % margin gate).
+
+Next: P2.7.4d post-layout Cy / corners (not this run).

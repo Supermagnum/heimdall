@@ -269,7 +269,7 @@ def main():
         f"Mmtg tg nb_lo gnd gnd sg13_lv_nmos w=7u l=0.13u\n"
         f"Rrp vdd orp gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         f"Rrn vdd orn gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
-        f"Mdum gnd gnd gnd gnd sg13_lv_nmos w=3.6u l=0.13u\n"
+        f"Mdum gnd gnd gnd gnd sg13_lv_nmos w=4.2u l=0.13u\n"
         ".ends\n"
     )
     open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(

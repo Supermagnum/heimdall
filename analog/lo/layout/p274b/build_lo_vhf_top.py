@@ -365,6 +365,27 @@ def build(stage: str) -> float:
             box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
                 f"{tag}_m4land", "M4")
             return px, py
+        if face == "W":
+            # W-face: M4 V at pin X down to y_rail, then M3 H on the rail.
+            # Prior M3 H at pin Y crossed west siblings (john gnd → conv)
+            # when conv sits west of the resized johnson [GUARD].
+            via(vs34, px, py, f"{tag}_v34p")
+            box(m3, px - HW, py - HW, px + HW, py + HW, f"{tag}_m3p", "M3")
+            box(m4, px - HW, py - HW, px + HW, py + HW, f"{tag}_m4p", "M4")
+            m4_v(px, py, y_rail, f"{tag}_m4sv")
+            via(vs34, px, y_rail, f"{tag}_v34r")
+            box(m4, px - HW, y_rail - HW, px + HW, y_rail + HW,
+                f"{tag}_m4r", "M4")
+            box(m3, px - HW, y_rail - HW, px + HW, y_rail + HW,
+                f"{tag}_m3r", "M3")
+            box(m3, min(px, x_col) - HW, y_rail - HW,
+                max(px, x_col) + HW, y_rail + HW, f"{tag}_m3h", "M3")
+            via(vs34, x_col, y_rail, f"{tag}_land")
+            box(m3, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+                f"{tag}_m3land", "M3")
+            box(m4, x_col - HW, y_rail - HW, x_col + HW, y_rail + HW,
+                f"{tag}_m4land", "M4")
+            return px, py
         box(m3, min(px, x_col) - HW, py - HW, max(px, x_col) + HW, py + HW,
             f"{tag}_m3h", "M3")
         via(vs34, x_col, py, f"{tag}_v34")

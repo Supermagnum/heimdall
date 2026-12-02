@@ -1,20 +1,21 @@
-  xp1 pmos W=6.0 bb=(0,0;1.43,6.62)
-  xp2 pmos W=6.0 bb=(10,0;11.43,6.62)
-  xn1 nmos W=3.0 bb=(20,0;20.81,3.36)
-  xp3 pmos W=6.0 bb=(30,0;31.43,6.62)
-  xn2 nmos W=3.0 bb=(40,0;40.81,3.36)
-  xn3 nmos W=3.0 bb=(50,0;50.81,3.36)
-  xp4 pmos W=12.0 bb=(60,0;61.49,0.92)
-  xn4 nmos W=3.0 bb=(70,0;70.81,3.36)
-  xn5 nmos W=3.0 bb=(80,0;80.81,3.36)
-  net gnd: 3 terms spine_x=84.8 y=-7.0
-  net ck: 4 terms spine_x=86.8 y=-9.0
-  net d: 2 terms spine_x=88.8 y=-11.0
-  net na: 3 terms spine_x=90.8 y=-13.0
-  net nx1: 2 terms spine_x=92.8 y=-15.0
-  net nx2: 2 terms spine_x=94.8 y=-17.0
-  net nb: 4 terms spine_x=96.8 y=-19.0
-  net nx3: 2 terms spine_x=98.8 y=-21.0
-  net q: 2 terms spine_x=100.8 y=-23.0
-  net vdg: 3 terms spine_x=102.8 y=-25.0
-tspc_dff_r bbox (-3.3,-27.3;106.11,12.31); area 0.00433 mm2 [GDS]
+  xp1 pmos W=6 (logical xp1) bb=(0,0;1.43,6.62)
+  xp2 pmos W=6 (logical xp2) bb=(10,0;11.43,6.62)
+  xn1 nmos W=3 (logical xn1) bb=(20,0;20.81,3.36)
+  xp3 pmos W=6 (logical xp3) bb=(30,0;31.43,6.62)
+  xn2 nmos W=3 (logical xn2) bb=(40,0;40.81,3.36)
+  xn3 nmos W=3 (logical xn3) bb=(50,0;50.81,3.36)
+  xp4_p0 pmos W=6 (logical xp4) bb=(60,0;61.43,6.62)
+  xp4_p1 pmos W=6 (logical xp4) bb=(70,0;71.43,6.62)
+  xn4 nmos W=3 (logical xn4) bb=(80,0;80.81,3.36)
+  xn5 nmos W=3 (logical xn5) bb=(90,0;90.81,3.36)
+  net gnd: 3 terms spine_x=94.8 y=-7.0
+  net ck: 4 terms spine_x=96.8 y=-9.0
+  net d: 2 terms spine_x=98.8 y=-11.0
+  net na: 3 terms spine_x=100.8 y=-13.0
+  net nx1: 2 terms spine_x=102.8 y=-15.0
+  net nx2: 2 terms spine_x=104.8 y=-17.0
+  net nb: 5 terms spine_x=106.8 y=-19.0
+  net nx3: 2 terms spine_x=108.8 y=-21.0
+  net q: 3 terms spine_x=110.8 y=-23.0
+  net vdg: 4 terms spine_x=112.8 y=-25.0
+tspc_dff_r bbox (-3.3,-27.3;116.11,12.31); area 0.00473 mm2 [GDS]

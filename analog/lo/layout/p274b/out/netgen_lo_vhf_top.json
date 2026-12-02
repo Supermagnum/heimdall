@@ -6,62 +6,66 @@ Flattening unmatched subcell cml_dff_vhf in circuit lo_vhf_top (0)(2 instances)
 Flattening unmatched subcell cml_latch_vhf_tl in circuit lo_vhf_top (0)(4 instances)
 Flattening unmatched subcell cml_conv in circuit lo_vhf_top (0)(1 instance)
 Flattening unmatched subcell lo_johnson_vhf in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell lo_ckbuf_vhf in circuit lo_vhf_top (0)(12 instances)
+Flattening unmatched subcell lo_inv_1_2 in circuit lo_vhf_top (0)(12 instances)
+Flattening unmatched subcell lo_inv_2_4 in circuit lo_vhf_top (0)(12 instances)
 Flattening unmatched subcell tspc_dff in circuit lo_vhf_top (0)(12 instances)
-Flattening unmatched subcell lo_inv_05_1 in circuit lo_vhf_top (0)(7 instances)
+Flattening unmatched subcell lo_inv_05_1 in circuit lo_vhf_top (0)(9 instances)
+Flattening unmatched subcell lo_nand2 in circuit lo_vhf_top (0)(2 instances)
 
 Class lo_vhf_top (0):  Merged 4 parallel devices.
 Subcircuit summary:
 Circuit 1: lo_vhf_top                      |Circuit 2: lo_vhf_top                      
 -------------------------------------------|-------------------------------------------
-sg13_lv_pmos (99->98)                      |sg13_lv_pmos (98)                          
-sg13_lv_nmos (145->140)                    |sg13_lv_nmos (140)                         
+sg13_lv_pmos (105->104)                    |sg13_lv_pmos (104)                         
+sg13_lv_nmos (151->146)                    |sg13_lv_nmos (146)                         
 cap_cmim (7)                               |cap_cmim (7)                               
 gnd (17)                                   |gnd (17)                                   
-Number of devices: 262                     |Number of devices: 262                     
-Number of nets: 141                        |Number of nets: 141                        
+Number of devices: 274                     |Number of devices: 274                     
+Number of nets: 159                        |Number of nets: 159                        
 ---------------------------------------------------------------------------------------
 Netlists match uniquely with property errors.
-cml_conv:conv/gnd:rcan vs. gnd:$390:
+cml_conv:conv/gnd:rcan vs. gnd:$402:
 Property ps in circuit2 has no matching property in circuit1
-cml_conv:conv/gnd:rcb vs. gnd:$391:
+cml_conv:conv/gnd:rcb vs. gnd:$403:
 Property ps in circuit2 has no matching property in circuit1
-lo_buffer:buf/gnd:rfmn vs. gnd:$394:
+lo_buffer:buf/gnd:rfmn vs. gnd:$406:
 Property ps in circuit2 has no matching property in circuit1
-lo_buffer:buf/gnd:rfmp vs. gnd:$393:
+lo_buffer:buf/gnd:rfmp vs. gnd:$405:
 Property ps in circuit2 has no matching property in circuit1
-cml_conv:conv/gnd:rcap vs. gnd:$392:
+cml_conv:conv/gnd:rcap vs. gnd:$404:
 Property ps in circuit2 has no matching property in circuit1
-lo_buffer:buf/gnd:rfn vs. gnd:$396:
+lo_buffer:buf/gnd:rfn vs. gnd:$408:
 Property ps in circuit2 has no matching property in circuit1
-lo_buffer:buf/gnd:rfp vs. gnd:$395:
+lo_buffer:buf/gnd:rfp vs. gnd:$407:
 Property ps in circuit2 has no matching property in circuit1
-cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$397:
+cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$409:
 Property P in circuit2 has no matching property in circuit1
-cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$397:
+cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$409:
 Property A in circuit2 has no matching property in circuit1
-cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$398:
+cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$412:
 Property P in circuit2 has no matching property in circuit1
-cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$398:
+cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$412:
 Property A in circuit2 has no matching property in circuit1
-cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$402:
+cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$410:
 Property P in circuit2 has no matching property in circuit1
-cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$402:
+cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$410:
 Property A in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$399:
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$411:
 Property P in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$399:
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$411:
 Property A in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$400:
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$413:
 Property P in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$400:
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$413:
 Property A in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$401:
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$414:
 Property P in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$401:
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$414:
 Property A in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$403:
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$415:
 Property P in circuit2 has no matching property in circuit1
-lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$403:
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$415:
 Property A in circuit2 has no matching property in circuit1
 
 Subcircuit pins:
@@ -69,14 +73,6 @@ Circuit 1: lo_vhf_top                      |Circuit 2: lo_vhf_top
 -------------------------------------------|-------------------------------------------
 vdg                                        |vdg                                        
 vcv                                        |vcv                                        
-x_r4                                       |x_r4                                       
-x_r3                                       |x_r3                                       
-x_r2                                       |x_r2                                       
-x_r1                                       |x_r1                                       
-x_r4b                                      |x_r4b                                      
-x_r3b                                      |x_r3b                                      
-x_r2b                                      |x_r2b                                      
-x_r1b                                      |x_r1b                                      
 vbuf                                       |vbuf                                       
 vdv                                        |vdv                                        
 vref                                       |vref                                       
@@ -85,6 +81,14 @@ tp                                         |tp
 gnd                                        |gnd                                        
 en_lodiv                                   |en_lodiv                                   
 vdd                                        |vdd                                        
+x_r3b                                      |x_r3b                                      
+x_r2b                                      |x_r2b                                      
+x_r3                                       |x_r3                                       
+x_r2                                       |x_r2                                       
+x_r4                                       |x_r4                                       
+x_r1                                       |x_r1                                       
+x_r4b                                      |x_r4b                                      
+x_r1b                                      |x_r1b                                      
 nbias                                      |nbias                                      
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.

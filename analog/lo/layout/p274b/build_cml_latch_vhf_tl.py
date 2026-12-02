@@ -311,7 +311,7 @@ def main():
         "Mma6 s2a ckn gnd gnd sg13_lv_nmos w=3.50u l=0.13u\n"
         f"Rrlp vdd qn gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         f"Rrln vdd qp gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
-        "Mdum gnd gnd gnd gnd sg13_lv_nmos w=4.2u l=0.13u\n"
+        "Mdum gnd gnd gnd gnd sg13_lv_nmos w=4.9u l=0.13u\n"
         ".ends\n"
     )
     open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(

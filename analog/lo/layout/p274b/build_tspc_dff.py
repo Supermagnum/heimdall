@@ -317,24 +317,38 @@ class Tspc:
         ntap = self.pcell("ntap1", {"w": "0.78u", "l": "0.78u"})
 
         pitch_x = 10.0
-        placed = {}
+        # ng=1 PMOS W>6 collapses (~0.15 µm Activ) — parallel half-width
+        # copies instead (same as lo_inv_6_12) [LVS / GDS]
+        MAX_W_NG1 = 6.0
+        place_units = []
+        for name, kind, w, nd, ng, ns, nb in self.devices:
+            if w <= MAX_W_NG1 + 1e-9:
+                place_units.append((name, kind, w, nd, ng, ns, nb, name))
+                continue
+            npar = max(2, int(round(w / MAX_W_NG1)))
+            w_each = w / npar
+            for k in range(npar):
+                place_units.append(
+                    (name, kind, w_each, nd, ng, ns, nb, f"{name}_p{k}"))
+
+        placed = {name: [] for name, *_ in self.devices}
         p_bbs, n_bbs = [], []
         # Drain via Y and source via Y below Activ (shared bay) [lo_inv]
         y_dr = -2.5
         y_s = -5.0
-        for i, (name, kind, w, *_rest) in enumerate(self.devices):
+        for i, (name, kind, w, nd, ng, ns, nb, tag) in enumerate(place_units):
             x0 = i * pitch_x
-            info = self.place_mos(top, vs12, kind, w, x0, 0.0, name, y_dr, y_s)
-            placed[name] = info
+            info = self.place_mos(top, vs12, kind, w, x0, 0.0, tag, y_dr, y_s)
+            placed[name].append(info)
             (p_bbs if kind == "pmos" else n_bbs).append(info["bb"])
-            self.say(f"  {name} {kind} W={w} bb={info['bb']}")
+            self.say(f"  {tag} {kind} W={w:g} (logical {name}) bb={info['bb']}")
 
         nets = {n: [] for n in NET_ORDER}
         for name, kind, w, nd, ng, ns, nb in self.devices:
-            info = placed[name]
-            nets[nd].append(info["d"])
-            nets[ng].append(info["g"])
-            nets[ns].append(info["s"])
+            for info in placed[name]:
+                nets[nd].append(info["d"])
+                nets[ng].append(info["g"])
+                nets[ns].append(info["s"])
 
         # M2 track bay south of source vias; spines east of last device
         # y_s-2 (was -3): shorter M3 drops → lower ck C [P2.7.4c]
