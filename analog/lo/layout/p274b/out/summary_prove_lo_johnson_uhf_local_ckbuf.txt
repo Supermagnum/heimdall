@@ -1,0 +1,33 @@
+# lo_johnson_uhf local-ckbuf prove — 2026-12-02 [TOOL]
+
+| check | result | source |
+|---|---|---|
+| DRC clean (density waived) | PASS | summary_drc_lvs_lo_johnson_uhf.txt |
+| KLayout LVS | PASS | summary_drc_lvs_lo_johnson_uhf.txt |
+| netgen unique | PASS | summary_drc_lvs_lo_johnson_uhf.txt |
+| fingers (equality) | PASS (expect 96) | summary_fingers_lo_johnson_uhf.txt |
+| render | PASS | out/lo_johnson_uhf.png |
+| area | **0.11874 mm²** [GDS] | summary_build_lo_johnson_uhf.txt |
+
+## Branch / trunk C vs targets [PEX-RC]
+
+| net | measured | target | delta | tag |
+|---|---:|---:|---:|---|
+| `x_ck_f1` | **22.63 fF** | 14.09 (owner ≈14–29) | +8.54 / in 14–29 | [PEX-RC] |
+| `x_ck_f2` | **22.63 fF** | 14.09 (owner ≈14–29) | +8.54 / in 14–29 | [PEX-RC] |
+| `x_ck_r` | **103.29 fF** | **59.78** | **+43.51 FAIL** | [PEX-RC] |
+| sum local | **148.56 fF** | 87.95 | +60.61 | [PEX-RC] |
+| trunk `x_clk` | **61.18 fF** | 42.29 | +18.89 | [PEX-RC] |
+
+## Placement [HAND]
+
+- `cf1`/`cf2`: south of f1/f2, `.y` X-aligned to `.ck` (S-face mid-south; west-of-FF cannot meet ≤20 µm stub).
+- `cr`: south of retimer stack, `.y` X-aligned to `r*.ck`; east private columns to each S-face ck (cannot share a mid-FF M3 spine through the stack — assembly_guard).
+
+## Why `x_ck_r` cannot meet 59.78 fF [HAND]
+
+Target allows ≈80 µm total wiring (4×12.945 + 0.10×80). Four stacked retimers span ≈3×row_h ≈149 µm between r0.ck and r3.ck alone. Parent metal cannot run a vertical at mid-FF ck X through child AABBs [GUARD]. Outside-stack routing adds east jogs (~half-FF width each) → measured **103.29 fF**.
+
+## Stop
+
+Per Prompt 06: branch miss on `x_ck_r` → stop before VHF Johnson / band tops / spec commits for those steps.

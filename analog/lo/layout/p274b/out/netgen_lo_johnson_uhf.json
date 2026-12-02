@@ -14,15 +14,7 @@ sg13_lv_nmos (49->46)                      |sg13_lv_nmos (46)
 Number of devices: 86                      |Number of devices: 86                      
 Number of nets: 55                         |Number of nets: 55                         
 ---------------------------------------------------------------------------------------
-Netlists match uniquely with property errors.
-tspc_dff_r:r2/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$66:
- W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
-tspc_dff_r:r1/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$76:
- W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
-tspc_dff_r:r3/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$60:
- W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
-tspc_dff_r:r0/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$92:
- W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
+Netlists match uniquely.
 
 Subcircuit pins:
 Circuit 1: lo_johnson_uhf                  |Circuit 2: lo_johnson_uhf                  
@@ -39,7 +31,4 @@ Cell pin lists are equivalent.
 Device classes lo_johnson_uhf and lo_johnson_uhf are equivalent.
 
 Final result: Circuits match uniquely.
-Property errors were found.
-
-The following cells had property errors:
- lo_johnson_uhf
+.

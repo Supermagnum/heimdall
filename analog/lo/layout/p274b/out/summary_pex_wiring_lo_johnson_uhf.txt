@@ -6,20 +6,20 @@
 
 | net | substrate | coupling | wiring C | unit | tag | note |
 |---|---:|---:|---:|---|---|---|
-| x_clk | 19.301 | 2.321 | **21.622** | fF | [PEX-RC] | bound |
-| x_ck_f1 | 39.915 | 11.733 | **51.648** | fF | [PEX-RC] | unbound |
-| x_ck_f2 | 44.242 | 14.116 | **58.358** | fF | [PEX-RC] | unbound |
-| x_ck_r | 100.093 | 28.305 | **128.398** | fF | [PEX-RC] | unbound |
-| x_p0 | 4.990 | 3.811 | **8.801** | fF | [PEX-RC] | bound |
-| x_p1 | 5.061 | 3.876 | **8.937** | fF | [PEX-RC] | bound |
-| x_p2 | 5.061 | 3.876 | **8.937** | fF | [PEX-RC] | bound |
-| x_p3 | 5.064 | 3.804 | **8.868** | fF | [PEX-RC] | bound |
-| vdg | 234.544 | 69.024 | **303.568** | fF | [PEX-RC] | bound |
-| gnd | 0.000 | 458.273 | **458.273** | fF | [PEX-RC] | substrate_ref |
+| x_clk | 58.810 | 2.372 | **61.183** | fF | [PEX-RC] | bound |
+| x_ck_f1 | 15.561 | 7.072 | **22.633** | fF | [PEX-RC] | unbound |
+| x_ck_f2 | 15.561 | 7.072 | **22.633** | fF | [PEX-RC] | unbound |
+| x_ck_r | 77.048 | 26.247 | **103.294** | fF | [PEX-RC] | unbound |
+| x_p0 | 6.525 | 6.552 | **13.078** | fF | [PEX-RC] | bound |
+| x_p1 | 6.596 | 6.618 | **13.214** | fF | [PEX-RC] | bound |
+| x_p2 | 6.596 | 6.618 | **13.214** | fF | [PEX-RC] | bound |
+| x_p3 | 6.599 | 6.546 | **13.146** | fF | [PEX-RC] | bound |
+| vdg | 247.217 | 84.392 | **331.609** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 440.514 | **440.514** | fF | [PEX-RC] | substrate_ref |
 
-- Trunk `x_clk` (converter y-load) **21.62 fF** [PEX-RC] vs HAND target **42.3 fF** [ckbuf_split].
-- Local sum **238.40 fF** [PEX-RC] vs HAND **88.0 fF** [ckbuf_split].
+- Trunk `x_clk` (converter y-load) **61.18 fF** [PEX-RC] vs HAND target **42.3 fF** [ckbuf_split].
+- Local sum **148.56 fF** [PEX-RC] vs HAND **88.0 fF** [ckbuf_split].
 - Band Cy context gate remains ≤ **240 fF** until tops re-extract.
-  - `x_ck_f1` **51.65 fF**
-  - `x_ck_f2` **58.36 fF**
-  - `x_ck_r` **128.40 fF**
+  - `x_ck_f1` **22.63 fF**
+  - `x_ck_f2` **22.63 fF**
+  - `x_ck_r` **103.29 fF**

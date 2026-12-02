@@ -57,8 +57,8 @@ EXPECT: dict[str, list[int]] = {
     "tspc_dff": [1] * 9,
     "tspc_dff_r": [1] * 9,
     "lo_nand2": [1] * 4,
-    # 2×tspc + 2×inv + 4×nand + 4×tspc_r = 98×ng1 [SCH]
-    "lo_johnson_uhf": [1] * 98,
+    # 2×tspc + 2×inv + 4×nand + 4×tspc_r + 3×ckbuf(3_6+6_12) [SCH/GDS]
+    "lo_johnson_uhf": [1] * 96,
     # 12×tspc×13 + 7×inv×2 = 170×ng1 [SCH]
     "lo_johnson_vhf": [1] * 170,
     # NOR + 2×DFF_vhf: 28×ng1 + 28×ng5 [GDS discover P2.7.4c]

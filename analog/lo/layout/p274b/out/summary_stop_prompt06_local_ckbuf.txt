@@ -1,0 +1,54 @@
+# Prompt 06 stop — Johnson local-buffer placement (2026-12-02)
+
+## Step results vs pass criteria
+
+| step | criteria | result |
+|---|---|---|
+| 1 Plan | written; branch C HAND vs load-split; footprint | DONE — `summary_plan_prompt06_local_ckbuf.txt` |
+| 2a `lo_johnson_uhf` | unique LVS; fingers; branch C in target; trunk C; render; area | **STOP** — LVS/DRC/netgen/fingers/render PASS; **`x_ck_r` branch C FAIL** |
+| 2b `lo_johnson_vhf` | same | **Found, not done** |
+| 3 Band tops + die ≥15 % | unique LVS; area; floorplan §8 | **Found, not done** |
+| 4 Specs + commits | three specs; commit per step | UHF builder/prove only; specs **Found, not done** |
+
+## Branch / trunk C [PEX-RC] vs targets [ckbuf_split / plan]
+
+| net | measured | target | delta |
+|---|---:|---:|---:|
+| `x_ck_f1` | 22.63 fF | 14.09 (owner ≈14–29) | +8.54 (within 14–29) |
+| `x_ck_f2` | 22.63 fF | 14.09 (owner ≈14–29) | +8.54 (within 14–29) |
+| `x_ck_r` | **103.29 fF** | **59.78** | **+43.51 FAIL** |
+| sum local | 148.56 fF | 87.95 | +60.61 |
+| trunk `x_clk` | 61.18 fF | 42.29 | +18.89 |
+
+## Area [GDS]
+
+| cell | area mm² | note |
+|---|---:|---|
+| `lo_johnson_uhf` | **0.11874** | local south ckbufs; was ~0.115–0.129 |
+| `lo_johnson_vhf` | — | not rebuilt |
+| `lo_uhf_top` / `lo_vhf_top` | — | not updated |
+| die margin | — | not re-totaled |
+
+## What failed or is uncertain
+
+- **Failed:** `x_ck_r` **103.29 fF** vs **59.78 fF**. One common `cr` driving four stacked retimers cannot meet the 80 µm HAND wiring budget: mid-FF ck X cannot host a through-stack M3 spine [GUARD]; outside-stack east jogs dominate C [HAND+PEX-RC].
+- `x_ck_f1`/`x_ck_f2` at 22.63 fF miss the strict 14.09 split but sit inside the owner ≈14–29 fF band.
+- Trunk 61.18 fF over 42.29 (longer west apron to three south buffers).
+- Uncertain: whether schematic should split `cr` into per-row buffers (VHF-style) so each branch can hit ≈14 fF.
+
+## Decision needed
+
+1. **Accept** UHF `x_ck_r` ≈103 fF (and trunk ≈61 fF) and continue VHF/tops with the same local-buffer rules, **or**
+2. **Change schematic** to per-retimer (or 2-way) clock buffers so each local net can meet ≤≈29 fF, **or**
+3. **Relax** the `x_ck_r` load-split target with a documented HAND/PEX budget for a 4-high stack.
+
+## Found, not done
+
+- `lo_johnson_vhf` local-buffer rebuild / prove / PEX
+- Band tops update + floorplan §8 die margin ≥15 %
+- Updates to `spec/lo-divider-topology.md`, `spec/p27-layout-notes.md`, `spec/phase2-plan.md` §3
+- Commits for VHF / tops / specs
+
+## Next run (expected)
+
+After the decision above: **P2.7.4d re-run** is **not** next until divider local-buffer C is accepted or the topology/target is revised. Expected follow-on once C is closed: **P2.7.4d re-run, divider post-layout checks** (per prompt). If decision (2)/(3) first: resume Prompt 06 from VHF Johnson local buffers.

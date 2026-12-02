@@ -300,56 +300,76 @@ def build(stage: str) -> float:
         return bot_y - leaves[leaf_key]["bb"].bottom
 
     placed = {}
+    # Local ckbufs against FF groups [decisions 2026-12-02].
+    # S-face ck sits mid-south of TSPC: place cf* south with .y X-aligned to
+    # .ck (≤~20 µm stub). cr in nand↔retime gap, .y aligned to r*.ck [HAND].
+    buf_h = (leaves["ckbuf"]["bb"].top - leaves["ckbuf"]["bb"].bottom)
+    buf_w = (leaves["ckbuf"]["bb"].right - leaves["ckbuf"]["bb"].left)
+    BUF_FF_GAP = 3.0
+
+    def place_one(tag, key, left_x, bot_y):
+        ox = ox_at_left(key, left_x)
+        oy = oy_at_bottom(key, bot_y)
+        bb, _ = place_inst(leaves[key]["cid"], ox, oy, tag)
+        pins = map_pins(leaves[key]["pins"], ox, oy)
+        if "vcv" in pins and "vdg" not in pins:
+            pins["vdg"] = pins["vcv"]
+        placed[tag] = {"bb": bb, "pins": pins, "key": key}
+        print(f"  place {tag} bb={bb}", flush=True)
+        return bb
+
     x = 0.0
     for tag, key in (("f1", "tspc"), ("i1", "inv"), ("f2", "tspc"),
                      ("i2", "inv")):
-        ox = ox_at_left(key, x)
-        oy = oy_at_bottom(key, y_ring)
-        bb, _ = place_inst(leaves[key]["cid"], ox, oy, tag)
-        pins = map_pins(leaves[key]["pins"], ox, oy)
-        if key == "inv" and "vcv" in pins and "vdg" not in pins:
-            pins["vdg"] = pins["vcv"]
-        placed[tag] = {"bb": bb, "pins": pins, "key": key}
+        bb = place_one(tag, key, x, y_ring)
         x = bb.right + GAP
-        print(f"  place {tag} bb={bb}", flush=True)
 
-    # Decode stacked south-east of ring
-    x_dec0 = max(p["bb"].right for p in placed.values()) + 2 * GAP
-    for k in range(4):
-        y_row = y_ring - k * row_h
-        ox = ox_at_left("nand", x_dec0)
-        oy = oy_at_bottom("nand", y_row)
-        bb, _ = place_inst(leaves["nand"]["cid"], ox, oy, f"g{k}")
-        pins = map_pins(leaves["nand"]["pins"], ox, oy)
-        placed[f"g{k}"] = {"bb": bb, "pins": pins, "key": "nand"}
-        xr = bb.right + GAP
-        oxr = ox_at_left("tspc_r", xr)
-        oyr = oy_at_bottom("tspc_r", y_row)
-        bbr, _ = place_inst(leaves["tspc_r"]["cid"], oxr, oyr, f"r{k}")
-        pinsr = map_pins(leaves["tspc_r"]["pins"], oxr, oyr)
-        placed[f"r{k}"] = {"bb": bbr, "pins": pinsr, "key": "tspc_r"}
-        print(f"  place g{k}/r{k} bb={bb} / {bbr}", flush=True)
-
-    # Ckbufs west of ring: proved lo_ckbuf_uhf leaf [SCH]
-    buf_h = (leaves["ckbuf"]["bb"].top - leaves["ckbuf"]["bb"].bottom)
-    buf_w = (leaves["ckbuf"]["bb"].right - leaves["ckbuf"]["bb"].left)
-    buf_row_h = buf_h + GAP
-    x_buf0 = min(p["bb"].left for p in placed.values()) - GAP - buf_w
-    for i, btag in enumerate(("cf1", "cf2", "cr")):
-        y_b = y_ring - i * buf_row_h
-        ox = ox_at_left("ckbuf", x_buf0)
-        oy = oy_at_bottom("ckbuf", y_b)
+    def place_ckbuf_south_align_y(ff_tag, btag):
+        """South of FF; world .y X = FF .ck X for minimum stub [HAND]."""
+        ck_x = placed[ff_tag]["pins"]["ck"][0]
+        y_local_x = leaves["ckbuf"]["pins"]["y"][0]
+        ox = ck_x - y_local_x
+        y_bot = placed[ff_tag]["bb"].bottom - BUF_FF_GAP - buf_h
+        oy = oy_at_bottom("ckbuf", y_bot)
         bb, _ = place_inst(leaves["ckbuf"]["cid"], ox, oy, btag)
         pins = map_pins(leaves["ckbuf"]["pins"], ox, oy)
         if "vcv" in pins and "vdg" not in pins:
             pins["vdg"] = pins["vcv"]
         placed[btag] = {"bb": bb, "pins": pins, "key": "ckbuf"}
-        print(f"  place {btag} bb={bb}", flush=True)
+        print(f"  place {btag} south-align-y bb={bb}", flush=True)
+        return bb
+
+    place_ckbuf_south_align_y("f1", "cf1")
+    place_ckbuf_south_align_y("f2", "cf2")
+
+    # Decode stacked SE of ring (standard nand|retime gap) [GUARD]
+    ring_right = placed["i2"]["bb"].right
+    # i2: +2/+4.5 supply, +7 trunk; drops need ≥2 µm past that [LVS][DRC M3.b]
+    x_dec0 = ring_right + 22.0
+    for k in range(4):
+        y_row = y_ring - k * row_h
+        gbb = place_one(f"g{k}", "nand", x_dec0, y_row)
+        place_one(f"r{k}", "tspc_r", gbb.right + GAP, y_row)
+
+    # cr south of retimer stack; .y X = r*.ck X (shared column) [HAND]
+    ck_x = placed["r0"]["pins"]["ck"][0]
+    y_local_x = leaves["ckbuf"]["pins"]["y"][0]
+    ox = ck_x - y_local_x
+    r_bot = min(placed[f"r{k}"]["bb"].bottom for k in range(4))
+    cr_bot = r_bot - BUF_FF_GAP - buf_h
+    oy = oy_at_bottom("ckbuf", cr_bot)
+    bb, _ = place_inst(leaves["ckbuf"]["cid"], ox, oy, "cr")
+    pins = map_pins(leaves["ckbuf"]["pins"], ox, oy)
+    if "vcv" in pins and "vdg" not in pins:
+        pins["vdg"] = pins["vcv"]
+    placed["cr"] = {"bb": bb, "pins": pins, "key": "ckbuf"}
+    print(f"  place cr south-of-retimers bb={bb}", flush=True)
 
     child_bbs = [p["bb"] for p in placed.values()]
     y_vdg = max(b.top for b in child_bbs) + 6.0
     y_gnd = min(b.bottom for b in child_bbs) - 6.0
-    x_left = min(b.left for b in child_bbs) - 4.0
+    # West apron covers ckbuf supply (left-4.5) + trunk cols (left-7..) [DRC M4.b]
+    x_left = min(b.left for b in child_bbs) - 12.0
     x_sup_e = max(b.right for b in child_bbs) + 4.5
     x_ck_e = max(placed[f"r{k}"]["bb"].right for k in range(4)) + 9.0
     x_phase_e = max(placed[f"r{k}"]["bb"].right for k in range(4)) + 7.0
@@ -372,30 +392,40 @@ def build(stage: str) -> float:
     m4_h(x_left, y_gnd, x_right, "gnd_rail")
     for tag, info in placed.items():
         bb = info["bb"]
-        # Distinct X so M3 columns never merge vdg↔gnd [LVS]
+        # South-of-FF bufs: M3 V must clear the parent FF X-range [GUARD]
+        if tag == "cf1":
+            gx_v = placed["f1"]["bb"].left - 2.0
+            gx_g = placed["f1"]["bb"].left - 4.5
+        elif tag == "cf2":
+            gx_v = placed["f2"]["bb"].left - 2.0
+            gx_g = placed["f2"]["bb"].left - 4.5
+        elif tag == "cr":
+            gx_v = placed["r0"]["bb"].left - 2.0
+            gx_g = placed["r0"]["bb"].left - 4.5
+        else:
+            gx_v, gx_g = bb.right + 2.0, bb.right + 4.5
         supply_to_rail(info["pins"]["vdg"], "N", y_vdg, f"{tag}_vdg",
-                       bb, bb.right + 2.0)
+                       bb, gx_v)
         supply_to_rail(info["pins"]["gnd"], "S", y_gnd, f"{tag}_gnd",
-                       bb, bb.right + 4.5)
+                       bb, gx_g)
 
     # ---- ring nets ----
     if stage_ge(stage, "ring"):
         print("ring nets", flush=True)
-        # f1.q → i1.a
+        # f1.q → i1.a (clear f1 supply spines) [DRC]
         signal_ew(placed["f1"]["pins"]["q"], placed["i1"]["pins"]["a"],
-                  "q1_a")
+                  "q1_a", x_via=placed["f1"]["bb"].right + 7.0)
         # i1.y → f2.d
         signal_ew(placed["i1"]["pins"]["y"], placed["f2"]["pins"]["d"],
-                  "q1b_d")
+                  "q1b_d", x_via=placed["i1"]["bb"].right + 7.0)
         # f2.q → i2.a
         signal_ew(placed["f2"]["pins"]["q"], placed["i2"]["pins"]["a"],
-                  "q2_a")
-        # wrap: f2.q → f1.d on track south of ring (clear of nand trunks) [DRC]
-        y_q2 = min(b.bottom for b in (
-            placed["f1"]["bb"], placed["f2"]["bb"])) - 4.0
-        # Gap X clears supply spines (right+2 / +4.5) [LVS]
+                  "q2_a", x_via=placed["f2"]["bb"].right + 7.0)
+        # wrap: f2.q → f1.d south of local ckbufs [GUARD]
+        y_q2 = min(placed[t]["bb"].bottom for t in ("cf1", "cf2")) - 4.0
         gx_q2 = placed["f2"]["bb"].right + 7.0
-        gx_d1 = placed["f1"]["bb"].left - 2.0
+        # Clear cf1 supply spines at f1.left-2/-4.5 [LVS]
+        gx_d1 = placed["f1"]["bb"].left - 7.0
         for tag, pin, face, gx in (
                 ("q2t", placed["f2"]["pins"]["q"], "E", gx_q2),
                 ("d1t", placed["f1"]["pins"]["d"], "W", gx_d1)):
@@ -472,23 +502,22 @@ def build(stage: str) -> float:
                       placed[f"r{k}"]["pins"]["d"], f"n{k}_d",
                       x_via=x_via)
 
-    # ---- clock: trunk x_clk → ckbuf.a; local y → FF.ck groups [SCH] ----
+    # ---- clock: short trunk to local bufs; short branches to FF.ck ----
     if stage_ge(stage, "clock"):
-        print("ckbuf split clocks [P2.7.4c]", flush=True)
+        print("ckbuf local branches [decisions 2026-12-02]", flush=True)
         y_ck = y_gnd + 3.0
-        # Trunk: x_clk → all three ckbuf .a (W faces)
+        # Trunk: each buf .a on private W column (clear of left-side supplies) [LVS]
         ain_xs = []
-        for btag in ("cf1", "cf2", "cr"):
+        for i, btag in enumerate(("cf1", "cf2", "cr")):
             ain = placed[btag]["pins"]["a"]
             bb = placed[btag]["bb"]
-            gx = bb.left - 2.0
+            gx = bb.left - 7.0 - i * 1.5
             y_clear = bb.bottom - 2.0
             lift_to_m2(ain[0], ain[1], f"{btag}_ain_p", face="W")
             m2_h(ain[0], ain[1], gx, f"{btag}_ain_jog")
             m2_to_m3(gx, ain[1], f"{btag}_ain_u")
             m3_v(gx, ain[1], y_clear, f"{btag}_ain_sv")
             m2_to_m3(gx, y_clear, f"{btag}_ain_sd")
-            m2_to_m3(gx, y_clear, f"{btag}_ain_u2")
             m3_v(gx, y_clear, y_ck, f"{btag}_ain_tv")
             m2_to_m3(gx, y_ck, f"{btag}_ain_td")
             ain_xs.append(gx)
@@ -498,51 +527,62 @@ def build(stage: str) -> float:
         lift_to_m2(x_clk_pin, y_ck, "clk_pin")
         PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
 
-        def route_local_ck(src_pin, src_bb, dst_tags, net_tag, y_bus, gx_src):
-            """Buffer .y → FF .ck on a private south bus (clear spines) [LVS].
+        pex_labels = []
 
-            TSPC ck/gnd share S-face Y — never m2_h at pin Y (shorts to gnd)
-            and never jog east at face-via Y (crosses gnd via). Drop M3 at pin
-            X only to per-cell y_clear, east in the gap, then M3 outside
-            children down to y_bus. Each local net needs its own gx_src —
-            stacked ckbufs share right edge, so one column shorts all [LVS].
-            """
-            lift_to_m2(src_pin[0], src_pin[1], f"{net_tag}_yp", face="E")
-            m2_h(src_pin[0], src_pin[1], gx_src, f"{net_tag}_yj")
-            m2_to_m3(gx_src, src_pin[1], f"{net_tag}_yu")
-            m3_v(gx_src, src_pin[1], y_bus, f"{net_tag}_yv")
-            m2_to_m3(gx_src, y_bus, f"{net_tag}_yd")
-            xs = [gx_src]
-            for tag in dst_tags:
+        def route_south_short(btag, fftag, net_tag):
+            """South buf .y→FF.ck in the buf–FF gap; .y X-aligned to .ck [HAND]."""
+            src = placed[btag]["pins"]["y"]
+            sbb = placed[btag]["bb"]
+            ck = placed[fftag]["pins"]["ck"]
+            fbb = placed[fftag]["bb"]
+            y_gap = round(0.5 * (sbb.top + fbb.bottom), 2)
+            # Just east of buf (under FF apron, below FF body) [GUARD]
+            gx = sbb.right + 1.0
+            lift_to_m2(src[0], src[1], f"{net_tag}_yp", face="E")
+            m2_h(src[0], src[1], gx, f"{net_tag}_yj")
+            m2_to_m3(gx, src[1], f"{net_tag}_yu")
+            m3_v(gx, src[1], y_gap, f"{net_tag}_yv")
+            m2_to_m3(gx, y_gap, f"{net_tag}_yd")
+            vx, vy = lift_to_m2(ck[0], ck[1], f"{net_tag}_ckp", face="S")
+            m2_to_m3(vx, vy, f"{net_tag}_cku")
+            m3_v(vx, vy, y_gap, f"{net_tag}_ckv")
+            m2_to_m3(vx, y_gap, f"{net_tag}_ckd")
+            m2_h(gx, y_gap, vx, f"{net_tag}_bus")
+            pex_labels.append((f"x_{net_tag}", 0.5 * (gx + vx), y_gap))
+
+        def route_cr_stack(net_tag):
+            """cr south of stack: east of retimers private cols to each .ck [LVS]."""
+            src = placed["cr"]["pins"]["y"]
+            sbb = placed["cr"]["bb"]
+            y_bus = sbb.bottom - 2.0
+            gx0 = sbb.right + 2.0
+            lift_to_m2(src[0], src[1], f"{net_tag}_yp", face="E")
+            m2_h(src[0], src[1], gx0, f"{net_tag}_yj")
+            m2_to_m3(gx0, src[1], f"{net_tag}_yu")
+            m3_v(gx0, src[1], y_bus, f"{net_tag}_yv")
+            m2_to_m3(gx0, y_bus, f"{net_tag}_yd")
+            xs = [gx0]
+            for i, tag in enumerate(("r0", "r1", "r2", "r3")):
                 ck = placed[tag]["pins"]["ck"]
                 bb = placed[tag]["bb"]
                 y_clear = round(bb.bottom - 2.0, 2)
-                gx = bb.right + 9.0
-                vx_p, vy_p = lift_to_m2(
-                    ck[0], ck[1], f"{tag}_{net_tag}_p", face="S")
-                vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_{net_tag}_sa")
-                vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_{net_tag}_sb")
-                m3_v(vx_a, vy_a, vy_b, f"{tag}_{net_tag}_sdrop")
-                m2_h(vx_b, y_clear, gx, f"{tag}_{net_tag}_ej")
+                gx = bb.right + 9.0 + i * 0.0  # same col; taps share bus [LVS]
+                vx, vy = lift_to_m2(ck[0], ck[1], f"{tag}_{net_tag}_p", face="S")
+                m2_to_m3(vx, vy, f"{tag}_{net_tag}_sa")
+                m3_v(vx, vy, y_clear, f"{tag}_{net_tag}_sd")
+                m2_to_m3(vx, y_clear, f"{tag}_{net_tag}_sb")
+                m2_h(vx, y_clear, gx, f"{tag}_{net_tag}_ej")
                 m2_to_m3(gx, y_clear, f"{tag}_{net_tag}_eu")
                 m3_v(gx, y_clear, y_bus, f"{tag}_{net_tag}_v")
                 m2_to_m3(gx, y_bus, f"{tag}_{net_tag}_d")
                 xs.append(gx)
             m2_h(min(xs), y_bus, max(xs), f"{net_tag}_bus")
-            # PEX label site on M2 bus (texts added only on PEX GDS copy) [LVS]
-            x_lab = 0.5 * (min(xs) + max(xs))
-            pex_labels.append((f"x_{net_tag}", x_lab, y_bus))
+            pex_labels.append(
+                (f"x_{net_tag}", 0.5 * (min(xs) + max(xs)), y_bus))
 
-        # Unique gap columns (> MW+M3.b) — stacked bufs share right [LVS]
-        pex_labels = []
-        x_buf_r = placed["cf1"]["bb"].right
-        route_local_ck(placed["cf1"]["pins"]["y"], placed["cf1"]["bb"],
-                       ("f1",), "ck_f1", y_gnd - 3.0, x_buf_r + 7.0)
-        route_local_ck(placed["cf2"]["pins"]["y"], placed["cf2"]["bb"],
-                       ("f2",), "ck_f2", y_gnd - 6.0, x_buf_r + 9.0)
-        route_local_ck(placed["cr"]["pins"]["y"], placed["cr"]["bb"],
-                       ("r0", "r1", "r2", "r3"), "ck_r", y_gnd - 9.0,
-                       x_buf_r + 11.0)
+        route_south_short("cf1", "f1", "ck_f1")
+        route_south_short("cf2", "f2", "ck_f2")
+        route_cr_stack("ck_r")
         open(os.path.join(OUT, f"{CELL}_pex_labels.txt"), "w").write(
             "".join(f"{n} {x:.3f} {y:.3f}\n" for n, x, y in pex_labels))
 
