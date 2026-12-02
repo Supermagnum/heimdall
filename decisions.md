@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — UHF retimer clock branch
+- lo_johnson_uhf with local buffers (8040a44): unique LVS, 0.11874 mm² [GDS]; x_ck_r 103.3 fF against
+  59.8 fF target, x_ck_f1 / f2 22.6 fF, trunk 61.2 fF [PEX-RC].
+- The common retimer buffer is kept (one clock edge for all I / Q retimers). The UHF schematic checks are
+  re-run with the measured loads; if they pass, these are accepted as the UHF layout values; if not, the
+  common retimer buffer is upsized (current ≤ 11.5 mA).
+- VHF Johnson follows with buffers against their flip-flops; its branch C must meet target (no current
+  headroom).
+
 ## 2026-12-02 — Divider layout update: local clock branches
 - Leaves resized and proven; both Johnsons and band tops unique LVS [TOOL]. Trunk C within target (UHF
   21.6, VHF 66.3 fF [PEX-RC]).
