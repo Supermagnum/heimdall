@@ -1,0 +1,19 @@
+# Divider sch sync to schematic final (2026-12-02) [SCH]
+
+## Leaves
+- `tspc_dff` / `lo_tspc`: sz=3, no keepers
+- `tspc_dff_r`: sz=6, pq=2
+- `lo_nand2`: W=2 µm (layout shared; VHF self-corr sim still uses unit NAND in flat johnson body)
+- `lo_inv_6_12`: added for UHF common retimer buf 6/12 µm
+- `cml_latch_vhf_tl` / `cml_nor_vhf` / `cml_div3_vhf`: I_latch **0.35 mA** (W=3.50, regen 5.25, RL 1428.6 Ω, NOR tail 7 µm)
+- `lo_johnson_uhf`: Wx2; `lo_johnson_vhf`: selfcorr
+- `lo_uhf_top` / `lo_vhf_top`: hierarchical leaf instances (flat superseded)
+
+## Generator
+- `gen_hier_lo.py` / `gen_leaf_xschem.py`: 0.35 knobs; latch body sets I_LATCH=i (cml_params ignores arg); gen_leaf no longer flattens tops
+
+## Fingerprint
+- hier vs golden: UHF/VHF **PASS** (`summary_gen_hier_sync.txt`)
+
+## Exports
+- SVG/PDF re-exported for changed cells [TOOL]

@@ -14,7 +14,7 @@ C {devices/iopin.sym} -200 -280 0 0 {name=nb_lo lab=nb_lo}
 C {devices/iopin.sym} -200 -320 0 0 {name=vdd lab=vdd}
 C {devices/iopin.sym} -200 -360 0 0 {name=0 lab=0}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=cml_latch_uhf_0p75mA_tailed}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=cml_latch_uhf_0p75}
 C {devices/res.sym} 0 0 0 0 {name=rlap
 value=666.7
 m=1

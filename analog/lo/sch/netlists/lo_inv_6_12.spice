@@ -1,0 +1,5 @@
+* P2.7.4b lo_inv_6_12 LVS reference [SCH]
+.subckt lo_inv_6_12 a y vdd gnd
+Mxp y a vdd vdd sg13_lv_pmos w=12u l=0.13u
+Mxn y a 0 0 sg13_lv_nmos w=6u l=0.13u
+.ends

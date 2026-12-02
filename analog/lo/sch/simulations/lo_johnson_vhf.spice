@@ -11,238 +11,230 @@
 *.iopin x_r4b
 *.iopin vdg
 *.iopin 0
-Xxcf1ap x_cf1_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf1an x_cf1_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf1bp x_ck_f1 x_cf1_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf1bn x_ck_f1 x_cf1_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr1ap x_cr1_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr1an x_cr1_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr1bp x_ck_r1 x_cr1_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr1bn x_ck_r1 x_cr1_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf2ap x_cf2_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf2an x_cf2_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf2bp x_ck_f2 x_cf2_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf2bn x_ck_f2 x_cf2_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr2ap x_cr2_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr2an x_cr2_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr2bp x_ck_r2 x_cr2_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr2bn x_ck_r2 x_cr2_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf3ap x_cf3_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf3an x_cf3_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf3bp x_ck_f3 x_cf3_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf3bn x_ck_f3 x_cf3_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr3ap x_cr3_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr3an x_cr3_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr3bp x_ck_r3 x_cr3_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr3bn x_ck_r3 x_cr3_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf4ap x_cf4_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf4an x_cf4_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf4bp x_ck_f4 x_cf4_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcf4bn x_ck_f4 x_cf4_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr4ap x_cr4_m x_clk vdg vdg sg13_lv_pmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr4an x_cr4_m x_clk 0 0 sg13_lv_nmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr4bp x_ck_r4 x_cr4_m vdg vdg sg13_lv_pmos w=4.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxcr4bn x_ck_r4 x_cr4_m 0 0 sg13_lv_nmos w=2.0u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1p1 x_f1_x1 x_q4 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1p2 x_f1_a x_ck_f1 x_f1_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1n1 x_f1_a x_q4 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1p3 x_f1_b x_ck_f1 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1n2 x_f1_b x_f1_a x_f1_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1n3 x_f1_x2 x_ck_f1 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1p4 x_q1 x_f1_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1n4 x_q1 x_ck_f1 x_f1_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1n5 x_f1_x3 x_f1_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf1ap x_cf1_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf1an x_cf1_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf1bp x_ck_f1 x_cf1_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf1bn x_ck_f1 x_cf1_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra1ap x_cra1_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra1an x_cra1_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra1bp x_ck_ra1 x_cra1_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra1bn x_ck_ra1 x_cra1_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb1ap x_crb1_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb1an x_crb1_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb1bp x_ck_rb1 x_crb1_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb1bn x_ck_rb1 x_crb1_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf2ap x_cf2_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf2an x_cf2_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf2bp x_ck_f2 x_cf2_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf2bn x_ck_f2 x_cf2_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra2ap x_cra2_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra2an x_cra2_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra2bp x_ck_ra2 x_cra2_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra2bn x_ck_ra2 x_cra2_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb2ap x_crb2_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb2an x_crb2_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb2bp x_ck_rb2 x_crb2_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb2bn x_ck_rb2 x_crb2_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf3ap x_cf3_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf3an x_cf3_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf3bp x_ck_f3 x_cf3_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf3bn x_ck_f3 x_cf3_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra3ap x_cra3_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra3an x_cra3_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra3bp x_ck_ra3 x_cra3_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra3bn x_ck_ra3 x_cra3_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb3ap x_crb3_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb3an x_crb3_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb3bp x_ck_rb3 x_crb3_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb3bn x_ck_rb3 x_crb3_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf4ap x_cf4_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf4an x_cf4_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf4bp x_ck_f4 x_cf4_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcf4bn x_ck_f4 x_cf4_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra4ap x_cra4_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra4an x_cra4_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra4bp x_ck_ra4 x_cra4_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcra4bn x_ck_ra4 x_cra4_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb4ap x_crb4_m x_clk vdg vdg sg13_lv_pmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb4an x_crb4_m x_clk 0 0 sg13_lv_nmos w=3.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb4bp x_ck_rb4 x_crb4_m vdg vdg sg13_lv_pmos w=12.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcrb4bn x_ck_rb4 x_crb4_m 0 0 sg13_lv_nmos w=6.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1p1 x_f1_x1 x_d1 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1p2 x_f1_a x_ck_f1 x_f1_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1n1 x_f1_a x_d1 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1p3 x_f1_b x_ck_f1 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1n2 x_f1_b x_f1_a x_f1_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1n3 x_f1_x2 x_ck_f1 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1p4 x_q1 x_f1_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1n4 x_q1 x_ck_f1 x_f1_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf1n5 x_f1_x3 x_f1_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 Xxi2p x_d2 x_q1 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxi2n x_d2 x_q1 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2p1 x_f2_x1 x_d2 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2p2 x_f2_a x_ck_f2 x_f2_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2n1 x_f2_a x_d2 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2p3 x_f2_b x_ck_f2 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2n2 x_f2_b x_f2_a x_f2_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2n3 x_f2_x2 x_ck_f2 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2p4 x_q2 x_f2_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2n4 x_q2 x_ck_f2 x_f2_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2n5 x_f2_x3 x_f2_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2p1 x_f2_x1 x_d2 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2p2 x_f2_a x_ck_f2 x_f2_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2n1 x_f2_a x_d2 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2p3 x_f2_b x_ck_f2 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2n2 x_f2_b x_f2_a x_f2_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2n3 x_f2_x2 x_ck_f2 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2p4 x_q2 x_f2_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2n4 x_q2 x_ck_f2 x_f2_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf2n5 x_f2_x3 x_f2_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 Xxi3p x_d3 x_q2 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxi3n x_d3 x_q2 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3p1 x_f3_x1 x_d3 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3p2 x_f3_a x_ck_f3 x_f3_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3n1 x_f3_a x_d3 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3p3 x_f3_b x_ck_f3 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3n2 x_f3_b x_f3_a x_f3_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3n3 x_f3_x2 x_ck_f3 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3p4 x_q3 x_f3_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3n4 x_q3 x_ck_f3 x_f3_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3n5 x_f3_x3 x_f3_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3p1 x_f3_x1 x_d3 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3p2 x_f3_a x_ck_f3 x_f3_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3n1 x_f3_a x_d3 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3p3 x_f3_b x_ck_f3 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3n2 x_f3_b x_f3_a x_f3_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3n3 x_f3_x2 x_ck_f3 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3p4 x_q3 x_f3_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3n4 x_q3 x_ck_f3 x_f3_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf3n5 x_f3_x3 x_f3_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 Xxi4p x_d4 x_q3 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxi4n x_d4 x_q3 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4p1 x_f4_x1 x_d4 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4p2 x_f4_a x_ck_f4 x_f4_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4n1 x_f4_a x_d4 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4p3 x_f4_b x_ck_f4 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4n2 x_f4_b x_f4_a x_f4_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4n3 x_f4_x2 x_ck_f4 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4p4 x_q4 x_f4_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4n4 x_q4 x_ck_f4 x_f4_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4n5 x_f4_x3 x_f4_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4p1 x_f4_x1 x_d4 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4p2 x_f4_a x_ck_f4 x_f4_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4n1 x_f4_a x_d4 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4p3 x_f4_b x_ck_f4 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4n2 x_f4_b x_f4_a x_f4_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4n3 x_f4_x2 x_ck_f4 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4p4 x_q4 x_f4_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4n4 x_q4 x_ck_f4 x_f4_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxf4n5 x_f4_x3 x_f4_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor3p x_qc3b x_q3 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor3n x_qc3b x_q3 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor1pa x_nx x_q2 vdg vdg sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor1pb x_nx x_qc3b vdg vdg sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor1na x_nx x_q2 x_cor1m 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor1nb x_cor1m x_qc3b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor2npa x_d1n x_q4 vdg vdg sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor2npb x_d1n x_nx vdg vdg sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor2nna x_d1n x_q4 x_cor2nm 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcor2nnb x_cor2nm x_nx 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxcordp x_d1 x_d1n vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
+Xxcordn x_d1 x_d1n 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
 Xxo1p x_q1b x_q1 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxo1n x_q1b x_q1 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1ap1 x_r1a_x1 x_q1b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1ap2 x_r1a_a x_ck_r1 x_r1a_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1an1 x_r1a_a x_q1b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1ap3 x_r1a_b x_ck_r1 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1an2 x_r1a_b x_r1a_a x_r1a_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1an3 x_r1a_x2 x_ck_r1 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1ap4 x_r1 x_r1a_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1an4 x_r1 x_ck_r1 x_r1a_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1an5 x_r1a_x3 x_r1a_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bp1 x_r1b_x1 x_q1 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bp2 x_r1b_a x_ck_r1 x_r1b_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bn1 x_r1b_a x_q1 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bp3 x_r1b_b x_ck_r1 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bn2 x_r1b_b x_r1b_a x_r1b_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bn3 x_r1b_x2 x_ck_r1 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bp4 x_r1b x_r1b_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bn4 x_r1b x_ck_r1 x_r1b_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bn5 x_r1b_x3 x_r1b_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1ap1 x_r1a_x1 x_q1b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1ap2 x_r1a_a x_ck_ra1 x_r1a_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1an1 x_r1a_a x_q1b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1ap3 x_r1a_b x_ck_ra1 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1an2 x_r1a_b x_r1a_a x_r1a_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1an3 x_r1a_x2 x_ck_ra1 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1ap4 x_r1 x_r1a_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1an4 x_r1 x_ck_ra1 x_r1a_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1an5 x_r1a_x3 x_r1a_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bp1 x_r1b_x1 x_q1 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bp2 x_r1b_a x_ck_rb1 x_r1b_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bn1 x_r1b_a x_q1 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bp3 x_r1b_b x_ck_rb1 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bn2 x_r1b_b x_r1b_a x_r1b_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bn3 x_r1b_x2 x_ck_rb1 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bp4 x_r1b x_r1b_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bn4 x_r1b x_ck_rb1 x_r1b_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr1bn5 x_r1b_x3 x_r1b_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 cr1 x_r1 0 10f
 crb1 x_r1b 0 10f
 Xxo2p x_q2b x_q2 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxo2n x_q2b x_q2 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2ap1 x_r2a_x1 x_q2b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2ap2 x_r2a_a x_ck_r2 x_r2a_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2an1 x_r2a_a x_q2b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2ap3 x_r2a_b x_ck_r2 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2an2 x_r2a_b x_r2a_a x_r2a_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2an3 x_r2a_x2 x_ck_r2 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2ap4 x_r2 x_r2a_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2an4 x_r2 x_ck_r2 x_r2a_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2an5 x_r2a_x3 x_r2a_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bp1 x_r2b_x1 x_q2 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bp2 x_r2b_a x_ck_r2 x_r2b_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bn1 x_r2b_a x_q2 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bp3 x_r2b_b x_ck_r2 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bn2 x_r2b_b x_r2b_a x_r2b_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bn3 x_r2b_x2 x_ck_r2 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bp4 x_r2b x_r2b_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bn4 x_r2b x_ck_r2 x_r2b_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bn5 x_r2b_x3 x_r2b_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2ap1 x_r2a_x1 x_q2b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2ap2 x_r2a_a x_ck_ra2 x_r2a_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2an1 x_r2a_a x_q2b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2ap3 x_r2a_b x_ck_ra2 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2an2 x_r2a_b x_r2a_a x_r2a_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2an3 x_r2a_x2 x_ck_ra2 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2ap4 x_r2 x_r2a_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2an4 x_r2 x_ck_ra2 x_r2a_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2an5 x_r2a_x3 x_r2a_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bp1 x_r2b_x1 x_q2 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bp2 x_r2b_a x_ck_rb2 x_r2b_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bn1 x_r2b_a x_q2 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bp3 x_r2b_b x_ck_rb2 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bn2 x_r2b_b x_r2b_a x_r2b_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bn3 x_r2b_x2 x_ck_rb2 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bp4 x_r2b x_r2b_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bn4 x_r2b x_ck_rb2 x_r2b_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr2bn5 x_r2b_x3 x_r2b_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 cr2 x_r2 0 10f
 crb2 x_r2b 0 10f
 Xxo3p x_q3b x_q3 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxo3n x_q3b x_q3 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3ap1 x_r3a_x1 x_q3b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3ap2 x_r3a_a x_ck_r3 x_r3a_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3an1 x_r3a_a x_q3b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3ap3 x_r3a_b x_ck_r3 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3an2 x_r3a_b x_r3a_a x_r3a_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3an3 x_r3a_x2 x_ck_r3 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3ap4 x_r3 x_r3a_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3an4 x_r3 x_ck_r3 x_r3a_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3an5 x_r3a_x3 x_r3a_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bp1 x_r3b_x1 x_q3 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bp2 x_r3b_a x_ck_r3 x_r3b_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bn1 x_r3b_a x_q3 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bp3 x_r3b_b x_ck_r3 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bn2 x_r3b_b x_r3b_a x_r3b_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bn3 x_r3b_x2 x_ck_r3 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bp4 x_r3b x_r3b_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bn4 x_r3b x_ck_r3 x_r3b_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bn5 x_r3b_x3 x_r3b_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3ap1 x_r3a_x1 x_q3b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3ap2 x_r3a_a x_ck_ra3 x_r3a_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3an1 x_r3a_a x_q3b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3ap3 x_r3a_b x_ck_ra3 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3an2 x_r3a_b x_r3a_a x_r3a_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3an3 x_r3a_x2 x_ck_ra3 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3ap4 x_r3 x_r3a_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3an4 x_r3 x_ck_ra3 x_r3a_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3an5 x_r3a_x3 x_r3a_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bp1 x_r3b_x1 x_q3 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bp2 x_r3b_a x_ck_rb3 x_r3b_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bn1 x_r3b_a x_q3 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bp3 x_r3b_b x_ck_rb3 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bn2 x_r3b_b x_r3b_a x_r3b_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bn3 x_r3b_x2 x_ck_rb3 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bp4 x_r3b x_r3b_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bn4 x_r3b x_ck_rb3 x_r3b_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr3bn5 x_r3b_x3 x_r3b_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 cr3 x_r3 0 10f
 crb3 x_r3b 0 10f
 Xxo4p x_q4b x_q4 vdg vdg sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1 mm_ok=1
 Xxo4n x_q4b x_q4 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4ap1 x_r4a_x1 x_q4b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4ap2 x_r4a_a x_ck_r4 x_r4a_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4an1 x_r4a_a x_q4b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4ap3 x_r4a_b x_ck_r4 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4an2 x_r4a_b x_r4a_a x_r4a_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4an3 x_r4a_x2 x_ck_r4 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4ap4 x_r4 x_r4a_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4an4 x_r4 x_ck_r4 x_r4a_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4an5 x_r4a_x3 x_r4a_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bp1 x_r4b_x1 x_q4 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bp2 x_r4b_a x_ck_r4 x_r4b_x1 vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bn1 x_r4b_a x_q4 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bp3 x_r4b_b x_ck_r4 vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bn2 x_r4b_b x_r4b_a x_r4b_x2 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bn3 x_r4b_x2 x_ck_r4 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bp4 x_r4b x_r4b_b vdg vdg sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bn4 x_r4b x_ck_r4 x_r4b_x3 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bn5 x_r4b_x3 x_r4b_b 0 0 sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4ap1 x_r4a_x1 x_q4b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4ap2 x_r4a_a x_ck_ra4 x_r4a_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4an1 x_r4a_a x_q4b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4ap3 x_r4a_b x_ck_ra4 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4an2 x_r4a_b x_r4a_a x_r4a_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4an3 x_r4a_x2 x_ck_ra4 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4ap4 x_r4 x_r4a_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4an4 x_r4 x_ck_ra4 x_r4a_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4an5 x_r4a_x3 x_r4a_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bp1 x_r4b_x1 x_q4 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bp2 x_r4b_a x_ck_rb4 x_r4b_x1 vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bn1 x_r4b_a x_q4 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bp3 x_r4b_b x_ck_rb4 vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bn2 x_r4b_b x_r4b_a x_r4b_x2 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bn3 x_r4b_x2 x_ck_rb4 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bp4 x_r4b x_r4b_b vdg vdg sg13_lv_pmos w=3u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bn4 x_r4b x_ck_rb4 x_r4b_x3 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xxr4bn5 x_r4b_x3 x_r4b_b 0 0 sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
 cr4 x_r4 0 10f
 crb4 x_r4b 0 10f
-Xxf1kq1p x_f1_kq x_q1 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1kq1n x_f1_kq x_q1 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1kq2p x_q1 x_f1_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf1kq2n x_q1 x_f1_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkf10 x_q1 0 100Meg
 rkf11 x_f1_a 0 100Meg
 rkf12 x_f1_b 0 100Meg
-Xxf2kq1p x_f2_kq x_q2 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2kq1n x_f2_kq x_q2 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2kq2p x_q2 x_f2_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf2kq2n x_q2 x_f2_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkf20 x_q2 0 100Meg
 rkf21 x_f2_a 0 100Meg
 rkf22 x_f2_b 0 100Meg
-Xxf3kq1p x_f3_kq x_q3 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3kq1n x_f3_kq x_q3 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3kq2p x_q3 x_f3_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf3kq2n x_q3 x_f3_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkf30 x_q3 0 100Meg
 rkf31 x_f3_a 0 100Meg
 rkf32 x_f3_b 0 100Meg
-Xxf4kq1p x_f4_kq x_q4 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4kq1n x_f4_kq x_q4 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4kq2p x_q4 x_f4_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxf4kq2n x_q4 x_f4_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkf40 x_q4 0 100Meg
 rkf41 x_f4_a 0 100Meg
 rkf42 x_f4_b 0 100Meg
-Xxr1akq1p x_r1a_kq x_r1 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1akq1n x_r1a_kq x_r1 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1akq2p x_r1 x_r1a_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1akq2n x_r1 x_r1a_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr1a0 x_r1 0 100Meg
 rkr1a1 x_r1a_a 0 100Meg
 rkr1a2 x_r1a_b 0 100Meg
-Xxr1bkq1p x_r1b_kq x_r1b vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bkq1n x_r1b_kq x_r1b 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bkq2p x_r1b x_r1b_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr1bkq2n x_r1b x_r1b_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr1b0 x_r1b 0 100Meg
 rkr1b1 x_r1b_a 0 100Meg
 rkr1b2 x_r1b_b 0 100Meg
-Xxr2akq1p x_r2a_kq x_r2 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2akq1n x_r2a_kq x_r2 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2akq2p x_r2 x_r2a_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2akq2n x_r2 x_r2a_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr2a0 x_r2 0 100Meg
 rkr2a1 x_r2a_a 0 100Meg
 rkr2a2 x_r2a_b 0 100Meg
-Xxr2bkq1p x_r2b_kq x_r2b vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bkq1n x_r2b_kq x_r2b 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bkq2p x_r2b x_r2b_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr2bkq2n x_r2b x_r2b_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr2b0 x_r2b 0 100Meg
 rkr2b1 x_r2b_a 0 100Meg
 rkr2b2 x_r2b_b 0 100Meg
-Xxr3akq1p x_r3a_kq x_r3 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3akq1n x_r3a_kq x_r3 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3akq2p x_r3 x_r3a_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3akq2n x_r3 x_r3a_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr3a0 x_r3 0 100Meg
 rkr3a1 x_r3a_a 0 100Meg
 rkr3a2 x_r3a_b 0 100Meg
-Xxr3bkq1p x_r3b_kq x_r3b vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bkq1n x_r3b_kq x_r3b 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bkq2p x_r3b x_r3b_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr3bkq2n x_r3b x_r3b_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr3b0 x_r3b 0 100Meg
 rkr3b1 x_r3b_a 0 100Meg
 rkr3b2 x_r3b_b 0 100Meg
-Xxr4akq1p x_r4a_kq x_r4 vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4akq1n x_r4a_kq x_r4 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4akq2p x_r4 x_r4a_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4akq2n x_r4 x_r4a_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr4a0 x_r4 0 100Meg
 rkr4a1 x_r4a_a 0 100Meg
 rkr4a2 x_r4a_b 0 100Meg
-Xxr4bkq1p x_r4b_kq x_r4b vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bkq1n x_r4b_kq x_r4b 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bkq2p x_r4b x_r4b_kq vdg vdg sg13_lv_pmos w=0.3u l=0.13u ng=1 m=1 mm_ok=1
-Xxr4bkq2n x_r4b x_r4b_kq 0 0 sg13_lv_nmos w=0.15u l=0.13u ng=1 m=1 mm_ok=1
+rkr4b0 x_r4b 0 100Meg
 rkr4b1 x_r4b_a 0 100Meg
 rkr4b2 x_r4b_b 0 100Meg
 **.ends

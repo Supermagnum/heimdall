@@ -30,11 +30,11 @@ endmodule
 >>>FILE
 load "clk.va"
 model clk clk
-rlap (vdd qp) resistor r=666.7
-rlan (vdd qn) resistor r=666.7
-ma1 (qn dp s1a 0) sg13_lv_nmos w=7.50u l=0.13u
-ma2 (qp dn s1a 0) sg13_lv_nmos w=7.50u l=0.13u
-ma3 (qn qp s2a 0) sg13_lv_nmos w=11.25u l=0.13u
-ma4 (qp qn s2a 0) sg13_lv_nmos w=11.25u l=0.13u
-ma5 (s1a ckp 0 0) sg13_lv_nmos w=7.50u l=0.13u
-ma6 (s2a ckn 0 0) sg13_lv_nmos w=7.50u l=0.13u
+rlap (vdd qp) resistor r=1428.6
+rlan (vdd qn) resistor r=1428.6
+ma1 (qn dp s1a 0) sg13_lv_nmos w=3.50u l=0.13u
+ma2 (qp dn s1a 0) sg13_lv_nmos w=3.50u l=0.13u
+ma3 (qn qp s2a 0) sg13_lv_nmos w=5.25u l=0.13u
+ma4 (qp qn s2a 0) sg13_lv_nmos w=5.25u l=0.13u
+ma5 (s1a ckp 0 0) sg13_lv_nmos w=3.50u l=0.13u
+ma6 (s2a ckn 0 0) sg13_lv_nmos w=3.50u l=0.13u

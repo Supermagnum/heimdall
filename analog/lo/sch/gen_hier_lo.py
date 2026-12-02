@@ -174,13 +174,13 @@ def cml_div3_vhf_body():
     """VHF ÷3: NOR + two DFFs of tail-less latches [SCH]."""
     C.apply_knobs(i_latch=0.35e-3, vhf_i_latch=0.35e-3, k=1.5, swing=0.5,
                   vhf_tailless=True)
-    i, rl, w = C.L1.cml_params(0.30e-3, 1.2)
+    i, rl, w = C.L1.cml_params(0.35e-3, 1.2)
     C.L1.VARIANT["k"] = 1.5
     C.L1.VARIANT["tailless"] = True
     C.L1.kick = lambda node: ""
     body, outs = C.L1.div_body(3, i, rl, w, 1.2)
     body = body.replace("(vdd ", "(vdv ")
-    body = C.replace_tails(body, 0.30e-3)
+    body = C.replace_tails(body, 0.35e-3)
     return body, outs
 
 
@@ -307,7 +307,8 @@ def main():
         nand2_body("a", "b", "y", "mid", "vdg", w=2.0),
         "lo_nand2_w2"))
     for tag, wn, wp in (("05_1", 0.5, 1), ("1_2", 1, 2), ("2_4", 2, 4),
-                        ("3_6", 3, 6), ("4_8", 4, 8), ("9_18", 9, 18)):
+                        ("3_6", 3, 6), ("4_8", 4, 8), ("6_12", 6, 12),
+                        ("9_18", 9, 18)):
         rows.append(write_inv_leaf(tag, wn, wp))
 
     # --- composite leaves ---
@@ -329,7 +330,7 @@ def main():
     rows.append(write_leaf(
         "cml_div3_vhf",
         ["ckp", "ckn", "q2p", "q2n", "vref", "nb_lo", "vdv", "0"],
-        body3, "cml_div3_vhf_tl_0p30"))
+        body3, "cml_div3_vhf_tl_0p35"))
 
     juh = johnson_uhf_body()
     rows.append(write_leaf(
@@ -344,9 +345,9 @@ def main():
          "x_r1", "x_r2", "x_r3", "x_r4",
          "x_r1b", "x_r2b", "x_r3b", "x_r4b",
          "vdg", "0"],
-        jvh, "lo_johnson_vhf_div8_8ph"))
+        jvh, "lo_johnson_vhf_div8_selfcorr"))
 
-    # Ensure prior leaves exist
+    # Always rewrite shared leaves so sizes track the accepted sch.
     for name, ports, body, title in [
         ("lo_bias", ["nbias", "en_lodiv", "nb_lo", "vdd", "0"],
          C.lo_bias_netlist("vdd"), "lo_bias"),
@@ -354,13 +355,12 @@ def main():
          C.L2.buffer(), "lo_buffer_B2_4"),
         ("cml_latch_uhf",
          ["dp", "dn", "ckp", "ckn", "qp", "qn", "nb_lo", "vdd", "0"],
-         cml_latch_body(0.75e-3, False), "cml_latch_uhf"),
+         cml_latch_body(0.75e-3, False), "cml_latch_uhf_0p75"),
         ("cml_latch_vhf_tl",
          ["dp", "dn", "ckp", "ckn", "qp", "qn", "vdd", "0"],
-         cml_latch_body(0.30e-3, True), "cml_latch_vhf_tl"),
+         cml_latch_body(0.35e-3, True), "cml_latch_vhf_tl_0p35"),
     ]:
-        if not os.path.exists(os.path.join(HERE, f"{name}.sch")):
-            rows.append(write_leaf(name, ports, body, title))
+        rows.append(write_leaf(name, ports, body, title))
 
     # --- hierarchical tops (symbols only, no flat devices) ---
     compare_lines = [
@@ -448,7 +448,7 @@ def main():
         # Flattened sim netlist from leaf composition (same as circuit path)
         flat_hier = build_flat_from_leaves(band)
         # Match circuit.build_band_body exactly for golden compare
-        C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.30e-3, b2=4.0,
+        C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.35e-3, b2=4.0,
                       vhf_tailless=True)
         golden, *_ = C.build_band_body(band, 1.2)
         golden = re.sub(r"^vref \(vref 0\) vsource .*\n", "", golden,

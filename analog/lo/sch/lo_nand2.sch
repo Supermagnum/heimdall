@@ -23,10 +23,10 @@ N 20 30 20 30 {lab=y}
 C {devices/lab_pin.sym} 20 30 0 0 {name=p1 sig_type=std_logic lab=y}
 N -20 0 -20 0 {lab=a}
 C {devices/lab_pin.sym} -20 0 0 1 {name=p2 sig_type=std_logic lab=a}
-N 20 -30 20 -30 {lab=vdd}
-C {devices/lab_pin.sym} 20 -30 0 0 {name=p3 sig_type=std_logic lab=vdd}
-N 20 0 20 0 {lab=vdd}
-C {devices/lab_pin.sym} 20 0 0 0 {name=p4 sig_type=std_logic lab=vdd}
+N 20 -30 20 -30 {lab=vdg}
+C {devices/lab_pin.sym} 20 -30 0 0 {name=p3 sig_type=std_logic lab=vdg}
+N 20 0 20 0 {lab=vdg}
+C {devices/lab_pin.sym} 20 0 0 0 {name=p4 sig_type=std_logic lab=vdg}
 C {sg13g2_pr/sg13_lv_pmos.sym} 220 0 0 0 {name=xpb
 w=2u
 l=0.13u
@@ -39,10 +39,10 @@ N 240 30 240 30 {lab=y}
 C {devices/lab_pin.sym} 240 30 0 0 {name=p5 sig_type=std_logic lab=y}
 N 200 0 200 0 {lab=b}
 C {devices/lab_pin.sym} 200 0 0 1 {name=p6 sig_type=std_logic lab=b}
-N 240 -30 240 -30 {lab=vdd}
-C {devices/lab_pin.sym} 240 -30 0 0 {name=p7 sig_type=std_logic lab=vdd}
-N 240 0 240 0 {lab=vdd}
-C {devices/lab_pin.sym} 240 0 0 0 {name=p8 sig_type=std_logic lab=vdd}
+N 240 -30 240 -30 {lab=vdg}
+C {devices/lab_pin.sym} 240 -30 0 0 {name=p7 sig_type=std_logic lab=vdg}
+N 240 0 240 0 {lab=vdg}
+C {devices/lab_pin.sym} 240 0 0 0 {name=p8 sig_type=std_logic lab=vdg}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=xna
 w=2u
 l=0.13u

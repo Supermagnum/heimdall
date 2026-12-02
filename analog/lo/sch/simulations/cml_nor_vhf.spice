@@ -1,0 +1,18 @@
+** sch_path: /foss/designs/analog/lo/sch/cml_nor_vhf.sch
+**.subckt cml_nor_vhf q1p q2p vref orp orn nb_lo vdd 0
+*.iopin q1p
+*.iopin q2p
+*.iopin vref
+*.iopin orp
+*.iopin orn
+*.iopin nb_lo
+*.iopin vdd
+*.iopin 0
+rgp vdd orp 1428.6
+rgn vdd orn 1428.6
+Xmga orn q1p tg 0 sg13_lv_nmos w=3.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmgb orn q2p tg 0 sg13_lv_nmos w=3.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmgr orp vref tg 0 sg13_lv_nmos w=3.50u l=0.13u ng=1 m=1 mm_ok=1
+Xmtg tg nb_lo 0 0 sg13_lv_nmos w=7u l=0.13u ng=1 m=1 mm_ok=1
+**.ends
+.end

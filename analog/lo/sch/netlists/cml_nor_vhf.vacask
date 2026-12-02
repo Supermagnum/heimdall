@@ -30,9 +30,9 @@ endmodule
 >>>FILE
 load "clk.va"
 model clk clk
-rgp (vdd orp) resistor r=1666.7
-rgn (vdd orn) resistor r=1666.7
-mga (orn q1p tg 0) sg13_lv_nmos w=3.00u l=0.13u
-mgb (orn q2p tg 0) sg13_lv_nmos w=3.00u l=0.13u
-mgr (orp vref tg 0) sg13_lv_nmos w=3.00u l=0.13u
-mtg (tg nb_lo 0 0) sg13_lv_nmos w=6u l=0.13u
+rgp (vdd orp) resistor r=1428.6
+rgn (vdd orn) resistor r=1428.6
+mga (orn q1p tg 0) sg13_lv_nmos w=3.50u l=0.13u
+mgb (orn q2p tg 0) sg13_lv_nmos w=3.50u l=0.13u
+mgr (orp vref tg 0) sg13_lv_nmos w=3.50u l=0.13u
+mtg (tg nb_lo 0 0) sg13_lv_nmos w=7u l=0.13u

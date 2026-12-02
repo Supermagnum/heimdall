@@ -10,7 +10,7 @@ C {devices/iopin.sym} -200 -120 0 0 {name=q lab=q}
 C {devices/iopin.sym} -200 -160 0 0 {name=vdg lab=vdg}
 C {devices/iopin.sym} -200 -200 0 0 {name=0 lab=0}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=tspc_dff_sz3_W1p5_nokeep}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=tspc_dff_sz3_W1p5}
 C {sg13g2_pr/sg13_lv_pmos.sym} 0 0 0 0 {name=xp1
 w=3u
 l=0.13u

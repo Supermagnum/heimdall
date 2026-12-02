@@ -78,8 +78,8 @@ def write_leaf(name, ports, body, title):
 
 
 def cml_latch_body(i, tailless, name="a"):
-    C.apply_knobs(i_latch=i if not tailless else 0.75e-3,
-                  vhf_i_latch=i if tailless else 0.30e-3,
+    # L1.cml_params ignores its i arg and uses I_LATCH — set both knobs to i.
+    C.apply_knobs(i_latch=i, vhf_i_latch=i,
                   k=1.5, swing=0.5, vhf_tailless=tailless, b2=4.0)
     ii, rl, w = C.L1.cml_params(i, 1.2)
     C.L1.VARIANT["k"] = C.K_REGEN
@@ -116,18 +116,18 @@ def main():
         ["dp", "dn", "ckp", "ckn", "qp", "qn", "nb_lo", "vdd", "0"],
         body, "cml_latch_uhf_0p75mA_tailed"))
 
-    # --- VHF tail-less latch (0.30 mA) ---
-    body = cml_latch_body(0.30e-3, True)
+    # --- VHF tail-less latch (0.35 mA) ---
+    body = cml_latch_body(0.35e-3, True)
     rows.append(write_leaf(
         "cml_latch_vhf_tl",
         ["dp", "dn", "ckp", "ckn", "qp", "qn", "vdd", "0"],
-        body, "cml_latch_vhf_tl_0p30mA"))
+        body, "cml_latch_vhf_tl_0p35mA"))
 
-    # --- VHF CML NOR (÷3 gate; MOSFET tail 0.30 mA) ---
-    C.apply_knobs(i_latch=0.30e-3, vhf_i_latch=0.30e-3, k=1.5, swing=0.5,
+    # --- VHF CML NOR (÷3 gate; MOSFET tail 0.35 mA) ---
+    C.apply_knobs(i_latch=0.35e-3, vhf_i_latch=0.35e-3, k=1.5, swing=0.5,
                   vhf_tailless=True)
-    _i, rl, w = C.L1.cml_params(0.30e-3, 1.2)
-    tw = C.tail_w(0.30e-3)
+    _i, rl, w = C.L1.cml_params(0.35e-3, 1.2)
+    tw = C.tail_w(0.35e-3)
     nor = (
         f"rgp (vdd orp) resistor r={rl:.1f}\n"
         f"rgn (vdd orn) resistor r={rl:.1f}\n"
@@ -139,7 +139,7 @@ def main():
     rows.append(write_leaf(
         "cml_nor_vhf",
         ["q1p", "q2p", "vref", "orp", "orn", "nb_lo", "vdd", "0"],
-        nor, "cml_nor_vhf_0p30mA"))
+        nor, "cml_nor_vhf_0p35mA"))
 
     # --- Diff pair leaf (clock/data pair only — layout step 3a) ---
     C.apply_knobs(i_latch=0.75e-3, swing=0.5, k=1.5)
@@ -168,7 +168,9 @@ def main():
         print(f"WARN buffer leaf: {e}", flush=True)
 
     # Hierarchical tops: symbols + flat golden unchanged from circuit
-    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.30e-3, b2=4.0,
+    # Hierarchical tops are owned by gen_hier_lo.py (leaf instances only).
+    # Do not rewrite lo_*_top.sch as flat here.
+    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.35e-3, b2=4.0,
                   vhf_tailless=True)
     flat_hashes = {}
     for band in ("uhf", "vhf"):
@@ -183,13 +185,6 @@ def main():
                      "x_r1", "x_r2", "x_r3", "x_r4",
                      "x_r1b", "x_r2b", "x_r3b", "x_r4b",
                      "vbuf", "vdv", "vcv", "vdg", "vdd", "0"]
-        # Flat top (sim golden — same as P2.7.4a3; device connectivity unchanged)
-        sch = Sch(f"lo_{band}_top", os.path.join(HERE, f"lo_{band}_top.sch"))
-        for p in ports:
-            sch.iopin(p)
-        sch.title(f"lo_{band}_top_flat_golden")
-        place_devs(sch, body)
-        sch.write()
         write_sym(os.path.join(HERE, f"lo_{band}_top.sym"),
                   f"lo_{band}_top", ports)
 

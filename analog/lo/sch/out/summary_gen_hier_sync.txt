@@ -1,0 +1,45 @@
+# P2.7.4b hierarchical LO tops
+
+Tops instance leaf symbols only. Sim / LVS netlists are generated from the hierarchy (flattened for vacask). Accepted flat is compared once, then marked superseded.
+
+## lo_uhf_top
+
+- device/size fingerprint vs accepted flat: **PASS** (missing_keys=0 extra_keys=0)
+- hier devices: 179; golden devices: 179
+- sim netlist: `netlists/lo_uhf_hier.vacask` (sha256 97b59c87abeb1005)
+- LVS spice: `netlists/lo_uhf_top.spice`
+
+## lo_vhf_top
+
+- device/size fingerprint vs accepted flat: **PASS** (missing_keys=0 extra_keys=0)
+- hier devices: 317; golden devices: 317
+- sim netlist: `netlists/lo_vhf_hier.vacask` (sha256 ca9bf6d3dfe08f18)
+- LVS spice: `netlists/lo_vhf_top.spice`
+
+## Leaf cells
+
+| Cell | Devices | Ports |
+|---|---:|---:|
+| `lo_converter` | 20 | 5 |
+| `lo_tspc` | 12 | 5 |
+| `tspc_dff` | 12 | 5 |
+| `tspc_dff_r` | 12 | 5 |
+| `lo_nand2` | 4 | 5 |
+| `lo_inv_05_1` | 2 | 4 |
+| `lo_inv_1_2` | 2 | 4 |
+| `lo_inv_2_4` | 2 | 4 |
+| `lo_inv_3_6` | 2 | 4 |
+| `lo_inv_4_8` | 2 | 4 |
+| `lo_inv_6_12` | 2 | 4 |
+| `lo_inv_9_18` | 2 | 4 |
+| `cml_dff_uhf` | 18 | 9 |
+| `cml_div3_vhf` | 38 | 8 |
+| `lo_johnson_uhf` | 108 | 7 |
+| `lo_johnson_vhf` | 226 | 11 |
+| `lo_bias` | 5 | 5 |
+| `lo_buffer` | 28 | 6 |
+| `cml_latch_uhf` | 9 | 9 |
+| `cml_latch_vhf_tl` | 8 | 8 |
+| `lo_uhf_top` | 179 | 14 |
+| `lo_vhf_top` | 317 | 19 |
+
