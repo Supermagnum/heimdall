@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — UHF loads accepted; VHF trunk check
+- UHF with measured loads accepted [SCH + PEX-RC]: f_max ss 4.50 GHz, MC I / Q mean + 3σ 1.417°, floor
+  −154.1 dBc/Hz, I_LO 10.70 mA; buffer 6 / 12 µm kept (0681e30).
+- lo_johnson_vhf with local buffers: unique LVS, 0.46232 mm² [GDS]; 12 branches ≈ 17.1 fF (pass); trunk
+  178.2 fF against 65.3 fF.
+- VHF is re-simulated with the measured loads. If it passes, the 178 fF trunk is accepted. If not, the
+  trunk is shortened by placement (converter central to the buffers, balanced spine), not by more
+  current (11.48 mA of 11.5).
+
 ## 2026-12-02 — UHF retimer clock branch
 - lo_johnson_uhf with local buffers (8040a44): unique LVS, 0.11874 mm² [GDS]; x_ck_r 103.3 fF against
   59.8 fF target, x_ck_f1 / f2 22.6 fF, trunk 61.2 fF [PEX-RC].
