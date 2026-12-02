@@ -1,0 +1,32 @@
+# UHF measured local-buffer loads re-check [SCH + π-RC + PEX-RC]
+
+- decisions.md **2026-12-02 — UHF retimer clock branch**.
+- Measured [PEX-RC] `8040a44`: trunk **61.2**, x_ck_f1/f2 **22.6**, x_ck_r **103.3** fF.
+- Injected sum local **148.5** fF; common retimer kept [SCH].
+- Need f_max ≥ **4.42 GHz**, I/Q mean+3σ ≤ **1.5°** (N=100), floor ≤ -151, I_LO ≤ **11.5 mA**.
+
+## Buffer `buf6_12` last-stage 6/12 µm
+
+| Corner | f | divide | max\|φ\| | I_LO | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.20 | OK | 0.383 | 9.92 | PASS |
+| tt | 3.84 | OK | 0.232 | 10.41 | PASS |
+| ss | 3.20 | OK | 0.242 | 9.55 | PASS |
+| ss | 3.84 | OK | 0.432 | 9.94 | PASS |
+| ff_m40 | 3.20 | OK | 0.126 | 10.36 | PASS |
+| ff_m40 | 3.84 | OK | 0.133 | 10.70 | PASS |
+
+- f_max ss last OK **4.50** GHz vs ≥ 4.42 → **PASS** [SCH]
+- Floor **-154.1** vs ≤ -151 → **PASS** [SCH]
+
+### MC N=100 ss / 3.84 GHz
+
+- Divide **100/100**
+- mean\|φ\| **0.614°**, mean+3σ **1.417°** vs ≤ 1.5 → **PASS** [SCH]
+- I_LO **10.70** mA vs ≤ 11.5 → **PASS** [SCH+HAND]
+- Corner fails: none
+- Gate this size: **PASS**
+
+## Gate
+
+**PASS** — accept measured loads as UHF layout values with buffer `buf6_12` (6/12 µm). I_LO **10.70** mA, mean+3σ **1.417°**, f_max **4.50** GHz, floor **-154.1** [SCH].

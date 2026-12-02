@@ -1,0 +1,47 @@
+# Prompt 06 — VHF Johnson local-buffer placement plan (2026-12-02) [HAND]
+
+Item: after UHF measured-load SCH gate (`decisions.md`
+`2026-12-02 — UHF retimer clock branch`). Method unchanged (face pins, gap
+stubs, assembly_guard, M4 supplies, private ck tracks, KLayout + netgen
+unique). Container `hpretl/iic-osic-tools:2026.10`. No current headroom for
+larger VHF buffers — branch C must meet target.
+
+## Load-split targets [PEX-RC+HAND] (`ckbuf_split.py`, resized leaves)
+
+Leaf ck: `tspc_dff` **12.087 fF** [PEX-RC]. C' **0.10 fF/µm** @ 2 µm M2 [HAND].
+Stub budget **20 µm** → **14.09 fF** per 1-FF branch [PEX-RC+HAND].
+Owner band ≈ **14–29 fF** per buffer.
+
+| Net class | n | Target each | Sum | Tag |
+|---|---:|---:|---:|---|
+| `x_ck_f1..f4`, `x_ck_ra*`, `x_ck_rb*` | 12 | **14.09 fF** (≤≈29) | **169.04 fF** | [PEX-RC+HAND] |
+| trunk `x_clk` | | **65.29 fF** | | [PEX-RC+HAND] |
+
+## Placement (one buffer against each FF)
+
+Today: 12× `lo_ckbuf_vhf` stacked west (`BUF_RING_GAP=26`) with long south
+buses — that produced locals **1014 fF** [PEX-RC] (rejected).
+
+Plan:
+- **cf{k}:** south of ring FF `f{k}`, `.y` X-aligned to `.ck` (S-face mid;
+  same lesson as UHF — west-of-FF cannot meet ≤20 µm stub).
+- **cra{k} / crb{k}:** south of `r{k}a` / `r{k}b` on that retimer row, `.y`
+  aligned to that FF `.ck` (one buf per FF; topology unchanged).
+- Correction row stays N/W of ring (no ckbuf there).
+- **Trunk:** W-face `x_clk` → short drops to each buf `.a` only; no west
+  12-high tower. Private columns; never share Y with gnd at S-face.
+- Supplies for south bufs: M3 V clear of parent FF X-range (west of FF or
+  in row gap) [GUARD].
+
+## Footprint [HAND]
+
+| Cell | Today [GDS] | Planned |
+|---|---:|---|
+| lo_johnson_vhf | 0.559 | ≈ 0.25–0.40 (drop stack height) |
+| lo_vhf_top | 1.252 | ≈ 0.70–0.95 → die margin ≥ 15 % if VHF Johnson ≤ ~0.40 |
+
+## Prove order
+1. Rebuild VHF Johnson net-group-by-net-group; unique LVS; fingers; PEX
+   per-branch + trunk; PNG; area. Stop if any branch > ≈29 fF (report delta).
+2. Band tops + floorplan §8; die margin ≥ 15 %.
+3. Specs + commit per step.
