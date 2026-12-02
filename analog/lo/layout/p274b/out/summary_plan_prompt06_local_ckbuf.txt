@@ -1,0 +1,67 @@
+# Prompt 06 — Johnson local-buffer placement plan (2026-12-02) [HAND]
+
+Item: first open post–Prompt-06-sync work after `decisions.md`
+`2026-12-02 — Divider layout update: local clock branches`. Method unchanged
+(face pins, gap stubs, assembly_guard, M4 channel supplies, private ck tracks,
+KLayout + netgen unique). Container `hpretl/iic-osic-tools:2026.10`.
+
+## Load-split targets [PEX-RC+HAND] (`ckbuf_split.py`, resized leaves)
+
+Leaf ck: `tspc_dff` **12.087 fF**, `tspc_dff_r` **12.945 fF** [PEX-RC].
+C' **0.10 fF/µm** @ 2 µm M2 [HAND]. Stub budgets 20 / 80 µm [HAND].
+
+### UHF (3 buffers; keep common retimer per schematic final)
+
+| Net | Group | Target C | Tag |
+|---|---|---:|---|
+| `x_ck_f1` | cf1 → f1 | **14.09 fF** | [PEX-RC+HAND] |
+| `x_ck_f2` | cf2 → f2 | **14.09 fF** | [PEX-RC+HAND] |
+| `x_ck_r` | cr → r0..r3 | **59.78 fF** | [PEX-RC+HAND] (4 FF + 80 µm) |
+| *(sum local)* | | **87.95 fF** | |
+| trunk `x_clk` | conv → 3×ain | **42.29 fF** | [PEX-RC+HAND] |
+
+Note: owner prose “≈ 14–29 fF” matches 1-FF / 2-FF groups. Common retimer
+branch stays **59.78 fF** under the accepted load-split (not 14–29).
+
+### VHF (12 buffers; one per FF)
+
+| Net class | n | Target each | Sum |
+|---|---:|---:|---:|
+| `x_ck_f1..f4`, `x_ck_ra*`, `x_ck_rb*` | 12 | **14.09 fF** | **169.04 fF** |
+| trunk `x_clk` | | **65.29 fF** | |
+
+## Placement (against FF groups)
+
+### UHF `lo_johnson_uhf`
+- Keep ring `f1|i1|f2|i2` and decode stack `g{k}/r{k}` (unchanged connectivity).
+- **cf1:** immediately W of `f1`; M2/M3 stub `cf1.y → f1.ck` ≤ ~20 µm.
+- **cf2:** immediately W of `f2` (or in the f1–f2 gap if W-face clash); stub to `f2.ck`.
+- **cr:** W of the retimer column, mid-height of `r0..r3`; four short east stubs
+  to `r{k}.ck` (matched L within a few µm); no long south bus.
+- **Trunk:** W-face `x_clk` → short M3/M2 spine only to the three `.a` pins
+  (no west buffer tower). Private columns; never share Y with gnd at S-face.
+
+### VHF `lo_johnson_vhf`
+- Remove the 12-high west `ckbuf` stack + `BUF_RING_GAP=26` apron.
+- **cf{k}:** W of ring FF `f{k}` (same row Y).
+- **cra{k} / crb{k}:** W of `r{k}a` / `r{k}b` on that retimer row (or between
+  the pair if one buf still drove both — topology is one buf per FF).
+- Correction row stays N/W of ring as today (no ckbuf there).
+- **Trunk:** one west spine past the local buffers only; short drop to each `.a`.
+
+## Footprint [HAND]
+
+| Cell | Today [GDS] | Planned |
+|---|---:|---|
+| lo_johnson_uhf | 0.115 | ≈ 0.09–0.12 (buffers nest; little change) |
+| lo_johnson_vhf | 0.559 | ≈ 0.25–0.35 (drop 12-stack height) |
+| lo_uhf_top | 0.350 | ≈ 0.32–0.36 |
+| lo_vhf_top | 1.252 | ≈ 0.70–0.95 → die margin back ≥ 15 % if VHF Johnson ≤ ~0.40 |
+
+## Prove order
+1. Rebuild UHF Johnson net-group-by-net-group; unique LVS; fingers; PEX branch/trunk; PNG; area.
+2. Same for VHF Johnson.
+3. Band tops + floorplan §8; die margin ≥ 15 %.
+4. Specs + commit per step.
+
+Stop if any branch cannot meet its target: report delta and cause.

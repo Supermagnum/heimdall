@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — Divider layout update: local clock branches
+- Leaves resized and proven; both Johnsons and band tops unique LVS [TOOL]. Trunk C within target (UHF
+  21.6, VHF 66.3 fF [PEX-RC]).
+- Not accepted: local clock branches UHF 238 fF / VHF 1014 fF against ≈ 88 / ≈ 169 fF (the load split the
+  schematic was verified with); buffers placed away from their flip-flop groups. VHF Johnson 0.559 mm²,
+  VHF top 1.252 mm², die margin ≈ 13 % (< 15 %).
+- Each clock buffer is placed against its flip-flop group with a short branch; branch C per buffer
+  within the load-split targets (≈ 14–29 fF). P2.7.4d runs only after that.
+
 ## 2026-12-01 — Divider schematic final
 - VHF: ÷3 I_latch 0.35 mA with the self-correcting Johnson; MC N = 100 at ss: 100 / 100 divide, 8-phase
   mean + 3σ 0.819°; start-up all 16 states; floor, corners pass; I_LO 11.48 mA against 11.5 mA (no margin
