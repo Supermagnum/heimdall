@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — VHF loads accepted; D7 basis
+- VHF with measured loads accepted [SCH + PEX-RC, π-RC]: trunk 178.2 fF, branches 17.1 fF × 12; division at
+  all corners, f_max ss 4.83 GHz, MC 100 / 100 (8-phase mean + 3σ 0.953°), all 16 start states legal,
+  floor −161.3 dBc/Hz. No re-floorplan.
+- D7 (LO ≤ 11.5 mA per mode) is a typical-conditions budget (tt, 27 °C, nominal supply), like the
+  whole-chip RX / TX limits. Worst-corner currents (VHF ff / 4.20 GHz 12.05 mA) are recorded and checked
+  against the VR_ANA1 LDO and pad capability.
+
 ## 2026-12-02 — UHF loads accepted; VHF trunk check
 - UHF with measured loads accepted [SCH + PEX-RC]: f_max ss 4.50 GHz, MC I / Q mean + 3σ 1.417°, floor
   −154.1 dBc/Hz, I_LO 10.70 mA; buffer 6 / 12 µm kept (0681e30).
