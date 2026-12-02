@@ -1,0 +1,79 @@
+# VR_LO divider LDO — step 1 result [SCH + HAND]
+
+decisions.md **2026-12-02 — Second on-chip LDO for the dividers (D21 amended)**.
+
+## Topology
+
+Replica of VR_ANA1 LDO, C-only (no board RLC), from VBAT:
+pass W=200 µm ng=40; OTA as VR_ANA1; feedback 200k/200k; V_LO = **1.255 V**
+(Vref=0.6275).
+
+## Compensation that meets PM ≥ 60° [SCH]
+
+| Param | Value |
+|---|---|
+| Cout | **50 pF** MOS (0.0063 mm²) |
+| Cg | **150 pF** MOS (0.0187 mm²) |
+| Rz | **750 Ω** |
+| ib | **20 µA** |
+| Area total | ≈ **0.033 mm²** [HAND] (Cout+Cg+active) |
+| I_q | ≈ **60 µA** [HAND ×3 bias] |
+| D7 VHF typ | 11.31 + 0.06 ≈ **11.37 mA** ≤ 11.5 |
+
+Full corner × load PM (light 0.5 / typ / max 6.96 mA; tt/ss/ff × −40/27/125):
+**all PASS ≥ 60°** — worst listed ff/−40 max **61.7°** (`run_vr_lo_design.py`).
+
+Start-up (vref pulse): **4.1 µs** to 1% [SCH]. Fits in ≤ 150 µs wake
+(prior max 130 µs + 4 µs → **134 µs**) [MODEL+SCH].
+
+Divider V_min ss/125 − R_route: **1.239 V ≥ 1.181** [SCH].
+HAND ±5%: **1.177 V** (slightly under 1.181) — raise V_LO to 1.260 V if HAND
+stack is required, or re-run divider gates at 1.177 V.
+
+Noise @ I_max [SCH]: **93 nV/√Hz @ 100 kHz**, **85 nV/√Hz @ 1 MHz**
+(vs VR_ANA1 pad ≈ 3 nV @ 1 MHz). Floor re-check **not run** this stop.
+
+## LO-enable load step — FAIL without soft ramp [SCH]
+
+Ideal current step (rise 1 ns … 1 µs) with Cout=50 pF: output **collapses**
+(ΔVpk ≈ −1…−5 V) until the loop recovers in ~2 µs. Cause: I·t/C ≫ headroom
+before UGF can respond.
+
+| I_div rise | ΔVpk (ss/125) | Vmin during step | ≥ 1.181 |
+|---|---:|---:|---|
+| 1 ns … 1 µs | −1000…−5500 mV | collapse | **FAIL** |
+| 5 µs | −143.5 mV | 1.115 V | FAIL |
+| 8 µs | −94.2 mV | 1.164 V | FAIL |
+| **10 µs** | **−77.2 mV** | **1.182 V** | **PASS** |
+| 15 µs | −53.9 mV | 1.205 V | PASS |
+| 20 µs | −43.6 mV | 1.215 V | PASS |
+
+nF-class Cout (needed for a hard step) **cannot** reach PM ≥ 60° at light load
+with this topology: best ~52° max / ~24° light @ 1 nF (`run_vr_lo_diag_cout.py`).
+Resr zeros do not fix it.
+
+## Gate
+
+| Check | Result |
+|---|---|
+| PM ≥ 60° light→max, corners | **PASS** [SCH] |
+| Hard LO-enable step droop | **FAIL** [SCH] |
+| Soft ramp ≥ 10 µs → Vmin ≥ 1.181 | **PASS** [SCH] |
+| Start-up / area / I_q / D7 | PASS [SCH+HAND] |
+| Floors with VR_LO noise | **not run** |
+| xschem SVG/PDF | **not done** (stopped) |
+
+**STOP for owner:** accept a **≥ 10 µs divider-current soft ramp** (afe_seq /
+`lo_bias` RC) with the PM-passing Cout=50 pF design, **or** a different LDO
+topology that is stable with nF Cout under a hard step.
+
+Wake with +10 µs ramp: 130 + 10 = **140 µs ≤ 150** [MODEL].
+
+## Files
+
+- `run_vr_lo_design.py` / `summary_vr_lo_design.txt` (this file; PM matrix)
+- `run_vr_lo_design2.py`, `run_vr_lo_domcout.py`, `run_vr_lo_step_ramps.py`,
+  `run_vr_lo_diag_cout.py` — Cout/droop exploration
+- `summary_vr_lo_step_ramps.txt`, `summary_vr_lo_domcout.txt`
+
+GATE=STOP_SOFT_RAMP

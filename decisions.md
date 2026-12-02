@@ -1368,6 +1368,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — Second on-chip LDO for the dividers (D21 amended)
+- Pre-R divider feed from the VR_ANA1 LDO rejected: phase margin 55° at ss / 125 °C and < 60° without
+  load capacitance or at light load [SCH]; LO enable still moves the VCO pad 33–49 mV.
+- Dividers get their own on-chip LDO (VR_LO) from VBAT, with on-chip decoupling only. VR_ANA1 LDO → 10 Ω →
+  pad supplies the VCO and charge pump only (D21 as designed).
+- VR_LO: phase margin ≥ 60° at all corners and loads (light load and LO enable included); output so the
+  divider minimum stays ≥ 1.181 V at ss / 125 °C (otherwise divider gates re-run at its minimum); output
+  noise does not lift the divider floors; enabled by afe_seq before the LO, wake ≤ 150 µs. Its current
+  counts in D7.
+
 ## 2026-12-02 — Divider supply separated from the VCO rail (D21 amended)
 - Dividers today share the VCO's filtered VR_ANA1 node after the D21 10 Ω: ≈ 6.96 mA of divider current
   through the filter, domain minimum ≈ 1.08 V [HAND] at maximum load, LO-enable shift ≈ 70 mV

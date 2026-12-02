@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted.** **D21 amended pre-R STOP (2026-12-02):** LDO cannot take divider load at PM ≥ 60°; second on-chip divider LDO for owner. **D7 ≤ 11.5 mA typical**. **Divider schematic final 2026-12-01**. **Local-ckbuf loads accepted**. Band tops: UHF **0.33464** / VHF **1.07900** mm² [GDS]. Die §8 margin **≈ 16 %**.
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted.** **VR_LO STOP (2026-12-02):** C-only LDO PM ≥ 60° PASS, but hard LO-enable step collapses; ≥ 10 µs I_div soft ramp (or other topology) for owner. **D7 ≤ 11.5 mA typical**. Band tops: UHF **0.33464** / VHF **1.07900** mm² [GDS].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -727,3 +727,14 @@ VCO+CP after R; V_LDO retarget **1.2509 V**. Stability PM MISS: ss/125
 cannot recover ss RLC and noC together. Load-step ΔV_vout ≈ −70 mV [SCH].
 Would-be divider V_min ≈ **1.243 V** [SCH]. **Second on-chip LDO** for
 dividers: I_q ≈ 40–80 µA, area ≈ 0.015–0.025 mm² [HAND]. No PEX / 4d.
+
+## 18. VR_LO second LDO (2026-12-02) — STOP [SCH]
+
+Source: `analog/vco/ldo/out/summary_vr_lo_design.txt`.
+
+C-only VR_LO (Cout=50 pF, Cg=150 pF, Rz=750, ib=20 µA, V_LO=1.255 V):
+PM ≥ 60° all listed corners/loads **PASS**; start-up 4.1 µs; area ≈ 0.033 mm²;
+I_q ≈ 60 µA; V_div_ss ≈ 1.239 V [SCH]. Hard LO-enable current step
+**collapses** the rail; nF Cout cannot restore PM ≥ 60° at light load.
+With I_div rise ≥ **10 µs**, Vmin during step ≈ **1.182 V ≥ 1.181** [SCH].
+**Owner:** accept soft ramp in afe_seq/`lo_bias`, or a different LDO topology.

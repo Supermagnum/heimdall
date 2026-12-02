@@ -2,11 +2,9 @@
 
 Status: **P2.7.3a–c** VCO post-layout **complete** **[PEX-RC lumped / MODEL]**
 (peak sch-style N=20 PASS 1.249+3σ). **P2.7.4a3 sizing accepted**.
-**Local-ckbuf loads + tops PASS** (2026-12-02): UHF/VHF measured loads accepted;
-`lo_uhf_top` **0.33464** / `lo_vhf_top` **1.07900** mm² [GDS]; unique LVS;
-die §8 margin **≈ 16 %**. **D7 typical** ≤ 11.5 mA.
-**D21 amended (pre-R dividers) STOP (2026-12-02):** LDO PM fails with divider
-load on vout; second on-chip divider LDO for owner.
+**Local-ckbuf loads + tops PASS** (2026-12-02). Die §8 margin **≈ 16 %**.
+**VR_LO STOP (2026-12-02):** C-only design PM ≥ 60° PASS; hard LO-enable step
+collapses — needs ≥ 10 µs I_div soft ramp or other topology.
 Sign-off flattened `vco_top.sch` + `lvs_setup.tcl`. VCO full-cell bbox 0.4624 mm²
 [GDS]. Chip art PASS.
 
