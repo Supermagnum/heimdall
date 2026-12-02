@@ -99,7 +99,8 @@ def main():
     m4 = ly.layer(50, 0)
 
     top = ly.create_cell(CELL)
-    guard = ParentChildGuard()
+    # Latch E-face signal pins sit ~2 µm inside the gnd-jog bbox edge [GDS].
+    guard = ParentChildGuard(face_allow=3.0)
 
     latch_cid = load_cell(ly, LATCH_GDS, LATCH_CELL,
                           as_name="_latch_vhf_master")
@@ -248,15 +249,15 @@ def main():
     ps = map_pins(ox_s, oy_s)
     print(f"master bb={bb_m} slave bb={bb_s}", flush=True)
 
-    # Intermediate: master qp/qn (N-face) → slave dp/dn (N). Stagger bus Y so
-    # the two M2 H runs never share a track (same-Y shorted qp|qn) [P2.7.4c].
+    # Master qp/qn → slave dp/dn on N→N overhead (latch pins at child sites,
+    # same as UHF). Stagger bus Y so M2 H runs never share a track [P2.7.4c].
     y_data0 = max(bb_m.top, bb_s.top) + 2.5
     BUS_PITCH = 1.0  # center-center; HW=0.20 → edge-gap 0.60 ≥ 0.21
     print("master→slave data (N→N overhead)", flush=True)
     for (src, dst, tag), y_data in (
             ((pm["qp"], ps["dp"], "qp_dp"), y_data0),
             ((pm["qn"], ps["dn"], "qn_dn"), y_data0 + BUS_PITCH)):
-        # master qp/qn: clear_m2 (qn M2 H crosses qp X at pin Y)
+        # clear_m2: qn M2 H would cross qp X at pin Y
         sx, sy = lift_to_m2(src[0], src[1], f"{tag}_a", face="N",
                             clear_m2=True)
         dx, dy = lift_to_m2(dst[0], dst[1], f"{tag}_b", face="N")

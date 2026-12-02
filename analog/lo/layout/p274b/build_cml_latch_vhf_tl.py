@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P2.7.4b — assemble cml_latch_vhf_tl (0.30 mA, tail-less) [SCH].
+"""P2.7.4b — assemble cml_latch_vhf_tl (0.35 mA, tail-less) [SCH].
 
 Pin plan (face-from-start, same topology as UHF minus MOSFET tail):
   pair_loads_vhf left; regen_xc_vhf M90 east; clk_pair_vhf south;
@@ -26,10 +26,11 @@ import sg13g2_pycell_lib  # noqa: E402, F401
 
 DBU = 0.001
 GAP_NS = 3.0
-GAP_EW = 1.0
-STUB_MAX = 12.0
-R_W, R_L = "2.0u", "13.335u"
+GAP_EW = 2.0  # two M2 N-escape tracks for qp/qn [P2.7.4c]
+STUB_MAX = 14.0  # s2 dX grows with GAP_EW=2 corridor [HAND]
+R_W, R_L = "2.0u", "11.430u"  # RL 1428.6 Ω at 0.35 mA [SCH]
 CELL = "cml_latch_vhf_tl"
+HW = 0.20
 
 
 def um(x):
@@ -81,9 +82,16 @@ def main():
     ly = pya.Layout()
     ly.dbu = DBU
     ly.technology_name = "sg13g2"
+    lib = pya.Library.library_by_name("SG13_dev", "sg13g2")
+    lib_ly = lib.layout()
+    vs12 = ly.add_pcell_variant(
+        lib, lib_ly.pcell_declaration("via_stack").id(),
+        {"b_layer": "Metal1", "t_layer": "Metal2",
+         "vn_columns": 1, "vn_rows": 1})
     m1 = ly.layer(8, 0)
     m1pin = ly.layer(8, 2)
     m1txt = ly.layer(8, 25)
+    m2 = ly.layer(10, 0)
 
     pl_cid = load_cell(ly, "cml_pair_loads_vhf.gds", "cml_pair_loads_vhf")
     rg_cid = load_cell(ly, "cml_regen_xc_vhf.gds", "cml_regen_xc_vhf")
@@ -220,6 +228,7 @@ def main():
     print(f"ta→gnd stub X={x_ta:.3f} Y={y_lo:.3f} [GDS]", flush=True)
 
     xg_r, yg_r = rp["gnd"]
+    # East gnd jog outside signal E-face (avoids shorting qp/qn/ck pins) [LVS].
     x_east_g = max(rbb.right, cbb.right) + 2.0
     y_jog = min(rbb.bottom, cbb.bottom, y_lo) - 2.0
     box(rbb.right, yg_r - 0.20, x_east_g, yg_r + 0.20)
@@ -228,12 +237,44 @@ def main():
     ys_g = [pp["gnd"][1], cp["gnd"][1], yg_r, y_jog, y_lo]
     box(x_west - 0.20, min(ys_g), x_west + 0.20, max(ys_g))
 
-    for name, (x, y) in (
-            ("dp", pp["dp"]), ("dn", pp["dn"]),
-            ("ckp", cp["ckp"]), ("ckn", cp["ckn"]),
-            ("vdd", pp["vdd"]),
-            ("qn", pp["qn"]), ("qp", pp["qp"])):
-        pin(x, y, name)
+    # Face pins (UHF-style): M2 overflight for N escapes — never M1 through
+    # regen/pair (that mega-shorts qn|qp|gnd|vdd|dp|dn) [LVS].
+    def via12(x, y):
+        top.insert(pya.CellInstArray(
+            vs12, pya.Trans(pya.Trans.R0, um(x), um(y))))
+
+    def m2b(x0, y0, x1, y1):
+        top.shapes(m2).insert(pya.DBox(
+            min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+
+    y_n = max(pbb.top, rbb.top) + 1.5
+    # qp/qn: corridor M1 → via → M2 north (separate X) → N-face pin
+    for i, net in enumerate(("qn", "qp")):
+        xa, ya = pp[net]
+        xt = pbb.right + 0.50 + i * 0.70
+        box(min(xa, xt) - 0.05, ya - HW, max(xa, xt) + 0.05, ya + HW)
+        via12(xt, ya)
+        m2b(xt - HW, ya - HW, xt + HW, ya + HW)
+        m2b(xt - HW, ya, xt + HW, y_n)
+        via12(xt, y_n)
+        m2b(xt - HW, y_n - HW, xt + HW, y_n + HW)
+        pin(xt, y_n, net)
+    # dp/dn/vdd: M2 north over pair to N face
+    for name in ("dp", "dn", "vdd"):
+        x, y = pp[name]
+        via12(x, y)
+        m2b(x - HW, y - HW, x + HW, y + HW)
+        m2b(x - HW, y, x + HW, y_n)
+        via12(x, y_n)
+        m2b(x - HW, y_n - HW, x + HW, y_n + HW)
+        pin(x, y_n, name)
+    # ckp/ckn: M1 east in open air south of regen (Y below rbb.bottom)
+    x_sig_e = max(rbb.right, cbb.right)
+    for name in ("ckp", "ckn"):
+        x, y = cp[name]
+        assert y < rbb.bottom - 0.3, (name, y, rbb.bottom)
+        box(x - 0.05, y - HW, x_sig_e + 0.05, y + HW)
+        pin(x_sig_e, y, name)
     y_gnd_pin = 0.5 * (min(ys_g) + max(ys_g))
     box(x_west - 2.0, y_gnd_pin - 0.20, x_west + 0.20, y_gnd_pin + 0.20)
     pin(x_west - 1.5, y_gnd_pin, "gnd")
@@ -258,16 +299,16 @@ def main():
     with open(gds, "rb") as f, gzip.open(gds + ".gz", "wb") as z:
         shutil.copyfileobj(f, z)
 
-    # Flat LVS vs xschem leaf; dummies 1.2+1.8+1.2 = 4.2
+    # Flat LVS vs xschem leaf; dummies scale with finger ends [TOOL]
     open(os.path.join(OUT, f"{CELL}.spice"), "w").write(
-        f"* P2.7.4b {CELL} flat LVS [SCH] 0.30 mA tailless\n"
+        f"* P2.7.4b {CELL} flat LVS [SCH] 0.35 mA tailless\n"
         f".subckt {CELL} dp dn ckp ckn qp qn vdd gnd\n"
-        "Mma1 qn dp s1a gnd sg13_lv_nmos w=3.00u l=0.13u\n"
-        "Mma2 qp dn s1a gnd sg13_lv_nmos w=3.00u l=0.13u\n"
-        "Mma3 qn qp s2a gnd sg13_lv_nmos w=4.50u l=0.13u\n"
-        "Mma4 qp qn s2a gnd sg13_lv_nmos w=4.50u l=0.13u\n"
-        "Mma5 s1a ckp gnd gnd sg13_lv_nmos w=3.00u l=0.13u\n"
-        "Mma6 s2a ckn gnd gnd sg13_lv_nmos w=3.00u l=0.13u\n"
+        "Mma1 qn dp s1a gnd sg13_lv_nmos w=3.50u l=0.13u\n"
+        "Mma2 qp dn s1a gnd sg13_lv_nmos w=3.50u l=0.13u\n"
+        "Mma3 qn qp s2a gnd sg13_lv_nmos w=5.25u l=0.13u\n"
+        "Mma4 qp qn s2a gnd sg13_lv_nmos w=5.25u l=0.13u\n"
+        "Mma5 s1a ckp gnd gnd sg13_lv_nmos w=3.50u l=0.13u\n"
+        "Mma6 s2a ckn gnd gnd sg13_lv_nmos w=3.50u l=0.13u\n"
         f"Rrlp vdd qn gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         f"Rrln vdd qp gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         "Mdum gnd gnd gnd gnd sg13_lv_nmos w=4.2u l=0.13u\n"
@@ -287,11 +328,11 @@ def main():
         "| s1 | pair_loads_vhf.s | S | clk_pair_vhf.d1 | N | gap stub |\n"
         "| s2 | regen_xc_vhf.s (M90) | S | clk_pair_vhf.d2 | N | gap stub |\n"
         "| ta≡gnd | clk_pair_vhf.s | S | gnd rail | W | stub (tailless) |\n"
-        "| qp/qn | pair E | E | regen (M90) | E corridor | short stub |\n"
+        "| qp/qn | pair E | E | regen (M90) | W corridor | M1 stub + M2 N escape |\n"
         "| gnd | pair/clk W | W | regen E | rail | outside bboxes |\n"
-        "| vdd/dp/dn | pair | N | top | — | |\n"
-        "| ckp/ckn | clk | E | top | — | |\n"
-        "\nSizes [SCH]: W_data=3.0 W_regen=4.5 W_clk=3.0 RL=1666.7 "
+        "| dp/dn/vdd | pair | — | top N | M2 overflight | |\n"
+        "| ckp/ckn | clk | E | top E | M1 south of regen | |\n"
+        "\nSizes [SCH]: W_data=3.5 W_regen=5.25 W_clk=3.5 RL=1428.6 "
         f"rppd w={R_W} l={R_L}. No nb_lo / cml_tail.\n"
     )
     print("WROTE", gds, flush=True)

@@ -38,21 +38,22 @@ def prove(cell):
 
 def main():
     # --- pin plan recorded by latch builder; leaves first ---
+    # 0.35 mA tailless [schematic final]: W=3.5, regen=5.25, RL=1428.6 Ω
     steps = [
         ([sys.executable, "-u", "build_cml_diff_pair.py",
-          "--w", "3.0", "--cell", "cml_diff_pair_vhf"],
+          "--w", "3.5", "--cell", "cml_diff_pair_vhf"],
          "cml_diff_pair_vhf"),
         ([sys.executable, "-u", "build_cml_pair_loads.py",
           "--cell", "cml_pair_loads_vhf",
           "--pair-gds", "cml_diff_pair_vhf.gds",
-          "--pair-w", "3.0", "--dum-w", "1.2",
-          "--r", "1666.7", "--rl", "13.335"],
+          "--pair-w", "3.5", "--dum-w", "0.7",
+          "--r", "1428.6", "--rl", "11.430"],
          "cml_pair_loads_vhf"),
         ([sys.executable, "-u", "build_cml_regen_xc.py",
-          "--w", "4.5", "--cell", "cml_regen_xc_vhf"],
+          "--w", "5.25", "--cell", "cml_regen_xc_vhf"],
          "cml_regen_xc_vhf"),
         ([sys.executable, "-u", "build_cml_clk_pair.py",
-          "--w", "3.0", "--cell", "cml_clk_pair_vhf"],
+          "--w", "3.5", "--cell", "cml_clk_pair_vhf"],
          "cml_clk_pair_vhf"),
     ]
     for cmd, cell in steps:

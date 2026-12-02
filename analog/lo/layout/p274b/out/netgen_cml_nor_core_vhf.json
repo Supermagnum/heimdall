@@ -1,0 +1,33 @@
+
+Subcircuit summary:
+Circuit 1: cml_nor_core_vhf                |Circuit 2: cml_nor_core_vhf                
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (4)                           |sg13_lv_nmos (4)                           
+Number of devices: 4                       |Number of devices: 4                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+sg13_lv_nmos:dum vs. sg13_lv_nmos:$1:
+ W circuit1: 1.2e-06   circuit2: 1.4e-06   (delta=15.4%, cutoff=1%)
+
+Subcircuit pins:
+Circuit 1: cml_nor_core_vhf                |Circuit 2: cml_nor_core_vhf                
+-------------------------------------------|-------------------------------------------
+d_orn                                      |d_orn                                      
+gnd                                        |gnd                                        
+s                                          |s                                          
+d_orp                                      |d_orp                                      
+g_vref                                     |g_vref                                     
+g_q2p                                      |g_q2p                                      
+g_q1p                                      |g_q1p                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cml_nor_core_vhf and cml_nor_core_vhf are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ cml_nor_core_vhf

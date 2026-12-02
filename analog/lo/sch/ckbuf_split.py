@@ -7,11 +7,11 @@ Layout target [decisions 2026-11-30]:
 from __future__ import annotations
 
 # TSPC ck wiring C, device C excluded [PEX-RC]
-CK_TSPC = 11.938   # tspc_dff, summary_pex_wiring_tspc_dff.txt
-CK_TSPC_R = 12.393  # tspc_dff_r, summary_pex_wiring_tspc_dff_r.txt
-# W×1.5 layout-tighten: wiring C×0.75 [PEX-RC×HAND summary_tspc_pex_resize]
-CK_TSPC_SZ = 8.954
-CK_TSPC_R_SZ = CK_TSPC_R * 0.75  # 9.295 [PEX-RC×HAND]
+CK_TSPC = 11.938   # pre-resize tspc_dff [PEX-RC]
+CK_TSPC_R = 12.393  # pre-resize tspc_dff_r [PEX-RC]
+# Schematic-final resized leaves (sz=3 nokeep / sz=6 pq=2) [PEX-RC]
+CK_TSPC_SZ = 12.087   # summary_pex_wiring_tspc_dff.txt
+CK_TSPC_R_SZ = 12.945  # summary_pex_wiring_tspc_dff_r.txt
 
 # Converter y leaf wiring [PEX-RC] summary_pex_wiring_cml_conv.txt
 CY_CONV = 21.287
@@ -131,8 +131,8 @@ def table_md() -> str:
     lines = [
         "# Clock load split (layout target) [PEX-RC + HAND]\n\n",
         "MOS gate C is in the schematic devices, not in this table.\n\n",
-        f"- `tspc_dff` W×1.5 C×0.75 ck **{CK_TSPC_SZ:.3f} fF**, "
-        f"`tspc_dff_r` **{CK_TSPC_R_SZ:.3f} fF** [PEX-RC×HAND].\n",
+        f"- `tspc_dff` sz=3 nokeep ck **{CK_TSPC_SZ:.3f} fF**, "
+        f"`tspc_dff_r` sz=6 pq=2 **{CK_TSPC_R_SZ:.3f} fF** [PEX-RC].\n",
         "- Converter y **21.287 fF** [PEX-RC].\n",
         f"- Routing C' **{C_PER_UM:.2f} fF/µm** at 2 µm [HAND].\n",
         "- Buffer cell: inv 1/2 → 2/4 µm on `vdg` [SCH].\n",

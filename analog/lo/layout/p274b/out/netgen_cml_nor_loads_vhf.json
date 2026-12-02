@@ -1,0 +1,51 @@
+
+Cell cml_nor_loads_vhf (0) disconnected node: gnd
+Subcircuit summary:
+Circuit 1: cml_nor_loads_vhf               |Circuit 2: cml_nor_loads_vhf               
+-------------------------------------------|-------------------------------------------
+gnd (2)                                    |(no matching element)                      
+(no matching element)                      |\$1 (2)                                    
+Number of devices: 2                       |Number of devices: 2                       
+Number of nets: 3 **Mismatch**             |Number of nets: 4 **Mismatch**             
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: cml_nor_loads_vhf               |Circuit 2: cml_nor_loads_vhf               
+
+---------------------------------------------------------------------------------------
+Net: vdd                                   |Net: \$2                                   
+  gnd/(end_a|end_b) = 2                    |  \$1/(end_a|end_b) = 1                    
+                                           |                                           
+Net: orp                                   |Net: \$4                                   
+  gnd/(end_a|end_b) = 1                    |  \$1/(end_a|end_b) = 1                    
+                                           |                                           
+Net: orn                                   |Net: \$3                                   
+  gnd/(end_a|end_b) = 1                    |  \$1/(end_a|end_b) = 1                    
+                                           |                                           
+(no matching net)                          |Net: (no pins)                             
+                                           |  \$1/(end_a|end_b) = 1                    
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: cml_nor_loads_vhf               |Circuit 2: cml_nor_loads_vhf               
+
+---------------------------------------------------------------------------------------
+Instance: gnd:rp                           |Instance: \$1:$1                           
+  (end_a,end_b) = (2,1)                    |  (end_a,end_b) = (1,1)                    
+                                           |                                           
+Instance: gnd:rn                           |Instance: \$1:$2                           
+  (end_a,end_b) = (2,1)                    |  (end_a,end_b) = (1,1)                    
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Port matching may fail to disambiguate symmetries.
+
+Subcircuit pins:
+Circuit 1: cml_nor_loads_vhf               |Circuit 2: cml_nor_loads_vhf               
+-------------------------------------------|-------------------------------------------
+vdd                                        |(no pin, node is \$2)                      
+orp                                        |(no pin, node is \$4)                      
+orn                                        |(no pin, node is \$3)                      
+gnd                                        |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists for cml_nor_loads_vhf and cml_nor_loads_vhf altered to match.
+Device classes cml_nor_loads_vhf and cml_nor_loads_vhf are equivalent.
+
+Final result: Top level cell failed pin matching.

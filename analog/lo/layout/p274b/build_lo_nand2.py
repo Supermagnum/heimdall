@@ -32,12 +32,14 @@ HW = 0.5 * MW
 VIA_PITCH = 0.42
 TRACK_PITCH = 2.0
 
+# W=2 µm [schematic final 2026-12-01]; VHF corr uses same leaf in layout.
+NAND_W = 2.0
 # (name, type, w, D, G, S, B)
 DEVICES = [
-    ("xpa", "pmos", 1.0, "y", "a", "vdg", "vdg"),
-    ("xpb", "pmos", 1.0, "y", "b", "vdg", "vdg"),
-    ("xna", "nmos", 1.0, "y", "a", "mid", "gnd"),
-    ("xnb", "nmos", 1.0, "mid", "b", "gnd", "gnd"),
+    ("xpa", "pmos", NAND_W, "y", "a", "vdg", "vdg"),
+    ("xpb", "pmos", NAND_W, "y", "b", "vdg", "vdg"),
+    ("xna", "nmos", NAND_W, "y", "a", "mid", "gnd"),
+    ("xnb", "nmos", NAND_W, "mid", "b", "gnd", "gnd"),
 ]
 NET_ORDER = ["gnd", "a", "b", "mid", "y", "vdg"]
 
@@ -356,12 +358,12 @@ class Nand2:
         with open(gds, "rb") as f, gzip.open(gds + ".gz", "wb") as z:
             shutil.copyfileobj(f, z)
         open(os.path.join(OUT, f"{CELL}.spice"), "w").write(
-            f"* {CELL} LVS [SCH]\n"
+            f"* {CELL} LVS W={NAND_W:g}u [SCH]\n"
             f".subckt {CELL} a b y vdg gnd\n"
-            "Mxpa y a vdg vdg sg13_lv_pmos w=1u l=0.13u\n"
-            "Mxpb y b vdg vdg sg13_lv_pmos w=1u l=0.13u\n"
-            "Mxna y a mid gnd sg13_lv_nmos w=1u l=0.13u\n"
-            "Mxnb mid b gnd gnd sg13_lv_nmos w=1u l=0.13u\n"
+            f"Mxpa y a vdg vdg sg13_lv_pmos w={NAND_W:g}u l=0.13u\n"
+            f"Mxpb y b vdg vdg sg13_lv_pmos w={NAND_W:g}u l=0.13u\n"
+            f"Mxna y a mid gnd sg13_lv_nmos w={NAND_W:g}u l=0.13u\n"
+            f"Mxnb mid b gnd gnd sg13_lv_nmos w={NAND_W:g}u l=0.13u\n"
             ".ends\n"
         )
         self.say(f"{CELL} bbox {bb}; area {area:.5f} mm2 [GDS]")

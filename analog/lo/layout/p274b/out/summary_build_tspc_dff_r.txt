@@ -1,25 +1,20 @@
-  xp1 pmos W=2.0 bb=(0,0;1.43,2.62)
-  xp2 pmos W=2.0 bb=(10,0;11.43,2.62)
-  xn1 nmos W=1.0 bb=(20,0;20.81,1.36)
-  xp3 pmos W=2.0 bb=(30,0;31.43,2.62)
-  xn2 nmos W=1.0 bb=(40,0;40.81,1.36)
-  xn3 nmos W=1.0 bb=(50,0;50.81,1.36)
-  xp4 pmos W=4.0 bb=(60,0;61.43,4.62)
-  xn4 nmos W=1.0 bb=(70,0;70.81,1.36)
-  xn5 nmos W=1.0 bb=(80,0;80.81,1.36)
-  xkq1p pmos W=0.3 bb=(90,0;91.43,0.92)
-  xkq1n nmos W=0.15 bb=(100,0;100.87,0.51)
-  xkq2p pmos W=0.3 bb=(110,0;111.43,0.92)
-  xkq2n nmos W=0.15 bb=(120,0;120.87,0.51)
-  net gnd: 5 terms spine_x=124.9 y=-7.0
-  net ck: 4 terms spine_x=126.9 y=-9.0
-  net d: 2 terms spine_x=128.9 y=-11.0
-  net na: 3 terms spine_x=130.9 y=-13.0
-  net nx1: 2 terms spine_x=132.9 y=-15.0
-  net nx2: 2 terms spine_x=134.9 y=-17.0
-  net nb: 4 terms spine_x=136.9 y=-19.0
-  net nx3: 2 terms spine_x=138.9 y=-21.0
-  net nkq: 4 terms spine_x=140.9 y=-23.0
-  net q: 6 terms spine_x=142.9 y=-25.0
-  net vdg: 5 terms spine_x=144.9 y=-27.0
-tspc_dff_r bbox (-3.3,-29.3;148.17,10.31); area 0.00600 mm2 [GDS]
+  xp1 pmos W=6.0 bb=(0,0;1.43,6.62)
+  xp2 pmos W=6.0 bb=(10,0;11.43,6.62)
+  xn1 nmos W=3.0 bb=(20,0;20.81,3.36)
+  xp3 pmos W=6.0 bb=(30,0;31.43,6.62)
+  xn2 nmos W=3.0 bb=(40,0;40.81,3.36)
+  xn3 nmos W=3.0 bb=(50,0;50.81,3.36)
+  xp4 pmos W=12.0 bb=(60,0;61.49,0.92)
+  xn4 nmos W=3.0 bb=(70,0;70.81,3.36)
+  xn5 nmos W=3.0 bb=(80,0;80.81,3.36)
+  net gnd: 3 terms spine_x=84.8 y=-7.0
+  net ck: 4 terms spine_x=86.8 y=-9.0
+  net d: 2 terms spine_x=88.8 y=-11.0
+  net na: 3 terms spine_x=90.8 y=-13.0
+  net nx1: 2 terms spine_x=92.8 y=-15.0
+  net nx2: 2 terms spine_x=94.8 y=-17.0
+  net nb: 4 terms spine_x=96.8 y=-19.0
+  net nx3: 2 terms spine_x=98.8 y=-21.0
+  net q: 2 terms spine_x=100.8 y=-23.0
+  net vdg: 3 terms spine_x=102.8 y=-25.0
+tspc_dff_r bbox (-3.3,-27.3;106.11,12.31); area 0.00433 mm2 [GDS]

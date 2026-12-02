@@ -46,14 +46,16 @@ EXPECT: dict[str, list[int]] = {
     "cml_dff_uhf": [1] * 16 + [5] * 14,
     # VHF TL latch: no tail → 6×ng1 + 6×ng5
     "cml_latch_vhf_tl": [1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5],
+    # 2× latch_vhf_tl
+    "cml_dff_vhf": [1] * 12 + [5] * 12,
     # 3×2_4 + 2×05_1 + 3_6 + 9_18(2×45_9) = 8 inv × 2 MOS = 16×ng1
     # CKDRV=1 (per-band 2026-11-23); CKDRV=2 was 22 [SCH]
     "cml_conv": [1] * 16,
     "lo_inv_6_12": [1, 1, 1, 1],
     "lo_inv_18_36": [1] * 8,
-    # lo_tspc size-2 + Q keepers: 13 MOS × ng=1 [SCH]
-    "tspc_dff": [1] * 13,
-    "tspc_dff_r": [1] * 13,  # retimer Wp=4; same finger count [SCH]
+    # lo_tspc sz=3 nokeep: 9 MOS × ng=1; retimer sz=6 same count [SCH]
+    "tspc_dff": [1] * 9,
+    "tspc_dff_r": [1] * 9,
     "lo_nand2": [1] * 4,
     # 2×tspc + 2×inv + 4×nand + 4×tspc_r = 98×ng1 [SCH]
     "lo_johnson_uhf": [1] * 98,

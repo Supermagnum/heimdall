@@ -28,7 +28,7 @@ import pin_face as PF  # noqa: E402
 
 DBU = 0.001
 CELL = "cml_nor_core_vhf"
-W_IN, NG, W_DUM = "3.0u", 5, "0.6u"
+W_IN, NG, W_DUM = "3.5u", 5, "0.7u"
 
 
 def um(x):
@@ -346,4 +346,12 @@ class Core:
 
 
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--w", default="3.5", help="NOR input NMOS width µm [SCH]")
+    ap.add_argument("--ng", type=int, default=5)
+    args = ap.parse_args()
+    W_IN = f"{float(args.w):g}u"
+    NG = args.ng
+    W_DUM = f"{float(args.w) / NG:g}u"
     raise SystemExit(Core().build())

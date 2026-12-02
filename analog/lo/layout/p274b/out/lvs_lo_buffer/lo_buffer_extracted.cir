@@ -1,0 +1,52 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 28/11/2026 16:29
+
+.SUBCKT lo_buffer ckn ckp gnd tn tp vbuf
+M$1 \$4 \$15 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$2 \$48 \$4 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$3 \$10 \$17 gnd gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$4 ckp \$10 gnd gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$5 ckn ckp gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$6 \$48 \$58 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$7 \$4 \$48 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$8 \$54 \$60 gnd gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$9 ckn \$54 gnd gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$10 ckp ckn gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$11 \$4 \$15 vbuf vbuf sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$12 \$48 \$4 vbuf vbuf sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$13 \$10 \$17 vbuf vbuf sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p PS=12.68u
++ PD=12.68u rfmode=0
+M$14 ckn ckp vbuf vbuf sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$15 ckp \$10 vbuf vbuf sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p PS=16.68u
++ PD=16.68u rfmode=0
+M$16 \$48 \$58 vbuf vbuf sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$17 \$4 \$48 vbuf vbuf sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$18 \$54 \$60 vbuf vbuf sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p PS=12.68u
++ PD=12.68u rfmode=0
+M$19 ckp ckn vbuf vbuf sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$20 ckn \$54 vbuf vbuf sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p PS=16.68u
++ PD=16.68u rfmode=0
+R$21 \$15 \$4 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$22 \$17 \$10 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$23 \$58 \$48 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$24 \$60 \$54 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+C$25 \$17 \$4 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$26 \$15 tn cap_cmim w=8.1u l=8.1u A=65.61p P=32.4u m=1
+C$27 \$60 \$48 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$28 \$58 tp cap_cmim w=8.1u l=8.1u A=65.61p P=32.4u m=1
+.ENDS lo_buffer

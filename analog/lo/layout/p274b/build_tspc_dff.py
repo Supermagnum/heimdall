@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P2.7.4b — tspc_dff (lo_tspc size-2 + Q keepers) flat leaf [SCH].
+"""P2.7.4b — tspc_dff / tspc_dff_r flat leaves [SCH].
 
 Routing (lo_inv method, no stacked M3 on device X):
 - PCell guardRingType=none; hand ptap/ntap + NWell
@@ -8,7 +8,8 @@ Routing (lo_inv method, no stacked M3 on device X):
 - One device row; M2 H tracks in a bay south of Activ (pitch 2 µm)
 - Each net uses a dedicated M2 spine X east of the row (no shared-X risers)
 - Face pins: d=W, q=E, ck=S, vdg=N, gnd=S [pin plan]
-- 100 Meg a/b omitted (sim-only); keepers laid out [HAND]
+- 100 Meg a/b/q omitted (sim-only); **no Q keepers** [decisions 2026-12-01]
+- Default sz=3 (W×1.5); tspc_dff_r uses sz=6 pq=2 [schematic final]
 """
 from __future__ import annotations
 
@@ -39,30 +40,27 @@ TRACK_PITCH = 2.0
 SPINE_PITCH = 2.0
 
 
-def make_devices(wp4: float):
-    """lo_tspc size-2; retimer uses Wp4=4 on output PMOS [SCH]."""
+def make_devices(sz: float = 3.0, pq: float = 1.0):
+    """TSPC core: PMOS sz µm, NMOS 0.5*sz; xp4 = sz*pq [SCH]."""
+    wp, wn, wp4 = float(sz), 0.5 * float(sz), float(sz) * float(pq)
     return [
-        ("xp1", "pmos", 2.0, "nx1", "d", "vdg", "vdg"),
-        ("xp2", "pmos", 2.0, "na", "ck", "nx1", "vdg"),
-        ("xn1", "nmos", 1.0, "na", "d", "gnd", "gnd"),
-        ("xp3", "pmos", 2.0, "nb", "ck", "vdg", "vdg"),
-        ("xn2", "nmos", 1.0, "nb", "na", "nx2", "gnd"),
-        ("xn3", "nmos", 1.0, "nx2", "ck", "gnd", "gnd"),
+        ("xp1", "pmos", wp, "nx1", "d", "vdg", "vdg"),
+        ("xp2", "pmos", wp, "na", "ck", "nx1", "vdg"),
+        ("xn1", "nmos", wn, "na", "d", "gnd", "gnd"),
+        ("xp3", "pmos", wp, "nb", "ck", "vdg", "vdg"),
+        ("xn2", "nmos", wn, "nb", "na", "nx2", "gnd"),
+        ("xn3", "nmos", wn, "nx2", "ck", "gnd", "gnd"),
         ("xp4", "pmos", wp4, "q", "nb", "vdg", "vdg"),
-        ("xn4", "nmos", 1.0, "q", "ck", "nx3", "gnd"),
-        ("xn5", "nmos", 1.0, "nx3", "nb", "gnd", "gnd"),
-        ("xkq1p", "pmos", 0.3, "nkq", "q", "vdg", "vdg"),
-        ("xkq1n", "nmos", 0.15, "nkq", "q", "gnd", "gnd"),
-        ("xkq2p", "pmos", 0.3, "q", "nkq", "vdg", "vdg"),
-        ("xkq2n", "nmos", 0.15, "q", "nkq", "gnd", "gnd"),
+        ("xn4", "nmos", wn, "q", "ck", "nx3", "gnd"),
+        ("xn5", "nmos", wn, "nx3", "nb", "gnd", "gnd"),
     ]
 
 
-DEVICES = make_devices(2.0)
+DEVICES = make_devices(3.0, 1.0)
 CELL = "tspc_dff"
 
 NET_ORDER = [
-    "gnd", "ck", "d", "na", "nx1", "nx2", "nb", "nx3", "nkq", "q", "vdg",
+    "gnd", "ck", "d", "na", "nx1", "nx2", "nb", "nx3", "q", "vdg",
 ]
 
 
@@ -71,10 +69,11 @@ def um(x):
 
 
 class Tspc:
-    def __init__(self, cell: str = "tspc_dff", wp4: float = 2.0):
+    def __init__(self, cell: str = "tspc_dff", sz: float = 3.0, pq: float = 1.0):
         self.cell = cell
-        self.wp4 = wp4
-        self.devices = make_devices(wp4)
+        self.sz = float(sz)
+        self.pq = float(pq)
+        self.devices = make_devices(self.sz, self.pq)
         self.ly = pya.Layout()
         self.ly.dbu = DBU
         self.ly.technology_name = "sg13g2"
@@ -441,7 +440,7 @@ class Tspc:
             shutil.copyfileobj(f, z)
         # M-device LVS spice (not X-subckt) [TOOL / lo_inv]
         lines = [
-            f"* {self.cell} LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]\n",
+            f"* {self.cell} LVS sz={self.sz:g} pq={self.pq:g} nokeep [SCH]\n",
             f".subckt {self.cell} d ck q vdg gnd\n",
         ]
         for name, kind, w, nd, ng, ns, nb in self.devices:
@@ -460,11 +459,19 @@ def main():
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--cell", default="tspc_dff")
-    ap.add_argument("--wp4", type=float, default=2.0,
-                    help="output PMOS width (2=size-2, 4=retimer) [SCH]")
+    ap.add_argument("--sz", type=float, default=3.0,
+                    help="TSPC size (3=W×1.5 ring; 6=UHF retimer) [SCH]")
+    ap.add_argument("--pq", type=float, default=1.0,
+                    help="output PMOS scale (2 for tspc_dff_r) [SCH]")
+    ap.add_argument("--wp4", type=float, default=None,
+                    help="deprecated: absolute xp4 width; prefer --sz/--pq")
     args = ap.parse_args()
-    print(f"=== build {args.cell} wp4={args.wp4} ===", flush=True)
-    Tspc(cell=args.cell, wp4=args.wp4).build()
+    sz, pq = args.sz, args.pq
+    if args.wp4 is not None:
+        # legacy: size-2 core with absolute xp4
+        sz, pq = 2.0, float(args.wp4) / 2.0
+    print(f"=== build {args.cell} sz={sz:g} pq={pq:g} ===", flush=True)
+    Tspc(cell=args.cell, sz=sz, pq=pq).build()
     return 0
 
 

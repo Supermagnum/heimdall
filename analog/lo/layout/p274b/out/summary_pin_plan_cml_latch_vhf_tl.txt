@@ -5,9 +5,9 @@
 | s1 | pair_loads_vhf.s | S | clk_pair_vhf.d1 | N | gap stub |
 | s2 | regen_xc_vhf.s (M90) | S | clk_pair_vhf.d2 | N | gap stub |
 | ta≡gnd | clk_pair_vhf.s | S | gnd rail | W | stub (tailless) |
-| qp/qn | pair E | E | regen (M90) | E corridor | short stub |
+| qp/qn | pair E | E | regen (M90) | W corridor | M1 stub + M2 N escape |
 | gnd | pair/clk W | W | regen E | rail | outside bboxes |
-| vdd/dp/dn | pair | N | top | — | |
-| ckp/ckn | clk | E | top | — | |
+| dp/dn/vdd | pair | — | top N | M2 overflight | |
+| ckp/ckn | clk | E | top E | M1 south of regen | |
 
-Sizes [SCH]: W_data=3.0 W_regen=4.5 W_clk=3.0 RL=1666.7 rppd w=2.0u l=13.335u. No nb_lo / cml_tail.
+Sizes [SCH]: W_data=3.5 W_regen=5.25 W_clk=3.5 RL=1428.6 rppd w=2.0u l=11.430u. No nb_lo / cml_tail.

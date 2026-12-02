@@ -11,7 +11,9 @@ gnd (10)                                   |gnd (10)
 Number of devices: 39                      |Number of devices: 39                      
 Number of nets: 25                         |Number of nets: 25                         
 ---------------------------------------------------------------------------------------
-Netlists match uniquely.
+Netlists match uniquely with property errors.
+cml_nor_vhf:nor/sg13_lv_nmos:dum vs. sg13_lv_nmos:$1:
+ W circuit1: 2.04e-05   circuit2: 2.38e-05   (delta=15.4%, cutoff=1%)
 
 Subcircuit pins:
 Circuit 1: cml_div3_vhf                    |Circuit 2: cml_div3_vhf                    
@@ -29,4 +31,7 @@ Cell pin lists are equivalent.
 Device classes cml_div3_vhf and cml_div3_vhf are equivalent.
 
 Final result: Circuits match uniquely.
-.
+Property errors were found.
+
+The following cells had property errors:
+ cml_div3_vhf

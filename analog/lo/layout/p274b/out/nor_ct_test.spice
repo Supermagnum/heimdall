@@ -1,0 +1,7 @@
+.subckt nor_ct_test orp orn nb_lo gnd
+Mmgr orp gnd tg gnd sg13_lv_nmos w=3.0u l=0.13u
+Mmga orn gnd tg gnd sg13_lv_nmos w=3.0u l=0.13u
+Mmgb orn gnd tg gnd sg13_lv_nmos w=3.0u l=0.13u
+Mmtg tg nb_lo gnd gnd sg13_lv_nmos w=6u l=0.13u
+Mdum gnd gnd gnd gnd sg13_lv_nmos w=3.6u l=0.13u
+.ends

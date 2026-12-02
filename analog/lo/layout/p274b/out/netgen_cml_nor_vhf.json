@@ -1,0 +1,35 @@
+
+Subcircuit summary:
+Circuit 1: cml_nor_vhf                     |Circuit 2: cml_nor_vhf                     
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (5)                           |sg13_lv_nmos (5)                           
+gnd (2)                                    |gnd (2)                                    
+Number of devices: 7                       |Number of devices: 7                       
+Number of nets: 9                          |Number of nets: 9                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+sg13_lv_nmos:dum vs. sg13_lv_nmos:$1:
+ W circuit1: 3.6e-06   circuit2: 4.2e-06   (delta=15.4%, cutoff=1%)
+
+Subcircuit pins:
+Circuit 1: cml_nor_vhf                     |Circuit 2: cml_nor_vhf                     
+-------------------------------------------|-------------------------------------------
+orp                                        |orp                                        
+vdd                                        |vdd                                        
+gnd                                        |gnd                                        
+nb_lo                                      |nb_lo                                      
+vref                                       |vref                                       
+q2p                                        |q2p                                        
+q1p                                        |q1p                                        
+orn                                        |orn                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cml_nor_vhf and cml_nor_vhf are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ cml_nor_vhf

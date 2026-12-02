@@ -1,0 +1,27 @@
+# Leaf resize prove (schematic final) [TOOL]
+
+## CMOS
+
+| Cell | DRC | KLayout | netgen | fingers | ck wiring C | area note |
+|---|---|---|---|---|---|---|
+| `tspc_dff` sz=3 nokeep | PASS | PASS | PASS | PASS | **12.087 fF** [PEX-RC] | |
+| `tspc_dff_r` sz=6 pq=2 | PASS | PASS | PASS | PASS | **12.945 fF** [PEX-RC] | |
+| `lo_nand2` W=2 µm | PASS | PASS | PASS | PASS | — | layout upsizing vs unit sch NAND |
+| `lo_inv_2_4` | PASS | PASS | PASS | PASS | — | VHF per-FF ckbuf |
+| `lo_inv_3_6` | PASS | PASS | PASS | PASS | — | |
+| `lo_inv_6_12` | PASS | PASS | PASS | PASS | — | UHF common retimer |
+
+ckbuf_split `CK_TSPC_SZ` / `CK_TSPC_R_SZ` updated from HAND 8.954/9.295 to measured values above (gate historically ≤15 fF/side still PASS).
+
+## VHF CML 0.35 mA
+
+| Cell | DRC | KLayout | netgen | fingers | note |
+|---|---|---|---|---|---|
+| `cml_latch_vhf_tl` | PASS | PASS | PASS | PASS | M2 N-face escapes; no M1 through regen |
+| `cml_dff_vhf` | PASS | PASS | PASS | PASS | N→N data; area 0.02498 mm² |
+| `cml_div3_vhf` | PASS | PASS | PASS | PASS | area 0.07138 mm² |
+| `cml_nor_vhf` | PASS | PASS | PASS | PASS | W=3.5 / tail 7.0 |
+
+Latch clock wiring max(ckp,ckn)=0.71 fF + assembly 0.87 → **1.58 fF** vs ≤15 fF/side PASS [PEX-RC].
+
+Correction gate stays `lo_nand2` + `lo_inv_*` inside `lo_johnson_vhf` (no separate `lo_corr` leaf).

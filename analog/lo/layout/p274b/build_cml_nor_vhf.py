@@ -29,7 +29,7 @@ import pin_face as PF  # noqa: E402
 DBU = 0.001
 GAP_NS = 3.0
 CELL = "cml_nor_vhf"
-R_W, R_L, R_OHM = "2.0u", "13.334u", "1666.7"
+R_W, R_L, R_OHM = "2.0u", "11.430u", "1428.6"  # 0.35 mA [SCH]
 
 
 def um(x):
@@ -263,10 +263,10 @@ def main():
     open(os.path.join(OUT, f"{CELL}.spice"), "w").write(
         f"* P2.7.4b {CELL} flat LVS [SCH]\n"
         f".subckt {CELL} q1p q2p vref orp orn nb_lo vdd gnd\n"
-        f"Mmga orn q1p tg gnd sg13_lv_nmos w=3.00u l=0.13u\n"
-        f"Mmgb orn q2p tg gnd sg13_lv_nmos w=3.00u l=0.13u\n"
-        f"Mmgr orp vref tg gnd sg13_lv_nmos w=3.00u l=0.13u\n"
-        f"Mmtg tg nb_lo gnd gnd sg13_lv_nmos w=6u l=0.13u\n"
+        f"Mmga orn q1p tg gnd sg13_lv_nmos w=3.50u l=0.13u\n"
+        f"Mmgb orn q2p tg gnd sg13_lv_nmos w=3.50u l=0.13u\n"
+        f"Mmgr orp vref tg gnd sg13_lv_nmos w=3.50u l=0.13u\n"
+        f"Mmtg tg nb_lo gnd gnd sg13_lv_nmos w=7u l=0.13u\n"
         f"Rrp vdd orp gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         f"Rrn vdd orn gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         f"Mdum gnd gnd gnd gnd sg13_lv_nmos w=3.6u l=0.13u\n"

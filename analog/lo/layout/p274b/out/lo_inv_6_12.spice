@@ -1,0 +1,5 @@
+* P2.7.4b lo_inv_6_12 = 2× lo_inv_3_6 parallel [SCH]
+.subckt lo_inv_6_12 a y vcv gnd
+Mxp y a vcv vcv sg13_lv_pmos w=6u l=0.13u m=2
+Mxn y a gnd gnd sg13_lv_nmos w=3u l=0.13u m=2
+.ends

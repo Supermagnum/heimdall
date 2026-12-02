@@ -1,0 +1,97 @@
+Flattening unmatched subcell lo_bias in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell lo_buffer in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell cml_div3_vhf in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell cml_nor_vhf in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell cml_dff_vhf in circuit lo_vhf_top (0)(2 instances)
+Flattening unmatched subcell cml_latch_vhf_tl in circuit lo_vhf_top (0)(4 instances)
+Flattening unmatched subcell cml_conv in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell lo_johnson_vhf in circuit lo_vhf_top (0)(1 instance)
+Flattening unmatched subcell tspc_dff in circuit lo_vhf_top (0)(12 instances)
+Flattening unmatched subcell lo_inv_05_1 in circuit lo_vhf_top (0)(7 instances)
+
+Class lo_vhf_top (0):  Merged 4 parallel devices.
+Subcircuit summary:
+Circuit 1: lo_vhf_top                      |Circuit 2: lo_vhf_top                      
+-------------------------------------------|-------------------------------------------
+sg13_lv_pmos (99->98)                      |sg13_lv_pmos (98)                          
+sg13_lv_nmos (145->140)                    |sg13_lv_nmos (140)                         
+cap_cmim (7)                               |cap_cmim (7)                               
+gnd (17)                                   |gnd (17)                                   
+Number of devices: 262                     |Number of devices: 262                     
+Number of nets: 141                        |Number of nets: 141                        
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+cml_conv:conv/gnd:rcan vs. gnd:$390:
+Property ps in circuit2 has no matching property in circuit1
+cml_conv:conv/gnd:rcb vs. gnd:$391:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfmn vs. gnd:$394:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfmp vs. gnd:$393:
+Property ps in circuit2 has no matching property in circuit1
+cml_conv:conv/gnd:rcap vs. gnd:$392:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfn vs. gnd:$396:
+Property ps in circuit2 has no matching property in circuit1
+lo_buffer:buf/gnd:rfp vs. gnd:$395:
+Property ps in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$397:
+Property P in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$397:
+Property A in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$398:
+Property P in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$398:
+Property A in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$402:
+Property P in circuit2 has no matching property in circuit1
+cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$402:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$399:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$399:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$400:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$400:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$401:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$401:
+Property A in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$403:
+Property P in circuit2 has no matching property in circuit1
+lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$403:
+Property A in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: lo_vhf_top                      |Circuit 2: lo_vhf_top                      
+-------------------------------------------|-------------------------------------------
+vdg                                        |vdg                                        
+vcv                                        |vcv                                        
+x_r4                                       |x_r4                                       
+x_r3                                       |x_r3                                       
+x_r2                                       |x_r2                                       
+x_r1                                       |x_r1                                       
+x_r4b                                      |x_r4b                                      
+x_r3b                                      |x_r3b                                      
+x_r2b                                      |x_r2b                                      
+x_r1b                                      |x_r1b                                      
+vbuf                                       |vbuf                                       
+vdv                                        |vdv                                        
+vref                                       |vref                                       
+tn                                         |tn                                         
+tp                                         |tp                                         
+gnd                                        |gnd                                        
+en_lodiv                                   |en_lodiv                                   
+vdd                                        |vdd                                        
+nbias                                      |nbias                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lo_vhf_top and lo_vhf_top are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ lo_vhf_top

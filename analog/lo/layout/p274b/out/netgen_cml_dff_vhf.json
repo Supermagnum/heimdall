@@ -1,0 +1,37 @@
+Flattening unmatched subcell cml_latch_vhf_tl in circuit cml_dff_vhf (0)(2 instances)
+
+Class cml_dff_vhf (0):  Merged 1 parallel devices.
+Subcircuit summary:
+Circuit 1: cml_dff_vhf                     |Circuit 2: cml_dff_vhf                     
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (14->13)                      |sg13_lv_nmos (13)                          
+gnd (4)                                    |gnd (4)                                    
+Number of devices: 17                      |Number of devices: 17                      
+Number of nets: 14                         |Number of nets: 14                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+cml_latch_vhf_tl:m/sg13_lv_nmos:dum vs. sg13_lv_nmos:$1:
+ W circuit1: 8.4e-06   circuit2: 9.8e-06   (delta=15.4%, cutoff=1%)
+
+Subcircuit pins:
+Circuit 1: cml_dff_vhf                     |Circuit 2: cml_dff_vhf                     
+-------------------------------------------|-------------------------------------------
+gnd                                        |gnd                                        
+qn                                         |qn                                         
+qp                                         |qp                                         
+vdv                                        |vdv                                        
+ckn                                        |ckn                                        
+ckp                                        |ckp                                        
+dp                                         |dp                                         
+dn                                         |dn                                         
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cml_dff_vhf and cml_dff_vhf are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ cml_dff_vhf

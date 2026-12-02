@@ -1,0 +1,29 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Reading netlist file /foss/designs/analog/lo/layout/p274b/out/cml_nor_loads_vhf.spice for /foss/designs/analog/lo/layout/p274b/out/cml_nor_loads_vhf.spice cml_nor_loads_vhf
+Reading netlist file /foss/designs/analog/lo/layout/p274b/out/lvs_cml_nor_loads_vhf/cml_nor_loads_vhf_extracted.cir for /foss/designs/analog/lo/layout/p274b/out/lvs_cml_nor_loads_vhf/cml_nor_loads_vhf_extracted.cir cml_nor_loads_vhf
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+Comparison output logged to file /foss/designs/analog/lo/layout/p274b/out/netgen_cml_nor_loads_vhf.json
+Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_cml_nor_loads_vhf.json" enabled
+
+Contents of circuit 1:  Circuit: 'cml_nor_loads_vhf'
+Circuit cml_nor_loads_vhf contains 2 device instances.
+  Class: gnd                   instances:   2
+Circuit contains 3 nets, and 1 disconnected pin.
+Contents of circuit 2:  Circuit: 'cml_nor_loads_vhf'
+Circuit cml_nor_loads_vhf contains 2 device instances.
+  Class: \$1                   instances:   2
+Circuit contains 4 nets.
+
+Circuit 1 contains 2 devices, Circuit 2 contains 2 devices.
+Circuit 1 contains 3 nets,    Circuit 2 contains 4 nets. *** MISMATCH ***
+
+
+Final result: 
+Top level cell failed pin matching.
+
+Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_cml_nor_loads_vhf.json" disabled
+LVS Done.

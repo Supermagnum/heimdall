@@ -36,11 +36,12 @@ def prove(cell):
 
 
 def main():
+    # 0.35 mA NOR: W=3.5 µm inputs, tail 7.0 µm [SCH]
     steps = [
-        ([sys.executable, "-u", "build_cml_nor_core_vhf.py"],
+        ([sys.executable, "-u", "build_cml_nor_core_vhf.py", "--w", "3.5"],
          "cml_nor_core_vhf"),
         ([sys.executable, "-u", "build_cml_tail.py",
-          "--w", "6.0", "--cell", "cml_tail_nor_vhf"],
+          "--w", "7.0", "--cell", "cml_tail_nor_vhf"],
          "cml_tail_nor_vhf"),
     ]
     for cmd, cell in steps:
