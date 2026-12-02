@@ -1,0 +1,60 @@
+# Prompt 06 — Divider layout updates — STOP report (2026-12-02)
+
+## Pass/fail per step
+
+| Step | Result | Notes |
+|---|---|---|
+| 0 decisions.md schematic final | **PASS** | Owner block recorded; old acceptance → pointer |
+| 1 sch sync + SVG/PDF | **PASS** | 0.35 latch/NOR/div3; `lo_inv_6_12`; hier tops |
+| 2 prove resized leaves | **PASS** | tspc sz=3 nokeep; nand W=2; inv/ckbuf; div3 0.35 |
+| 3 Johnson rebuild + wiring C | **PASS** | UHF/VHF unique LVS; PEX tables written |
+| 4 band tops + floorplan §8 | **PASS** | Both tops unique LVS; die re-total |
+| 5 specs + stop | **PASS** | three specs updated |
+
+## Wiring C vs targets [PEX-RC] (Johnsons)
+
+| Band | Trunk x_clk | HAND | Local sum | HAND | Band Cy gate |
+|---|---:|---:|---:|---:|---|
+| UHF | **21.62 fF** | 42.3 | **238.4 fF** | ~88 | ≤ 240 (tops TBD) |
+| VHF | **66.33 fF** | 65.3 | **1013.7 fF** | ~169 | ≤ 500 (tops TBD) |
+
+Local buses are long (ckbuf west / stacked); tops Cy not re-extracted this run.
+
+## Area table [GDS]
+
+| Cell | mm² |
+|---|---:|
+| lo_johnson_uhf | 0.11477 |
+| lo_johnson_vhf | 0.55913 |
+| lo_uhf_top | **0.34956** |
+| lo_vhf_top | **1.25230** |
+| Both tops | **1.60186** |
+
+Prior compaction reserve held: UHF ≈0.20 / VHF ≈0.42 mm².
+Die vs 2.5×2.5: fill ~87 %, margin ~13 % (**TIGHT** vs 15 % gate) — VHF Johnson growth.
+
+## Failures / uncertainties fixed in-run
+
+1. `tspc_dff_r` xp4 W=12 ng=1 collapsed to ~0.15 µm → **2× W=6 parallel** (KLayout).
+2. VHF CML `Mdum` spice still 0.30 widths → latch **4.9** / NOR **4.2** (KLayout).
+3. VHF top W-face gnd M3 H crossed conv → **M4 V then rail H**.
+4. Stale KLayout log dirs can report soft FAIL — wipe `lvs_*` before prove.
+
+## Owner decision
+
+None required to close this run. Optional: accept VHF top area / die TIGHT, or
+ask for Johnson compaction before 4d.
+
+## Found-not-done
+
+- Top-level PEX Cy / LO phase C (band tops) — deferred to **P2.7.4d**.
+- PNG re-render of tops (no `render_gds` in container path this run).
+- `ckbuf_split.py` HAND constants not rewritten (report uses measured PEX).
+- Untracked `p274b/_*.py` debug scripts left out of commits.
+
+## Next run
+
+**P2.7.4d re-run** — divider post-layout checks (Cy, corners, MC, floors, D7)
+on the Prompt 06 GDS.
+
+No push (ask first).

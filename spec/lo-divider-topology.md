@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted).** **D7 ≤ 11.5 mA**. **Divider schematic (VHF + UHF) accepted 2026-12-01** — VHF MC 100/100 (I_latch 0.35 mA, self-corr); UHF mean+3σ I/Q **1.352°** (NAND/retimer W×2) accepted with host IQ cal. Next: layout then P2.7.4d.
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted — re-run pending).** **D7 ≤ 11.5 mA**. **Divider schematic final 2026-12-01** (`decisions.md`). **Prompt 06 layout sync PASS** (2026-12-02): tops unique LVS; UHF **0.34956** / VHF **1.25230** mm² [GDS]. **Next: P2.7.4d re-run.**
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---

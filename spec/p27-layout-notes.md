@@ -2,8 +2,10 @@
 
 Status: **P2.7.3a–c** VCO post-layout **complete** **[PEX-RC lumped / MODEL]**
 (peak sch-style N=20 PASS 1.249+3σ). **P2.7.4a3 sizing accepted** (D7 PASS).
-**P2.7.4b** pre-checks PASS; divider layout in progress. Sign-off flattened
-`vco_top.sch` + `lvs_setup.tcl`. Full-cell bbox 0.4624 mm² [GDS]. Chip art PASS.
+**Prompt 06 divider layout sync PASS** (2026-12-02): schematic-final leaves +
+Johnsons + `lo_uhf_top` **0.34956** / `lo_vhf_top` **1.25230** mm² [GDS];
+DRC/KLayout/netgen unique. **Next: P2.7.4d re-run.** Sign-off flattened
+`vco_top.sch` + `lvs_setup.tcl`. VCO full-cell bbox 0.4624 mm² [GDS]. Chip art PASS.
 
 ---
 
@@ -1319,6 +1321,17 @@ matching triggered. UHF ss 3.84 Cy-only divide FAIL. Floors **−152.6 /
 complete. Follow-up 2026-11-29: π-RC; ss Cy UHF ≤100 fF / VHF divide ≈150 fF;
 VCO PN @ 16.1 fF PASS. Recommend shorter ck tree + VHF Johnson match; re-run
 4d after implement; then P2.7.5.
+
+##### Prompt 06 layout sync (2026-12-02) — PASS [GDS/LVS] (4d not re-run)
+
+Schematic final → resized leaves (TSPC sz=3 nokeep / retimer sz=6 pq=2 as
+2×W=6; NAND W=2; VHF CML I_latch 0.35 + Mdum spice fix; UHF `lo_ckbuf`
+3/6→6/12) → Johnsons → band tops. UHF top **0.34956** / VHF **1.25230** mm²
+[GDS]; both unique LVS. Johnson trunk C: UHF **21.62** / VHF **66.33** fF
+[PEX-RC] (band Cy gates still ≤240 / ≤500 until tops re-extract). Die §8
+divider row **1.60186**; 2.5×2.5 fill ~87 % (**TIGHT**). Detail:
+`analog/lo/layout/p274b/out/summary_step4_bandtops.txt`,
+`summary_stop_prompt06.txt`. **Next run = P2.7.4d re-run.**
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
