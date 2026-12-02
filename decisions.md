@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — Divider tops and current accepted; supply check
+- LO current (D7, typical): UHF 10.41 mA, VHF 11.31 mA [SCH]; maxima 10.70 / 12.05 mA. Band tops UHF 0.33464,
+  VHF 1.07900 mm²; die ≈ 5.24 mm², margin ≈ 16 % [GDS]. Accepted.
+- Open before P2.7.4d results are accepted: the divider supply. Reported VR_ANA1 pad minimum ≈ 1.087 V at
+  maximum load, while divider checks used V_min 1.181 V. The supply path of each divider domain (before or
+  after the D21 10 Ω filter), its minimum at maximum load and corner, and the effect on the VCO rail are
+  stated first.
+
 ## 2026-12-02 — VHF loads accepted; D7 basis
 - VHF with measured loads accepted [SCH + PEX-RC, π-RC]: trunk 178.2 fF, branches 17.1 fF × 12; division at
   all corners, f_max ss 4.83 GHz, MC 100 / 100 (8-phase mean + 3σ 0.953°), all 16 start states legal,

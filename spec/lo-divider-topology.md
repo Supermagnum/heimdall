@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d FAIL (not accepted — re-run pending).** **D7 ≤ 11.5 mA typical** (tt/27 °C/nom; worst-corner vs VR_ANA1). **Divider schematic final 2026-12-01**. **Local-ckbuf loads accepted** (UHF 061/103 fF; VHF trunk **178.2**, branches **17.1×12** [PEX-RC+SCH]). Band tops unique LVS: UHF **0.33464** / VHF **1.07900** mm² [GDS]. Die §8 margin **≈ 16 %** ≥ 15 %. **Next: P2.7.4d re-run.**
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted — supply check STOP (2026-12-02).** **D7 ≤ 11.5 mA typical** (tt/27 °C/nom; worst-corner vs VR_ANA1). **Divider schematic final 2026-12-01**. **Local-ckbuf loads accepted** (UHF 061/103 fF; VHF trunk **178.2**, branches **17.1×12** [PEX-RC+SCH]). Band tops unique LVS: UHF **0.33464** / VHF **1.07900** mm² [GDS]. Die §8 margin **≈ 16 %** ≥ 15 %. **Open: divider rail (shared D21 pad vs separate).**
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -703,3 +703,16 @@ Best N=100: mean **0.593°**, mean+3σ **1.352°** (stricter 1.2° not met).
 Divide 100/100; f_max 4.50 GHz; floor −151.3; I_LO 10.19 mA. **Owner
 2026-12-01:** accept UHF schematic at W×2 (1.352°) with host IQ cal; defaults
 set to NAND 2 µm, sz_r=6, common buf 6/12 µm. Divider sch closed both bands.
+
+## 16. P2.7.4d step 0 — supply check (2026-12-02) — STOP [SCH+HAND]
+
+Source: `analog/lo/sch/out/summary_p274d_supply_check.txt`,
+`summary_lo_current_d7_basis.txt`, `summary_vrana1_corner_vmin.txt`.
+
+All band-top domains (vbuf / vdv / vcv / vdg / vdd) are after the D21 10 Ω,
+on the same pad star as the VCO CT [D21]. Prior TB V_min **1.181 V** was at
+I = 10.69 mA; at VHF I_max **12.05 mA**, V_pad_min ≈ **1.087 V** (domain
+≈ 1.081 V) [HAND]. Divider chain ≈ 7 mA flows through the filtered node;
+LO-enable Δf ≈ 2.1–3.5 MHz [HAND]. Gate: shared filtered node **and**
+V_min < 1.181 → **stop**. No PEX / corner re-run. Owner chooses shared pad
+(re-check at true Vmin) or a separate divider rail.

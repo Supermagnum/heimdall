@@ -1,0 +1,115 @@
+# P2.7.4d step 0 — divider / VCO supply path (VR_ANA1 / D21) [SCH + HAND]
+
+decisions.md **2026-12-02 — Divider tops and current accepted; supply check**.
+Gate: if divider V_min < 1.181 V used so far, **or** dividers share the VCO
+filtered node → **stop for owner**.
+
+## 1. Supply path (D21 + band-top domains)
+
+```
+VBAT ──► LDO (sense at vout, before R) ──► R=10 Ω ──► pad (pin 3 VR_ANA1)
+                                              │
+                                              ├─► bond ──► board 100 nF
+                                              │
+                                              └─► on-chip star from pad [D21]:
+                                                    VCO centre-tap
+                                                    LO buffer / CML / Johnson
+                                                    charge pump
+```
+
+**All LO divider domains are after the 10 Ω** — they share the VCO's filtered
+pad node [D21 / decisions 2026-11-01]. LDO output before R is **not** a
+separate quiet feed for the VCO alone.
+
+### Band-top domain map [SCH / GDS]
+
+| Domain | Block | On-chip source | After 10 Ω? |
+|---|---|---|---|
+| gnd | all | common analog gnd star | — |
+| vbuf | `lo_buffer` | VR_ANA1 pad star | **yes** |
+| vdv | CML ÷2 / ÷3 | VR_ANA1 pad star | **yes** |
+| vcv | `cml_conv` | VR_ANA1 pad star | **yes** |
+| vdg | Johnson (+ retimes / ckbufs) | VR_ANA1 pad star | **yes** |
+| vdd | `lo_bias` | VR_ANA1 pad star | **yes** |
+| VCO CT | tank centre-tap | VR_ANA1 pad star | **yes** |
+| CP | charge pump | VR_ANA1 pad star | **yes** |
+
+Domains are **star-separated on-chip** for LVS / bounce (channel straps)
+[GDS / decisions 2026-11-28] but are the **same electrical rail** after R.
+
+## 2. Current split through R at max load [SCH+HAND]
+
+I_LO = chain + VCO 3.59 + PLL 1.5 [SCH+HAND] (`summary_*_measured_loads`).
+
+| Mode | I_LO max | VCO [HAND] | PLL [HAND] | Divider chain | Through R=10 Ω |
+|---|---:|---:|---:|---:|---|
+| UHF ff/3.84 | **10.70** | 3.59 | 1.5 | **5.61** | all of 10.70 |
+| VHF ff/4.20 | **12.05** | 3.59 | 1.5 | **6.96** | all of 12.05 |
+
+IR_R = I·10 Ω: UHF **107 mV**, VHF **120.5 mV** [HAND].
+
+## 3. Voltage at each domain vs prior V_min 1.181 V
+
+Prior divider TBs used **V_min = 1.181 V** = V_pad_ss(10.69 mA) − R_route
+(`summary_vrana1_corner_vmin.txt` [SCH−HAND]).
+
+### Pad / domain minima at **new** max loads
+
+| Case | I mA | V_pad (LDO holds, no ε) [HAND from SCH scale] | V_pad_min ±5% LDO / ±20% R [HAND] | R_route_ss ≈0.50 Ω IR [HAND] | Domain V_min | vs 1.181 |
+|---|---:|---:|---:|---:|---:|---|
+| tt typ VHF 11.31 | 11.31 | ≈ 1.181 | — | ≈ 5.7 mV | ≈ **1.175** | −6 mV |
+| ss SCH-scale @ 12.05 | 12.05 | ≈ 1.173 (1.1863 − 13.6 mV) | — | ≈ 6.0 mV | ≈ **1.167** | **−14 mV** |
+| HAND stack ε @ 12.05 | 12.05 | — | **1.087** | ≈ 6.0 mV | ≈ **1.081** | **−100 mV** |
+| Prior a3 V_min | 10.69 | 1.1863 [SCH] | — | 5.34 mV | **1.181** | 0 |
+
+All six domains (vbuf…vdd) see the same pad voltage minus their short star
+stubs (≪ R_route) [HAND].
+
+**Gate:** divider minimum **below 1.181 V** at max load → **FAIL / STOP**.
+
+## 4. Divider switching on the VCO filtered node
+
+Because dividers sit on the **same pad node as the VCO CT** [D21]:
+
+### Static shift at LO enable [HAND]
+
+en_lodiv: I_pad 5.1 → 12.05 mA (ΔI ≈ **6.95 mA** divider chain).
+ΔV_pad ≈ ΔI · 10 Ω = **69.5 mV** (plus small LDO droop).
+K_push ≈ **−30 … −50 MHz/V** [`spec/vco-topology.md` / supply-push] →
+Δf ≈ **2.1 … 3.5 MHz** step when LO enables [HAND].
+(Prior SCH step at 10.69 mA: ΔVpk ≈ −83 mV [SCH] `summary_vrana1_corner_vmin`.)
+
+### Ripple / spur [HAND + prior layout note]
+
+Bond L isolates board 100 nF at divider frequencies; |Z_pad| ≈ **1–90 Ω**
+(175 MHz–2 GHz) [`p27-layout-notes` § VR_ANA1].
+Local MIM at VCO CT and each CML/TSPC tap is **required** so GHz return is
+on-chip [D21 layout]. Without enough local C, 1 mA into a few Ω is already
+near the **≤ −80 dBc** discrete spur target at the VCO [HAND].
+Divider chain DC ≈ 7 mA; AC edges can be ampère-class spikes into local C —
+**spur / bounce not re-simulated this run** [TOOL not run]; only the path
+sharing and IR are established.
+
+## 5. Gate / stop
+
+| Check | Result |
+|---|---|
+| Dividers after D21 10 Ω (share VCO filtered pad)? | **YES** [D21] → stop trigger |
+| Domain V_min at max load vs TB 1.181 V | **below** (≈ 1.167 ss-scale; ≈ 1.081 with ε) [HAND] → stop trigger |
+| Continue to PEX / corners (steps 1–3)? | **No** |
+
+## Owner options (proposal only)
+
+1. **Keep shared pad (D21 as written):** re-run all divider gates at the true
+   domain minimum (≈ 1.08–1.17 V class); accept LO-enable Δf ≈ 2–3.5 MHz and
+   enforce local C for ≤ −80 dBc; or reduce R / raise V_LDO so pad min ≥ 1.181
+   at I_max (IR and noise trade).
+2. **Separate divider rail:** LDO (or second regulator) → dividers **before**
+   or without the VCO's 10 Ω; VCO (+CP?) keep filtered pad. Needs: a second
+   on-chip domain from pin 3 or another pin, IR budget, noise isolation, and
+   a revised D21. Divider V_min can stay ≈ 1.18–1.20 V; VCO sees only
+   VCO+CP current through R (≈ 5 mA → IR ≈ 50 mV).
+
+## Next
+
+Stop for owner choice. No PEX / corner re-run until the rail is decided.

@@ -4,7 +4,9 @@ Status: **P2.7.3a–c** VCO post-layout **complete** **[PEX-RC lumped / MODEL]**
 (peak sch-style N=20 PASS 1.249+3σ). **P2.7.4a3 sizing accepted**.
 **Local-ckbuf loads + tops PASS** (2026-12-02): UHF/VHF measured loads accepted;
 `lo_uhf_top` **0.33464** / `lo_vhf_top` **1.07900** mm² [GDS]; unique LVS;
-die §8 margin **≈ 16 %**. **D7 typical** ≤ 11.5 mA. **Next: P2.7.4d re-run.**
+die §8 margin **≈ 16 %**. **D7 typical** ≤ 11.5 mA.
+**P2.7.4d step 0 STOP (2026-12-02):** dividers share D21 filtered pad with VCO;
+domain V_min at I_max ≪ TB 1.181 V. Owner rail decision pending.
 Sign-off flattened `vco_top.sch` + `lvs_setup.tcl`. VCO full-cell bbox 0.4624 mm²
 [GDS]. Chip art PASS.
 
@@ -83,6 +85,16 @@ Pin 3 is the filtered VCO+LO+CP rail (LDO → 10 Ω → pad → 100 nF). Board C
 - Place MIM / MOS bypass at the **VCO centre-tap** and at each **CML / TSPC divider supply** tap so GHz switching currents close on-chip, not through the bond.
 - Target: discrete supply-push spurs at divider frequencies **≤ −80 dBc** at the VCO (1 mA into |Z|~few Ω is already near that; keep local C so |Z| stays low).
 - Do not rely on the VR_ANA1 100 nF for GHz bounce.
+
+**P2.7.4d step 0 supply check (2026-12-02) [SCH+HAND] — STOP:**
+All divider domains (vbuf / vdv / vcv / vdg / vdd) are after the 10 Ω, on
+the same pad star as the VCO CT and CP [D21]. At VHF I_max 12.05 mA:
+V_pad_min ≈ **1.087 V** (±5 % LDO / ±20 % R) [HAND]; domain ≈ **1.081 V**
+after R_route — vs prior TB **V_min 1.181 V** (−100 mV). Divider chain
+≈ 7 mA through the filtered node; LO-enable ΔV ≈ 70 mV → Δf ≈ 2.1–3.5 MHz
+(K_push −30…−50 MHz/V) [HAND]. Detail:
+`analog/lo/sch/out/summary_p274d_supply_check.txt`. Owner: keep shared pad
+(re-check at true Vmin) or separate divider rail.
 
 LDO compensation closed 2026-11-01: Rz=500 Ω + **Cg=100 pF** to gnd. Transient HOLD; PM ≥ 60°; S_v(pad)≈3.0 nV/√Hz @ 10 mA. `analog/vco/ldo/out/summary_ldo_verify.txt`.
 
@@ -1343,7 +1355,13 @@ accepted after SCH gate [PEX-RC+SCH]. VHF: 12 branches **≈ 17.1** fF; trunk
 **1.07900** mm² [GDS]; DRC / KLayout / netgen unique **PASS**. Divider both tops
 **1.41364** mm². Die §8 fill ≈ **84 %**, margin **≈ 16 %** ≥ 15 % [GDS+HAND].
 Detail: `summary_lo_current_d7_basis.txt`, `summary_stop_prompt06_tops_die.txt`.
-**Next: P2.7.4d re-run.**
+
+##### P2.7.4d step 0 — supply first (2026-12-02) — STOP [SCH+HAND]
+
+Gate failed before PEX: dividers share VCO filtered pad; V_min mismatch
+(1.087 / 1.081 vs TB 1.181). No extracted netlists / corners this run.
+`summary_p274d_supply_check.txt`. **Next: owner rail decision**, then resume
+P2.7.4d (or P2.7.5 after all 4d gates pass).
 
 
 ##### `lo_buffer` (2026-11-21) — PASS [TOOL]
