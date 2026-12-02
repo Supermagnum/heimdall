@@ -1,0 +1,45 @@
+# lo_johnson_vhf local-ckbuf prove — 2026-12-02 [TOOL]
+
+| check | result | source |
+|---|---|---|
+| DRC clean (density waived) | PASS | summary_drc_lvs_lo_johnson_vhf.txt |
+| KLayout LVS | PASS | summary_drc_lvs_lo_johnson_vhf.txt |
+| netgen unique | PASS | summary_drc_lvs_lo_johnson_vhf.txt |
+| fingers (equality) | PASS (expect 182) | summary_fingers_lo_johnson_vhf.txt |
+| render | PASS | out/lo_johnson_vhf.png |
+| area | **0.46232 mm²** [GDS] | summary_build_lo_johnson_vhf.txt |
+
+## Branch / trunk C vs targets [PEX-RC]
+
+Owner band ≈ **14–29 fF** per buffer; ideal 14.09 [PEX-RC+HAND]. Trunk target **65.29 fF** [ckbuf_split].
+
+| net | measured | target | delta | gate |
+|---|---:|---:|---:|---|
+| `x_ck_f1` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_f2` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_f3` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_f4` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_ra1` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_ra2` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_ra3` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_ra4` | **17.12 fF** | 14.09 (≈14–29) | +3.03 / in band | PASS [PEX-RC] |
+| `x_ck_rb1` | **17.13 fF** | 14.09 (≈14–29) | +3.04 / in band | PASS [PEX-RC] |
+| `x_ck_rb2` | **17.13 fF** | 14.09 (≈14–29) | +3.04 / in band | PASS [PEX-RC] |
+| `x_ck_rb3` | **17.13 fF** | 14.09 (≈14–29) | +3.04 / in band | PASS [PEX-RC] |
+| `x_ck_rb4` | **17.13 fF** | 14.09 (≈14–29) | +3.04 / in band | PASS [PEX-RC] |
+| sum local | **205.51 fF** | 169.04 | +36.47 | (each in band) |
+| trunk `x_clk` | **178.24 fF** | **65.29** | **+112.95 FAIL** | FAIL [PEX-RC] |
+
+## Placement [HAND]
+
+- `cf{k}` / `cra{k}` / `crb{k}`: south of each FF, `.y` X-aligned to `.ck`.
+- Trunk: shared M2 bus under ring cf*; per-row M2 under retimer pair; one M3 spine at retimer-west; W-face `x_clk` pin at ring-bus Y.
+- Inv→FF gap 18 µm; o→ra / ra→rb gap 24 µm; cf supplies parent.left-7/-9.5; cra/crb left-12/-14.5.
+
+## Why trunk cannot meet 65.29 fF [HAND]
+
+`ckbuf_split` assumed a **300 µm** W-face spine for 12 stacked bufs. Local-to-FF placement spreads four ring bufs across ≈450 µm of johnson width plus a ≈250 µm retimer-row stack; the shared under-ring bus alone is longer than the HAND spine budget. Compacted routing cut trunk from 233→178 fF; remaining delta is floorplan span, not buffer size (no current headroom).
+
+## Stop
+
+Trunk miss on `x_clk` (+112.95 fF vs 65.29). Branches all in ≈14–29 fF. Stop before band tops / §8 / spec commits for those steps.

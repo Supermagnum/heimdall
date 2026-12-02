@@ -59,8 +59,8 @@ EXPECT: dict[str, list[int]] = {
     "lo_nand2": [1] * 4,
     # 2×tspc + 2×inv + 4×nand + 4×tspc_r + 3×ckbuf(3_6+6_12) [SCH/GDS]
     "lo_johnson_uhf": [1] * 96,
-    # 12×tspc×13 + 7×inv×2 = 170×ng1 [SCH]
-    "lo_johnson_vhf": [1] * 170,
+    # 12×tspc×9 + 9×inv×2 + 2×nand×4 + 12×ckbuf×4 = 182×ng1 [SCH/GDS]
+    "lo_johnson_vhf": [1] * 182,
     # NOR + 2×DFF_vhf: 28×ng1 + 28×ng5 [GDS discover P2.7.4c]
     "cml_div3_vhf": [1] * 28 + [5] * 28,
     # 10 inv x2 MOS: 2/4 p,n + 05_1 xc + 3_6 mid + 4_8 out + 1_2 ap [SCH]

@@ -1,0 +1,60 @@
+# Prompt 06 stop — UHF measured-load gate + VHF local ckbuf (2026-12-02)
+
+## Step results vs pass criteria
+
+| Step | Criteria | Result |
+|---|---|---|
+| 1 UHF SCH + measured loads | f_max≥4.42; MC≤1.5°; floor≤−151; I≤11.5 mA | **PASS** — accept loads; buf 6/12 kept [SCH] `0681e30` |
+| 2a `lo_johnson_vhf` plan | written plan | **PASS** [HAND] |
+| 2b `lo_johnson_vhf` prove | unique LVS; fingers; branch C≈14–29; trunk; render; area | **STOP** — LVS/DRC/netgen/fingers/render PASS; **all 12 branches PASS**; **trunk `x_clk` FAIL** |
+| 3 Band tops + die §8 ≥15% | unique LVS; area; margin | **not started** (blocked on 2b) |
+| 4 Specs | three specs | **not started** |
+
+## UHF re-check table [SCH + π-RC]
+
+| Corner | f | divide | max\|φ\| | I_LO | gate |
+|---|---:|---|---:|---:|---|
+| tt | 3.20 / 3.84 | OK | 0.383 / 0.232 | 9.92 / 10.41 | PASS |
+| ss | 3.20 / 3.84 | OK | 0.242 / 0.432 | 9.55 / 9.94 | PASS |
+| ff_m40 | 3.20 / 3.84 | OK | 0.126 / 0.133 | 10.36 / 10.70 | PASS |
+| f_max ss | **4.50** GHz | | | | PASS vs ≥4.42 |
+| floor | **−154.1** | | | | PASS vs ≤−151 |
+| MC N=100 ss | divide 100/100 | mean+3σ **1.417°** | I **10.70** mA | PASS |
+
+## VHF branch / trunk C [PEX-RC]
+
+| net | C fF | vs ≈14–29 | |
+|---|---:|---|---|
+| `x_ck_f*` / `x_ck_ra*` | **17.12** | in band | PASS |
+| `x_ck_rb*` | **17.13** | in band | PASS |
+| sum local | **205.51** | ideal sum 169 | each in band |
+| trunk `x_clk` | **178.24** | target **65.29** | **FAIL +112.95** |
+
+## Area table [GDS]
+
+| cell | area mm² | note |
+|---|---:|---|
+| `lo_johnson_uhf` (8040a44) | **0.11874** | accepted loads after SCH gate |
+| `lo_johnson_vhf` (this) | **0.46232** | plan hoped ≈0.25–0.40 |
+| band tops / die §8 | — | not run |
+
+## Failed or uncertain
+
+- **Failed:** VHF trunk `x_clk` **178.24 fF** vs **65.29** (+112.95) [PEX-RC]. Floorplan span of local-to-FF bufs vs HAND 300 µm W-face spine.
+- **Uncertain:** whether a different johnson floorplan (compact retimer pack, dual trunk ports) can meet trunk without growing buffer current (no headroom).
+
+## Decision needed
+
+1. Accept VHF trunk **178 fF** and raise `ckbuf_split` / converter Cy budget for local-buffer floorplan; continue tops + §8; or
+2. Re-floorplan VHF johnson for a shorter trunk (target ≤65.3) before tops; or
+3. Other.
+
+## Found, not done
+
+- Band tops with new Johnsons; unique LVS; die §8 margin ≥15%.
+- Updates to `spec/lo-divider-topology.md`, `spec/p27-layout-notes.md`, `spec/phase2-plan.md` §3.
+- Commits for tops/specs (VHF johnson prove commit pending ask).
+
+## Next run (expected)
+
+**P2.7.4d re-run / divider post-layout checks** — after trunk decision; or VHF trunk floorplan fix if (2).
