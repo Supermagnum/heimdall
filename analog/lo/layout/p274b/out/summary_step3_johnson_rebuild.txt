@@ -1,0 +1,20 @@
+# Prompt 06 Step 3 — Johnson rebuilds [GDS/LVS/PEX-RC]
+
+## lo_johnson_uhf
+- Leaves: 2×tspc_dff sz=3 nokeep, 4×tspc_dff_r sz=6, 4×lo_nand2 W=2,
+  2×lo_inv_05_1, 3×lo_ckbuf_uhf (3/6→6/12) [SCH]
+- Clock: trunk x_clk → cf1|cf2|cr; local x_ck_f1|f2|r [PEX-RC]
+- DRC (density waived) / KLayout / netgen unique / fingers: **PASS**
+- Area **0.11259 mm²** [GDS]
+- Wiring C [PEX-RC]: trunk x_clk **21.62 fF** (HAND 42.3); local sum **238.4 fF**
+  (HAND 88.0 — long south buses); band Cy gate ≤240 fF until tops
+
+## lo_johnson_vhf
+- Leaves: 12×tspc_dff sz=3 nokeep, 9×lo_inv_05_1, 2×lo_nand2 W=2 layout
+  (sch self-corr NANDs stay unit — layout upsizing [SCH]), 12×lo_ckbuf_vhf
+  (1/2→2/4), self-corr cor3/cor1/cor2n/cord [SCH]
+- Clock: trunk → 12 buffers; per-FF local x_ck_* [PEX-RC]
+- DRC (density waived) / KLayout / netgen unique / fingers: **PASS**
+- Area **0.55913 mm²** [GDS]
+- Wiring C [PEX-RC]: trunk x_clk **66.33 fF** (HAND 65.3); local sum high
+  (long west jogs); band Cy gate ≤500 fF until tops

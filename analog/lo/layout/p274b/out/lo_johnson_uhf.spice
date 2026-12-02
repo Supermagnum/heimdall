@@ -1,60 +1,70 @@
-* tspc_dff LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]
+* tspc_dff LVS sz=3 pq=1 nokeep [SCH]
 .subckt tspc_dff d ck q vdg gnd
-Mxp1 nx1 d vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxp2 na ck nx1 vdg sg13_lv_pmos w=2u l=0.13u
-Mxn1 na d gnd gnd sg13_lv_nmos w=1u l=0.13u
-Mxp3 nb ck vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxn2 nb na nx2 gnd sg13_lv_nmos w=1u l=0.13u
-Mxn3 nx2 ck gnd gnd sg13_lv_nmos w=1u l=0.13u
-Mxp4 q nb vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxn4 q ck nx3 gnd sg13_lv_nmos w=1u l=0.13u
-Mxn5 nx3 nb gnd gnd sg13_lv_nmos w=1u l=0.13u
-Mxkq1p nkq q vdg vdg sg13_lv_pmos w=0.3u l=0.13u
-Mxkq1n nkq q gnd gnd sg13_lv_nmos w=0.15u l=0.13u
-Mxkq2p q nkq vdg vdg sg13_lv_pmos w=0.3u l=0.13u
-Mxkq2n q nkq gnd gnd sg13_lv_nmos w=0.15u l=0.13u
+Mxp1 nx1 d vdg vdg sg13_lv_pmos w=3u l=0.13u
+Mxp2 na ck nx1 vdg sg13_lv_pmos w=3u l=0.13u
+Mxn1 na d gnd gnd sg13_lv_nmos w=1.5u l=0.13u
+Mxp3 nb ck vdg vdg sg13_lv_pmos w=3u l=0.13u
+Mxn2 nb na nx2 gnd sg13_lv_nmos w=1.5u l=0.13u
+Mxn3 nx2 ck gnd gnd sg13_lv_nmos w=1.5u l=0.13u
+Mxp4 q nb vdg vdg sg13_lv_pmos w=3u l=0.13u
+Mxn4 q ck nx3 gnd sg13_lv_nmos w=1.5u l=0.13u
+Mxn5 nx3 nb gnd gnd sg13_lv_nmos w=1.5u l=0.13u
 .ends
-* tspc_dff_r LVS from lo_tspc [SCH]; rka/rkb omitted [HAND]
+* tspc_dff_r LVS sz=6 pq=2 nokeep [SCH]
 .subckt tspc_dff_r d ck q vdg gnd
-Mxp1 nx1 d vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxp2 na ck nx1 vdg sg13_lv_pmos w=2u l=0.13u
-Mxn1 na d gnd gnd sg13_lv_nmos w=1u l=0.13u
-Mxp3 nb ck vdg vdg sg13_lv_pmos w=2u l=0.13u
-Mxn2 nb na nx2 gnd sg13_lv_nmos w=1u l=0.13u
-Mxn3 nx2 ck gnd gnd sg13_lv_nmos w=1u l=0.13u
-Mxp4 q nb vdg vdg sg13_lv_pmos w=4u l=0.13u
-Mxn4 q ck nx3 gnd sg13_lv_nmos w=1u l=0.13u
-Mxn5 nx3 nb gnd gnd sg13_lv_nmos w=1u l=0.13u
-Mxkq1p nkq q vdg vdg sg13_lv_pmos w=0.3u l=0.13u
-Mxkq1n nkq q gnd gnd sg13_lv_nmos w=0.15u l=0.13u
-Mxkq2p q nkq vdg vdg sg13_lv_pmos w=0.3u l=0.13u
-Mxkq2n q nkq gnd gnd sg13_lv_nmos w=0.15u l=0.13u
+Mxp1 nx1 d vdg vdg sg13_lv_pmos w=6u l=0.13u
+Mxp2 na ck nx1 vdg sg13_lv_pmos w=6u l=0.13u
+Mxn1 na d gnd gnd sg13_lv_nmos w=3u l=0.13u
+Mxp3 nb ck vdg vdg sg13_lv_pmos w=6u l=0.13u
+Mxn2 nb na nx2 gnd sg13_lv_nmos w=3u l=0.13u
+Mxn3 nx2 ck gnd gnd sg13_lv_nmos w=3u l=0.13u
+Mxp4 q nb vdg vdg sg13_lv_pmos w=12u l=0.13u
+Mxn4 q ck nx3 gnd sg13_lv_nmos w=3u l=0.13u
+Mxn5 nx3 nb gnd gnd sg13_lv_nmos w=3u l=0.13u
 .ends
-* lo_nand2 LVS [SCH]
+* lo_nand2 LVS W=2u [SCH]
 .subckt lo_nand2 a b y vdg gnd
-Mxpa y a vdg vdg sg13_lv_pmos w=1u l=0.13u
-Mxpb y b vdg vdg sg13_lv_pmos w=1u l=0.13u
-Mxna y a mid gnd sg13_lv_nmos w=1u l=0.13u
-Mxnb mid b gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxpa y a vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxpb y b vdg vdg sg13_lv_pmos w=2u l=0.13u
+Mxna y a mid gnd sg13_lv_nmos w=2u l=0.13u
+Mxnb mid b gnd gnd sg13_lv_nmos w=2u l=0.13u
 .ends
 * P2.7.4b lo_inv_05_1 CMOS inv [SCH]
 .subckt lo_inv_05_1 a y vcv gnd
 Mxp y a vcv vcv sg13_lv_pmos w=1u l=0.13u
 Mxn y a gnd gnd sg13_lv_nmos w=0.5u l=0.13u
 .ends
+* P2.7.4b lo_ckbuf_uhf = lo_inv_3_6 → lo_inv_6_12 [SCH]
+* P2.7.4b lo_inv_3_6 CMOS inv [SCH]
+.subckt lo_inv_3_6 a y vcv gnd
+Mxp y a vcv vcv sg13_lv_pmos w=6u l=0.13u
+Mxn y a gnd gnd sg13_lv_nmos w=3u l=0.13u
+.ends
+* P2.7.4b lo_inv_6_12 = 2× lo_inv_3_6 parallel [SCH]
+.subckt lo_inv_6_12 a y vcv gnd
+Mxp y a vcv vcv sg13_lv_pmos w=6u l=0.13u m=2
+Mxn y a gnd gnd sg13_lv_nmos w=3u l=0.13u m=2
+.ends
+.subckt lo_ckbuf_uhf a y vdg gnd
+X1 a mid vdg gnd lo_inv_3_6
+X2 mid y vdg gnd lo_inv_6_12
+.ends
 * stage full
 .subckt lo_johnson_uhf x_clk x_p0 x_p1 x_p2 x_p3 vdg gnd
 
-Xf1 x_q2 x_clk x_q1 vdg gnd tspc_dff
+Xcf1 x_clk x_ck_f1 vdg gnd lo_ckbuf_uhf
+Xcf2 x_clk x_ck_f2 vdg gnd lo_ckbuf_uhf
+Xcr x_clk x_ck_r vdg gnd lo_ckbuf_uhf
+Xf1 x_q2 x_ck_f1 x_q1 vdg gnd tspc_dff
 Xi1 x_q1 x_q1b vdg gnd lo_inv_05_1
-Xf2 x_q1b x_clk x_q2 vdg gnd tspc_dff
+Xf2 x_q1b x_ck_f2 x_q2 vdg gnd tspc_dff
 Xi2 x_q2 x_q2b vdg gnd lo_inv_05_1
 Xg0 x_q1 x_q2b x_n0 vdg gnd lo_nand2
 Xg1 x_q1 x_q2 x_n1 vdg gnd lo_nand2
 Xg2 x_q1b x_q2 x_n2 vdg gnd lo_nand2
 Xg3 x_q1b x_q2b x_n3 vdg gnd lo_nand2
-Xr0 x_n0 x_clk x_p0 vdg gnd tspc_dff_r
-Xr1 x_n1 x_clk x_p1 vdg gnd tspc_dff_r
-Xr2 x_n2 x_clk x_p2 vdg gnd tspc_dff_r
-Xr3 x_n3 x_clk x_p3 vdg gnd tspc_dff_r
+Xr0 x_n0 x_ck_r x_p0 vdg gnd tspc_dff_r
+Xr1 x_n1 x_ck_r x_p1 vdg gnd tspc_dff_r
+Xr2 x_n2 x_ck_r x_p2 vdg gnd tspc_dff_r
+Xr3 x_n3 x_ck_r x_p3 vdg gnd tspc_dff_r
 .ends

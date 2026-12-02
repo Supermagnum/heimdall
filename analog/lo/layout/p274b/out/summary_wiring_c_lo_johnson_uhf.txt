@@ -6,13 +6,20 @@
 
 | net | substrate | coupling | wiring C | unit | tag | note |
 |---|---:|---:|---:|---|---|---|
-| x_clk | 143.104 | 40.573 | **183.677** | fF | [PEX-RC] | bound |
-| x_p0 | 11.240 | 11.773 | **23.014** | fF | [PEX-RC] | bound |
-| x_p1 | 11.311 | 11.839 | **23.151** | fF | [PEX-RC] | bound |
-| x_p2 | 11.311 | 11.839 | **23.151** | fF | [PEX-RC] | bound |
-| x_p3 | 11.314 | 11.767 | **23.082** | fF | [PEX-RC] | bound |
-| vdg | 255.765 | 80.918 | **336.683** | fF | [PEX-RC] | bound |
-| gnd | 0.000 | 444.046 | **444.046** | fF | [PEX-RC] | substrate_ref |
+| x_clk | 19.301 | 2.321 | **21.622** | fF | [PEX-RC] | bound |
+| x_ck_f1 | 39.915 | 11.733 | **51.648** | fF | [PEX-RC] | unbound |
+| x_ck_f2 | 44.242 | 14.116 | **58.358** | fF | [PEX-RC] | unbound |
+| x_ck_r | 100.093 | 28.305 | **128.398** | fF | [PEX-RC] | unbound |
+| x_p0 | 4.990 | 3.811 | **8.801** | fF | [PEX-RC] | bound |
+| x_p1 | 5.061 | 3.876 | **8.937** | fF | [PEX-RC] | bound |
+| x_p2 | 5.061 | 3.876 | **8.937** | fF | [PEX-RC] | bound |
+| x_p3 | 5.064 | 3.804 | **8.868** | fF | [PEX-RC] | bound |
+| vdg | 234.544 | 69.024 | **303.568** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 458.273 | **458.273** | fF | [PEX-RC] | substrate_ref |
 
-Measured x_clk (converter y-load) **183.68 fF** [PEX-RC] vs step-1 estimate **94.34 fF** [PEX-RC × HAND].
-Measured > estimate+5%: re-run UHF/VHF floors and phases with C=183.68 fF.
+- Trunk `x_clk` (converter y-load) **21.62 fF** [PEX-RC] vs HAND target **42.3 fF** [ckbuf_split].
+- Local sum **238.40 fF** [PEX-RC] vs HAND **88.0 fF** [ckbuf_split].
+- Band Cy context gate remains ≤ **240 fF** until tops re-extract.
+  - `x_ck_f1` **51.65 fF**
+  - `x_ck_f2` **58.36 fF**
+  - `x_ck_r` **128.40 fF**

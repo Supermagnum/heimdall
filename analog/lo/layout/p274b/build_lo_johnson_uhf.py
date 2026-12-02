@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""P2.7.4b — assemble lo_johnson_uhf from proved leaves [SCH].
+"""P2.7.4b — assemble lo_johnson_uhf from proved leaves [SCH schematic final].
 
-Children: 2×tspc_dff + 2×lo_inv_05_1 + 4×lo_nand2 + 4×tspc_dff_r.
+Children: 2×tspc_dff + 2×lo_inv_05_1 + 4×lo_nand2 + 4×tspc_dff_r
+  + 3 ckbufs (each lo_inv_3_6 → lo_inv_6_12): cf1|cf2|cr.
+Clock: x_clk trunk → buffers; f1←x_ck_f1, f2←x_ck_f2, r*←x_ck_r.
 Stages (--stage): power | ring | nand | retime | clock | full
 DRC+LVS after each net group (caller). Parent: no M1 straps; gap stubs;
 M2 H / M3 V; supplies M4 [p27-layout-notes].
@@ -125,7 +127,8 @@ def build(stage: str) -> float:
             ("tspc_dff.gds", "tspc_dff", "tspc"),
             ("tspc_dff_r.gds", "tspc_dff_r", "tspc_r"),
             ("lo_nand2.gds", "lo_nand2", "nand"),
-            ("lo_inv_05_1.gds", "lo_inv_05_1", "inv")):
+            ("lo_inv_05_1.gds", "lo_inv_05_1", "inv"),
+            ("lo_ckbuf_uhf.gds", "lo_ckbuf_uhf", "ckbuf")):
         cid = load_cell(ly, gds, cname, as_name=f"_{key}_master")
         bb0 = ly.cell(cid).bbox().to_dtype(ly.dbu)
         pins0 = parse_pins(ly, cid, m1txt)
@@ -327,6 +330,22 @@ def build(stage: str) -> float:
         placed[f"r{k}"] = {"bb": bbr, "pins": pinsr, "key": "tspc_r"}
         print(f"  place g{k}/r{k} bb={bb} / {bbr}", flush=True)
 
+    # Ckbufs west of ring: proved lo_ckbuf_uhf leaf [SCH]
+    buf_h = (leaves["ckbuf"]["bb"].top - leaves["ckbuf"]["bb"].bottom)
+    buf_w = (leaves["ckbuf"]["bb"].right - leaves["ckbuf"]["bb"].left)
+    buf_row_h = buf_h + GAP
+    x_buf0 = min(p["bb"].left for p in placed.values()) - GAP - buf_w
+    for i, btag in enumerate(("cf1", "cf2", "cr")):
+        y_b = y_ring - i * buf_row_h
+        ox = ox_at_left("ckbuf", x_buf0)
+        oy = oy_at_bottom("ckbuf", y_b)
+        bb, _ = place_inst(leaves["ckbuf"]["cid"], ox, oy, btag)
+        pins = map_pins(leaves["ckbuf"]["pins"], ox, oy)
+        if "vcv" in pins and "vdg" not in pins:
+            pins["vdg"] = pins["vcv"]
+        placed[btag] = {"bb": bb, "pins": pins, "key": "ckbuf"}
+        print(f"  place {btag} bb={bb}", flush=True)
+
     child_bbs = [p["bb"] for p in placed.values()]
     y_vdg = max(b.top for b in child_bbs) + 6.0
     y_gnd = min(b.bottom for b in child_bbs) - 6.0
@@ -453,31 +472,80 @@ def build(stage: str) -> float:
                       placed[f"r{k}"]["pins"]["d"], f"n{k}_d",
                       x_via=x_via)
 
-    # ---- clock spine on all tspc ck (S faces); south M2 bus [P2.7.4c] ----
-    # M3 trunk raised x_clk C (212 fF) vs prior spine (187 fF); keep spine [PEX-RC].
+    # ---- clock: trunk x_clk → ckbuf.a; local y → FF.ck groups [SCH] ----
     if stage_ge(stage, "clock"):
-        print("clock spine x_clk (south M2) [P2.7.4c]", flush=True)
+        print("ckbuf split clocks [P2.7.4c]", flush=True)
         y_ck = y_gnd + 3.0
-        ck_xs = []
-        for tag in ("f1", "f2", "r0", "r1", "r2", "r3"):
-            ck = placed[tag]["pins"]["ck"]
-            bb = placed[tag]["bb"]
-            gx = bb.right + 9.0
-            y_clear = bb.bottom - 3.0
-            vx_p, vy_p = lift_to_m2(ck[0], ck[1], f"{tag}_ck_p", face="S")
-            vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_ck_sa")
-            vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_ck_sb")
-            m3_v(vx_a, vy_a, vy_b, f"{tag}_ck_sdrop")
-            m2_h(vx_b, vy_b, gx, f"{tag}_ck_jog")
-            vx_u, vy_u = m2_to_m3(gx, y_clear, f"{tag}_ck_u")
-            vx_d, vy_d = m2_to_m3(vx_u, y_ck, f"{tag}_ck_d")
-            m3_v(vx_u, vy_u, vy_d, f"{tag}_ck_v")
-            ck_xs.append(vx_d)
-        m2_h(min(ck_xs), y_ck, max(ck_xs), "clk_spine")
+        # Trunk: x_clk → all three ckbuf .a (W faces)
+        ain_xs = []
+        for btag in ("cf1", "cf2", "cr"):
+            ain = placed[btag]["pins"]["a"]
+            bb = placed[btag]["bb"]
+            gx = bb.left - 2.0
+            y_clear = bb.bottom - 2.0
+            lift_to_m2(ain[0], ain[1], f"{btag}_ain_p", face="W")
+            m2_h(ain[0], ain[1], gx, f"{btag}_ain_jog")
+            m2_to_m3(gx, ain[1], f"{btag}_ain_u")
+            m3_v(gx, ain[1], y_clear, f"{btag}_ain_sv")
+            m2_to_m3(gx, y_clear, f"{btag}_ain_sd")
+            m2_to_m3(gx, y_clear, f"{btag}_ain_u2")
+            m3_v(gx, y_clear, y_ck, f"{btag}_ain_tv")
+            m2_to_m3(gx, y_ck, f"{btag}_ain_td")
+            ain_xs.append(gx)
+        m2_h(min(ain_xs), y_ck, max(ain_xs), "clk_trunk")
         x_clk_pin = x_face_w
-        m2_h(x_clk_pin, y_ck, min(ck_xs), "clk_to_pin")
+        m2_h(x_clk_pin, y_ck, min(ain_xs), "clk_to_pin")
         lift_to_m2(x_clk_pin, y_ck, "clk_pin")
         PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
+
+        def route_local_ck(src_pin, src_bb, dst_tags, net_tag, y_bus, gx_src):
+            """Buffer .y → FF .ck on a private south bus (clear spines) [LVS].
+
+            TSPC ck/gnd share S-face Y — never m2_h at pin Y (shorts to gnd)
+            and never jog east at face-via Y (crosses gnd via). Drop M3 at pin
+            X only to per-cell y_clear, east in the gap, then M3 outside
+            children down to y_bus. Each local net needs its own gx_src —
+            stacked ckbufs share right edge, so one column shorts all [LVS].
+            """
+            lift_to_m2(src_pin[0], src_pin[1], f"{net_tag}_yp", face="E")
+            m2_h(src_pin[0], src_pin[1], gx_src, f"{net_tag}_yj")
+            m2_to_m3(gx_src, src_pin[1], f"{net_tag}_yu")
+            m3_v(gx_src, src_pin[1], y_bus, f"{net_tag}_yv")
+            m2_to_m3(gx_src, y_bus, f"{net_tag}_yd")
+            xs = [gx_src]
+            for tag in dst_tags:
+                ck = placed[tag]["pins"]["ck"]
+                bb = placed[tag]["bb"]
+                y_clear = round(bb.bottom - 2.0, 2)
+                gx = bb.right + 9.0
+                vx_p, vy_p = lift_to_m2(
+                    ck[0], ck[1], f"{tag}_{net_tag}_p", face="S")
+                vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_{net_tag}_sa")
+                vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_{net_tag}_sb")
+                m3_v(vx_a, vy_a, vy_b, f"{tag}_{net_tag}_sdrop")
+                m2_h(vx_b, y_clear, gx, f"{tag}_{net_tag}_ej")
+                m2_to_m3(gx, y_clear, f"{tag}_{net_tag}_eu")
+                m3_v(gx, y_clear, y_bus, f"{tag}_{net_tag}_v")
+                m2_to_m3(gx, y_bus, f"{tag}_{net_tag}_d")
+                xs.append(gx)
+            m2_h(min(xs), y_bus, max(xs), f"{net_tag}_bus")
+            # PEX label site on M2 bus (texts added only on PEX GDS copy) [LVS]
+            x_lab = 0.5 * (min(xs) + max(xs))
+            pex_labels.append((f"x_{net_tag}", x_lab, y_bus))
+
+        # Unique gap columns (> MW+M3.b) — stacked bufs share right [LVS]
+        pex_labels = []
+        x_buf_r = placed["cf1"]["bb"].right
+        route_local_ck(placed["cf1"]["pins"]["y"], placed["cf1"]["bb"],
+                       ("f1",), "ck_f1", y_gnd - 3.0, x_buf_r + 7.0)
+        route_local_ck(placed["cf2"]["pins"]["y"], placed["cf2"]["bb"],
+                       ("f2",), "ck_f2", y_gnd - 6.0, x_buf_r + 9.0)
+        route_local_ck(placed["cr"]["pins"]["y"], placed["cr"]["bb"],
+                       ("r0", "r1", "r2", "r3"), "ck_r", y_gnd - 9.0,
+                       x_buf_r + 11.0)
+        open(os.path.join(OUT, f"{CELL}_pex_labels.txt"), "w").write(
+            "".join(f"{n} {x:.3f} {y:.3f}\n" for n, x, y in pex_labels))
+
         PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
         via(vs12, x_face_e, y_vdg, "vdg_v12")
         via(vs23, x_face_e, y_vdg, "vdg_v23")
@@ -587,21 +655,25 @@ def _spice_for_stage(stage):
         + read_leaf_spice("tspc_dff_r")
         + read_leaf_spice("lo_nand2")
         + read_leaf_spice("lo_inv_05_1")
+        + read_leaf_spice("lo_ckbuf_uhf")
     )
-    # Full connectivity
+    # Full connectivity — ckbuf leaves; local ck nets [SCH]
     full_body = """
-Xf1 x_q2 x_clk x_q1 vdg gnd tspc_dff
+Xcf1 x_clk x_ck_f1 vdg gnd lo_ckbuf_uhf
+Xcf2 x_clk x_ck_f2 vdg gnd lo_ckbuf_uhf
+Xcr x_clk x_ck_r vdg gnd lo_ckbuf_uhf
+Xf1 x_q2 x_ck_f1 x_q1 vdg gnd tspc_dff
 Xi1 x_q1 x_q1b vdg gnd lo_inv_05_1
-Xf2 x_q1b x_clk x_q2 vdg gnd tspc_dff
+Xf2 x_q1b x_ck_f2 x_q2 vdg gnd tspc_dff
 Xi2 x_q2 x_q2b vdg gnd lo_inv_05_1
 Xg0 x_q1 x_q2b x_n0 vdg gnd lo_nand2
 Xg1 x_q1 x_q2 x_n1 vdg gnd lo_nand2
 Xg2 x_q1b x_q2 x_n2 vdg gnd lo_nand2
 Xg3 x_q1b x_q2b x_n3 vdg gnd lo_nand2
-Xr0 x_n0 x_clk x_p0 vdg gnd tspc_dff_r
-Xr1 x_n1 x_clk x_p1 vdg gnd tspc_dff_r
-Xr2 x_n2 x_clk x_p2 vdg gnd tspc_dff_r
-Xr3 x_n3 x_clk x_p3 vdg gnd tspc_dff_r
+Xr0 x_n0 x_ck_r x_p0 vdg gnd tspc_dff_r
+Xr1 x_n1 x_ck_r x_p1 vdg gnd tspc_dff_r
+Xr2 x_n2 x_ck_r x_p2 vdg gnd tspc_dff_r
+Xr3 x_n3 x_ck_r x_p3 vdg gnd tspc_dff_r
 """
     if stage == "power":
         # Only supplies connected; expose leaf signal pins

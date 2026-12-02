@@ -1,0 +1,25 @@
+# lo_johnson_uhf wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+
+| net | substrate | coupling | wiring C | unit | tag | note |
+|---|---:|---:|---:|---|---|---|
+| x_clk | 19.301 | 2.321 | **21.622** | fF | [PEX-RC] | bound |
+| x_ck_f1 | 39.915 | 11.733 | **51.648** | fF | [PEX-RC] | unbound |
+| x_ck_f2 | 44.242 | 14.116 | **58.358** | fF | [PEX-RC] | unbound |
+| x_ck_r | 100.093 | 28.305 | **128.398** | fF | [PEX-RC] | unbound |
+| x_p0 | 4.990 | 3.811 | **8.801** | fF | [PEX-RC] | bound |
+| x_p1 | 5.061 | 3.876 | **8.937** | fF | [PEX-RC] | bound |
+| x_p2 | 5.061 | 3.876 | **8.937** | fF | [PEX-RC] | bound |
+| x_p3 | 5.064 | 3.804 | **8.868** | fF | [PEX-RC] | bound |
+| vdg | 234.544 | 69.024 | **303.568** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 458.273 | **458.273** | fF | [PEX-RC] | substrate_ref |
+
+- Trunk `x_clk` (converter y-load) **21.62 fF** [PEX-RC] vs HAND target **42.3 fF** [ckbuf_split].
+- Local sum **238.40 fF** [PEX-RC] vs HAND **88.0 fF** [ckbuf_split].
+- Band Cy context gate remains ≤ **240 fF** until tops re-extract.
+  - `x_ck_f1` **51.65 fF**
+  - `x_ck_f2` **58.36 fF**
+  - `x_ck_r` **128.40 fF**

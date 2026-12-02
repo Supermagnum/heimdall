@@ -1,0 +1,15 @@
+* P2.7.4b lo_ckbuf_vhf = lo_inv_1_2 → lo_inv_2_4 [SCH]
+* P2.7.4b lo_inv_1_2 CMOS inv [SCH]
+.subckt lo_inv_1_2 a y vcv gnd
+Mxp y a vcv vcv sg13_lv_pmos w=2u l=0.13u
+Mxn y a gnd gnd sg13_lv_nmos w=1u l=0.13u
+.ends
+* P2.7.4b lo_inv_2_4 CMOS inv [SCH]
+.subckt lo_inv_2_4 a y vcv gnd
+Mxp y a vcv vcv sg13_lv_pmos w=4u l=0.13u
+Mxn y a gnd gnd sg13_lv_nmos w=2u l=0.13u
+.ends
+.subckt lo_ckbuf_vhf a y vdg gnd
+X1 a mid vdg gnd lo_inv_1_2
+X2 mid y vdg gnd lo_inv_2_4
+.ends

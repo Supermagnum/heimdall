@@ -1,3 +1,6 @@
+Flattening unmatched subcell lo_ckbuf_uhf in circuit lo_johnson_uhf (0)(3 instances)
+Flattening unmatched subcell lo_inv_3_6 in circuit lo_johnson_uhf (0)(3 instances)
+Flattening unmatched subcell lo_inv_6_12 in circuit lo_johnson_uhf (0)(3 instances)
 Flattening unmatched subcell tspc_dff in circuit lo_johnson_uhf (0)(2 instances)
 Flattening unmatched subcell lo_inv_05_1 in circuit lo_johnson_uhf (0)(2 instances)
 Flattening unmatched subcell lo_nand2 in circuit lo_johnson_uhf (0)(4 instances)
@@ -6,19 +9,27 @@ Flattening unmatched subcell tspc_dff_r in circuit lo_johnson_uhf (0)(4 instance
 Subcircuit summary:
 Circuit 1: lo_johnson_uhf                  |Circuit 2: lo_johnson_uhf                  
 -------------------------------------------|-------------------------------------------
-sg13_lv_pmos (46)                          |sg13_lv_pmos (46)                          
-sg13_lv_nmos (52)                          |sg13_lv_nmos (52)                          
-Number of devices: 98                      |Number of devices: 98                      
+sg13_lv_pmos (43->40)                      |sg13_lv_pmos (40)                          
+sg13_lv_nmos (49->46)                      |sg13_lv_nmos (46)                          
+Number of devices: 86                      |Number of devices: 86                      
 Number of nets: 55                         |Number of nets: 55                         
 ---------------------------------------------------------------------------------------
-Netlists match uniquely.
+Netlists match uniquely with property errors.
+tspc_dff_r:r2/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$66:
+ W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
+tspc_dff_r:r1/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$76:
+ W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
+tspc_dff_r:r3/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$60:
+ W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
+tspc_dff_r:r0/sg13_lv_pmos:xp4 vs. sg13_lv_pmos:$92:
+ W circuit1: 1.2e-05   circuit2: 1.5e-07   (delta=195%, cutoff=1%)
 
 Subcircuit pins:
 Circuit 1: lo_johnson_uhf                  |Circuit 2: lo_johnson_uhf                  
 -------------------------------------------|-------------------------------------------
-x_p3                                       |x_p3                                       
 x_p2                                       |x_p2                                       
 x_p1                                       |x_p1                                       
+x_p3                                       |x_p3                                       
 x_p0                                       |x_p0                                       
 gnd                                        |gnd                                        
 vdg                                        |vdg                                        
@@ -28,4 +39,7 @@ Cell pin lists are equivalent.
 Device classes lo_johnson_uhf and lo_johnson_uhf are equivalent.
 
 Final result: Circuits match uniquely.
-.
+Property errors were found.
+
+The following cells had property errors:
+ lo_johnson_uhf

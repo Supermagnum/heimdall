@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """P2.7.4b — assemble lo_johnson_vhf from proved leaves [SCH].
 
-Children: 12×tspc_dff + 7×lo_inv_05_1 (no nand).
+Children: 12×tspc_dff + 11×lo_inv_05_1 + 2×lo_nand2 + 12×lo_ckbuf_vhf.
+  Self-correction: cor3/cord inv; cor1/cor2n lo_nand2 (layout W=2 vs sch unit).
 Stages (--stage): power | ring | retime | clock | full
 DRC+LVS after each net group (caller). Parent: no M1 straps; gap stubs;
 M2 H / M3 V; supplies M4 [p27-layout-notes].
@@ -44,6 +45,9 @@ PHASE_YOFF = 2.0  # *a/*b E-face pins split on Y at same X [LVS]
 PHASE_XSTEP = 1.50
 # Parent E-face east of all phase M3 drop columns [LVS pin match]
 PHASE_FACE_CLEAR = 6.0
+# Stacked ckbufs vs ring: unique M3 drop columns [LVS]
+BUF_RING_GAP = 26.0
+CK_GX_PITCH = 1.5  # > MW+M3.b; 12 cols fit in BUF_RING_GAP=26 [LVS]
 STAGES = ("power", "ring", "retime", "clock", "full")
 
 
@@ -129,7 +133,9 @@ def build(stage: str) -> float:
     leaves = {}
     for gds, cname, key in (
             ("tspc_dff.gds", "tspc_dff", "tspc"),
-            ("lo_inv_05_1.gds", "lo_inv_05_1", "inv")):
+            ("lo_inv_05_1.gds", "lo_inv_05_1", "inv"),
+            ("lo_nand2.gds", "lo_nand2", "nand"),
+            ("lo_ckbuf_vhf.gds", "lo_ckbuf_vhf", "ckbuf")):
         cid = load_cell(ly, gds, cname, as_name=f"_{key}_master")
         bb0 = ly.cell(cid).bbox().to_dtype(ly.dbu)
         pins0 = parse_pins(ly, cid, m1txt)
@@ -420,6 +426,7 @@ def build(stage: str) -> float:
 
     tspc_h = leaves["tspc"]["bb"].top - leaves["tspc"]["bb"].bottom
     inv_h = leaves["inv"]["bb"].top - leaves["inv"]["bb"].bottom
+    nand_h = leaves["nand"]["bb"].top - leaves["nand"]["bb"].bottom
     row_h = max(tspc_h, inv_h) + ROW_GAP
     y_ring = 0.0
 
@@ -430,15 +437,54 @@ def build(stage: str) -> float:
         return bot_y - leaves[leaf_key]["bb"].bottom
 
     placed = {}
-    # Single ring row (fold deferred — supply spines collide when stacked)
-    # GAP=3 + M3 ck trunk is the C lever [P2.7.4c]
-    x = 0.0
+    # 12× lo_ckbuf_vhf west of ring; BUF_RING_GAP clears unique gx_src [LVS]
+    buf_h = leaves["ckbuf"]["bb"].top - leaves["ckbuf"]["bb"].bottom
+    buf_w = leaves["ckbuf"]["bb"].right - leaves["ckbuf"]["bb"].left
+    buf_row_h = buf_h + GAP
+    ckbuf_tags = (
+        [f"cf{k}" for k in range(1, 5)]
+        + [f"cra{k}" for k in range(1, 5)]
+        + [f"crb{k}" for k in range(1, 5)]
+    )
+    x_buf0 = 0.0
+    for i, btag in enumerate(ckbuf_tags):
+        y_b = y_ring - i * buf_row_h
+        ox = ox_at_left("ckbuf", x_buf0)
+        oy = oy_at_bottom("ckbuf", y_b)
+        bb, _ = place_inst(leaves["ckbuf"]["cid"], ox, oy, btag)
+        pins = map_pins(leaves["ckbuf"]["pins"], ox, oy)
+        if "vcv" in pins and "vdg" not in pins:
+            pins["vdg"] = pins["vcv"]
+        placed[btag] = {"bb": bb, "pins": pins, "key": "ckbuf"}
+        print(f"  place {btag} bb={bb}", flush=True)
+
+    # Correction in one row (not stacked): mixed inv/nand widths would put
+    # a narrow cell's supply spine through a wider neighbour [GUARD].
+    x_cor = x_buf0 + buf_w + BUF_RING_GAP
+    cor_seq = (
+        ("cor3", "inv"), ("cor1", "nand"),
+        ("cor2n", "nand"), ("cord", "inv"),
+    )
+    x_c = x_cor
+    for tag, key in cor_seq:
+        ox = ox_at_left(key, x_c)
+        oy = oy_at_bottom(key, y_ring)
+        bb, _ = place_inst(leaves[key]["cid"], ox, oy, tag)
+        pins = map_pins(leaves[key]["pins"], ox, oy)
+        if key == "inv" and "vcv" in pins and "vdg" not in pins:
+            pins["vdg"] = pins["vcv"]
+        placed[tag] = {"bb": bb, "pins": pins, "key": key}
+        print(f"  place {tag} bb={bb}", flush=True)
+        x_c = bb.right + GAP
+
+    x_f1 = x_c
     ring_seq = (
         ("f1", "tspc"),
         ("i2", "inv"), ("f2", "tspc"),
         ("i3", "inv"), ("f3", "tspc"),
         ("i4", "inv"), ("f4", "tspc"),
     )
+    x = x_f1
     for tag, key in ring_seq:
         ox = ox_at_left(key, x)
         oy = oy_at_bottom(key, y_ring)
@@ -451,8 +497,9 @@ def build(stage: str) -> float:
         print(f"  place {tag} bb={bb}", flush=True)
 
     x_ret0 = max(p["bb"].right for p in placed.values()) + RING_RET_GAP
+    # r1 one row below ring so west ck jogs do not share Y with f1..f4 [LVS]
     for k in range(1, 5):
-        y_row = y_ring - (k - 1) * row_h
+        y_row = y_ring - k * row_h
         xrow = x_ret0
         for tag, key in ((f"o{k}", "inv"), (f"r{k}a", "tspc"),
                          (f"r{k}b", "tspc")):
@@ -472,7 +519,8 @@ def build(stage: str) -> float:
     y_ck_rail = y_gnd + 3.0  # clock spine Y when clock stage is built [LVS]
     x_left = min(b.left for b in child_bbs) - 4.0
     x_sup_e = max(b.right for b in child_bbs) + 4.5
-    x_ck_e = max(placed[f"f{k}"]["bb"].right for k in range(2, 5)) + 11.0
+    # Local ck dest columns: right+9 + i*CK_GX_PITCH for i=0..11 [LVS]
+    x_ck_e = max(p["bb"].right for p in placed.values()) + 9.0 + 11 * CK_GX_PITCH
     # a-drop at right+9+(k-1)*STEP; b uses direct M2 (no drop col) [P2.7.4c]
     x_phase_e = max(
         placed[f"r{k}b"]["bb"].right + 9.0 + (k - 1) * PHASE_XSTEP
@@ -512,18 +560,48 @@ def build(stage: str) -> float:
                   "q3_a")
         signal_ew(placed["i4"]["pins"]["y"], placed["f4"]["pins"]["d"],
                   "d4_f4")
-        y_wrap = y_ck_rail + 3.0
-        gx_q4 = placed["f4"]["bb"].right + 3.0
-        gx_d1 = placed["f1"]["bb"].left - 2.0
-        for tag, pin, face, gx in (
-                ("q4t", placed["f4"]["pins"]["q"], "E", gx_q4),
-                ("d1t", placed["f1"]["pins"]["d"], "W", gx_d1)):
-            lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
-            m2_h(pin[0], pin[1], gx, f"{tag}_jog")
-            m2_to_m3(gx, pin[1], f"{tag}_u")
-            m3_v(gx, pin[1], y_wrap, f"{tag}_v")
-            m2_to_m3(gx, y_wrap, f"{tag}_d")
-        m2_h(gx_q4, y_wrap, gx_d1, "q4_to_d1")
+        # Self-correction: D1 = Q4 & ~(Q2 & ~Q3); no q4→f1.d wrap [SCH]
+        # Over-top tracks — correction sits west of ring; EW at pin Y would
+        # strap through siblings [GUARD].
+        print("correction nets", flush=True)
+
+        def over_top(src, src_face, dst, dst_face, ty, gx_dst, tag):
+            """Rise at face-via X (stays in GAP; no jog through next child)."""
+            vx, vy = lift_to_m2(src[0], src[1], f"{tag}_s", face=src_face)
+            m2_to_m3(vx, vy, f"{tag}_su")
+            m3_v(vx, vy, ty, f"{tag}_sr")
+            m2_to_m3(vx, ty, f"{tag}_st")
+            m2_h(vx, ty, gx_dst, f"{tag}_trk")
+            m2_to_m3(gx_dst, ty, f"{tag}_du")
+            m3_v(gx_dst, ty, dst[1], f"{tag}_dd")
+            m2_to_m3(gx_dst, dst[1], f"{tag}_dt")
+            m2_h(gx_dst, dst[1], dst[0], f"{tag}_dj")
+            lift_to_m2(dst[0], dst[1], f"{tag}_d", face=dst_face)
+
+        # Y band above retime trunks (y_vdg+3..+12). Unique drop X per net
+        # when two nets enter the same cell (nand a vs b) [LVS].
+        y0 = y_vdg + 20.0
+        over_top(placed["cor3"]["pins"]["y"], "E",
+                 placed["cor1"]["pins"]["b"], "W",
+                 y0 + 0.0, placed["cor1"]["bb"].left - 2.0, "qc3b")
+        over_top(placed["cor1"]["pins"]["y"], "E",
+                 placed["cor2n"]["pins"]["b"], "W",
+                 y0 + 2.0, placed["cor2n"]["bb"].left - 2.0, "nx")
+        over_top(placed["cor2n"]["pins"]["y"], "E",
+                 placed["cord"]["pins"]["a"], "W",
+                 y0 + 4.0, placed["cord"]["bb"].left - 2.0, "d1n")
+        over_top(placed["f3"]["pins"]["q"], "E",
+                 placed["cor3"]["pins"]["a"], "W",
+                 y0 + 6.0, placed["cor3"]["bb"].left - 2.0, "q3c")
+        over_top(placed["f2"]["pins"]["q"], "E",
+                 placed["cor1"]["pins"]["a"], "W",
+                 y0 + 8.0, placed["cor1"]["bb"].left - 4.0, "q2c")
+        over_top(placed["f4"]["pins"]["q"], "E",
+                 placed["cor2n"]["pins"]["a"], "W",
+                 y0 + 10.0, placed["cor2n"]["bb"].left - 4.0, "q4c")
+        over_top(placed["cord"]["pins"]["y"], "E",
+                 placed["f1"]["pins"]["d"], "W",
+                 y0 + 12.0, placed["f1"]["bb"].left - 2.0, "d1f")
 
     if stage_ge(stage, "retime"):
         print("retime nets", flush=True)
@@ -562,41 +640,87 @@ def build(stage: str) -> float:
                             f"q{k}_rb")
 
     if stage_ge(stage, "clock"):
-        print("clock M3 trunk x_clk (short) [P2.7.4c]", flush=True)
-        # One south M2 bus per row → vertical M3 trunk (avoids M2.b) [P2.7.4c]
-        x_trunk = placed["o1"]["bb"].left - 3.0
-        ck_tags = [f"f{i}" for i in range(1, 5)]
-        for k in range(1, 5):
-            ck_tags += [f"r{k}a", f"r{k}b"]
-        by_row = {}
-        for tag in ck_tags:
-            bb = placed[tag]["bb"]
-            y_clear = round(bb.bottom - 2.0, 2)
-            by_row.setdefault(y_clear, []).append(tag)
-        trunk_ys = []
-        for y_clear, tags in sorted(by_row.items()):
-            xs = []
-            for tag in tags:
+        print("ckbuf split clocks [P2.7.4c]", flush=True)
+        y_ck = y_gnd + 3.0
+        ain_xs = []
+        for btag in ckbuf_tags:
+            ain = placed[btag]["pins"]["a"]
+            bb = placed[btag]["bb"]
+            gx = bb.left - 2.0
+            y_clear = bb.bottom - 2.0
+            lift_to_m2(ain[0], ain[1], f"{btag}_ain_p", face="W")
+            m2_h(ain[0], ain[1], gx, f"{btag}_ain_jog")
+            m2_to_m3(gx, ain[1], f"{btag}_ain_u")
+            m3_v(gx, ain[1], y_clear, f"{btag}_ain_sv")
+            m2_to_m3(gx, y_clear, f"{btag}_ain_sd")
+            m2_to_m3(gx, y_clear, f"{btag}_ain_u2")
+            m3_v(gx, y_clear, y_ck, f"{btag}_ain_tv")
+            m2_to_m3(gx, y_ck, f"{btag}_ain_td")
+            ain_xs.append(gx)
+        m2_h(min(ain_xs), y_ck, max(ain_xs), "clk_trunk")
+        x_clk_pin = x_face_w
+        m2_h(x_clk_pin, y_ck, min(ain_xs), "clk_to_pin")
+        lift_to_m2(x_clk_pin, y_ck, "clk_pin", face="E")
+        PF.place_pin(top, m1, m1pin, m1txt, x_clk_pin, y_ck, "x_clk")
+
+        def route_local_ck(src_pin, dst_tags, net_tag, y_bus, gx_src):
+            """Buffer .y → FF .ck via west column (avoid E-face phase outs).
+
+            Same-row west M2 must use distinct y_clear (f1..f4; r*a vs r*b)
+            and stay inside ROW_GAP so straps do not enter the row below [LVS].
+            """
+            lift_to_m2(src_pin[0], src_pin[1], f"{net_tag}_yp", face="E")
+            m2_h(src_pin[0], src_pin[1], gx_src, f"{net_tag}_yj")
+            m2_to_m3(gx_src, src_pin[1], f"{net_tag}_yu")
+            m3_v(gx_src, src_pin[1], y_bus, f"{net_tag}_yv")
+            m2_to_m3(gx_src, y_bus, f"{net_tag}_yd")
+            xs = [gx_src]
+            for tag in dst_tags:
                 ck = placed[tag]["pins"]["ck"]
-                vx_p, vy_p = lift_to_m2(ck[0], ck[1], f"{tag}_ck_p", face="S")
-                vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_ck_sa")
-                vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_ck_sb")
-                m3_v(vx_a, vy_a, vy_b, f"{tag}_ck_sdrop")
-                xs.append(vx_b)
-            x_lo = min(xs)
-            m2_h(x_lo, y_clear, x_trunk, f"ck_row_{y_clear}_bus")
-            for x in xs:
-                if abs(x - x_lo) > 0.05:
-                    m2_h(x_lo, y_clear, x, f"ck_row_{y_clear}_{x}_tie")
-            m2_to_m3(x_trunk, y_clear, f"ck_row_{y_clear}_tu")
-            trunk_ys.append(y_clear)
-        y_t0, y_t1 = min(trunk_ys), max(trunk_ys)
-        m3_v(x_trunk, y_t0, y_t1, "clk_trunk")
-        y_ck_pin = 0.5 * (y_t0 + y_t1)
-        m2_to_m3(x_trunk, y_ck_pin, "clk_pin_u")
-        m2_h(x_trunk, y_ck_pin, x_face_w, "clk_to_pin")
-        lift_to_m2(x_face_w, y_ck_pin, "clk_pin", face="E")
-        PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_ck_pin, "x_clk")
+                bb = placed[tag]["bb"]
+                if tag.startswith("f") and tag[1:].isdigit():
+                    y_jog = 2.0 + (int(tag[1]) - 1) * 2.0  # f1..f4
+                elif tag.endswith("b"):
+                    y_jog = 4.0
+                else:
+                    y_jog = 2.0
+                y_clear = round(bb.bottom - y_jog, 2)
+                vx_p, vy_p = lift_to_m2(
+                    ck[0], ck[1], f"{tag}_{net_tag}_p", face="S")
+                vx_a, vy_a = m2_to_m3(vx_p, vy_p, f"{tag}_{net_tag}_sa")
+                vx_b, vy_b = m2_to_m3(vx_p, y_clear, f"{tag}_{net_tag}_sb")
+                m3_v(vx_a, vy_a, vy_b, f"{tag}_{net_tag}_sdrop")
+                m2_h(vx_b, y_clear, gx_src, f"{tag}_{net_tag}_wj")
+                m2_to_m3(gx_src, y_clear, f"{tag}_{net_tag}_wu")
+                m3_v(gx_src, y_clear, y_bus, f"{tag}_{net_tag}_wv")
+                m2_to_m3(gx_src, y_bus, f"{tag}_{net_tag}_wd")
+                xs.append(gx_src)
+            m2_h(min(xs), y_bus, max(xs), f"{net_tag}_bus")
+            pex_labels.append((f"x_{net_tag}", gx_src, y_bus))
+
+        pex_labels = []
+        x_buf_r = placed["cf1"]["bb"].right
+        buf_routes = (
+            ("cf1", ("f1",), "ck_f1"),
+            ("cf2", ("f2",), "ck_f2"),
+            ("cf3", ("f3",), "ck_f3"),
+            ("cf4", ("f4",), "ck_f4"),
+            ("cra1", ("r1a",), "ck_ra1"),
+            ("cra2", ("r2a",), "ck_ra2"),
+            ("cra3", ("r3a",), "ck_ra3"),
+            ("cra4", ("r4a",), "ck_ra4"),
+            ("crb1", ("r1b",), "ck_rb1"),
+            ("crb2", ("r2b",), "ck_rb2"),
+            ("crb3", ("r3b",), "ck_rb3"),
+            ("crb4", ("r4b",), "ck_rb4"),
+        )
+        for i, (btag, dst, net) in enumerate(buf_routes):
+            y_bus = y_gnd - 3.0 - i * 2.0
+            gx = x_buf_r + 7.0 + i * CK_GX_PITCH
+            route_local_ck(
+                placed[btag]["pins"]["y"], dst, net, y_bus, gx)
+        open(os.path.join(OUT, f"{CELL}_pex_labels.txt"), "w").write(
+            "".join(f"{n} {x:.3f} {y:.3f}\n" for n, x, y in pex_labels))
         PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
         via(vs12, x_face_e, y_vdg, "vdg_v12")
         via(vs23, x_face_e, y_vdg, "vdg_v23")
@@ -668,6 +792,15 @@ def build(stage: str) -> float:
             for tag, key in ring_seq:
                 ps = ("d", "ck", "q") if key == "tspc" else ("a", "y")
                 open_pins += [(tag, p) for p in ps]
+            for tag, key in (
+                    ("cor3", "inv"), ("cor1", "nand"),
+                    ("cor2n", "nand"), ("cord", "inv")):
+                if key == "nand":
+                    open_pins += [(tag, p) for p in ("a", "b", "y")]
+                else:
+                    open_pins += [(tag, p) for p in ("a", "y")]
+            for btag in ckbuf_tags:
+                open_pins += [(btag, p) for p in ("a", "y")]
             for k in range(1, 5):
                 open_pins += [(f"o{k}", p) for p in ("a", "y")]
                 open_pins += [(f"r{k}a", p) for p in ("d", "ck", "q")]
@@ -726,36 +859,52 @@ def _spice_for_stage(stage, placed=None):
     leaves = (
         read_leaf_spice("tspc_dff")
         + read_leaf_spice("lo_inv_05_1")
+        + read_leaf_spice("lo_nand2")
+        + read_leaf_spice("lo_ckbuf_vhf")
     )
-    full_body = """
-Xf1 x_q4 x_clk x_q1 vdg gnd tspc_dff
+    ck_lines = "\n".join(
+        f"X{bt} x_clk x_ck_{net} vdg gnd lo_ckbuf_vhf"
+        for bt, net in (
+            *((f"cf{k}", f"f{k}") for k in range(1, 5)),
+            *((f"cra{k}", f"ra{k}") for k in range(1, 5)),
+            *((f"crb{k}", f"rb{k}") for k in range(1, 5)),
+        ))
+    cor_lines = """
+Xcor3 x_q3 x_qc3b vdg gnd lo_inv_05_1
+Xcor1 x_q2 x_qc3b x_nx vdg gnd lo_nand2
+Xcor2n x_q4 x_nx x_d1n vdg gnd lo_nand2
+Xcord x_d1n x_d1 vdg gnd lo_inv_05_1"""
+    ring_core = """
+Xf1 x_d1 x_ck_f1 x_q1 vdg gnd tspc_dff
 Xi2 x_q1 x_d2 vdg gnd lo_inv_05_1
-Xf2 x_d2 x_clk x_q2 vdg gnd tspc_dff
+Xf2 x_d2 x_ck_f2 x_q2 vdg gnd tspc_dff
 Xi3 x_q2 x_d3 vdg gnd lo_inv_05_1
-Xf3 x_d3 x_clk x_q3 vdg gnd tspc_dff
+Xf3 x_d3 x_ck_f3 x_q3 vdg gnd tspc_dff
 Xi4 x_q3 x_d4 vdg gnd lo_inv_05_1
-Xf4 x_d4 x_clk x_q4 vdg gnd tspc_dff
-Xo1 x_q1 x_q1b vdg gnd lo_inv_05_1
-Xr1a x_q1b x_clk x_r1 vdg gnd tspc_dff
-Xr1b x_q1 x_clk x_r1b vdg gnd tspc_dff
-Xo2 x_q2 x_q2b vdg gnd lo_inv_05_1
-Xr2a x_q2b x_clk x_r2 vdg gnd tspc_dff
-Xr2b x_q2 x_clk x_r2b vdg gnd tspc_dff
-Xo3 x_q3 x_q3b vdg gnd lo_inv_05_1
-Xr3a x_q3b x_clk x_r3 vdg gnd tspc_dff
-Xr3b x_q3 x_clk x_r3b vdg gnd tspc_dff
-Xo4 x_q4 x_q4b vdg gnd lo_inv_05_1
-Xr4a x_q4b x_clk x_r4 vdg gnd tspc_dff
-Xr4b x_q4 x_clk x_r4b vdg gnd tspc_dff
-"""
+Xf4 x_d4 x_ck_f4 x_q4 vdg gnd tspc_dff"""
+    retime_lines = "\n".join(
+        f"Xo{k} x_q{k} x_q{k}b vdg gnd lo_inv_05_1\n"
+        f"Xr{k}a x_q{k}b x_ck_ra{k} x_r{k} vdg gnd tspc_dff\n"
+        f"Xr{k}b x_q{k} x_ck_rb{k} x_r{k}b vdg gnd tspc_dff"
+        for k in range(1, 5))
+    full_body = (
+        ck_lines + "\n" + ring_core + cor_lines + "\n" + retime_lines + "\n"
+    )
+
     if stage == "power":
         ports = []
         body = []
-        specs = list(ring_seq_spice()) + retime_spice_specs()
+        specs = (list(ckbuf_spice_specs()) + list(cor_spice_specs())
+                 + list(ring_seq_spice()) + retime_spice_specs())
         for tag, cell, plist in specs:
             ps = plist.split()
             ports.extend(f"{tag}_{p}" for p in ps)
             if cell == "lo_inv_05_1":
+                body.append(f"X{tag} {tag}_a {tag}_y vdg gnd {cell}")
+            elif cell == "lo_nand2":
+                body.append(
+                    f"X{tag} {tag}_a {tag}_b {tag}_y vdg gnd {cell}")
+            elif cell == "lo_ckbuf_vhf":
                 body.append(f"X{tag} {tag}_a {tag}_y vdg gnd {cell}")
             else:
                 body.append(
@@ -766,14 +915,14 @@ Xr4b x_q4 x_clk x_r4b vdg gnd tspc_dff
 
     if stage == "ring":
         body = """
-Xf1 x_q4 f1_ck x_q1 vdg gnd tspc_dff
+Xf1 x_d1 f1_ck x_q1 vdg gnd tspc_dff
 Xi2 x_q1 x_d2 vdg gnd lo_inv_05_1
 Xf2 x_d2 f2_ck x_q2 vdg gnd tspc_dff
 Xi3 x_q2 x_d3 vdg gnd lo_inv_05_1
 Xf3 x_d3 f3_ck x_q3 vdg gnd tspc_dff
 Xi4 x_q3 x_d4 vdg gnd lo_inv_05_1
 Xf4 x_d4 f4_ck x_q4 vdg gnd tspc_dff
-"""
+""" + cor_lines + "\n"
         ports = ["f1_ck", "f2_ck", "f3_ck", "f4_ck"]
         for k in range(1, 5):
             body += (
@@ -783,18 +932,22 @@ Xf4 x_d4 f4_ck x_q4 vdg gnd tspc_dff
             ports += [f"o{k}_a", f"o{k}_y",
                       f"r{k}a_d", f"r{k}a_ck", f"r{k}a_q",
                       f"r{k}b_d", f"r{k}b_ck", f"r{k}b_q"]
+        for btag in ckbuf_tags_list():
+            body += f"X{btag} {btag}_a {btag}_y vdg gnd lo_ckbuf_vhf\n"
+            ports += [f"{btag}_a", f"{btag}_y"]
         return (leaves + f"* stage ring\n.subckt {CELL} "
                 + " ".join(ports) + " vdg gnd\n" + body + ".ends\n")
 
     if stage == "retime":
         body = """
-Xf1 x_q4 f1_ck x_q1 vdg gnd tspc_dff
+Xf1 x_d1 f1_ck x_q1 vdg gnd tspc_dff
 Xi2 x_q1 x_d2 vdg gnd lo_inv_05_1
 Xf2 x_d2 f2_ck x_q2 vdg gnd tspc_dff
 Xi3 x_q2 x_d3 vdg gnd lo_inv_05_1
 Xf3 x_d3 f3_ck x_q3 vdg gnd tspc_dff
 Xi4 x_q3 x_d4 vdg gnd lo_inv_05_1
 Xf4 x_d4 f4_ck x_q4 vdg gnd tspc_dff
+""" + cor_lines + """
 Xo1 x_q1 x_q1b vdg gnd lo_inv_05_1
 Xr1a x_q1b r1a_ck x_r1 vdg gnd tspc_dff
 Xr1b x_q1 r1b_ck x_r1b vdg gnd tspc_dff
@@ -823,6 +976,27 @@ Xr4b x_q4 r4b_ck x_r4b vdg gnd tspc_dff
     ports = ("x_clk x_r1 x_r2 x_r3 x_r4 x_r1b x_r2b x_r3b x_r4b vdg gnd")
     return (leaves + f"* stage full\n.subckt {CELL} {ports}\n"
             + full_body + ".ends\n")
+
+
+def ckbuf_tags_list():
+    return (
+        [f"cf{k}" for k in range(1, 5)]
+        + [f"cra{k}" for k in range(1, 5)]
+        + [f"crb{k}" for k in range(1, 5)]
+    )
+
+
+def ckbuf_spice_specs():
+    return [(t, "lo_ckbuf_vhf", "a y") for t in ckbuf_tags_list()]
+
+
+def cor_spice_specs():
+    return (
+        ("cor3", "lo_inv_05_1", "a y"),
+        ("cor1", "lo_nand2", "a b y"),
+        ("cor2n", "lo_nand2", "a b y"),
+        ("cord", "lo_inv_05_1", "a y"),
+    )
 
 
 def ring_seq_spice():
