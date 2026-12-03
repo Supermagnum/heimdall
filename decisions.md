@@ -1368,6 +1368,15 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-03 — VR_LO noise accepted at ≈ 10 nV
+- VR_LO noise breakdown at 1 MHz [SCH]: feedback resistor 71 %, pass device 13 %, mirrors 6 %, input pair 5 %.
+- Low-noise VR_LO accepted (Cfb across the feedback resistor for HF unity gain, larger input pair, reference
+  RC, ib 60 µA): ≈ 9.9 nV/√Hz at ss / 125 °C, ≈ 6.7 nV/√Hz at tt; phase margin ≥ 60°; D7 VHF 11.49 mA. Accepted
+  if the floors pass with the simulated noise per corner (UHF ≤ −151 dBc/Hz, VHF at its requirement).
+- Reference RC gets a start-up bypass switch (closed at enable, opened by afe_seq after settling), so wake
+  stays ≤ 150 µs.
+- D7 has ≈ 0.01 mA left; a post-layout overrun comes to the owner.
+
 ## 2026-12-03 — VR_LO noise
 - Divider ramp accepted [SCH + RTL]: 16 steps / 24 µs, also on UHF / VHF change; divider supply minimum
   1.2056 V at ss / 125 °C; band calibration waits for lodiv_ramp_done (first CML on VR_LO); wake 128–149 µs.
@@ -1377,8 +1386,7 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   unity-gain NMOS fails at ss/125 (CM headroom). HF unity-gain via Cfb across rf1 + large pair + ref RC
   reaches ≤ 7 nV at tt, but **ss/125 needs ib ≈ 150 µA → D7 ≈ 11.76 mA > 11.5**. Best D7-compliant
   (ib=60 µA): **≈ 9.9 nV/√Hz** at ss/125, ≈ 6.7 nV at tt. Ref RC 1 MΩ×50 pF τ=50 µs does not fit wake
-  alone. **STOP** — owner: accept ~10 nV and re-floor, raise D7 / cut other LO current, or new topology.
-  (`summary_vr_lo_lownoise.txt`). Post-LDO RC, extra rails, relaxing −151 not taken.
+  alone. Owner accepted ≈ 10 nV if floors pass (2026-12-03). (`summary_vr_lo_lownoise.txt`).
 
 ## 2026-12-02 — VR_LO with soft current ramp
 - VR_LO accepted as designed [SCH]: C_out 50 pF on-chip, phase margin ≥ 60° at all corners and loads,

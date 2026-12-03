@@ -1,0 +1,30 @@
+# P2.7.4a2 per-stage LO noise [SCH]
+
+C_ck=15 fF/side. I_latch=0.75 mA, B2=4 µm. Method: ZOH → TIE L(f); avg 3–10 MHz (p26 HAND scale).
+
+## UHF
+
+| Stage | Method | f_out | jit fs | L@f_out | L→LO |
+|---|---|---|---|---|---|
+| buffer | tran-zoh | — | 49 | -154.7 | -172.7 |
+| cml | tran-zoh | — | 137 | -149.4 | -161.4 |
+| converter | tran-zoh | — | 99 | -152.9 | -165.0 |
+| logic | tran-zoh | — | 73 | -164.7 | -164.7 |
+
+**Summed LO floor:** -158.5 dBc/Hz [SCH]
+Target ≤ -151 → PASS
+
+## VHF
+
+| Stage | Method | f_out | jit fs | L@f_out | L→LO |
+|---|---|---|---|---|---|
+| buffer | tran-zoh | — | 47 | -151.4 | -179.0 |
+| cml | tran-zoh | — | 54 | -160.6 | -178.6 |
+| converter | tran-zoh | — | 117 | -151.2 | -169.3 |
+| logic | tran-zoh | — | 63 | -165.0 | -165.0 |
+
+**Summed LO floor:** -163.4 dBc/Hz [SCH]
+
+## Dominant UHF stage
+
+**cml** (-161.4 dBc/Hz → LO)

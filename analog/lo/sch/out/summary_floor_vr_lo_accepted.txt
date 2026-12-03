@@ -1,0 +1,22 @@
+# Divider floors with accepted VR_LO noise [SCH]
+
+Design (ib=60 µA, D7-ok): pair 400u×80, mir 200u×25, Cfb=100 pF, Cout=500 pF,
+Cg=150 pF, Rz=1 kΩ, Rref=1 MΩ, Cref=50 pF. V_LO=1.255 V.
+
+Method: stiff additive white S_v (shared domains) + device noise at corner MOS /
+temp. S_v from LDO noise analysis at I_max [SCH]. UHF ≤ −151; VHF ≤ −150.
+
+| Corner | S_v @ 1 MHz | UHF L_sum | UHF | VHF L_sum | VHF |
+|---|---:|---:|---|---:|---|
+| ss/125 | 9.93 nV | −154.4 | PASS | −159.0 | PASS |
+| tt/27 | 6.67 nV | −156.8 | PASS | −163.6 | PASS |
+| ff/125 | 9.39 nV | −154.5 | PASS | −162.4 | PASS |
+| ff/−40 | 4.84 nV | −158.5 | PASS | −163.4 | PASS |
+
+Worst UHF: −154.4 (ss/125), margin 3.4 dB vs −151.
+Worst VHF: −159.0 (ss/125), margin 9.0 dB vs −150.
+
+GATE=PASS
+
+Detail per corner: `summary_stage_noise_{ss125,tt27,ff125,ff_m40}.txt`.
+Script: `run_floor_vr_lo_accepted.py`.
