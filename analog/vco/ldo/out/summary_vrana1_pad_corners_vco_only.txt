@@ -1,0 +1,24 @@
+# VR_ANA1 pad corners — VCO + CP only (dividers on VR_LO) [HAND+SCH]
+
+Source: `run_vr_ana1_vco_only_reconfirm.py`, `summary_vr_ana1_vco_only_reconfirm.txt`.
+Architecture: VBAT → VR_ANA1 LDO → R = 10 Ω → pad → bond → 100 nF.
+VCO and charge pump from the pad. Divider domains on VR_LO (separate LDO).
+
+## Pad range
+
+V_LDO set so V_pad ≈ 1.200 V at I_vco = 5.09 mA → V_LDO = 1.2509 V [HAND/SCH].
+
+| Corner | Role | Formula | V_pad (V) |
+|---|---|---|---|
+| ss | min-pad | V_LDO·(1−5 %) − I·R·(1+20 %), I = 5.09 mA | **1.127** |
+| tt | typical | target at I_vco | **1.200** |
+| ff | max-pad | V_LDO·(1+5 %) − I·R·(1−20 %), I = 5.09 mA | **1.273** |
+
+Prior shared-rail (VCO+LO+CP): ss/tt/ff = 1.108 / 1.200 / 1.295 V.
+
+OP check [SCH]: tt/ss/ff pad ≈ 1.201 / 1.200 / 1.201 V at I = 5.09 mA.
+
+## LO-enable pad shift
+
+With VR_LO: I_pad unchanged at enable → ΔV_pad = **0.00 mV** [SCH]; |Δf| ≈ 0 [HAND].
+Shared-rail contrast (+6.96 mA): ΔV_pad = −73.3 mV → |Δf| ≈ 3.7 MHz [SCH×HAND].

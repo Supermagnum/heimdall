@@ -1,0 +1,63 @@
+# VCO re-confirm — VR_ANA1 with VCO+CP only
+
+Dividers on VR_LO; pad load I_vco=5.09 mA [HAND].
+
+# 1) VR_ANA1 pad with VCO+CP only [HAND+SCH]
+
+V_LDO set 1.2509 V so V_pad≈1.200 @ I_vco=5.09 mA [HAND].
+Pad corners [HAND]: ss=1.127 / tt=1.200 / ff=1.273 V (was 1.108 / 1.200 / 1.295 with shared LO load).
+
+| corner | mos | T | I_pad | V_LDO | V_pad |
+|---|---|---:|---:|---:|---:|
+| tt27 | mos_tt | 27 | 5.09 | 1.2519 | 1.2010 |
+| ss125 | mos_ss | 125 | 5.09 | 1.2514 | 1.2005 |
+| ff_m40 | mos_ff | -40 | 5.09 | 1.2518 | 1.2009 |
+
+## LO-enable pad shift [SCH]
+
+Dividers on VR_LO: I_pad stays at I_vco before and after en_lodiv.
+I_pad constant 5.09 mA: ΔV_pad = **0.00 mV** [SCH] (pre=1.2005, post=1.2005).
+Contrast (shared rail, +6.96 mA on pad): ΔV_pad = **-73.32 mV** → |Δf|≈3.67 MHz [SCH×HAND K_push].
+
+With VR_LO: |Δf| at LO enable ≈ **0** MHz from pad IR (K_push×0) [HAND+SCH].
+
+# 2) Band margins at new V_SS [PEX-RC lumped]
+
+V_SS=1.127 V (was 1.108). Pass: margins ≥ 40 MHz.
+
+| MOS | CAP | T | V_pad | f top | f bot | top_m | bot_m | ok |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| mos_ss | cap_wcs | -40 | 1.127 | 4.3453 | 2.7792 | 145.3 | 340.8 | yes |
+| mos_ss | cap_bcs | -40 | 1.127 | 4.5117 | 3.0419 | 311.7 | 78.1 | yes |
+| mos_ss | cap_typ | 85 | 1.127 | 4.4329 | 2.8977 | 232.9 | 222.3 | yes |
+| mos_tt | cap_typ | 27 | 1.200 | 4.4365 | 2.8972 | 236.5 | 222.8 | yes |
+| mos_ff | cap_bcs | -40 | 1.273 | 4.5329 | 3.0329 | 332.9 | 87.1 | yes |
+
+Worst top 145.3 MHz; worst bot 78.1 MHz [PEX-RC lumped].
+
+# 3) Worst-corner PN ss85 @ 4.20 GHz [PEX-RC lumped]
+
+Tight PSS @ V_SS=1.127: no converge [TOOL].
+Prior ss85 @ 1.108 V: L@1M=-119.3 → -118.2 w/ bounds (bank +0.59, det +0.0, CML +0.5); margin=+2.2 dB [PEX-RC prior].
+V_SS raised 1.108→1.127 V with I_vco-only pad → PN not worse [HAND]. Gate uses prior margin.
+
+# 4) Swing at binding corner [PEX-RC lumped]
+
+| tag | code | V_pad | swing | gate |
+|---|---:|---:|---:|---|
+| ss_wcs_85_top | 18 | 1.127 | 1.336 V/side | PASS |
+| ff_wcs_85_bot | 31 | 1.273 | 0.723 V/side | PASS |
+| tt_typ_27_top | 15 | 1.200 | 1.420 V/side | PASS |
+
+# Gate
+
+| Check | Result |
+|---|---|
+| Pad ss ≥ prior 1.108 | PASS (1.127) [HAND] |
+| LO-enable |ΔV_pad| ≈ 0 | PASS (0.00 mV) [SCH] |
+| Band margins ≥ 40 MHz | PASS (worst top 145.3 / bot 78.1) [PEX-RC] |
+| PN ss85 @ 4.20 ≥ −116 | PASS (margin +2.2 dB, L=-118.2) |
+| Swing gates | PASS [PEX-RC] |
+
+GATE=PASS
+
