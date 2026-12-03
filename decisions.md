@@ -1368,6 +1368,18 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-03 — VR_LO noise
+- Divider ramp accepted [SCH + RTL]: 16 steps / 24 µs, also on UHF / VHF change; divider supply minimum
+  1.2056 V at ss / 125 °C; band calibration waits for lodiv_ramp_done (first CML on VR_LO); wake 128–149 µs.
+- With VR_LO noise (85 nV/√Hz at 1 MHz) floors fail: UHF −137.9, VHF −145.9 dBc/Hz [SCH]. Limit ≈ 14 nV/√Hz
+  [HAND].
+- Low-noise VR_LO attempted [SCH]: baseline noise is ~72 % feedback R at 1 MHz (84.8 nV total). DC
+  unity-gain NMOS fails at ss/125 (CM headroom). HF unity-gain via Cfb across rf1 + large pair + ref RC
+  reaches ≤ 7 nV at tt, but **ss/125 needs ib ≈ 150 µA → D7 ≈ 11.76 mA > 11.5**. Best D7-compliant
+  (ib=60 µA): **≈ 9.9 nV/√Hz** at ss/125, ≈ 6.7 nV at tt. Ref RC 1 MΩ×50 pF τ=50 µs does not fit wake
+  alone. **STOP** — owner: accept ~10 nV and re-floor, raise D7 / cut other LO current, or new topology.
+  (`summary_vr_lo_lownoise.txt`). Post-LDO RC, extra rails, relaxing −151 not taken.
+
 ## 2026-12-02 — VR_LO with soft current ramp
 - VR_LO accepted as designed [SCH]: C_out 50 pF on-chip, phase margin ≥ 60° at all corners and loads,
   start-up 4.1 µs, I_q ≈ 60 µA, area ≈ 0.033 mm², divider supply 1.239 V at ss (≥ 1.181 V).
@@ -1381,7 +1393,7 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   +24.6 mV; UHF↔VHF same ramp. afe_seq + bandcal + cocotb PASS.
 - Divider floors with VR_LO S_v = 85 nV/√Hz @ 1 MHz [SCH]: UHF **−137.9** vs ≤ −151 **MISS**; VHF
   **−145.9** vs ≤ −150 **MISS**. Binding S_v ≤ **≈ 14 nV/√Hz** [HAND] (`summary_floor_vr_lo_noise.txt`).
-  **STOP** — owner picks noise option before VCO re-confirm / layout / P2.7.4d.
+  Owner chose low-noise VR_LO redesign (2026-12-03).
 
 ## 2026-12-02 — Second on-chip LDO for the dividers (D21 amended)
 - Pre-R divider feed from the VR_ANA1 LDO rejected: phase margin 55° at ss / 125 °C and < 60° without

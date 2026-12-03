@@ -1,0 +1,79 @@
+# Low-noise VR_LO — STOP [SCH + HAND]
+
+decisions.md **2026-12-03 — VR_LO noise**.
+Target ≤ 7 nV/√Hz @ 1 MHz at ss/tt/ff × −40/27/125 °C; PM≥60°; ramp Vmin;
+start-up in wake; D7 VHF typ ≤ 11.5 mA.
+
+## 1) Baseline noise breakdown @ I_max [SCH]
+
+Ideal Vref; ÷2 FB 200k/200k; pair 16u×4; ib=20 µA; Cout=50p Cg=150p Rz=750.
+
+| Bucket @ 1 MHz | nV/√Hz | % power |
+|---|---:|---:|
+| feedback (rf1/rf2) | 71.6 | 71.4 |
+| pass device | 30.6 | 13.0 |
+| mirrors | 21.2 | 6.3 |
+| pair | 19.0 | 5.0 |
+| comp (rz) | 17.5 | 4.3 |
+| **total** | **84.8** | 100 |
+
+@ 100 kHz: **93.3** nV/√Hz (feedback 75.6 %).
+With noisy Thévenin Rth=10 kΩ (bandgap stand-in, no RC): **87.8** nV @ 1 MHz.
+
+## 2) What was tried [SCH]
+
+Owner knobs: ref RC before the error amp, larger / higher-gm input pair,
+unity-gain loop where possible.
+
+- **DC unity-gain (NMOS pair, Vref=V_LO):** regulates at tt, **OP collapses at
+  ss/125** (CM at 1.255 V leaves no stack headroom). PMOS-input unity-gain
+  did not regulate to 1.255 with a correct-looking polarity in this topology.
+- **HF unity-gain via Cfb across rf1** (DC still ÷2): kills feedback resistor
+  noise in the 3–10 MHz floor band; keeps NMOS CM at V_LO/2. Adopted as the
+  workable stand-in for “unity-gain where possible”.
+- Ref RC 1 MΩ × 50 pF (fc≈3.2 kHz): τ=50 µs → ~5τ start-up ≈ 250 µs, **above
+  the 150 µs wake** unless the filter is pre-charged or R·C is reduced.
+
+## 3) Lowest achievable vs ≤ 7 nV / D7 [SCH+HAND]
+
+I_q ≈ 3 × ib [HAND, matched by OP at light load]. VHF typ without VR_LO I_q
+= 11.31 mA → ib ≤ 60 µA keeps D7 ≤ 11.5.
+
+| Case | ib | Best ss/125 S_v | tt S_v | worst PM | D7 mA | ≤7 all corners |
+|---|---:|---:|---:|---:|---:|---|
+| D7-compliant | 60 µA | **9.93** | 6.67 | 61.9° | **11.49** | **NO** |
+| slight D7 over | 80 µA | 8.35 | 5.61 | 62.1° | 11.55 | NO |
+| +100 µA | 100 µA | 7.68 | 5.11 | 60.8° | 11.61 | NO |
+| hits 7 at hot | 150 µA | ≈6.6–7.0 | ≈4.4 | ≥60° | **11.76** | YES, D7 FAIL |
+
+D7-compliant pick example: pair 400u×80, mir 200u×25, Cfb=100 pF,
+Cout=500 pF, Cg=150 pF, Rz=1 kΩ, Rref=1 MΩ, Cref=50 pF.
+
+Ramp on the earlier ib=60 / pair 300×60 / Cfb=80p / Cout=500p point:
+V_div_min ≥ 1.244 all listed corners, margin ≥ 63 mV [SCH] — ramp OK.
+
+## Gate
+
+| Check | Result |
+|---|---|
+| S_v ≤ 7 nV @ 1 MHz, all corners | **FAIL** — needs ib≈150 µA → D7≈11.76 |
+| PM ≥ 60° (at D7-ok sizes) | PASS on searched loads |
+| Ramp Vmin ≥ 1.181 | PASS [SCH] |
+| Start-up / ref RC in ≤150 µs wake | **FAIL** at 1 MΩ×50 pF (τ=50 µs) |
+| D7 ≤ 11.5 with ≤7 nV | **FAIL** |
+
+**GATE=STOP_NOISE** — ≤ 7 nV/√Hz at every corner is not reachable on-chip
+with C-only Cout and D7 ≤ 11.5 mA. Lowest D7-compliant hot-corner noise
+≈ **9.9 nV/√Hz** @ 1 MHz [SCH].
+
+## Options for the owner
+
+1. Accept ≈ 10 nV (ss/125) / ≈ 6.7 nV (tt) and **re-check floors** with that
+   simulated S_v (may still pass if 14 nV hand limit was conservative).
+2. Raise D7 / cut other LO current so ib≈150 µA is allowed → ≤7 nV all corners.
+3. Different LDO topology (e.g. more complex low-noise amp) — new proposal.
+
+## Files
+
+- `run_vr_lo_lownoise.py`, `summary_vr_lo_lownoise.txt` (this file)
+- `vr_lo_lownoise_params.txt` (last full-suite pick; not D7-hot-corner optimal)
