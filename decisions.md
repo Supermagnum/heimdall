@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-03 — VR_LO accepted; output capacitor area
+- VR_LO noise at ≈ 10 nV accepted: floors pass at all corners (worst UHF −154.4 dBc/Hz, 3.4 dB margin; VHF ≥ 9 dB)
+  [SCH]. Reference bypass 1.0 µs, open kick 0.19 mV; wake ≤ 150 µs [SCH / RTL / MODEL]. VCO re-confirmed on
+  VR_ANA1 alone: LO-enable pad shift 0.00 mV; band margins 145 / 78 MHz; PN +2.2 dB (from the 1.108 V case).
+- VR_LO output capacitor: the smallest value passing phase margin, ramp and floors is used; built as a MOS
+  decoupling capacitor and / or MIM stacked over the divider blocks. Die margin stays ≥ 15 %; no die growth or
+  waiver.
+
 ## 2026-12-03 — VR_LO noise accepted at ≈ 10 nV
 - VR_LO noise breakdown at 1 MHz [SCH]: feedback resistor 71 %, pass device 13 %, mirrors 6 %, input pair 5 %.
 - Low-noise VR_LO accepted (Cfb across the feedback resistor for HF unity gain, larger input pair, reference
