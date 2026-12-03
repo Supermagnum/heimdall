@@ -1,0 +1,36 @@
+# VR_LO LVS net-group bisect [TOOL]
+
+## Method
+JOIN_GROUPS filter (supplies → amp → nref0 / en / bias), rebuild GDS, KLayout
+extract port list. Same routine as POWER_DROPS / net-group on VCO.
+
+## Port split progress
+| JOIN_GROUPS | Extract ports |
+|---|---|
+| gnd,vin,vout,d1,vg,t | `gnd nb vin vout vref` — clean |
+| +nref0 | `nref0\|vref` — **FAIL** |
+| +en | `en_bp\|en_bpb\|vref` — **FAIL** |
+| +bias alone | clean |
+| all | `en_bp\|en_bpb\|nref0\|vref` |
+
+## Findings
+1. **nref0|vref:** adding the nref0 join (TG drain → west pin + rref left)
+   merges with vref. Survives: no tall rref M1; outer-finger Via1 only;
+   drain lift on M2. Likely remaining: local S/D M1 on TG fingers still
+   abut, or Cont/drain soft-connect into source / cref vref pin metal.
+2. **en_*|vref:** west face pin + Cont→column M1 merges enables with vref
+   even without nref0/bias joins. Cont west of Activ still soft-connects
+   into the TG source / vref fabric [same class as p272b_det Cont-on-Activ].
+3. **m3/m4:** hook fixed (m4 S=vin, D=vg, G=d1). Recognition still blocked
+   while mega-short remains; re-check after TG isolation.
+4. **DRC:** M1.b / M2.b / M3.b / V2.b still open (via23 pads, gate Cont M1).
+
+## Root cause (working)
+TG bypass devices sit next to the reference RC. Drain/source/gate contacts
+and Via1/M2 pads on a short 0.13 µm L, ng=4 pcell are too dense for the
+generic amp `_hook_*` style. Need ampcal-style per-finger isolation or a
+larger TG (longer L / more space) before unique LVS.
+
+## Gate
+DRC FAIL; KLayout LVS FAIL; netgen FAIL; fingers PASS; render PASS.
+Area 0.1158 mm² [GDS]. Die HAND ~15.9% if replacing §8 LDO 0.10.

@@ -163,6 +163,7 @@ class B:
         self.place(c, vs12, x, y)
 
     def _gate_west(self, c, gates, at, ab, al, name, y_pin, label=True):
+        """Gate strap Cont west of Activ (p272b_det: Cont on Activ → D=G short)."""
         g0, g1 = gates[0], gates[-1]
         y0, y1 = at + 0.08, at + 0.55
         c.shapes(self.poly).insert(pya.DBox(g0.left, y0, g1.right, y1))
@@ -171,15 +172,15 @@ class B:
             half = 0.5 * (g.right - g.left)
             c.shapes(self.poly).insert(
                 pya.DBox(gx - half, g.top - 0.05, gx + half, y1))
-        x_g = al - 2.8
+        # Cont pad ≥ 0.5 µm west of Activ edge [DS Cont.a / HAND]
+        x_g = al - 3.2
         c.shapes(self.poly).insert(pya.DBox(x_g - 0.20, y0, g0.left + 0.05, y1))
-        c.shapes(self.poly).insert(pya.DBox(x_g - 0.25, y0, x_g + 0.25, y0 + 0.55))
-        y_ct = y0 + 0.24
-        if y_ct - 0.08 < ab - 0.02:
-            y_ct = ab + 0.10
+        c.shapes(self.poly).insert(pya.DBox(x_g - 0.30, y0, x_g + 0.30, y0 + 0.55))
+        y_ct = y0 + 0.20
         c.shapes(self.cont).insert(
             pya.DBox(x_g - 0.08, y_ct, x_g + 0.08, y_ct + 0.16))
-        self.box_m1(c, x_g - 0.25, y0 + 0.08, x_g + 0.25, y0 + 0.72)
+        # M1 ≥ 0.16 µm wide (M1.b)
+        self.box_m1(c, x_g - 0.30, y0 + 0.05, x_g + 0.30, y0 + 0.80)
         y_tap = y0 + 0.40
         if label:
             self.pin_m1(c, x_g, y_pin, name)
@@ -350,9 +351,19 @@ class B:
         y_nref = 50.0
         y_vin = 56.0
         y_vout = 62.0
-        y_en = 48.0
+        # Enable face-pin / north-bus Y kept well above nref0 drain bus (y=50)
+        # — prior y_en≈48 merged Cont/M1 into nref0 [TOOL LVS].
+        y_en_bp = 86.0
+        y_en_bpb = 90.0
         gap = 6.0
         x = 8.0
+        # Net-group filter for join bisect [POWER_DROPS-style]: all|none|comma list
+        join = os.environ.get("JOIN_GROUPS", "all").strip().lower()
+        groups = set() if join in ("all", "") else (
+            set() if join == "none" else {g.strip() for g in join.split(",")})
+
+        def do_join(name):
+            return join in ("all", "") or name in groups
 
         # Reference R + C
         rref = self.pcell("rhigh", {
@@ -369,26 +380,47 @@ class B:
         x = bb_r.right + gap
         bb_c, tc = self.place(c, cref, x - cloc.left, y_vref - cloc.bottom)
         rleft, rright = self._rhigh_terms(rref, tr)
-        self.box_m1(c, rleft.left, rleft.bottom, rleft.right, y_nref + 0.40)
-        self.box_m1(c, rright.left, rright.bottom, rright.right, y_vref + 0.40)
-        self.pin_m1(c, rleft.left - 1.0, y_nref + 0.20, "nref0")
-        self.box_m1(c, rleft.left - 1.3, y_nref, rleft.left, y_nref + 0.40)
+        # No tall M1 on rref ends — Via1 + M2 in nref0/bias joins (tall M1
+        # bridged into TG → nref0|vref) [TOOL].
         cref_gnd = self._place_cmim_gnd(c, vs5, cref, tc, "vref", y_gnd)
 
-        # TG switches
+        # TG switches — place low so Activ top stays below y_nref drain bus
         x = bb_c.right + gap
         sw = self.pcell("nmos", {"w": "10.0u", "l": "0.13u", "ng": 4, "m": 1, **nog})
         swp = self.pcell("pmos", {"w": "10.0u", "l": "0.13u", "ng": 4, "m": 1, **nog})
         sloc = self.ly.cell(sw).bbox().to_dtype(self.ly.dbu)
-        bb_n, tn = self.place(c, sw, x - sloc.left, y_vref - sloc.bottom)
+        y_tg = 28.0  # Activ clear of y_nref=50 [TOOL]
+        bb_n, tn = self.place(c, sw, x - sloc.left, y_tg - sloc.bottom)
         x = bb_n.right + 2.0
-        bb_p, tp = self.place(c, swp, x - sloc.left, y_vref - sloc.bottom)
-        # mn_bp: D=nref0 S/B=vref; mp_bp: D=nref0 S/B=vref
-        ndr, nsr, (gx_en_n, gy_en_n) = self._hook_nmos(
-            c, vs12, sw, tn, bb_n, y_vref, y_nref, "en_bp", y_en, gate_label=False)
-        _, _, (gx_en_p, gy_en_p) = self._hook_pmos(
-            c, vs12, swp, tp, bb_p, y_vref, y_nref, "en_bpb", y_nref + 2.5,
-            gate_label=False)
+        bb_p, tp = self.place(c, swp, x - sloc.left, y_tg - sloc.bottom)
+        # TG: Via1 only on outermost S and D fingers — adjacent finger Via2
+        # pads were merging S↔D → nref0|vref and en|vref [TOOL bisect].
+        def hook_tg(cid, trans, gate_name, y_gate_pin):
+            cols = self.m1_cols(cid, trans)
+            dr, sr = self._route_mos_sd(c, cols, True)
+            at = self.activ_top(cid, trans)
+            ab = self.activ_bottom(cid, trans)
+            al = self.activ_left(cid, trans)
+            for col in sr:
+                self.box_m1(c, col.left + 0.08, col.bottom - 0.05,
+                            col.right - 0.08, col.bottom + 0.35)
+            for col in dr:
+                self.box_m1(c, col.left + 0.08, col.top - 0.35,
+                            col.right - 0.08, col.top + 0.05)
+            # One source via (west-most), one drain via (east-most)
+            s_col, d_col = sr[0], dr[-1]
+            sx = 0.5 * (s_col.left + s_col.right)
+            dx = 0.5 * (d_col.left + d_col.right)
+            self._via12(c, vs12, sx, s_col.bottom + 0.15)
+            self._via12(c, vs12, dx, d_col.top - 0.15)
+            gxy = self._gate_west(c, self.poly_gates(cid, trans), at, ab, al,
+                                  gate_name, y_gate_pin, label=False)
+            return dr, sr, gxy, (sx, s_col.bottom + 0.15), (dx, d_col.top - 0.15)
+
+        ndr, nsr, (gx_en_n, gy_en_n), src_n, drn_n = hook_tg(
+            sw, tn, "en_bp", y_en_bp)
+        _, _, (gx_en_p, gy_en_p), src_p, drn_p = hook_tg(
+            swp, tp, "en_bpb", y_en_bpb)
 
         # Bias mb, mt, mpib (fab ib)
         x = bb_p.right + gap
@@ -428,8 +460,10 @@ class B:
         ploc = self.ly.cell(m3).bbox().to_dtype(self.ly.dbu)
         bb_m3, tm3 = self.place(c, m3, x, y_row)
         bb_m4, tm4 = self.place(c, m4, x, bb_m3.top + gap)
+        # m3 diode: D=G=d1, S=vin. m4: D=vg, G=d1, S=vin [SCH]
+        # Prior m4 hook used y_d1 as source → S shorted to d1; extract lost m3/m4 [TOOL].
         self._hook_pmos(c, vs12, m3, tm3, bb_m3, y_vin, y_d1, "d1", y_d1 + 2.0)
-        self._hook_pmos(c, vs12, m4, tm4, bb_m4, y_d1, y_vg, "d1", y_vg + 2.0)
+        self._hook_pmos(c, vs12, m4, tm4, bb_m4, y_vin, y_vg, "d1", y_d1 + 4.0)
 
         # Pass device mp
         x = bb_m3.right + gap
@@ -520,7 +554,8 @@ class B:
             if key in via_done:
                 return
             via_done.add(key)
-            e = 0.38
+            # Via2 enclosure / M2.b: ≥0.42 µm pad half [DS HAND]
+            e = 0.45
             self.box_m2(c, x - e, y - e, x + e, y + e)
             self.box_m3(c, x - e, y - e, x + e, y + e)
             self.place(c, vs23, x, y)
@@ -541,19 +576,22 @@ class B:
             self.box_m2(c, min(xa, xb) - 0.25, min(ya, yb) - 0.25,
                         max(xa, xb) + 0.25, max(ya, yb) + 0.25)
 
-        def west_face_pin(x_col, y_rail, name, tap_x, tap_y, y_north):
-            """Face pin: dedicated north hop avoids west-column M2 crosses."""
-            px, py = x_col - 0.80, y_rail + 0.20
-            self.pin_m1(c, px, py, name)
-            via12_at(px, py)
-            m2_seg(px, py, x_col, y_rail)
-            via23_at(x_col, y_rail)
-            m3v(x_col, y_rail, y_north)
-            via23_at(x_col, y_north)
-            via12_at(tap_x, tap_y)
-            m2_seg(tap_x, tap_y, tap_x, y_north)
-            m2h(x_col, y_north, tap_x)
-            via12_at(tap_x, y_north)
+        def west_face_pin(x_col, y_pin, name, tap_x, tap_y, y_north):
+            """Enable face pin: M1 west at Cont Y, M3 riser only on x_col.
+
+            Tall M2/M3 at tap_x crossed nref0/vin/vref m3h spines [TOOL LVS].
+            """
+            px = x_col - 0.80
+            self.pin_m1(c, px, y_pin, name)
+            via12_at(px, y_pin)
+            m2_seg(px, y_pin, x_col, y_pin)
+            via23_at(x_col, y_pin)
+            # Gate Cont → M1 only (stays below y_nref) → column → Via12/23 → M3
+            self.box_m1(c, min(tap_x, x_col) - 0.30, tap_y - 0.30,
+                        max(tap_x, x_col) + 0.30, tap_y + 0.30)
+            via12_at(x_col, tap_y)
+            via23_at(x_col, tap_y)
+            m3v(x_col, min(tap_y, y_pin), max(tap_y, y_pin))
 
         def pmos_src_x(cid, trans):
             cols = self.m1_cols(cid, trans)
@@ -592,77 +630,105 @@ class B:
         x_en_bpb = west - 7.5
         x_en_bp = west - 9.0
         x_d1 = bb_m3.right + 2.0
+        x_vg = bb_m4.right + 2.0
         x_t = max(bb_m1.right, bb_m2.right) + 2.5
 
-        # gnd column: cmim stacks, moscaps, ptap, face pin
-        for gx, gy in (cref_gnd, cfb_gnd, cg_gnd):
-            via23_at(gx, gy)
-            m3v(gx, gy, y_gnd)
-            via23_at(gx, y_gnd)
-            m2h(x_gnd, y_gnd, gx)
-        for row_start in (0, 5):
-            row = caps_bb[row_start:row_start + 5]
-            xl, xr = row[0].left, row[-1].right
-            m2h(xl, y_gnd, xr)
-            cx = 0.5 * (xl + xr)
-            via23_at(cx, y_gnd)
-            m2h(x_gnd, y_gnd, cx)
-        self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
-        via12_at(x_gnd - 0.80, y_gnd + 0.20)
-        m2_seg(x_gnd - 0.80, y_gnd + 0.20, x_gnd, y_gnd)
+        # --- net groups: supplies → bias/ref → amp → pass → enables → Cout ---
+        if do_join("gnd"):
+            for gx, gy in (cref_gnd, cfb_gnd, cg_gnd):
+                via23_at(gx, gy)
+                m3v(gx, gy, y_gnd)
+                via23_at(gx, y_gnd)
+                m2h(x_gnd, y_gnd, gx)
+            for row_start in (0, 5):
+                row = caps_bb[row_start:row_start + 5]
+                xl, xr = row[0].left, row[-1].right
+                m2h(xl, y_gnd, xr)
+                cx = 0.5 * (xl + xr)
+                via23_at(cx, y_gnd)
+                m2h(x_gnd, y_gnd, cx)
+            self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
+            via12_at(x_gnd - 0.80, y_gnd + 0.20)
+            m2_seg(x_gnd - 0.80, y_gnd + 0.20, x_gnd, y_gnd)
 
-        # vin column
-        for cid, trans in ((mpib, tib), (m3, tm3), (mp, tmp)):
-            rail_drop(pmos_src_x(cid, trans), y_vin + 0.20, x_vin, y_vin)
-        nw_cx = 0.5 * (bb_m3.left + bb_mp.right)
-        self._nw_vin_tap(c, bb_m3.left - 1.0, y_vin - 0.5, bb_mp.right + 1.0, y_vin + 1.2)
-        rail_drop(nw_cx, y_vin, x_vin, y_vin, need12=True)
-        self.pin_m1(c, x_vin - 0.80, y_vin + 0.20, "vin")
-        via12_at(x_vin - 0.80, y_vin + 0.20)
-        m2_seg(x_vin - 0.80, y_vin + 0.20, x_vin, y_vin)
+        if do_join("vin"):
+            for cid, trans in ((mpib, tib), (m3, tm3), (m4, tm4), (mp, tmp)):
+                rail_drop(pmos_src_x(cid, trans), y_vin + 0.20, x_vin, y_vin)
+            nw_cx = 0.5 * (bb_m3.left + bb_mp.right)
+            self._nw_vin_tap(c, bb_m3.left - 1.0, y_vin - 0.5,
+                             bb_mp.right + 1.0, y_vin + 1.2)
+            rail_drop(nw_cx, y_vin, x_vin, y_vin, need12=True)
+            self.pin_m1(c, x_vin - 0.80, y_vin + 0.20, "vin")
+            via12_at(x_vin - 0.80, y_vin + 0.20)
+            m2_seg(x_vin - 0.80, y_vin + 0.20, x_vin, y_vin)
 
-        # d1 net (m3 drain, m4 source, m1 drain)
-        rail_drop(pmos_drn_x(m3, tm3), y_d1 + 0.20, x_d1, y_d1)
-        rail_drop(pmos_src_x(m4, tm4), y_d1 + 0.20, x_d1, y_d1)
-        rail_drop(nmos_drn_x(m1, tm1), y_d1 + 0.20, x_d1, y_d1)
+        if do_join("d1"):
+            # m3 drain + m1 drain; m3/m4 gates already labeled d1
+            rail_drop(pmos_drn_x(m3, tm3), y_d1 + 0.20, x_d1, y_d1)
+            rail_drop(nmos_drn_x(m1, tm1), y_d1 + 0.20, x_d1, y_d1)
 
-        # tail t (m1, m2, mt sources)
-        rail_drop(0.5 * (bb_m1.left + bb_m1.right), y_t + 0.20, x_t, y_t)
-        rail_drop(0.5 * (bb_m2.left + bb_m2.right), y_t + 0.20, x_t, y_t)
-        rail_drop(0.5 * (bb_mt.left + bb_mt.right), y_t + 0.20, x_t, y_t)
+        if do_join("vg"):
+            rail_drop(pmos_drn_x(m4, tm4), y_vg + 0.20, x_vg, y_vg)
+            rail_drop(0.5 * (rza.left + rza.right), y_vg + 0.20, x_vg, y_vg)
 
-        # nref0 drain bus (TG switches) + face pin on west column
-        ndr_x = 0.5 * (ndr[0].left + ndr[-1].right)
-        rail_drop(ndr_x, y_nref + 0.20, x_nref_col, y_nref)
-        rail_drop(pmos_drn_x(swp, tp), y_nref + 0.20, x_nref_col, y_nref)
-        rail_drop(rleft.left, y_nref + 0.20, x_nref_col, y_nref)
+        if do_join("t"):
+            rail_drop(0.5 * (bb_m1.left + bb_m1.right), y_t + 0.20, x_t, y_t)
+            rail_drop(0.5 * (bb_m2.left + bb_m2.right), y_t + 0.20, x_t, y_t)
+            rail_drop(0.5 * (bb_mt.left + bb_mt.right), y_t + 0.20, x_t, y_t)
 
-        west_face_pin(x_en_bp, y_en, "en_bp", gx_en_n, gy_en_n, y_north=74.0)
-        west_face_pin(x_en_bpb, y_nref + 2.5, "en_bpb", gx_en_p, gy_en_p,
-                      y_north=78.0)
+        if do_join("nref0"):
+            for dx, dy in (drn_n, drn_p):
+                m2_seg(dx, dy, dx, y_nref)
+                via23_at(dx, y_nref)
+                m3h(x_nref_col, y_nref, dx)
+                via23_at(x_nref_col, y_nref)
+            rx = 0.5 * (rleft.left + rleft.right)
+            ry = 0.5 * (rleft.bottom + rleft.top)
+            via12_at(rx, ry)
+            m2_seg(rx, ry, rx, y_nref)
+            via23_at(rx, y_nref)
+            m3h(x_nref_col, y_nref, rx)
+            via23_at(x_nref_col, y_nref)
+            self.pin_m1(c, x_nref_col - 0.80, y_nref + 0.20, "nref0")
+            via12_at(x_nref_col - 0.80, y_nref + 0.20)
+            m2_seg(x_nref_col - 0.80, y_nref + 0.20, x_nref_col, y_nref)
 
-        def nmos_src_x(cid, trans):
-            cols = self.m1_cols(cid, trans)
-            _, sr = self._route_mos_sd(c, cols, True)
-            return 0.5 * (sr[0].left + sr[-1].right)
+        if do_join("en"):
+            west_face_pin(x_en_bp, y_en_bp, "en_bp", gx_en_n, gy_en_n,
+                          y_north=94.0)
+            west_face_pin(x_en_bpb, y_en_bpb, "en_bpb", gx_en_p, gy_en_p,
+                          y_north=98.0)
 
-        mxs = nmos_src_x(mt, tmt)
-        m2h(nmos_drn_x(mb, tmb), y_nb + 0.20, mxs)
-        m2h(mxs, y_nb + 0.20, pmos_drn_x(mpib, tib))
-        vr_l = min(rright.left, nsr[0].left)
-        vr_r = max(pmos_src_x(swp, tp), rright.right)
-        m2h(vr_l, y_vref, vr_r)
+        if do_join("bias"):
+            def nmos_src_x(cid, trans):
+                cols = self.m1_cols(cid, trans)
+                _, sr = self._route_mos_sd(c, cols, True)
+                return 0.5 * (sr[0].left + sr[-1].right)
 
-        # vout column (mp drain, rf top, cap array)
-        rail_drop(pmos_drn_x(mp, tmp), y_vout + 0.20, x_vout, y_vout)
-        rail_drop(0.5 * (rb1a.left + rb1a.right), y_vout + 0.20, x_vout, y_vout)
-        cap_cx = 0.5 * (caps_bb[0].left + caps_bb[-1].right)
-        m2h(caps_bb[0].left, y_vout, caps_bb[-1].right)
-        via23_at(cap_cx, y_vout)
-        m3h(x_vout, y_vout, cap_cx)
-        self.pin_m1(c, x_vout - 0.80, y_vout + 0.20, "vout")
-        via12_at(x_vout - 0.80, y_vout + 0.20)
-        m2_seg(x_vout - 0.80, y_vout + 0.20, x_vout, y_vout)
+            mxs = nmos_src_x(mt, tmt)
+            m2h(nmos_drn_x(mb, tmb), y_nb + 0.20, mxs)
+            m2h(mxs, y_nb + 0.20, pmos_drn_x(mpib, tib))
+            # TG sources (outer via only) + rref → vref M2
+            for sx, sy in (src_n, src_p):
+                m2_seg(sx, sy, sx, y_vref)
+            rx = 0.5 * (rright.left + rright.right)
+            ry = 0.5 * (rright.bottom + rright.top)
+            via12_at(rx, ry)
+            m2_seg(rx, ry, rx, y_vref)
+            xs = min(src_n[0], src_p[0], rx)
+            xe = max(src_n[0], src_p[0], rx)
+            m2h(xs, y_vref, xe)
+
+        if do_join("vout"):
+            rail_drop(pmos_drn_x(mp, tmp), y_vout + 0.20, x_vout, y_vout)
+            rail_drop(0.5 * (rb1a.left + rb1a.right), y_vout + 0.20, x_vout, y_vout)
+            cap_cx = 0.5 * (caps_bb[0].left + caps_bb[-1].right)
+            m2h(caps_bb[0].left, y_vout, caps_bb[-1].right)
+            via23_at(cap_cx, y_vout)
+            m3h(x_vout, y_vout, cap_cx)
+            self.pin_m1(c, x_vout - 0.80, y_vout + 0.20, "vout")
+            via12_at(x_vout - 0.80, y_vout + 0.20)
+            m2_seg(x_vout - 0.80, y_vout + 0.20, x_vout, y_vout)
 
         if getattr(self, "_do_ptap", True):
             abb = c.bbox().to_dtype(self.ly.dbu)
