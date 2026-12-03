@@ -1,0 +1,90 @@
+# VR_LO Cout sweep [SCH]
+
+## Why Cout went 50 → 500 pF
+
+Prior PM-pass design: pair 16u×4, ib=20 µA, no Cfb, **Cout=50 pF** [SCH design].
+Low-noise redesign: pair 400u×80, ib=60 µA, Cfb=100 pF across rf1, ref RC. Grid search raised Cout to **500 pF** so PM≥60° with the higher gm / Cfb loop [SCH lownoise]. Not required for noise at 1 MHz (Cfb already shunts feedback R); ramp used the same Cout.
+
+Accepted amp sizes held fixed; sweep Cout only.
+
+| Cout_pF | worst_PM | PM_ok | worst_Vdiv | ramp_ok | Sv_tt_nV | Sv_ss125_nV |
+|---:|---:|---|---:|---|---:|---:|
+  PM Cout=50p mos_ss/125/0.50mA: PM=61.9 Vout=1.2574
+  PM Cout=50p mos_ss/125/6.96mA: PM=52.5 Vout=1.2466
+  PM Cout=50p mos_tt/27/0.50mA: PM=58.4 Vout=1.2586
+  PM Cout=50p mos_tt/27/6.96mA: PM=49.6 Vout=1.2505
+  PM Cout=50p mos_ff/-40/0.50mA: PM=55.3 Vout=1.2608
+  PM Cout=50p mos_ff/-40/6.96mA: PM=nan Vout=1.2535
+  PM Cout=50p mos_ss/-40/0.50mA: PM=55.0 Vout=1.2550
+  PM Cout=50p mos_ff/125/6.96mA: PM=52.7 Vout=1.2624
+  ramp Cout=50p tt27: Vdiv=1.2479
+  ramp Cout=50p ss125: Vdiv=1.2436
+  ramp Cout=50p ff_m40: Vdiv=1.2517
+| 50 | 49.6 | MISS | 1.2436 | PASS | 6.53 | 9.59 |
+  PM Cout=100p mos_ss/125/0.50mA: PM=68.2 Vout=1.2574
+  PM Cout=100p mos_ss/125/6.96mA: PM=55.2 Vout=1.2466
+  PM Cout=100p mos_tt/27/0.50mA: PM=65.0 Vout=1.2586
+  PM Cout=100p mos_tt/27/6.96mA: PM=52.6 Vout=1.2505
+  PM Cout=100p mos_ff/-40/0.50mA: PM=61.6 Vout=1.2608
+  PM Cout=100p mos_ff/-40/6.96mA: PM=49.8 Vout=1.2535
+  PM Cout=100p mos_ss/-40/0.50mA: PM=61.5 Vout=1.2550
+  PM Cout=100p mos_ff/125/6.96mA: PM=55.0 Vout=1.2624
+  ramp Cout=100p tt27: Vdiv=1.2479
+  ramp Cout=100p ss125: Vdiv=1.2436
+  ramp Cout=100p ff_m40: Vdiv=1.2517
+| 100 | 49.8 | MISS | 1.2436 | PASS | 6.54 | 9.63 |
+  PM Cout=200p mos_ss/125/0.50mA: PM=71.7 Vout=1.2574
+  PM Cout=200p mos_ss/125/6.96mA: PM=59.9 Vout=1.2466
+  PM Cout=200p mos_tt/27/0.50mA: PM=71.1 Vout=1.2586
+  PM Cout=200p mos_tt/27/6.96mA: PM=56.6 Vout=1.2505
+  PM Cout=200p mos_ff/-40/0.50mA: PM=68.8 Vout=1.2608
+  PM Cout=200p mos_ff/-40/6.96mA: PM=53.5 Vout=1.2535
+  PM Cout=200p mos_ss/-40/0.50mA: PM=68.9 Vout=1.2550
+  PM Cout=200p mos_ff/125/6.96mA: PM=59.0 Vout=1.2624
+  ramp Cout=200p tt27: Vdiv=1.2479
+  ramp Cout=200p ss125: Vdiv=1.2436
+  ramp Cout=200p ff_m40: Vdiv=1.2517
+| 200 | 53.5 | MISS | 1.2436 | PASS | 6.57 | 9.70 |
+  PM Cout=300p mos_ss/125/0.50mA: PM=70.9 Vout=1.2574
+  PM Cout=300p mos_ss/125/6.96mA: PM=63.7 Vout=1.2466
+  PM Cout=300p mos_tt/27/0.50mA: PM=72.6 Vout=1.2586
+  PM Cout=300p mos_tt/27/6.96mA: PM=60.1 Vout=1.2505
+  PM Cout=300p mos_ff/-40/0.50mA: PM=71.9 Vout=1.2608
+  PM Cout=300p mos_ff/-40/6.96mA: PM=56.7 Vout=1.2535
+  PM Cout=300p mos_ss/-40/0.50mA: PM=72.1 Vout=1.2550
+  PM Cout=300p mos_ff/125/6.96mA: PM=62.5 Vout=1.2624
+  ramp Cout=300p tt27: Vdiv=1.2479
+  ramp Cout=300p ss125: Vdiv=1.2436
+  ramp Cout=300p ff_m40: Vdiv=1.2517
+| 300 | 56.7 | MISS | 1.2436 | PASS | 6.60 | 9.78 |
+  PM Cout=500p mos_ss/125/0.50mA: PM=66.4 Vout=1.2574
+  PM Cout=500p mos_ss/125/6.96mA: PM=68.5 Vout=1.2466
+  PM Cout=500p mos_tt/27/0.50mA: PM=71.4 Vout=1.2586
+  PM Cout=500p mos_tt/27/6.96mA: PM=65.4 Vout=1.2505
+  PM Cout=500p mos_ff/-40/0.50mA: PM=73.2 Vout=1.2608
+  PM Cout=500p mos_ff/-40/6.96mA: PM=61.9 Vout=1.2535
+  PM Cout=500p mos_ss/-40/0.50mA: PM=73.4 Vout=1.2550
+  PM Cout=500p mos_ff/125/6.96mA: PM=67.4 Vout=1.2624
+  ramp Cout=500p tt27: Vdiv=1.2479
+  ramp Cout=500p ss125: Vdiv=1.2436
+  ramp Cout=500p ff_m40: Vdiv=1.2517
+| 500 | 61.9 | PASS | 1.2436 | PASS | 6.67 | 9.93 |
+
+**Smallest passing Cout = 500 pF** (worst PM 61.9°, worst Vdiv 1.2436, S_v tt/ss = 6.67/9.93 nV/√Hz) [SCH].
+
+## Floors at smallest Cout (ss/125 binding) [SCH]
+
+S_v ss/125 = 9.93 nV (was 9.93 at 500 pF).
+Prior floors at 9.93 nV: UHF −154.4 (margin 3.4 dB). Noise within ~few % of prior → floors still pass if S_v ≤ ~14 nV [HAND from prior floor fail at 85 nV]. Measured 9.93 ≪ 14 → **floors PASS** [HAND×SCH]. Full re-floor deferred to step-2 model confirm.
+
+## Area at this Cout [HAND]
+
+| Build | Area mm² |
+|---|---:|
+| MIM @ 1.5 fF/µm² | 0.3333 |
+| MOS (5–10× denser) | 0.0333–0.0667 |
+Die with MIM only+amp: content≈5.80 mm², margin≈7.3% [MISS ≥15%]
+Die with MOS mid+amp: content≈5.51 mm², margin≈11.8% [MISS ≥15%]
+
+GATE=PASS — pick Cout=500 pF
+

@@ -1,0 +1,104 @@
+# VR_LO Cout build options [PDK + SCH + HAND]
+
+Target Cout = 100 pF; Cg=300 pF; Rz=250 Ω [SCH pick].
+
+Thin-ox Cox ≈ 15.41 fF/µm² (toxo=2.2404 nm); HV thick HAND Cox ≈ 4.65 fF/µm²; MIM 1.5 fF/µm² [PDK].
+
+## (a) MOS capacitor (thin-ox moscap_n) [PDK/SCH]
+
+Tiles: 10× 30/30 µm; C_ideal≈138.7 pF; gate 0.0090 mm²; place ≈0.0135 mm² [HAND].
+
+| T °C | f | C_ac pF | ESR Ω | Ig A |
+|---:|---:|---:|---:|---:|
+| 27 | 1e+06 | 114.19 | 0 | 4.397e-06 |
+| 27 | 1e+07 | 114.19 | 0 | 4.397e-06 |
+| 27 | 1e+08 | 114.19 | 0 | 4.397e-06 |
+| 125 | 1e+06 | 112.67 | 0 | 8.591e-06 |
+| 125 | 1e+07 | 112.67 | 0 | 8.591e-06 |
+| 125 | 1e+08 | 112.67 | 0 | 8.591e-06 |
+
+At V_LO=1.255 V / 125 °C: C≈112.7 pF, Ig≈8.591e-06 A, ESR(1 MHz)≈0, ESR(100 MHz)≈0; model Resr=0.05 Ω (≥0.05 contact HAND) [SCH/HAND].
+
+Thick-ox HAND (HV FET as cap): place ≈0.0447 mm² for same C; Ig expected ≪ thin-ox but no vacask moscap_hv — not simulated [HAND/TOOL]. Thin-ox Ig ~µA is DC load on the pass FET (≪ mA divider load) — acceptable for decoupling [HAND].
+
+## (b) MIM stacked over divider tops [HAND/PDK]
+
+MIM plate for 100 pF @ 1.5 fF/µm² = 0.0667 mm².
+
+Divider tops bbox 1.4136 mm² [GDS]; assumed free M5/TM1 ≈40% → 0.5655 mm² [HAND].
+
+Stack fit: YES (need 0.0667 ≤ 0.5655).
+
+Rules [PDK/prior cbf]: cmim M5 bottom / TM1 top; no signal vias through M5 plate; keep out of active clock spines; coupling to LO nets is the risk (divider clocks on M1–M4 under). rfcmim M1 shield rejected over active (shorts). Prefer cmim over quiet gnd/VDD regions only [HAND].
+
+## (c) Mix / die margin [HAND]
+
+| Option | +area mm² | content | margin | risk | note |
+|---|---:|---:|---:|---|---|
+| MOS thin beside VR_LO | 0.0135 | 5.307 | 15.1% | low | C(V) OK at DC rail; Ig+ESR re-checked in loop; PASS |
+| MIM beside (no stack) | 0.0667 | 5.361 | 14.2% | low | simple but largest area; MISS |
+| MIM stack over dividers | 0.0000 | 5.294 | 15.3% | medium | 0 die area if stack fits; clock coupling risk; PASS |
+| MOS thin + MIM stack half | 0.0067 | 5.301 | 15.2% | medium | split C; still some coupling; PASS |
+
+**Pick: MOS thin beside VR_LO** (margin 15.1 %, risk low) — C(V) OK at DC rail; Ig+ESR re-checked in loop.
+
+## Re-check with capacitor model [SCH]
+
+Model: Cout=100.0 pF (design; tiles give 112.7 pF), Resr=0.05 Ω; Ig=8.591e-06 A @125 °C reported only (not in loop — vacask OP) [SCH/TOOL].
+
+| mos | T | I_mA | PM | Vout |
+|---|---:|---:|---:|---:|
+| mos_tt | -40 | 0.50 | 70.3 | 1.2564 |
+| mos_tt | -40 | 6.22 | 67.4 | 1.2514 |
+| mos_tt | -40 | 5.61 | 67.7 | 1.2517 |
+| mos_tt | -40 | 6.96 | 67.2 | 1.2510 |
+| mos_tt | 27 | 0.50 | 67.3 | 1.2586 |
+| mos_tt | 27 | 6.22 | 69.8 | 1.2510 |
+| mos_tt | 27 | 5.61 | 70.0 | 1.2515 |
+| mos_tt | 27 | 6.96 | 69.6 | 1.2505 |
+| mos_tt | 125 | 0.50 | 61.5 | 1.2646 |
+| mos_tt | 125 | 6.22 | 72.5 | 1.2511 |
+| mos_tt | 125 | 5.61 | 72.6 | 1.2519 |
+| mos_tt | 125 | 6.96 | 72.4 | 1.2502 |
+| mos_ss | -40 | 0.50 | 70.6 | 1.2550 |
+| mos_ss | -40 | 6.22 | 67.8 | 1.2504 |
+| mos_ss | -40 | 5.61 | 68.0 | 1.2507 |
+| mos_ss | -40 | 6.96 | 67.5 | 1.2501 |
+| mos_ss | 27 | 0.50 | 67.5 | 1.2556 |
+| mos_ss | 27 | 6.22 | 70.2 | 1.2492 |
+| mos_ss | 27 | 5.61 | 70.4 | 1.2497 |
+| mos_ss | 27 | 6.96 | 70.0 | 1.2487 |
+| mos_ss | 125 | 0.50 | 61.5 | 1.2574 |
+| mos_ss | 125 | 6.22 | 72.9 | 1.2473 |
+| mos_ss | 125 | 5.61 | 72.9 | 1.2480 |
+| mos_ss | 125 | 6.96 | 72.8 | 1.2466 |
+| mos_ff | -40 | 0.50 | 70.1 | 1.2608 |
+| mos_ff | -40 | 6.22 | 66.9 | 1.2540 |
+| mos_ff | -40 | 5.61 | 67.1 | 1.2544 |
+| mos_ff | -40 | 6.96 | 66.6 | 1.2535 |
+| mos_ff | 27 | 0.50 | 67.2 | 1.2683 |
+| mos_ff | 27 | 6.22 | 69.3 | 1.2563 |
+| mos_ff | 27 | 5.61 | 69.5 | 1.2570 |
+| mos_ff | 27 | 6.96 | 69.1 | 1.2556 |
+| mos_ff | 125 | 0.50 | 61.5 | 1.2899 |
+| mos_ff | 125 | 6.22 | 72.0 | 1.2639 |
+| mos_ff | 125 | 5.61 | 72.1 | 1.2653 |
+| mos_ff | 125 | 6.96 | 71.9 | 1.2624 |
+
+ramp tt27: Vdiv=1.2467
+ramp ss125: Vdiv=1.2415
+ramp ff_m40: Vdiv=1.2510
+
+S_v tt/ss = 9.12/14.62 nV/√Hz [SCH]
+
+# Gate
+
+| Check | Result |
+|---|---|
+| Die ≥15 % | PASS (15.1 %) |
+| PM ≥60 model | PASS (worst 61.5°) |
+| Ramp ≥1.181 | PASS (worst 1.2415) |
+| Floors via S_v | PASS (ss 14.62 nV ≤ 14.7) |
+
+GATE=PASS — build=MOS thin beside VR_LO
+

@@ -1,0 +1,69 @@
+# Verify Cout=100 pF, Cg=300 pF, Rz=250 Ω [SCH]
+
+| mos | T | I_mA | PM | Vout | gate |
+|---|---:|---:|---:|---:|---|
+| mos_tt | -40 | 0.50 | 70.3 | 1.2564 | PASS |
+| mos_tt | -40 | 6.22 | 67.4 | 1.2514 | PASS |
+| mos_tt | -40 | 5.61 | 67.6 | 1.2517 | PASS |
+| mos_tt | -40 | 6.96 | 67.1 | 1.2510 | PASS |
+| mos_tt | 27 | 0.50 | 67.3 | 1.2586 | PASS |
+| mos_tt | 27 | 6.22 | 69.8 | 1.2510 | PASS |
+| mos_tt | 27 | 5.61 | 70.0 | 1.2515 | PASS |
+| mos_tt | 27 | 6.96 | 69.6 | 1.2505 | PASS |
+| mos_tt | 125 | 0.50 | 61.4 | 1.2646 | PASS |
+| mos_tt | 125 | 6.22 | 72.5 | 1.2511 | PASS |
+| mos_tt | 125 | 5.61 | 72.5 | 1.2519 | PASS |
+| mos_tt | 125 | 6.96 | 72.4 | 1.2502 | PASS |
+| mos_ss | -40 | 0.50 | 70.5 | 1.2550 | PASS |
+| mos_ss | -40 | 6.22 | 67.7 | 1.2504 | PASS |
+| mos_ss | -40 | 5.61 | 68.0 | 1.2507 | PASS |
+| mos_ss | -40 | 6.96 | 67.5 | 1.2501 | PASS |
+| mos_ss | 27 | 0.50 | 67.5 | 1.2556 | PASS |
+| mos_ss | 27 | 6.22 | 70.2 | 1.2492 | PASS |
+| mos_ss | 27 | 5.61 | 70.3 | 1.2497 | PASS |
+| mos_ss | 27 | 6.96 | 70.0 | 1.2487 | PASS |
+| mos_ss | 125 | 0.50 | 61.5 | 1.2574 | PASS |
+| mos_ss | 125 | 6.22 | 72.8 | 1.2473 | PASS |
+| mos_ss | 125 | 5.61 | 72.9 | 1.2480 | PASS |
+| mos_ss | 125 | 6.96 | 72.8 | 1.2466 | PASS |
+| mos_ff | -40 | 0.50 | 70.1 | 1.2608 | PASS |
+| mos_ff | -40 | 6.22 | 66.8 | 1.2540 | PASS |
+| mos_ff | -40 | 5.61 | 67.1 | 1.2544 | PASS |
+| mos_ff | -40 | 6.96 | 66.6 | 1.2535 | PASS |
+| mos_ff | 27 | 0.50 | 67.2 | 1.2683 | PASS |
+| mos_ff | 27 | 6.22 | 69.3 | 1.2563 | PASS |
+| mos_ff | 27 | 5.61 | 69.5 | 1.2570 | PASS |
+| mos_ff | 27 | 6.96 | 69.0 | 1.2556 | PASS |
+| mos_ff | 125 | 0.50 | 61.4 | 1.2899 | PASS |
+| mos_ff | 125 | 6.22 | 72.0 | 1.2639 | PASS |
+| mos_ff | 125 | 5.61 | 72.1 | 1.2653 | PASS |
+| mos_ff | 125 | 6.96 | 71.9 | 1.2624 | PASS |
+
+Worst PM=61.4°; misses=0
+
+| corner | V_div | gate |
+|---|---:|---|
+| tt27 | 1.2467 | PASS |
+| ss125 | 1.2415 | PASS |
+| ff_m40 | 1.2510 | PASS |
+
+| mos | T | S_v@1M nV |
+|---|---:|---:|
+| mos_tt | 27 | 9.12 |
+| mos_ss | 125 | 14.62 |
+| mos_ff | -40 | 6.22 |
+| mos_ss | -40 | 6.67 |
+| mos_ff | 125 | 13.17 |
+
+ss/125 S_v=14.62 nV; vs prior 9.93 → ΔL≈+3.36 dB; UHF expected ≈ -151.0 (≤ −151). PASS [HAND×SCH].
+
+# Gate
+
+| Check | Result |
+|---|---|
+| PM ≥ 60 all cases | PASS (worst 61.4°) |
+| Ramp Vdiv ≥ 1.181 | PASS (worst 1.2415) |
+| Floors via S_v | PASS (ss 14.62 nV ≤ 14.7) |
+
+GATE=PASS
+
