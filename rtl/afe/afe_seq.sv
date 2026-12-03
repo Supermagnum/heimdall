@@ -3,19 +3,22 @@
 // (spec/analog-digital-interface.md §6; analog/pll/p26/wake_timing.py).
 //
 //   BYPASS_CYCLES = 36           → ≥ 0.4 µs all-resistor bias-bypass at wake (1.00 µs at 36 MHz)
+//   REF_BYPASS_CYCLES = 36       → VR_LO ref-RC bypass across Rref (1.00 µs at 36 MHz)
 //   LODIV_DELAY_CYCLES = 48      → start of stepped ramp after wake all-bypass would open (D15)
 //   RAMP_STEPS = 16              → thermometer / code 0..15 for lo_bias DAC
 //   RAMP_CYCLES = 864            → 24.0 µs at 36 MHz (≥ 20 µs at 32 MHz = 27.0 µs)
 //   cal_busy                     → en_vco_tail_bp only (tail filter); bank/var stay open (D22 step 1c)
 //   hold (bandcal)               → en_cp_offset low (D18 offset off so hold sits near mid-window)
 //
-// VR_LO: en_vr_lo follows pll_on. Divider current is sequencer-stepped (not an RC ramp) so the
-// wall-clock is PVT-independent. Same ramp on UHF↔VHF via ramp_retrigger.
-// D20 counts f_VCO/P from the first CML — band SAR must wait for lodiv_ramp_done (bandcal.sv).
+// VR_LO: en_vr_lo follows pll_on. en_vr_lo_ref_bp shorts Rref at enable so Cref charges in ≪ 1 µs,
+// then opens (filter active). Divider current is sequencer-stepped (not an RC ramp). Same ramp on
+// UHF↔VHF via ramp_retrigger. D20 counts f_VCO/P from the first CML — band SAR waits on
+// lodiv_ramp_done (bandcal.sv).
 `timescale 1ns / 1ps
 
 module afe_seq #(
     parameter int BYPASS_CYCLES      = 36,
+    parameter int REF_BYPASS_CYCLES  = 36,
     parameter int LODIV_DELAY_CYCLES = 48,
     parameter int RAMP_STEPS         = 16,
     parameter int RAMP_CYCLES        = 864
@@ -30,6 +33,7 @@ module afe_seq #(
     output reg  en_vco_bias_bp,   // wake: all bias resistors (tail+bank+var), 36 cycles only
     output reg  en_vco_tail_bp,   // wake OR search: tail-filter bypass only
     output reg  en_vr_lo,         // VR_LO enable (before LO chain)
+    output reg  en_vr_lo_ref_bp,  // VR_LO ref-RC bypass (across Rref), wake only
     output reg  en_lodiv,         // full-bias / legacy enable when ramp complete
     output reg  [3:0] lodiv_ramp_code, // 0..15 → lo_bias current fraction
     output wire lodiv_ramp_done,
@@ -44,6 +48,7 @@ module afe_seq #(
     reg             retrig_d;
 
     wire bypass_wake = (cnt < BYPASS_CYCLES);
+    wire ref_bypass_wake = (cnt < REF_BYPASS_CYCLES);
     wire ramp_start_ok = (cnt >= LODIV_DELAY_CYCLES);
     assign lodiv_ramp_done = (lodiv_ramp_code == 4'(RAMP_STEPS - 1)) && !ramp_active;
 
@@ -53,6 +58,7 @@ module afe_seq #(
             en_vco_bias_bp   <= 1'b0;
             en_vco_tail_bp   <= 1'b0;
             en_vr_lo         <= 1'b0;
+            en_vr_lo_ref_bp  <= 1'b0;
             en_lodiv         <= 1'b0;
             lodiv_ramp_code  <= 4'd0;
             en_cp_offset     <= 1'b0;
@@ -65,6 +71,7 @@ module afe_seq #(
             en_vco_bias_bp   <= 1'b0;
             en_vco_tail_bp   <= 1'b0;
             en_vr_lo         <= 1'b0;
+            en_vr_lo_ref_bp  <= 1'b0;
             en_lodiv         <= 1'b0;
             lodiv_ramp_code  <= 4'd0;
             en_cp_offset     <= 1'b0;
@@ -73,11 +80,12 @@ module afe_seq #(
             ramp_active      <= 1'b0;
             retrig_d         <= 1'b0;
         end else begin
-            en_vco         <= 1'b1;
-            en_vr_lo       <= 1'b1;
-            en_vco_bias_bp <= bypass_wake;
-            en_vco_tail_bp <= bypass_wake | cal_busy;
-            en_cp_offset   <= ~hold;
+            en_vco          <= 1'b1;
+            en_vr_lo        <= 1'b1;
+            en_vr_lo_ref_bp <= ref_bypass_wake;
+            en_vco_bias_bp  <= bypass_wake;
+            en_vco_tail_bp  <= bypass_wake | cal_busy;
+            en_cp_offset    <= ~hold;
 
             retrig_d <= ramp_retrigger;
             // Rising edge of ramp_retrigger, or first entry after LODIV_DELAY

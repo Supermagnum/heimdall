@@ -1,0 +1,47 @@
+# VR_LO reference-filter bypass [SCH]
+
+Rref=1 MΩ × Cref=50 pF → τ_filter=50 µs without bypass [HAND].
+Bypass: CMOS TG 10.0u/0.13u ng=4; REF_BYPASS_CYCLES=36 → T_bp=1.00 µs @ 36 MHz [RTL].
+
+## 1) Cref charge with TG closed [SCH]
+
+Cref 0 → 99% of 0.6275 V through TG: **10.10 ns** [SCH]
+Without bypass: ~5τ ≈ 250 µs [HAND].
+Bypass window T_bp=1.00 µs ≫ charge time [RTL+SCH].
+
+## 2) Reference step when TG opens (kick) [SCH]
+
+Vout before open=1.2553 V; after settle=1.2558 V [SCH]
+Kick |ΔVout| in 5 µs after open: **0.191 mV** [SCH]
+Kick |ΔVref| in 5 µs after open: **0.168 mV** [SCH]
+
+## 3) Noise with bypass open (tt) [SCH]
+
+Vout=1.2505 V; S_v @ 1 MHz = **6.67 nV/√Hz** (expect ≈ 6.7) [SCH]
+
+## 4) Stepped ramp after bypass open [SCH]
+
+| corner | V_div_min | ≥1.181 | margin_mV |
+|---|---:|---|---:|
+| tt27 | 1.2458 | PASS | 64.8 |
+| ss125 | 1.2422 | PASS | 61.2 |
+| ff_m40 | 1.2479 | PASS | 66.9 |
+
+## 5) Wake [MODEL+SCH]
+
+Ref bypass T_bp=1.00 µs (parallel with VCO bias bypass) ≪ prior wake 128–149 µs → still ≤ 150 µs [MODEL].
+Cref charge 10.10 ns [SCH]; open kick 0.191 mV [SCH].
+
+# Gate
+
+| Check | Result |
+|---|---|
+| Cref charge ≪ T_bp | PASS (10.10 ns vs T_bp=1.00 µs) |
+| Open kick < 50 mV | PASS (ΔVout=0.191 mV, ΔVref=0.168 mV) |
+| Ramp V_div ≥ 1.181 | PASS (worst 1.2422) |
+| Noise still ≈ 6.7 nV | PASS (6.67) |
+| Wake ≤ 150 µs | PASS [MODEL] |
+| afe_seq en_vr_lo_ref_bp | present [RTL] (REF_BYPASS_CYCLES=36) |
+
+GATE=PASS
+

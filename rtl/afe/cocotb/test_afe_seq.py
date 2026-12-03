@@ -5,6 +5,7 @@ from cocotb.triggers import RisingEdge, ClockCycles, ReadOnly
 
 
 BYPASS_CYCLES = 36
+REF_BYPASS_CYCLES = 36
 LODIV_DELAY_CYCLES = 48
 RAMP_STEPS = 16
 RAMP_CYCLES = 864
@@ -39,6 +40,7 @@ async def wake_vr_lo_and_ramp(dut):
     await ReadOnly()
     assert int(dut.en_vco.value) == 1
     assert int(dut.en_vr_lo.value) == 1
+    assert int(dut.en_vr_lo_ref_bp.value) == 1
     assert int(dut.en_vco_bias_bp.value) == 1
     assert int(dut.en_lodiv.value) == 0
 
@@ -46,16 +48,19 @@ async def wake_vr_lo_and_ramp(dut):
         await RisingEdge(dut.clk)
         await ReadOnly()
         assert int(dut.en_vco_bias_bp.value) == 1
+        assert int(dut.en_vr_lo_ref_bp.value) == 1
 
     await RisingEdge(dut.clk)
     await ReadOnly()
     assert int(dut.en_vco_bias_bp.value) == 0
+    assert int(dut.en_vr_lo_ref_bp.value) == 0
 
     # Wait until ramp starts (at LODIV_DELAY) and finishes
     while int(dut.lodiv_ramp_done.value) == 0:
         await RisingEdge(dut.clk)
         await ReadOnly()
         assert int(dut.en_vr_lo.value) == 1
+        assert int(dut.en_vr_lo_ref_bp.value) == 0
 
     assert int(dut.lodiv_ramp_code.value) == RAMP_STEPS - 1
     assert int(dut.en_lodiv.value) == 1
@@ -66,12 +71,13 @@ async def wake_vr_lo_and_ramp(dut):
     await RisingEdge(dut.clk)
     await ReadOnly()
     assert int(dut.en_vr_lo.value) == 0
+    assert int(dut.en_vr_lo_ref_bp.value) == 0
     assert int(dut.en_lodiv.value) == 0
     assert int(dut.lodiv_ramp_code.value) == 0
 
     dut._log.info(
         f"wake OK: ramp {RAMP_STEPS} steps / {RAMP_CYCLES} cycles, "
-        f"en_vr_lo with pll_on"
+        f"en_vr_lo + ref_bp {REF_BYPASS_CYCLES} cyc"
     )
 
 

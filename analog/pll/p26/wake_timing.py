@@ -11,6 +11,11 @@ F_REF_NOM = 36e6
 BYPASS_CYCLES = 36
 T_BYPASS = BYPASS_CYCLES / F_REF_NOM
 
+# VR_LO reference-RC bypass (CMOS TG across Rref); same 36 cycles = 1.00 µs @ 36 MHz.
+# Without bypass, Rref·Cref = 1 MΩ×50 pF → τ=50 µs (too slow for wake).
+REF_BYPASS_CYCLES = 36
+T_REF_BYPASS = REF_BYPASS_CYCLES / F_REF_NOM
+
 # D15: start of stepped LO-current ramp after the bias bypass has opened.
 LODIV_DELAY_CYCLES = 48
 T_LODIV = LODIV_DELAY_CYCLES / F_REF_NOM
