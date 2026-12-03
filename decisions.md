@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-03 — VR_LO output capacitor: 100 pF MOS
+- C_out 100 pF thin-oxide MOS (moscap_n 10 × 30 / 30 µm), Cg 300 pF, Rz 250 Ω accepted [SCH + PDK]: phase margin
+  61.5°, ramp minimum 1.2415 V, S_v 14.62 nV/√Hz at ss / 125 °C, floors there UHF −151.7 / VHF −157.3 dBc/Hz.
+  The earlier 500 pF was needed only for phase margin with the old compensation.
+- Floors re-checked at all corners in P2.7.4d (UHF margin 0.7 dB at ss / 125 °C); MOS gate leakage counted in
+  LO current.
+- Divider supply domains stay separate, starred from the VR_LO output (schematic and layout).
+
 ## 2026-12-03 — VR_LO accepted; output capacitor area
 - VR_LO noise at ≈ 10 nV accepted: floors pass at all corners (worst UHF −154.4 dBc/Hz, 3.4 dB margin; VHF ≥ 9 dB)
   [SCH]. Reference bypass 1.0 µs, open kick 0.19 mV; wake ≤ 150 µs [SCH / RTL / MODEL]. VCO re-confirmed on
