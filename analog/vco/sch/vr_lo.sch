@@ -11,7 +11,7 @@ C {devices/iopin.sym} -200 -160 0 0 {name=en_bp lab=en_bp}
 C {devices/iopin.sym} -200 -200 0 0 {name=en_bpb lab=en_bpb}
 C {devices/iopin.sym} -200 -240 0 0 {name=gnd lab=gnd}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=vr_lo_lownoise_ib60}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=vr_lo_cout100_mos_cg300}
 C {devices/res.sym} 0 0 0 0 {name=rref
 value=1000000.0
 m=1
@@ -217,7 +217,7 @@ C {devices/lab_pin.sym} 460 210 0 0 {name=p47 sig_type=std_logic lab=vin}
 N 460 240 460 240 {lab=vin}
 C {devices/lab_pin.sym} 460 240 0 0 {name=p48 sig_type=std_logic lab=vin}
 C {devices/res.sym} 660 240 0 0 {name=rz
-value=1000.0
+value=250.0
 m=1
 footprint=1206
 device=resistor
@@ -228,7 +228,7 @@ C {devices/lab_pin.sym} 660 210 0 0 {name=p49 sig_type=std_logic lab=vg}
 N 660 270 660 270 {lab=ncg}
 C {devices/lab_pin.sym} 660 270 0 0 {name=p50 sig_type=std_logic lab=ncg}
 C {devices/capa.sym} 880 240 0 0 {name=cg
-value=1.5e-10
+value=3e-10
 m=1
 footprint=1206
 device=capacitor
@@ -238,19 +238,123 @@ N 880 210 880 210 {lab=ncg}
 C {devices/lab_pin.sym} 880 210 0 0 {name=p51 sig_type=std_logic lab=ncg}
 N 880 270 880 270 {lab=gnd}
 C {devices/lab_pin.sym} 880 270 0 0 {name=p52 sig_type=std_logic lab=gnd}
-C {sg13g2_pr/cap_rfcmim.sym} 1100 240 0 0 {name=xout
-model=cap_rfcmim
-lvs_model=rfcmim
-w=5.773500e-04
-l=5.773500e-04
-wfeed=5.0e-6
+C {sg13g2_pr/moscap_n.sym} 1100 240 0 0 {name=xout0
+w=3.000000e-05
+l=3.000000e-05
 m=1
 mm_ok=1
+model=sg13_moscap_n
 spiceprefix=X
 }
-N 1100 210 1100 210 {lab=vout}
-C {devices/lab_pin.sym} 1100 210 0 0 {name=p53 sig_type=std_logic lab=vout}
-N 1100 270 1100 270 {lab=gnd}
-C {devices/lab_pin.sym} 1100 270 0 0 {name=p54 sig_type=std_logic lab=gnd}
-N 1070 240 1070 240 {lab=gnd}
-C {devices/lab_pin.sym} 1070 240 0 0 {name=p55 sig_type=std_logic lab=gnd}
+N 1100 240 1100 240 {lab=vout}
+C {devices/lab_pin.sym} 1100 240 0 0 {name=p53 sig_type=std_logic lab=vout}
+N 1100 300 1100 300 {lab=gnd}
+C {devices/lab_pin.sym} 1100 300 0 0 {name=p54 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 0 360 0 0 {name=xout1
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 0 360 0 360 {lab=vout}
+C {devices/lab_pin.sym} 0 360 0 0 {name=p55 sig_type=std_logic lab=vout}
+N 0 420 0 420 {lab=gnd}
+C {devices/lab_pin.sym} 0 420 0 0 {name=p56 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 220 360 0 0 {name=xout2
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 220 360 220 360 {lab=vout}
+C {devices/lab_pin.sym} 220 360 0 0 {name=p57 sig_type=std_logic lab=vout}
+N 220 420 220 420 {lab=gnd}
+C {devices/lab_pin.sym} 220 420 0 0 {name=p58 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 440 360 0 0 {name=xout3
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 440 360 440 360 {lab=vout}
+C {devices/lab_pin.sym} 440 360 0 0 {name=p59 sig_type=std_logic lab=vout}
+N 440 420 440 420 {lab=gnd}
+C {devices/lab_pin.sym} 440 420 0 0 {name=p60 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 660 360 0 0 {name=xout4
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 660 360 660 360 {lab=vout}
+C {devices/lab_pin.sym} 660 360 0 0 {name=p61 sig_type=std_logic lab=vout}
+N 660 420 660 420 {lab=gnd}
+C {devices/lab_pin.sym} 660 420 0 0 {name=p62 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 880 360 0 0 {name=xout5
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 880 360 880 360 {lab=vout}
+C {devices/lab_pin.sym} 880 360 0 0 {name=p63 sig_type=std_logic lab=vout}
+N 880 420 880 420 {lab=gnd}
+C {devices/lab_pin.sym} 880 420 0 0 {name=p64 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 1100 360 0 0 {name=xout6
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 1100 360 1100 360 {lab=vout}
+C {devices/lab_pin.sym} 1100 360 0 0 {name=p65 sig_type=std_logic lab=vout}
+N 1100 420 1100 420 {lab=gnd}
+C {devices/lab_pin.sym} 1100 420 0 0 {name=p66 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 0 480 0 0 {name=xout7
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 0 480 0 480 {lab=vout}
+C {devices/lab_pin.sym} 0 480 0 0 {name=p67 sig_type=std_logic lab=vout}
+N 0 540 0 540 {lab=gnd}
+C {devices/lab_pin.sym} 0 540 0 0 {name=p68 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 220 480 0 0 {name=xout8
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 220 480 220 480 {lab=vout}
+C {devices/lab_pin.sym} 220 480 0 0 {name=p69 sig_type=std_logic lab=vout}
+N 220 540 220 540 {lab=gnd}
+C {devices/lab_pin.sym} 220 540 0 0 {name=p70 sig_type=std_logic lab=gnd}
+C {sg13g2_pr/moscap_n.sym} 440 480 0 0 {name=xout9
+w=3.000000e-05
+l=3.000000e-05
+m=1
+mm_ok=1
+model=sg13_moscap_n
+spiceprefix=X
+}
+N 440 480 440 480 {lab=vout}
+C {devices/lab_pin.sym} 440 480 0 0 {name=p71 sig_type=std_logic lab=vout}
+N 440 540 440 540 {lab=gnd}
+C {devices/lab_pin.sym} 440 540 0 0 {name=p72 sig_type=std_logic lab=gnd}

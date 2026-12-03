@@ -21,6 +21,7 @@ PINS = {
     "nmos": {"D": (20, -30), "G": (-20, 0), "S": (20, 30), "B": (20, 0)},
     "pmos": {"D": (20, 30), "G": (-20, 0), "S": (20, -30), "B": (20, 0)},
     "mim": {"c0": (0, -30), "c1": (0, 30), "bn": (-30, 0)},
+    "moscap_n": {"G": (0, 0), "SUB": (0, 60)},
     "svaricap": {"G2": (-40, 0), "NW": (0, -30), "G1": (40, 0)},
     "res": {"p": (0, -30), "m": (0, 30)},
     "rhigh": {"P": (0, -30), "M": (0, 30)},
@@ -232,6 +233,25 @@ class Sch:
             ox, oy = PINS["capa"][pin]
             self._lab(x + ox, y + oy, net)
         self.devices.append(DeviceRec("capa", name, [a, b], {"c": str(c)}))
+
+    def moscap_n(self, name, g, sub, w="30.0u", l="30.0u", m=1):
+        """Thin-ox NMOS capacitor (gate–sub). PDK PCell max W/L 30 µm."""
+        x, y = self._slot()
+        wu = float(str(w).rstrip("u")) * 1e-6
+        lu = float(str(l).rstrip("u")) * 1e-6
+        self.lines.append(
+            f"C {{sg13g2_pr/moscap_n.sym}} {x:g} {y:g} 0 0 {{name={name}\n"
+            f"w={wu:.6e}\nl={lu:.6e}\nm={int(m)}\nmm_ok=1\n"
+            f"model=sg13_moscap_n\nspiceprefix=X\n}}\n"
+        )
+        for pin, net in (("G", g), ("SUB", sub)):
+            ox, oy = PINS["moscap_n"][pin]
+            self._lab(x + ox, y + oy, net)
+        self.devices.append(DeviceRec(
+            "moscap_n", name, [g, sub],
+            {"w": f"{float(str(w).rstrip('u')):.3f}u",
+             "l": f"{float(str(l).rstrip('u')):.3f}u",
+             "m": str(int(m)), "model": "sg13_moscap_n"}))
 
     def ind(self, name, a, b, l):
         x, y = self._slot()

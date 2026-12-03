@@ -51,6 +51,10 @@ def vacask_line(d):
         # 2-terminal [PDK vacask cap_cmim]
         return (f"{d.name} ({n}) cap_cmim "
                 f"w={d.params['w']} l={d.params['l']}\n")
+    if d.kind == "moscap_n":
+        return (f"{d.name} ({n}) sg13_moscap_n "
+                f"w={d.params['w']} l={d.params['l']} "
+                f"m={d.params.get('m', '1')}\n")
     if d.kind == "svaricap":
         return (f"{d.name} ({n}) {d.params['model']} "
                 f"w={d.params['w']} l={d.params['l']} nx={d.params['nx']}\n")
@@ -76,6 +80,7 @@ include "sg13g2_vacask_common.lib"
 include "cornerMOSlv.lib" section=mos_tt
 include "cornerMOShv.lib" section=mos_tt
 include "cornerCAP.lib" section=cap_typ
+include "cornerMOSCAP.lib" section=moscap_tt
 load "resistor.osdi"
 load "capacitor.osdi"
 load "inductor.osdi"
@@ -397,17 +402,19 @@ def gen_vr_lo(params=None):
     mir_ng = p.get("mir_ng", 25)
     ib = p.get("ib", 60e-6)
     cfb = p.get("cfb", 100e-12)
-    cout = p.get("cout", 500e-12)
-    cg = p.get("cg", 150e-12)
-    rz = p.get("rz", 1000.0)
+    # Defaults = Cout-minimize pick [SCH]: 100 pF MOS / Cg=300 / Rz=250
+    cout = p.get("cout", 100e-12)
+    cg = p.get("cg", 300e-12)
+    rz = p.get("rz", 250.0)
     rref = p.get("rref", 1e6)
     cref = p.get("cref", 50e-12)
+    n_cout = int(p.get("n_tiles", 10))  # moscap_n 30/30 tiles [PDK]
     sw_w, sw_l, sw_ng = 10.0, 0.13, 4
 
     sch = Sch("vr_lo", os.path.join(HERE, "vr_lo.sch"))
     for port in ("vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"):
         sch.iopin(port)
-    sch.title("vr_lo_lownoise_ib60")
+    sch.title("vr_lo_cout100_mos_cg300")
     # Reference RC + CMOS TG bypass (body=source)
     sch.res("rref", "nref0", "vref", rref)
     sch.capa("cref", "vref", "gnd", cref)
@@ -433,8 +440,9 @@ def gen_vr_lo(params=None):
              f"{mir_w}u", "2u", mir_ng)
     sch.res("rz", "vg", "ncg", rz)
     sch.capa("cg", "ncg", "gnd", cg)
-    sc = math.sqrt(cout * 1e15 / CAP_AREA)
-    sch.mim("xout", "vout", "gnd", "gnd", f"{sc:.3f}u", f"{sc:.3f}u")
+    # Cout: thin-ox moscap_n array (decoupling at DC V_LO) [PDK/SCH build]
+    for i in range(n_cout):
+        sch.moscap_n(f"xout{i}", "vout", "gnd", "30.0u", "30.0u", m=1)
     sch.write()
     write_sym(os.path.join(HERE, "vr_lo.sym"), "vr_lo",
               ["vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"])

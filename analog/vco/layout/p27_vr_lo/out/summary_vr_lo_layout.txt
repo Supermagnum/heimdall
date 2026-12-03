@@ -1,0 +1,15 @@
+VR_LO layout summary [GDS]
+gds=/foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.gds
+area_mm2=0.1158
+spice_ports=vin vout nref0 en_bp en_bpb gnd
+extracted_ports=en_bp|en_bpb|nref0 gnd nb vin vout
+drc_non_density='M1.b', 'M2.b', 'V2.b'
+DRC=FAIL
+KLayout_LVS=FAIL
+netgen=FAIL
+fingers=PASS
+render=PASS
+die_margin_check=HAND (~15.9% margin; 0.1144 mm2 vs 0.10 HAND LDO)
+lvs_blocker=en_bp/en_bpb|nref0 extract merge; en not promoted top; m3/m4 missing extract
+drc_blocker=M1.b M2.b V2.b (via23 taps, gate Cont/M1, M2 spacing)
+fixes=west en north-bus; mb/mt nb hook; spice cmim 5.71/8.10/14.08u; rf154u; mpib

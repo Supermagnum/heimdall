@@ -3,6 +3,7 @@ include "sg13g2_vacask_common.lib"
 include "cornerMOSlv.lib" section=mos_tt
 include "cornerMOShv.lib" section=mos_tt
 include "cornerCAP.lib" section=cap_typ
+include "cornerMOSCAP.lib" section=moscap_tt
 load "resistor.osdi"
 load "capacitor.osdi"
 load "inductor.osdi"
@@ -27,6 +28,15 @@ m1 (d1 mid t 0) sg13_lv_nmos w=400.0u l=2u ng=80
 m2 (vg vref t 0) sg13_lv_nmos w=400.0u l=2u ng=80
 m3 (d1 d1 vin vin) sg13_lv_pmos w=200.0u l=2u ng=25
 m4 (vg d1 vin vin) sg13_lv_pmos w=200.0u l=2u ng=25
-rz (vg ncg) resistor r=1000.0
-cg (ncg 0) capacitor c=1.5e-10
-xout (vout 0 0) cap_rfcmim w=577.350u l=577.350u
+rz (vg ncg) resistor r=250.0
+cg (ncg 0) capacitor c=3e-10
+xout0 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout1 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout2 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout3 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout4 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout5 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout6 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout7 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout8 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout9 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1

@@ -21,8 +21,17 @@ Xm1 d1 mid t gnd sg13_lv_nmos w=400.0u l=2u ng=80 m=1 mm_ok=1
 Xm2 vg vref t gnd sg13_lv_nmos w=400.0u l=2u ng=80 m=1 mm_ok=1
 Xm3 d1 d1 vin vin sg13_lv_pmos w=200.0u l=2u ng=25 m=1 mm_ok=1
 Xm4 vg d1 vin vin sg13_lv_pmos w=200.0u l=2u ng=25 m=1 mm_ok=1
-rz vg ncg 1000.0
-cg ncg gnd 1.5e-10
-Xxout vout gnd gnd cap_rfcmim w=5.773500e-04 l=5.773500e-04 wfeed=5.0e-6 m=1 mm_ok=1
+rz vg ncg 250.0
+cg ncg gnd 3e-10
+Xxout0 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout1 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout2 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout3 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout4 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout5 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout6 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout7 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout8 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
+Xxout9 vout gnd sg13_moscap_n w=3.000000e-05 l=3.000000e-05 m=1 mm_ok=1
 **.ends
 .end
