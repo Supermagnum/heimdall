@@ -384,6 +384,69 @@ def gen_ldo():
     return sch
 
 
+def gen_vr_lo(params=None):
+    """VR_LO low-noise divider LDO [SCH accepted ≈10 nV / ib=60 µA].
+
+    Ports: vin (VBAT), vout (divider rail), nref0 (ideal/bandgap ref before
+    Rref), en_bp / en_bpb (CMOS TG across Rref), gnd.
+    """
+    p = params or {}
+    pair_w = p.get("pair_w", 400)
+    pair_ng = p.get("pair_ng", 80)
+    mir_w = p.get("mir_w", 200)
+    mir_ng = p.get("mir_ng", 25)
+    ib = p.get("ib", 60e-6)
+    cfb = p.get("cfb", 100e-12)
+    cout = p.get("cout", 500e-12)
+    cg = p.get("cg", 150e-12)
+    rz = p.get("rz", 1000.0)
+    rref = p.get("rref", 1e6)
+    cref = p.get("cref", 50e-12)
+    sw_w, sw_l, sw_ng = 10.0, 0.13, 4
+
+    sch = Sch("vr_lo", os.path.join(HERE, "vr_lo.sch"))
+    for port in ("vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"):
+        sch.iopin(port)
+    sch.title("vr_lo_lownoise_ib60")
+    # Reference RC + CMOS TG bypass (body=source)
+    sch.res("rref", "nref0", "vref", rref)
+    sch.capa("cref", "vref", "gnd", cref)
+    sch.nmos("mn_bp", "nref0", "en_bp", "vref", "vref",
+             f"{sw_w}u", f"{sw_l}u", sw_ng)
+    sch.pmos("mp_bp", "nref0", "en_bpb", "vref", "vref",
+             f"{sw_w}u", f"{sw_l}u", sw_ng)
+    # Error amp + pass
+    sch.pmos("mp", "vout", "vg", "vin", "vin", "200u", "0.13u", 40)
+    sch.res("rf1", "vout", "mid", 200e3)
+    sch.res("rf2", "mid", "gnd", 200e3)
+    sch.capa("cfb", "vout", "mid", cfb)
+    sch.isrc("ib", "vin", "nb", ib)
+    sch.nmos("mb", "nb", "nb", "gnd", "gnd", "4u", "2u", 2)
+    sch.nmos("mt", "t", "nb", "gnd", "gnd", "8u", "2u", 2)
+    sch.nmos("m1", "d1", "mid", "t", "gnd",
+             f"{pair_w}u", "2u", pair_ng)
+    sch.nmos("m2", "vg", "vref", "t", "gnd",
+             f"{pair_w}u", "2u", pair_ng)
+    sch.pmos("m3", "d1", "d1", "vin", "vin",
+             f"{mir_w}u", "2u", mir_ng)
+    sch.pmos("m4", "vg", "d1", "vin", "vin",
+             f"{mir_w}u", "2u", mir_ng)
+    sch.res("rz", "vg", "ncg", rz)
+    sch.capa("cg", "ncg", "gnd", cg)
+    sc = math.sqrt(cout * 1e15 / CAP_AREA)
+    sch.mim("xout", "vout", "gnd", "gnd", f"{sc:.3f}u", f"{sc:.3f}u")
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo.sym"), "vr_lo",
+              ["vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"])
+    # VACASK netlist for equiv
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo.vacask"),
+        'parameters title="vr_lo"',
+        sch.devices,
+    )
+    return sch
+
+
 def gen_vco_top(rng, blocks):
     """Hierarchical VCO top: leaf symbols wired by net name (P2.7.2a).
 

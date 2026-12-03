@@ -1,0 +1,48 @@
+# VR_LO area / die re-total [HAND] — STOP before layout
+
+Accepted ib=60 µA low-noise VR_LO (Cout=500 pF, Cfb=100 pF, large pair).
+xschem + SVG/PDF: `analog/vco/sch/vr_lo.*` EXPORT=PASS [TOOL].
+
+## Area [HAND]
+
+MIM density 1.5 fF/µm² [DS/prior].
+
+| Piece | mm² |
+|---|---:|
+| Cout 500 pF MIM | **0.333** |
+| Cg 150 pF (if MIM) | 0.100 |
+| Cfb 100 pF (if MIM) | 0.067 |
+| Input pair 400u×80 ×2 | 0.192 |
+| Mirrors 200u×25 ×2 | 0.030 |
+| Pass + TG + bias | ≈ 0.002 |
+| Routing / wells (allowance) | ≈ 0.02 |
+| **VR_LO total (conservative)** | **≈ 0.74** |
+| **VR_LO (Cout MIM + MOS only)** | **≈ 0.56** |
+
+## Die [HAND]
+
+Prior both-band pack ≈ **5.24 mm²**, die 2.5×2.5 = 6.25 mm², margin ≈ **16 %** ≥ 15 % [GDS].
+
+| Case | Content mm² | Margin |
+|---|---:|---:|
+| Prior (no VR_LO) | 5.24 | 16 % |
+| + Cout MIM only | 5.57 | **10.9 %** |
+| + Cout + MOS | 5.80 | **7.2 %** |
+| + full conservative | 5.98 | **4.3 %** |
+
+All cases with the accepted Cout=500 pF **miss** the ≥ 15 % die margin [HAND].
+
+## Gate
+
+| Check | Result |
+|---|---|
+| xschem + SVG/PDF | PASS [TOOL] |
+| Die margin ≥ 15 % with VR_LO | **FAIL** [HAND] |
+
+**GATE=STOP_DIE** — do not start VR_LO layout / tops rewire / P2.7.4d until the owner
+picks an option:
+
+1. Shrink Cout (re-check PM / ramp / noise) to restore ≥ 15 % margin.
+2. Grow the die (break the 2.5×2.5 pack assumption).
+3. Accept < 15 % margin (owner waiver).
+4. Move Cout off MIM (e.g. MOScap denser) and re-estimate.
