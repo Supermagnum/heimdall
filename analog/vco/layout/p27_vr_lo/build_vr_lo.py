@@ -91,6 +91,11 @@ class B:
             cell.shapes(self.m1pin).insert(pya.DBox(x - 0.2, y - 0.2, x + 0.2, y + 0.2))
             cell.shapes(self.m1txt).insert(pya.DText(name, pya.DTrans(x, y)))
 
+    def pin_tm1(self, cell, x, y, name):
+        cell.shapes(self.tm1).insert(pya.DBox(x - 0.8, y - 0.8, x + 0.8, y + 0.8))
+        cell.shapes(self.tm1pin).insert(pya.DBox(x - 0.4, y - 0.4, x + 0.4, y + 0.4))
+        cell.shapes(self.tm1txt).insert(pya.DText(name, pya.DTrans(x, y)))
+
     def box_m1(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m1).insert(pya.DBox(
             min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
@@ -216,53 +221,114 @@ class B:
         c.shapes(self.cont).insert(pya.DBox(cx - 0.08, cy - 0.08, cx + 0.08, cy + 0.08))
         self.box_m1(c, cx - 0.20, cy - 0.20, cx + 0.20, cy + 0.20)
 
-    def _hook_nmos(self, c, vs12, cid, t, bb, y_src, y_drain, gate_pin, gate_y,
-                   split_drain=False, gate_label=True):
+    def _hook_nmos(self, c, vs12, vs23, cid, t, bb, y_src, y_drain, gate_pin,
+                   gate_y, split_drain=False, gate_label=True):
+        """S/D hooks. Long verticals on M3 — M1/M2 drops through rref Y
+        shorted nref0|vref [TOOL]."""
         cols = self.m1_cols(cid, t)
         dr, sr = self._route_mos_sd(c, cols, True)
+        ab = self.activ_bottom(cid, t)
+        at = self.activ_top(cid, t)
+
+        def via23(x, y):
+            e = 0.45
+            self.box_m2(c, x - e, y - e, x + e, y + e)
+            self.box_m3(c, x - e, y - e, x + e, y + e)
+            self.place(c, vs23, x, y)
+
+        def rise_m3(cx, y_dev, y_bus):
+            self._via12(c, vs12, cx, y_dev)
+            via23(cx, y_dev)
+            self.box_m3(c, cx - 0.25, min(y_dev, y_bus) - 0.10,
+                        cx + 0.25, max(y_dev, y_bus) + 0.40)
+            via23(cx, y_bus)
+            self.box_m2(c, cx - 0.30, y_bus - 0.30, cx + 0.30, y_bus + 0.30)
+
+        y_sstub = ab - 0.80
         for col in sr:
-            self.box_m1(c, col.left, y_src, col.right, col.bottom)
-        self.box_m1(c, sr[0].left, y_src, sr[-1].right, y_src + 0.40)
+            self.box_m1(c, col.left, y_sstub, col.right, col.bottom + 0.05)
+        self.box_m1(c, sr[0].left, y_sstub, sr[-1].right, y_sstub + 0.40)
+        n_via = max(1, len(sr) // 8)
+        for i in range(n_via):
+            col = sr[i * len(sr) // n_via]
+            cx = 0.5 * (col.left + col.right)
+            rise_m3(cx, y_sstub + 0.20, y_src + 0.20)
+        self.box_m2(c, sr[0].left, y_src, sr[-1].right, y_src + 0.40)
         if split_drain:
-            for col in dr:
+            n_via_d = max(1, len(dr) // 8)
+            for i in range(n_via_d):
+                col = dr[i * len(dr) // n_via_d]
                 cx = 0.5 * (col.left + col.right)
                 yv = col.top - 0.15
                 self.box_m1(c, cx - 0.28, yv - 0.20, cx + 0.28, yv + 0.20)
-                self._via12(c, vs12, cx, yv)
-                self.box_m2(c, cx - 0.28, yv - 0.15, cx + 0.28, y_drain + 0.35)
+                rise_m3(cx, yv, y_drain + 0.20)
+            self.box_m2(c, dr[0].left, y_drain, dr[-1].right, y_drain + 0.40)
         else:
+            y_dstub = at + 0.80
             for col in dr:
-                self.box_m1(c, col.left, y_drain, col.right, col.top)
-            self.box_m1(c, dr[0].left, y_drain, dr[-1].right, y_drain + 0.40)
+                self.box_m1(c, col.left, col.top - 0.05, col.right, y_dstub + 0.40)
+            self.box_m1(c, dr[0].left, y_dstub, dr[-1].right, y_dstub + 0.40)
+            n_via_d = max(1, len(dr) // 8)
+            for i in range(n_via_d):
+                col = dr[i * len(dr) // n_via_d]
+                cx = 0.5 * (col.left + col.right)
+                rise_m3(cx, y_dstub + 0.20, y_drain + 0.20)
+            self.box_m2(c, dr[0].left, y_drain, dr[-1].right, y_drain + 0.40)
         gates = self.poly_gates(cid, t)
-        at = self.activ_top(cid, t)
-        ab = self.activ_bottom(cid, t)
         al = self.activ_left(cid, t)
         gxy = self._gate_west(c, gates, at, ab, al, gate_pin, gate_y,
                               label=gate_label)
         return dr, sr, gxy
 
-    def _hook_pmos(self, c, vs12, cid, t, bb, y_vin, y_drain, gate_pin, gate_y,
-                   gate_label=True):
+    def _hook_pmos(self, c, vs12, vs23, cid, t, bb, y_vin, y_drain, gate_pin,
+                   gate_y, gate_label=True):
+        """PMOS S/D; vias off-Activ on remote buses (dense 0.13 µm fingers
+        short S↔D via Via12 pads → vin|vout on pass) [TOOL]."""
         cols = self.m1_cols(cid, t)
         dr, sr = self._route_mos_sd(c, cols, True)
-        for col in sr:
-            self.box_m1(c, col.left, col.top - 0.05, col.right, y_vin + 0.40)
-        self.box_m1(c, sr[0].left, y_vin, sr[-1].right, y_vin + 0.40)
-        for col in dr:
-            self.box_m1(c, col.left, y_drain, col.right, col.top)
-        self.box_m1(c, dr[0].left, y_drain, dr[-1].right, y_drain + 0.40)
-        px = 0.5 * (dr[0].left + dr[-1].right)
-        self._via12(c, vs12, px, y_drain + 0.20)
-        gates = self.poly_gates(cid, t)
         at = self.activ_top(cid, t)
         ab = self.activ_bottom(cid, t)
         al = self.activ_left(cid, t)
+        ar = max(col.right for col in cols)
+
+        def via23(x, y):
+            e = 0.45
+            self.box_m2(c, x - e, y - e, x + e, y + e)
+            self.box_m3(c, x - e, y - e, x + e, y + e)
+            self.place(c, vs23, x, y)
+
+        # Source: M1 north to stub, bus west of device, Via12+M3 to y_vin
+        y_sstub = at + 1.20
+        for col in sr:
+            self.box_m1(c, col.left, col.top - 0.05, col.right, y_sstub + 0.40)
+        self.box_m1(c, sr[0].left, y_sstub, sr[-1].right, y_sstub + 0.40)
+        sx = al - 2.0
+        self.box_m1(c, sx - 0.30, y_sstub, sr[0].left + 0.05, y_sstub + 0.40)
+        self._via12(c, vs12, sx, y_sstub + 0.20)
+        via23(sx, y_sstub + 0.20)
+        # No M3 drop at sx through y_vout — vout m3h across the device
+        # shorted vin|vout [TOOL]. Join routes west at y_sstub then down.
+        self.box_m3(c, sx - 0.25, y_sstub, sx + 0.25, y_sstub + 0.40)
+        # Drain: M1 to east stub, Via12 only east of Activ
+        y_dstub = ab - 1.20 if y_drain < ab else at + 1.20
+        d_col = dr[-1]
+        if y_drain < ab:
+            self.box_m1(c, d_col.left, y_dstub, d_col.right, d_col.bottom + 0.05)
+        else:
+            self.box_m1(c, d_col.left, d_col.top - 0.05, d_col.right, y_dstub + 0.40)
+        dx = ar + 2.0
+        self.box_m1(c, d_col.right - 0.05, y_dstub, dx + 0.30, y_dstub + 0.40)
+        self._via12(c, vs12, dx, y_dstub + 0.20)
+        self.box_m2(c, dx - 0.28, min(y_dstub, y_drain) - 0.10,
+                    dx + 0.28, max(y_dstub, y_drain) + 0.40)
+        self.box_m2(c, dx - 0.30, y_drain, dx + 0.30, y_drain + 0.40)
+        gates = self.poly_gates(cid, t)
         gxy = self._gate_west(c, gates, at, ab, al, gate_pin, gate_y,
                               label=gate_label)
         return dr, sr, gxy
 
     def _place_cmim_gnd(self, c, vs5, cid, t, sig_pin, y_gnd):
+        """Bottom plate → M5/M1 gnd; signal plate pin on TM1 [p272b_det]."""
         def lyr_boxes(layer):
             out = []
             for s in self.ly.cell(cid).shapes(layer).each():
@@ -281,13 +347,14 @@ class B:
         self.box_m1(c, bb_vs.left - 0.1, bb_vs.bottom - 0.3,
                     bb_vs.right + 0.1, bb_vs.top + 0.1)
         cx = 0.5 * (tm.left + tm.right)
-        y_sig = tm.bottom - 1.5
+        y_sig = tm.bottom - 5.0
         c.shapes(self.tm1).insert(pya.DBox(
-            cx - 0.9, y_sig - 0.5, cx + 0.9, tm.bottom + 0.5))
-        self.pin_m1(c, cx, y_sig, sig_pin)
-        return mx, y_vs
+            cx - 1.5, y_sig - 1.0, cx + 1.5, tm.bottom + 2.0))
+        self.pin_tm1(c, cx, y_sig, sig_pin)
+        return mx, y_vs, (cx, y_sig)
 
-    def _place_cmim_diff(self, c, vs5, cid, t, pin_a, pin_b, y_gnd):
+    def _place_cmim_series(self, c, vs5, cid, t, pin_bot, pin_top):
+        """Series cmim: M5 = pin_bot, TM1 = pin_top. No gnd tie [SCH Cfb]."""
         def lyr_boxes(layer):
             out = []
             for s in self.ly.cell(cid).shapes(layer).each():
@@ -295,27 +362,24 @@ class B:
                     out.append(s.bbox().transformed(t).to_dtype(self.ly.dbu))
             return out
 
-        tms = lyr_boxes(self.tm1)
         m5 = max(lyr_boxes(self.m5), key=lambda b: (b.right - b.left) * (b.top - b.bottom))
-        tm_l = min(tms, key=lambda b: b.left)
-        tm_r = max(tms, key=lambda b: b.right)
+        tm = max(lyr_boxes(self.tm1), key=lambda b: (b.right - b.left) * (b.top - b.bottom))
         mx = 0.5 * (m5.left + m5.right)
-        y_vs = m5.bottom - 1.5
-        bb_vs, _ = self.place(c, vs5, mx, y_vs)
+        y_bot = m5.bottom - 1.5
+        bb_vs, _ = self.place(c, vs5, mx, y_bot)
         self.box_m5(c, min(bb_vs.left, m5.left),
                     min(bb_vs.bottom, m5.bottom) - 0.2,
                     max(bb_vs.right, m5.right), m5.bottom + 0.3)
         self.box_m1(c, bb_vs.left - 0.1, bb_vs.bottom - 0.3,
                     bb_vs.right + 0.1, bb_vs.top + 0.1)
-        pa_x = 0.5 * (tm_l.left + tm_l.right)
-        pb_x = 0.5 * (tm_r.left + tm_r.right)
-        py = min(tm_l.bottom, tm_r.bottom) - 1.0
-        top = max(tm_l.top, tm_r.top)
+        self.pin_m1(c, mx, y_bot - 0.8, pin_bot)
+        self.box_m1(c, mx - 0.30, y_bot - 1.0, mx + 0.30, y_bot + 0.2)
+        cx = 0.5 * (tm.left + tm.right)
+        y_top = tm.bottom - 5.0
         c.shapes(self.tm1).insert(pya.DBox(
-            pa_x - 0.9, py - 0.5, pb_x + 0.9, top + 0.5))
-        self.pin_m1(c, pa_x, py, pin_a)
-        self.pin_m1(c, pb_x, py, pin_b)
-        return mx, y_vs
+            cx - 1.5, y_top - 1.0, cx + 1.5, tm.bottom + 2.0))
+        self.pin_tm1(c, cx, y_top, pin_top)
+        return (mx, y_bot), (cx, y_top)
 
     def _rhigh_terms(self, cid, t):
         boxes = []
@@ -331,6 +395,10 @@ class B:
         c = self.ly.create_cell("vr_lo")
         vs12 = self.pcell("via_stack", {
             "b_layer": "Metal1", "t_layer": "Metal2",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
             "vn_columns": 1, "vn_rows": 1,
         })
         vs5 = self.pcell("via_stack", {
@@ -356,7 +424,9 @@ class B:
         y_en_bp = 86.0
         y_en_bpb = 90.0
         gap = 6.0
-        x = 8.0
+        # Ref/TG/bias west of the input pair — pair M1/M2/M3 verticals at
+        # x≈0…40 crossed rref and shorted nref0|vref [TOOL].
+        x = -90.0
         # Net-group filter for join bisect [POWER_DROPS-style]: all|none|comma list
         join = os.environ.get("JOIN_GROUPS", "all").strip().lower()
         groups = set() if join in ("all", "") else (
@@ -382,46 +452,75 @@ class B:
         rleft, rright = self._rhigh_terms(rref, tr)
         # No tall M1 on rref ends — Via1 + M2 in nref0/bias joins (tall M1
         # bridged into TG → nref0|vref) [TOOL].
-        cref_gnd = self._place_cmim_gnd(c, vs5, cref, tc, "vref", y_gnd)
+        cref_gx, cref_gy, cref_sig = self._place_cmim_gnd(
+            c, vs5, cref, tc, "vref", y_gnd)
 
-        # TG switches — place low so Activ top stays below y_nref drain bus
-        x = bb_c.right + gap
+        # TG switches — place low so Activ top stays below y_nref drain bus.
+        # Gap nmos↔pmos ≥ 8 µm: pmos Cont at al−3.2 was landing on nmos
+        # Activ/M1 when gap was 2 µm → en_bp|en_bpb [TOOL geometry].
+        x = bb_c.right + gap + 4.0
         sw = self.pcell("nmos", {"w": "10.0u", "l": "0.13u", "ng": 4, "m": 1, **nog})
         swp = self.pcell("pmos", {"w": "10.0u", "l": "0.13u", "ng": 4, "m": 1, **nog})
         sloc = self.ly.cell(sw).bbox().to_dtype(self.ly.dbu)
         y_tg = 28.0  # Activ clear of y_nref=50 [TOOL]
         bb_n, tn = self.place(c, sw, x - sloc.left, y_tg - sloc.bottom)
-        x = bb_n.right + 2.0
+        x = bb_n.right + 8.0
         bb_p, tp = self.place(c, swp, x - sloc.left, y_tg - sloc.bottom)
-        # TG: Via1 only on outermost S and D fingers — adjacent finger Via2
-        # pads were merging S↔D → nref0|vref and en|vref [TOOL bisect].
-        def hook_tg(cid, trans, gate_name, y_gate_pin):
+        # TG S/D: single-finger taps only (no full-width strap). Via12 off
+        # Activ. Gate Cont on outer side (west of nmos / east of pmos).
+        def hook_tg(cid, trans, gate_name, y_gate_pin, cont_east=False):
             cols = self.m1_cols(cid, trans)
             dr, sr = self._route_mos_sd(c, cols, True)
             at = self.activ_top(cid, trans)
             ab = self.activ_bottom(cid, trans)
             al = self.activ_left(cid, trans)
-            for col in sr:
-                self.box_m1(c, col.left + 0.08, col.bottom - 0.05,
-                            col.right - 0.08, col.bottom + 0.35)
-            for col in dr:
-                self.box_m1(c, col.left + 0.08, col.top - 0.35,
-                            col.right - 0.08, col.top + 0.05)
-            # One source via (west-most), one drain via (east-most)
-            s_col, d_col = sr[0], dr[-1]
-            sx = 0.5 * (s_col.left + s_col.right)
-            dx = 0.5 * (d_col.left + d_col.right)
-            self._via12(c, vs12, sx, s_col.bottom + 0.15)
-            self._via12(c, vs12, dx, d_col.top - 0.15)
-            gxy = self._gate_west(c, self.poly_gates(cid, trans), at, ab, al,
-                                  gate_name, y_gate_pin, label=False)
-            return dr, sr, gxy, (sx, s_col.bottom + 0.15), (dx, d_col.top - 0.15)
-
+            ar = max(col.right for col in cols)
+            y_sbus = ab - 1.50
+            y_dbus = at + 1.50
+            # Source: west-most source finger → south bus stub → via west
+            s_col = sr[0]
+            self.box_m1(c, s_col.left, y_sbus, s_col.right, s_col.bottom + 0.05)
+            sx = al - 2.0
+            self.box_m1(c, sx - 0.25, y_sbus, s_col.left + 0.05, y_sbus + 0.40)
+            self._via12(c, vs12, sx, y_sbus + 0.20)
+            # Drain: east-most drain finger → north stub → via east
+            d_col = dr[-1]
+            self.box_m1(c, d_col.left, d_col.top - 0.05, d_col.right, y_dbus + 0.40)
+            dx = ar + 2.0
+            self.box_m1(c, d_col.right - 0.05, y_dbus, dx + 0.25, y_dbus + 0.40)
+            self._via12(c, vs12, dx, y_dbus + 0.20)
+            # Gate Cont on outer face, well clear of S/D vias
+            gates = self.poly_gates(cid, trans)
+            g0, g1 = gates[0], gates[-1]
+            y0, y1 = at + 0.08, at + 0.55
+            c.shapes(self.poly).insert(pya.DBox(g0.left, y0, g1.right, y1))
+            for g in gates:
+                gx = 0.5 * (g.left + g.right)
+                half = 0.5 * (g.right - g.left)
+                c.shapes(self.poly).insert(
+                    pya.DBox(gx - half, g.top - 0.05, gx + half, y1))
+            if cont_east:
+                x_g = ar + 5.0
+                c.shapes(self.poly).insert(
+                    pya.DBox(g1.right - 0.05, y0, x_g + 0.20, y1))
+            else:
+                # Further west of source via at al−2.0 — Cont M2 vs source
+                # M2 to y_vref shorted en_bp|vref when all joins [TOOL].
+                x_g = al - 5.0
+                c.shapes(self.poly).insert(
+                    pya.DBox(x_g - 0.20, y0, g0.left + 0.05, y1))
+            c.shapes(self.poly).insert(
+                pya.DBox(x_g - 0.30, y0, x_g + 0.30, y0 + 0.55))
+            y_ct = y0 + 0.20
+            c.shapes(self.cont).insert(
+                pya.DBox(x_g - 0.08, y_ct, x_g + 0.08, y_ct + 0.16))
+            self.box_m1(c, x_g - 0.30, y0 + 0.05, x_g + 0.30, y0 + 0.80)
+            gxy = (x_g, y0 + 0.40)
+            return dr, sr, gxy, (sx, y_sbus + 0.20), (dx, y_dbus + 0.20)
         ndr, nsr, (gx_en_n, gy_en_n), src_n, drn_n = hook_tg(
-            sw, tn, "en_bp", y_en_bp)
+            sw, tn, "en_bp", y_en_bp, cont_east=False)
         _, _, (gx_en_p, gy_en_p), src_p, drn_p = hook_tg(
-            swp, tp, "en_bpb", y_en_bpb)
-
+            swp, tp, "en_bpb", y_en_bpb, cont_east=True)
         # Bias mb, mt, mpib (fab ib)
         x = bb_p.right + gap
         mb = self.pcell("nmos", {"w": "4.0u", "l": "2.0u", "ng": 2, "m": 1, **nog})
@@ -434,11 +533,12 @@ class B:
         x = bb_mt.right + gap
         blocp = self.ly.cell(mpib).bbox().to_dtype(self.ly.dbu)
         bb_ib, tib = self.place(c, mpib, x - blocp.left, 22.0)
-        self._hook_nmos(c, vs12, mb, tmb, bb_mb, y_nb, y_nb, "nb", y_nb + 2.0)
-        self._hook_nmos(c, vs12, mt, tmt, bb_mt, y_nb, y_t, "t", y_t + 2.0,
-                        split_drain=True)
+        self._hook_nmos(c, vs12, vs23, mb, tmb, bb_mb, y_nb, y_nb, "nb",
+                        y_nb + 2.0)
+        self._hook_nmos(c, vs12, vs23, mt, tmt, bb_mt, y_nb, y_t, "t",
+                        y_t + 2.0, split_drain=True)
         _, _, (gx_vr_g, gy_vr_g) = self._hook_pmos(
-            c, vs12, mpib, tib, bb_ib, y_vin, y_nb, "vref", y_vref + 4.0)
+            c, vs12, vs23, mpib, tib, bb_ib, y_vin, y_nb, "vref", y_vref + 4.0)
 
         # Input pair m1/m2
         x = 0.0
@@ -448,9 +548,10 @@ class B:
         mloc = self.ly.cell(m1).bbox().to_dtype(self.ly.dbu)
         bb_m1, tm1 = self.place(c, m1, x, y_row)
         bb_m2, tm2 = self.place(c, m2, x, bb_m1.top + gap)
-        self._hook_nmos(c, vs12, m1, tm1, bb_m1, y_t, y_d1, "mid", y_mid + 2.0)
+        self._hook_nmos(c, vs12, vs23, m1, tm1, bb_m1, y_t, y_d1, "mid",
+                        y_mid + 2.0)
         _, _, (gx_m2g, gy_m2g) = self._hook_nmos(
-            c, vs12, m2, tm2, bb_m2, y_t, y_vg, "vref", y_vref + 6.0,
+            c, vs12, vs23, m2, tm2, bb_m2, y_t, y_vg, "vref", y_vref + 6.0,
             split_drain=True)
 
         # Mirrors m3/m4
@@ -462,15 +563,18 @@ class B:
         bb_m4, tm4 = self.place(c, m4, x, bb_m3.top + gap)
         # m3 diode: D=G=d1, S=vin. m4: D=vg, G=d1, S=vin [SCH]
         # Prior m4 hook used y_d1 as source → S shorted to d1; extract lost m3/m4 [TOOL].
-        self._hook_pmos(c, vs12, m3, tm3, bb_m3, y_vin, y_d1, "d1", y_d1 + 2.0)
-        self._hook_pmos(c, vs12, m4, tm4, bb_m4, y_vin, y_vg, "d1", y_d1 + 4.0)
+        self._hook_pmos(c, vs12, vs23, m3, tm3, bb_m3, y_vin, y_d1, "d1",
+                        y_d1 + 2.0)
+        self._hook_pmos(c, vs12, vs23, m4, tm4, bb_m4, y_vin, y_vg, "d1",
+                        y_d1 + 4.0)
 
         # Pass device mp
         x = bb_m3.right + gap
         mp = self.pcell("pmos", {"w": "200.0u", "l": "0.13u", "ng": 40, "m": 1, **nog})
         pls = self.ly.cell(mp).bbox().to_dtype(self.ly.dbu)
         bb_mp, tmp = self.place(c, mp, x, y_row + 4.0)
-        self._hook_pmos(c, vs12, mp, tmp, bb_mp, y_vin, y_vout, "vg", y_vg + 6.0)
+        self._hook_pmos(c, vs12, vs23, mp, tmp, bb_mp, y_vin, y_vout, "vg",
+                        y_vg + 6.0)
 
         # Feedback R + Cfb
         x = bb_mp.right + gap
@@ -497,7 +601,27 @@ class B:
         self.box_m1(c, rb1b.left, rb1b.bottom, rb1b.right, y_mid + 0.40)
         self.box_m1(c, rb2a.left, rb2a.bottom, rb2a.right, y_mid + 0.40)
         self.box_m1(c, rb2b.left, rb2b.bottom, rb2b.right, y_gnd + 0.40)
-        cfb_gnd = self._place_cmim_diff(c, vs5, cfb, tcfb, "vout", "mid", y_gnd)
+        # Cfb series vout↔mid: M5=vout, TM1=mid (not a gnd-tied MIM) [SCH].
+        cfb_bot, cfb_top = self._place_cmim_series(
+            c, vs5, cfb, tcfb, "vout", "mid")
+        cfb_gx, cfb_gy = cfb_bot
+        # TM1=mid: exit east of M5, drop with TopMetal1→Metal2→Metal1
+        # staged vias (M1↔TM1 stack through M5 shorted mid|vout) [TOOL].
+        vs_tm1_m2 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal1",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        mtx, mty = cfb_top
+        drop_mid = bb_cfb.right + 3.5
+        c.shapes(self.tm1).insert(pya.DBox(
+            min(mtx, drop_mid) - 0.90, mty - 0.90,
+            max(mtx, drop_mid) + 0.90, mty + 0.90))
+        self.place(c, vs_tm1_m2, drop_mid, mty)
+        self.box_m2(c, drop_mid - 0.40, min(mty, y_mid) - 0.40,
+                    drop_mid + 0.40, max(mty, y_mid) + 0.40)
+        self._via12(c, vs12, drop_mid, y_mid)
+        self.box_m1(c, min(drop_mid, rb1b.left) - 0.10, y_mid,
+                    max(drop_mid, rb1b.right) + 0.10, y_mid + 0.40)
 
         # Rz + Cg
         x = bb_rf2.right + gap
@@ -515,7 +639,8 @@ class B:
         rza, rzb = self._rhigh_terms(rz, trz)
         self.box_m1(c, rza.left, rza.bottom, rza.right, y_vg + 0.40)
         self.box_m1(c, rzb.left, rzb.bottom, rzb.right, y_ncg + 0.40)
-        cg_gnd = self._place_cmim_gnd(c, vs5, cg, tcg, "ncg", y_gnd)
+        cg_gx, cg_gy, _cg_sig = self._place_cmim_gnd(
+            c, vs5, cg, tcg, "ncg", y_gnd)
 
         # Cout moscap array 2x5 east of amp
         x0 = bb_cg.right + 8.0
@@ -534,11 +659,6 @@ class B:
             scol = min(cols, key=lambda b: b.bottom)
             self.box_m1(c, gcol.left, y_vout, gcol.right, gcol.top)
             self.box_m1(c, scol.left, y_gnd, scol.right, scol.bottom)
-        vs23 = self.pcell("via_stack", {
-            "b_layer": "Metal2", "t_layer": "Metal3",
-            "vn_columns": 1, "vn_rows": 1,
-        })
-
         # ---- join routing: M2 horizontal, M3 vertical, per-net columns ----
         via_done = set()
 
@@ -577,36 +697,38 @@ class B:
                         max(xa, xb) + 0.25, max(ya, yb) + 0.25)
 
         def west_face_pin(x_col, y_pin, name, tap_x, tap_y, y_north):
-            """Enable face pin: M1 west at Cont Y, M3 riser only on x_col.
+            """Enable face pin: rise at Cont, travel only at y_pin.
 
-            Tall M2/M3 at tap_x crossed nref0/vin/vref m3h spines [TOOL LVS].
+            M1/M3 horizontal at Cont Y from pmos Cont crossed nmos Cont →
+            en_bp|en_bpb [TOOL bisect].
             """
             px = x_col - 0.80
             self.pin_m1(c, px, y_pin, name)
             via12_at(px, y_pin)
             m2_seg(px, y_pin, x_col, y_pin)
             via23_at(x_col, y_pin)
-            # Gate Cont → M1 only (stays below y_nref) → column → Via12/23 → M3
-            self.box_m1(c, min(tap_x, x_col) - 0.30, tap_y - 0.30,
-                        max(tap_x, x_col) + 0.30, tap_y + 0.30)
-            via12_at(x_col, tap_y)
-            via23_at(x_col, tap_y)
-            m3v(x_col, min(tap_y, y_pin), max(tap_y, y_pin))
+            self.box_m1(c, tap_x - 0.30, tap_y - 0.30, tap_x + 0.30, tap_y + 0.30)
+            via12_at(tap_x, tap_y)
+            m2_seg(tap_x, tap_y, tap_x, y_pin)
+            via23_at(tap_x, y_pin)
+            m3h(tap_x, y_pin, x_col)
+            via23_at(x_col, y_pin)
 
         def pmos_src_x(cid, trans):
+            # Match _hook_pmos west source via (al − 2.0)
             cols = self.m1_cols(cid, trans)
-            _, sr = self._route_mos_sd(c, cols, True)
-            return 0.5 * (sr[0].left + sr[-1].right)
+            al = self.activ_left(cid, trans)
+            return al - 2.0
 
         def pmos_drn_x(cid, trans):
             cols = self.m1_cols(cid, trans)
-            dr, _ = self._route_mos_sd(c, cols, True)
-            return 0.5 * (dr[0].left + dr[-1].right)
+            ar = max(col.right for col in cols)
+            return ar + 2.0
 
         def nmos_drn_x(cid, trans):
             cols = self.m1_cols(cid, trans)
-            dr, _ = self._route_mos_sd(c, cols, True)
-            return 0.5 * (dr[0].left + dr[-1].right)
+            ar = max(col.right for col in cols)
+            return ar + 2.0
 
         def rail_drop(tap_x, tap_y, x_col, y_rail, need12=False, east_only=True):
             """Tap → west column on M3; no long M2 hops [LVS vs split-drain straps]."""
@@ -623,19 +745,22 @@ class B:
             via23_at(x_col, y_rail)
 
         west = min(bb_r.left, bb_m1.left)
+        # Vin/vout columns ≥ 4 µm apart — 1.5 µm let via23/M3 merge
+        # → vin|vout when both joins run [TOOL].
         x_vout = west - 1.5
-        x_vin = west - 3.0
-        x_gnd = west - 4.5
-        x_nref_col = west - 6.0
-        x_en_bpb = west - 7.5
-        x_en_bp = west - 9.0
+        x_vin = west - 6.0
+        x_gnd = west - 8.0
+        x_nref_col = west - 10.0
+        x_en_bpb = west - 12.0
+        x_en_bp = west - 14.0
         x_d1 = bb_m3.right + 2.0
         x_vg = bb_m4.right + 2.0
         x_t = max(bb_m1.right, bb_m2.right) + 2.5
 
         # --- net groups: supplies → bias/ref → amp → pass → enables → Cout ---
         if do_join("gnd"):
-            for gx, gy in (cref_gnd, cfb_gnd, cg_gnd):
+            # Cfb is series (no gnd plate) — only cref + Cg bottoms [SCH].
+            for gx, gy in ((cref_gx, cref_gy), (cg_gx, cg_gy)):
                 via23_at(gx, gy)
                 m3v(gx, gy, y_gnd)
                 via23_at(gx, y_gnd)
@@ -652,11 +777,20 @@ class B:
             m2_seg(x_gnd - 0.80, y_gnd + 0.20, x_gnd, y_gnd)
 
         if do_join("vin"):
+            # Sources sit on M3 at Activ-top stub; run west at stub Y then
+            # down the vin column (avoids crossing vout m3h) [TOOL].
             for cid, trans in ((mpib, tib), (m3, tm3), (m4, tm4), (mp, tmp)):
-                rail_drop(pmos_src_x(cid, trans), y_vin + 0.20, x_vin, y_vin)
-            nw_cx = 0.5 * (bb_m3.left + bb_mp.right)
+                at_ = self.activ_top(cid, trans)
+                y_stub = at_ + 1.40
+                sx = pmos_src_x(cid, trans)
+                via23_at(sx, y_stub)
+                m3h(sx, y_stub, x_vin)
+                via23_at(x_vin, y_stub)
+                m3v(x_vin, y_stub, y_vin)
+            via23_at(x_vin, y_vin)
+            nw_cx = 0.5 * (bb_m3.left + bb_m4.right)
             self._nw_vin_tap(c, bb_m3.left - 1.0, y_vin - 0.5,
-                             bb_mp.right + 1.0, y_vin + 1.2)
+                             bb_m4.right + 1.0, y_vin + 1.2)
             rail_drop(nw_cx, y_vin, x_vin, y_vin, need12=True)
             self.pin_m1(c, x_vin - 0.80, y_vin + 0.20, "vin")
             via12_at(x_vin - 0.80, y_vin + 0.20)
@@ -677,17 +811,23 @@ class B:
             rail_drop(0.5 * (bb_mt.left + bb_mt.right), y_t + 0.20, x_t, y_t)
 
         if do_join("nref0"):
+            # Drain rises on M3 from the bus via — M2 up to y_nref crossed
+            # the y_vref source M2h → nref0|vref [TOOL].
             for dx, dy in (drn_n, drn_p):
-                m2_seg(dx, dy, dx, y_nref)
-                via23_at(dx, y_nref)
+                via23_at(dx, dy)
+                m3v(dx, dy, y_nref)
                 m3h(x_nref_col, y_nref, dx)
                 via23_at(x_nref_col, y_nref)
+            # rref bottom: rise on west X — same-X rise with vref end
+            # shorted both rhigh terminals → nref0|vref [TOOL].
             rx = 0.5 * (rleft.left + rleft.right)
             ry = 0.5 * (rleft.bottom + rleft.top)
+            rx_n = rleft.left - 1.20
             via12_at(rx, ry)
-            m2_seg(rx, ry, rx, y_nref)
-            via23_at(rx, y_nref)
-            m3h(x_nref_col, y_nref, rx)
+            m2_seg(rx, ry, rx_n, ry)
+            m2_seg(rx_n, ry, rx_n, y_nref)
+            via23_at(rx_n, y_nref)
+            m3h(x_nref_col, y_nref, rx_n)
             via23_at(x_nref_col, y_nref)
             self.pin_m1(c, x_nref_col - 0.80, y_nref + 0.20, "nref0")
             via12_at(x_nref_col - 0.80, y_nref + 0.20)
@@ -708,27 +848,61 @@ class B:
             mxs = nmos_src_x(mt, tmt)
             m2h(nmos_drn_x(mb, tmb), y_nb + 0.20, mxs)
             m2h(mxs, y_nb + 0.20, pmos_drn_x(mpib, tib))
-            # TG sources (outer via only) + rref → vref M2
+            # TG sources (remote bus via) + rref top → vref M2
             for sx, sy in (src_n, src_p):
                 m2_seg(sx, sy, sx, y_vref)
             rx = 0.5 * (rright.left + rright.right)
             ry = 0.5 * (rright.bottom + rright.top)
+            rx_v = rright.right + 1.20
             via12_at(rx, ry)
-            m2_seg(rx, ry, rx, y_vref)
-            xs = min(src_n[0], src_p[0], rx)
-            xe = max(src_n[0], src_p[0], rx)
+            m2_seg(rx, ry, rx_v, ry)
+            m2_seg(rx_v, ry, rx_v, y_vref)
+            # cref TM1 → route clear of M5 plate, then drop (via through M5
+            # shorts vref|gnd) [TOOL bias bisect].
+            vs_tm1 = self.pcell("via_stack", {
+                "b_layer": "Metal1", "t_layer": "TopMetal1",
+                "vn_columns": 1, "vn_rows": 1,
+            })
+            csx, csy = cref_sig
+            drop_x = bb_c.right + 2.5
+            c.shapes(self.tm1).insert(pya.DBox(
+                min(csx, drop_x) - 0.90, csy - 0.90,
+                max(csx, drop_x) + 0.90, csy + 0.90))
+            c.shapes(self.tm1).insert(pya.DBox(
+                drop_x - 0.90, min(csy, y_vref) - 0.50,
+                drop_x + 0.90, max(csy, y_vref) + 0.50))
+            self.place(c, vs_tm1, drop_x, y_vref)
+            self.box_m1(c, drop_x - 0.40, y_vref - 0.40,
+                        drop_x + 0.40, y_vref + 0.40)
+            via12_at(drop_x, y_vref)
+            xs = min(src_n[0], src_p[0], rx_v, drop_x)
+            xe = max(src_n[0], src_p[0], rx_v, drop_x)
             m2h(xs, y_vref, xe)
 
         if do_join("vout"):
-            rail_drop(pmos_drn_x(mp, tmp), y_vout + 0.20, x_vout, y_vout)
-            rail_drop(0.5 * (rb1a.left + rb1a.right), y_vout + 0.20, x_vout, y_vout)
+            # East-side vout spine — west m3h crossed vin M3 risers → vin|vout
+            # [TOOL]. Keep all vout taps east of the pass device.
+            x_vout_e = max(bb_mp.right, bb_cg.right, caps_bb[-1].right) + 3.0
+            dx = pmos_drn_x(mp, tmp)
+            via23_at(dx, y_vout + 0.20)
+            m3h(dx, y_vout, x_vout_e)
+            via23_at(x_vout_e, y_vout)
+            rx = 0.5 * (rb1a.left + rb1a.right)
+            via12_at(rx, y_vout + 0.20)
+            via23_at(rx, y_vout + 0.20)
+            m3h(rx, y_vout, x_vout_e)
+            via12_at(cfb_gx, cfb_gy - 0.8)
+            m2_seg(cfb_gx, cfb_gy - 0.8, cfb_gx, y_vout)
+            via23_at(cfb_gx, y_vout)
+            m3h(cfb_gx, y_vout, x_vout_e)
             cap_cx = 0.5 * (caps_bb[0].left + caps_bb[-1].right)
             m2h(caps_bb[0].left, y_vout, caps_bb[-1].right)
             via23_at(cap_cx, y_vout)
-            m3h(x_vout, y_vout, cap_cx)
-            self.pin_m1(c, x_vout - 0.80, y_vout + 0.20, "vout")
-            via12_at(x_vout - 0.80, y_vout + 0.20)
-            m2_seg(x_vout - 0.80, y_vout + 0.20, x_vout, y_vout)
+            m3h(cap_cx, y_vout, x_vout_e)
+            self.pin_m1(c, x_vout_e + 0.80, y_vout + 0.20, "vout")
+            via12_at(x_vout_e + 0.80, y_vout + 0.20)
+            m2_seg(x_vout_e + 0.80, y_vout + 0.20, x_vout_e, y_vout)
+            via23_at(x_vout_e, y_vout)
 
         if getattr(self, "_do_ptap", True):
             abb = c.bbox().to_dtype(self.ly.dbu)

@@ -2,35 +2,40 @@
 
 ## Method
 JOIN_GROUPS filter (supplies → amp → nref0 / en / bias), rebuild GDS, KLayout
-extract port list. Same routine as POWER_DROPS / net-group on VCO.
+extract port list.
 
-## Port split progress
+## Fixed this run (root causes)
+1. **Via12 on dense 0.13 µm fingers** — pad ±0.34 overlaps neighbour
+   finger M1 (pitch 0.51 µm) → S↔D. Fix: remote S/D buses, vias off Activ.
+2. **PMOS Cont over NMOS** — 2 µm gap, Cont at al−3.2 landed on neighbour.
+   Fix: 8 µm TG spacing; outer-side Cont (west nmos / east pmos).
+3. **Enable M1/M3 at Cont Y** — pmos west strip crossed nmos Cont → en_bp|en_bpb.
+   Fix: rise at Cont, travel only at pin Y.
+4. **Cfb as gnd-tied MIM** — continuous TM1 + M5→gnd shorted mid|vout.
+   Fix: series helper (M5=vout, TM1=mid).
+5. **TM1→M1 via through M5** — vref|gnd on cref. Fix: exit east of plate, then drop.
+6. **rref both-end short** — same-X M2 risers; input-pair M1 drops through rref
+   X/Y. Fix: offset rref risers; ref/TG placed at x=−90 (west of pair);
+   long FET verticals on M3.
+7. **vin|vout** — vout m3h west across amp crossed vin M3 risers.
+   Fix: east-side vout spine.
+
+## Port split (current)
 | JOIN_GROUPS | Extract ports |
 |---|---|
-| gnd,vin,vout,d1,vg,t | `gnd nb vin vout vref` — clean |
-| +nref0 | `nref0\|vref` — **FAIL** |
-| +en | `en_bp\|en_bpb\|vref` — **FAIL** |
-| +bias alone | clean |
-| all | `en_bp\|en_bpb\|nref0\|vref` |
+| none | mid nb ncg vout vref |
+| vin,vout | mid\|vout nb ncg vin vref — **mid\|vout remains** |
+| nref0+bias (earlier) | nref0 and vref separate; R nref0 vref OK |
+| all | en_*\|gnd\|nref0\|vin\|vref and mid\|vout — **FAIL** |
 
-## Findings
-1. **nref0|vref:** adding the nref0 join (TG drain → west pin + rref left)
-   merges with vref. Survives: no tall rref M1; outer-finger Via1 only;
-   drain lift on M2. Likely remaining: local S/D M1 on TG fingers still
-   abut, or Cont/drain soft-connect into source / cref vref pin metal.
-2. **en_*|vref:** west face pin + Cont→column M1 merges enables with vref
-   even without nref0/bias joins. Cont west of Activ still soft-connects
-   into the TG source / vref fabric [same class as p272b_det Cont-on-Activ].
-3. **m3/m4:** hook fixed (m4 S=vin, D=vg, G=d1). Recognition still blocked
-   while mega-short remains; re-check after TG isolation.
-4. **DRC:** M1.b / M2.b / M3.b / V2.b still open (via23 pads, gate Cont M1).
-
-## Root cause (working)
-TG bypass devices sit next to the reference RC. Drain/source/gate contacts
-and Via1/M2 pads on a short 0.13 µm L, ng=4 pcell are too dense for the
-generic amp `_hook_*` style. Need ampcal-style per-finger isolation or a
-larger TG (longer L / more space) before unique LVS.
+## Still open
+1. **mid|vout** — Cfb plates still one net (C$ mid|vout mid|vout). M2→TM1
+   via stack may still couple to M5; need drop further clear or TM1-only mid.
+2. **all-join mega-short** — en_bp|en_bpb|gnd|nref0|vin|vref after enables
+   + supplies; Cont/source M2 vs vref and ptap gnd still interact.
+3. **DRC** — M1.b / M2.b / V2.b (via pads, Cont M1).
+4. **m3/m4 recognition** — blocked until ports unique.
 
 ## Gate
 DRC FAIL; KLayout LVS FAIL; netgen FAIL; fingers PASS; render PASS.
-Area 0.1158 mm² [GDS]. Die HAND ~15.9% if replacing §8 LDO 0.10.
+Area ≈ 0.1378 mm² [GDS]. Die HAND ~15.5 % if §8 LDO 0.10 → 0.138.
