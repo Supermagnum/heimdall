@@ -1,9 +1,11 @@
 // VCO band + amplitude calibration (D20 + D22).
-// Order: amp SAR (mid band) → 8-bit band SAR + nearest → amp touch-up SAR.
+// Order: amp SAR (mid band) → wait lodiv_ramp_done → 8-bit band SAR + nearest → amp touch-up.
+// Amp SAR does not use f1 (tank amp_high). Band SAR counts f1 = f_VCO/P (first CML), so it
+// waits for afe_seq lodiv_ramp_done (VR_LO soft current ramp ≥ 20 µs).
 // While busy, afe_seq asserts en_vco_tail_bp only (tail-filter bypass).
 // Wake all-bypass (en_vco_bias_bp, bank+var+tail) is unchanged at 36 cycles.
 // Amp: 5-bit VCO_BIAS; amp_high=1 means Amp > 1.25 V (clear trial bit).
-// Band cycles 1398; amp 2×5×AMP_SETTLE (AMP_SETTLE=36) = 360; total ≈ 1758 ≈ 48.8 µs @ 36 MHz.
+// Band cycles 1398; amp 2×5×AMP_SETTLE = 360; ramp wait ≤ 864; total ≤ ~72.8 µs @ 36 MHz.
 `timescale 1ns / 1ps
 
 module bandcal #(
@@ -19,6 +21,7 @@ module bandcal #(
     input  wire [30:0] m_full,
     input  wire        amp_high,
     input  wire        amp_manual,
+    input  wire        lodiv_ramp_done, // from afe_seq; band SAR blocked until 1
     output reg  [7:0]  band,
     output reg  [4:0]  vco_bias,
     output reg         target_nr,
@@ -28,6 +31,7 @@ module bandcal #(
     output reg         fail
 );
     localparam S_IDLE = 4'd0, S_ASETTLE = 4'd1, S_AREAD = 4'd2,
+               S_WAIT_RAMP = 4'd7,
                S_SETTLE = 4'd3, S_MEAS = 4'd4, S_READ = 4'd5, S_LAST = 4'd6;
     reg  [3:0]  st;
     reg  [2:0]  bitn;
@@ -70,7 +74,7 @@ module bandcal #(
             S_IDLE: if (start) begin
                 busy <= 1; done <= 0; fail <= 0; hold <= 1; extra <= 0; target_nr <= 0;
                 code <= 8'd0; bitn <= 3'd7; band <= 8'd128; t <= 8'd0; clr <= 1; aphase <= 0;
-                if (amp_manual) st <= S_SETTLE;
+                if (amp_manual) st <= S_WAIT_RAMP;
                 else begin acode <= 5'd0; abit <= 3'd4; vco_bias <= 5'd16; st <= S_ASETTLE; end
             end
             S_ASETTLE: begin
@@ -87,7 +91,7 @@ module bandcal #(
                     if (!aphase) begin
                         aphase <= 1;
                         code <= 8'd0; bitn <= 3'd7; band <= 8'd128; clr <= 1; t <= 8'd0;
-                        st <= S_SETTLE;
+                        st <= S_WAIT_RAMP;
                     end else begin
                         // touch-up done: target_nr if still below target at code 31
                         if ((amp_high ? acode : a_trial) == 5'd31 && !amp_high)
@@ -98,6 +102,10 @@ module bandcal #(
                     abit <= abit - 3'd1;
                     t <= 8'd0; st <= S_ASETTLE;
                 end
+            end
+            S_WAIT_RAMP: begin
+                // D20 needs f1 from first CML at full bias — wait for VR_LO ramp
+                if (lodiv_ramp_done) st <= S_SETTLE;
             end
             S_SETTLE: begin
                 t <= t + 8'd1;

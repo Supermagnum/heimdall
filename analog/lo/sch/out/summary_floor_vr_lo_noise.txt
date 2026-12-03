@@ -1,0 +1,52 @@
+# Divider floors with VR_LO noise [SCH]
+
+V_LO=1.255 V; stiff + additive S_v≈85 nV/√Hz (R_th=436087.2 Ω, shared across
+domains, no IR drop on R_th) [SCH]. Method: ZOH → TIE L(f); avg 3–10 MHz.
+
+Prior clean floors (ideal stiff VDD, no VR_LO noise) [SCH]:
+UHF −154.1 (`summary_uhf_measured_loads.txt`); VHF −161.3
+(`summary_vhf_measured_loads.txt`).
+
+## Results
+
+| Band | L_sum | limit | gate |
+|---|---:|---:|---|
+| uhf | -137.9 | -151.0 | MISS (−13.1 dB) |
+| vhf | -145.9 | -150.0 | MISS (−4.1 dB) |
+
+Per-stage → LO [SCH]:
+
+| Band | buffer | cml | converter | logic | sum |
+|---|---:|---:|---:|---:|---:|
+| uhf | −153.9 | −141.4 | −142.5 | −145.2 | −137.9 |
+| vhf | −160.7 | −152.2 | −150.7 | −149.8 | −145.9 |
+
+UHF dominant: CML. Supply term dominates UHF total (~98 % of power vs clean) [HAND].
+
+## VR_LO S_v needed [HAND]
+
+Subtract clean device power from noisy total; scale S_v by √(P_s_max / P_s)
+so L_tot ≤ limit with the same clean floor:
+
+| Band | S_v now | S_v for gate | note |
+|---|---:|---:|---|
+| uhf | 85 | **≤ 13.6 nV/√Hz** | binding |
+| vhf | 85 | ≤ 51.5 nV/√Hz | looser |
+
+Optimistic (scale total L by 20 log, ignore device floor): UHF ≤ 18.8 nV/√Hz.
+VR_ANA1 pad reference ≈ 3 nV/√Hz @ 1 MHz [SCH].
+
+GATE=FAIL — stop per Prompt 06 step 3.
+
+## Options (owner)
+
+1. Re-design VR_LO for S_v ≤ ~14 nV/√Hz @ 1 MHz (≈6× quieter): more Iq / Cout /
+   loop gain; re-check PM ≥ 60° and soft-ramp Vmin.
+2. Post-filter on divider domains (series R + C after VR_LO) to cut 3–10 MHz
+   noise; keep V_div ≥ 1.181 V at ss including IR.
+3. Split domains: quiet rail for CML (+ converter); tolerate noisier rail on
+   buffer / CMOS logic if budgets allow.
+4. Relax UHF floor limit (−151) / accept LO contribution — owner only.
+5. Do not reopen shared D21 pad feed (PM / VCO push already rejected).
+
+Detail: `summary_stage_noise.txt`, `stage_noise.json`.

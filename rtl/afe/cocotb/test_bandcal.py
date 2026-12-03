@@ -37,6 +37,7 @@ async def calibrate_with_amp(dut):
     dut.f1.value = 0
     dut.amp_high.value = 0
     dut.amp_manual.value = 0
+    dut.lodiv_ramp_done.value = 1  # VR_LO ramp complete (unit test isolation)
     await Timer(100, unit="ns")
     dut.rst_n.value = 1
     cocotb.start_soon(amp_driver(dut))
@@ -90,6 +91,7 @@ async def manual_skips_amp(dut):
     dut.f1.value = 0
     dut.amp_high.value = 0
     dut.amp_manual.value = 1
+    dut.lodiv_ramp_done.value = 1
     await Timer(100, unit="ns")
     dut.rst_n.value = 1
     dut.m_full.value = m_full(100, 0, 0)

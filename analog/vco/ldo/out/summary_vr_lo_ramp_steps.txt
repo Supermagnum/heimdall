@@ -1,0 +1,41 @@
+# VR_LO sequencer-stepped ramp [SCH]
+
+N_STEPS=16; T_RAMP=24.0 µs (864 cycles @ 36 MHz); ΔI_step VHF=0.404 mA.
+
+## LO enable: light → VHF max
+
+| corner | Vout_min | V_div_min | final | ≥1.181 | margin mV |
+|---|---:|---:|---:|---|---:|
+| tt/27 | 1.2280 | 1.2245 | 1.2495 | PASS | 43.5 |
+| ss/125 | 1.2091 | 1.2056 | 1.2473 | PASS | 24.6 |
+| ss/-40 | 1.2357 | 1.2322 | 1.2495 | PASS | 51.2 |
+| ff/-40 | 1.2371 | 1.2336 | 1.2507 | PASS | 52.6 |
+| ff/125 | 1.2131 | 1.2096 | 1.2493 | PASS | 28.6 |
+| tt/-40 | 1.2364 | 1.2329 | 1.2502 | PASS | 51.9 |
+| tt/125 | 1.2111 | 1.2077 | 1.2485 | PASS | 26.7 |
+
+## Mode change UHF ↔ VHF (same step size check)
+
+|ΔI| UHF↔VHF = 1.35 mA < one LO-enable step 0.40 mA × 16 (mode change uses same 16-step ramp over 24 µs).
+
+| corner | direction | V_div_min | ≥1.181 |
+|---|---|---:|---|
+| ss/125 | U→V | 1.2413 | PASS |
+| ss/125 | V→U | 1.2438 | PASS |
+| ff/-40 | U→V | 1.2461 | PASS |
+| ff/-40 | V→U | 1.2472 | PASS |
+| tt/27 | U→V | 1.2445 | PASS |
+| tt/27 | V→U | 1.2461 | PASS |
+
+## Other operating steps [HAND]
+
+| Event | ΔI | vs ramp step |
+|---|---:|---|
+| LO enable light→VHF | 6.46 mA | split in 16 × 0.40 mA |
+| UHF↔VHF | 1.35 mA | same stepped ramp |
+| en_lodiv pulse (D15 re-lock) | full chain | same ramp |
+| Single latch/bit flip | ≪ 0.1 mA | below one step [HAND] |
+
+Worst V_div_min = 1.2056 V (ss/125) margin 24.6 mV.
+
+GATE=PASS

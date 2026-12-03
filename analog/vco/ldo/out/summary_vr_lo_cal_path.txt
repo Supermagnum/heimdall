@@ -1,0 +1,40 @@
+# Step 1 — Calibration path vs LO dividers [RTL + SPEC]
+
+decisions.md **2026-12-02 — VR_LO with soft current ramp**.
+
+## D22 amplitude calibration — LO dividers NOT used
+
+`bandcal.sv` amp SAR reads `amp_high` from the tank peak detector /
+comparator only — no RF count clock (`rtl/afe/bandcal.sv` S_AREAD;
+`decisions.md` D22; `spec/analog-digital-interface.md` §6).
+
+## D20 band calibration — first LO CML YES; Johnson / MMD NO
+
+D20 counter clocks on `f1` = **f_VCO / P** from the **first LO CML**
+(÷2 UHF / ÷3 VHF), via two TSPC ripple stages — **not** the MMD
+prescaler and **not** the Johnson (`spec/pll-topology.md` §10 / D20;
+`bandcal.sv` `always @(posedge f1)`; `decisions.md` D20).
+
+D16 also clocks the MMD from that same first CML whenever the PLL runs.
+
+## Present sequencer conflict
+
+`afe_seq` holds `en_lodiv` low for the whole `cal_busy` window
+(`lodiv_block = bypass_wake | cal_busy`). That conflicts with D20 needing
+a live `f1` unless a separate always-on / early CML bias exists.
+
+## Parallel-ramp consequence
+
+Owner premise “dividers not in the calibration path” is **false for the
+first CML**, **true for Johnson / converter / most of the chain**.
+
+**Design taken (proposal, not a new owner decision):**
+1. Enable **first CML** bias early (small current step) so D20 / D16 have
+   `f1` during cal.
+2. **Sequencer-step** the remaining divider current (buffer + rest of CML
+   bias + converter + Johnson) over ≥ 20 µs **in parallel with** amp+band
+   cal (~48.8 µs), so wake stays ≤ 150 µs.
+3. Same stepped ramp on UHF↔VHF mode change.
+
+Evidence tags: [RTL] `bandcal.sv`, `afe_seq.sv`; [SPEC] `pll-topology.md`
+D20, `analog-digital-interface.md` §6.

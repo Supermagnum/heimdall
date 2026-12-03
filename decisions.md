@@ -1368,6 +1368,21 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-02 — VR_LO with soft current ramp
+- VR_LO accepted as designed [SCH]: C_out 50 pF on-chip, phase margin ≥ 60° at all corners and loads,
+  start-up 4.1 µs, I_q ≈ 60 µA, area ≈ 0.033 mm², divider supply 1.239 V at ss (≥ 1.181 V).
+- A hard LO-enable current step collapses VR_LO; divider current is ramped instead: ≥ 20 µs at every corner
+  (sequencer-stepped, not a process-dependent RC), also on UHF / VHF mode changes.
+- Calibration path [RTL/SCH]: D22 amp SAR uses tank `amp_high` only (no LO dividers). D20 band SAR counts
+  `f1 = f_VCO/P` from the **first CML** on VR_LO — not the Johnson / MMD path, but the first CML must be
+  biased. Amp SAR overlaps the ramp; band SAR waits on `lodiv_ramp_done`. Wake [MODEL] ≤ 150 µs
+  (≈ 128–149 µs with +19 µs ramp-wait).
+- Ramp [SCH+RTL]: 16 steps / 864 cycles = 24 µs @ 36 MHz; worst V_div_min 1.2056 V (ss/125) margin
+  +24.6 mV; UHF↔VHF same ramp. afe_seq + bandcal + cocotb PASS.
+- Divider floors with VR_LO S_v = 85 nV/√Hz @ 1 MHz [SCH]: UHF **−137.9** vs ≤ −151 **MISS**; VHF
+  **−145.9** vs ≤ −150 **MISS**. Binding S_v ≤ **≈ 14 nV/√Hz** [HAND] (`summary_floor_vr_lo_noise.txt`).
+  **STOP** — owner picks noise option before VCO re-confirm / layout / P2.7.4d.
+
 ## 2026-12-02 — Second on-chip LDO for the dividers (D21 amended)
 - Pre-R divider feed from the VR_ANA1 LDO rejected: phase margin 55° at ss / 125 °C and < 60° without
   load capacitance or at light load [SCH]; LO enable still moves the VCO pad 33–49 mV.
