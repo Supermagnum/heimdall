@@ -1,0 +1,11 @@
+* vr_lo_amp leaf [SCH; ib->mpib; assembled pair/loads/tail]
+.subckt vr_lo_amp gnd mid ncg vg vin vref
+Mmpib nb vref vin vin sg13_lv_pmos w=40u l=1u m=1
+Mmb nb nb gnd gnd sg13_lv_nmos w=4u l=2u m=1
+Mmt t nb gnd gnd sg13_lv_nmos w=8u l=2u m=1
+Mm1 d1 mid t gnd sg13_lv_nmos w=400u l=2u m=1
+Mm2 vg vref t gnd sg13_lv_nmos w=400u l=2u m=1
+Mm3 d1 d1 vin vin sg13_lv_pmos w=200u l=2u m=1
+Mm4 vg d1 vin vin sg13_lv_pmos w=200u l=2u m=1
+Rrz vg ncg gnd rhigh w=0.5u l=10u ps=0u b=0 m=1
+.ends

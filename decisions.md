@@ -1375,6 +1375,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
+## 2026-12-10 — VR_LO amp join, Rz body
+- Amp leaves with M2 faces and the join guard accepted (parent Via12 = 0, no parent M1); full amp LVS separates every
+  net except gnd | ncg at Rz.
+- Rz uses the same rhigh body convention as the proven rhigh leaves (d9_rc, vr_lo_ref, rf): schematic
+  `R… plus minus gnd rhigh` (3-terminal body = gnd); extract body soft-connects to gnd via substrate when p+ taps
+  exist [SCH/TOOL].
+- vr_lo_amp_rz alone: DRC clean, KLayout LVS pass (ncg ≠ body); short was in the join — Rz sat over the pair north
+  gnd ring (M1 stub ↔ ring). Fixed by placing Rz east of all leaf bboxes; ncg routed on M2 (no Via23 on the face;
+  Via23 pad had notched M2.b against the leaf Via12); amp DRC / KLayout LVS / netgen unique [TOOL].
+
 ## 2026-12-10 — VR_LO amp leaves; join rule
 - vr_lo_amp pair (80 / 80 fingers), loads (25 / 25) and tail (2 / 2 / 4) accepted [TOOL]: DRC clean, KLayout LVS and netgen
   unique.

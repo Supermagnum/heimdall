@@ -1,0 +1,7 @@
+vr_lo_amp_rz short finding [TOOL] 2026-12-10
+rhigh body convention: R plus minus gnd rhigh (d9_rc, vr_lo_ref, vr_lo_rf); amp spice already matches.
+Alone: DRC clean (density waived); KLayout LVS PASS (extract R ncg vg $1 — ncg != body).
+netgen alone: FAIL (floating body $1 vs sch gnd; no p+ taps in leaf) — expected until assembled.
+Cause: JOIN — Rz placed east of loads only, over pair north gnd ring; Rz M1 stub shorted ncg|gnd.
+Fix: place Rz east of max(pair,loads,tail); ncg on M2 (no Via23 on face; M2.b notch); strip internal pin labels for netgen.
+Full amp after fix: DRC clean; KLayout LVS unique; netgen unique; fingers; guard; area 0.0536 mm2 [GDS].
