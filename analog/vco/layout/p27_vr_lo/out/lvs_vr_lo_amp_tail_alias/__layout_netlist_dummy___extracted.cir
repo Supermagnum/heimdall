@@ -1,0 +1,8 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 10/12/2026 12:17
+
+.SUBCKT VR_LO_AMP_TAIL GND NB\x7cT\x7cVIN VREF
+M$1 GND NB\x7cT\x7cVIN NB\x7cT\x7cVIN GND sg13_lv_nmos L=2u W=12u AS=0p AD=0p
++ PS=0u PD=0u rfmode=0
+M$5 NB\x7cT\x7cVIN VREF NB\x7cT\x7cVIN NB\x7cT\x7cVIN sg13_lv_pmos L=1u W=40u
++ AS=0p AD=0p PS=0u PD=0u rfmode=0
+.ENDS VR_LO_AMP_TAIL

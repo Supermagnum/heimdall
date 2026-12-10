@@ -1,0 +1,6 @@
+* vr_lo_amp_tail [SCH mb/mt/mpib]
+.subckt vr_lo_amp_tail gnd nb t vin vref
+Mmpib nb vref vin vin sg13_lv_pmos w=40u l=1u m=1
+Mmb nb nb gnd gnd sg13_lv_nmos w=4u l=2u m=1
+Mmt t nb gnd gnd sg13_lv_nmos w=8u l=2u m=1
+.ends

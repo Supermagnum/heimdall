@@ -1,0 +1,20 @@
+10-Dec-2026 12:15:41 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+10-Dec-2026 12:15:41 | INFO    | No layout was provided. Generated temporary empty layout for netlist flow at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_amp_tail_alias/__layout_netlist_dummy__.gds
+10-Dec-2026 12:15:41 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_amp_tail_alias/__layout_netlist_dummy__.gds on cell vr_lo_amp_tail
+10-Dec-2026 12:15:43 | INFO    | ==============================================================================
+10-Dec-2026 12:15:43 | INFO    | Important Summary
+10-Dec-2026 12:15:43 | INFO    | +------------------+------------------------------------------------------------------------+
+10-Dec-2026 12:15:43 | INFO    | | Status           | FAIL                                                                   |
+10-Dec-2026 12:15:43 | INFO    | | Mode             | COMPARE                                                                |
+10-Dec-2026 12:15:43 | INFO    | | Outcome          | Comparison mode: FAIL (netlists do not match).                         |
+10-Dec-2026 12:15:43 | INFO    | | Layout           | __layout_netlist_dummy__.gds                                           |
+10-Dec-2026 12:15:43 | INFO    | | Top Cell         | vr_lo_amp_tail                                                         |
+10-Dec-2026 12:15:43 | INFO    | | Results Dir      | /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_amp_tail_alias |
+10-Dec-2026 12:15:43 | INFO    | | Warnings         | 0                                                                      |
+10-Dec-2026 12:15:43 | INFO    | | Errors           | 2                                                                      |
+10-Dec-2026 12:15:43 | INFO    | | Run Time (s)     | 1.961                                                                  |
+10-Dec-2026 12:15:43 | INFO    | +------------------+------------------------------------------------------------------------+
+10-Dec-2026 12:15:43 | ERROR   | Key errors:
+10-Dec-2026 12:15:43 | ERROR   |   - 2026-12-10 12:13:40 +0100: Memory Usage (456512K) : ERROR : Netlists don't match
+10-Dec-2026 12:15:43 | ERROR   |   - 2026-12-10 12:15:43 +0100: Memory Usage (456784K) : ERROR : Netlists don't match
+10-Dec-2026 12:15:43 | INFO    | ==============================================================================
