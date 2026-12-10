@@ -218,8 +218,12 @@ class B:
             x += 1.0
         return ox0, oy0, ox1, oy1
 
-    def _nmos_ptap_strip(self, cell, bb, gap=0.6, w=0.8):
+    def _nmos_ptap_strip(self, cell, bb, gap=2.5, w=0.8):
         """p+ strip south of an NMOS region, Cont+M1 for gnd tie [decisions].
+
+        Gap ≥ 2.5 µm so tap M1 does not merge with S/D M1 (mn_bp S=vref
+        → vref|gnd when gap was 0.6) [TOOL LVS]. Island M1 pads only on
+        Cont — no continuous M1 bar under the device.
 
         Returns (cx, cy) of the tap metal for the gnd join.
         """
@@ -229,13 +233,24 @@ class B:
         cell.shapes(self.activ).insert(pya.DBox(x0, y0, x1, y1))
         cell.shapes(self.psd).insert(
             pya.DBox(x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05))
-        self.box_m1(cell, x0, y0, x1, y1)
         x = x0 + 0.2
+        pads = []
         while x < x1 - 0.3:
             cell.shapes(self.cont).insert(
                 pya.DBox(x, y0 + 0.2, x + 0.16, y0 + 0.36))
+            # Isolated M1 pad per Cont (no bar → no S/D merge) [TOOL].
+            self.box_m1(cell, x - 0.12, y0 + 0.08, x + 0.28, y0 + 0.48)
+            pads.append(x + 0.08)
             x += 1.0
-        return 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        if not pads:
+            cx = 0.5 * (x0 + x1)
+            cell.shapes(self.cont).insert(
+                pya.DBox(cx - 0.08, y0 + 0.2, cx + 0.08, y0 + 0.36))
+            self.box_m1(cell, cx - 0.20, y0 + 0.08, cx + 0.20, y0 + 0.48)
+            pads = [cx]
+        # Short M1 spine only between pads (still clear of device bb).
+        self.box_m1(cell, pads[0] - 0.20, y0 + 0.18, pads[-1] + 0.20, y0 + 0.38)
+        return 0.5 * (pads[0] + pads[-1]), 0.5 * (y0 + y1)
 
     def _nw_vin_tap(self, c, x0, y0, x1, y1):
         c.shapes(self.activ).insert(pya.DBox(x0, y0, x1, y1))
@@ -247,6 +262,24 @@ class B:
         c.shapes(self.cont).insert(pya.DBox(cx - 0.08, cy - 0.08, cx + 0.08, cy + 0.08))
         self.box_m1(c, cx - 0.20, cy - 0.20, cx + 0.20, cy + 0.20)
 
+    def _via23_place(self, c, vs23, x, y, e=0.45, min_space=0.50):
+        """Place Via2 stack once; skip if another Via2 is within min_space [V2.b].
+
+        Do not auto-bridge near pads — that shorted en_bp|vref / gnd|vin [TOOL].
+        """
+        if not hasattr(self, "_via23_pts"):
+            self._via23_pts = []
+        for px, py in self._via23_pts:
+            if abs(px - x) < min_space and abs(py - y) < min_space:
+                self.box_m2(c, x - e, y - e, x + e, y + e)
+                self.box_m3(c, x - e, y - e, x + e, y + e)
+                return False
+        self._via23_pts.append((x, y))
+        self.box_m2(c, x - e, y - e, x + e, y + e)
+        self.box_m3(c, x - e, y - e, x + e, y + e)
+        self.place(c, vs23, x, y)
+        return True
+
     def _hook_nmos(self, c, vs12, vs23, cid, t, bb, y_src, y_drain, gate_pin,
                    gate_y, split_drain=False, gate_label=True):
         """S/D hooks. Long verticals on M3 — M1/M2 drops through rref Y
@@ -257,10 +290,7 @@ class B:
         at = self.activ_top(cid, t)
 
         def via23(x, y):
-            e = 0.45
-            self.box_m2(c, x - e, y - e, x + e, y + e)
-            self.box_m3(c, x - e, y - e, x + e, y + e)
-            self.place(c, vs23, x, y)
+            self._via23_place(c, vs23, x, y)
 
         def rise_m3(cx, y_dev, y_bus):
             self._via12(c, vs12, cx, y_dev)
@@ -318,10 +348,7 @@ class B:
         ar = max(col.right for col in cols)
 
         def via23(x, y):
-            e = 0.45
-            self.box_m2(c, x - e, y - e, x + e, y + e)
-            self.box_m3(c, x - e, y - e, x + e, y + e)
-            self.place(c, vs23, x, y)
+            self._via23_place(c, vs23, x, y)
 
         # Source: M1 north to stub, bus west of device, Via12+M3 to y_vin
         y_sstub = at + 1.20
@@ -442,6 +469,7 @@ class B:
 
     def build_vr_lo(self):
         c = self.ly.create_cell("vr_lo")
+        self._via23_pts = []
         vs12 = self.pcell("via_stack", {
             "b_layer": "Metal1", "t_layer": "Metal2",
             "vn_columns": 1, "vn_rows": 1,
@@ -807,11 +835,8 @@ class B:
             if key in via_done:
                 return
             via_done.add(key)
-            # Via2 enclosure / M2.b: ≥0.42 µm pad half [DS HAND]
-            e = 0.45
-            self.box_m2(c, x - e, y - e, x + e, y + e)
-            self.box_m3(c, x - e, y - e, x + e, y + e)
-            self.place(c, vs23, x, y)
+            # Shared min-space dedup with hooks [TOOL V2.b].
+            self._via23_place(c, vs23, x, y)
 
         def m2h(x0, y, x1, w=0.60):
             h = 0.5 * w
@@ -910,13 +935,18 @@ class B:
             # gnd taps: M3 only between columns — long M2h at y_gnd crossed
             # rf2 mid/gnd vias → gnd|mid [TOOL GND_BISECT=cg,caps].
             if "cref" in gparts:
-                via23_at(cref_gx, cref_gy)
+                # vs5 at (cref_gx, cref_gy) already has Via2; do not stack
+                # another via23 on the same point (V2.b) [TOOL DRC].
+                self.box_m3(c, cref_gx - 0.45, cref_gy - 0.45,
+                            cref_gx + 0.45, cref_gy + 0.45)
                 m3v(cref_gx, cref_gy, y_gnd)
                 via23_at(cref_gx, y_gnd)
                 m3h(x_gnd, y_gnd, cref_gx)
                 via23_at(x_gnd, y_gnd)
             if "cg" in gparts:
-                via23_at(cg_gx, cg_gy)
+                # vs5 already owns Via2 at (cg_gx, cg_gy) [TOOL DRC].
+                self.box_m3(c, cg_gx - 0.45, cg_gy - 0.45,
+                            cg_gx + 0.45, cg_gy + 0.45)
                 m3v(cg_gx, cg_gy, y_gnd)
                 via23_at(cg_gx, y_gnd)
                 m3h(x_gnd, y_gnd, cg_gx)
@@ -924,26 +954,40 @@ class B:
             if "cout" in gparts or "caps" in gparts:
                 # Gap stub only: M1 off the leaf gnd face, Via12/23 outside
                 # the leaf bbox; fat M2/M3 covers via23 e=0.45 pads [DRC].
+                # Stub ≥ 2.5 µm from column so 2×0.45 pads leave ≥0.21 M2.b
+                # (1.0 µm left a 0.10 µm notch) [TOOL].
                 gx, gy = self._cout_gnd
-                x_stub = self._cout_bb.left - 2.0
+                x_stub = min(self._cout_bb.left - 2.5, x_gnd - 1.2)
                 self.box_m1(c, x_stub - 0.30, gy - 0.30, gx + 0.30, gy + 0.30)
                 via12_at(x_stub, gy)
                 via23_at(x_stub, gy)
+                # Bridge M2 between stub pad and gnd-column pad [M2.b].
+                self.box_m2(c, min(x_stub, x_gnd) - 0.50, gy - 0.50,
+                            max(x_stub, x_gnd) + 0.50, gy + 0.50)
                 self.box_m2(c, x_stub - 0.50, min(gy, y_gnd) - 0.50,
                             x_stub + 0.50, max(gy, y_gnd) + 0.50)
                 self.box_m3(c, x_stub - 0.50, min(gy, y_gnd) - 0.50,
                             x_stub + 0.50, max(gy, y_gnd) + 0.50)
                 via23_at(x_stub, y_gnd)
+                self.box_m2(c, min(x_gnd, x_stub) - 0.50, y_gnd - 0.50,
+                            max(x_gnd, x_stub) + 0.50, y_gnd + 0.50)
                 self.box_m3(c, min(x_gnd, x_stub) - 0.50, y_gnd - 0.50,
                             max(x_gnd, x_stub) + 0.50, y_gnd + 0.50)
                 via23_at(x_gnd, y_gnd)
             if "nmos_taps" in gparts:
+                # Metal joins for mt/m1/m2 shorted gnd|vin [TOOL LVS bisect].
+                # Keep Cont+M1 islands on every strip (audit); only mn_bp
+                # (S=vref) gets an M1 west jog to the gnd column. mb/mt/m1/m2
+                # rely on p+ → outer ring soft-connect + local Cont+M1.
                 for _name, tx, ty in getattr(self, "_nmos_taps", []):
+                    if _name != "mn_bp":
+                        continue
                     via12_at(tx, ty)
-                    via23_at(tx, ty)
-                    m3v(tx, ty, y_gnd)
-                    via23_at(tx, y_gnd)
-                    m3h(x_gnd, y_gnd, tx)
+                    self.box_m1(c, min(tx, x_gnd) - 0.25, ty - 0.25,
+                                max(tx, x_gnd) + 0.25, ty + 0.25)
+                    via12_at(x_gnd, ty)
+                    via23_at(x_gnd, ty)
+                    m3v(x_gnd, ty, y_gnd)
                     via23_at(x_gnd, y_gnd)
             if "pin" in gparts:
                 self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
@@ -1059,6 +1103,9 @@ class B:
             m2_seg(x_west, y_vref, x_west, y_vref_jog)
             m2h(x_west, y_vref_jog, drop_x)
             m2_seg(drop_x, y_vref_jog, drop_x, y_vref)
+            # M2.b west notches (~-67.2): do not paint a fill that crosses
+            # en_bp↔vref (bisect B → en_bp|vref) [TOOL LVS]. Widen the
+            # existing m2_seg paths instead via half-width already 0.45.
 
         if do_join("vout"):
             # East-side vout spine — west m3h crossed vin M3 risers → vin|vout
@@ -1092,11 +1139,16 @@ class B:
             if "cout" in vparts or "caps" in vparts:
                 # Gap stub only: M1 off the leaf vout face, Via12/23 outside
                 # the leaf bbox; fat M2/M3 covers via23 e=0.45 pads [DRC].
+                # Stub ≥ 2.5 µm from x_vout_e so pads merge or clear M2.b
+                # (prior +2.0 left 0.10 µm notch at 547.2) [TOOL].
                 vx, vy = self._cout_vout
-                x_stub = self._cout_bb.right + 2.0
+                x_stub = max(self._cout_bb.right + 2.5, x_vout_e + 1.2)
                 self.box_m1(c, vx - 0.30, vy - 0.30, x_stub + 0.30, vy + 0.30)
                 via12_at(x_stub, vy)
                 via23_at(x_stub, vy)
+                # Continuous M2+M3 between stub and spine [M2.b].
+                self.box_m2(c, min(x_stub, x_vout_e) - 0.50, vy - 0.50,
+                            max(x_stub, x_vout_e) + 0.50, vy + 0.50)
                 self.box_m3(c, min(x_stub, x_vout_e) - 0.50, vy - 0.50,
                             max(x_stub, x_vout_e) + 0.50, vy + 0.50)
                 via23_at(x_vout_e, vy)

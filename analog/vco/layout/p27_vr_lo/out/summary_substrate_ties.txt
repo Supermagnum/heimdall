@@ -1,11 +1,8 @@
 # Substrate ties — VR_LO [TOOL] 2026-12-10
-vr_lo_cout ring: p+ Activ&pSD Cont+M1 on every moscap_n (10/10 OK); face pin gnd on opposite face [GDS/audit].
-VR_LO NMOS region taps (p+ strip south of each device, Cont+M1 → Via12/Via23 → M3 gnd rail):
-  mn_bp=(-60.5,27.0) OK
-  mb=(-40.2,18.8) OK
-  mt=(-29.1,18.8) OK
-  m1=(95.4,66.8) OK
-  m2=(95.4,78.0) OK
-missing_tap_instances=none [summary_tap_audit_vr_lo.txt]
-Shared LVS alias: analog/vco/layout/p27_vr_lo/lvs_sub_alias.py alias_sub_to_gnd
-  used by run_drc_lvs.py for both KLayout (--layout_netlist rewrite) and netgen [decisions 2026-12-10].
+vr_lo_cout ring: p+ Activ&pSD Cont+M1 on every moscap_n (10/10 OK); face pin gnd [GDS/audit].
+VR_LO NMOS region taps (p+ strip south, gap=2.5 µm, island Cont+M1):
+  mn_bp, mb, mt, m1, m2 — missing_tap_instances=none [summary_tap_audit_vr_lo.txt]
+  mn_bp M1-stitched to gnd column (S=vref; must not merge with source) [TOOL].
+  mb/mt/m1/m2: Cont+M1 islands only — M3 joins shorted gnd|vin [TOOL LVS bisect].
+Shared LVS alias: lvs_sub_alias.alias_sub_to_gnd (KLayout + netgen) [decisions 2026-12-10].
+Extract ports clean with SUB separate; alias → moscap bulk on gnd [TOOL].

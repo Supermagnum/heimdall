@@ -1,0 +1,22 @@
+# VR_LO device W/L/ng/m — schematic vs layout PCells [SCH/GDS]
+# netgen 27/39 is post-merge extract count, not a schematic ng mismatch:
+#   sch (circuit1): 5 nmos + 5 pmos + 10 moscap + 4 rhigh + 3 cmim = 27
+#   lay (circuit2): nmos 45→10, pmos 54→12 after combine = 39 [netgen_vr_lo.json]
+# Decision: match schematic fingers/m to layout (already equal below); no netlist edits.
+
+| name | model | sch W | sch L | sch ng | sch m | lay W | lay L | lay ng | lay m | match |
+|---|---|---|---|---|---|---|---|---|---|---|
+| mn_bp | sg13_lv_nmos | 10.0u | 0.13u | 4 | 1 | 10.0u | 0.13u | 4 | 1 | yes |
+| mp_bp | sg13_lv_pmos | 10.0u | 0.13u | 4 | 1 | 10.0u | 0.13u | 4 | 1 | yes |
+| mpib | sg13_lv_pmos | 40.0u | 1.0u | 4 | 1 | 40.0u | 1.0u | 4 | 1 | yes |
+| mp | sg13_lv_pmos | 200u | 0.13u | 40 | 1 | 200u | 0.13u | 40 | 1 | yes |
+| mb | sg13_lv_nmos | 4u | 2u | 2 | 1 | 4u | 2u | 2 | 1 | yes |
+| mt | sg13_lv_nmos | 8u | 2u | 2 | 1 | 8u | 2u | 2 | 1 | yes |
+| m1 | sg13_lv_nmos | 400.0u | 2u | 80 | 1 | 400.0u | 2u | 80 | 1 | yes |
+| m2 | sg13_lv_nmos | 400.0u | 2u | 80 | 1 | 400.0u | 2u | 80 | 1 | yes |
+| m3 | sg13_lv_pmos | 200.0u | 2u | 25 | 1 | 200.0u | 2u | 25 | 1 | yes |
+| m4 | sg13_lv_pmos | 200.0u | 2u | 25 | 1 | 200.0u | 2u | 25 | 1 | yes |
+
+moscap_n x10: W=L=30.0u m=1 both sides [SCH/GDS].
+xschem vr_lo.sch already carries the same ng/m as layout PCells [SCH].
+Remaining 27/39 gap is LVS finger-combine / connectivity, not schematic params.
