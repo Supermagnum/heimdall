@@ -1,0 +1,8 @@
+VR_LO leaf assembly status [TOOL] 2026-12-10
+Placement: all 7 leaves, LEAF_GAP_UM=10, no bbox overlap; area 0.1748 mm2 [GDS].
+Guard: parent Via12=0, parent M1=0 [TOOL].
+DRC: clean (density waived) [TOOL].
+KLayout LVS / netgen: FAIL — extract ports
+  en_bp|gnd|mid|ncg|nref0|vout|vref  and  vg|vin
+  (mega-short of parent M2/M3 joins). Need net-group-by-net-group prove
+  (gnd alone → vin → enables → …) to isolate which join shorts.
