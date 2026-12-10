@@ -1,0 +1,5 @@
+* vr_lo_caps leaf [SCH cfb+cg as cmim]
+.subckt vr_lo_caps vout mid ncg gnd
+Ccfb vout mid cap_cmim w=8.10u l=8.10u m=1
+Ccg ncg gnd cap_cmim w=14.08u l=14.08u m=1
+.ends
