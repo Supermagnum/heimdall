@@ -13,29 +13,34 @@ extract port list.
    Fix: rise at Cont, travel only at pin Y.
 4. **Cfb as gnd-tied MIM** — continuous TM1 + M5→gnd shorted mid|vout.
    Fix: series helper (M5=vout, TM1=mid).
-5. **TM1→M1 via through M5** — vref|gnd on cref. Fix: exit east of plate, then drop.
+5. **TM1→M1 via through M5** — vref|gnd on cref. Fix: exit east of plate, then drop
+   (Metal2↔TM1 only outside M5; ≥3 µm clear) [cbf/hold].
 6. **rref both-end short** — same-X M2 risers; input-pair M1 drops through rref
    X/Y. Fix: offset rref risers; ref/TG placed at x=−90 (west of pair);
    long FET verticals on M3.
 7. **vin|vout** — vout m3h west across amp crossed vin M3 risers.
    Fix: east-side vout spine.
+8. **mid|vout (2026-12-10)** — vertical rhigh ends share X; M2 risers on that
+   column merged mid and vout buses when rf1 joined the face pin
+   (`VOUT_BISECT=rf1,pin`). Fix: ±1.5 µm X-offset vias per end; Cfb bottom
+   rises on M3 east of mid TM1 drop; mid/Cg/cref M2 straps jog south of
+   plate vs5 (never through plate centre). Proven: JOIN_GROUPS=vin,vout →
+   `mid nb ncg vin vout vref` [TOOL extract].
 
 ## Port split (current)
 | JOIN_GROUPS | Extract ports |
 |---|---|
 | none | mid nb ncg vout vref |
-| vin,vout | mid\|vout nb ncg vin vref — **mid\|vout remains** |
+| vin,vout | mid nb ncg vin vout vref — **PASS mid⊥vout** |
 | nref0+bias (earlier) | nref0 and vref separate; R nref0 vref OK |
-| all | en_*\|gnd\|nref0\|vin\|vref and mid\|vout — **FAIL** |
+| all | still open — enable/supply mega-short |
 
 ## Still open
-1. **mid|vout** — Cfb plates still one net (C$ mid|vout mid|vout). M2→TM1
-   via stack may still couple to M5; need drop further clear or TM1-only mid.
-2. **all-join mega-short** — en_bp|en_bpb|gnd|nref0|vin|vref after enables
+1. **all-join mega-short** — en_bp|en_bpb|gnd|nref0|vin|vref after enables
    + supplies; Cont/source M2 vs vref and ptap gnd still interact.
-3. **DRC** — M1.b / M2.b / V2.b (via pads, Cont M1).
-4. **m3/m4 recognition** — blocked until ports unique.
+2. **DRC** — M2.b / M3.b / V2.b (via pads, Cont M1).
+3. **m3/m4 recognition** — blocked until ports unique.
 
 ## Gate
-DRC FAIL; KLayout LVS FAIL; netgen FAIL; fingers PASS; render PASS.
-Area ≈ 0.1378 mm² [GDS]. Die HAND ~15.5 % if §8 LDO 0.10 → 0.138.
+DRC FAIL; KLayout LVS FAIL (all-join); netgen FAIL; fingers PASS; render PASS.
+Area ≈ 0.1356 mm² [GDS]. Die HAND ~15.5 % if §8 LDO 0.10 → 0.136.

@@ -327,8 +327,7 @@ class B:
                               label=gate_label)
         return dr, sr, gxy
 
-    def _place_cmim_gnd(self, c, vs5, cid, t, sig_pin, y_gnd):
-        """Bottom plate → M5/M1 gnd; signal plate pin on TM1 [p272b_det]."""
+    def _cmim_plates(self, cid, t):
         def lyr_boxes(layer):
             out = []
             for s in self.ly.cell(cid).shapes(layer).each():
@@ -336,8 +335,15 @@ class B:
                     out.append(s.bbox().transformed(t).to_dtype(self.ly.dbu))
             return out
 
-        m5 = max(lyr_boxes(self.m5), key=lambda b: (b.right - b.left) * (b.top - b.bottom))
-        tm = max(lyr_boxes(self.tm1), key=lambda b: (b.right - b.left) * (b.top - b.bottom))
+        m5 = max(lyr_boxes(self.m5),
+                 key=lambda b: (b.right - b.left) * (b.top - b.bottom))
+        tm = max(lyr_boxes(self.tm1),
+                 key=lambda b: (b.right - b.left) * (b.top - b.bottom))
+        return m5, tm
+
+    def _place_cmim_gnd(self, c, vs5, cid, t, sig_pin, y_gnd):
+        """Bottom M5→M1 gnd; signal on TM1 only (cbf/hold: no via over M5)."""
+        m5, tm = self._cmim_plates(cid, t)
         mx = 0.5 * (m5.left + m5.right)
         y_vs = m5.bottom - 1.5
         bb_vs, _ = self.place(c, vs5, mx, y_vs)
@@ -351,19 +357,11 @@ class B:
         c.shapes(self.tm1).insert(pya.DBox(
             cx - 1.5, y_sig - 1.0, cx + 1.5, tm.bottom + 2.0))
         self.pin_tm1(c, cx, y_sig, sig_pin)
-        return mx, y_vs, (cx, y_sig)
+        return mx, y_vs, (cx, y_sig), m5
 
     def _place_cmim_series(self, c, vs5, cid, t, pin_bot, pin_top):
-        """Series cmim: M5 = pin_bot, TM1 = pin_top. No gnd tie [SCH Cfb]."""
-        def lyr_boxes(layer):
-            out = []
-            for s in self.ly.cell(cid).shapes(layer).each():
-                if s.is_box():
-                    out.append(s.bbox().transformed(t).to_dtype(self.ly.dbu))
-            return out
-
-        m5 = max(lyr_boxes(self.m5), key=lambda b: (b.right - b.left) * (b.top - b.bottom))
-        tm = max(lyr_boxes(self.tm1), key=lambda b: (b.right - b.left) * (b.top - b.bottom))
+        """Series cmim: M5=pin_bot, TM1=pin_top. Top stays TM1 [cbf/hold]."""
+        m5, tm = self._cmim_plates(cid, t)
         mx = 0.5 * (m5.left + m5.right)
         y_bot = m5.bottom - 1.5
         bb_vs, _ = self.place(c, vs5, mx, y_bot)
@@ -379,7 +377,32 @@ class B:
         c.shapes(self.tm1).insert(pya.DBox(
             cx - 1.5, y_top - 1.0, cx + 1.5, tm.bottom + 2.0))
         self.pin_tm1(c, cx, y_top, pin_top)
-        return (mx, y_bot), (cx, y_top)
+        return (mx, y_bot), (cx, y_top), m5
+
+    def _tm1_drop_outside_m5(self, c, vs12, m5, tm1_xy, drop_xy, y_m1_bus):
+        """TM1 escape outside M5, then M2↔TM1 + Via12 to M1 [cbf/hold]."""
+        vs_tm1_m2 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal1",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        csx, csy = tm1_xy
+        dx, dy = drop_xy
+        # Clearance ≥ 3 µm from M5 bbox [hold / cbf].
+        assert dx >= m5.right + 3.0 or dx <= m5.left - 3.0 or \
+            dy >= m5.top + 3.0 or dy <= m5.bottom - 3.0, \
+            f"TM1 drop ({dx},{dy}) not clear of M5 {m5}"
+        c.shapes(self.tm1).insert(pya.DBox(
+            min(csx, dx) - 0.90, csy - 0.90,
+            max(csx, dx) + 0.90, csy + 0.90))
+        c.shapes(self.tm1).insert(pya.DBox(
+            dx - 0.90, min(csy, dy) - 0.50,
+            dx + 0.90, max(csy, dy) + 0.50))
+        self.place(c, vs_tm1_m2, dx, dy)
+        self.box_m2(c, dx - 0.40, min(dy, y_m1_bus) - 0.40,
+                    dx + 0.40, max(dy, y_m1_bus) + 0.40)
+        self._via12(c, vs12, dx, y_m1_bus)
+        self.box_m1(c, dx - 0.40, y_m1_bus - 0.40, dx + 0.40, y_m1_bus + 0.40)
+        return dx, y_m1_bus
 
     def _rhigh_terms(self, cid, t):
         boxes = []
@@ -452,7 +475,7 @@ class B:
         rleft, rright = self._rhigh_terms(rref, tr)
         # No tall M1 on rref ends — Via1 + M2 in nref0/bias joins (tall M1
         # bridged into TG → nref0|vref) [TOOL].
-        cref_gx, cref_gy, cref_sig = self._place_cmim_gnd(
+        cref_gx, cref_gy, cref_sig, cref_m5 = self._place_cmim_gnd(
             c, vs5, cref, tc, "vref", y_gnd)
 
         # TG switches — place low so Activ top stays below y_nref drain bus.
@@ -597,31 +620,44 @@ class B:
         bb_rf2, trf2 = self.place(c, rf2, x, y_gnd - rfloc.bottom)
         rb1a, rb1b = self._rhigh_terms(rf1, trf1)
         rb2a, rb2b = self._rhigh_terms(rf2, trf2)
-        self.box_m1(c, rb1a.left, rb1a.bottom, rb1a.right, y_vout + 0.40)
-        self.box_m1(c, rb1b.left, rb1b.bottom, rb1b.right, y_mid + 0.40)
-        self.box_m1(c, rb2a.left, rb2a.bottom, rb2a.right, y_mid + 0.40)
-        self.box_m1(c, rb2b.left, rb2b.bottom, rb2b.right, y_gnd + 0.40)
-        # Cfb series vout↔mid: M5=vout, TM1=mid (not a gnd-tied MIM) [SCH].
-        cfb_bot, cfb_top = self._place_cmim_series(
+        # No tall M1 across rhigh body — full-width ends short mid|vout [TOOL].
+        # Vertical rhigh: both ends share X; M2 risers on that X merged the
+        # mid and vout buses → mid|vout when rf1 joined the pin [TOOL bisect].
+        def rterm_via(term, y_bus, x_side=0.0):
+            tx = 0.5 * (term.left + term.right) + x_side
+            ty = 0.5 * (term.bottom + term.top)
+            # Stub M1 from terminal to offset via, then M2 rise.
+            self.box_m1(c, min(term.left, tx) - 0.10, ty - 0.20,
+                        max(term.right, tx) + 0.10, ty + 0.20)
+            self._via12(c, vs12, tx, ty)
+            self.box_m2(c, tx - 0.28, min(ty, y_bus) - 0.10,
+                        tx + 0.28, max(ty, y_bus) + 0.40)
+            self.box_m2(c, tx - 0.30, y_bus, tx + 0.30, y_bus + 0.40)
+            return tx, y_bus
+
+        rx_vout, _ = rterm_via(rb1a, y_vout, x_side=-1.50)
+        mid_rx, _ = rterm_via(rb1b, y_mid, x_side=+1.50)
+        mid_r2, _ = rterm_via(rb2a, y_mid, x_side=-1.50)
+        rterm_via(rb2b, y_gnd, x_side=+1.50)
+        # Cfb series vout↔mid: M5=vout, TM1=mid [SCH]; top TM1-only [cbf].
+        cfb_bot, cfb_top, cfb_m5 = self._place_cmim_series(
             c, vs5, cfb, tcfb, "vout", "mid")
         cfb_gx, cfb_gy = cfb_bot
-        # TM1=mid: exit east of M5, drop with TopMetal1→Metal2→Metal1
-        # staged vias (M1↔TM1 stack through M5 shorted mid|vout) [TOOL].
-        vs_tm1_m2 = self.pcell("via_stack", {
-            "b_layer": "Metal2", "t_layer": "TopMetal1",
-            "vn_columns": 1, "vn_rows": 1,
-        })
-        mtx, mty = cfb_top
-        drop_mid = bb_cfb.right + 3.5
-        c.shapes(self.tm1).insert(pya.DBox(
-            min(mtx, drop_mid) - 0.90, mty - 0.90,
-            max(mtx, drop_mid) + 0.90, mty + 0.90))
-        self.place(c, vs_tm1_m2, drop_mid, mty)
-        self.box_m2(c, drop_mid - 0.40, min(mty, y_mid) - 0.40,
-                    drop_mid + 0.40, max(mty, y_mid) + 0.40)
-        self._via12(c, vs12, drop_mid, y_mid)
-        self.box_m1(c, min(drop_mid, rb1b.left) - 0.10, y_mid,
-                    max(drop_mid, rb1b.right) + 0.10, y_mid + 0.40)
+        # mid: TM1 escape outside M5; join rf1/rf2 on M2 south of vs5 —
+        # a strap at y_mid through cfb_gx overlapped M1↔M5 (vout) → mid|vout
+        # [TOOL / cbf].
+        drop_mid_x = max(cfb_m5.right, bb_cfb.right) + 4.0
+        drop_mid_y = min(cfb_top[1], cfb_m5.bottom - 4.0)
+        self._tm1_drop_outside_m5(
+            c, vs12, cfb_m5, cfb_top, (drop_mid_x, drop_mid_y), y_mid)
+        y_mid_jog = min(y_mid, cfb_gy - 2.5)
+        # West leg (rf1) and east leg (rf2 + TM1 drop) meet south of the plate.
+        self.box_m2(c, mid_rx - 0.30, y_mid_jog, mid_rx + 0.30, y_mid + 0.40)
+        self.box_m2(c, mid_r2 - 0.30, y_mid_jog, mid_r2 + 0.30, y_mid + 0.40)
+        self.box_m2(c, drop_mid_x - 0.30, y_mid_jog,
+                    drop_mid_x + 0.30, y_mid + 0.40)
+        self.box_m2(c, min(mid_rx, mid_r2, drop_mid_x) - 0.30, y_mid_jog,
+                    max(mid_rx, mid_r2, drop_mid_x) + 0.30, y_mid_jog + 0.40)
 
         # Rz + Cg
         x = bb_rf2.right + gap
@@ -637,10 +673,21 @@ class B:
         x = bb_rz.right + 2.0
         bb_cg, tcg = self.place(c, cg, x, y_ncg - cloc.bottom)
         rza, rzb = self._rhigh_terms(rz, trz)
-        self.box_m1(c, rza.left, rza.bottom, rza.right, y_vg + 0.40)
-        self.box_m1(c, rzb.left, rzb.bottom, rzb.right, y_ncg + 0.40)
-        cg_gx, cg_gy, _cg_sig = self._place_cmim_gnd(
+        rterm_via(rza, y_vg, x_side=-1.50)
+        ncg_rx, _ = rterm_via(rzb, y_ncg, x_side=+1.50)
+        cg_gx, cg_gy, cg_sig, cg_m5 = self._place_cmim_gnd(
             c, vs5, cg, tcg, "ncg", y_gnd)
+        # Cg signal ncg: TM1 → drop outside M5; M2 join south of vs5 [cbf].
+        drop_cg_x = max(cg_m5.right, bb_cg.right) + 4.0
+        drop_cg_y = min(cg_sig[1], cg_m5.bottom - 4.0)
+        self._tm1_drop_outside_m5(
+            c, vs12, cg_m5, cg_sig, (drop_cg_x, drop_cg_y), y_ncg)
+        y_ncg_jog = min(y_ncg, cg_gy - 2.5)
+        self.box_m2(c, ncg_rx - 0.30, y_ncg_jog, ncg_rx + 0.30, y_ncg + 0.40)
+        self.box_m2(c, drop_cg_x - 0.30, y_ncg_jog,
+                    drop_cg_x + 0.30, y_ncg + 0.40)
+        self.box_m2(c, min(ncg_rx, drop_cg_x) - 0.30, y_ncg_jog,
+                    max(ncg_rx, drop_cg_x) + 0.30, y_ncg_jog + 0.40)
 
         # Cout moscap array 2x5 east of amp
         x0 = bb_cg.right + 8.0
@@ -857,52 +904,62 @@ class B:
             via12_at(rx, ry)
             m2_seg(rx, ry, rx_v, ry)
             m2_seg(rx_v, ry, rx_v, y_vref)
-            # cref TM1 → route clear of M5 plate, then drop (via through M5
-            # shorts vref|gnd) [TOOL bias bisect].
-            vs_tm1 = self.pcell("via_stack", {
-                "b_layer": "Metal1", "t_layer": "TopMetal1",
-                "vn_columns": 1, "vn_rows": 1,
-            })
-            csx, csy = cref_sig
-            drop_x = bb_c.right + 2.5
-            c.shapes(self.tm1).insert(pya.DBox(
-                min(csx, drop_x) - 0.90, csy - 0.90,
-                max(csx, drop_x) + 0.90, csy + 0.90))
-            c.shapes(self.tm1).insert(pya.DBox(
-                drop_x - 0.90, min(csy, y_vref) - 0.50,
-                drop_x + 0.90, max(csy, y_vref) + 0.50))
-            self.place(c, vs_tm1, drop_x, y_vref)
-            self.box_m1(c, drop_x - 0.40, y_vref - 0.40,
-                        drop_x + 0.40, y_vref + 0.40)
+            # cref TM1 → drop outside M5 (never M1↔TM1 through plate) [cbf].
+            # Do not M2h through cref_gx — vs5 M2 is gnd → vref|gnd [TOOL].
+            drop_x = max(cref_m5.right, bb_c.right) + 4.0
+            drop_y = min(cref_sig[1], cref_m5.bottom - 4.0)
+            self._tm1_drop_outside_m5(
+                c, vs12, cref_m5, cref_sig, (drop_x, drop_y), y_vref)
             via12_at(drop_x, y_vref)
-            xs = min(src_n[0], src_p[0], rx_v, drop_x)
-            xe = max(src_n[0], src_p[0], rx_v, drop_x)
+            xs = min(src_n[0], src_p[0], rx_v)
+            xe = max(src_n[0], src_p[0], rx_v)
             m2h(xs, y_vref, xe)
+            # South jog under gnd vs5, then east to TM1 drop.
+            y_vref_jog = min(y_vref, cref_gy - 2.5)
+            x_west = min(xe, cref_m5.left - 3.0)
+            m2_seg(x_west, y_vref, x_west, y_vref_jog)
+            m2h(x_west, y_vref_jog, drop_x)
+            m2_seg(drop_x, y_vref_jog, drop_x, y_vref)
 
         if do_join("vout"):
             # East-side vout spine — west m3h crossed vin M3 risers → vin|vout
             # [TOOL]. Keep all vout taps east of the pass device.
+            # VOUT_BISECT=pass|rf1|cfb|caps|pin|all for mid|vout hunt.
+            vb = os.environ.get("VOUT_BISECT", "all").strip().lower()
+            vparts = ({"pass", "rf1", "cfb", "caps", "pin"} if vb in ("all", "")
+                      else {p.strip() for p in vb.split(",")})
             x_vout_e = max(bb_mp.right, bb_cg.right, caps_bb[-1].right) + 3.0
-            dx = pmos_drn_x(mp, tmp)
-            via23_at(dx, y_vout + 0.20)
-            m3h(dx, y_vout, x_vout_e)
-            via23_at(x_vout_e, y_vout)
-            rx = 0.5 * (rb1a.left + rb1a.right)
-            via12_at(rx, y_vout + 0.20)
-            via23_at(rx, y_vout + 0.20)
-            m3h(rx, y_vout, x_vout_e)
-            via12_at(cfb_gx, cfb_gy - 0.8)
-            m2_seg(cfb_gx, cfb_gy - 0.8, cfb_gx, y_vout)
-            via23_at(cfb_gx, y_vout)
-            m3h(cfb_gx, y_vout, x_vout_e)
-            cap_cx = 0.5 * (caps_bb[0].left + caps_bb[-1].right)
-            m2h(caps_bb[0].left, y_vout, caps_bb[-1].right)
-            via23_at(cap_cx, y_vout)
-            m3h(cap_cx, y_vout, x_vout_e)
-            self.pin_m1(c, x_vout_e + 0.80, y_vout + 0.20, "vout")
-            via12_at(x_vout_e + 0.80, y_vout + 0.20)
-            m2_seg(x_vout_e + 0.80, y_vout + 0.20, x_vout_e, y_vout)
-            via23_at(x_vout_e, y_vout)
+            if "pass" in vparts:
+                dx = pmos_drn_x(mp, tmp)
+                via23_at(dx, y_vout + 0.20)
+                m3h(dx, y_vout, x_vout_e)
+                via23_at(x_vout_e, y_vout)
+            if "rf1" in vparts:
+                rx = 0.5 * (rb1a.left + rb1a.right)
+                via12_at(rx, y_vout + 0.20)
+                via23_at(rx, y_vout + 0.20)
+                m3h(rx, y_vout, x_vout_e)
+            if "cfb" in vparts:
+                # Cfb M5=vout: M1 east under plate, M3 rise east of mid drop.
+                cfb_tap_y = cfb_gy - 0.8
+                cfb_east = max(cfb_m5.right, bb_cfb.right) + 8.0
+                self.box_m1(c, min(cfb_gx, cfb_east) - 0.20, cfb_tap_y - 0.20,
+                            max(cfb_gx, cfb_east) + 0.20, cfb_tap_y + 0.20)
+                via12_at(cfb_east, cfb_tap_y)
+                via23_at(cfb_east, cfb_tap_y)
+                m3v(cfb_east, cfb_tap_y, y_vout)
+                via23_at(cfb_east, y_vout)
+                m3h(cfb_east, y_vout, x_vout_e)
+            if "caps" in vparts:
+                cap_cx = 0.5 * (caps_bb[0].left + caps_bb[-1].right)
+                m2h(caps_bb[0].left, y_vout, caps_bb[-1].right)
+                via23_at(cap_cx, y_vout)
+                m3h(cap_cx, y_vout, x_vout_e)
+            if "pin" in vparts:
+                self.pin_m1(c, x_vout_e + 0.80, y_vout + 0.20, "vout")
+                via12_at(x_vout_e + 0.80, y_vout + 0.20)
+                m2_seg(x_vout_e + 0.80, y_vout + 0.20, x_vout_e, y_vout)
+                via23_at(x_vout_e, y_vout)
 
         if getattr(self, "_do_ptap", True):
             abb = c.bbox().to_dtype(self.ly.dbu)
