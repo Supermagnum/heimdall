@@ -1,0 +1,9 @@
+vr_lo_tg leaf summary [GDS]
+area_mm2=0.0008
+DRC=PASS (density waived) [TOOL]
+KLayout_LVS=PASS [TOOL]
+netgen=PASS unique [TOOL]
+fingers=PASS (nmos ng=4, pmos ng=4) [TOOL]
+render=PASS
+faces: nref0 N, vref N, en_bp E, en_bpb E, gnd S [HAND]
+NMOS bulk=gnd in extract (sch B=vref soft intent) [TOOL]
