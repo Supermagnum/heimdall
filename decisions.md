@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-03 — VR_LO layout shorts
+- Net-group LVS on `analog/vco/layout/p27_vr_lo` (JOIN_GROUPS bisect). Root causes recorded in
+  `out/summary_vr_lo_lvs_netgroup.txt`: dense Via12 S↔D, Cont-on-neighbour, enable Cont-Y bridge,
+  gnd-tied Cfb, TM1 via through M5, rref same-X / pair M1 through ref, west vout m3h vs vin,
+  vertical rhigh M2 risers (mid|vout), long y_gnd M2h vs rf2 (gnd|mid).
+- Open at stop of Prompt 06 resume: JOIN=gnd,en ports unique; JOIN=vin,vout still mid|vout when rf1
+  top joins the east spine (`VOUT_BISECT=rf1,pin`). Unique LVS / DRC / tops / die / P2.7.4d not done.
+
 ## 2026-12-03 — VR_LO output capacitor: 100 pF MOS
 - C_out 100 pF thin-oxide MOS (moscap_n 10 × 30 / 30 µm), Cg 300 pF, Rz 250 Ω accepted [SCH + PDK]: phase margin
   61.5°, ramp minimum 1.2415 V, S_v 14.62 nV/√Hz at ss / 125 °C, floors there UHF −151.7 / VHF −157.3 dBc/Hz.

@@ -1,46 +1,42 @@
 # VR_LO LVS net-group bisect [TOOL]
 
 ## Method
-JOIN_GROUPS filter (supplies → amp → nref0 / en / bias), rebuild GDS, KLayout
-extract port list.
+JOIN_GROUPS filter, rebuild GDS, KLayout extract port list. VOUT_BISECT /
+GND_BISECT for sub-joins. Net tracer used on geometry dumps (M2/M3 regions).
 
 ## Fixed this run (root causes)
-1. **Via12 on dense 0.13 µm fingers** — pad ±0.34 overlaps neighbour
-   finger M1 (pitch 0.51 µm) → S↔D. Fix: remote S/D buses, vias off Activ.
-2. **PMOS Cont over NMOS** — 2 µm gap, Cont at al−3.2 landed on neighbour.
-   Fix: 8 µm TG spacing; outer-side Cont (west nmos / east pmos).
-3. **Enable M1/M3 at Cont Y** — pmos west strip crossed nmos Cont → en_bp|en_bpb.
-   Fix: rise at Cont, travel only at pin Y.
-4. **Cfb as gnd-tied MIM** — continuous TM1 + M5→gnd shorted mid|vout.
-   Fix: series helper (M5=vout, TM1=mid).
-5. **TM1→M1 via through M5** — vref|gnd on cref. Fix: exit east of plate, then drop
-   (Metal2↔TM1 only outside M5; ≥3 µm clear) [cbf/hold].
-6. **rref both-end short** — same-X M2 risers; input-pair M1 drops through rref
-   X/Y. Fix: offset rref risers; ref/TG placed at x=−90 (west of pair);
-   long FET verticals on M3.
-7. **vin|vout** — vout m3h west across amp crossed vin M3 risers.
-   Fix: east-side vout spine.
-8. **mid|vout (2026-12-10)** — vertical rhigh ends share X; M2 risers on that
-   column merged mid and vout buses when rf1 joined the face pin
-   (`VOUT_BISECT=rf1,pin`). Fix: ±1.5 µm X-offset vias per end; Cfb bottom
-   rises on M3 east of mid TM1 drop; mid/Cg/cref M2 straps jog south of
-   plate vs5 (never through plate centre). Proven: JOIN_GROUPS=vin,vout →
-   `mid nb ncg vin vout vref` [TOOL extract].
+1–7. Prior (Via12 fingers, Cont neighbour, enable Cont-Y, gnd-tied Cfb,
+   TM1 through M5, rref same-X, west vout m3h) — see earlier entries.
+8. **mid|vout (2026-12-10 am)** — vertical rhigh ends shared X; M2 risers on
+   that column merged buses when rf1 joined the face pin. Fix: ±offset vias;
+   Cfb/Cg/cref outside-plate drops [cbf]. Proven then: JOIN=vin,vout →
+   `mid nb ncg vin vout vref`. Commit `7034d24`.
+9. **gnd|mid (first enable/supply merge)** — long M2h at y_gnd to Cg/Cout
+   crossed rf2 end vias that still shared the mid net while rf1 was wired
+   with a long mid M2 riser beside a 154 µm vertical body. Fix: place rf1
+   bottom on y_mid (short mid stub); top→vout on east M3; gnd taps on M3
+   only; rf2 mid M3 column east of vout spine (+20 µm). Proven:
+   JOIN=gnd,en → `en_bp en_bpb gnd mid nb ncg vout vref` [TOOL].
 
 ## Port split (current)
 | JOIN_GROUPS | Extract ports |
 |---|---|
 | none | mid nb ncg vout vref |
-| vin,vout | mid nb ncg vin vout vref — **PASS mid⊥vout** |
-| nref0+bias (earlier) | nref0 and vref separate; R nref0 vref OK |
-| all | still open — enable/supply mega-short |
+| gnd,en | en_bp en_bpb gnd mid … — **PASS** |
+| vin,vout | mid\|vout … — **FAIL** (rf1 top→spine) |
+| all | en_*\|gnd\|nref0\|vin\|vref mid\|vout — **FAIL** |
 
 ## Still open
-1. **all-join mega-short** — en_bp|en_bpb|gnd|nref0|vin|vref after enables
-   + supplies; Cont/source M2 vs vref and ptap gnd still interact.
-2. **DRC** — M2.b / M3.b / V2.b (via pads, Cont M1).
-3. **m3/m4 recognition** — blocked until ports unique.
+1. **vin,vout / all mid|vout** — VOUT_BISECT: `rf1,pin` alone merges mid|vout;
+   `pass,pin` / `cfb,pin` stay split. rterm_m3(rf1 top→x_vout_e) is the
+   minimal join that recreates the short; 20 µm gap to mid M3 column is not
+   enough to explain it — suspect interaction of spine via23 M2 with the
+   long mid M2 strap at y_mid_jog under x_vout_e, or extract across the
+   vertical rhigh body. Next: land rf1 top on M4/TM1 east, or break the
+   mid M2 strap so it does not run under x_vout_e.
+2. **nref0/bias + en mega-short** — blocked until mid|vout on full vout join.
+3. **DRC** M2.b / M3.b / V2.b; **m3/m4 recognition**; unique LVS/netgen.
 
 ## Gate
-DRC FAIL; KLayout LVS FAIL (all-join); netgen FAIL; fingers PASS; render PASS.
-Area ≈ 0.1356 mm² [GDS]. Die HAND ~15.5 % if §8 LDO 0.10 → 0.136.
+DRC not re-run this step; KLayout extract only for bisect. Fingers/render
+not re-proven. Area ≈ 0.11 mm² [GDS] after rf1 re-place.

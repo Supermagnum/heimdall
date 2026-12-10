@@ -613,20 +613,28 @@ class B:
             "C": f"{CFB_PF:.0f}f", "Calculate": "w&l", **nog,
         })
         rfloc = self.ly.cell(rf1).bbox().to_dtype(self.ly.dbu)
-        bb_rf1, trf1 = self.place(c, rf1, x, y_vout - rfloc.bottom)
+        # rf1 bottom on y_mid (short mid stub); top → vout via east M3 later
+        # (prior: bottom on y_vout + long mid riser shorted the ends) [TOOL].
+        bb_rf1, trf1 = self.place(c, rf1, x, y_mid - rfloc.bottom)
         x = bb_rf1.right + 2.0
         bb_cfb, tcfb = self.place(c, cfb, x, y_mid - cloc.bottom)
         x = bb_cfb.right + 2.0
         bb_rf2, trf2 = self.place(c, rf2, x, y_gnd - rfloc.bottom)
         rb1a, rb1b = self._rhigh_terms(rf1, trf1)
         rb2a, rb2b = self._rhigh_terms(rf2, trf2)
-        # No tall M1 across rhigh body — full-width ends short mid|vout [TOOL].
-        # Vertical rhigh: both ends share X; M2 risers on that X merged the
-        # mid and vout buses → mid|vout when rf1 joined the pin [TOOL bisect].
+        # Sort vertical rhigh by Y: bottom, top [TOOL].
+        def r_ends(a, b):
+            ca = 0.5 * (a.bottom + a.top)
+            cb = 0.5 * (b.bottom + b.top)
+            return (a, b) if ca <= cb else (b, a)
+
+        rb1_bot, rb1_top = r_ends(rb1a, rb1b)
+        rb2_bot, rb2_top = r_ends(rb2a, rb2b)
+
         def rterm_via(term, y_bus, x_side=0.0):
+            """Short resistor ends only (near-bus)."""
             tx = 0.5 * (term.left + term.right) + x_side
             ty = 0.5 * (term.bottom + term.top)
-            # Stub M1 from terminal to offset via, then M2 rise.
             self.box_m1(c, min(term.left, tx) - 0.10, ty - 0.20,
                         max(term.right, tx) + 0.10, ty + 0.20)
             self._via12(c, vs12, tx, ty)
@@ -635,29 +643,51 @@ class B:
             self.box_m2(c, tx - 0.30, y_bus, tx + 0.30, y_bus + 0.40)
             return tx, y_bus
 
-        rx_vout, _ = rterm_via(rb1a, y_vout, x_side=-1.50)
-        mid_rx, _ = rterm_via(rb1b, y_mid, x_side=+1.50)
-        mid_r2, _ = rterm_via(rb2a, y_mid, x_side=-1.50)
-        rterm_via(rb2b, y_gnd, x_side=+1.50)
+        def rterm_m3(term, y_bus, x_side, x_col):
+            tx = 0.5 * (term.left + term.right) + x_side
+            ty = 0.5 * (term.bottom + term.top)
+            self.box_m1(c, min(term.left, tx) - 0.10, ty - 0.20,
+                        max(term.right, tx) + 0.10, ty + 0.20)
+            self._via12(c, vs12, tx, ty)
+            e = 0.45
+            self.box_m2(c, tx - e, ty - e, tx + e, ty + e)
+            self.box_m3(c, tx - e, ty - e, tx + e, ty + e)
+            self.place(c, vs23, tx, ty)
+            self.box_m3(c, min(tx, x_col) - 0.25, ty - 0.25,
+                        max(tx, x_col) + 0.25, ty + 0.25)
+            self.box_m3(c, x_col - 0.25, min(ty, y_bus) - 0.10,
+                        x_col + 0.25, max(ty, y_bus) + 0.40)
+            self.box_m2(c, x_col - e, y_bus - e, x_col + e, y_bus + e)
+            self.box_m3(c, x_col - e, y_bus - e, x_col + e, y_bus + e)
+            self.place(c, vs23, x_col, y_bus)
+            self.box_m2(c, x_col - 0.30, y_bus, x_col + 0.30, y_bus + 0.40)
+            return x_col, y_bus
+
+        # rf1: bottom=mid (short); top=vout on east M3 in vout join.
+        mid_rx, _ = rterm_via(rb1_bot, y_mid, x_side=-2.0)
+        self._rf1_top = rb1_top
+        # rf2 bottom=gnd (short). Top→mid M3 deferred until east of vout spine
+        # — a column through y_vout was hit by vout m3h → mid|vout [TOOL].
+        self._rb2_top = rb2_top
+        rterm_via(rb2_bot, y_gnd, x_side=+2.0)
         # Cfb series vout↔mid: M5=vout, TM1=mid [SCH]; top TM1-only [cbf].
         cfb_bot, cfb_top, cfb_m5 = self._place_cmim_series(
             c, vs5, cfb, tcfb, "vout", "mid")
         cfb_gx, cfb_gy = cfb_bot
-        # mid: TM1 escape outside M5; join rf1/rf2 on M2 south of vs5 —
-        # a strap at y_mid through cfb_gx overlapped M1↔M5 (vout) → mid|vout
-        # [TOOL / cbf].
+        # mid: TM1 escape outside M5; join rf1 + drop (rf2 after spine) [cbf].
         drop_mid_x = max(cfb_m5.right, bb_cfb.right) + 4.0
         drop_mid_y = min(cfb_top[1], cfb_m5.bottom - 4.0)
         self._tm1_drop_outside_m5(
             c, vs12, cfb_m5, cfb_top, (drop_mid_x, drop_mid_y), y_mid)
         y_mid_jog = min(y_mid, cfb_gy - 2.5)
-        # West leg (rf1) and east leg (rf2 + TM1 drop) meet south of the plate.
+        self._y_mid_jog = y_mid_jog
+        self._mid_rx = mid_rx
+        self._drop_mid_x = drop_mid_x
         self.box_m2(c, mid_rx - 0.30, y_mid_jog, mid_rx + 0.30, y_mid + 0.40)
-        self.box_m2(c, mid_r2 - 0.30, y_mid_jog, mid_r2 + 0.30, y_mid + 0.40)
         self.box_m2(c, drop_mid_x - 0.30, y_mid_jog,
                     drop_mid_x + 0.30, y_mid + 0.40)
-        self.box_m2(c, min(mid_rx, mid_r2, drop_mid_x) - 0.30, y_mid_jog,
-                    max(mid_rx, mid_r2, drop_mid_x) + 0.30, y_mid_jog + 0.40)
+        self.box_m2(c, min(mid_rx, drop_mid_x) - 0.30, y_mid_jog,
+                    max(mid_rx, drop_mid_x) + 0.30, y_mid_jog + 0.40)
 
         # Rz + Cg
         x = bb_rf2.right + gap
@@ -706,6 +736,18 @@ class B:
             scol = min(cols, key=lambda b: b.bottom)
             self.box_m1(c, gcol.left, y_vout, gcol.right, gcol.top)
             self.box_m1(c, scol.left, y_gnd, scol.right, scol.bottom)
+        # rf2 top → mid on M3 east of the future vout spine (never through
+        # y_vout under the spine m3h) [TOOL pass,pin bisect].
+        x_vout_e_est = max(bb_mp.right, bb_cg.right, caps_bb[-1].right) + 3.0
+        # Far east of spine so vout m3h at x_vout_e never hits this column.
+        x_r2_mid = x_vout_e_est + 20.0
+        mid_r2, _ = rterm_m3(self._rb2_top, y_mid, -2.0, x_r2_mid)
+        y_mid_jog = self._y_mid_jog
+        # Mid strap on M2 at y_mid_jog (south of Cfb vs5), including east
+        # landing — proven clear of gnd with JOIN gnd,en [TOOL].
+        self.box_m2(c, mid_r2 - 0.30, y_mid_jog, mid_r2 + 0.30, y_mid + 0.40)
+        self.box_m2(c, min(self._drop_mid_x, mid_r2) - 0.30, y_mid_jog,
+                    max(self._drop_mid_x, mid_r2) + 0.30, y_mid_jog + 0.40)
         # ---- join routing: M2 horizontal, M3 vertical, per-net columns ----
         via_done = set()
 
@@ -807,21 +849,38 @@ class B:
         # --- net groups: supplies → bias/ref → amp → pass → enables → Cout ---
         if do_join("gnd"):
             # Cfb is series (no gnd plate) — only cref + Cg bottoms [SCH].
-            for gx, gy in ((cref_gx, cref_gy), (cg_gx, cg_gy)):
-                via23_at(gx, gy)
-                m3v(gx, gy, y_gnd)
-                via23_at(gx, y_gnd)
-                m2h(x_gnd, y_gnd, gx)
-            for row_start in (0, 5):
-                row = caps_bb[row_start:row_start + 5]
-                xl, xr = row[0].left, row[-1].right
-                m2h(xl, y_gnd, xr)
-                cx = 0.5 * (xl + xr)
-                via23_at(cx, y_gnd)
-                m2h(x_gnd, y_gnd, cx)
-            self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
-            via12_at(x_gnd - 0.80, y_gnd + 0.20)
-            m2_seg(x_gnd - 0.80, y_gnd + 0.20, x_gnd, y_gnd)
+            # GND_BISECT=cref|cg|caps|pin|ptap|all — gnd|mid hunt [TOOL].
+            gb = os.environ.get("GND_BISECT", "all").strip().lower()
+            gparts = ({"cref", "cg", "caps", "pin", "ptap"} if gb in ("all", "")
+                      else {p.strip() for p in gb.split(",")})
+            # gnd taps: M3 only between columns — long M2h at y_gnd crossed
+            # rf2 mid/gnd vias → gnd|mid [TOOL GND_BISECT=cg,caps].
+            if "cref" in gparts:
+                via23_at(cref_gx, cref_gy)
+                m3v(cref_gx, cref_gy, y_gnd)
+                via23_at(cref_gx, y_gnd)
+                m3h(x_gnd, y_gnd, cref_gx)
+                via23_at(x_gnd, y_gnd)
+            if "cg" in gparts:
+                via23_at(cg_gx, cg_gy)
+                m3v(cg_gx, cg_gy, y_gnd)
+                via23_at(cg_gx, y_gnd)
+                m3h(x_gnd, y_gnd, cg_gx)
+                via23_at(x_gnd, y_gnd)
+            if "caps" in gparts:
+                for row_start in (0, 5):
+                    row = caps_bb[row_start:row_start + 5]
+                    xl, xr = row[0].left, row[-1].right
+                    m2h(xl, y_gnd, xr)
+                    cx = 0.5 * (xl + xr)
+                    via23_at(cx, y_gnd)
+                    m3h(x_gnd, y_gnd, cx)
+                    via23_at(x_gnd, y_gnd)
+            if "pin" in gparts:
+                self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
+                via12_at(x_gnd - 0.80, y_gnd + 0.20)
+                m2_seg(x_gnd - 0.80, y_gnd + 0.20, x_gnd, y_gnd)
+            self._do_ptap = "ptap" in gparts
 
         if do_join("vin"):
             # Sources sit on M3 at Activ-top stub; run west at stub Y then
@@ -935,10 +994,8 @@ class B:
                 m3h(dx, y_vout, x_vout_e)
                 via23_at(x_vout_e, y_vout)
             if "rf1" in vparts:
-                rx = 0.5 * (rb1a.left + rb1a.right)
-                via12_at(rx, y_vout + 0.20)
-                via23_at(rx, y_vout + 0.20)
-                m3h(rx, y_vout, x_vout_e)
+                # rf1 top → spine column; mid M3 sits at spine+20 [TOOL].
+                rterm_m3(self._rf1_top, y_vout, +2.0, x_vout_e)
             if "cfb" in vparts:
                 # Cfb M5=vout: M1 east under plate, M3 rise east of mid drop.
                 cfb_tap_y = cfb_gy - 0.8
