@@ -145,40 +145,32 @@ class B(Base):
         self.box_m1(c, ox0 + 0.1, y_pad - 0.15, ox1 - 0.1, y_pad + 0.60)
         self.box_m1(c, mx_g - 1.00, y_pad - 0.15, mx_g + 1.00, y_vs_g + 0.50)
 
-        # Face pins N outside ring
+        # Face pins M2 [join rule]: Via12 inside; pin_m2 at face.
         pin_y = oy1 + 1.5
-        # vout
+        # vout / mid / ncg — Via12 already on drop vias inside; M2 north
         self.box_m2(c, drop_vout - 0.35, y_bus_n,
                     drop_vout + 0.35, pin_y + 0.40)
-        self._via12(c, vs12, drop_vout, pin_y + 0.10)
-        self.box_m1(c, drop_vout - 0.40, pin_y - 0.20,
-                    drop_vout + 0.40, pin_y + 0.50)
-        self.pin_m1(c, drop_vout, pin_y + 0.10, "vout")
+        self.pin_m2(c, drop_vout, pin_y + 0.10, "vout")
         self.faces["vout"] = (drop_vout, pin_y + 0.10)
 
-        # mid
         self.box_m2(c, mid_x_via - 0.35, y_mid_bus,
                     mid_x_via + 0.35, pin_y + 0.40)
-        self._via12(c, vs12, mid_x_via, pin_y + 0.10)
-        self.box_m1(c, mid_x_via - 0.40, pin_y - 0.20,
-                    mid_x_via + 0.40, pin_y + 0.50)
-        self.pin_m1(c, mid_x_via, pin_y + 0.10, "mid")
+        self.pin_m2(c, mid_x_via, pin_y + 0.10, "mid")
         self.faces["mid"] = (mid_x_via, pin_y + 0.10)
 
-        # ncg
         self.box_m2(c, drop_ncg - 0.35, y_bus_n,
                     drop_ncg + 0.35, pin_y + 0.40)
-        self._via12(c, vs12, drop_ncg, pin_y + 0.10)
-        self.box_m1(c, drop_ncg - 0.40, pin_y - 0.20,
-                    drop_ncg + 0.40, pin_y + 0.50)
-        self.pin_m1(c, drop_ncg, pin_y + 0.10, "ncg")
+        self.pin_m2(c, drop_ncg, pin_y + 0.10, "ncg")
         self.faces["ncg"] = (drop_ncg, pin_y + 0.10)
 
-        # gnd S
+        # gnd S: M1 stub; Via12 on stub; M2 pin
         gnd_x = mx_g
         gnd_y = oy0 - 1.5
+        via_y = oy0 - 0.75
         self.box_m1(c, gnd_x - 0.50, gnd_y, gnd_x + 0.50, y_pad + 0.40)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
         self.say(f"faces={self.faces}")

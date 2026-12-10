@@ -45,6 +45,8 @@ class B:
         self.m1pin = self.ly.layer(8, 2)
         self.m1txt = self.ly.layer(8, 25)
         self.m2 = self.ly.layer(10, 0)
+        self.m2pin = self.ly.layer(10, 2)
+        self.m2txt = self.ly.layer(10, 25)
         self.text63 = self.ly.layer(63, 0)
         self.log = []
         self.area = None
@@ -68,6 +70,13 @@ class B:
         cell.shapes(self.m1).insert(pya.DBox(x - 0.25, y - 0.25, x + 0.25, y + 0.25))
         cell.shapes(self.m1pin).insert(pya.DBox(x - 0.2, y - 0.2, x + 0.2, y + 0.2))
         cell.shapes(self.m1txt).insert(pya.DText(name, pya.DTrans(x, y)))
+
+    def pin_m2(self, cell, x, y, name, label=True):
+        """Signal/gnd face pin on M2 [join rule]."""
+        cell.shapes(self.m2).insert(pya.DBox(x - 0.30, y - 0.30, x + 0.30, y + 0.30))
+        if label:
+            cell.shapes(self.m2pin).insert(pya.DBox(x - 0.25, y - 0.25, x + 0.25, y + 0.25))
+            cell.shapes(self.m2txt).insert(pya.DText(name, pya.DTrans(x, y)))
 
     def box_m1(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m1).insert(pya.DBox(
@@ -139,11 +148,12 @@ class B:
                     x_vout_sp + 0.30, y_vout + 0.40)
         self.box_m2(c, x_vout_sp - 0.40, y_vout,
                     x_vout_sp + 1.20, y_vout + 0.60)
-        self._via12(c, vs12, x_vout_sp + 0.40, y_vout + 0.30)
-        self.pin_m1(c, x_vout_sp + 0.40, y_vout + 1.20, "vout")
-        self.box_m1(c, x_vout_sp + 0.10, y_vout + 0.10,
-                    x_vout_sp + 0.70, y_vout + 1.20)
-        self.faces["vout"] = (x_vout_sp + 0.40, y_vout + 1.20)
+        # M2 face pin north of spine [join rule]; Via12 already on gates inside
+        fy_vout = y_vout + 1.20
+        self.box_m2(c, x_vout_sp + 0.10, y_vout,
+                    x_vout_sp + 0.70, fy_vout + 0.40)
+        self.pin_m2(c, x_vout_sp + 0.40, fy_vout, "vout")
+        self.faces["vout"] = (x_vout_sp + 0.40, fy_vout)
 
         # West spine for SUB bars → south face pin labeled gnd [join face].
         # Via12 must NOT sit on the SUB bar: the pad closes to within <0.18 µm
@@ -166,10 +176,12 @@ class B:
                     x_gnd_sp + 0.30, max(sub_ys) + 0.30)
         self.box_m2(c, x_gnd_sp - 0.40, y_gnd - 0.40,
                     x_gnd_sp + 0.40, y_gnd + 0.40)
-        self._via12(c, vs12, x_gnd_sp, y_gnd)
-        self.pin_m1(c, x_gnd_sp, y_gnd - 1.20, "gnd")
-        self.box_m1(c, x_gnd_sp - 0.30, y_gnd - 1.20, x_gnd_sp + 0.30, y_gnd + 0.30)
-        self.faces["gnd"] = (x_gnd_sp, y_gnd - 1.20)
+        # M2 face pin south of spine [join rule]; Via12 already on west spine
+        fy_gnd = y_gnd - 1.20
+        self.box_m2(c, x_gnd_sp - 0.40, fy_gnd - 0.10,
+                    x_gnd_sp + 0.40, y_gnd + 0.40)
+        self.pin_m2(c, x_gnd_sp, fy_gnd, "gnd")
+        self.faces["gnd"] = (x_gnd_sp, fy_gnd)
 
         w_u = float(MOS_CAP_WL.rstrip("u"))
         self.c_pf = N_COUT * w_u * w_u * COX_FF_UM2 * 1e-3

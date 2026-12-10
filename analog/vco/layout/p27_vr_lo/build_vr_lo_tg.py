@@ -185,17 +185,13 @@ class B(Base):
             self.box_m1(c, pads[0] - 0.20, y_pad - 0.05,
                         pads[-1] + 0.20, y_pad + 0.40)
 
-        # Face pins outside ring. S/D on M2; gates stay M1 until east of
-        # ring so en M2 never meets vref M2 [TOOL prior en|vref short].
-        # nref0 N
+        # Face pins M2 [join rule]: Via12 inside clear of ring; pin_m2 at face.
+        # nref0 N — Via12 already on S/D inside; M2 north to face
         nref_y = oy1 + 1.5
         nref_x = 0.5 * (hn["dx"] + hp["dx"])
         self.box_m2(c, nref_x - 0.35, y_nref,
                     nref_x + 0.35, nref_y + 0.40)
-        self._via12(c, vs12, nref_x, nref_y + 0.10)
-        self.box_m1(c, nref_x - 0.40, nref_y - 0.20,
-                    nref_x + 0.40, nref_y + 0.50)
-        self.pin_m1(c, nref_x, nref_y + 0.10, "nref0")
+        self.pin_m2(c, nref_x, nref_y + 0.10, "nref0")
         self.faces["nref0"] = (nref_x, nref_y + 0.10)
 
         # vref N (west of nref0) — M2 only on S/D Y, not gate Y
@@ -205,10 +201,7 @@ class B(Base):
                     vref_x + 0.35, vref_y + 0.40)
         self.box_m2(c, vref_x - 0.35, y_vref,
                     max(hn["sx"], hp["sx"]) + 0.35, y_vref + 0.40)
-        self._via12(c, vs12, vref_x, vref_y + 0.10)
-        self.box_m1(c, vref_x - 0.40, vref_y - 0.20,
-                    vref_x + 0.40, vref_y + 0.50)
-        self.pin_m1(c, vref_x, vref_y + 0.10, "vref")
+        self.pin_m2(c, vref_x, vref_y + 0.10, "vref")
         self.faces["vref"] = (vref_x, vref_y + 0.10)
 
         # en_bp / en_bpb E. Never run en_bp M2 across the NMOS (that shorted
@@ -221,18 +214,14 @@ class B(Base):
         assert y_en_bpb > y_vref + 1.5
         assert y_en_bp > nref_y + 2.0
 
-        # en_bpb: pmos gate Cont → Via12 → M2 east (outer face already)
+        # en_bpb: Via12 at pmos gate Cont inside; M2 east to face
         self._via12(c, vs12, hp["gx"], hp["gy"])
         self.box_m2(c, hp["gx"] - 0.35, y_en_bpb - 0.10,
                     en_x + 0.10, y_en_bpb + 0.45)
-        self._via12(c, vs12, en_x - 0.40, y_en_bpb + 0.10)
-        self.box_m1(c, en_x - 0.55, y_en_bpb - 0.20,
-                    en_x - 0.10, y_en_bpb + 0.50)
-        self.pin_m1(c, en_x - 0.30, y_en_bpb + 0.10, "en_bpb")
+        self.pin_m2(c, en_x - 0.30, y_en_bpb + 0.10, "en_bpb")
         self.faces["en_bpb"] = (en_x - 0.30, y_en_bpb + 0.10)
 
-        # en_bp: Via12 at gate, M2 west of everything, north above nref pin,
-        # then east (never crosses nref0/vref columns at their Y) [TOOL]
+        # en_bp: Via12 at gate, M2 west→north→east (never crosses nref0/vref) [TOOL]
         self._via12(c, vs12, hn["gx"], hn["gy"])
         x_west = min(ox0 - 1.0, hn["gx"] - 2.0, vref_x - 2.0)
         self.box_m2(c, x_west - 0.10, hn["gy"] - 0.10,
@@ -241,17 +230,17 @@ class B(Base):
                     x_west + 0.45, y_en_bp + 0.45)
         self.box_m2(c, x_west - 0.10, y_en_bp,
                     en_x + 0.10, y_en_bp + 0.45)
-        self._via12(c, vs12, en_x - 0.40, y_en_bp + 0.10)
-        self.box_m1(c, en_x - 0.55, y_en_bp - 0.20,
-                    en_x - 0.10, y_en_bp + 0.50)
-        self.pin_m1(c, en_x - 0.30, y_en_bp + 0.10, "en_bp")
+        self.pin_m2(c, en_x - 0.30, y_en_bp + 0.10, "en_bp")
         self.faces["en_bp"] = (en_x - 0.30, y_en_bp + 0.10)
 
-        # gnd S
+        # gnd S: M1 stub; Via12 on stub; M2 pin
         gnd_x = 0.5 * (ox0 + ox1)
         gnd_y = oy0 - 1.5
+        via_y = oy0 - 0.75
         self.box_m1(c, gnd_x - 0.50, gnd_y, gnd_x + 0.50, y_pad + 0.40)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
         self.say(f"faces={self.faces}")

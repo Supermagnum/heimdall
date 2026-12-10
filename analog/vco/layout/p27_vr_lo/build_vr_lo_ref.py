@@ -199,31 +199,30 @@ class B(Base):
         self.box_m1(c, cref_gx - 0.45, y_pad - 0.05,
                     cref_gx + 0.45, cref_gy + 0.35)
 
-        # Face pins outside ring — M2 crosses ring, M1 only outside [TOOL]
+        # Face pins M2 [join rule]: Via12 clear of ring; pin_m2 at face.
         nref_x = ox0 - 1.5
+        # Via12 already at n_via_x inside; M2 west to face
         self.box_m2(c, nref_x, ny - 0.20, n_via_x + 0.40, ny + 0.45)
-        self._via12(c, vs12, nref_x + 0.40, ny + 0.10)
-        self.box_m1(c, nref_x + 0.10, ny - 0.20,
-                    nref_x + 0.70, ny + 0.50)
-        self.pin_m1(c, nref_x + 0.40, ny + 0.10, "nref0")
+        self.pin_m2(c, nref_x + 0.40, ny + 0.10, "nref0")
         self.faces["nref0"] = (nref_x + 0.40, ny + 0.10)
 
         vref_x = ox1 + 1.5
+        # Via12 already at drop_x inside; M2 east to face
         self.box_m2(c, drop_x - 0.40, y_vref_m2,
                     vref_x + 0.10, y_vref_m2 + 0.45)
-        self._via12(c, vs12, vref_x - 0.40, y_vref_m2 + 0.20)
-        self.box_m1(c, vref_x - 0.55, y_vref_m2 - 0.20,
-                    vref_x - 0.10, y_vref_m2 + 0.55)
-        self.pin_m1(c, vref_x - 0.30, y_vref_m2 + 0.20, "vref")
+        self.pin_m2(c, vref_x - 0.30, y_vref_m2 + 0.20, "vref")
         self.faces["vref"] = (vref_x - 0.30, y_vref_m2 + 0.20)
 
         gnd_x = max(0.5 * (ox0 + ox1), cref_gx)
         gnd_y = oy0 - 1.5
-        # Solid M1 plate south (no notch vs spine — prior M1.b at pin) [TOOL]
+        via_y = oy0 - 0.75
+        # Solid M1 plate on south Cont; Via12 on stub; M2 pin [TOOL]
         self.box_m1(c, gnd_x - 0.60, gnd_y, gnd_x + 0.60, y_pad + 0.50)
         self.box_m1(c, min(gnd_x, cref_gx) - 0.50, y_pad - 0.05,
                     max(gnd_x, cref_gx) + 0.50, y_pad + 0.50)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
         self.say(f"faces={self.faces}")

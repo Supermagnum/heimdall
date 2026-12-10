@@ -159,29 +159,27 @@ class B(Base):
             self._via12(c, vs12, g2x, y_pad + 0.7)
             self.box_m1(c, g2x - 0.40, y_pad - 0.05, g2x + 0.40, y_pad + 1.0)
 
-        # Face pins outside ring (M2 cross)
-        # vout N
+        # Face pins M2 [join rule]: Via12 inside; pin_m2 at face.
+        # vout N — Via12 already on rf1 top inside; M2 north to face
         vout_y = oy1 + 1.5
         self.box_m2(c, v1x - 0.35, y_vout, v1x + 0.35, vout_y + 0.40)
-        self._via12(c, vs12, v1x, vout_y + 0.10)
-        self.box_m1(c, v1x - 0.40, vout_y - 0.20, v1x + 0.40, vout_y + 0.50)
-        self.pin_m1(c, v1x, vout_y + 0.10, "vout")
+        self.pin_m2(c, v1x, vout_y + 0.10, "vout")
         self.faces["vout"] = (v1x, vout_y + 0.10)
 
-        # mid E — from mid bus (between resistors) east; clear of vout X
+        # mid E — Via12 already at mid bus inside; M2 east to face
         mid_x = ox1 + 1.5
         self.box_m2(c, x_m2 - 0.35, y_mid, mid_x + 0.10, y_mid + 0.40)
-        self._via12(c, vs12, mid_x - 0.40, y_mid + 0.10)
-        self.box_m1(c, mid_x - 0.55, y_mid - 0.20,
-                    mid_x - 0.10, y_mid + 0.50)
-        self.pin_m1(c, mid_x - 0.30, y_mid + 0.10, "mid")
+        self.pin_m2(c, mid_x - 0.30, y_mid + 0.10, "mid")
         self.faces["mid"] = (mid_x - 0.30, y_mid + 0.10)
 
-        # gnd S
+        # gnd S: M1 stub; Via12 on stub; M2 pin
         gnd_x = g2x
         gnd_y = oy0 - 1.5
+        via_y = oy0 - 0.75
         self.box_m1(c, gnd_x - 0.50, gnd_y, gnd_x + 0.50, y_pad + 0.40)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
         self.say(f"faces={self.faces}")

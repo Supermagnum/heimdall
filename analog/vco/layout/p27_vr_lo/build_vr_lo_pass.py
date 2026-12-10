@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""vr_lo_pass leaf — mp PMOS with face pins + p+ ring [decisions 2026-12-10].
+"""vr_lo_pass leaf — mp PMOS with M2 face pins + p+ ring [join rule].
 
-Pins: vin W M2, vout E M2, vg S M1 (M2 over ring), gnd S M1.
+Pins: vin W / vout E / vg S / gnd S all M2 (Via12 inside, clear of ring).
 Ring Activ/psd/Cont continuous; M1 only on the south gnd segment so S/D/gate
 M1 never merges into gnd [TOOL prior gnd|vg|vin|vout short].
 """
@@ -162,33 +162,34 @@ class B(Base):
 
         bb_all = c.bbox().to_dtype(self.ly.dbu)
 
-        # vin W: extend M2 to face; pin outside ring west
+        # Face pins M2 [join rule]: Via12 clear of ring; pin_m2 at face.
+        # vin W: Via12 already at sx inside; M2 to face west of ring
         vin_x = ox0 - 1.5
         self.box_m2(c, vin_x, y_vin, sx + 0.30, y_vin + 0.40)
-        self._via12(c, vs12, vin_x + 0.30, y_vin + 0.20)
-        self.pin_m1(c, vin_x + 0.30, y_vin + 0.20, "vin")
+        self.pin_m2(c, vin_x + 0.30, y_vin + 0.20, "vin")
         self.faces["vin"] = (vin_x + 0.30, y_vin + 0.20)
 
-        # vout E
+        # vout E: Via12 already at dx inside; M2 to face east of ring
         vout_x = ox1 + 1.5
         self.box_m2(c, dx - 0.30, y_vout, vout_x + 0.10, y_vout + 0.40)
-        self._via12(c, vs12, vout_x - 0.30, y_vout + 0.20)
-        self.pin_m1(c, vout_x - 0.30, y_vout + 0.20, "vout")
+        self.pin_m2(c, vout_x - 0.30, y_vout + 0.20, "vout")
         self.faces["vout"] = (vout_x - 0.30, y_vout + 0.20)
 
-        # vg S: M2 south past ring, drop outside
+        # vg S: Via12 already at gate Cont inside; M2 south past ring
         vg_y = oy0 - 1.5
         self.box_m2(c, x_g - 0.30, min(y0 + 0.40, vg_y) - 0.10,
                     x_g + 0.30, max(y0 + 0.40, vg_y) + 0.40)
-        self._via12(c, vs12, x_g, vg_y)
-        self.pin_m1(c, x_g, vg_y, "vg")
+        self.pin_m2(c, x_g, vg_y, "vg")
         self.faces["vg"] = (x_g, vg_y)
 
-        # gnd S: from south M1 spine down (east of vg)
+        # gnd S: M1 stub off ring; Via12 on stub; M2 pin [amp_pair pattern]
         gnd_x = max(0.5 * (ox0 + ox1), x_g + 5.0)
         gnd_y = oy0 - 1.5
-        self.box_m1(c, gnd_x - 0.30, gnd_y, gnd_x + 0.30, y_pad + 0.20)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        via_y = oy0 - 0.75
+        self.box_m1(c, gnd_x - 0.40, gnd_y, gnd_x + 0.40, y_pad + 0.20)
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
         self.say(f"faces={self.faces}")
