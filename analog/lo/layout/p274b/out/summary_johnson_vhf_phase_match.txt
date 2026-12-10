@@ -1,0 +1,43 @@
+# lo_johnson_vhf true-phase + complement C matching [PEX-RC]
+
+## Pass criteria
+| Gate | Result |
+|---|---|
+| DRC (density waived) | **PASS** [TOOL] |
+| KLayout LVS unique | **PASS** [TOOL] |
+| netgen unique | **PASS** [TOOL] |
+| fingers | **PASS** [TOOL] |
+| leaf \|ΔC\|/C_max ≤ ≈ 3 % | **1.00 %** **PASS** [PEX-RC] |
+
+## Phase-C table (leaf) [PEX-RC]
+
+| net | C (fF) |
+|---|---:|
+| x_r1 | 56.751 |
+| x_r2 | 56.588 |
+| x_r3 | 56.810 |
+| x_r4 | 57.112 |
+| x_r1b | 56.551 |
+| x_r2b | 56.556 |
+| x_r3b | 56.554 |
+| x_r4b | 56.539 |
+
+- C_max **57.112**, C_min **56.539**, \|ΔC\| **0.573 fF** (**1.00 %**) [PEX-RC].
+- Method: equal-L=107.8 µm M2 plates east; C via H; true-phase private-Y via unique M3; common east pin spine + vdg [PEX-RC/LVS/GUARD].
+- Area **0.54747 mm²** [GDS].
+
+## Top (lo_vhf_top) after equal-L stubs [PEX-RC]
+
+| net | C (fF) |
+|---|---:|
+| x_r1 | 67.453 |
+| x_r2 | 67.290 |
+| x_r3 | 67.511 |
+| x_r4 | 67.892 |
+| x_r1b | 67.507 |
+| x_r2b | 67.511 |
+| x_r3b | 67.510 |
+| x_r4b | 67.496 |
+
+- Top \|ΔC\|/C_max **0.89 %**; Cy **188.87 fF**; area **1.14511 mm²** [GDS].
+- Top DRC / both LVS unique / fingers **PASS** [TOOL].

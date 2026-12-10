@@ -6,42 +6,42 @@
 
 | net | substrate | coupling | wiring C | unit | tag | note |
 |---|---:|---:|---:|---|---|---|
-| x_clk | 59.124 | 7.208 | **66.333** | fF | [PEX-RC] | bound |
-| x_ck_f1 | 34.161 | 17.793 | **51.954** | fF | [PEX-RC] | unbound |
-| x_ck_f2 | 31.205 | 29.912 | **61.117** | fF | [PEX-RC] | unbound |
-| x_ck_f3 | 36.206 | 33.491 | **69.697** | fF | [PEX-RC] | unbound |
-| x_ck_f4 | 57.208 | 28.014 | **85.222** | fF | [PEX-RC] | unbound |
-| x_ck_ra1 | 60.356 | 30.959 | **91.314** | fF | [PEX-RC] | unbound |
-| x_ck_ra2 | 59.557 | 29.425 | **88.982** | fF | [PEX-RC] | unbound |
-| x_ck_ra3 | 58.728 | 27.942 | **86.671** | fF | [PEX-RC] | unbound |
-| x_ck_ra4 | 57.829 | 26.746 | **84.575** | fF | [PEX-RC] | unbound |
-| x_ck_rb1 | 65.976 | 35.449 | **101.425** | fF | [PEX-RC] | unbound |
-| x_ck_rb2 | 63.905 | 35.551 | **99.456** | fF | [PEX-RC] | unbound |
-| x_ck_rb3 | 63.187 | 33.924 | **97.110** | fF | [PEX-RC] | unbound |
-| x_ck_rb4 | 74.416 | 21.761 | **96.177** | fF | [PEX-RC] | unbound |
-| x_r1 | 17.142 | 6.996 | **24.138** | fF | [PEX-RC] | bound |
-| x_r2 | 17.340 | 9.426 | **26.767** | fF | [PEX-RC] | bound |
-| x_r3 | 17.836 | 11.142 | **28.978** | fF | [PEX-RC] | bound |
-| x_r4 | 24.757 | 8.872 | **33.629** | fF | [PEX-RC] | bound |
-| x_r1b | 6.307 | 4.200 | **10.507** | fF | [PEX-RC] | bound |
-| x_r2b | 6.378 | 4.134 | **10.512** | fF | [PEX-RC] | bound |
-| x_r3b | 6.378 | 4.071 | **10.449** | fF | [PEX-RC] | bound |
-| x_r4b | 6.381 | 3.923 | **10.305** | fF | [PEX-RC] | bound |
-| vdg | 440.901 | 132.511 | **573.412** | fF | [PEX-RC] | bound |
-| gnd | 0.000 | 1265.277 | **1265.277** | fF | [PEX-RC] | substrate_ref |
+| x_clk | 165.271 | 12.971 | **178.242** | fF | [PEX-RC] | bound |
+| x_ck_f1 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_f2 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_f3 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_f4 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_ra1 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_ra2 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_ra3 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_ra4 | 11.255 | 5.867 | **17.122** | fF | [PEX-RC] | unbound |
+| x_ck_rb1 | 11.273 | 5.861 | **17.134** | fF | [PEX-RC] | unbound |
+| x_ck_rb2 | 11.273 | 5.861 | **17.134** | fF | [PEX-RC] | unbound |
+| x_ck_rb3 | 11.273 | 5.861 | **17.134** | fF | [PEX-RC] | unbound |
+| x_ck_rb4 | 11.273 | 5.861 | **17.134** | fF | [PEX-RC] | unbound |
+| x_r1 | 44.704 | 12.047 | **56.751** | fF | [PEX-RC] | bound |
+| x_r2 | 41.447 | 15.141 | **56.588** | fF | [PEX-RC] | bound |
+| x_r3 | 39.323 | 17.487 | **56.810** | fF | [PEX-RC] | bound |
+| x_r4 | 43.493 | 13.619 | **57.112** | fF | [PEX-RC] | bound |
+| x_r1b | 52.338 | 4.213 | **56.551** | fF | [PEX-RC] | bound |
+| x_r2b | 52.410 | 4.146 | **56.556** | fF | [PEX-RC] | bound |
+| x_r3b | 52.471 | 4.083 | **56.554** | fF | [PEX-RC] | bound |
+| x_r4b | 52.616 | 3.923 | **56.539** | fF | [PEX-RC] | bound |
+| vdg | 525.182 | 133.782 | **658.964** | fF | [PEX-RC] | bound |
+| gnd | 0.000 | 1204.390 | **1204.390** | fF | [PEX-RC] | substrate_ref |
 
-- Trunk `x_clk` (converter y-load) **66.33 fF** [PEX-RC] vs HAND target **65.3 fF** [ckbuf_split].
-- Local sum **1013.70 fF** [PEX-RC] vs HAND **169.0 fF** [ckbuf_split].
+- Trunk `x_clk` (converter y-load) **178.24 fF** [PEX-RC] vs HAND target **65.3 fF** [ckbuf_split].
+- Local sum **205.51 fF** [PEX-RC] vs HAND **169.0 fF** [ckbuf_split].
 - Band Cy context gate remains ≤ **500 fF** until tops re-extract.
-  - `x_ck_f1` **51.95 fF**
-  - `x_ck_f2` **61.12 fF**
-  - `x_ck_f3` **69.70 fF**
-  - `x_ck_f4` **85.22 fF**
-  - `x_ck_ra1` **91.31 fF**
-  - `x_ck_ra2` **88.98 fF**
-  - `x_ck_ra3` **86.67 fF**
-  - `x_ck_ra4` **84.58 fF**
-  - `x_ck_rb1` **101.42 fF**
-  - `x_ck_rb2` **99.46 fF**
-  - `x_ck_rb3` **97.11 fF**
-  - `x_ck_rb4` **96.18 fF**
+  - `x_ck_f1` **17.12 fF**
+  - `x_ck_f2` **17.12 fF**
+  - `x_ck_f3` **17.12 fF**
+  - `x_ck_f4` **17.12 fF**
+  - `x_ck_ra1` **17.12 fF**
+  - `x_ck_ra2` **17.12 fF**
+  - `x_ck_ra3` **17.12 fF**
+  - `x_ck_ra4` **17.12 fF**
+  - `x_ck_rb1` **17.13 fF**
+  - `x_ck_rb2` **17.13 fF**
+  - `x_ck_rb3` **17.13 fF**
+  - `x_ck_rb4` **17.13 fF**

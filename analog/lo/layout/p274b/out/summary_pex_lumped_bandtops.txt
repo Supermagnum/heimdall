@@ -10,19 +10,19 @@
 
 ## lo_uhf_top
 
-- C(y/x_clk) = **219.24 fF** [PEX-RC]
-- LVS unique: 170 devices / 92 nets [TOOL]
-- Magic PEX MOS count (flat): **225** [PEX-RC]
-- sch/LVS/PEX spice lines: 114 / 170 / 2760
+- C(y/x_clk) = **91.78 fF** [PEX-RC]
+- LVS unique: 158 devices / 92 nets [TOOL]
+- Magic PEX MOS count (flat): **223** [PEX-RC]
+- sch/LVS/PEX spice lines: 115 / 158 / 2807
 
 ### Phase / LO wiring C
 
 | net | wiring C | unit | tag |
 |---|---:|---|---|
-| x_p0 | **24.034** | fF | [PEX-RC] |
-| x_p1 | **24.147** | fF | [PEX-RC] |
-| x_p2 | **24.145** | fF | [PEX-RC] |
-| x_p3 | **24.076** | fF | [PEX-RC] |
+| x_p0 | **14.100** | fF | [PEX-RC] |
+| x_p1 | **14.213** | fF | [PEX-RC] |
+| x_p2 | **14.211** | fF | [PEX-RC] |
+| x_p3 | **14.143** | fF | [PEX-RC] |
 
 ### Series R (first hop)
 
@@ -32,49 +32,49 @@
 | ckp | — | Ω | [PEX-RC] unbound |
 | tn | **40.77** | Ω | [PEX-RC] |
 | tp | **40.77** | Ω | [PEX-RC] |
-| x_clk | **45.17** | Ω | [PEX-RC] |
-| x_p0 | **37.45** | Ω | [PEX-RC] |
-| x_p1 | **37.45** | Ω | [PEX-RC] |
-| x_p2 | **37.45** | Ω | [PEX-RC] |
-| x_p3 | **37.49** | Ω | [PEX-RC] |
+| x_clk | **12.39** | Ω | [PEX-RC] |
+| x_p0 | **39.20** | Ω | [PEX-RC] |
+| x_p1 | **39.20** | Ω | [PEX-RC] |
+| x_p2 | **39.20** | Ω | [PEX-RC] |
+| x_p3 | **39.24** | Ω | [PEX-RC] |
 
 ### Couplings ≥ 1 fF (top 15)
 
-- `vdg`−`x_clk`: **19.68 fF** [PEX-RC]
-- `a_9104_n131410#`−`x_clk`: **9.17 fF** [PEX-RC]
-- `vdg`−`a_9104_n131410#`: **6.91 fF** [PEX-RC]
-- `vdv`−`vbuf`: **6.37 fF** [PEX-RC]
-- `vdg`−`a_19026_n129410#`: **6.26 fF** [PEX-RC]
-- `a_782_n159098#`−`x_p3`: **4.43 fF** [PEX-RC]
-- `a_10704_n159098#`−`x_p2`: **4.43 fF** [PEX-RC]
-- `a_20626_n159098#`−`x_p1`: **4.43 fF** [PEX-RC]
-- `a_30548_n159098#`−`x_p0`: **4.43 fF** [PEX-RC]
-- `vdg`−`x_p0`: **3.71 fF** [PEX-RC]
-- `vdg`−`x_p1`: **3.68 fF** [PEX-RC]
-- `vdg`−`x_p2`: **3.68 fF** [PEX-RC]
-- `vdg`−`x_p3`: **3.61 fF** [PEX-RC]
-- `vdg`−`a_n818_n129410#`: **3.07 fF** [PEX-RC]
+- `vdg`−`a_n6861_n129034#`: **21.35 fF** [PEX-RC]
+- `vdv`−`vbuf`: **5.63 fF** [PEX-RC]
+- `vdg`−`a_12781_n116586#`: **4.55 fF** [PEX-RC]
+- `vdg`−`a_2859_n114586#`: **4.23 fF** [PEX-RC]
+- `vdg`−`a_22703_n114586#`: **4.01 fF** [PEX-RC]
+- `vdg`−`a_4059_n138268#`: **3.38 fF** [PEX-RC]
+- `vdg`−`a_23903_n138268#`: **3.38 fF** [PEX-RC]
+- `vdg`−`a_13981_n138268#`: **3.38 fF** [PEX-RC]
+- `vdg`−`a_33825_n138268#`: **3.38 fF** [PEX-RC]
+- `vdg`−`a_32661_n114560#`: **3.21 fF** [PEX-RC]
+- `vdg`−`a_12817_n114560#`: **3.17 fF** [PEX-RC]
+- `vdg`−`a_22739_n114560#`: **3.17 fF** [PEX-RC]
+- `vdg`−`a_2895_n114560#`: **3.10 fF** [PEX-RC]
 - `a_12099_22269#`−`vbuf`: **2.89 fF** [PEX-RC]
+- `a_n227_n6416#`−`vdd`: **2.64 fF** [PEX-RC]
 
 ## lo_vhf_top
 
-- C(y/x_clk) = **330.60 fF** [PEX-RC]
-- LVS unique: 262 devices / 141 nets [TOOL]
-- Magic PEX MOS count (flat): **379** [PEX-RC]
-- sch/LVS/PEX spice lines: 113 / 262 / 4413
+- C(y/x_clk) = **188.87 fF** [PEX-RC]
+- LVS unique: 274 devices / 159 nets [TOOL]
+- Magic PEX MOS count (flat): **391** [PEX-RC]
+- sch/LVS/PEX spice lines: 135 / 274 / 4575
 
 ### Phase / LO wiring C
 
 | net | wiring C | unit | tag |
 |---|---:|---|---|
-| x_r1 | **48.217** | fF | [PEX-RC] |
-| x_r1b | **56.141** | fF | [PEX-RC] |
-| x_r2 | **49.687** | fF | [PEX-RC] |
-| x_r2b | **56.146** | fF | [PEX-RC] |
-| x_r3 | **51.944** | fF | [PEX-RC] |
-| x_r3b | **56.083** | fF | [PEX-RC] |
-| x_r4 | **57.232** | fF | [PEX-RC] |
-| x_r4b | **55.938** | fF | [PEX-RC] |
+| x_r1 | **67.453** | fF | [PEX-RC] |
+| x_r1b | **67.507** | fF | [PEX-RC] |
+| x_r2 | **67.290** | fF | [PEX-RC] |
+| x_r2b | **67.511** | fF | [PEX-RC] |
+| x_r3 | **67.511** | fF | [PEX-RC] |
+| x_r3b | **67.510** | fF | [PEX-RC] |
+| x_r4 | **67.892** | fF | [PEX-RC] |
+| x_r4b | **67.496** | fF | [PEX-RC] |
 
 ### Series R (first hop)
 
@@ -85,30 +85,30 @@
 | tn | **40.68** | Ω | [PEX-RC] |
 | tp | **40.68** | Ω | [PEX-RC] |
 | x_clk | **28.36** | Ω | [PEX-RC] |
-| x_r1 | **150.98** | Ω | [PEX-RC] |
-| x_r1b | **68.46** | Ω | [PEX-RC] |
-| x_r2 | **161.78** | Ω | [PEX-RC] |
-| x_r2b | **68.46** | Ω | [PEX-RC] |
-| x_r3 | **172.58** | Ω | [PEX-RC] |
-| x_r3b | **68.46** | Ω | [PEX-RC] |
-| x_r4 | **183.39** | Ω | [PEX-RC] |
-| x_r4b | **68.46** | Ω | [PEX-RC] |
+| x_r1 | **186.73** | Ω | [PEX-RC] |
+| x_r1b | **69.97** | Ω | [PEX-RC] |
+| x_r2 | **208.41** | Ω | [PEX-RC] |
+| x_r2b | **69.97** | Ω | [PEX-RC] |
+| x_r3 | **230.40** | Ω | [PEX-RC] |
+| x_r3b | **69.97** | Ω | [PEX-RC] |
+| x_r4 | **271.54** | Ω | [PEX-RC] |
+| x_r4b | **69.96** | Ω | [PEX-RC] |
 
 ### Couplings ≥ 1 fF (top 15)
 
-- `vdg`−`x_clk`: **19.21 fF** [PEX-RC]
-- `a_n85398_n18622#`−`vdg`: **8.56 fF** [PEX-RC]
-- `vdg`−`a_n97340_n18122#`: **6.84 fF** [PEX-RC]
-- `a_n48604_n18622#`−`vdg`: **6.15 fF** [PEX-RC]
-- `vdg`−`a_n11810_n18622#`: **5.95 fF** [PEX-RC]
-- `vdg`−`x_r1`: **4.95 fF** [PEX-RC]
-- `x_r3`−`x_r4`: **4.89 fF** [PEX-RC]
-- `vdd`−`a_94852_5396#`: **4.80 fF** [PEX-RC]
-- `x_r1b`−`a_102072_n18622#`: **4.43 fF** [PEX-RC]
-- `a_102072_n47188#`−`x_r4b`: **4.43 fF** [PEX-RC]
-- `x_r2`−`a_69778_n28144#`: **4.43 fF** [PEX-RC]
-- `a_69778_n47188#`−`x_r4`: **4.43 fF** [PEX-RC]
-- `a_102072_n37666#`−`x_r3b`: **4.43 fF** [PEX-RC]
-- `x_r3`−`a_69778_n37666#`: **4.43 fF** [PEX-RC]
-- `x_r2b`−`a_102072_n28144#`: **4.43 fF** [PEX-RC]
+- `x_r4`−`x_r3`: **6.04 fF** [PEX-RC]
+- `vdg`−`x_clk`: **5.89 fF** [PEX-RC]
+- `vdg`−`a_n106188_n28462#`: **5.24 fF** [PEX-RC]
+- `x_r3`−`x_r2`: **5.05 fF** [PEX-RC]
+- `vdg`−`a_n67926_n27762#`: **4.91 fF** [PEX-RC]
+- `vdg`−`a_n96850_n28462#`: **4.85 fF** [PEX-RC]
+- `a_94222_5396#`−`vdd`: **4.81 fF** [PEX-RC]
+- `vdg`−`a_n109906_n31838#`: **4.64 fF** [PEX-RC]
+- `vdg`−`a_n106246_n28962#`: **4.38 fF** [PEX-RC]
+- `vdg`−`a_n96908_n28962#`: **3.96 fF** [PEX-RC]
+- `x_r1`−`x_r2`: **3.95 fF** [PEX-RC]
+- `a_94222_5396#`−`vdv`: **3.43 fF** [PEX-RC]
+- `vdd`−`a_n2027_n6416#`: **3.02 fF** [PEX-RC]
+- `vbuf`−`a_121090_23076#`: **2.89 fF** [PEX-RC]
+- `vcv`−`vdv`: **2.74 fF** [PEX-RC]
 

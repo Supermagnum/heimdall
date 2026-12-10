@@ -763,6 +763,31 @@ def build(stage: str) -> float:
         print("phase outs + supply pins", flush=True)
         # a-side: rise to tracks above y_vdg (clear clk + retime), east, drop
         # to E face. b-side: direct M2 like UHF (easternmost) [P2.7.4c]
+        # Dummy M2 load plates: equal L east so every pin (and vdg) sits on
+        # bbox.right; C via plate H (unequal L + spine stubs re-skewed;
+        # west plates hit children) [PEX-RC / GUARD / LVS]. dens ≈ 0.0205.
+        # H from equal-L PEX pass (x_r4 thin strap sets floor ≈ 56.7 fF)
+        # [PEX-RC].
+        C_TGT = 56.74
+        DENS = 0.0205
+        # Prior equal-L measured C → residual H bump [PEX-RC]
+        C_NOW = {
+            1: 52.608, 2: 52.505, 3: 53.845, 4: 56.743,
+            "1b": 54.379, "2b": 54.384, "3b": 54.382, "4b": 54.347,
+        }
+        H_NOW = {
+            1: 7.71, 2: 5.46, 3: 3.62, 4: 0.04,
+            "1b": 18.08, "2b": 18.08, "3b": 18.11, "4b": 18.17,
+        }
+        P_L = 107.8
+        Y_PL_PITCH = 12.0
+
+        def plate_h(key, h_max):
+            need = max(0.0, C_TGT - C_NOW[key])
+            return min(h_max, H_NOW[key] + need / DENS / P_L)
+
+        face_pins_a = {}
+        face_pins_b = {}
         for k in range(1, 5):
             pin_a = placed[f"r{k}a"]["pins"]["q"]
             pin_b = placed[f"r{k}b"]["pins"]["q"]
@@ -791,8 +816,7 @@ def build(stage: str) -> float:
             m3_v(vx2, vy2, vy3, f"x_r{k}_rise")
             m2_h(x_col_a, y_face_a, x_face_e, f"x_r{k}_ef")
             lift_to_m2(x_face_e, y_face_a, f"x_r{k}_pd", face="W")
-            PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_face_a,
-                         f"x_r{k}")
+            face_pins_a[k] = (x_face_e, y_face_a)
             # b: M2 east in parent gap only (no through-child) [GUARD]
             lift_to_m2(pin_b[0], pin_b[1], f"x_r{k}b_l", face="E")
             x_e = pin_b[0] + 0.70
@@ -800,15 +824,57 @@ def build(stage: str) -> float:
             m2_h(x_e, pin_b[1], x_clear, f"x_r{k}b_clr")
             m2_h(x_clear, pin_b[1], x_face_e, f"x_r{k}b_ef")
             lift_to_m2(x_face_e, y_face_b, f"x_r{k}b_pd", face="W")
-            PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_face_b,
-                         f"x_r{k}b")
-        PF.place_pin(top, m1, m1pin, m1txt, x_face_e, y_vdg, "vdg")
-        m3_to_m4(x_face_e, y_vdg, "vdg_pin")
-        m3_v(x_face_e, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
-        lift_to_m2(x_face_e, y_vdg, "vdg_m1", face="W")
-        via(vs12, x_face_e, y_vdg, "vdg_v12")
-        via(vs23, x_face_e, y_vdg, "vdg_v23")
-        via(vs34, x_face_e, y_vdg, "vdg_v34")
+            face_pins_b[k] = (x_face_e, y_face_b)
+
+        x_pin_e = x_face_e + 1.0 + P_L
+        print(f"phase C match equal-L={P_L:.1f} M2 → {C_TGT:.2f} fF "
+              f"pin_e={x_pin_e:.1f}", flush=True)
+        for k in range(1, 5):
+            xa, ya = face_pins_a[k]
+            name = f"x_r{k}"
+            p_h = plate_h(k, 10.0)
+            need = max(0.0, C_TGT - C_NOW[k])
+            # Unique M3 column + private Y north of face cluster [LVS]
+            x_col = xa + 2.0 + (k - 1) * 3.0
+            y_pl = y_vdg + 28.0 + (k - 1) * Y_PL_PITCH
+            m2_h(xa, ya, x_col, f"{name}_pc")
+            m2_to_m3(x_col, ya, f"{name}_pu")
+            m2_to_m3(x_col, y_pl, f"{name}_pd2")
+            m3_v(x_col, ya, y_pl, f"{name}_pv")
+            # Equal-L plate from common x0 to pin_e [GUARD]
+            x0 = x_face_e + 1.0
+            m2_h(x_col, y_pl, x0, f"{name}_to_pl")
+            box(m2, x0, y_pl - max(0.5 * p_h, HW), x_pin_e,
+                y_pl + max(0.5 * p_h, HW), f"{name}_p2", "M2")
+            via(vs12, x_pin_e, y_pl, f"{name}_p12")
+            box(m1, x_pin_e - 0.25, y_pl - 0.25, x_pin_e + 0.25,
+                y_pl + 0.25, f"{name}_m1p", "M1")
+            PF.place_pin(top, m1, m1pin, m1txt, x_pin_e, y_pl, name)
+            print(f"  {name} L={P_L:.1f} H={p_h:.2f} need={need:.2f}fF "
+                  f"y={y_pl:.1f}", flush=True)
+            xb, yb = face_pins_b[k]
+            name_b = f"x_r{k}b"
+            need_b = max(0.0, C_TGT - C_NOW[f"{k}b"])
+            p_h_b = plate_h(f"{k}b", 20.0)
+            x0 = xb + 1.0
+            box(m2, x0, yb - max(0.5 * p_h_b, HW), x_pin_e,
+                yb + max(0.5 * p_h_b, HW), f"{name_b}_p2", "M2")
+            m2_h(xb, yb, x0 + 0.5, f"{name_b}_ptie")
+            via(vs12, x_pin_e, yb, f"{name_b}_p12")
+            box(m1, x_pin_e - 0.25, yb - 0.25, x_pin_e + 0.25,
+                yb + 0.25, f"{name_b}_m1p", "M1")
+            PF.place_pin(top, m1, m1pin, m1txt, x_pin_e, yb, name_b)
+            print(f"  {name_b} L={P_L:.1f} H={p_h_b:.2f} "
+                  f"need={need_b:.2f}fF", flush=True)
+        # vdg on same east spine [GUARD]
+        m4_h(x_face_e, y_vdg, x_pin_e, "vdg_to_spine")
+        m3_to_m4(x_pin_e, y_vdg, "vdg_pin")
+        m3_v(x_pin_e, y_vdg - 0.1, y_vdg + 0.1, "vdg_pin_stub")
+        lift_to_m2(x_pin_e, y_vdg, "vdg_m1", face="W")
+        via(vs12, x_pin_e, y_vdg, "vdg_v12")
+        via(vs23, x_pin_e, y_vdg, "vdg_v23")
+        via(vs34, x_pin_e, y_vdg, "vdg_v34")
+        PF.place_pin(top, m1, m1pin, m1txt, x_pin_e, y_vdg, "vdg")
         PF.place_pin(top, m1, m1pin, m1txt, x_face_w, y_gnd, "gnd")
         via(vs12, x_face_w, y_gnd, "gnd_v12")
         via(vs23, x_face_w, y_gnd, "gnd_v23")
