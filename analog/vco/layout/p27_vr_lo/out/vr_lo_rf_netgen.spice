@@ -1,0 +1,5 @@
+* vr_lo_rf leaf [SCH rf1+rf2 serpentine]
+.subckt vr_lo_rf vout mid gnd
+Xrf1 vout mid gnd rhigh w=0.5u l=4.635u ps=0.18u b=16 m=1
+Xrf2 mid gnd gnd rhigh w=0.5u l=4.635u ps=0.18u b=16 m=1
+.ends
