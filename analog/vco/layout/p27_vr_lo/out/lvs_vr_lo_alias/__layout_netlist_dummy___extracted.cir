@@ -1,0 +1,197 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 10/12/2026 14:16
+
+.SUBCKT VR_LO GND EN_BP EN_BPB NB NREF0 VIN VOUT VREF
+M$1 \$15 NB \$15 GND sg13_lv_nmos L=2u W=4u AS=0p AD=0p PS=0u PD=0u rfmode=0
+M$3 \$16 \$31 VIN GND sg13_lv_nmos L=2u W=4u AS=0p AD=0p PS=0u PD=0u rfmode=0
+M$4 \$19 \$31 \$16 GND sg13_lv_nmos L=2u W=4u AS=0p AD=0p PS=0u PD=0u rfmode=0
+M$5 VREF EN_BP \$34 GND sg13_lv_nmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$6 \$35 EN_BP VREF GND sg13_lv_nmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$7 \$36 EN_BP \$35 GND sg13_lv_nmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$8 NREF0 EN_BP \$36 GND sg13_lv_nmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$9 VIN \$108 VIN GND sg13_lv_nmos L=2u W=400u AS=0p AD=0p PS=0u PD=0u rfmode=0
+M$89 VIN \$163 VIN GND sg13_lv_nmos L=2u W=45u AS=0p AD=0p PS=0u PD=0u rfmode=0
+M$90 \$114 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$92 \$115 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$94 \$116 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$96 \$117 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$98 \$118 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$100 \$119 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$102 \$120 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$106 \$121 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$108 \$122 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$110 \$123 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$112 \$124 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$114 \$125 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$116 \$126 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$118 \$127 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$122 \$128 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$124 \$129 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$126 \$130 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$128 \$131 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$130 \$132 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$132 \$133 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$134 \$134 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$138 \$135 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$140 \$136 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$142 \$137 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$144 \$138 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$146 \$139 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$148 \$140 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$150 \$141 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$154 \$142 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$156 \$143 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$158 \$144 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$160 \$145 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$162 \$146 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$164 \$147 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$166 \$148 \$163 VIN GND sg13_lv_nmos L=2u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$168 \$149 \$163 VIN GND sg13_lv_nmos L=2u W=5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$169 VIN \$47 \$22 \$50 sg13_lv_pmos L=1u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$170 \$24 \$47 VIN \$50 sg13_lv_pmos L=1u W=20u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$172 \$16 \$47 VIN \$50 sg13_lv_pmos L=1u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$173 VREF EN_BPB \$38 \$49 sg13_lv_pmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$174 \$39 EN_BPB VREF \$49 sg13_lv_pmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$175 \$40 EN_BPB \$39 \$49 sg13_lv_pmos L=0.13u W=2.5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$176 NREF0 EN_BPB \$40 \$49 sg13_lv_pmos L=0.13u W=2.5u AS=0p AD=0p PS=0u
++ PD=0u rfmode=0
+M$177 VIN \$109 \$74 \$110 sg13_lv_pmos L=2u W=8u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$178 \$75 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$180 \$76 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$182 \$77 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$184 \$78 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$186 \$79 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$188 \$80 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$190 \$81 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$192 \$82 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$194 \$83 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$196 \$84 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$198 \$85 \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$200 VOUT \$109 VIN \$110 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$202 VIN \$112 \$87 \$113 sg13_lv_pmos L=0.13u W=5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$203 \$88 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$205 \$89 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$207 \$90 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$209 \$91 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$211 \$92 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$213 \$93 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$215 \$94 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$217 \$95 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$219 \$96 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$221 \$97 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$223 \$98 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$225 \$99 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$227 \$100 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$229 \$101 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$231 \$102 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$233 \$103 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$235 \$104 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$237 \$105 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$239 \$106 \$112 VIN \$113 sg13_lv_pmos L=0.13u W=10u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$241 VOUT \$112 VIN \$113 sg13_lv_pmos L=0.13u W=5u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$242 VIN \$165 \$150 \$166 sg13_lv_pmos L=2u W=8u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$243 \$151 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$245 \$152 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$247 \$153 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$249 \$154 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$251 \$155 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$253 \$156 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$255 \$157 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$257 \$158 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$259 \$159 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$261 \$160 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$263 \$161 \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+M$265 VOUT \$165 VIN \$166 sg13_lv_pmos L=2u W=16u AS=0p AD=0p PS=0u PD=0u
++ rfmode=0
+.ENDS VR_LO

@@ -1375,6 +1375,12 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
+## 2026-12-10 — VR_LO leaves on M2 faces; assembly
+- All VR_LO leaves on M2 faces accepted (f986d7c): DRC clean, KLayout LVS and netgen unique.
+- VR_LO assembly (b01153a, 0.1748 mm² [GDS]) not yet accepted: all-groups join merges most nets. Assembly continues one
+  net group at a time with both LVS tools after each, stopping at the first merge.
+- After unique LVS, die re-total; leaf gaps narrowed if margin < 15 %.
+
 ## 2026-12-10 — VR_LO amp accepted; all leaves to M2 faces
 - vr_lo_amp accepted (28c38d5, 3fed884): DRC clean, KLayout LVS and netgen unique, fingers, join guard; 0.0536 mm² [GDS].
   Rz body on gnd as the other rhigh leaves; the ncg | gnd short was the Rz stub over the pair's gnd ring (fixed by

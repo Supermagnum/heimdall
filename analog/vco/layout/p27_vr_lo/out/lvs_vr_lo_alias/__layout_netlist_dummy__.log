@@ -1,0 +1,565 @@
+# Logfile created on 2026-12-10 06:03:45 +0100 by logger.rb/v1.5.3
+2026-12-10 06:03:45 +0100: Memory Usage (455336K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:03:45 +0100: Memory Usage (455336K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Loading database to memory is complete.
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Evaluate switches.
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Extracted netlist with net names: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Extracted netlist with comments in details: false
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected NET_ONLY option: false
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected PURGE option: false
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected PURGE_NETS option: false
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected SIMPLIFY option: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected SERIES_RES option: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected PARALLEL_RES option: true
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:03:45 +0100: Memory Usage (455576K) : flat  mode is enabled.
+2026-12-10 06:03:45 +0100: Memory Usage (456948K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:03:45 +0100: Memory Usage (456948K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:03:45 +0100: Memory Usage (456948K) : Applying SRAM integration support.
+2026-12-10 06:03:45 +0100: Memory Usage (456948K) : Starting SG13G2 LVS runset
+2026-12-10 06:03:45 +0100: Memory Usage (456948K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:03:45 +0100: Memory Usage (457796K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:03:45 +0100: Memory Usage (457796K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:03:45 +0100: Memory Usage (457796K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:03:45 +0100: Memory Usage (457796K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:03:45 +0100: Memory Usage (458204K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:03:45 +0100: Memory Usage (458396K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:03:45 +0100: Memory Usage (458396K) : ERROR : Netlists don't match
+2026-12-10 06:03:45 +0100: Memory Usage (458396K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:03:45 +0100: Memory Usage (458396K) : LVS Total Run time 0.022159 seconds
+2026-12-10 06:48:00 +0100: Memory Usage (455052K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:48:00 +0100: Memory Usage (455052K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Loading database to memory is complete.
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Evaluate switches.
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Extracted netlist with net names: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Extracted netlist with comments in details: false
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected NET_ONLY option: false
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected PURGE option: false
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected PURGE_NETS option: false
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected SIMPLIFY option: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected SERIES_RES option: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected PARALLEL_RES option: true
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:48:00 +0100: Memory Usage (455296K) : flat  mode is enabled.
+2026-12-10 06:48:00 +0100: Memory Usage (456800K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:48:00 +0100: Memory Usage (456800K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:48:00 +0100: Memory Usage (456800K) : Applying SRAM integration support.
+2026-12-10 06:48:00 +0100: Memory Usage (456800K) : Starting SG13G2 LVS runset
+2026-12-10 06:48:00 +0100: Memory Usage (456800K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:48:00 +0100: Memory Usage (457632K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:48:00 +0100: Memory Usage (457632K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:48:00 +0100: Memory Usage (457632K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:48:00 +0100: Memory Usage (457632K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:48:00 +0100: Memory Usage (457844K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:48:00 +0100: Memory Usage (458036K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:48:00 +0100: Memory Usage (458036K) : ERROR : Netlists don't match
+2026-12-10 06:48:00 +0100: Memory Usage (458036K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:48:00 +0100: Memory Usage (458036K) : LVS Total Run time 0.021891 seconds
+2026-12-10 06:50:37 +0100: Memory Usage (455032K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:50:37 +0100: Memory Usage (455032K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Loading database to memory is complete.
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Evaluate switches.
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Extracted netlist with net names: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Extracted netlist with comments in details: false
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected NET_ONLY option: false
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected PURGE option: false
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected PURGE_NETS option: false
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected SIMPLIFY option: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected SERIES_RES option: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected PARALLEL_RES option: true
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:50:37 +0100: Memory Usage (455280K) : flat  mode is enabled.
+2026-12-10 06:50:37 +0100: Memory Usage (456804K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:50:37 +0100: Memory Usage (456804K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:50:37 +0100: Memory Usage (456804K) : Applying SRAM integration support.
+2026-12-10 06:50:37 +0100: Memory Usage (456804K) : Starting SG13G2 LVS runset
+2026-12-10 06:50:37 +0100: Memory Usage (456804K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:50:37 +0100: Memory Usage (457668K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:50:37 +0100: Memory Usage (457668K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:50:37 +0100: Memory Usage (457668K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:50:37 +0100: Memory Usage (457668K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : ERROR : Netlists don't match
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:50:37 +0100: Memory Usage (457880K) : LVS Total Run time 0.021978 seconds
+2026-12-10 06:52:06 +0100: Memory Usage (455056K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:52:06 +0100: Memory Usage (455056K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Loading database to memory is complete.
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Evaluate switches.
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Extracted netlist with net names: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Extracted netlist with comments in details: false
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected NET_ONLY option: false
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected PURGE option: false
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected PURGE_NETS option: false
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected SIMPLIFY option: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected SERIES_RES option: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected PARALLEL_RES option: true
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:52:06 +0100: Memory Usage (455256K) : flat  mode is enabled.
+2026-12-10 06:52:06 +0100: Memory Usage (456392K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:52:06 +0100: Memory Usage (456392K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:52:06 +0100: Memory Usage (456392K) : Applying SRAM integration support.
+2026-12-10 06:52:06 +0100: Memory Usage (456392K) : Starting SG13G2 LVS runset
+2026-12-10 06:52:06 +0100: Memory Usage (456392K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:52:06 +0100: Memory Usage (457304K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:52:06 +0100: Memory Usage (457304K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:52:06 +0100: Memory Usage (457304K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:52:06 +0100: Memory Usage (457304K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:52:06 +0100: Memory Usage (457524K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:52:06 +0100: Memory Usage (457716K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:52:06 +0100: Memory Usage (457716K) : ERROR : Netlists don't match
+2026-12-10 06:52:06 +0100: Memory Usage (457716K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:52:06 +0100: Memory Usage (457716K) : LVS Total Run time 0.021843 seconds
+2026-12-10 06:53:19 +0100: Memory Usage (455000K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:53:19 +0100: Memory Usage (455000K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Loading database to memory is complete.
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Evaluate switches.
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Extracted netlist with net names: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Extracted netlist with comments in details: false
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected NET_ONLY option: false
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected PURGE option: false
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected PURGE_NETS option: false
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected SIMPLIFY option: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected SERIES_RES option: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected PARALLEL_RES option: true
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:53:19 +0100: Memory Usage (455248K) : flat  mode is enabled.
+2026-12-10 06:53:19 +0100: Memory Usage (456572K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:53:19 +0100: Memory Usage (456572K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:53:19 +0100: Memory Usage (456572K) : Applying SRAM integration support.
+2026-12-10 06:53:19 +0100: Memory Usage (456572K) : Starting SG13G2 LVS runset
+2026-12-10 06:53:19 +0100: Memory Usage (456572K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:53:19 +0100: Memory Usage (457468K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:53:19 +0100: Memory Usage (457468K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:53:19 +0100: Memory Usage (457468K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:53:19 +0100: Memory Usage (457468K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:53:19 +0100: Memory Usage (457688K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:53:19 +0100: Memory Usage (457924K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:53:19 +0100: Memory Usage (457924K) : ERROR : Netlists don't match
+2026-12-10 06:53:19 +0100: Memory Usage (457924K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:53:19 +0100: Memory Usage (457924K) : LVS Total Run time 0.021779 seconds
+2026-12-10 06:55:55 +0100: Memory Usage (454756K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:55:55 +0100: Memory Usage (454756K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Loading database to memory is complete.
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Evaluate switches.
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Extracted netlist with net names: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Extracted netlist with comments in details: false
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected NET_ONLY option: false
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected PURGE option: false
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected PURGE_NETS option: false
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected SIMPLIFY option: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected SERIES_RES option: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected PARALLEL_RES option: true
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:55:55 +0100: Memory Usage (455004K) : flat  mode is enabled.
+2026-12-10 06:55:55 +0100: Memory Usage (456332K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:55:55 +0100: Memory Usage (456332K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:55:55 +0100: Memory Usage (456332K) : Applying SRAM integration support.
+2026-12-10 06:55:55 +0100: Memory Usage (456332K) : Starting SG13G2 LVS runset
+2026-12-10 06:55:55 +0100: Memory Usage (456332K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:55:55 +0100: Memory Usage (457372K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:55:55 +0100: Memory Usage (457372K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:55:55 +0100: Memory Usage (457372K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:55:55 +0100: Memory Usage (457372K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:55:55 +0100: Memory Usage (457592K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:55:55 +0100: Memory Usage (457784K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:55:55 +0100: Memory Usage (457784K) : ERROR : Netlists don't match
+2026-12-10 06:55:55 +0100: Memory Usage (457784K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:55:55 +0100: Memory Usage (457784K) : LVS Total Run time 0.021792 seconds
+2026-12-10 06:58:06 +0100: Memory Usage (454256K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:58:06 +0100: Memory Usage (454256K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Loading database to memory is complete.
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Evaluate switches.
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Extracted netlist with net names: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Extracted netlist with comments in details: false
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected NET_ONLY option: false
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected PURGE option: false
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected PURGE_NETS option: false
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected SIMPLIFY option: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected SERIES_RES option: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected PARALLEL_RES option: true
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:58:06 +0100: Memory Usage (454696K) : flat  mode is enabled.
+2026-12-10 06:58:06 +0100: Memory Usage (456180K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:58:06 +0100: Memory Usage (456180K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:58:06 +0100: Memory Usage (456180K) : Applying SRAM integration support.
+2026-12-10 06:58:06 +0100: Memory Usage (456180K) : Starting SG13G2 LVS runset
+2026-12-10 06:58:06 +0100: Memory Usage (456180K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:58:06 +0100: Memory Usage (457036K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:58:06 +0100: Memory Usage (457036K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:58:06 +0100: Memory Usage (457036K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:58:06 +0100: Memory Usage (457036K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:58:06 +0100: Memory Usage (457272K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:58:06 +0100: Memory Usage (457484K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:58:06 +0100: Memory Usage (457484K) : ERROR : Netlists don't match
+2026-12-10 06:58:06 +0100: Memory Usage (457484K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:58:06 +0100: Memory Usage (457484K) : LVS Total Run time 0.021773 seconds
+2026-12-10 06:59:09 +0100: Memory Usage (454992K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 06:59:09 +0100: Memory Usage (454992K) : Ruby Version for klayout: 3.2.3
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Loading database to memory is complete.
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Evaluate switches.
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Extracted netlist with net names: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Extracted netlist with comments in details: false
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected NET_ONLY option: false
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected TOP_LVL_PINS option: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected COMBINE DEVICES option: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected PURGE option: false
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected PURGE_NETS option: false
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected SIMPLIFY option: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected SERIES_RES option: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected PARALLEL_RES option: true
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 06:59:09 +0100: Memory Usage (455192K) : flat  mode is enabled.
+2026-12-10 06:59:09 +0100: Memory Usage (456864K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 06:59:09 +0100: Memory Usage (456864K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 06:59:09 +0100: Memory Usage (456864K) : Applying SRAM integration support.
+2026-12-10 06:59:09 +0100: Memory Usage (456864K) : Starting SG13G2 LVS runset
+2026-12-10 06:59:09 +0100: Memory Usage (456864K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 06:59:09 +0100: Memory Usage (457724K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 06:59:09 +0100: Memory Usage (457724K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 06:59:09 +0100: Memory Usage (457724K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 06:59:09 +0100: Memory Usage (457724K) : Starting SG13G2 LVS Alignment
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : Starting SG13G2 LVS Simplification
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [layout_netlist] simplify: ENABLED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [layout_netlist] purge: SKIPPED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : Starting SG13G2 LVS Comparison
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : ERROR : Netlists don't match
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 06:59:09 +0100: Memory Usage (457940K) : LVS Total Run time 0.022210 seconds
+2026-12-10 07:00:09 +0100: Memory Usage (455732K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 07:00:09 +0100: Memory Usage (455732K) : Ruby Version for klayout: 3.2.3
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Loading database to memory is complete.
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Evaluate switches.
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Extracted netlist with net names: true
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Extracted netlist with comments in details: false
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected NET_ONLY option: false
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected TOP_LVL_PINS option: true
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected COMBINE DEVICES option: true
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected PURGE option: false
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected PURGE_NETS option: false
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected SIMPLIFY option: true
+2026-12-10 07:00:09 +0100: Memory Usage (456172K) : Selected SERIES_RES option: true
+2026-12-10 07:00:10 +0100: Memory Usage (456172K) : Selected PARALLEL_RES option: true
+2026-12-10 07:00:10 +0100: Memory Usage (456172K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 07:00:10 +0100: Memory Usage (456172K) : flat  mode is enabled.
+2026-12-10 07:00:10 +0100: Memory Usage (457308K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 07:00:10 +0100: Memory Usage (457308K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 07:00:10 +0100: Memory Usage (457308K) : Applying SRAM integration support.
+2026-12-10 07:00:10 +0100: Memory Usage (457308K) : Starting SG13G2 LVS runset
+2026-12-10 07:00:10 +0100: Memory Usage (457308K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : Starting SG13G2 LVS Alignment
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : Starting SG13G2 LVS Simplification
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [layout_netlist] simplify: ENABLED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [layout_netlist] purge: SKIPPED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 07:00:10 +0100: Memory Usage (458200K) : Starting SG13G2 LVS Comparison
+2026-12-10 07:00:10 +0100: Memory Usage (458596K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 07:00:10 +0100: Memory Usage (458596K) : ERROR : Netlists don't match
+2026-12-10 07:00:10 +0100: Memory Usage (458596K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 07:00:10 +0100: Memory Usage (458596K) : LVS Total Run time 0.022237 seconds
+2026-12-10 14:09:42 +0100: Memory Usage (452796K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 14:09:42 +0100: Memory Usage (452796K) : Ruby Version for klayout: 3.2.3
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Loading database to memory is complete.
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Evaluate switches.
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Extracted netlist with net names: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Extracted netlist with comments in details: false
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected NET_ONLY option: false
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected TOP_LVL_PINS option: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected COMBINE DEVICES option: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected PURGE option: false
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected PURGE_NETS option: false
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected SIMPLIFY option: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected SERIES_RES option: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected PARALLEL_RES option: true
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 14:09:42 +0100: Memory Usage (453048K) : flat  mode is enabled.
+2026-12-10 14:09:42 +0100: Memory Usage (454348K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 14:09:42 +0100: Memory Usage (454348K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 14:09:42 +0100: Memory Usage (454348K) : Applying SRAM integration support.
+2026-12-10 14:09:42 +0100: Memory Usage (454348K) : Starting SG13G2 LVS runset
+2026-12-10 14:09:42 +0100: Memory Usage (454348K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 14:09:42 +0100: Memory Usage (455280K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 14:09:42 +0100: Memory Usage (455280K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 14:09:42 +0100: Memory Usage (455280K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 14:09:42 +0100: Memory Usage (455280K) : Starting SG13G2 LVS Alignment
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : Starting SG13G2 LVS Simplification
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [layout_netlist] simplify: ENABLED
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [layout_netlist] purge: SKIPPED
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 14:09:42 +0100: Memory Usage (455504K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 14:09:42 +0100: Memory Usage (455696K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 14:09:42 +0100: Memory Usage (455696K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 14:09:42 +0100: Memory Usage (455696K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 14:09:42 +0100: Memory Usage (455696K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 14:09:42 +0100: Memory Usage (455696K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 14:09:42 +0100: Memory Usage (455696K) : Starting SG13G2 LVS Comparison
+2026-12-10 14:09:42 +0100: Memory Usage (455948K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 14:09:42 +0100: Memory Usage (455948K) : ERROR : Netlists don't match
+2026-12-10 14:09:42 +0100: Memory Usage (455948K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 14:09:42 +0100: Memory Usage (455948K) : LVS Total Run time 0.062534 seconds
+2026-12-10 14:13:19 +0100: Memory Usage (452880K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 14:13:19 +0100: Memory Usage (452880K) : Ruby Version for klayout: 3.2.3
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Loading database to memory is complete.
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Evaluate switches.
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Extracted netlist with net names: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Extracted netlist with comments in details: false
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected NET_ONLY option: false
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected TOP_LVL_PINS option: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected COMBINE DEVICES option: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected PURGE option: false
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected PURGE_NETS option: false
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected SIMPLIFY option: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected SERIES_RES option: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected PARALLEL_RES option: true
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 14:13:19 +0100: Memory Usage (453072K) : flat  mode is enabled.
+2026-12-10 14:13:19 +0100: Memory Usage (454384K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 14:13:19 +0100: Memory Usage (454384K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 14:13:19 +0100: Memory Usage (454384K) : Applying SRAM integration support.
+2026-12-10 14:13:19 +0100: Memory Usage (454384K) : Starting SG13G2 LVS runset
+2026-12-10 14:13:19 +0100: Memory Usage (454384K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : Starting SG13G2 LVS Alignment
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : Starting SG13G2 LVS Simplification
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [layout_netlist] simplify: ENABLED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [layout_netlist] purge: SKIPPED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 14:13:19 +0100: Memory Usage (455412K) : Starting SG13G2 LVS Comparison
+2026-12-10 14:13:19 +0100: Memory Usage (455608K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 14:13:19 +0100: Memory Usage (455608K) : ERROR : Netlists don't match
+2026-12-10 14:13:19 +0100: Memory Usage (455608K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 14:13:19 +0100: Memory Usage (455608K) : LVS Total Run time 0.063729 seconds
+2026-12-10 14:16:17 +0100: Memory Usage (454500K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.gds
+2026-12-10 14:16:17 +0100: Memory Usage (454500K) : Ruby Version for klayout: 3.2.3
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Loading database to memory is complete.
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy__.lvsdb
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Evaluate switches.
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Extracted netlist with net names: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Extracted netlist with comments in details: false
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected NET_ONLY option: false
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected IMPLICIT_NETS option: (none)
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected TOP_LVL_PINS option: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected COMBINE DEVICES option: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected PURGE option: false
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected PURGE_NETS option: false
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected SIMPLIFY option: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected SERIES_RES option: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected PARALLEL_RES option: true
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-10 14:16:17 +0100: Memory Usage (454900K) : flat  mode is enabled.
+2026-12-10 14:16:17 +0100: Memory Usage (456224K) : Netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.spice
+2026-12-10 14:16:17 +0100: Memory Usage (456224K) : LVS extracted netlist at: /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo_alias/__layout_netlist_dummy___extracted.cir
+2026-12-10 14:16:17 +0100: Memory Usage (456224K) : Applying SRAM integration support.
+2026-12-10 14:16:17 +0100: Memory Usage (456224K) : Starting SG13G2 LVS runset
+2026-12-10 14:16:17 +0100: Memory Usage (456224K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-10 14:16:17 +0100: Memory Usage (457020K) : Layout-side netlist file: /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_sub_as_gnd.cir
+2026-12-10 14:16:17 +0100: Memory Usage (457020K) : Starting SG13G2 LVS Options Preparations
+2026-12-10 14:16:17 +0100: Memory Usage (457020K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-10 14:16:17 +0100: Memory Usage (457020K) : Starting SG13G2 LVS Alignment
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : Starting SG13G2 LVS Simplification
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [layout_netlist] simplify: ENABLED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [layout_netlist] combine_devices: ENABLED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [layout_netlist] purge: SKIPPED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [schematic_netlist] simplify: ENABLED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [schematic_netlist] purge: SKIPPED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : Starting SG13G2 LVS Comparison
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : ERROR : Netlists don't match
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-12-10 14:16:17 +0100: Memory Usage (457272K) : LVS Total Run time 0.060545 seconds

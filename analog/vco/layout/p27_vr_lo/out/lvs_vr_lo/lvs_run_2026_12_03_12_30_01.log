@@ -1,0 +1,21 @@
+03-Dec-2026 13:30:01 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+03-Dec-2026 13:30:01 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.gds on cell vr_lo
+03-Dec-2026 13:30:04 | INFO    | ==============================================================================
+03-Dec-2026 13:30:04 | INFO    | Important Summary
+03-Dec-2026 13:30:04 | INFO    | +------------------+--------------------------------------------------------------+
+03-Dec-2026 13:30:04 | INFO    | | Status           | FAIL                                                         |
+03-Dec-2026 13:30:04 | INFO    | | Mode             | COMPARE                                                      |
+03-Dec-2026 13:30:04 | INFO    | | Outcome          | Comparison mode: FAIL (netlists do not match).               |
+03-Dec-2026 13:30:04 | INFO    | | Layout           | vr_lo.gds                                                    |
+03-Dec-2026 13:30:04 | INFO    | | Top Cell         | vr_lo                                                        |
+03-Dec-2026 13:30:04 | INFO    | | Results Dir      | /foss/designs/analog/vco/layout/p27_vr_lo/out/lvs_vr_lo      |
+03-Dec-2026 13:30:04 | INFO    | | Warnings         | 0                                                            |
+03-Dec-2026 13:30:04 | INFO    | | Errors           | 4                                                            |
+03-Dec-2026 13:30:04 | INFO    | | Run Time (s)     | 2.974                                                        |
+03-Dec-2026 13:30:04 | INFO    | +------------------+--------------------------------------------------------------+
+03-Dec-2026 13:30:04 | ERROR   | Key errors:
+03-Dec-2026 13:30:04 | ERROR   |   - 2026-12-03 13:29:43 +0100: Memory Usage (491012K) : ERROR : Netlists don't match
+03-Dec-2026 13:30:04 | ERROR   |   - 2026-12-03 13:29:57 +0100: Memory Usage (491472K) : ERROR : Netlists don't match
+03-Dec-2026 13:30:04 | ERROR   |   - 2026-12-03 13:30:00 +0100: Memory Usage (489836K) : ERROR : Netlists don't match
+03-Dec-2026 13:30:04 | ERROR   |   - 2026-12-03 13:30:04 +0100: Memory Usage (490948K) : ERROR : Netlists don't match
+03-Dec-2026 13:30:04 | INFO    | ==============================================================================

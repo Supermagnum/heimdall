@@ -1,0 +1,750 @@
+
+Circuit 1 cell rhigh and Circuit 2 cell rhigh are black boxes.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: rhigh                           |Circuit 2: rhigh                           
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rhigh and rhigh are equivalent.
+
+Circuit 1 cell cap_cmim and Circuit 2 cell cap_cmim are black boxes.
+Warning: Equate pins:  cell cap_cmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_cmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_cmim                        |Circuit 2: cap_cmim                        
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_cmim and cap_cmim are equivalent.
+
+Cell sg13_lv_nmos (1) disconnected node: drain
+Cell sg13_lv_nmos (1) disconnected node: gate
+Cell sg13_lv_nmos (1) disconnected node: source
+Cell sg13_lv_nmos (1) disconnected node: bulk
+Warning: Equate pins:  cell sg13_lv_nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_lv_nmos                    |Circuit 2: sg13_lv_nmos                    
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |drain                                      
+(no matching pin)                          |drain                                      
+(no matching pin)                          |gate                                       
+(no matching pin)                          |gate                                       
+(no matching pin)                          |source                                     
+(no matching pin)                          |source                                     
+(no matching pin)                          |bulk                                       
+(no matching pin)                          |bulk                                       
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_lv_nmos and sg13_lv_nmos are equivalent.
+
+Cell sg13_lv_pmos (1) disconnected node: drain
+Cell sg13_lv_pmos (1) disconnected node: gate
+Cell sg13_lv_pmos (1) disconnected node: source
+Cell sg13_lv_pmos (1) disconnected node: bulk
+Warning: Equate pins:  cell sg13_lv_pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_lv_pmos                    |Circuit 2: sg13_lv_pmos                    
+-------------------------------------------|-------------------------------------------
+(no matching pin)                          |drain                                      
+(no matching pin)                          |drain                                      
+(no matching pin)                          |gate                                       
+(no matching pin)                          |gate                                       
+(no matching pin)                          |source                                     
+(no matching pin)                          |source                                     
+(no matching pin)                          |bulk                                       
+(no matching pin)                          |bulk                                       
+1                                          |(no matching pin)                          
+2                                          |(no matching pin)                          
+3                                          |(no matching pin)                          
+4                                          |(no matching pin)                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_lv_pmos and sg13_lv_pmos are equivalent.
+
+Circuit 1 cell sg13_moscap_n and Circuit 2 cell sg13_moscap_n are black boxes.
+Warning: Equate pins:  cell sg13_moscap_n is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sg13_moscap_n is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_moscap_n                   |Circuit 2: sg13_moscap_n                   
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_moscap_n and sg13_moscap_n are equivalent.
+
+Class vr_lo (1):  Merged 77 parallel devices.
+Subcircuit summary:
+Circuit 1: vr_lo                           |Circuit 2: vr_lo                           
+-------------------------------------------|-------------------------------------------
+rhigh (4)                                  |rhigh (4)                                  
+cap_cmim (3)                               |cap_cmim (3)                               
+sg13_lv_nmos (5)                           |sg13_lv_nmos (45->10) **Mismatch**         
+sg13_lv_pmos (5)                           |sg13_lv_pmos (54->12) **Mismatch**         
+sg13_moscap_n (10)                         |sg13_moscap_n (10)                         
+Number of devices: 27 **Mismatch**         |Number of devices: 39 **Mismatch**         
+Number of nets: 53 **Mismatch**            |Number of nets: 126 **Mismatch**           
+---------------------------------------------------------------------------------------
+NET mismatches: Class fragments follow (with fanout counts):
+Circuit 1: vr_lo                           |Circuit 2: vr_lo                           
+
+---------------------------------------------------------------------------------------
+Net: nref0                                 |Net: nref0                                 
+  sg13_lv_pmos/(1|3) = 1                   |  sg13_lv_nmos/(drain|source) = 1          
+  sg13_lv_nmos/(1|3) = 1                   |  sg13_lv_pmos/(drain|source) = 1          
+  rhigh/(1|2) = 1                          |  rhigh/(1|2) = 1                          
+                                           |                                           
+Net: t                                     |Net: \$16                                  
+  sg13_lv_nmos/(1|3) = 3                   |  sg13_lv_nmos/(drain|source) = 2          
+                                           |  sg13_lv_pmos/(drain|source) = 1          
+                                           |                                           
+Net: vref                                  |Net: vref                                  
+  sg13_lv_nmos/(1|3) = 1                   |  sg13_lv_nmos/(drain|source) = 2          
+  sg13_lv_nmos/4 = 1                       |  sg13_lv_pmos/(drain|source) = 2          
+  rhigh/(1|2) = 1                          |  rhigh/(1|2) = 1                          
+  cap_cmim/1 = 1                           |  cap_cmim/1 = 1                           
+  sg13_lv_pmos/(1|3) = 1                   |                                           
+  sg13_lv_pmos/4 = 1                       |                                           
+  sg13_lv_pmos/2 = 1                       |                                           
+  sg13_lv_nmos/2 = 1                       |                                           
+                                           |                                           
+Net: vin                                   |Net: vin                                   
+  sg13_lv_pmos/(1|3) = 4                   |  sg13_lv_nmos/(drain|source) = 6          
+  sg13_lv_pmos/4 = 4                       |  sg13_lv_pmos/(drain|source) = 8          
+                                           |                                           
+Net: gnd                                   |Net: gnd                                   
+  rhigh/(1|2) = 1                          |  sg13_lv_nmos/bulk = 10                   
+  rhigh/3 = 4                              |  rhigh/3 = 4                              
+  cap_cmim/2 = 2                           |  cap_cmim/2 = 2                           
+  sg13_moscap_n/2 = 10                     |  sg13_moscap_n/2 = 10                     
+  sg13_lv_nmos/4 = 4                       |                                           
+  sg13_lv_nmos/(1|3) = 2                   |                                           
+                                           |                                           
+Net: en_bp                                 |Net: en_bp                                 
+  sg13_lv_nmos/2 = 1                       |  sg13_lv_nmos/gate = 4                    
+                                           |                                           
+Net: en_bpb                                |Net: en_bpb                                
+  sg13_lv_pmos/2 = 1                       |  sg13_lv_pmos/gate = 4                    
+                                           |                                           
+Net: dummy_14                              |Net: \$114                                 
+  sg13_lv_nmos/proxydrain = 1              |  sg13_lv_nmos/(drain|source) = 1          
+                                           |                                           
+Net: dummy_18                              |Net: \$22                                  
+  sg13_lv_nmos/proxydrain = 1              |  sg13_lv_pmos/(drain|source) = 1          
+                                           |                                           
+Net: dummy_22                              |Net: \$38                                  
+  sg13_lv_nmos/proxydrain = 1              |  sg13_lv_pmos/(drain|source) = 1          
+                                           |                                           
+Net: dummy_26                              |Net: \$74                                  
+  sg13_lv_nmos/proxydrain = 1              |  sg13_lv_pmos/(drain|source) = 1          
+                                           |                                           
+Net: dummy_30                              |Net: \$87                                  
+  sg13_lv_nmos/proxydrain = 1              |  sg13_lv_pmos/(drain|source) = 1          
+                                           |                                           
+Net: dummy_15                              |Net: \$150                                 
+  sg13_lv_nmos/proxygate = 1               |  sg13_lv_pmos/(drain|source) = 1          
+                                           |                                           
+Net: dummy_19                              |Net: \$2                                   
+  sg13_lv_nmos/proxygate = 1               |  rhigh/(1|2) = 1                          
+                                           |                                           
+Net: dummy_23                              |Net: \$48                                  
+  sg13_lv_nmos/proxygate = 1               |  rhigh/(1|2) = 1                          
+                                           |                                           
+Net: dummy_27                              |Net: dummy_116                             
+  sg13_lv_nmos/proxygate = 1               |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_31                              |Net: dummy_120                             
+  sg13_lv_nmos/proxygate = 1               |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_16                              |Net: dummy_124                             
+  sg13_lv_nmos/proxysource = 1             |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_20                              |Net: dummy_128                             
+  sg13_lv_nmos/proxysource = 1             |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_24                              |Net: dummy_132                             
+  sg13_lv_nmos/proxysource = 1             |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_28                              |Net: dummy_136                             
+  sg13_lv_nmos/proxysource = 1             |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_32                              |Net: dummy_140                             
+  sg13_lv_nmos/proxysource = 1             |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_17                              |Net: dummy_144                             
+  sg13_lv_nmos/proxybulk = 1               |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_21                              |Net: dummy_148                             
+  sg13_lv_nmos/proxybulk = 1               |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_25                              |Net: dummy_152                             
+  sg13_lv_nmos/proxybulk = 1               |  sg13_lv_nmos/proxy1 = 1                  
+                                           |                                           
+Net: dummy_29                              |Net: dummy_117                             
+  sg13_lv_nmos/proxybulk = 1               |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_33                              |Net: dummy_121                             
+  sg13_lv_nmos/proxybulk = 1               |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_34                              |Net: dummy_125                             
+  sg13_lv_pmos/proxydrain = 1              |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_38                              |Net: dummy_129                             
+  sg13_lv_pmos/proxydrain = 1              |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_42                              |Net: dummy_133                             
+  sg13_lv_pmos/proxydrain = 1              |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_46                              |Net: dummy_137                             
+  sg13_lv_pmos/proxydrain = 1              |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_50                              |Net: dummy_141                             
+  sg13_lv_pmos/proxydrain = 1              |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_35                              |Net: dummy_145                             
+  sg13_lv_pmos/proxygate = 1               |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_39                              |Net: dummy_149                             
+  sg13_lv_pmos/proxygate = 1               |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_43                              |Net: dummy_153                             
+  sg13_lv_pmos/proxygate = 1               |  sg13_lv_nmos/proxy2 = 1                  
+                                           |                                           
+Net: dummy_47                              |Net: dummy_118                             
+  sg13_lv_pmos/proxygate = 1               |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_51                              |Net: dummy_122                             
+  sg13_lv_pmos/proxygate = 1               |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_36                              |Net: dummy_126                             
+  sg13_lv_pmos/proxysource = 1             |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_40                              |Net: dummy_130                             
+  sg13_lv_pmos/proxysource = 1             |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_44                              |Net: dummy_134                             
+  sg13_lv_pmos/proxysource = 1             |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_48                              |Net: dummy_138                             
+  sg13_lv_pmos/proxysource = 1             |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_52                              |Net: dummy_142                             
+  sg13_lv_pmos/proxysource = 1             |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_37                              |Net: dummy_146                             
+  sg13_lv_pmos/proxybulk = 1               |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_41                              |Net: dummy_150                             
+  sg13_lv_pmos/proxybulk = 1               |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_45                              |Net: dummy_154                             
+  sg13_lv_pmos/proxybulk = 1               |  sg13_lv_nmos/proxy3 = 1                  
+                                           |                                           
+Net: dummy_49                              |Net: dummy_119                             
+  sg13_lv_pmos/proxybulk = 1               |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+Net: dummy_53                              |Net: dummy_123                             
+  sg13_lv_pmos/proxybulk = 1               |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+Net: nb                                    |Net: nb                                    
+  sg13_lv_pmos/(1|3) = 1                   |  sg13_lv_nmos/gate = 1                    
+  sg13_lv_nmos/(1|3) = 1                   |                                           
+  sg13_lv_nmos/2 = 2                       |                                           
+                                           |                                           
+Net: vg                                    |Net: dummy_131                             
+  sg13_lv_pmos/2 = 1                       |  sg13_lv_nmos/proxy4 = 1                  
+  sg13_lv_nmos/(1|3) = 1                   |                                           
+  sg13_lv_pmos/(1|3) = 1                   |                                           
+  rhigh/(1|2) = 1                          |                                           
+                                           |                                           
+Net: mid                                   |Net: mid                                   
+  rhigh/(1|2) = 2                          |  rhigh/(1|2) = 2                          
+  cap_cmim/2 = 1                           |  cap_cmim/1 = 1                           
+  sg13_lv_nmos/2 = 1                       |                                           
+                                           |                                           
+Net: d1                                    |Net: dummy_139                             
+  sg13_lv_nmos/(1|3) = 1                   |  sg13_lv_nmos/proxy4 = 1                  
+  sg13_lv_pmos/(1|3) = 1                   |                                           
+  sg13_lv_pmos/2 = 2                       |                                           
+                                           |                                           
+Net: vout                                  |Net: vout                                  
+  sg13_lv_pmos/(1|3) = 1                   |  sg13_lv_pmos/(drain|source) = 3          
+  rhigh/(1|2) = 1                          |  rhigh/(1|2) = 1                          
+  cap_cmim/1 = 1                           |  cap_cmim/2 = 1                           
+  sg13_moscap_n/1 = 10                     |  sg13_moscap_n/1 = 10                     
+                                           |                                           
+(no matching net)                          |Net: dummy_147                             
+                                           |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_151                             
+                                           |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_155                             
+                                           |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_296                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_304                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_308                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_312                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_316                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_320                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_324                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_372                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_376                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_456                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_460                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_508                             
+                                           |  sg13_lv_pmos/proxy1 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_297                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_305                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_309                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_313                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_317                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_321                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_325                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_373                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_377                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_457                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_461                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_509                             
+                                           |  sg13_lv_pmos/proxy2 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_298                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_306                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_310                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_314                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_318                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_322                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_326                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_374                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_378                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_458                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_462                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_510                             
+                                           |  sg13_lv_pmos/proxy3 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_299                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_307                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_311                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_315                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_319                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_323                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_327                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_375                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_379                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_459                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_463                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_511                             
+                                           |  sg13_lv_pmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: \$19                                  
+                                           |  sg13_lv_nmos/(drain|source) = 1          
+                                           |                                           
+(no matching net)                          |Net: \$34                                  
+                                           |  sg13_lv_nmos/(drain|source) = 1          
+                                           |                                           
+(no matching net)                          |Net: \$49                                  
+                                           |  sg13_lv_pmos/bulk = 4                    
+                                           |                                           
+(no matching net)                          |Net: \$15                                  
+                                           |  sg13_lv_nmos/(drain|source) = 2          
+                                           |                                           
+(no matching net)                          |Net: \$35                                  
+                                           |  sg13_lv_nmos/(drain|source) = 2          
+                                           |                                           
+(no matching net)                          |Net: \$36                                  
+                                           |  sg13_lv_nmos/(drain|source) = 2          
+                                           |                                           
+(no matching net)                          |Net: \$31                                  
+                                           |  sg13_lv_nmos/gate = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$163                                 
+                                           |  sg13_lv_nmos/gate = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$47                                  
+                                           |  sg13_lv_pmos/gate = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$109                                 
+                                           |  sg13_lv_pmos/gate = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$112                                 
+                                           |  sg13_lv_pmos/gate = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$165                                 
+                                           |  sg13_lv_pmos/gate = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$50                                  
+                                           |  sg13_lv_pmos/bulk = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$110                                 
+                                           |  sg13_lv_pmos/bulk = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$113                                 
+                                           |  sg13_lv_pmos/bulk = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$166                                 
+                                           |  sg13_lv_pmos/bulk = 2                    
+                                           |                                           
+(no matching net)                          |Net: \$39                                  
+                                           |  sg13_lv_pmos/(drain|source) = 2          
+                                           |                                           
+(no matching net)                          |Net: \$40                                  
+                                           |  sg13_lv_pmos/(drain|source) = 2          
+                                           |                                           
+(no matching net)                          |Net: \$108                                 
+                                           |  sg13_lv_nmos/gate = 1                    
+                                           |                                           
+(no matching net)                          |Net: dummy_127                             
+                                           |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_135                             
+                                           |  sg13_lv_nmos/proxy4 = 1                  
+                                           |                                           
+(no matching net)                          |Net: dummy_143                             
+                                           |  sg13_lv_nmos/proxy4 = 1                  
+---------------------------------------------------------------------------------------
+DEVICE mismatches: Class fragments follow (with node fanout counts):
+Circuit 1: vr_lo                           |Circuit 2: vr_lo                           
+
+---------------------------------------------------------------------------------------
+Instance: sg13_lv_nmos:mn_bp               |Instance: sg13_lv_nmos:$1                  
+  (1,3) = (8,3)                            |  proxy1 = 1                               
+  2 = 1                                    |  proxy2 = 1                               
+  4 = 8                                    |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (2,2)                   
+  proxysource = 1                          |  gate = 1                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_nmos:mb                  |Instance: sg13_lv_nmos:$3                  
+  (1,3) = (23,4)                           |  proxy1 = 1                               
+  2 = 4                                    |  proxy2 = 1                               
+  4 = 23                                   |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (14,3)                  
+  proxysource = 1                          |  gate = 2                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_nmos:mt                  |Instance: sg13_lv_nmos:$4                  
+  (1,3) = (23,3)                           |  proxy1 = 1                               
+  2 = 4                                    |  proxy2 = 1                               
+  4 = 23                                   |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (3,1)                   
+  proxysource = 1                          |  gate = 2                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_nmos:m1                  |Instance: sg13_lv_nmos:$5                  
+  (1,3) = (4,3)                            |  proxy1 = 1                               
+  2 = 4                                    |  proxy2 = 1                               
+  4 = 23                                   |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (6,1)                   
+  proxysource = 1                          |  gate = 4                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_nmos:m2                  |Instance: sg13_lv_nmos:$6                  
+  (1,3) = (4,3)                            |  proxy1 = 1                               
+  2 = 8                                    |  proxy2 = 1                               
+  4 = 23                                   |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (6,2)                   
+  proxysource = 1                          |  gate = 4                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_pmos:mp_bp               |Instance: sg13_lv_nmos:$7                  
+  (1,3) = (8,3)                            |  proxy1 = 1                               
+  2 = 1                                    |  proxy2 = 1                               
+  4 = 8                                    |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (2,2)                   
+  proxysource = 1                          |  gate = 4                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_pmos:mpib                |Instance: sg13_lv_nmos:$8                  
+  (1,3) = (8,4)                            |  proxy1 = 1                               
+  2 = 8                                    |  proxy2 = 1                               
+  4 = 8                                    |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (3,2)                   
+  proxysource = 1                          |  gate = 4                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_pmos:mp                  |Instance: sg13_lv_nmos:$9                  
+  (1,3) = (13,8)                           |  proxy1 = 1                               
+  2 = 4                                    |  proxy2 = 1                               
+  4 = 8                                    |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (14,14)                 
+  proxysource = 1                          |  gate = 1                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_pmos:m3                  |Instance: sg13_lv_nmos:$89                 
+  (1,3) = (8,4)                            |  proxy1 = 1                               
+  2 = 4                                    |  proxy2 = 1                               
+  4 = 8                                    |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (14,14)                 
+  proxysource = 1                          |  gate = 2                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+Instance: sg13_lv_pmos:m4                  |Instance: sg13_lv_nmos:$90                 
+  (1,3) = (8,4)                            |  proxy1 = 1                               
+  2 = 4                                    |  proxy2 = 1                               
+  4 = 8                                    |  proxy3 = 1                               
+  proxydrain = 1                           |  proxy4 = 1                               
+  proxygate = 1                            |  (drain,source) = (14,1)                  
+  proxysource = 1                          |  gate = 2                                 
+  proxybulk = 1                            |  bulk = 26                                
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$169                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (14,1)                  
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$172                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (14,3)                  
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$173                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (6,1)                   
+                                           |  gate = 4                                 
+                                           |  bulk = 4                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$174                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (6,2)                   
+                                           |  gate = 4                                 
+                                           |  bulk = 4                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$175                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (2,2)                   
+                                           |  gate = 4                                 
+                                           |  bulk = 4                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$176                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (3,2)                   
+                                           |  gate = 4                                 
+                                           |  bulk = 4                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$177                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (14,1)                  
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$200                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (15,14)                 
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$202                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (14,1)                  
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$241                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (15,14)                 
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$242                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (14,1)                  
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+                                           |                                           
+(no matching instance)                     |Instance: sg13_lv_pmos:$265                
+                                           |  proxy1 = 1                               
+                                           |  proxy2 = 1                               
+                                           |  proxy3 = 1                               
+                                           |  proxy4 = 1                               
+                                           |  (drain,source) = (15,14)                 
+                                           |  gate = 2                                 
+                                           |  bulk = 2                                 
+                                           |                                           
+---------------------------------------------------------------------------------------
+Netlists do not match.
+Port matching may fail to disambiguate symmetries.
+
+Subcircuit pins:
+Circuit 1: vr_lo                           |Circuit 2: vr_lo                           
+-------------------------------------------|-------------------------------------------
+nref0                                      |(no pin, node is \$16)                     
+vin                                        |nb **Mismatch**                            
+gnd                                        |(no pin, node is \$108)                    
+en_bp                                      |(no pin, node is \$19)                     
+en_bpb                                     |(no pin, node is \$34)                     
+vout                                       |(no pin, node is dummy_143)                
+(no pin, node is vout)                     |gnd                                        
+(no pin, node is vout)                     |en_bp                                      
+(no pin, node is vout)                     |en_bpb                                     
+(no pin, node is vout)                     |mid                                        
+(no pin, node is ncg)                      |ncg                                        
+(no pin, node is vout)                     |nref0                                      
+(no pin, node is vout)                     |vin                                        
+(no pin, node is vout)                     |vout                                       
+(no pin, node is vout)                     |vref                                       
+---------------------------------------------------------------------------------------
+Cell pin lists for vr_lo and vr_lo altered to match.
+Device classes vr_lo and vr_lo are equivalent.
+
+Final result: Top level cell failed pin matching.
