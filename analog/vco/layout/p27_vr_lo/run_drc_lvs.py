@@ -13,7 +13,8 @@ OUT = os.path.join(HERE, "out")
 PDK_DRC = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py"
 PDK_LVS = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py"
 NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
-DENSITY = {"AFil.g", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j", "M5.k",
+DENSITY = {"AFil.g", "AFil.g1", "AFil.g2", "AFil.g3", "GFil.g",
+           "M1.j", "M2.j", "M3.j", "M4.j", "M5.j", "M5.k",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
 SVARICAP_M1B = set()
 
@@ -86,15 +87,25 @@ def prove(cell: str) -> dict:
     cell_log = os.path.join(lvs_dir, f"{cell}.log")
     if os.path.exists(cell_log):
         open(cell_log, "w").close()
-    res["klayout_lvs"] = run([
+    lvs_cmd = [
         "python3", PDK_LVS, f"--layout={gds}", f"--netlist={spice}",
         f"--topcell={cell}", f"--run_dir={lvs_dir}",
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
-    ], os.path.join(OUT, f"lvs_klayout_{cell}.log"))
+    ]
+    # moscap_n bulk soft-connects via TEXT-63 SUB*; join SUB* islands for
+    # multi-tile arrays (PDK connect_implicit) [cap_connections.lvs].
+    if cell in ("vr_lo_cout", "vr_lo"):
+        lvs_cmd.append("--implicit_nets=SUB*")
+    res["klayout_lvs"] = run(
+        lvs_cmd, os.path.join(OUT, f"lvs_klayout_{cell}.log"))
     kl_cell = open(cell_log, errors="ignore").read() if os.path.exists(cell_log) else ""
-    last_ok = kl_cell.rfind("Congratulations! Netlists match")
-    last_bad = kl_cell.rfind("ERROR : Netlists don't match")
+    kl_log = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
+                  errors="ignore").read()
+    last_ok = max(kl_cell.rfind("Congratulations! Netlists match"),
+                  kl_log.rfind("Congratulations! Netlists match"))
+    last_bad = max(kl_cell.rfind("ERROR : Netlists don't match"),
+                   kl_log.rfind("ERROR : Netlists don't match"))
     res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
 
     ext = None
@@ -111,6 +122,20 @@ def prove(cell: str) -> dict:
             out = []
             for ln in txt.splitlines():
                 s = ln.lstrip()
+                # PDK LVS names moscap_n bulk SUB via TEXT-63; schematic uses
+                # gnd. Alias port/net SUB → gnd for netgen pin match [PDK].
+                if s.upper().startswith(".SUBCKT"):
+                    parts = ln.split()
+                    parts = [
+                        p if p.upper() == ".SUBCKT" else (
+                            "gnd" if p == "SUB" else p)
+                        for p in parts
+                    ]
+                    ln = " ".join(parts)
+                    s = ln.lstrip()
+                else:
+                    ln = re.sub(r"(?<![\w.])SUB(?![\w])", "gnd", ln)
+                    s = ln.lstrip()
                 if ((s.startswith("C") and (
                         " cap_cmim " in f" {s} " or
                         " cap_rfcmim " in f" {s} " or

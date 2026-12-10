@@ -1,0 +1,25 @@
+parameters title="vr_lo_cout"
+include "sg13g2_vacask_common.lib"
+include "cornerMOSlv.lib" section=mos_tt
+include "cornerMOShv.lib" section=mos_tt
+include "cornerCAP.lib" section=cap_typ
+include "cornerMOSCAP.lib" section=moscap_tt
+load "resistor.osdi"
+load "capacitor.osdi"
+load "inductor.osdi"
+model resistor resistor
+model capacitor capacitor
+model inductor inductor
+model vsource vsource
+model isource isource
+
+xout0 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout1 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout2 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout3 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout4 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout5 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout6 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout7 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout8 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1
+xout9 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1

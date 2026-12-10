@@ -389,6 +389,30 @@ def gen_ldo():
     return sch
 
 
+def gen_vr_lo_cout(params=None):
+    """VR_LO Cout leaf: 10 × moscap_n 30/30 [decisions 2026-12-10].
+
+    Ports: vout (gate face), gnd (diff/body ring face).
+    """
+    p = params or {}
+    n_cout = int(p.get("n_tiles", 10))
+    sch = Sch("vr_lo_cout", os.path.join(HERE, "vr_lo_cout.sch"))
+    for port in ("vout", "gnd"):
+        sch.iopin(port)
+    sch.title("vr_lo_cout_100pF_mos")
+    for i in range(n_cout):
+        sch.moscap_n(f"xout{i}", "vout", "gnd", "30.0u", "30.0u", m=1)
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_cout.sym"), "vr_lo_cout",
+              ["vout", "gnd"])
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_cout.vacask"),
+        'parameters title="vr_lo_cout"',
+        sch.devices,
+    )
+    return sch
+
+
 def gen_vr_lo(params=None):
     """VR_LO low-noise divider LDO [SCH accepted ≈10 nV / ib=60 µA].
 

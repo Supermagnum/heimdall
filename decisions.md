@@ -1368,6 +1368,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — VR_LO output capacitor as a leaf cell
+- rf1 serpentine accepted (07c82b7): b = 16, L = 8.061 µm; R 418 880 → 418 895 Ω (0.00 %) [PDK]; VR_LO ports unique
+  apart from C_out; area ≈ 0.091 mm² [GDS].
+- C_out (thin-oxide MOS, 100 pF) becomes its own leaf cell: gate (vout) on one face, diffusion / body (gnd) via its
+  own ring on the opposite face; proven alone, then joined to the vout spine end and gnd rail by gap stubs only.
+  Schematic and layout carry the same capacitor array so device counts merge alike.
+
 ## 2026-12-10 — VR_LO feedback resistor folded
 - VR_LO layout: mid | vout and gnd | mid shorts traced to the 154 µm straight feedback resistor rf1 spanning the
   cell [TOOL]; Cfb / Cg / cref MIM rule in place (7034d24, 7be9229).
