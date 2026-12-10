@@ -59,7 +59,8 @@ Internal nets nb, t, d1 stay inside leaf. [SCH]
 | en_bpb | E    | M1    | top port |
 | gnd    | S    | M1    | p+ ring + mn_bp taps |
 
-Bodies = vref (source). gnd face pin for ring / substrate taps only. [SCH]+[HAND]
+NMOS bulk = gnd (substrate); PMOS bulk = vref. gnd face pin for ring /
+substrate taps. [SCH]+[HAND] [decisions 2026-12-10 VR_LO leaves]
 
 ### vr_lo_rf  devices: rf1 (serpentine b=16), rf2
 | net  | face | layer | note |

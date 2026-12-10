@@ -69,6 +69,8 @@ class B:
         self.m1pin = self.ly.layer(8, 2)
         self.m1txt = self.ly.layer(8, 25)
         self.m2 = self.ly.layer(10, 0)
+        self.m2pin = self.ly.layer(10, 2)
+        self.m2txt = self.ly.layer(10, 25)
         self.m3 = self.ly.layer(30, 0)
         self.m5 = self.ly.layer(67, 0)
         self.tm1 = self.ly.layer(126, 0)
@@ -98,10 +100,19 @@ class B:
         return self.ly.cell(cid).bbox().transformed(t).to_dtype(self.ly.dbu), t
 
     def pin_m1(self, cell, x, y, name, label=True):
+        """gnd / ring face only [decisions 2026-12-10 amp leaves; join rule]."""
         cell.shapes(self.m1).insert(pya.DBox(x - 0.25, y - 0.25, x + 0.25, y + 0.25))
         if label:
             cell.shapes(self.m1pin).insert(pya.DBox(x - 0.2, y - 0.2, x + 0.2, y + 0.2))
             cell.shapes(self.m1txt).insert(pya.DText(name, pya.DTrans(x, y)))
+
+    def pin_m2(self, cell, x, y, name, label=True):
+        """Signal face pin on M2; Via12 must be inside the leaf, clear of the
+        ring — never at this face [decisions 2026-12-10 amp leaves; join rule]."""
+        cell.shapes(self.m2).insert(pya.DBox(x - 0.30, y - 0.30, x + 0.30, y + 0.30))
+        if label:
+            cell.shapes(self.m2pin).insert(pya.DBox(x - 0.25, y - 0.25, x + 0.25, y + 0.25))
+            cell.shapes(self.m2txt).insert(pya.DText(name, pya.DTrans(x, y)))
 
     def pin_tm1(self, cell, x, y, name):
         cell.shapes(self.tm1).insert(pya.DBox(x - 0.8, y - 0.8, x + 0.8, y + 0.8))

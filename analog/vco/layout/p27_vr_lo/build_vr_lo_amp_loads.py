@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""vr_lo_amp_loads — PMOS mirrors m3/m4 [decisions 2026-12-10 start-up, amp pair].
+"""vr_lo_amp_loads — PMOS mirrors m3/m4 [decisions 2026-12-10 amp leaves; join rule].
 
 Side-by-side m3|m4. Separated drain pins. Gate Cont off Activ. Closed p+ tap
-ring with gnd M1 on the ring only; NW body tied to vin in metal [decisions].
+ring with gnd M1 on the ring only; NW body tied to vin in metal.
 
-Pins: vin W M2, d1 S M1, vg S M1, gnd S M1.
+Pins (all M2 at face; Via12 inside clear of ring): vin W, d1 S, vg S, gnd S.
 SCH: m3 (d1 d1 vin vin); m4 (vg d1 vin vin).
 """
 from __future__ import annotations
@@ -202,36 +202,37 @@ class B(Base):
         ox0, oy0, ox1, oy1 = self._ptap_ring_m1(
             c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
 
-        # --- Face pins outside ring; M2 crosses gap (no ring M1 into core)
+        # --- Face pins [decisions 2026-12-10 amp leaves; join rule]
+        # Signal: M2 at face; Via12 only inside (S/D/gate/NW already).
         # vin W
         vin_x = ox0 - 1.5
         vin_y = y_vin + 0.20
         self.box_m2(c, vin_x, y_vin, min(h3["sx"], h4["sx"]) + 0.35, y_vin + 0.40)
-        self._via12(c, vs12, vin_x + 0.30, vin_y)
-        self.pin_m1(c, vin_x + 0.30, vin_y, "vin")
+        self.pin_m2(c, vin_x + 0.30, vin_y, "vin")
         self.faces["vin"] = (vin_x + 0.30, vin_y)
 
-        # d1 S (under m3) and vg S (under m4) — separated X
+        # d1 S / vg S — Via12 already at drain stubs inside
         d1_x, d1_y = h3["dx"], oy0 - 1.5
         vg_x, vg_y = h4["dx"], oy0 - 1.5
         assert abs(d1_x - vg_x) > 5.0, "d1/vg south pins must be separated"
         self.box_m2(c, d1_x - 0.35, min(y_ds, d1_y) - 0.10,
                     d1_x + 0.35, max(y_ds, d1_y) + 0.40)
-        self._via12(c, vs12, d1_x, d1_y)
-        self.pin_m1(c, d1_x, d1_y, "d1")
+        self.pin_m2(c, d1_x, d1_y, "d1")
         self.faces["d1"] = (d1_x, d1_y)
 
         self.box_m2(c, vg_x - 0.35, min(y_ds, vg_y) - 0.10,
                     vg_x + 0.35, max(y_ds, vg_y) + 0.40)
-        self._via12(c, vs12, vg_x, vg_y)
-        self.pin_m1(c, vg_x, vg_y, "vg")
+        self.pin_m2(c, vg_x, vg_y, "vg")
         self.faces["vg"] = (vg_x, vg_y)
 
-        # gnd S — from ring south M1 only
+        # gnd S — M1 stub off ring; Via12 on stub (clear of ring); M2 pin
         gnd_x = ox0 + 3.0
         gnd_y = oy0 - 1.5
+        via_y = oy0 - 0.75
         self.box_m1(c, gnd_x - 0.40, gnd_y, gnd_x + 0.40, oy0 + 0.20)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
         self.say(f"faces={self.faces}")

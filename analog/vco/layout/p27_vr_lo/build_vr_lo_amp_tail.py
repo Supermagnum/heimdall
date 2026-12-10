@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""vr_lo_amp_tail — bias mb/mt + mpib [decisions 2026-12-10 start-up, amp pair].
+"""vr_lo_amp_tail — bias mb/mt + mpib [decisions 2026-12-10 amp leaves; join rule].
 
 Separated face pins. Gate Cont off Activ. Closed p+ tap ring with gnd M1 on
-the ring only; NW body of mpib tied to vin in metal [decisions].
+the ring only; NW body of mpib tied to vin in metal.
 
 nb spine lives in the mt|mpib gap so it never crosses the t drain column.
-gnd ties are Via12 from source stubs onto the south ring M1 only.
+gnd ties are M1 from source stubs onto the south ring only.
 
-Pins: vin W M2, vref E M1, nb N M1, t N M1, gnd S M1.
-SCH: mpib (nb vref vin vin); mb (nb nb gnd gnd); mt (t nb gnd gnd).
+Pins (all M2 at face; Via12 inside clear of ring): vin W, vref E, nb N, t N,
+gnd S. SCH: mpib (nb vref vin vin); mb (nb nb gnd gnd); mt (t nb gnd gnd).
 """
 from __future__ import annotations
 
@@ -256,30 +256,32 @@ class B(Base):
             self.box_m1(c, sx - 0.30, min(sy, oy0 + 0.20),
                         sx + 0.30, max(sy, oy0 + 0.20))
 
-        # Face pins
+        # Face pins [decisions 2026-12-10 amp leaves; join rule]
+        # Signal + gnd: M2 at face; Via12 inside, clear of ring.
         gnd_x = ox0 + 3.0
         gnd_y = oy0 - 1.5
+        via_y = oy0 - 0.75
         self.box_m1(c, gnd_x - 0.40, gnd_y, gnd_x + 0.40, oy0 + 0.20)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
-        # nb N above mb; t N above mt — separated (spine joins under, not here)
+        # nb N / t N — Via12 already at drain stubs / spine inside
         nb_x, nb_y = hb["dx"], oy1 + 1.5
         t_x, t_y = ht["dx"], oy1 + 1.5
         assert abs(nb_x - t_x) > 3.0
         self.box_m2(c, nb_x - 0.35, min(y_dn, nb_y) - 0.10,
                     nb_x + 0.35, max(y_dn, nb_y) + 0.40)
-        self._via12(c, vs12, nb_x, nb_y)
-        self.pin_m1(c, nb_x, nb_y, "nb")
+        self.pin_m2(c, nb_x, nb_y, "nb")
         self.faces["nb"] = (nb_x, nb_y)
 
         self.box_m2(c, t_x - 0.35, min(y_dn, t_y) - 0.10,
                     t_x + 0.35, max(y_dn, t_y) + 0.40)
-        self._via12(c, vs12, t_x, t_y)
-        self.pin_m1(c, t_x, t_y, "t")
+        self.pin_m2(c, t_x, t_y, "t")
         self.faces["t"] = (t_x, t_y)
 
-        # vin W: rise from mpib east of t, cross north of nb/t pins, then west
+        # vin W: M2 only at face (Via12 at mpib source / NW inside)
         vin_x = ox0 - 1.5
         y_vin_over = max(nb_y, t_y) + 2.0
         x_vin_rise = max(hi["sx"], t_x + 4.0)
@@ -289,15 +291,14 @@ class B(Base):
                     max(hi["sx"], x_vin_rise) + 0.35, y_vin_local + 0.40)
         self.box_m2(c, vin_x, y_vin_over, x_vin_rise + 0.35, y_vin_over + 0.40)
         vin_y = y_vin_over + 0.20
-        self._via12(c, vs12, vin_x + 0.30, vin_y)
-        self.pin_m1(c, vin_x + 0.30, vin_y, "vin")
+        self.pin_m2(c, vin_x + 0.30, vin_y, "vin")
         self.faces["vin"] = (vin_x + 0.30, vin_y)
 
+        # vref E — Via12 already at gx_ib inside
         vref_x, vref_y = ox1 + 1.5, gy_ib
         self.box_m2(c, min(gx_ib, vref_x) - 0.35, gy_ib - 0.20,
                     max(gx_ib, vref_x) + 0.35, gy_ib + 0.45)
-        self._via12(c, vs12, vref_x, vref_y)
-        self.pin_m1(c, vref_x, vref_y, "vref")
+        self.pin_m2(c, vref_x, vref_y, "vref")
         self.faces["vref"] = (vref_x, vref_y)
 
         self.say(f"faces={self.faces}")

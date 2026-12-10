@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""vr_lo_amp_pair — input pair m1/m2 [decisions 2026-12-10 start-up, amp pair].
+"""vr_lo_amp_pair — input pair m1/m2 [decisions 2026-12-10 amp leaves; join rule].
 
 Side-by-side m1|m2. Separated face pins. Gate Cont off Activ. Closed p+ tap
-ring with gnd M1 on the ring only (metal-tied to gnd face); no ring M1 into
-the device area [decisions].
+ring with gnd M1 on the ring only; no ring M1 into the device area.
 
-Pins: mid W M1, vref E M1, d1 N M1, vg N M1, t S M1, gnd S M1.
+Pins (all M2 at face; Via12 inside clear of ring): mid W, vref E, d1 N, vg N,
+t S, gnd S. Ring stays M1 / gnd only.
 """
 from __future__ import annotations
 
@@ -176,46 +176,47 @@ class B(Base):
         ox0, oy0, ox1, oy1 = self._ptap_ring_m1(
             c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
 
-        # --- Face pins outside ring; M2 crosses the gap (no ring M1 into core)
-        # t S
+        # --- Face pins [decisions 2026-12-10 amp leaves; join rule]
+        # Signal + gnd: M2 at face; Via12 inside, clear of ring.
+        # Ring itself stays M1 / gnd only.
+        # t S — Via12 already at source stubs inside; M2 to face
         t_x = 0.5 * (h1["sx"] + h2["sx"])
         t_y = oy0 - 1.5
         self.box_m2(c, t_x - 0.35, min(y_t, t_y) - 0.10,
                     t_x + 0.35, max(y_t, t_y) + 0.40)
-        self._via12(c, vs12, t_x, t_y)
-        self.pin_m1(c, t_x, t_y, "t")
+        self.pin_m2(c, t_x, t_y, "t")
         self.faces["t"] = (t_x, t_y)
 
-        # gnd S — from ring south M1 only
+        # gnd S — M1 stub off ring; Via12 on stub (clear of ring); M2 pin
         gnd_x = ox0 + 3.0
         gnd_y = oy0 - 1.5
+        via_y = oy0 - 0.75
         self.box_m1(c, gnd_x - 0.40, gnd_y, gnd_x + 0.40, oy0 + 0.20)
-        self.pin_m1(c, gnd_x, gnd_y, "gnd")
+        self._via12(c, vs12, gnd_x, via_y)
+        self.box_m2(c, gnd_x - 0.40, gnd_y - 0.10, gnd_x + 0.40, via_y + 0.40)
+        self.pin_m2(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
-        # d1 N (above m1 only) and vg N (above m2 only) — separated X [TOOL]
+        # d1 N / vg N — Via12 already at drain stubs inside
         d1_x, d1_y = h1["dx"], oy1 + 1.5
         vg_x, vg_y = h2["dx"], oy1 + 1.5
         assert abs(d1_x - vg_x) > 5.0, "d1/vg north pins must be separated"
         self.box_m2(c, d1_x - 0.35, min(y_dn, d1_y) - 0.10,
                     d1_x + 0.35, max(y_dn, d1_y) + 0.40)
-        self._via12(c, vs12, d1_x, d1_y)
-        self.pin_m1(c, d1_x, d1_y, "d1")
+        self.pin_m2(c, d1_x, d1_y, "d1")
         self.faces["d1"] = (d1_x, d1_y)
 
         self.box_m2(c, vg_x - 0.35, min(y_dn, vg_y) - 0.10,
                     vg_x + 0.35, max(y_dn, vg_y) + 0.40)
-        self._via12(c, vs12, vg_x, vg_y)
-        self.pin_m1(c, vg_x, vg_y, "vg")
+        self.pin_m2(c, vg_x, vg_y, "vg")
         self.faces["vg"] = (vg_x, vg_y)
 
-        # mid W — M2 from gate Cont west across ring gap
+        # mid W — Via12 at gate Cont inside; M2 across ring to face
         mid_x, mid_y = ox0 - 1.5, gy_mid
         self._via12(c, vs12, gx_mid, gy_mid)
         self.box_m2(c, min(gx_mid, mid_x) - 0.35, gy_mid - 0.20,
                     max(gx_mid, mid_x) + 0.35, gy_mid + 0.45)
-        self._via12(c, vs12, mid_x, mid_y)
-        self.pin_m1(c, mid_x, mid_y, "mid")
+        self.pin_m2(c, mid_x, mid_y, "mid")
         self.faces["mid"] = (mid_x, mid_y)
 
         # vref E
@@ -223,8 +224,7 @@ class B(Base):
         self._via12(c, vs12, gx_vref, gy_vref)
         self.box_m2(c, min(gx_vref, vref_x) - 0.35, gy_vref - 0.20,
                     max(gx_vref, vref_x) + 0.35, gy_vref + 0.45)
-        self._via12(c, vs12, vref_x, vref_y)
-        self.pin_m1(c, vref_x, vref_y, "vref")
+        self.pin_m2(c, vref_x, vref_y, "vref")
         self.faces["vref"] = (vref_x, vref_y)
 
         self.say(f"faces={self.faces}")
