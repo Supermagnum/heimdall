@@ -35,13 +35,15 @@ Guard: p+ ring → gnd face; parent supplies vin only. [HAND]
 | net  | face | layer | note |
 |------|------|-------|------|
 | vin  | W    | M2    | with m3/m4 sources |
-| mid  | E    | M1    | to rf / cfb / m1 gate |
-| vref | E    | M1    | to ref / tg / m2 gate |
-| vg   | E    | M1    | to pass / rz |
-| ncg  | S    | M1    | to Cg |
-| gnd  | S    | M1    | ring tie |
+| mid  | E    | M2    | to rf / cfb / m1 gate [join rule] |
+| vref | E    | M2    | to ref / tg / m2 gate [join rule] |
+| vg   | E    | M2    | to pass / rz [join rule] |
+| ncg  | S    | M2    | to Cg [join rule] |
+| gnd  | S    | M2    | Via12 inside leaf, clear of rings [join rule] |
 
-Internal nets nb, t, d1 stay inside leaf. [SCH]
+Internal nets nb, t, d1 stay inside leaf. Proven alone + assembled [TOOL 28c38d5].
+Other leaves (pass/ref/tg/rf/caps/cout) still list M1 faces — convert signal
+pins to M2 before parent assembly under the join rule. [HAND]
 
 ### vr_lo_ref  devices: rref, cref  (reference filter + bypass C)
 | net   | face | layer | note |
