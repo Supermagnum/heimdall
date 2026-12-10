@@ -1,0 +1,5 @@
+* vr_lo_amp_loads [SCH m3/m4]
+.subckt vr_lo_amp_loads d1 gnd vg vin
+Mm3 d1 d1 vin vin sg13_lv_pmos w=200u l=2u m=1
+Mm4 vg d1 vin vin sg13_lv_pmos w=200u l=2u m=1
+.ends

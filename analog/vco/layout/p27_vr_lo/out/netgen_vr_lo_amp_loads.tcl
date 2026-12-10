@@ -1,0 +1,1 @@
+lvs {/foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_amp_loads_netgen.spice vr_lo_amp_loads} {/foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_amp_loads_extracted_netgen.cir vr_lo_amp_loads} /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl /foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo_amp_loads.json
