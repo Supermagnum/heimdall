@@ -1368,6 +1368,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — Substrate alias for LVS
+- vr_lo_cout accepted (35f69f9): DRC, KLayout LVS, netgen, 10 / 10 fingers; 113.9 pF at V_LO [PDK]; 0.0141 mm² [GDS].
+- LVS maps the substrate net (SUB) to gnd in the shared setup, identically in KLayout and netgen, only where the layout
+  ties the substrate to gnd metal with p+ taps (guard rings); checked for vr_lo_cout and the VR_LO FETs.
+- The VR_LO device-count difference (27 / 39) is fixed by matching fingers / multipliers in the schematic, not by
+  netlist edits.
+
 ## 2026-12-10 — VR_LO output capacitor as a leaf cell
 - rf1 serpentine accepted (07c82b7): b = 16, L = 8.061 µm; R 418 880 → 418 895 Ω (0.00 %) [PDK]; VR_LO ports unique
   apart from C_out; area ≈ 0.091 mm² [GDS].

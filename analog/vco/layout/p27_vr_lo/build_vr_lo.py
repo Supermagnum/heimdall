@@ -218,6 +218,25 @@ class B:
             x += 1.0
         return ox0, oy0, ox1, oy1
 
+    def _nmos_ptap_strip(self, cell, bb, gap=0.6, w=0.8):
+        """p+ strip south of an NMOS region, Cont+M1 for gnd tie [decisions].
+
+        Returns (cx, cy) of the tap metal for the gnd join.
+        """
+        y1 = bb.bottom - gap
+        y0 = y1 - w
+        x0, x1 = bb.left, bb.right
+        cell.shapes(self.activ).insert(pya.DBox(x0, y0, x1, y1))
+        cell.shapes(self.psd).insert(
+            pya.DBox(x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05))
+        self.box_m1(cell, x0, y0, x1, y1)
+        x = x0 + 0.2
+        while x < x1 - 0.3:
+            cell.shapes(self.cont).insert(
+                pya.DBox(x, y0 + 0.2, x + 0.16, y0 + 0.36))
+            x += 1.0
+        return 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+
     def _nw_vin_tap(self, c, x0, y0, x1, y1):
         c.shapes(self.activ).insert(pya.DBox(x0, y0, x1, y1))
         c.shapes(self.psd).insert(pya.DBox(x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05))
@@ -584,6 +603,18 @@ class B:
             c, vs12, vs23, m2, tm2, bb_m2, y_t, y_vg, "vref", y_vref + 6.0,
             split_drain=True)
 
+        # p+ substrate taps at every NMOS region → gnd metal [decisions
+        # 2026-12-10 substrate alias]. List: mn_bp, mb, mt, m1, m2.
+        self._nmos_taps = [
+            ("mn_bp", *self._nmos_ptap_strip(c, bb_n)),
+            ("mb", *self._nmos_ptap_strip(c, bb_mb)),
+            ("mt", *self._nmos_ptap_strip(c, bb_mt)),
+            ("m1", *self._nmos_ptap_strip(c, bb_m1)),
+            ("m2", *self._nmos_ptap_strip(c, bb_m2)),
+        ]
+        self.say("nmos p+ taps: " + ", ".join(
+            f"{n}=({x:.1f},{y:.1f})" for n, x, y in self._nmos_taps))
+
         # Mirrors m3/m4
         x = bb_m1.right + gap
         m3 = self.pcell("pmos", {"w": "200.0u", "l": "2.0u", "ng": 25, "m": 1, **nog})
@@ -873,7 +904,8 @@ class B:
             # Cfb is series (no gnd plate) — only cref + Cg bottoms [SCH].
             # GND_BISECT=cref|cg|caps|pin|ptap|all — gnd|mid hunt [TOOL].
             gb = os.environ.get("GND_BISECT", "all").strip().lower()
-            gparts = ({"cref", "cg", "cout", "pin", "ptap"} if gb in ("all", "")
+            gparts = ({"cref", "cg", "cout", "nmos_taps", "pin", "ptap"}
+                      if gb in ("all", "")
                       else {p.strip() for p in gb.split(",")})
             # gnd taps: M3 only between columns — long M2h at y_gnd crossed
             # rf2 mid/gnd vias → gnd|mid [TOOL GND_BISECT=cg,caps].
@@ -905,6 +937,14 @@ class B:
                 self.box_m3(c, min(x_gnd, x_stub) - 0.50, y_gnd - 0.50,
                             max(x_gnd, x_stub) + 0.50, y_gnd + 0.50)
                 via23_at(x_gnd, y_gnd)
+            if "nmos_taps" in gparts:
+                for _name, tx, ty in getattr(self, "_nmos_taps", []):
+                    via12_at(tx, ty)
+                    via23_at(tx, ty)
+                    m3v(tx, ty, y_gnd)
+                    via23_at(tx, y_gnd)
+                    m3h(x_gnd, y_gnd, tx)
+                    via23_at(x_gnd, y_gnd)
             if "pin" in gparts:
                 self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
                 via12_at(x_gnd - 0.80, y_gnd + 0.20)

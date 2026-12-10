@@ -13,6 +13,10 @@ OUT = os.path.join(HERE, "out")
 PDK_DRC = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py"
 PDK_LVS = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py"
 NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
+# Shared SUB→gnd alias (KLayout + netgen); requires p+ taps to gnd metal
+# [decisions 2026-12-10 substrate alias].
+sys.path.insert(0, HERE)
+from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402
 DENSITY = {"AFil.g", "AFil.g1", "AFil.g2", "AFil.g3", "GFil.g",
            "M1.j", "M2.j", "M3.j", "M4.j", "M5.j", "M5.k",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
@@ -115,56 +119,44 @@ def prove(cell: str) -> dict:
                 ext = os.path.join(root, f)
     res["extracted"] = ext
 
-    def alias_sub_to_gnd(txt: str) -> str:
-        """PDK names moscap_n bulk SUB (TEXT-63); schematic uses gnd [PDK]."""
-        out = []
-        for ln in txt.splitlines():
-            s = ln.lstrip()
-            if s.upper().startswith(".SUBCKT"):
-                parts = ln.split()
-                # .SUBCKT name port... — rewrite SUB→gnd and drop dup ports.
-                head = parts[:2]
-                ports = []
-                for p in parts[2:]:
-                    p2 = "gnd" if p == "SUB" else p
-                    if p2 not in ports:
-                        ports.append(p2)
-                ln = " ".join(head + ports)
-            else:
-                ln = re.sub(r"(?<![\w.])SUB(?![\w])", "gnd", ln)
-            out.append(ln)
-        return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
-
-    # Moscap bulk is a parallel SUB net in extract; re-compare with SUB→gnd
-    # aliased layout netlist so caps land on schematic gnd [PDK/TOOL].
-    if (not res["klayout_pass"]) and ext and cell in ("vr_lo_cout", "vr_lo"):
+    # Always apply shared SUB→gnd alias when moscap/NMOS taps are present
+    # [decisions 2026-12-10]. KLayout: re-compare via --layout_netlist.
+    # netgen: same rewrite on both sides of the compare.
+    res["klayout_sub_alias"] = False
+    if ext and cell in ("vr_lo_cout", "vr_lo"):
         aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
         open(aliased, "w").write(alias_sub_to_gnd(open(ext).read()))
-        open(cell_log, "w").close()
-        alias_cmd = [
-            "python3", PDK_LVS, f"--layout_netlist={aliased}",
-            f"--netlist={spice}", f"--topcell={cell}",
-            f"--run_dir={lvs_dir}",
-            "--ignore_top_ports_mismatch", "--combine_devices",
-            "--top_lvl_pins",
-        ]
-        run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
-        kl_cell = open(cell_log, errors="ignore").read()
-        kl_log = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
-                      errors="ignore").read()
-        last_ok = max(kl_cell.rfind("Congratulations! Netlists match"),
-                      kl_log.rfind("Congratulations! Netlists match"))
-        last_bad = max(kl_cell.rfind("ERROR : Netlists don't match"),
-                       kl_log.rfind("ERROR : Netlists don't match"))
-        res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
-        res["klayout_sub_alias"] = True
+        if not res["klayout_pass"]:
+            alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+            os.makedirs(alias_dir, exist_ok=True)
+            alias_log = os.path.join(alias_dir, f"{cell}.log")
+            open(alias_log, "w").close()
+            alias_cmd = [
+                "python3", PDK_LVS, f"--layout_netlist={aliased}",
+                f"--netlist={spice}", f"--topcell={cell}",
+                f"--run_dir={alias_dir}",
+                "--ignore_top_ports_mismatch", "--combine_devices",
+                "--top_lvl_pins",
+            ]
+            run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+            kl_a = open(alias_log, errors="ignore").read()
+            kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                         errors="ignore").read()
+            last_ok = max(kl_a.rfind("Congratulations! Netlists match"),
+                          kl_al.rfind("Congratulations! Netlists match"))
+            last_bad = max(kl_a.rfind("ERROR : Netlists don't match"),
+                           kl_al.rfind("ERROR : Netlists don't match"))
+            res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+            res["klayout_sub_alias"] = True
 
     res["netgen_pass"] = False
     res["netgen"] = None
     if ext and os.path.exists(NETGEN_SETUP):
         def for_netgen(txt: str) -> str:
             txt = txt.replace(" rfcmim ", " cap_rfcmim ")
-            txt = alias_sub_to_gnd(txt)
+            # Shared alias — same transform as KLayout path [decisions].
+            if cell in ("vr_lo_cout", "vr_lo"):
+                txt = alias_sub_to_gnd(txt)
             out = []
             for ln in txt.splitlines():
                 s = ln.lstrip()
@@ -182,7 +174,11 @@ def prove(cell: str) -> dict:
         spice_ng = os.path.join(OUT, f"{cell}_netgen.spice")
         ext_ng = os.path.join(OUT, f"{cell}_extracted_netgen.cir")
         open(spice_ng, "w").write(for_netgen(open(spice).read()))
-        open(ext_ng, "w").write(for_netgen(open(ext).read()))
+        # Prefer already-aliased extract when present.
+        src_ext = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+        if not os.path.exists(src_ext):
+            src_ext = ext
+        open(ext_ng, "w").write(for_netgen(open(src_ext).read()))
         tcl = os.path.join(OUT, f"netgen_{cell}.tcl")
         json_out = os.path.join(OUT, f"netgen_{cell}.json")
         open(tcl, "w").write(
