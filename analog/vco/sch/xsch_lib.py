@@ -202,14 +202,25 @@ class Sch:
             self._lab(x + ox, y + oy, net)
         self.devices.append(DeviceRec("res", name, [a, b], {"r": str(r)}))
 
-    def rhigh(self, name, a, m, bn, w="0.5u", l="6.96u", bends=0):
-        """PDK rhigh (3-terminal: P, M, body)."""
+    def rhigh(self, name, a, m, bn, w="0.5u", l="6.96u", bends=0, ps=None):
+        """PDK rhigh (3-terminal: P, M, body). Optional ps for serpentine."""
         x, y = self._slot()
         wu = float(str(w).rstrip("u")) * 1e-6
         lu = float(str(l).rstrip("u")) * 1e-6
+        ps_attr = ""
+        params = {
+            "w": f"{float(str(w).rstrip('u')):.3f}u",
+            "l": f"{float(str(l).rstrip('u')):.3f}u",
+            "b": str(int(bends)),
+        }
+        if ps is not None:
+            psu = float(str(ps).rstrip("u")) * 1e-6
+            ps_attr = f"ps={psu:.6e}\n"
+            params["ps"] = f"{float(str(ps).rstrip('u')):.3f}u"
         self.lines.append(
             f"C {{sg13g2_pr/rhigh.sym}} {x:g} {y:g} 0 0 {{name={name}\n"
             f"w={wu:.6e}\nl={lu:.6e}\nb={int(bends)}\nm=1\n"
+            f"{ps_attr}"
             f"model=rhigh\nbody={bn}\nspiceprefix=X\nmm_ok=1\n}}\n"
         )
         for pin, net in (("P", a), ("M", m)):
@@ -217,10 +228,7 @@ class Sch:
             self._lab(x + ox, y + oy, net)
         # body not a drawn pin on the symbol; recorded for VACASK / LVS
         self.devices.append(DeviceRec(
-            "rhigh", name, [a, m, bn],
-            {"w": f"{float(str(w).rstrip('u')):.3f}u",
-             "l": f"{float(str(l).rstrip('u')):.3f}u",
-             "b": str(int(bends))}))
+            "rhigh", name, [a, m, bn], params))
 
     def capa(self, name, a, b, c):
         x, y = self._slot()

@@ -13,5 +13,5 @@ model inductor inductor
 model vsource vsource
 model isource isource
 
-rref (nref0 vref) resistor r=1000000.0
+rref (nref0 vref 0) rhigh w=0.500u l=21.595u b=16 ps=0.180u
 cref (vref 0) capacitor c=5e-11

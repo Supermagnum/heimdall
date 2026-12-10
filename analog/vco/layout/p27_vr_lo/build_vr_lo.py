@@ -32,8 +32,14 @@ CFB_PF = 100.0
 CREF_PF = 50.0
 N_COUT = 10
 MOS_CAP_WL = "30.0u"
-RREF_W = "5u"
-RREF_L = "10u"
+# Reference filter: real 1 MΩ rhigh serpentine (d9_rc-style)
+# [PDK CbResCalc ≈1.015 MΩ; decisions 2026-12-10]. Was w=5u l=10u → 2.72 kΩ.
+# Calculate:l + R=1015k (R=1Meg collapses "r too small") [TOOL].
+RREF_W = "0.5u"
+RREF_L = "20.948u"
+RREF_BENDS = 16
+RREF_PS = "0.18u"
+RREF_R = "1015k"
 # Feedback divider: was straight L=154 µm (b=0); folded serpentine keeps
 # the same R/w with b=16 (d9_rc pattern) [PDK/decisions 2026-12-10].
 RF_BENDS = 16
@@ -517,9 +523,10 @@ class B:
         def do_join(name):
             return join in ("all", "") or name in groups
 
-        # Reference R + C
+        # Reference R + C — 1 MΩ serpentine [decisions 2026-12-10]
         rref = self.pcell("rhigh", {
-            "w": RREF_W, "l": RREF_L, "b": 0, "Calculate": "R", "R": "1Meg", **nog,
+            "w": RREF_W, "l": RREF_L, "b": str(RREF_BENDS),
+            "ps": RREF_PS, "Calculate": "l", "R": RREF_R, **nog,
         })
         cref_w = mim_side_pf(CREF_PF)
         cref = self.pcell("cmim", {
@@ -1208,7 +1215,7 @@ class B:
         cg_w = 14.08
         text = f"""* P2.7.4 vr_lo fab netlist [SCH cout100_mos_cg300; ib->mpib]
 .subckt vr_lo vin vout nref0 en_bp en_bpb gnd
-Rrref nref0 vref gnd rhigh w={RREF_W} l={RREF_L} ps=0u b=0 m=1
+Rrref nref0 vref gnd rhigh w={RREF_W} l={RREF_L} ps={RREF_PS} b={RREF_BENDS} m=1
 Ccref vref gnd cap_cmim w={cref_w:.2f}u l={cref_w:.2f}u m=1
 Xmn_bp nref0 en_bp vref vref sg13_lv_nmos w=10.0u l=0.13u ng=4 m=1
 Xmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10.0u l=0.13u ng=4 m=1

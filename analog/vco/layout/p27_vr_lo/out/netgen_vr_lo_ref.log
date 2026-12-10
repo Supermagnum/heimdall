@@ -1,0 +1,49 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Reading netlist file /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_ref_netgen.spice for /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_ref_netgen.spice vr_lo_ref
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Call to undefined subcircuit cap_cmim
+Creating placeholder cell definition.
+Reading netlist file /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_ref_extracted_netgen.cir for /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_ref_extracted_netgen.cir vr_lo_ref
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Call to undefined subcircuit cap_cmim
+Creating placeholder cell definition.
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+Model rhigh pin 1 == 2
+Model rhigh pin 1 == 2
+No property ic found for device cap_cmim
+No property ic found for device cap_cmim
+Comparison output logged to file /foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo_ref.json
+Logging to file "/foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo_ref.json" enabled
+Circuit rhigh contains no devices.
+Circuit cap_cmim contains no devices.
+
+Contents of circuit 1:  Circuit: 'vr_lo_ref'
+Circuit vr_lo_ref contains 2 device instances.
+  Class: rhigh                 instances:   1
+  Class: cap_cmim              instances:   1
+Circuit contains 3 nets.
+Contents of circuit 2:  Circuit: 'vr_lo_ref'
+Circuit vr_lo_ref contains 2 device instances.
+  Class: rhigh                 instances:   1
+  Class: cap_cmim              instances:   1
+Circuit contains 3 nets.
+
+Circuit 1 contains 2 devices, Circuit 2 contains 2 devices.
+Circuit 1 contains 3 nets,    Circuit 2 contains 3 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ vr_lo_ref
+
+Logging to file "/foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo_ref.json" disabled
+LVS Done.

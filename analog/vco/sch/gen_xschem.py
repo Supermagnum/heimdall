@@ -61,8 +61,10 @@ def vacask_line(d):
     if d.kind == "res":
         return f"{d.name} ({n}) resistor r={d.params['r']}\n"
     if d.kind == "rhigh":
+        extra = f" ps={d.params['ps']}" if "ps" in d.params else ""
         return (f"{d.name} ({n}) rhigh "
-                f"w={d.params['w']} l={d.params['l']} b={d.params['b']}\n")
+                f"w={d.params['w']} l={d.params['l']} b={d.params['b']}"
+                f"{extra}\n")
     if d.kind == "capa":
         return f"{d.name} ({n}) capacitor c={d.params['c']}\n"
     if d.kind == "ind":
@@ -406,6 +408,12 @@ def _vr_lo_params(params=None):
     p.setdefault("n_tiles", 10)
     p.setdefault("rf_l", "8.061u")
     p.setdefault("rf_bends", 16)
+    # Real 1 MΩ rhigh serpentine [PDK CbResCalc ≈1.015 MΩ; decisions].
+    # l=21.595u matches KLayout extract of Calculate:l L=20.948 b=16 [TOOL].
+    p.setdefault("rref_w", "0.5u")
+    p.setdefault("rref_l", "21.595u")
+    p.setdefault("rref_bends", 16)
+    p.setdefault("rref_ps", "0.18u")
     return p
 
 
@@ -481,14 +489,21 @@ def gen_vr_lo_amp(params=None):
 
 
 def gen_vr_lo_ref(params=None):
-    """Reference filter + bypass C: Rref + Cref [decisions 2026-12-10]."""
+    """Reference filter + bypass C: Rref (1 MΩ rhigh) + Cref [decisions].
+
+    Rref is PDK rhigh serpentine (not ideal 1e6) so LVS matches layout
+    [decisions 2026-12-10 reference resistor geometry].
+    """
     p = _vr_lo_params(params)
     ports = ("nref0", "vref", "gnd")
     sch = Sch("vr_lo_ref", os.path.join(HERE, "vr_lo_ref.sch"))
     for port in ports:
         sch.iopin(port)
     sch.title("vr_lo_ref")
-    sch.res("rref", "nref0", "vref", p["rref"])
+    sch.rhigh(
+        "rref", "nref0", "vref", "gnd",
+        w=p["rref_w"], l=p["rref_l"], bends=int(p["rref_bends"]),
+        ps=p["rref_ps"])
     sch.capa("cref", "vref", "gnd", p["cref"])
     sch.write()
     write_sym(os.path.join(HERE, "vr_lo_ref.sym"), "vr_lo_ref", list(ports))
@@ -632,7 +647,10 @@ def gen_vr_lo_flat_accepted(params=None):
         sch.iopin(port)
     sch.title("vr_lo_flat_accepted_ref")
     sw_w, sw_l, sw_ng = 10.0, 0.13, 4
-    sch.res("rref", "nref0", "vref", p["rref"])
+    sch.rhigh(
+        "rref", "nref0", "vref", "gnd",
+        w=p["rref_w"], l=p["rref_l"], bends=int(p["rref_bends"]),
+        ps=p["rref_ps"])
     sch.capa("cref", "vref", "gnd", p["cref"])
     sch.nmos("mn_bp", "nref0", "en_bp", "vref", "vref",
              f"{sw_w}u", f"{sw_l}u", sw_ng)

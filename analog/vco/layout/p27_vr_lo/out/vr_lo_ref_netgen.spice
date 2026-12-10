@@ -1,0 +1,5 @@
+* vr_lo_ref leaf [SCH rref 1Meg rhigh + cref]
+.subckt vr_lo_ref nref0 vref gnd
+Xrref nref0 vref gnd rhigh w=0.5u l=21.595u ps=0.18u b=16 m=1
+Xcref vref gnd cap_cmim w=5.71u l=5.71u m=1
+.ends

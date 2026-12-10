@@ -1,0 +1,9 @@
+# VR_LO reference resistor check [PDK CbResCalc] 2026-12-10
+Rsheet_rhigh=1360.000 Ohm/sq [PDK derived R*W/L from b=0]
+current_layout_geom: w=5u l=10u b=0 R=2720.000 Ohm [PDK]  NOT 1Meg
+simulations_used: ideal resistor r=1000000.0 [SCH vacask / ldo decks] — value param, not geometry
+=> re-sim noise/floors/bypass: NOT REQUIRED (sims already used 1 MΩ)
+chosen_1Meg: w=0.5u l=20.948u b=16 ps=0.18 R=1.014790e6 Ohm [PDK CbResCalc]
+pcell: Calculate=l R=1015k (R=1Meg collapses) [TOOL]
+extract_L=21.595u [TOOL KLayout] — sch/spice use extract L for LVS
+re_sim: NOT REQUIRED (sims used ideal r=1e6)

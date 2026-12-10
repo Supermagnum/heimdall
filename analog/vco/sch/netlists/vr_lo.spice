@@ -7,8 +7,8 @@
 *.iopin en_bpb
 *.iopin gnd
 xref nref0 vref gnd vr_lo_ref
-xtg nref0 vref en_bp en_bpb vr_lo_tg
-xpass vout vg vin vr_lo_pass
+xtg nref0 vref en_bp en_bpb gnd vr_lo_tg
+xpass vout vg vin gnd vr_lo_pass
 xamp vin mid vref vg ncg gnd vr_lo_amp
 xrf vout mid gnd vr_lo_rf
 xcaps vout mid ncg gnd vr_lo_caps
@@ -22,31 +22,33 @@ xcout vout gnd vr_lo_cout
 *.iopin nref0
 *.iopin vref
 *.iopin gnd
-rref nref0 vref 1000000.0
+Xrref nref0 vref gnd rhigh w=5.000000e-07 l=2.159500e-05 m=1 b=16 mm_ok=1
 cref vref gnd 5e-11
 .ends
 
 
-* expanding   symbol:  vr_lo_tg.sym # of pins=4
+* expanding   symbol:  vr_lo_tg.sym # of pins=5
 ** sym_path: /foss/designs/analog/vco/sch/vr_lo_tg.sym
 ** sch_path: /foss/designs/analog/vco/sch/vr_lo_tg.sch
-.subckt vr_lo_tg nref0 vref en_bp en_bpb
+.subckt vr_lo_tg nref0 vref en_bp en_bpb gnd
 *.iopin nref0
 *.iopin vref
 *.iopin en_bp
 *.iopin en_bpb
+*.iopin gnd
 Xmn_bp nref0 en_bp vref vref sg13_lv_nmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
 Xmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
 .ends
 
 
-* expanding   symbol:  vr_lo_pass.sym # of pins=3
+* expanding   symbol:  vr_lo_pass.sym # of pins=4
 ** sym_path: /foss/designs/analog/vco/sch/vr_lo_pass.sym
 ** sch_path: /foss/designs/analog/vco/sch/vr_lo_pass.sch
-.subckt vr_lo_pass vout vg vin
+.subckt vr_lo_pass vout vg vin gnd
 *.iopin vout
 *.iopin vg
 *.iopin vin
+*.iopin gnd
 Xmp vout vg vin vin sg13_lv_pmos w=200u l=0.13u ng=40 m=1 mm_ok=1
 .ends
 

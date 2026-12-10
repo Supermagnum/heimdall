@@ -1368,6 +1368,12 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — VR_LO reference resistor geometry
+- vr_lo_pass (9644d39) and vr_lo_cout accepted as leaves (DRC, KLayout LVS, netgen, fingers). PMOS n-well taps use n+.
+- The reference-filter resistor drawn as rhigh w 5 µm × l 10 µm is not 1 MΩ. It takes a real 1 MΩ geometry (narrow
+  serpentine as d9_rc), in schematic and layout. If the simulations computed R from the old geometry, VR_LO noise,
+  the floors and the bypass timing are re-run.
+
 ## 2026-12-10 — VR_LO rebuilt from leaf cells
 - NMOS substrate taps are tied to gnd in metal (no reliance on substrate soft-connect). Same-net M2 pad merges are
   allowed to clear M2.b; DRC is not waived.
