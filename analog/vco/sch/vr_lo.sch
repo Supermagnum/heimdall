@@ -82,23 +82,29 @@ N 900 -30 900 -30 {lab=vin}
 C {devices/lab_pin.sym} 900 -30 0 0 {name=p15 sig_type=std_logic lab=vin}
 N 900 0 900 0 {lab=vin}
 C {devices/lab_pin.sym} 900 0 0 0 {name=p16 sig_type=std_logic lab=vin}
-C {devices/res.sym} 1100 0 0 0 {name=rf1
-value=200000.0
+C {sg13g2_pr/rhigh.sym} 1100 0 0 0 {name=rf1
+w=5.000000e-07
+l=8.061000e-06
+b=16
 m=1
-footprint=1206
-device=resistor
-sim_device=resistor
+model=rhigh
+body=gnd
+spiceprefix=X
+mm_ok=1
 }
 N 1100 -30 1100 -30 {lab=vout}
 C {devices/lab_pin.sym} 1100 -30 0 0 {name=p17 sig_type=std_logic lab=vout}
 N 1100 30 1100 30 {lab=mid}
 C {devices/lab_pin.sym} 1100 30 0 0 {name=p18 sig_type=std_logic lab=mid}
-C {devices/res.sym} 0 120 0 0 {name=rf2
-value=200000.0
+C {sg13g2_pr/rhigh.sym} 0 120 0 0 {name=rf2
+w=5.000000e-07
+l=8.061000e-06
+b=16
 m=1
-footprint=1206
-device=resistor
-sim_device=resistor
+model=rhigh
+body=gnd
+spiceprefix=X
+mm_ok=1
 }
 N 0 90 0 90 {lab=mid}
 C {devices/lab_pin.sym} 0 90 0 0 {name=p19 sig_type=std_logic lab=mid}

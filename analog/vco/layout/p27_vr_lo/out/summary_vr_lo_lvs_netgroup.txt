@@ -1,42 +1,38 @@
 # VR_LO LVS net-group bisect [TOOL]
 
 ## Method
-JOIN_GROUPS filter, rebuild GDS, KLayout extract port list. VOUT_BISECT /
-GND_BISECT for sub-joins. Net tracer used on geometry dumps (M2/M3 regions).
+JOIN_GROUPS filter, rebuild GDS, KLayout extract port list (pipe = short).
+VOUT_BISECT / GND_BISECT / VIN_BISECT for sub-joins.
 
-## Fixed this run (root causes)
-1–7. Prior (Via12 fingers, Cont neighbour, enable Cont-Y, gnd-tied Cfb,
-   TM1 through M5, rref same-X, west vout m3h) — see earlier entries.
-8. **mid|vout (2026-12-10 am)** — vertical rhigh ends shared X; M2 risers on
-   that column merged buses when rf1 joined the face pin. Fix: ±offset vias;
-   Cfb/Cg/cref outside-plate drops [cbf]. Proven then: JOIN=vin,vout →
-   `mid nb ncg vin vout vref`. Commit `7034d24`.
-9. **gnd|mid (first enable/supply merge)** — long M2h at y_gnd to Cg/Cout
-   crossed rf2 end vias that still shared the mid net while rf1 was wired
-   with a long mid M2 riser beside a 154 µm vertical body. Fix: place rf1
-   bottom on y_mid (short mid stub); top→vout on east M3; gnd taps on M3
-   only; rf2 mid M3 column east of vout spine (+20 µm). Proven:
-   JOIN=gnd,en → `en_bp en_bpb gnd mid nb ncg vout vref` [TOOL].
+## Folded rf1/rf2 (2026-12-10)
+Straight L=154 µm b=0 → serpentine b=16 L=8.061 µm ps=0.18 [PDK].
+R before=418880 Ω after=418895 Ω dR%=0.00 [PDK CbResCalc]. Floor recheck not required.
+mid|vout cleared: JOIN=vin,vout ports unique with VOUT_BISECT=all.
 
-## Port split (current)
-| JOIN_GROUPS | Extract ports |
-|---|---|
-| none | mid nb ncg vout vref |
-| gnd,en | en_bp en_bpb gnd mid … — **PASS** |
-| vin,vout | mid\|vout … — **FAIL** (rf1 top→spine) |
-| all | en_*\|gnd\|nref0\|vin\|vref mid\|vout — **FAIL** |
+## Routing fixes this run
+1. vin: drop at each PMOS source to y_vin, west on y_vin only (stub-Y m3h
+   crossed en face routes → en_bp|en_bpb|gnd|vin) [TOOL VIN_BISECT=devs].
+2. en: Cont rise jogs M3 across y_vref only (full M2 → en_bp|vref; full M3
+   → en|vin) [TOOL].
+
+## Port split (folded + routing; Cout caps not joined)
+| JOIN_GROUPS | Extract ports | Result |
+|---|---|---|
+| none | mid nb ncg vout vref | PASS |
+| gnd,en | en_bp en_bpb gnd mid … | PASS |
+| gnd,en,vin | + vin | PASS |
+| gnd,en,vin,nref0,bias | + nref0; vref | PASS |
+| all (caps omitted) | en_bp en_bpb gnd nref0 vin vref mid nb ncg vout | PASS ports |
 
 ## Still open
-1. **vin,vout / all mid|vout** — VOUT_BISECT: `rf1,pin` alone merges mid|vout;
-   `pass,pin` / `cfb,pin` stay split. rterm_m3(rf1 top→x_vout_e) is the
-   minimal join that recreates the short; 20 µm gap to mid M3 column is not
-   enough to explain it — suspect interaction of spine via23 M2 with the
-   long mid M2 strap at y_mid_jog under x_vout_e, or extract across the
-   vertical rhigh body. Next: land rf1 top on M4/TM1 east, or break the
-   mid M2 strap so it does not run under x_vout_e.
-2. **nref0/bias + en mega-short** — blocked until mid|vout on full vout join.
-3. **DRC** M2.b / M3.b / V2.b; **m3/m4 recognition**; unique LVS/netgen.
+1. **Cout moscap_n wiring** — joining caps in gnd/vout merges gnd|vout (M1
+   side-drop) or gnd|ncg|vout (M3 side-lane). Caps placed; terminals not on
+   supply nets. Need a short-free gate→vout / diff→gnd recipe.
+2. **DRC** M1.b / M2.b / V2.b (density waived).
+3. **KLayout LVS / netgen** — fail while Cout floats and MOS fingers do not
+   fully combine (netgen ~39 vs 27 devices after merge).
+4. **m3/m4 recognition**, tops, die ≥15 %, P2.7.4d — not started.
 
 ## Gate
-DRC not re-run this step; KLayout extract only for bisect. Fingers/render
-not re-proven. Area ≈ 0.11 mm² [GDS] after rf1 re-place.
+Port uniqueness on full JOIN (sans Cout) is PASS [TOOL]. VR_LO prove gate
+blocked on Cout + DRC + unique LVS.

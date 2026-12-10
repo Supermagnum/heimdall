@@ -11,8 +11,8 @@ cref vref gnd 5e-11
 Xmn_bp nref0 en_bp vref vref sg13_lv_nmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
 Xmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
 Xmp vout vg vin vin sg13_lv_pmos w=200u l=0.13u ng=40 m=1 mm_ok=1
-rf1 vout mid 200000.0
-rf2 mid gnd 200000.0
+Xrf1 vout mid gnd rhigh w=5.000000e-07 l=8.061000e-06 m=1 b=16 mm_ok=1
+Xrf2 mid gnd gnd rhigh w=5.000000e-07 l=8.061000e-06 m=1 b=16 mm_ok=1
 cfb vout mid 1e-10
 ib vin nb 6e-05
 Xmb nb nb gnd gnd sg13_lv_nmos w=4u l=2u ng=2 m=1 mm_ok=1

@@ -424,8 +424,11 @@ def gen_vr_lo(params=None):
              f"{sw_w}u", f"{sw_l}u", sw_ng)
     # Error amp + pass
     sch.pmos("mp", "vout", "vg", "vin", "vin", "200u", "0.13u", 40)
-    sch.res("rf1", "vout", "mid", 200e3)
-    sch.res("rf2", "mid", "gnd", 200e3)
+    # Folded rhigh (same R as 154 µm straight / 200 kΩ) [PDK/layout 2026-12-10]
+    rf_l = p.get("rf_l", "8.061u")
+    rf_b = int(p.get("rf_bends", 16))
+    sch.rhigh("rf1", "vout", "mid", "gnd", w="0.5u", l=rf_l, bends=rf_b)
+    sch.rhigh("rf2", "mid", "gnd", "gnd", w="0.5u", l=rf_l, bends=rf_b)
     sch.capa("cfb", "vout", "mid", cfb)
     sch.isrc("ib", "vin", "nb", ib)
     sch.nmos("mb", "nb", "nb", "gnd", "gnd", "4u", "2u", 2)

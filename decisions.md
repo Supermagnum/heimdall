@@ -1368,6 +1368,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — VR_LO feedback resistor folded
+- VR_LO layout: mid | vout and gnd | mid shorts traced to the 154 µm straight feedback resistor rf1 spanning the
+  cell [TOOL]; Cfb / Cg / cref MIM rule in place (7034d24, 7be9229).
+- rf1 re-laid out as a compact serpentine with the same squares, its mid end at the mid node and its vout end at
+  the vout spine, so no route crosses the mid / vout / gnd columns. Schematic carries the new l / b; R checked on
+  value (floors re-checked only if it moves).
+
 ## 2026-12-03 — VR_LO layout shorts
 - Net-group LVS on `analog/vco/layout/p27_vr_lo` (JOIN_GROUPS bisect). Root causes recorded in
   `out/summary_vr_lo_lvs_netgroup.txt`: dense Via12 S↔D, Cont-on-neighbour, enable Cont-Y bridge,
