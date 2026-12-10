@@ -11,7 +11,7 @@ C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
 C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=vr_lo_rf}
 C {sg13g2_pr/rhigh.sym} 0 0 0 0 {name=rf1
 w=5.000000e-07
-l=8.061000e-06
+l=3.327000e-06
 b=16
 m=1
 model=rhigh
@@ -25,7 +25,7 @@ N 0 30 0 30 {lab=mid}
 C {devices/lab_pin.sym} 0 30 0 0 {name=p2 sig_type=std_logic lab=mid}
 C {sg13g2_pr/rhigh.sym} 220 0 0 0 {name=rf2
 w=5.000000e-07
-l=8.061000e-06
+l=3.327000e-06
 b=16
 m=1
 model=rhigh

@@ -406,7 +406,8 @@ def _vr_lo_params(params=None):
     p.setdefault("rref", 1e6)
     p.setdefault("cref", 50e-12)
     p.setdefault("n_tiles", 10)
-    p.setdefault("rf_l", "8.061u")
+    # 200 kΩ each @ w=0.5 b=16 [PDK CbResCalc]; drawing matches [decisions].
+    p.setdefault("rf_l", "3.327u")
     p.setdefault("rf_bends", 16)
     # Real 1 MΩ rhigh serpentine [PDK CbResCalc ≈1.015 MΩ; decisions].
     # l=21.595u matches KLayout extract of Calculate:l L=20.948 b=16 [TOOL].

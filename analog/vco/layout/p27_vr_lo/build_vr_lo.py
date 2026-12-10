@@ -40,13 +40,12 @@ RREF_L = "20.948u"
 RREF_BENDS = 16
 RREF_PS = "0.18u"
 RREF_R = "1015k"
-# Feedback divider: was straight L=154 µm (b=0); folded serpentine keeps
-# the same R/w with b=16 (d9_rc pattern) [PDK/decisions 2026-12-10].
+# Feedback divider: design 200 kΩ each [SCH]. Straight L=73.529 µm (b=0);
+# folded b=16 segment L from CbResCalc [PDK/decisions 2026-12-10 VR_LO leaves].
+# Was L=8.061u → ~419 kΩ (matched fold of wrong 154 µm straight).
 RF_BENDS = 16
-RF_L_STRAIGHT = 154.0  # µm, b=0 reference [PDK]
-# Segment L for b=16 from CbResCalc match to straight R; spice updated from
-# extract after build if needed [PDK].
-RF_L = "8.061u"
+RF_L_STRAIGHT = 73.529  # µm, b=0 for 200 kΩ @ w=0.5 [PDK]
+RF_L = "3.327u"  # b=16 → R=200.000 kΩ [PDK CbResCalc]
 RF_PS = "0.18u"
 RZ_L = "10u"
 

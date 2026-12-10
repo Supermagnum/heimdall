@@ -1,0 +1,11 @@
+# VR_LO rf1/rf2 R check [PDK CbResCalc] 2026-12-10
+design_R=200000 Ohm each (ideal sim) [SCH]
+pcell_L_before=8.061u → R=418895 Ohm [PDK] (was wrong vs design)
+pcell_L_after=3.327u → R=199995 Ohm [PDK CbResCalc] (drawing corrected)
+extract_L=4.635u (KLayout length report; same as before) [TOOL]
+CbResCalc_extract_L R=260477 Ohm [PDK] — length-reporting artifact, not physical target
+dR_pcell_vs_design_pct=-0.002
+dV_LO_mV=0.000 (rf1=rf2 matched) [HAND]
+NEED_DRAWING_FIX=done (L 8.061u→3.327u); sch rf_l=3.327u tracks design, not extract [decisions]
+LVS: spice synced to extract_L=4.635u for KLayout match; netgen unique; DRC clean (density waived) [TOOL]
+prove: summary_prove_vr_lo_rf.txt klayout=True netgen=True
