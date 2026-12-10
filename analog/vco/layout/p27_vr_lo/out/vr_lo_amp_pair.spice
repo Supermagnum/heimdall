@@ -1,0 +1,5 @@
+* vr_lo_amp_pair [SCH m1/m2]
+.subckt vr_lo_amp_pair d1 gnd mid t vg vref
+Mm1 d1 mid t gnd sg13_lv_nmos w=400u l=2u m=1
+Mm2 vg vref t gnd sg13_lv_nmos w=400u l=2u m=1
+.ends

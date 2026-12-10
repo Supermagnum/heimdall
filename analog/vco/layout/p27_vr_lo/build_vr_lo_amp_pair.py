@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""vr_lo_amp_pair — input pair m1/m2 only [decisions 2026-12-10 amp leaf].
+"""vr_lo_amp_pair — input pair m1/m2 [decisions 2026-12-10 start-up, amp pair].
 
-Bottom-up step (a): pair with own p+ ring → gnd face.
-Pins: mid E M1, vref E M1, d1 N M1, vg N M1, t S M1, gnd S M1.
+Side-by-side m1|m2. Separated face pins. Gate Cont off Activ. Closed p+ tap
+ring with gnd M1 on the ring only (metal-tied to gnd face); no ring M1 into
+the device area [decisions].
+
+Pins: mid W M1, vref E M1, d1 N M1, vg N M1, t S M1, gnd S M1.
 """
 from __future__ import annotations
 
@@ -25,21 +28,25 @@ class B(Base):
     def __init__(self):
         super().__init__()
         self.faces = {}
-        self._via23_pts = []
 
-    def _ptap_ring_pads(self, cell, x0, y0, x1, y1, ring=1.0, gap=2.5):
-        """p+ ring; M1 only on south Cont pads (no continuous M1) [TOOL]."""
+    def _ptap_ring_m1(self, cell, x0, y0, x1, y1, ring=1.0, gap=3.0):
+        """Closed p+ ring; Cont+M1 on the ring only (not into core) [decisions]."""
         ox0, oy0 = x0 - gap - ring, y0 - gap - ring
         ox1, oy1 = x1 + gap + ring, y1 + gap + ring
         ix0, iy0 = x0 - gap, y0 - gap
         ix1, iy1 = x1 + gap, y1 + gap
-        for a, b, c_, d in (
-            (ox0, oy0, ox1, iy0), (ox0, iy1, ox1, oy1),
-            (ox0, iy0, ix0, iy1), (ix1, iy0, ox1, iy1),
-        ):
+        segs = (
+            (ox0, oy0, ox1, iy0),  # south
+            (ox0, iy1, ox1, oy1),  # north
+            (ox0, iy0, ix0, iy1),  # west
+            (ix1, iy0, ox1, iy1),  # east
+        )
+        for a, b, c_, d in segs:
             cell.shapes(self.activ).insert(pya.DBox(a, b, c_, d))
             cell.shapes(self.psd).insert(
                 pya.DBox(a - 0.05, b - 0.05, c_ + 0.05, d + 0.05))
+            # M1 covers the ring segment (gnd rail on tap) [decisions]
+            self.box_m1(cell, a, b, c_, d)
             if abs(c_ - a) >= abs(d - b):
                 x, y = a + 0.2, 0.5 * (b + d) - 0.08
                 while x < c_ - 0.3:
@@ -52,17 +59,63 @@ class B(Base):
                     cell.shapes(self.cont).insert(
                         pya.DBox(x, y, x + 0.16, y + 0.16))
                     y += 1.0
-        y_pad = oy0 + 0.3
-        pads = []
-        x = ox0 + 0.2
-        while x < ox1 - 0.3:
-            self.box_m1(cell, x - 0.12, y_pad - 0.12, x + 0.28, y_pad + 0.28)
-            pads.append(x + 0.08)
-            x += 1.0
-        if pads:
-            self.box_m1(cell, pads[0] - 0.20, y_pad - 0.05,
-                        pads[-1] + 0.20, y_pad + 0.40)
         return ox0, oy0, ox1, oy1
+
+    def _gate_off_activ(self, c, gates, at, al, ar, side="west"):
+        """Poly strap + Cont off Activ; returns (gx, gy) Cont centre [DS]."""
+        g0, g1 = gates[0], gates[-1]
+        y0, y1 = at + 0.08, at + 0.55
+        c.shapes(self.poly).insert(pya.DBox(g0.left, y0, g1.right, y1))
+        for g in gates:
+            gx = 0.5 * (g.left + g.right)
+            half = 0.5 * (g.right - g.left)
+            c.shapes(self.poly).insert(
+                pya.DBox(gx - half, g.top - 0.05, gx + half, y1))
+        if side == "west":
+            x_g = al - 3.2
+            c.shapes(self.poly).insert(
+                pya.DBox(x_g - 0.20, y0, g0.left + 0.05, y1))
+        else:
+            x_g = ar + 3.2
+            c.shapes(self.poly).insert(
+                pya.DBox(g1.right - 0.05, y0, x_g + 0.20, y1))
+        c.shapes(self.poly).insert(
+            pya.DBox(x_g - 0.30, y0, x_g + 0.30, y0 + 0.55))
+        y_ct = y0 + 0.20
+        c.shapes(self.cont).insert(
+            pya.DBox(x_g - 0.08, y_ct, x_g + 0.08, y_ct + 0.16))
+        self.box_m1(c, x_g - 0.30, y0 + 0.05, x_g + 0.30, y0 + 0.80)
+        return x_g, y0 + 0.40
+
+    def _sd_hooks(self, c, vs12, cid, t, even_drain=True):
+        """Local S (south) / D (north) M1 stubs + Via12; no M3 [HAND]."""
+        cols = self.m1_cols(cid, t)
+        dr, sr = self._route_mos_sd(c, cols, even_drain)
+        at = self.activ_top(cid, t)
+        ab = self.activ_bottom(cid, t)
+        al = self.activ_left(cid, t)
+        ar = max(col.right for col in cols)
+        # Source south of Activ
+        y_sstub = ab - 1.20
+        for col in sr:
+            self.box_m1(c, col.left, y_sstub, col.right, col.bottom + 0.05)
+        self.box_m1(c, sr[0].left, y_sstub, sr[-1].right, y_sstub + 0.40)
+        sx = 0.5 * (sr[0].left + sr[-1].right)
+        self._via12(c, vs12, sx, y_sstub + 0.20)
+        # Drain north of Activ
+        y_dstub = at + 1.20
+        for col in dr:
+            self.box_m1(c, col.left, col.top - 0.05, col.right, y_dstub + 0.40)
+        self.box_m1(c, dr[0].left, y_dstub, dr[-1].right, y_dstub + 0.40)
+        dx = 0.5 * (dr[0].left + dr[-1].right)
+        self._via12(c, vs12, dx, y_dstub + 0.20)
+        gates = self.poly_gates(cid, t)
+        return {
+            "sx": sx, "sy": y_sstub + 0.20,
+            "dx": dx, "dy": y_dstub + 0.20,
+            "al": al, "ar": ar, "at": at, "ab": ab,
+            "gates": gates, "sr": sr, "dr": dr,
+        }
 
     def build(self):
         c = self.ly.create_cell("vr_lo_amp_pair")
@@ -70,12 +123,8 @@ class B(Base):
             "b_layer": "Metal1", "t_layer": "Metal2",
             "vn_columns": 1, "vn_rows": 1,
         })
-        vs23 = self.pcell("via_stack", {
-            "b_layer": "Metal2", "t_layer": "Metal3",
-            "vn_columns": 1, "vn_rows": 1,
-        })
         nog = {"guardRingType": "none"}
-        gap = 8.0
+        gap_dev = 10.0  # µm between m1 and m2 [HAND]
 
         m1 = self.pcell("nmos", {
             "w": "400.0u", "l": "2.0u", "ng": 80, "m": 1, **nog})
@@ -84,46 +133,52 @@ class B(Base):
         mloc = self.ly.cell(m1).bbox().to_dtype(self.ly.dbu)
         self.say(f"pair bbox local={mloc}")
 
-        # Stack m1 (bot) / m2 (top); leave headroom for S below / D above
-        y0 = 30.0
-        x0 = 20.0
-        bb_m1, tm1 = self.place(c, m1, x0 - mloc.left, y0 - mloc.bottom)
+        # Side-by-side: m1 west (d1/mid), m2 east (vg/vref)
+        y_place = 40.0
+        x_place = 40.0
+        bb_m1, tm1 = self.place(
+            c, m1, x_place - mloc.left, y_place - mloc.bottom)
         bb_m2, tm2 = self.place(
-            c, m2, x0 - mloc.left, bb_m1.top + gap - mloc.bottom)
+            c, m2, bb_m1.right + gap_dev - mloc.left, y_place - mloc.bottom)
 
-        # Bus Y clear of Activ: source below both, drains above each device
-        y_t = min(bb_m1.bottom, bb_m2.bottom) - 6.0
-        y_d1 = bb_m1.top + 4.0
-        y_vg = bb_m2.top + 4.0
-        # Ensure d1 bus is between the two devices (in the gap), not through Activ
-        y_d1 = 0.5 * (bb_m1.top + bb_m2.bottom)
-        y_mid_g = y_d1 + 2.0
-        y_vref_g = y_vg + 2.0
+        h1 = self._sd_hooks(c, vs12, m1, tm1)
+        h2 = self._sd_hooks(c, vs12, m2, tm2)
 
-        self._hook_nmos(c, vs12, vs23, m1, tm1, bb_m1, y_t, y_d1, "mid",
-                        y_mid_g)
-        self._hook_nmos(c, vs12, vs23, m2, tm2, bb_m2, y_t, y_vg, "vref",
-                        y_vref_g, split_drain=True)
+        gx_mid, gy_mid = self._gate_off_activ(
+            c, h1["gates"], h1["at"], h1["al"], h1["ar"], side="west")
+        gx_vref, gy_vref = self._gate_off_activ(
+            c, h2["gates"], h2["at"], h2["al"], h2["ar"], side="east")
 
-        # Join shared source bus already on y_t via hooks
-        # p+ taps under each device → later to gnd
-        t1 = self._nmos_ptap_strip(c, bb_m1)
-        t2 = self._nmos_ptap_strip(c, bb_m2)
+        # Shared source bus on M2 south of both (still inside core)
+        y_t = min(h1["sy"], h2["sy"]) - 2.0
+        self.box_m2(c, h1["sx"] - 0.35, min(h1["sy"], y_t) - 0.10,
+                    h1["sx"] + 0.35, max(h1["sy"], y_t) + 0.40)
+        self.box_m2(c, h2["sx"] - 0.35, min(h2["sy"], y_t) - 0.10,
+                    h2["sx"] + 0.35, max(h2["sy"], y_t) + 0.40)
+        self.box_m2(c, min(h1["sx"], h2["sx"]) - 0.35, y_t,
+                    max(h1["sx"], h2["sx"]) + 0.35, y_t + 0.40)
 
-        core_l = min(bb_m1.left, bb_m2.left) - 3.0
-        core_b = y_t - 2.0
-        core_r = max(bb_m1.right, bb_m2.right) + 3.0
-        core_t = y_vg + 3.0
-        ox0, oy0, ox1, oy1 = self._ptap_ring_pads(
-            c, core_l, core_b, core_r, core_t)
+        # Drain buses stay local above each device (separate X)
+        y_d1 = h1["dy"] + 2.0
+        y_vg = h2["dy"] + 2.0
+        # Keep both drain Y equal for tidy N face but different X
+        y_dn = max(y_d1, y_vg)
+        self.box_m2(c, h1["dx"] - 0.35, min(h1["dy"], y_dn) - 0.10,
+                    h1["dx"] + 0.35, max(h1["dy"], y_dn) + 0.40)
+        self.box_m2(c, h2["dx"] - 0.35, min(h2["dy"], y_dn) - 0.10,
+                    h2["dx"] + 0.35, max(h2["dy"], y_dn) + 0.40)
 
-        # Tap → south gnd M1 pads (vertical M1 only, short)
-        for tx, ty in (t1, t2):
-            self.box_m1(c, tx - 0.25, oy0 + 0.2, tx + 0.25, ty + 0.25)
+        # Core must clear gate Cont and S/D stubs
+        core_l = min(bb_m1.left, gx_mid) - 1.0
+        core_r = max(bb_m2.right, gx_vref) + 1.0
+        core_b = y_t - 1.5
+        core_t = y_dn + 1.5
+        ox0, oy0, ox1, oy1 = self._ptap_ring_m1(
+            c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
 
-        # Face pins outside ring
-        # t S (source bus)
-        t_x = 0.5 * (bb_m1.left + bb_m1.right)
+        # --- Face pins outside ring; M2 crosses the gap (no ring M1 into core)
+        # t S
+        t_x = 0.5 * (h1["sx"] + h2["sx"])
         t_y = oy0 - 1.5
         self.box_m2(c, t_x - 0.35, min(y_t, t_y) - 0.10,
                     t_x + 0.35, max(y_t, t_y) + 0.40)
@@ -131,34 +186,49 @@ class B(Base):
         self.pin_m1(c, t_x, t_y, "t")
         self.faces["t"] = (t_x, t_y)
 
-        # gnd S
-        gnd_x = ox0 + 4.0
+        # gnd S — from ring south M1 only
+        gnd_x = ox0 + 3.0
         gnd_y = oy0 - 1.5
-        self.box_m1(c, gnd_x - 0.40, gnd_y, gnd_x + 0.40, oy0 + 0.50)
+        self.box_m1(c, gnd_x - 0.40, gnd_y, gnd_x + 0.40, oy0 + 0.20)
         self.pin_m1(c, gnd_x, gnd_y, "gnd")
         self.faces["gnd"] = (gnd_x, gnd_y)
 
-        # mid / vref E (gates already labeled; extend M1 east)
-        east = ox1 + 2.0
-        # Find gate Cont X from hook — use activ left − offset typical
-        for name, yb in (("mid", y_mid_g), ("vref", y_vref_g)):
-            # Gate west of activ; run M2 east above/below then drop
-            gx = bb_m1.left - 5.0
-            self.box_m1(c, gx - 0.30, yb - 0.30, east + 0.10, yb + 0.30)
-            self.pin_m1(c, east, yb, name)
-            self.faces[name] = (east, yb)
+        # d1 N (above m1 only) and vg N (above m2 only) — separated X [TOOL]
+        d1_x, d1_y = h1["dx"], oy1 + 1.5
+        vg_x, vg_y = h2["dx"], oy1 + 1.5
+        assert abs(d1_x - vg_x) > 5.0, "d1/vg north pins must be separated"
+        self.box_m2(c, d1_x - 0.35, min(y_dn, d1_y) - 0.10,
+                    d1_x + 0.35, max(y_dn, d1_y) + 0.40)
+        self._via12(c, vs12, d1_x, d1_y)
+        self.pin_m1(c, d1_x, d1_y, "d1")
+        self.faces["d1"] = (d1_x, d1_y)
 
-        # d1 / vg N
-        for name, yb, bb in (("d1", y_d1, bb_m1), ("vg", y_vg, bb_m2)):
-            nx = 0.5 * (bb.left + bb.right)
-            ny = oy1 + 1.5
-            self.box_m2(c, nx - 0.35, min(yb, ny) - 0.10,
-                        nx + 0.35, max(yb, ny) + 0.40)
-            self._via12(c, vs12, nx, ny)
-            self.pin_m1(c, nx, ny, name)
-            self.faces[name] = (nx, ny)
+        self.box_m2(c, vg_x - 0.35, min(y_dn, vg_y) - 0.10,
+                    vg_x + 0.35, max(y_dn, vg_y) + 0.40)
+        self._via12(c, vs12, vg_x, vg_y)
+        self.pin_m1(c, vg_x, vg_y, "vg")
+        self.faces["vg"] = (vg_x, vg_y)
+
+        # mid W — M2 from gate Cont west across ring gap
+        mid_x, mid_y = ox0 - 1.5, gy_mid
+        self._via12(c, vs12, gx_mid, gy_mid)
+        self.box_m2(c, min(gx_mid, mid_x) - 0.35, gy_mid - 0.20,
+                    max(gx_mid, mid_x) + 0.35, gy_mid + 0.45)
+        self._via12(c, vs12, mid_x, mid_y)
+        self.pin_m1(c, mid_x, mid_y, "mid")
+        self.faces["mid"] = (mid_x, mid_y)
+
+        # vref E
+        vref_x, vref_y = ox1 + 1.5, gy_vref
+        self._via12(c, vs12, gx_vref, gy_vref)
+        self.box_m2(c, min(gx_vref, vref_x) - 0.35, gy_vref - 0.20,
+                    max(gx_vref, vref_x) + 0.35, gy_vref + 0.45)
+        self._via12(c, vs12, vref_x, vref_y)
+        self.pin_m1(c, vref_x, vref_y, "vref")
+        self.faces["vref"] = (vref_x, vref_y)
 
         self.say(f"faces={self.faces}")
+        self.say(f"d1_vg_sep_um={abs(d1_x - vg_x):.2f}")
         self.say(f"bbox={c.bbox().to_dtype(self.ly.dbu)}")
         return c.cell_index()
 
@@ -173,14 +243,47 @@ class B(Base):
         return gds, area, bb
 
     def write_spice(self):
-        # Combined W; ports alphabetical for netgen stability
+        # Match extract form (M-element, W=400 = ng=80×5u) [TOOL / pass leaf].
         text = """* vr_lo_amp_pair [SCH m1/m2]
 .subckt vr_lo_amp_pair d1 gnd mid t vg vref
-Xm1 d1 mid t gnd sg13_lv_nmos w=400u l=2u ng=80 m=1
-Xm2 vg vref t gnd sg13_lv_nmos w=400u l=2u ng=80 m=1
+Mm1 d1 mid t gnd sg13_lv_nmos w=400u l=2u m=1
+Mm2 vg vref t gnd sg13_lv_nmos w=400u l=2u m=1
 .ends
 """
         open(os.path.join(OUT, "vr_lo_amp_pair.spice"), "w").write(text)
+
+
+def _finger_check():
+    """ng=80 each for m1/m2 [TOOL]."""
+    gds = os.path.join(OUT, "vr_lo_amp_pair.gds")
+    ly = pya.Layout()
+    ly.read(gds)
+    poly = ly.layer(5, 0)
+    dbu = ly.dbu
+    counts = []
+
+    def walk(cell):
+        for inst in cell.each_inst():
+            ch = ly.cell(inst.cell_index)
+            if "nmos" in ch.name.lower():
+                xs = set()
+                for s in ch.shapes(poly).each():
+                    if not s.is_box():
+                        continue
+                    b = s.bbox().to_dtype(dbu)
+                    if b.height() < 0.08:
+                        continue
+                    xs.add(round(0.5 * (b.left + b.right), 3))
+                if xs:
+                    counts.append(len(xs))
+            walk(ch)
+
+    walk(ly.top_cell())
+    ok = counts.count(80) >= 2
+    open(os.path.join(OUT, "summary_finger_check_vr_lo_amp_pair.txt"), "w").write(
+        f"nmos_gate_counts={counts}\nexpect=80,80\nPASS={ok}\n")
+    print(f"fingers={counts} PASS={ok}")
+    return ok
 
 
 def main():
@@ -192,10 +295,16 @@ def main():
         f"gds={gds}\narea_mm2={area:.4f}\nbbox={bb}\nfaces={b.faces}\n")
     open(os.path.join(HERE, "build_log_amp_pair.txt"), "w").write(
         "\n".join(b.log) + "\n")
-    # Register cell in run_drc_lvs SUB_ALIAS if needed
-    return subprocess.call(
+    rc = subprocess.call(
         [sys.executable, os.path.join(HERE, "run_drc_lvs.py"),
          "--cell", "vr_lo_amp_pair"])
+    fing = _finger_check()
+    open(os.path.join(OUT, "summary_vr_lo_amp_pair_layout.txt"), "w").write(
+        f"vr_lo_amp_pair [GDS]\narea_mm2={area:.4f}\n"
+        f"faces={b.faces}\n"
+        f"see summary_prove_vr_lo_amp_pair.txt\n"
+        f"fingers_pass={fing}\n")
+    return 0 if rc == 0 and fing else 1
 
 
 if __name__ == "__main__":
