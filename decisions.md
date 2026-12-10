@@ -1375,15 +1375,27 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
-## 2026-12-10 — VR_LO assembly net groups (in progress)
-- Assembler takes `--until=` net group. Proven with DRC + guard + no named merges (opens OK until full join):
-  gnd → vin → vout → enables (0.1769 mm² [GDS]). Full unique LVS only required at last group.
-- gnd first merge was parent M3 through amp mid M3; fixed with south-gap exits and W/E trunks
-  (`summary_gnd_merge_cause.txt`).
-- Stopped at bias: `gnd|vref`. nref0 east-of-enables M2 is clear of tg en_bp; vref on M3 still meets the gnd M3
-  ladder (west trunk / south-gap horizontals / east trunk). Need a vref route that never shares M3 with gnd, or
-  move gnd off M3 where vref must run. `summary_bias_merge_cause.txt`.
-- Die re-total, tops/IR, P2.7.4d: not started.
+## 2026-12-10 — VR_LO assembled; die margin
+- VR_LO assembled (parent gnd on M4, via stacks at gnd face pins; M2 / M3 signals): every net group clean; full join
+  KLayout LVS and netgen unique; fingers; 0.1778 mm² [GDS]; leaf gap 10 µm.
+- Die margin 14.7 % (5.33 of 6.25 mm²) accepted for now. Die size is decided when the PLL layout and RX / TX estimates are
+  firmer: divider-top compaction reserve (≈ 0.2 + 0.4 mm²) or a larger die, owner decision.
+
+## 2026-12-10 — VR_LO assembly: gnd on its own layer
+- VR_LO assembly groups gnd → vin → vout → enables pass (DRC, guard, no named merges) (fbc4a30, edbd401); bias stops on
+  gnd | vref, where the parent gnd M3 ladder crosses every M3 signal path.
+- Parent gnd moves to its own layer (M4, after confirming it is free in the leaves), with via stacks only at the leaves'
+  gnd face pins in the gaps; M2 / M3 stay for signals. Assembly re-run from the gnd step.
+- **Done:** leaf M4 free in gaps (`summary_layer_check_vr_lo.txt`); parent gnd on M4; all eight groups
+  gnd→…→caps DRC+guard+no named merges; full join KLayout LVS (SUB→gnd alias) + netgen unique PASS;
+  fingers PASS; area **0.1778 mm²** [GDS]; LEAF_GAP=10 (gap=6 shorted).
+
+## 2026-12-10 — VR_LO assembly net groups (closed)
+- Assembler `--until=` net groups. Per-group merge table in `summary_join_table.txt`.
+- Merges fixed along the way: gnd|mid (south trunks); en_bp|nref0|vref; gnd|vref (M4 gnd);
+  ncg|vout / vg|vin / gnd|mid|vg / mid|vref / mid|vout (east-gap rails + M3 bridges).
+- Full LVS: strip internal labels to top ports; prefer `{cell}_extracted.cir` (not dummy);
+  wipe alias run_dir; sch rref L=21.595u matches extract.
 
 ## 2026-12-10 — VR_LO leaves on M2 faces; assembly
 - All VR_LO leaves on M2 faces accepted (f986d7c): DRC clean, KLayout LVS and netgen unique.

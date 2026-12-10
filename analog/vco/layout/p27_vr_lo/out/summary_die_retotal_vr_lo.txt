@@ -1,0 +1,20 @@
+# Die re-total after VR_LO M4-gnd assembly PASS [GDS/HAND]
+# Prior local-ckbuf table sum 4.556 incl. LDO 0.10 HAND; replace with VR_LO GDS.
+
+| Block | Area (mm2) | Tag |
+|---|---:|---|
+| VCO island | 0.4624 | [GDS] |
+| lo_uhf_top + lo_vhf_top | 1.41364 | [GDS] |
+| PLL + LF | 0.14 | [HAND] |
+| RX | 0.90 | [HAND] |
+| TX | 0.65 | [HAND] |
+| VR_LO (was LDO row) | 0.1778 | [GDS] LEAF_GAP=10 |
+| phase1l | 0.340 | [SCH] |
+| Pad ring / ESD | 0.55 | [HAND] |
+| Sum | 4.6338 | |
+| Routing / spacing (~15 %) | 0.6951 | [HAND] |
+| Total | 5.3289 | |
+| vs 2.5x2.5 = 6.25 | fill 85.3 %, margin 14.7 % | TIGHT/FAIL |
+
+LEAF_GAP_UM=10 kept: gap=6 shorted gnd|nref0 and mid|vg [TOOL].
+Other LDO area not double-counted (VR_LO replaces the 0.10 LDO HAND row).

@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 
-LEAF_GAP_UM = 10.0
+LEAF_GAP_UM = 10.0  # gap=6 shorted gnd|nref0 + mid|vg; die margin TIGHT [TOOL]
 
 # Ordered net groups [prompt / pin plan].
 NET_GROUPS = (
@@ -46,6 +46,11 @@ _GROUP_LABELS = {
     "feedback": frozenset({"mid", "vout"}),  # rf joins
     "caps": frozenset({"mid", "ncg", "vout", "gnd"}),
 }
+
+# Top-level ports only — internal net labels (vref/mid/vg/ncg) become
+# extract ports under --top_lvl_pins and break unique LVS vs hierarchical
+# sch that only declares these six [TOOL LVS].
+_TOP_PORTS = frozenset({"vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"})
 
 sys.path.insert(0, HERE)
 from build_vr_lo import B as Base, RZ_L, RREF_W, RREF_L, RREF_PS, RREF_BENDS  # noqa: E402
@@ -165,8 +170,19 @@ class B(Base):
         self.box_m3(c, x - 0.30, min(y0, y1) - 0.10,
                     x + 0.30, max(y0, y1) + 0.40)
 
+    def _m4_h(self, c, x0, x1, y):
+        self.box_m4(c, min(x0, x1) - 0.40, y - 0.25,
+                    max(x0, x1) + 0.40, y + 0.50)
+
+    def _m4_v(self, c, x, y0, y1):
+        self.box_m4(c, x - 0.40, min(y0, y1) - 0.10,
+                    x + 0.40, max(y0, y1) + 0.40)
+
     def _via23_at(self, c, vs23, x, y):
         self._via23_place(c, vs23, x, y)
+
+    def _via24_at(self, c, vs24, x, y):
+        self._via24_place(c, vs24, x, y)
 
     def has(self, group: str) -> bool:
         return group in self.joined
@@ -175,12 +191,18 @@ class B(Base):
         c = self.ly.create_cell("vr_lo")
         gap = LEAF_GAP_UM
         self._via23_pts = []
+        self._via24_pts = []
         vs23 = self.pcell("via_stack", {
             "b_layer": "Metal2", "t_layer": "Metal3",
             "vn_columns": 1, "vn_rows": 1,
         })
+        vs24 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 1, "vn_rows": 1,
+        })
         self.say(f"LEAF_GAP_UM={gap}")
         self.say(f"joined={'+'.join(self.joined)}")
+        self.say("parent_gnd_layer=M4 [decisions 2026-12-10]")
 
         amp_c, af = self._import("vr_lo_amp", AmpB, "build_vr_lo_amp")
         pass_c, pf = self._import("vr_lo_pass", PassB, "build_vr_lo_pass")
@@ -253,10 +275,10 @@ class B(Base):
 
         # ---- Joins (cumulative) ----
         if self.has("gnd"):
-            # Parent M3 must not cross leaf M3 (pass drop through amp mid
-            # shorted gnd|mid [TOOL net-overlap]). Exit each face into its
-            # south gap, jog to a west/east trunk outside every leaf, then
-            # south rail.
+            # Parent gnd on M4 (not M3): M3 ladder shorted gnd|vref [TOOL].
+            # M2 stub face→south gap; Via M2→M4 only in gaps; M4 trunks
+            # outside leaves. Leaf M4 is only tiny MIM via pads inside ref/
+            # caps — parent M4 stays in gaps [TOOL layer check].
             face_bbs = [
                 (pp["gnd"], bb_pass), (ap["gnd"], bb_amp),
                 (rp["gnd"], bb_rf), (kp["gnd"], bb_caps),
@@ -269,27 +291,29 @@ class B(Base):
             y_gnd = min(y_gnd, min(p[1] for p, _ in face_bbs) - 4.0)
             west_ys, east_ys = [], []
             for (gx, gy), bb in face_bbs:
-                self._via23_at(c, vs23, gx, gy)
                 y_gap = bb.bottom - 0.5 * LEAF_GAP_UM
                 y_gap = max(y_gap, y_gnd)
-                self._m3_v(c, gx, gy, y_gap)
+                # M2 only from face into the gap (clear of signal M3)
+                self._m2_v(c, gx, gy, y_gap)
+                self._via24_at(c, vs24, gx, y_gap)
                 trunk = x_e if gx >= 0.5 * (x_w + x_e) else x_w
-                self._m3_h(c, gx, trunk, y_gap)
+                self._m4_h(c, gx, trunk, y_gap)
                 (east_ys if trunk == x_e else west_ys).append(y_gap)
             if west_ys:
-                self._m3_v(c, x_w, max(west_ys), y_gnd)
+                self._m4_v(c, x_w, max(west_ys), y_gnd)
             if east_ys:
-                self._m3_v(c, x_e, max(east_ys), y_gnd)
-            self._m3_h(c, x_w, x_e, y_gnd)
+                self._m4_v(c, x_e, max(east_ys), y_gnd)
+            self._m4_h(c, x_w, x_e, y_gnd)
             gnd_pin = (0.5 * (x_w + x_e), y_gnd - 3.0)
-            self._m3_v(c, gnd_pin[0], y_gnd, gnd_pin[1])
-            self._via23_at(c, vs23, gnd_pin[0], gnd_pin[1])
+            self._m4_v(c, gnd_pin[0], y_gnd, gnd_pin[1])
+            self._via24_at(c, vs24, gnd_pin[0], gnd_pin[1])
             self.pin_m2(c, gnd_pin[0], gnd_pin[1], "gnd")
             self.faces["gnd"] = gnd_pin
-            open(os.path.join(OUT, "summary_gnd_merge_cause.txt"), "w").write(
-                "cause=parent M3 vertical from pass gnd through amp mid M3 "
-                "(y≈124 and y≈238); fix=south-gap exit + W/E trunks "
-                "outside leaf bboxes [TOOL overlap]\n"
+            open(os.path.join(OUT, "summary_gnd_layer.txt"), "w").write(
+                "parent_gnd=M4\n"
+                "via=Metal2→Metal4 at gnd faces in south gaps only\n"
+                "leaf_M4=MIM via pads inside ref/caps only; parent M4 in gaps\n"
+                "signals=M2/M3 [decisions 2026-12-10]\n"
             )
 
         if self.has("vin"):
@@ -305,22 +329,23 @@ class B(Base):
 
         if self.has("vout"):
             # North spine above every leaf — no vertical through cells.
+            # East leaves go straight up to the spine at face X (no mid-height
+            # east jog: that H at caps.top+gap/2 crossed mid's M2 drop →
+            # mid|vout) [TOOL net tracer]. West leaves (pass under cout) still
+            # stub into the local gap then up at face X.
             y_vout = max(bb.top for bb, _ in self._placed.values()) + 6.0
             x_e = max(bb.right for bb, _ in self._placed.values()) + 6.0
             vouts = [
                 (pp["vout"], bb_pass), (rp["vout"], bb_rf),
                 (kp["vout"], bb_caps), (cp["vout"], bb_cout),
             ]
+            x_amp_mid = 0.5 * (bb_amp.left + bb_amp.right)
             for (vx, vy), bb in vouts:
-                # Exit north of this leaf into free space, then to spine.
-                y_gap = bb.top + 0.5 * LEAF_GAP_UM
-                y_gap = min(y_gap, y_vout)
-                self._m2_v(c, vx, vy, y_gap)
-                trunk = x_e if vx >= 0.5 * (bb_amp.left + bb_amp.right) else vx
-                if trunk == x_e:
-                    self._m2_h(c, vx, x_e, y_gap)
-                    self._m2_v(c, x_e, y_gap, y_vout)
+                if vx >= x_amp_mid:
+                    self._m2_v(c, vx, vy, y_vout)
                 else:
+                    y_gap = min(bb.top + 0.5 * LEAF_GAP_UM, y_vout)
+                    self._m2_v(c, vx, vy, y_gap)
                     self._m2_v(c, vx, y_gap, y_vout)
             self._m2_h(c, min(p[0] for p, _ in vouts), x_e, y_vout)
             vout_pin = (0.5 * (min(p[0] for p, _ in vouts) + x_e),
@@ -348,8 +373,8 @@ class B(Base):
                 bb_tg.right,
             )
             x_east_tg = en_xmax + 4.0
-            # Stay above tg and clear of ref's gnd south-gap M3 (that shorted
-            # gnd|vref when both used mid-gap Y) [TOOL net tracer].
+            # Stay above tg and clear of ref's gnd south-gap stubs
+            # (mid-gap Y shorted gnd|nref0 at LEAF_GAP=10) [TOOL].
             y_gap_tr = bb_tg.top + 2.0
             assert y_gap_tr < bb_ref.bottom - 0.5 * LEAF_GAP_UM - 1.0
             x_w = bb_tg.left - 4.0
@@ -388,16 +413,60 @@ class B(Base):
             )
 
         if self.has("amp"):
-            self._gap_stub_m2(c, ap["vg"], pp["vg"])
-            self._gap_stub_m2(c, ap["ncg"], kp["ncg"])
-            self._gap_stub_m2(c, ap["mid"], rp["mid"])
+            # East-gap rails + layer split [TOOL net tracer]:
+            # vref M3 spine at amp.right+4; mid M3 rail further east.
+            x_vref_m3 = bb_amp.right + 4.0
+            x_mid_m3 = bb_amp.right + 7.0
+            x_vg_rail = bb_rf.left - 2.0
+            assert x_mid_m3 - x_vref_m3 >= 2.5
+            assert abs(x_vg_rail - x_mid_m3) >= 0.8
+
+            # vg: amp east → vg rail → amp/pass gap *below* pass.gnd via Y.
+            y_gnd_pass = bb_pass.bottom - 0.5 * LEAF_GAP_UM
+            y_vg_gap = bb_amp.top + 2.0
+            assert y_vg_gap < y_gnd_pass - 1.0
+            assert y_vg_gap < bb_pass.bottom
+            self._m2_h(c, ap["vg"][0], x_vg_rail, ap["vg"][1])
+            self._m2_v(c, x_vg_rail, ap["vg"][1], y_vg_gap)
+            self._m2_h(c, x_vg_rail, pp["vg"][0], y_vg_gap)
+            self._m2_v(c, pp["vg"][0], y_vg_gap, pp["vg"][1])
+
+            # ncg: M3 bridge over caps.vout M2 north column.
+            y_ncg = bb_caps.top + 2.0
+            self._m2_v(c, ap["ncg"][0], ap["ncg"][1], y_ncg)
+            self._via23_at(c, vs23, ap["ncg"][0], y_ncg)
+            self._m3_h(c, ap["ncg"][0], kp["ncg"][0], y_ncg)
+            self._via23_at(c, vs23, kp["ncg"][0], y_ncg)
+            self._m2_v(c, kp["ncg"][0], y_ncg, kp["ncg"][1])
+
+            # mid on M3 under rf (below gnd via Y); rail east of vref spine
+            # so via/M3 pad does not clip vref (mid|vref) [TOOL].
+            y_gnd_rf = bb_rf.bottom - 0.5 * LEAF_GAP_UM
+            y_mid_south = y_gnd_rf - 3.5
+            self._m2_h(c, ap["mid"][0], x_mid_m3, ap["mid"][1])
+            self._via23_at(c, vs23, x_mid_m3, ap["mid"][1])
+            self._m3_v(c, x_mid_m3, ap["mid"][1], y_mid_south)
+            self._m3_h(c, x_mid_m3, rp["mid"][0], y_mid_south)
+            self._m3_v(c, rp["mid"][0], y_mid_south, rp["mid"][1])
+            self._via23_at(c, vs23, rp["mid"][0], rp["mid"][1])
+            open(os.path.join(OUT, "summary_amp_merge_cause.txt"), "w").write(
+                "cause=vg at pass.gnd Y; mid M2×vg rail; mid M3 via at "
+                f"vref spine x={x_vref_m3}\n"
+                f"fix=vg Y below gnd; mid M3 at x={x_mid_m3}; ncg M3 "
+                "[TOOL net tracer]\n"
+            )
 
         if self.has("feedback"):
-            # mid spine in the east gap (right of amp / left of caps-rf)
-            x_gap = 0.5 * (bb_amp.right + min(bb_rf.left, bb_caps.left))
-            self._m2_h(c, ap["mid"][0], x_gap, ap["mid"][1])
-            self._m2_v(c, x_gap, ap["mid"][1], kp["mid"][1])
-            self._m2_h(c, x_gap, kp["mid"][0], kp["mid"][1])
+            # amp.mid already on M3 rail at amp.right+7 (amp step). Continue
+            # that M3 south to the amp/caps gap, bridge over caps.vout M2,
+            # drop to caps.mid. Do not add a new M2 vertical (it crossed vg).
+            x_mid_m3 = bb_amp.right + 7.0
+            y_mid = bb_amp.bottom - 2.0
+            assert y_mid > bb_caps.top + 3.0  # clear of ncg M3 at caps.top+2
+            self._m3_v(c, x_mid_m3, ap["mid"][1], y_mid)
+            self._m3_h(c, x_mid_m3, kp["mid"][0], y_mid)
+            self._via23_at(c, vs23, kp["mid"][0], y_mid)
+            self._m2_v(c, kp["mid"][0], y_mid, kp["mid"][1])
 
         if self.has("caps"):
             pass
@@ -421,7 +490,7 @@ class B(Base):
     def write_spice(self):
         text = f"""* P2.7.4 vr_lo assembled from leaves [SCH]
 .subckt vr_lo vin vout nref0 en_bp en_bpb gnd
-Rrref nref0 vref gnd rhigh w={RREF_W} l={RREF_L} ps={RREF_PS} b={RREF_BENDS} m=1
+Rrref nref0 vref gnd rhigh w={RREF_W} l=21.595u ps={RREF_PS} b={RREF_BENDS} m=1
 Ccref vref gnd cap_cmim w=5.71u l=5.71u m=1
 Mmn_bp nref0 en_bp vref gnd sg13_lv_nmos w=10u l=0.13u m=1
 Mmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10u l=0.13u m=1
@@ -508,21 +577,53 @@ def main():
     open(os.path.join(HERE, "build_log_assemble.txt"), "w").write(
         "\n".join(b.log) + "\n")
     guard_ok = _assembly_guard(gds)
+
+    # Merge check first (extract with group labels).
     rc = subprocess.call(
         [sys.executable, os.path.join(HERE, "run_drc_lvs.py"),
          "--cell", "vr_lo"])
-
-    prov = open(os.path.join(OUT, "summary_prove_vr_lo.txt"), errors="ignore").read()
-    drc_ok = "drc_clean=True" in prov
-    kl_ok = "klayout=True" in prov
-    ng_ok = "netgen=True" in prov
 
     ext = os.path.join(OUT, "lvs_vr_lo", "vr_lo_extracted.cir")
     merges = _named_merges(ext)
     merge_ok = len(merges) == 0
 
-    # Full unique LVS only required when all groups joined.
+    # Full unique LVS only required when all groups joined. Strip internal
+    # net labels so extract ports match the hierarchical sch, then re-prove.
     full = joined == list(NET_GROUPS)
+    if full and merge_ok:
+        ly = pya.Layout()
+        ly.read(gds)
+        top = ly.top_cell()
+
+        def _strip_to_top(cell):
+            for li in ly.layer_indices():
+                info = ly.get_info(li)
+                if info.layer == 63 or info.datatype != 25:
+                    continue
+                for s in list(cell.shapes(li).each()):
+                    if s.is_text() and s.text.string not in _TOP_PORTS:
+                        cell.shapes(li).erase(s)
+            for inst in cell.each_inst():
+                ch = ly.cell(inst.cell_index)
+                if ch.name.startswith("vr_lo"):
+                    _strip_to_top(ch)
+
+        _strip_to_top(top)
+        ly.write(gds)
+        with open(gds, "rb") as fh, gzip.open(gds + ".gz", "wb") as go:
+            shutil.copyfileobj(fh, go)
+        open(os.path.join(OUT, "summary_full_lvs_labels.txt"), "w").write(
+            f"stripped_to_top_ports={sorted(_TOP_PORTS)}\n"
+            "reason=internal labels became extract ports [TOOL LVS]\n"
+        )
+        rc = subprocess.call(
+            [sys.executable, os.path.join(HERE, "run_drc_lvs.py"),
+             "--cell", "vr_lo"])
+
+    prov = open(os.path.join(OUT, "summary_prove_vr_lo.txt"), errors="ignore").read()
+    drc_ok = "drc_clean=True" in prov
+    kl_ok = "klayout=True" in prov
+    ng_ok = "netgen=True" in prov
     lvs_ok = (kl_ok and ng_ok) if full else merge_ok
 
     row = (

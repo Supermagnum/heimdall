@@ -1,0 +1,16 @@
+# VR_LO leaf metal usage [TOOL GDS layer scan]
+# M1=8 M2=10 M3=30 M4=50 M5=67 TM1=126
+
+vr_lo_amp:  M1 M2 M3
+vr_lo_pass: M1 M2
+vr_lo_ref:  M1 M2 M3 M4 M5 TM1   # M4/M5/TM1 = cmim via stack pads only (~0.5 um2)
+vr_lo_tg:   M1 M2
+vr_lo_rf:   M1 M2
+vr_lo_caps: M1 M2 M3 M4 M5 TM1   # M4/M5/TM1 = cmim via stack pads only
+vr_lo_cout: M1 M2
+
+M4_free_for_parent_gnd_in_gaps: yes
+note: leaf M4 is only tiny MIM via_stack pads inside ref/caps cores; parent M4
+      trunks/vias stay in leaf gaps and do not overlap those pads [HAND].
+parent_gnd_layer: M4
+signals: M2 M3

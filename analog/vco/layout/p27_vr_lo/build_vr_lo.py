@@ -72,6 +72,9 @@ class B:
         self.m2pin = self.ly.layer(10, 2)
         self.m2txt = self.ly.layer(10, 25)
         self.m3 = self.ly.layer(30, 0)
+        self.m4 = self.ly.layer(50, 0)
+        self.m4pin = self.ly.layer(50, 2)
+        self.m4txt = self.ly.layer(50, 25)
         self.m5 = self.ly.layer(67, 0)
         self.tm1 = self.ly.layer(126, 0)
         self.tm1pin = self.ly.layer(126, 2)
@@ -130,6 +133,16 @@ class B:
     def box_m3(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m3).insert(pya.DBox(
             min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+
+    def box_m4(self, cell, x0, y0, x1, y1):
+        cell.shapes(self.m4).insert(pya.DBox(
+            min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+
+    def pin_m4(self, cell, x, y, name, label=True):
+        cell.shapes(self.m4).insert(pya.DBox(x - 0.40, y - 0.40, x + 0.40, y + 0.40))
+        if label:
+            cell.shapes(self.m4pin).insert(pya.DBox(x - 0.30, y - 0.30, x + 0.30, y + 0.30))
+            cell.shapes(self.m4txt).insert(pya.DText(name, pya.DTrans(x, y)))
 
     def box_m5(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m5).insert(pya.DBox(
@@ -299,6 +312,21 @@ class B:
         self.box_m2(c, x - e, y - e, x + e, y + e)
         self.box_m3(c, x - e, y - e, x + e, y + e)
         self.place(c, vs23, x, y)
+        return True
+
+    def _via24_place(self, c, vs24, x, y, e=0.50, min_space=0.60):
+        """M2→M4 via stack for parent gnd [decisions 2026-12-10 M4 gnd]."""
+        if not hasattr(self, "_via24_pts"):
+            self._via24_pts = []
+        for px, py in self._via24_pts:
+            if abs(px - x) < min_space and abs(py - y) < min_space:
+                self.box_m2(c, x - e, y - e, x + e, y + e)
+                self.box_m4(c, x - e, y - e, x + e, y + e)
+                return False
+        self._via24_pts.append((x, y))
+        self.box_m2(c, x - e, y - e, x + e, y + e)
+        self.box_m4(c, x - e, y - e, x + e, y + e)
+        self.place(c, vs24, x, y)
         return True
 
     def _hook_nmos(self, c, vs12, vs23, cid, t, bb, y_src, y_drain, gate_pin,

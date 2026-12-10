@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -118,11 +119,17 @@ def prove(cell: str) -> dict:
                    kl_log.rfind("ERROR : Netlists don't match"))
     res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
 
-    ext = None
-    for root, _, files in os.walk(lvs_dir):
-        for f in files:
-            if f.endswith("_extracted.cir"):
-                ext = os.path.join(root, f)
+    # Prefer the cell's own extract — os.walk can hit stale
+    # __layout_netlist_dummy___extracted.cir from prior alias runs [TOOL].
+    ext = os.path.join(lvs_dir, f"{cell}_extracted.cir")
+    if not os.path.exists(ext):
+        ext = None
+        for root, _, files in os.walk(lvs_dir):
+            for f in files:
+                if f == f"{cell}_extracted.cir" or (
+                        f.endswith("_extracted.cir")
+                        and "dummy" not in f.lower()):
+                    ext = os.path.join(root, f)
     res["extracted"] = ext
 
     # Always apply shared SUB→gnd alias when moscap/NMOS taps are present
@@ -134,6 +141,11 @@ def prove(cell: str) -> dict:
         open(aliased, "w").write(alias_sub_to_gnd(open(ext).read()))
         if not res["klayout_pass"]:
             alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+            # Wipe prior alias runs — run_lvs Important Summary aggregates
+            # historical lvs_run_*.log errors and can report FAIL even when
+            # the latest compare matched [TOOL LVS].
+            if os.path.isdir(alias_dir):
+                shutil.rmtree(alias_dir)
             os.makedirs(alias_dir, exist_ok=True)
             alias_log = os.path.join(alias_dir, f"{cell}.log")
             open(alias_log, "w").close()

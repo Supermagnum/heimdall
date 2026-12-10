@@ -1,11 +1,11 @@
-VR_LO assembled until bias [GDS]
-step=bias
-joined=gnd+vin+vout+enables+bias
+VR_LO assembled until caps [GDS]
+step=caps
+joined=gnd+vin+vout+enables+bias+amp+feedback+caps
 area_mm2=0.1778
 drc_clean=True
 guard_ok=True
-named_merges=['gnd|vref']
-merge_ok=False
-klayout=False netgen=False
-full_groups=False
-PASS=False
+named_merges=[]
+merge_ok=True
+klayout=True netgen=True
+full_groups=True
+PASS=True

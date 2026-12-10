@@ -330,4 +330,26 @@ total both tops: **0.34956 + 1.25230 = 1.60186 mm²** [GDS].
 
 PEX Cy / phase match re-check is **P2.7.4d** (next run).
 
-**Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX. The 2.5×2.5 tally now meets the **≥ 15 %** gate after VHF johnson local-ckbuf shrink.
+**VR_LO assembly die re-total (2026-12-10) [GDS/HAND]:** parent gnd on M4; full join
+unique LVS PASS; bbox **0.1778 mm²** [GDS] (`summary_die_retotal_vr_lo.txt`). Replaces the
+LDO 0.10 HAND row:
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.41364** | [GDS] |
+| PLL + LF | **≈ 0.14** | [HAND] |
+| RX | **0.90** | [HAND] |
+| TX | **0.65** | [HAND] |
+| VR_LO | **0.1778** | [GDS] |
+| phase1l | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] |
+| **Sum** | **≈ 4.634** | |
+| Routing / spacing (~15 %) | **≈ 0.695** | [HAND] |
+| **Total** | **≈ 5.33** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 85 %**, margin **≈ 14.7 %** | **TIGHT** (< 15 %) |
+
+LEAF_GAP=10 kept (gap=6 shorted). Decision: waive 14.7 %, grow die, or further pack
+before tops/P2.7.4d.
+
+**Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX. The 2.5×2.5 tally is **TIGHT** at **14.7 %** after VR_LO GDS.

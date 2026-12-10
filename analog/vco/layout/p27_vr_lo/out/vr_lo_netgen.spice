@@ -1,0 +1,30 @@
+* P2.7.4 vr_lo assembled from leaves [SCH]
+.subckt vr_lo vin vout nref0 en_bp en_bpb gnd
+Xrref nref0 vref gnd rhigh w=0.5u l=21.595u ps=0.18u b=16 m=1
+Xcref vref gnd cap_cmim w=5.71u l=5.71u m=1
+Mmn_bp nref0 en_bp vref gnd sg13_lv_nmos w=10u l=0.13u m=1
+Mmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10u l=0.13u m=1
+Mmpib nb vref vin vin sg13_lv_pmos w=40u l=1u m=1
+Mmb nb nb gnd gnd sg13_lv_nmos w=4u l=2u m=1
+Mmt t nb gnd gnd sg13_lv_nmos w=8u l=2u m=1
+Mm1 d1 mid t gnd sg13_lv_nmos w=400u l=2u m=1
+Mm2 vg vref t gnd sg13_lv_nmos w=400u l=2u m=1
+Mm3 d1 d1 vin vin sg13_lv_pmos w=200u l=2u m=1
+Mm4 vg d1 vin vin sg13_lv_pmos w=200u l=2u m=1
+Xrz vg ncg gnd rhigh w=0.5u l=10u ps=0u b=0 m=1
+Mmp vout vg vin vin sg13_lv_pmos w=200u l=0.13u m=1
+Xrf1 vout mid gnd rhigh w=0.5u l=4.635u ps=0.18u b=16 m=1
+Xrf2 mid gnd gnd rhigh w=0.5u l=4.635u ps=0.18u b=16 m=1
+Xcfb vout mid cap_cmim w=8.10u l=8.10u m=1
+Xcg ncg gnd cap_cmim w=14.08u l=14.08u m=1
+Xxout0 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout1 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout2 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout3 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout4 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout5 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout6 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout7 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout8 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Xxout9 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+.ends

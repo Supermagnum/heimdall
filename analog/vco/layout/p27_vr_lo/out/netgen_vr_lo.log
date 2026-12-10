@@ -9,4 +9,110 @@ Creating placeholder cell definition.
 Call to undefined subcircuit sg13_moscap_n
 Creating placeholder cell definition.
 Reading netlist file /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_netgen.cir for /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_netgen.cir vr_lo
-Cannot find cell vr_lo in file /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo_extracted_netgen.cir
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Call to undefined subcircuit cap_cmim
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_moscap_n
+Creating placeholder cell definition.
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+Model rhigh pin 1 == 2
+Model rhigh pin 1 == 2
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property rfmode found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_pmos
+Unable to permute model sg13_lv_pmos pins 1, 3.
+No property ng found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property rfmode found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+No such pin 1 in model sg13_lv_pmos
+Unable to permute model sg13_lv_pmos pins 1, 3.
+No property ng found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+No property ic found for device cap_cmim
+No property ic found for device cap_cmim
+Comparison output logged to file /foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo.json
+Logging to file "/foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo.json" enabled
+Circuit rhigh contains no devices.
+Circuit cap_cmim contains no devices.
+Circuit sg13_moscap_n contains no devices.
+
+Contents of circuit 1:  Circuit: 'vr_lo'
+Circuit vr_lo contains 27 device instances.
+  Class: sg13_moscap_n         instances:  10
+  Class: rhigh                 instances:   4
+  Class: sg13_lv_pmos          instances:   5
+  Class: sg13_lv_nmos          instances:   5
+  Class: cap_cmim              instances:   3
+Circuit contains 13 nets.
+Contents of circuit 2:  Circuit: 'vr_lo'
+Circuit vr_lo contains 27 device instances.
+  Class: sg13_moscap_n         instances:  10
+  Class: rhigh                 instances:   4
+  Class: sg13_lv_pmos          instances:   5
+  Class: sg13_lv_nmos          instances:   5
+  Class: cap_cmim              instances:   3
+Circuit contains 13 nets.
+
+Circuit 1 contains 27 devices, Circuit 2 contains 27 devices.
+Circuit 1 contains 13 nets,    Circuit 2 contains 13 nets.
+
+
+Final result: 
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ vr_lo
+
+Logging to file "/foss/designs/analog/vco/layout/p27_vr_lo/out/netgen_vr_lo.json" disabled
+LVS Done.
