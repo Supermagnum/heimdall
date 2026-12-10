@@ -731,40 +731,36 @@ class B:
         self.box_m2(c, min(ncg_rx, drop_cg_x) - 0.30, y_ncg_jog,
                     max(ncg_rx, drop_cg_x) + 0.30, y_ncg_jog + 0.40)
 
-        # Cout moscap array 2x5 east of amp
+        # Cout leaf east of Cg: vout face ↔ vout spine, gnd face ↔ gnd rail
+        # by gap stubs only [decisions 2026-12-10].
+        from build_vr_lo_cout import B as CoutB
+        cb = CoutB()
+        # Build leaf into a throwaway layout, then copy_tree into ours.
+        cout_cid_tmp = cb.build_vr_lo_cout()
+        cout_src = cb.ly.cell(cout_cid_tmp)
+        cout_cell = self.ly.create_cell("vr_lo_cout")
+        cout_cell.copy_tree(cout_src)
+        cloc = cout_cell.bbox().to_dtype(self.ly.dbu)
+        fv = cb.faces["vout"]
+        fg = cb.faces["gnd"]
+        # Place so gnd face sits just above y_gnd; leaf east of Cg.
         x0 = bb_cg.right + 8.0
-        y0 = y_row
-        mos = self.pcell("moscap_n", {"w": MOS_CAP_WL, "l": MOS_CAP_WL, "m": 1, **nog})
-        mcaploc = self.ly.cell(mos).bbox().to_dtype(self.ly.dbu)
-        caps_bb = []
-        caps_term = []  # (gate_xy, diff_xy) for Via12 in joins
-        # Place only here; M3 side-lane ties in gnd/vout joins avoid M1
-        # drops that bridged gate|diff → gnd|vout [TOOL].
-        cap_pitch_x = mcaploc.width() + 4.0
-        cap_pitch_y = mcaploc.height() + 4.0
-        for i in range(N_COUT):
-            row, col = divmod(i, 5)
-            cx = x0 + col * cap_pitch_x
-            cy = y0 + row * cap_pitch_y
-            bb, tm = self.place(c, mos, cx, cy)
-            caps_bb.append(bb)
-            m1s = []
-            for s in self.ly.cell(mos).shapes(self.m1).each():
-                if s.is_box():
-                    m1s.append(s.bbox().transformed(tm).to_dtype(self.ly.dbu))
-            horiz = [b for b in m1s if b.width() > 2.0 * max(b.height(), 1e-9)]
-            gate = max(horiz, key=lambda b: b.top)
-            cy_mid = 0.5 * (bb.bottom + bb.top)
-            lower = [b for b in horiz if 0.5 * (b.bottom + b.top) < cy_mid]
-            diff = max(lower, key=lambda b: b.bottom)
-            caps_term.append((
-                (0.5 * (gate.left + gate.right),
-                 0.5 * (gate.bottom + gate.top)),
-                (0.5 * (diff.left + diff.right),
-                 0.5 * (diff.bottom + diff.top)),
-            ))
+        # Map leaf local (fg) → (x0 - cloc.left + fg[0] offset via place origin)
+        # place(x,y) puts cell origin at (x,y); local p → (x,y)+p.
+        # Want fg_y + y_place ≈ y_gnd + 1.5 (stub gap).
+        y_place = (y_gnd + 1.5) - fg[1]
+        x_place = x0 - cloc.left
+        bb_cout, _tc = self.place(c, cout_cell.cell_index(), x_place, y_place)
+        self._cout_bb = bb_cout
+        self._cout_vout = (x_place + fv[0], y_place + fv[1])
+        self._cout_gnd = (x_place + fg[0], y_place + fg[1])
+        caps_bb = [bb_cout]
+        caps_term = []
         self._caps_term = caps_term
         self._caps_bb = caps_bb
+        self.say(
+            f"cout leaf at bbox={bb_cout} "
+            f"vout_face={self._cout_vout} gnd_face={self._cout_gnd}")
         # ---- join routing: M2 horizontal, M3 vertical, per-net columns ----
         via_done = set()
 
@@ -877,9 +873,7 @@ class B:
             # Cfb is series (no gnd plate) — only cref + Cg bottoms [SCH].
             # GND_BISECT=cref|cg|caps|pin|ptap|all — gnd|mid hunt [TOOL].
             gb = os.environ.get("GND_BISECT", "all").strip().lower()
-            # caps omitted from default until moscap gate/diff lanes are
-            # short-free (M1 side-drop and M3 lane both merged gnd|vout) [TOOL].
-            gparts = ({"cref", "cg", "pin", "ptap"} if gb in ("all", "")
+            gparts = ({"cref", "cg", "cout", "pin", "ptap"} if gb in ("all", "")
                       else {p.strip() for p in gb.split(",")})
             # gnd taps: M3 only between columns — long M2h at y_gnd crossed
             # rf2 mid/gnd vias → gnd|mid [TOOL GND_BISECT=cg,caps].
@@ -895,17 +889,21 @@ class B:
                 via23_at(cg_gx, y_gnd)
                 m3h(x_gnd, y_gnd, cg_gx)
                 via23_at(x_gnd, y_gnd)
-            if "caps" in gparts:
-                # Diff bar → Via12/23 → M3 west lane → y_gnd (no long M1) [TOOL].
-                x_cap_g = min(bb.left for bb in caps_bb) - 3.0
-                for _, (dx, dy) in caps_term:
-                    via12_at(dx, dy)
-                    via23_at(dx, dy)
-                    m3h(dx, dy, x_cap_g)
-                    via23_at(x_cap_g, dy)
-                    m3v(x_cap_g, dy, y_gnd)
-                via23_at(x_cap_g, y_gnd)
-                m3h(x_gnd, y_gnd, x_cap_g)
+            if "cout" in gparts or "caps" in gparts:
+                # Gap stub only: M1 off the leaf gnd face, Via12/23 outside
+                # the leaf bbox; fat M2/M3 covers via23 e=0.45 pads [DRC].
+                gx, gy = self._cout_gnd
+                x_stub = self._cout_bb.left - 2.0
+                self.box_m1(c, x_stub - 0.30, gy - 0.30, gx + 0.30, gy + 0.30)
+                via12_at(x_stub, gy)
+                via23_at(x_stub, gy)
+                self.box_m2(c, x_stub - 0.50, min(gy, y_gnd) - 0.50,
+                            x_stub + 0.50, max(gy, y_gnd) + 0.50)
+                self.box_m3(c, x_stub - 0.50, min(gy, y_gnd) - 0.50,
+                            x_stub + 0.50, max(gy, y_gnd) + 0.50)
+                via23_at(x_stub, y_gnd)
+                self.box_m3(c, min(x_gnd, x_stub) - 0.50, y_gnd - 0.50,
+                            max(x_gnd, x_stub) + 0.50, y_gnd + 0.50)
                 via23_at(x_gnd, y_gnd)
             if "pin" in gparts:
                 self.pin_m1(c, x_gnd - 0.80, y_gnd + 0.20, "gnd")
@@ -1027,8 +1025,7 @@ class B:
             # [TOOL]. Keep all vout taps east of the pass device.
             # VOUT_BISECT=pass|rf1|cfb|caps|pin|all for mid|vout hunt.
             vb = os.environ.get("VOUT_BISECT", "all").strip().lower()
-            # caps omitted from default — see gnd join note [TOOL].
-            vparts = ({"pass", "rf1", "cfb", "pin"} if vb in ("all", "")
+            vparts = ({"pass", "rf1", "cfb", "cout", "pin"} if vb in ("all", "")
                       else {p.strip() for p in vb.split(",")})
             x_vout_e = max(bb_mp.right, bb_cg.right, caps_bb[-1].right) + 3.0
             if "pass" in vparts:
@@ -1052,17 +1049,22 @@ class B:
                 m3v(cfb_east, cfb_tap_y, y_vout)
                 via23_at(cfb_east, y_vout)
                 m3h(cfb_east, y_vout, x_vout_e)
-            if "caps" in vparts:
-                # Gate bar → Via12/23 → M3 east lane → y_vout [TOOL].
-                x_cap_v = max(bb.right for bb in caps_bb) + 3.0
-                for (gx, gy), _ in caps_term:
-                    via12_at(gx, gy)
-                    via23_at(gx, gy)
-                    m3h(gx, gy, x_cap_v)
-                    via23_at(x_cap_v, gy)
-                    m3v(x_cap_v, gy, y_vout)
-                via23_at(x_cap_v, y_vout)
-                m3h(x_cap_v, y_vout, x_vout_e)
+            if "cout" in vparts or "caps" in vparts:
+                # Gap stub only: M1 off the leaf vout face, Via12/23 outside
+                # the leaf bbox; fat M2/M3 covers via23 e=0.45 pads [DRC].
+                vx, vy = self._cout_vout
+                x_stub = self._cout_bb.right + 2.0
+                self.box_m1(c, vx - 0.30, vy - 0.30, x_stub + 0.30, vy + 0.30)
+                via12_at(x_stub, vy)
+                via23_at(x_stub, vy)
+                self.box_m3(c, min(x_stub, x_vout_e) - 0.50, vy - 0.50,
+                            max(x_stub, x_vout_e) + 0.50, vy + 0.50)
+                via23_at(x_vout_e, vy)
+                self.box_m2(c, x_vout_e - 0.50, min(vy, y_vout) - 0.50,
+                            x_vout_e + 0.50, max(vy, y_vout) + 0.50)
+                self.box_m3(c, x_vout_e - 0.50, min(vy, y_vout) - 0.50,
+                            x_vout_e + 0.50, max(vy, y_vout) + 0.50)
+                via23_at(x_vout_e, y_vout)
             if "pin" in vparts:
                 self.pin_m1(c, x_vout_e + 0.80, y_vout + 0.20, "vout")
                 via12_at(x_vout_e + 0.80, y_vout + 0.20)
@@ -1100,8 +1102,9 @@ class B:
         return gds, area, bb
 
     def write_spice(self):
+        # C-element for KLayout moscap reader; netgen rewrites C→X [PDK].
         caps = "".join(
-            f"Xxout{i} vout gnd sg13_moscap_n w={MOS_CAP_WL} l={MOS_CAP_WL} m=1\n"
+            f"Cxout{i} vout gnd sg13_moscap_n w={MOS_CAP_WL} l={MOS_CAP_WL} m=1\n"
             for i in range(N_COUT))
         cref_w = 5.71
         cfb_w = 8.10

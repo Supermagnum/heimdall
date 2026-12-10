@@ -6,8 +6,8 @@ Xmn_bp nref0 en_bp vref vref sg13_lv_nmos w=10.0u l=0.13u ng=4 m=1
 Xmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10.0u l=0.13u ng=4 m=1
 Xmpib nb vref vin vin sg13_lv_pmos w=40.0u l=1.0u ng=4 m=1
 Xmp vout vg vin vin sg13_lv_pmos w=200u l=0.13u ng=40 m=1
-Rrf1 vout mid gnd rhigh w=0.5u l=154u ps=0u b=0 m=1
-Rrf2 mid gnd gnd rhigh w=0.5u l=154u ps=0u b=0 m=1
+Rrf1 vout mid gnd rhigh w=0.5u l=8.061u ps=0.18u b=16 m=1
+Rrf2 mid gnd gnd rhigh w=0.5u l=8.061u ps=0.18u b=16 m=1
 Ccfb vout mid cap_cmim w=8.10u l=8.10u m=1
 Xmb nb nb gnd gnd sg13_lv_nmos w=4u l=2u ng=2 m=1
 Xmt t nb gnd gnd sg13_lv_nmos w=8u l=2u ng=2 m=1
@@ -17,14 +17,14 @@ Xm3 d1 d1 vin vin sg13_lv_pmos w=200.0u l=2u ng=25 m=1
 Xm4 vg d1 vin vin sg13_lv_pmos w=200.0u l=2u ng=25 m=1
 Rrz vg ncg gnd rhigh w=0.5u l=10u ps=0u b=0 m=1
 Ccg ncg gnd cap_cmim w=14.08u l=14.08u m=1
-Xxout0 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout1 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout2 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout3 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout4 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout5 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout6 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout7 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout8 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
-Xxout9 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout0 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout1 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout2 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout3 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout4 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout5 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout6 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout7 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout8 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
+Cxout9 vout gnd sg13_moscap_n w=30.0u l=30.0u m=1
 .ends

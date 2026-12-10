@@ -1,14 +1,13 @@
 VR_LO layout summary [GDS]
 gds=/foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.gds
-area_mm2=0.1378
+area_mm2=0.0645
 spice_ports=vin vout nref0 en_bp en_bpb gnd
-extracted_subckt=en_bp|en_bpb|gnd|nref0|vin|vref mid|vout nb ncg
-drc_non_density=M2.b M3.b V2.b
+extracted_ports=SUB en_bp en_bpb gnd mid nb ncg nref0 vin vout vref
+drc_non_density='M2.b', 'V2.b'
 DRC=FAIL
 KLayout_LVS=FAIL
 netgen=FAIL
 fingers=PASS
 render=PASS
-die_margin_check=HAND (~15.5% if §8 LDO 0.10→0.138; pack 5.278 / 6.25)
-lvs_open=mid|vout (Cfb plates); all-join en/gnd/nref0/vin/vref mega-short
-fixes=remote TG/pass vias; ref west of pair; east vout spine; series Cfb
+die_margin_check=HAND (~15.9% margin; 0.1144 mm2 vs 0.10 HAND LDO)
+fixes=west en_bp/en_bpb; mb/mt nb; vref bus; DRC via23/M2

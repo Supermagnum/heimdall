@@ -114,28 +114,60 @@ def prove(cell: str) -> dict:
             if f.endswith("_extracted.cir"):
                 ext = os.path.join(root, f)
     res["extracted"] = ext
+
+    def alias_sub_to_gnd(txt: str) -> str:
+        """PDK names moscap_n bulk SUB (TEXT-63); schematic uses gnd [PDK]."""
+        out = []
+        for ln in txt.splitlines():
+            s = ln.lstrip()
+            if s.upper().startswith(".SUBCKT"):
+                parts = ln.split()
+                # .SUBCKT name port... — rewrite SUB→gnd and drop dup ports.
+                head = parts[:2]
+                ports = []
+                for p in parts[2:]:
+                    p2 = "gnd" if p == "SUB" else p
+                    if p2 not in ports:
+                        ports.append(p2)
+                ln = " ".join(head + ports)
+            else:
+                ln = re.sub(r"(?<![\w.])SUB(?![\w])", "gnd", ln)
+            out.append(ln)
+        return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
+
+    # Moscap bulk is a parallel SUB net in extract; re-compare with SUB→gnd
+    # aliased layout netlist so caps land on schematic gnd [PDK/TOOL].
+    if (not res["klayout_pass"]) and ext and cell in ("vr_lo_cout", "vr_lo"):
+        aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+        open(aliased, "w").write(alias_sub_to_gnd(open(ext).read()))
+        open(cell_log, "w").close()
+        alias_cmd = [
+            "python3", PDK_LVS, f"--layout_netlist={aliased}",
+            f"--netlist={spice}", f"--topcell={cell}",
+            f"--run_dir={lvs_dir}",
+            "--ignore_top_ports_mismatch", "--combine_devices",
+            "--top_lvl_pins",
+        ]
+        run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+        kl_cell = open(cell_log, errors="ignore").read()
+        kl_log = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                      errors="ignore").read()
+        last_ok = max(kl_cell.rfind("Congratulations! Netlists match"),
+                      kl_log.rfind("Congratulations! Netlists match"))
+        last_bad = max(kl_cell.rfind("ERROR : Netlists don't match"),
+                       kl_log.rfind("ERROR : Netlists don't match"))
+        res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+        res["klayout_sub_alias"] = True
+
     res["netgen_pass"] = False
     res["netgen"] = None
     if ext and os.path.exists(NETGEN_SETUP):
         def for_netgen(txt: str) -> str:
             txt = txt.replace(" rfcmim ", " cap_rfcmim ")
+            txt = alias_sub_to_gnd(txt)
             out = []
             for ln in txt.splitlines():
                 s = ln.lstrip()
-                # PDK LVS names moscap_n bulk SUB via TEXT-63; schematic uses
-                # gnd. Alias port/net SUB → gnd for netgen pin match [PDK].
-                if s.upper().startswith(".SUBCKT"):
-                    parts = ln.split()
-                    parts = [
-                        p if p.upper() == ".SUBCKT" else (
-                            "gnd" if p == "SUB" else p)
-                        for p in parts
-                    ]
-                    ln = " ".join(parts)
-                    s = ln.lstrip()
-                else:
-                    ln = re.sub(r"(?<![\w.])SUB(?![\w])", "gnd", ln)
-                    s = ln.lstrip()
                 if ((s.startswith("C") and (
                         " cap_cmim " in f" {s} " or
                         " cap_rfcmim " in f" {s} " or
