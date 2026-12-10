@@ -103,6 +103,7 @@ def prove(cell: str) -> dict:
     SUB_ALIAS_CELLS = {
         "vr_lo_cout", "vr_lo", "vr_lo_pass", "vr_lo_amp", "vr_lo_tg",
         "vr_lo_ref", "vr_lo_rf", "vr_lo_caps",
+        "vr_lo_amp_pair", "vr_lo_amp_loads", "vr_lo_amp_tail",
     }
     if cell in ("vr_lo_cout", "vr_lo"):
         lvs_cmd.append("--implicit_nets=SUB*")

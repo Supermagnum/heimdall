@@ -1,0 +1,23 @@
+# vr_lo_amp_pair first collapse [TOOL] 2026-12-10
+
+## Extract ports
+`.SUBCKT vr_lo_amp_pair d1|gnd|t|vg|vref` — single shorted island; mid may be separate [TOOL].
+
+## Cause (traced)
+1. **North face pins d1 and vg coincide** at the same (x,y): both used `ny = oy1 + 1.5`
+   with the same device-centre x → pin metal merges **d1|vg** [TOOL faces dict].
+2. **M1.b** (non-density): continuous east M1 strips for mid/vref gates plus ptap→gnd
+   M1 columns violate M1 spacing / merge into S/D M1 [TOOL DRC].
+3. **p+ tap Cont + source/drain Cont∩M1**: tap M1 drops from under Activ to the south
+   gnd pad spine soft-connect / hard-merge into the shared **t** and then **gnd** net,
+   pulling the already-merged d1|vg into **d1|gnd|t|vg|vref** [TOOL extract].
+
+## Not the ring Activ itself alone
+Ring Cont uses south M1 pads only (pass/tg pattern). Collapse follows pin coincidence
++ M1 corridors + tap ties [TOOL].
+
+## Pass criteria
+DRC clean (density waived): FAIL (M1.b)
+KLayout LVS: FAIL
+netgen: FAIL
+fingers: not checked
