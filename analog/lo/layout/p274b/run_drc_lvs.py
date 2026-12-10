@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -15,6 +16,11 @@ NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
 DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j",
            "M1Fil.h", "M2Fil.h", "M3Fil.h", "M4Fil.h", "M5Fil.h",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
+# Parent star includes VR_LO moscap SUB bars → gnd [decisions 2026-12-10]
+SUB_ALIAS_CELLS = {"lo_div_supply_star"}
+sys.path.insert(0, os.path.abspath(os.path.join(
+    HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo")))
+from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402
 
 
 def run(cmd, log, timeout=1800):
@@ -50,12 +56,16 @@ def prove(cell: str) -> dict:
 
     lvs_dir = os.path.join(OUT, f"lvs_{cell}")
     os.makedirs(lvs_dir, exist_ok=True)
-    res["klayout_lvs"] = run([
+    lvs_cmd = [
         "python3", PDK_LVS, f"--layout={gds}", f"--netlist={spice}",
         f"--topcell={cell}", f"--run_dir={lvs_dir}",
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
-    ], os.path.join(OUT, f"lvs_klayout_{cell}.log"))
+    ]
+    if cell in SUB_ALIAS_CELLS:
+        lvs_cmd.append("--implicit_nets=SUB*")
+    res["klayout_lvs"] = run(
+        lvs_cmd, os.path.join(OUT, f"lvs_klayout_{cell}.log"))
     kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
               errors="ignore").read()
     # Prefer the last Outcome line (log can retain older Status rows).
@@ -66,17 +76,64 @@ def prove(cell: str) -> dict:
     else:
         res["klayout_pass"] = "Congratulations! Netlists match" in kl
 
-    ext = None
-    for root, _, files in os.walk(lvs_dir):
-        for f in files:
-            if f.endswith("_extracted.cir"):
-                ext = os.path.join(root, f)
+    ext = os.path.join(lvs_dir, f"{cell}_extracted.cir")
+    if not os.path.exists(ext):
+        ext = None
+        for root, _, files in os.walk(lvs_dir):
+            for f in files:
+                if f.endswith("_extracted.cir") and "dummy" not in f.lower():
+                    ext = os.path.join(root, f)
     res["extracted"] = ext
+
+    res["klayout_sub_alias"] = False
+    if ext and cell in SUB_ALIAS_CELLS:
+        aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+        open(aliased, "w").write(alias_sub_to_gnd(open(ext).read()))
+        if not res["klayout_pass"]:
+            alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+            if os.path.isdir(alias_dir):
+                shutil.rmtree(alias_dir)
+            os.makedirs(alias_dir, exist_ok=True)
+            alias_log = os.path.join(alias_dir, f"{cell}.log")
+            open(alias_log, "w").close()
+            alias_cmd = [
+                "python3", PDK_LVS, f"--layout_netlist={aliased}",
+                f"--netlist={spice}", f"--topcell={cell}",
+                f"--run_dir={alias_dir}",
+                "--ignore_top_ports_mismatch", "--combine_devices",
+                "--top_lvl_pins",
+            ]
+            run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+            kl_a = open(alias_log, errors="ignore").read()
+            kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                         errors="ignore").read()
+            last_ok = max(kl_a.rfind("Congratulations! Netlists match"),
+                          kl_al.rfind("Congratulations! Netlists match"))
+            last_bad = max(kl_a.rfind("ERROR : Netlists don't match"),
+                           kl_al.rfind("ERROR : Netlists don't match"))
+            res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+            res["klayout_sub_alias"] = True
+
     if ext and os.path.exists(NETGEN_SETUP):
+        def for_netgen(txt: str) -> str:
+            if cell in SUB_ALIAS_CELLS:
+                txt = alias_sub_to_gnd(txt)
+            return txt
+
+        spice_ng = spice
+        ext_ng = ext
+        if cell in SUB_ALIAS_CELLS:
+            spice_ng = os.path.join(OUT, f"{cell}_netgen.spice")
+            ext_ng = os.path.join(OUT, f"{cell}_extracted_netgen.cir")
+            open(spice_ng, "w").write(for_netgen(open(spice).read()))
+            src = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+            if not os.path.exists(src):
+                src = ext
+            open(ext_ng, "w").write(for_netgen(open(src).read()))
         tcl = os.path.join(OUT, f"netgen_{cell}.tcl")
         json_out = os.path.join(OUT, f"netgen_{cell}.json")
         open(tcl, "w").write(
-            f'lvs {{{spice} {cell}}} {{{ext} {cell}}} '
+            f'lvs {{{spice_ng} {cell}}} {{{ext_ng} {cell}}} '
             f'{NETGEN_SETUP} {json_out}\n')
         res["netgen"] = run(
             ["netgen", "-batch", "source", tcl],

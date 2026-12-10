@@ -1,8 +1,8 @@
 Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
 Warning: netgen command 'format' use fully-qualified name '::netgen::format'
 Warning: netgen command 'global' use fully-qualified name '::netgen::global'
-Reading netlist file /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice for /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice lo_div_supply_star
-Reading netlist file /work/analog/lo/layout/p274b/out/lvs_lo_div_supply_star/lo_div_supply_star_extracted.cir for /work/analog/lo/layout/p274b/out/lvs_lo_div_supply_star/lo_div_supply_star_extracted.cir lo_div_supply_star
+Reading netlist file /work/analog/lo/layout/p274b/out/lo_div_supply_star_netgen.spice for /work/analog/lo/layout/p274b/out/lo_div_supply_star_netgen.spice lo_div_supply_star
+Reading netlist file /work/analog/lo/layout/p274b/out/lo_div_supply_star_extracted_netgen.cir for /work/analog/lo/layout/p274b/out/lo_div_supply_star_extracted_netgen.cir lo_div_supply_star
 
 Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
 
@@ -82,13 +82,13 @@ Circuit lo_div_supply_star contains 464 device instances.
   Class: gnd                   instances:  32
 Circuit contains 252 nets.
 Contents of circuit 2:  Circuit: 'lo_div_supply_star'
-Circuit lo_div_supply_star contains 453 device instances.
+Circuit lo_div_supply_star contains 458 device instances.
   Class: sg13_moscap_n         instances:  10
-  Class: sg13_lv_pmos          instances: 167
-  Class: sg13_lv_nmos          instances: 228
+  Class: sg13_lv_pmos          instances: 168
+  Class: sg13_lv_nmos          instances: 231
   Class: cap_cmim              instances:  17
-  Class: gnd                   instances:  31
-Circuit contains 254 nets.
+  Class: gnd                   instances:  32
+Circuit contains 252 nets.
 
 Circuit was modified by parallel/series device merging.
 New circuit summary:
@@ -102,20 +102,25 @@ Circuit lo_div_supply_star contains 458 device instances.
   Class: gnd                   instances:  32
 Circuit contains 252 nets.
 Contents of circuit 2:  Circuit: 'lo_div_supply_star'
-Circuit lo_div_supply_star contains 453 device instances.
+Circuit lo_div_supply_star contains 458 device instances.
   Class: sg13_moscap_n         instances:  10
-  Class: sg13_lv_pmos          instances: 167
-  Class: sg13_lv_nmos          instances: 228
+  Class: sg13_lv_pmos          instances: 168
+  Class: sg13_lv_nmos          instances: 231
   Class: cap_cmim              instances:  17
-  Class: gnd                   instances:  31
-Circuit contains 254 nets.
+  Class: gnd                   instances:  32
+Circuit contains 252 nets.
 
-Circuit 1 contains 458 devices, Circuit 2 contains 453 devices. *** MISMATCH ***
-Circuit 1 contains 252 nets,    Circuit 2 contains 254 nets. *** MISMATCH ***
+Circuit 1 contains 458 devices, Circuit 2 contains 458 devices.
+Circuit 1 contains 252 nets,    Circuit 2 contains 252 nets.
 
+No more changes can be made to series/parallel networks.
 
 Final result: 
-Top level cell failed pin matching.
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ lo_div_supply_star
 
 Logging to file "/work/analog/lo/layout/p274b/out/netgen_lo_div_supply_star.json" disabled
 LVS Done.

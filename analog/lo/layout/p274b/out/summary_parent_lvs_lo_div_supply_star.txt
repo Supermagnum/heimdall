@@ -1,0 +1,43 @@
+# Parent LVS — lo_div_supply_star [GDS/SCH/TOOL]
+
+## Finding — 458 / 453 device delta (named)
+
+After combine, netgen previously reported sch 458 vs lay 453
+(+3 NMOS, +1 PMOS, +1 gnd-class R). m*W of all MOS matched
+(nmos 1480, pmos 1277) — not missing drawn width [LVS].
+
+Root cause: UHF and VHF top bboxes overlapped in the parent
+(UHF top ≈ y 276, VHF bottom ≈ y 25 at oy=555). Flat extract
+merged geometry across the overlap (lost devices / M3.b).
+
+The five “extra” sch devices were representation of that merge,
+not schematic-only parts. Separating origins removed the delta:
+both sides 458 after combine [TOOL].
+
+## Fixes applied
+
+1. Origins: uhf (900,50), vhf (900,830), vrlo (50,990) — no bbox
+   overlap; area 3.59393 mm² [GDS].
+2. Port names: child face texts stripped; parent places u_* / v_*
+   [LVS].
+3. Apron join: M4 stub into child face (prior 0.8 µm open left
+   domains off vout) [LVS].
+4. M3.b ×8: cleared by the Y separation (was parent-only, in
+   lo_buffer / lo_johnson_vhf) [DRC].
+5. SUB / SUB$1 → gnd alias (VR_LO moscap bars), same as vr_lo
+   [decisions 2026-12-10].
+
+## IR after longer spines
+
+Worst domain Vmin **1.2316 V** (vhf/vdv) ≥ 1.181 → PASS [HAND×SCH].
+Max IR_max 15.88 mV (vhf/vdv) [HAND×SCH].
+
+## Gate
+
+| Check | Result |
+|---|---|
+| DRC non-density | PASS (density waived) |
+| KLayout LVS (SUB alias) | PASS |
+| netgen unique | PASS |
+| SVG/PDF | exports/lo_div_supply_star.{svg,pdf} |
+| Render | out/lo_div_supply_star.png |

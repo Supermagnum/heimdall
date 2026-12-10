@@ -1375,6 +1375,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
+## 2026-12-10 — Divider supply star; P2.7.4d before parent LVS
+- Divider supply star from VR_LO: IR worst 16.5 mV (VHF vdv), domain minimum 1.2312 V at ss / 125 °C (V_LO 1.2415 V, TM2
+  10 µm) [SCH / PDK]; band tops (UHF 0.33465, VHF 1.07907 mm²) unique LVS with apron pins.
+- P2.7.4d runs now on the extracted band tops at V_min 1.231 V. The parent (star + tops) LVS is fixed in parallel: the 458
+  / 453 device difference named and resolved, M3.b near lo_buffer fixed in the parent routing, port names aligned.
+  P2.7.4 closes only when both are done.
+
 ## 2026-12-10 — VR_LO assembled; die margin
 - VR_LO assembled (parent gnd on M4, via stacks at gnd face pins; M2 / M3 signals): every net group clean; full join
   KLayout LVS and netgen unique; fingers; 0.1778 mm² [GDS]; leaf gap 10 µm.

@@ -1,0 +1,183 @@
+Flattening unmatched subcell vr_lo in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_uhf_top in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_bias in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_buffer in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell cml_dff_uhf in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell cml_latch_uhf in circuit lo_div_supply_star (0)(2 instances)
+Flattening unmatched subcell cml_conv in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_johnson_uhf in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_ckbuf_uhf in circuit lo_div_supply_star (0)(3 instances)
+Flattening unmatched subcell lo_inv_3_6 in circuit lo_div_supply_star (0)(3 instances)
+Flattening unmatched subcell lo_inv_6_12 in circuit lo_div_supply_star (0)(3 instances)
+Flattening unmatched subcell tspc_dff in circuit lo_div_supply_star (0)(2 instances)
+Flattening unmatched subcell lo_inv_05_1 in circuit lo_div_supply_star (0)(2 instances)
+Flattening unmatched subcell lo_nand2 in circuit lo_div_supply_star (0)(4 instances)
+Flattening unmatched subcell tspc_dff_r in circuit lo_div_supply_star (0)(4 instances)
+Flattening unmatched subcell lo_vhf_top in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_bias in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_buffer in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell cml_div3_vhf in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell cml_nor_vhf in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell cml_dff_vhf in circuit lo_div_supply_star (0)(2 instances)
+Flattening unmatched subcell cml_latch_vhf_tl in circuit lo_div_supply_star (0)(4 instances)
+Flattening unmatched subcell cml_conv in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_johnson_vhf in circuit lo_div_supply_star (0)(1 instance)
+Flattening unmatched subcell lo_ckbuf_vhf in circuit lo_div_supply_star (0)(12 instances)
+Flattening unmatched subcell lo_inv_1_2 in circuit lo_div_supply_star (0)(12 instances)
+Flattening unmatched subcell lo_inv_2_4 in circuit lo_div_supply_star (0)(12 instances)
+Flattening unmatched subcell tspc_dff in circuit lo_div_supply_star (0)(12 instances)
+Flattening unmatched subcell lo_inv_05_1 in circuit lo_div_supply_star (0)(9 instances)
+Flattening unmatched subcell lo_nand2 in circuit lo_div_supply_star (0)(2 instances)
+
+Class lo_div_supply_star (0):  Merged 6 parallel devices.
+Subcircuit summary:
+Circuit 1: lo_div_supply_star              |Circuit 2: lo_div_supply_star              
+-------------------------------------------|-------------------------------------------
+gnd (32)                                   |gnd (32)                                   
+cap_cmim (17)                              |cap_cmim (17)                              
+sg13_lv_nmos (242->231)                    |sg13_lv_nmos (231)                         
+sg13_lv_pmos (173->168)                    |sg13_lv_pmos (168)                         
+sg13_moscap_n (10)                         |sg13_moscap_n (10)                         
+Number of devices: 458                     |Number of devices: 458                     
+Number of nets: 252                        |Number of nets: 252                        
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Resolving symmetries by net name.
+Netlists match with 1 symmetry with property errors.
+vr_lo:vrlo/cap_cmim:cg vs. cap_cmim:$916:
+Property P in circuit2 has no matching property in circuit1
+vr_lo:vrlo/cap_cmim:cg vs. cap_cmim:$916:
+Property A in circuit2 has no matching property in circuit1
+vr_lo:vrlo/cap_cmim:cref vs. cap_cmim:$917:
+Property P in circuit2 has no matching property in circuit1
+vr_lo:vrlo/cap_cmim:cref vs. cap_cmim:$917:
+Property A in circuit2 has no matching property in circuit1
+vr_lo:vrlo/cap_cmim:cfb vs. cap_cmim:$919:
+Property P in circuit2 has no matching property in circuit1
+vr_lo:vrlo/cap_cmim:cfb vs. cap_cmim:$919:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$915:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$915:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$921:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$921:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$923:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/cap_cmim:ccap vs. cap_cmim:$923:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$913:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$913:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$920:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$920:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$918:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccn vs. cap_cmim:$918:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$925:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccp vs. cap_cmim:$925:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$927:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$927:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$924:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/cap_cmim:ccb vs. cap_cmim:$924:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$914:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$914:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$922:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$922:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$926:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccmp vs. cap_cmim:$926:
+Property A in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$928:
+Property P in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/cap_cmim:ccmn vs. cap_cmim:$928:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$929:
+Property P in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/cap_cmim:ccan vs. cap_cmim:$929:
+Property A in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/gnd:rcan vs. gnd:$902:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/gnd:rcan vs. gnd:$896:
+Property ps in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/gnd:rfmn vs. gnd:$906:
+Property ps in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/gnd:rfmp vs. gnd:$905:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/gnd:rcb vs. gnd:$895:
+Property ps in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/gnd:rcb vs. gnd:$903:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/gnd:rfmn vs. gnd:$901:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/gnd:rfmp vs. gnd:$899:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/cml_conv:conv/gnd:rcap vs. gnd:$897:
+Property ps in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/cml_conv:conv/gnd:rcap vs. gnd:$904:
+Property ps in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/gnd:rfn vs. gnd:$908:
+Property ps in circuit2 has no matching property in circuit1
+lo_vhf_top:vhf/lo_buffer:buf/gnd:rfp vs. gnd:$907:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/gnd:rfn vs. gnd:$900:
+Property ps in circuit2 has no matching property in circuit1
+lo_uhf_top:uhf/lo_buffer:buf/gnd:rfp vs. gnd:$898:
+Property ps in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: lo_div_supply_star              |Circuit 2: lo_div_supply_star              
+-------------------------------------------|-------------------------------------------
+u_x_p2                                     |u_x_p2                                     
+u_x_p1                                     |u_x_p1                                     
+u_x_p3                                     |u_x_p3                                     
+u_x_p0                                     |u_x_p0                                     
+u_nbias                                    |u_nbias                                    
+v_x_r3b                                    |v_x_r3b                                    
+v_x_r2b                                    |v_x_r2b                                    
+v_x_r3                                     |v_x_r3                                     
+v_x_r2                                     |v_x_r2                                     
+v_x_r4                                     |v_x_r4                                     
+v_x_r1                                     |v_x_r1                                     
+v_x_r4b                                    |v_x_r4b                                    
+v_x_r1b                                    |v_x_r1b                                    
+v_nbias                                    |v_nbias                                    
+gnd                                        |gnd                                        
+v_vref                                     |v_vref                                     
+en_bp                                      |en_bp                                      
+en_bpb                                     |en_bpb                                     
+v_tn                                       |v_tn                                       
+v_tp                                       |v_tp                                       
+u_tp                                       |u_tp                                       
+u_tn                                       |u_tn                                       
+u_en_lodiv                                 |u_en_lodiv                                 
+nref0                                      |nref0                                      
+v_en_lodiv                                 |v_en_lodiv                                 
+vout                                       |vout                                       
+vin                                        |vin                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes lo_div_supply_star and lo_div_supply_star are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ lo_div_supply_star

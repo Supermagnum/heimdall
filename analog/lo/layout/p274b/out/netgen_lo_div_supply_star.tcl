@@ -1,0 +1,1 @@
+lvs {/work/analog/lo/layout/p274b/out/lo_div_supply_star_netgen.spice lo_div_supply_star} {/work/analog/lo/layout/p274b/out/lo_div_supply_star_extracted_netgen.cir lo_div_supply_star} /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl /work/analog/lo/layout/p274b/out/netgen_lo_div_supply_star.json

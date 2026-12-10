@@ -32,12 +32,25 @@ from assembly_guard import ParentChildGuard  # noqa: E402
 DBU = 0.001
 CELL = "lo_div_supply_star"
 DOMAINS = ("vbuf", "vdv", "vcv", "vdg", "vdd")
-# Chip-local origins [p27-floorplan / plan]
+# Face pins renamed on the parent (u_* / v_*); domains are internal (= vout).
+UHF_FACE = {
+    "tp": "u_tp", "tn": "u_tn", "nbias": "u_nbias", "en_lodiv": "u_en_lodiv",
+    "x_p0": "u_x_p0", "x_p1": "u_x_p1", "x_p2": "u_x_p2", "x_p3": "u_x_p3",
+}
+VHF_FACE = {
+    "tp": "v_tp", "tn": "v_tn", "nbias": "v_nbias", "en_lodiv": "v_en_lodiv",
+    "vref": "v_vref",
+    "x_r1": "v_x_r1", "x_r2": "v_x_r2", "x_r3": "v_x_r3", "x_r4": "v_x_r4",
+    "x_r1b": "v_x_r1b", "x_r2b": "v_x_r2b", "x_r3b": "v_x_r3b",
+    "x_r4b": "v_x_r4b",
+}
+# Chip-local origins — VHF bbox extends ≈530 µm below its origin, so oy=555
+# overlapped UHF (top ≈276). Separate by ≥20 µm [GDS/HAND].
 ORIG = {
     "uhf": (900.0, 50.0),
-    "vhf": (900.0, 555.0),
-    # West of VCO, north of VHF top (VHF top≈760); avoids VHF overlap [HAND]
-    "vrlo": (50.0, 780.0),
+    "vhf": (900.0, 830.0),
+    # West of tops, north of VHF after the Y separation [HAND]
+    "vrlo": (50.0, 990.0),
 }
 TM_W = 10.0  # TopMetal2 width µm [HAND]
 TM_PITCH = 14.0  # center-center ≥ W + 4 µm
@@ -172,8 +185,23 @@ def build():
     vout = placed["vrlo"]["pins"]["vout"]
     print(f"  hub vout=({vout[0]:.2f},{vout[1]:.2f})", flush=True)
 
-    # Strip child supply pin texts so parent owns the star net names
+    # Overlap guard — prior oy=555 put VHF bottom through UHF [GDS]
+    tags = ("uhf", "vhf", "vrlo")
+    for i, ti in enumerate(tags):
+        for tj in tags[i + 1:]:
+            a, b = placed[ti]["bb"], placed[tj]["bb"]
+            if not (a.right <= b.left or b.right <= a.left
+                    or a.top <= b.bottom or b.top <= a.bottom):
+                raise RuntimeError(
+                    f"child bbox overlap {ti}/{tj}: {a} vs {b}")
+
+    # Strip domain + face pin texts on tops; parent places u_*/v_* names.
+    # Keep child gnd labels (same net as VR_LO gnd). VR_LO face pins stay.
+    face_maps = {"uhf": UHF_FACE, "vhf": VHF_FACE}
+    parent_pins = []  # (name, x, y)
     for tag, cid in (("uhf", uhf_cid), ("vhf", vhf_cid)):
+        ox, oy = placed[tag]["origin"]
+        fmap = face_maps[tag]
         for lid in ((8, 25), (10, 25)):
             lyr = ly.layer(*lid)
             for s in list(ly.cell(cid).shapes(lyr).each()):
@@ -184,10 +212,21 @@ def build():
                 m = re.match(r"\('([^']+)'", name)
                 if m:
                     name = m.group(1)
-                if name in DOMAINS or name == "gnd":
-                    # keep gnd label on children; only strip domains
-                    if name in DOMAINS:
-                        s.delete()
+                if name in DOMAINS:
+                    s.delete()
+                    continue
+                if name in fmap:
+                    x = ox + s.text_dtrans.disp.x
+                    y = oy + s.text_dtrans.disp.y
+                    parent_pins.append((fmap[name], x, y))
+                    s.delete()
+
+    for name, x, y in parent_pins:
+        top.shapes(m1txt).insert(pya.DText(name, pya.DTrans(x, y)))
+        # Pin marker so extract sees a top-level port [LVS]
+        top.shapes(m1pin).insert(
+            pya.DBox(x - 0.2, y - 0.2, x + 0.2, y + 0.2))
+    print(f"  parent face pins placed: {len(parent_pins)}", flush=True)
 
     # Hub pad on TM2 at vout; via from VR_LO M2 pin
     via(vs_tm2_m2, vout[0], vout[1], "hub_vs")
@@ -224,9 +263,11 @@ def build():
             box(tm2, x_neck - hw, y_pin - hn, x_neck + hn, y_pin + hn,
                 f"{net}_{band}_tap", "TM2")
             tm2_h(x_neck, y_pin, x_gap, f"{net}_{band}_neck", w=NECK)
-            # Drop TM2→M4 at gap (apron already has M4 land + M1 pin)
+            # Drop TM2→M4 at gap; M4 stub into apron pin so parent land
+            # overlaps child M4 (gap-only land left a ~0.8 µm open) [LVS]
             via(vs_tm2_m4, x_gap, y_pin, f"{net}_{band}_land")
-            box(m4, x_gap - hn, y_pin - hn, x_gap + hn, y_pin + hn,
+            x_into = pin[0] + 0.30  # into child face over apron M4 pad
+            box(m4, x_gap - hn, y_pin - hn, x_into, y_pin + hn,
                 f"{net}_{band}_m4", "M4")
             L = (abs(vout[1] - y_spine) + abs(vout[0] - x_col)
                  + abs(y_spine - y_pin) + abs(x_col - x_gap))

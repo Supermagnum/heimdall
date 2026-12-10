@@ -13,7 +13,7 @@ import re
 
 
 def alias_sub_to_gnd(txt: str) -> str:
-    """Rewrite net/port name SUB to gnd; drop duplicate gnd ports."""
+    """Rewrite net/port name SUB / SUB$N to gnd; drop duplicate gnd ports."""
     out = []
     for ln in txt.splitlines():
         s = ln.lstrip()
@@ -22,11 +22,11 @@ def alias_sub_to_gnd(txt: str) -> str:
             head = parts[:2]
             ports = []
             for p in parts[2:]:
-                p2 = "gnd" if p == "SUB" else p
+                p2 = "gnd" if re.fullmatch(r"SUB(?:\$\d+)?", p) else p
                 if p2 not in ports:
                     ports.append(p2)
             ln = " ".join(head + ports)
         else:
-            ln = re.sub(r"(?<![\w.])SUB(?![\w])", "gnd", ln)
+            ln = re.sub(r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", "gnd", ln)
         out.append(ln)
     return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
