@@ -1368,6 +1368,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — VR_LO start-up, amp pair
+- VR_LO start-up robust without the sequencer bypass [SCH]: regulates at ss / 125 °C, tt, ff / −40 °C in ≈ 201–208 µs;
+  supply-dip re-enable recovers; no start-up aid. The DC-OP miss is a solver issue. Normal wake uses the bypass.
+- Amp pair collapse (d1 | gnd | t | vg | vref) from coincident north pins, M1 gate / tap corridors, and tap M1 into the
+  active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
+  ring only (taps stay tied to gnd in metal).
+
 ## 2026-12-10 — VR_LO TG body, rf value, amp leaf
 - TG NMOS body on gnd accepted [SCH]: bypass charge 10.6 ns, kick ≤ 0.22 mV, noise 6.67 nV/√Hz, ramp minimum 1.2422 V,
   off-leakage ≤ 0.2 nA at 125 °C (a0d52f1).
