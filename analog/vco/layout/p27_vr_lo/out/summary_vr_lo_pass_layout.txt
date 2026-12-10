@@ -1,0 +1,9 @@
+vr_lo_pass leaf summary [GDS]
+area_mm2=0.0009
+DRC=PASS (density waived) [TOOL]
+KLayout_LVS=PASS [TOOL]
+netgen=PASS unique [TOOL]
+fingers=PASS (1x pmos ng=40 W=200) [TOOL]
+render=PASS out/vr_lo_pass.png [TOOL]
+faces: vin W M2, vout E M2, vg S M1, gnd S M1 (ring) [HAND]
+NW tap uses nsd (n+) [TOOL fix]

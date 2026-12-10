@@ -28,26 +28,32 @@ nref0=nref0
 vref=vref
 en_bp=en_bp
 en_bpb=en_bpb
+gnd=gnd
 }
-N -100 108 -80 108 {}
-C {devices/lab_pin.sym} -100 108 0 0 {name=l_xtg_nref0 lab=nref0}
-N -100 116 -80 116 {}
-C {devices/lab_pin.sym} -100 116 0 0 {name=l_xtg_vref lab=vref}
-N -100 124 -80 124 {}
-C {devices/lab_pin.sym} -100 124 0 0 {name=l_xtg_en_bp lab=en_bp}
-N -100 132 -80 132 {}
-C {devices/lab_pin.sym} -100 132 0 0 {name=l_xtg_en_bpb lab=en_bpb}
+N -100 104 -80 104 {}
+C {devices/lab_pin.sym} -100 104 0 0 {name=l_xtg_nref0 lab=nref0}
+N -100 112 -80 112 {}
+C {devices/lab_pin.sym} -100 112 0 0 {name=l_xtg_vref lab=vref}
+N -100 120 -80 120 {}
+C {devices/lab_pin.sym} -100 120 0 0 {name=l_xtg_en_bp lab=en_bp}
+N -100 128 -80 128 {}
+C {devices/lab_pin.sym} -100 128 0 0 {name=l_xtg_en_bpb lab=en_bpb}
+N -100 136 -80 136 {}
+C {devices/lab_pin.sym} -100 136 0 0 {name=l_xtg_gnd lab=gnd}
 C {vr_lo_pass.sym} 0 240 0 0 {name=xpass
 vout=vout
 vg=vg
 vin=vin
+gnd=gnd
 }
-N -100 232 -80 232 {}
-C {devices/lab_pin.sym} -100 232 0 0 {name=l_xpass_vout lab=vout}
-N -100 240 -80 240 {}
-C {devices/lab_pin.sym} -100 240 0 0 {name=l_xpass_vg lab=vg}
-N -100 248 -80 248 {}
-C {devices/lab_pin.sym} -100 248 0 0 {name=l_xpass_vin lab=vin}
+N -100 228 -80 228 {}
+C {devices/lab_pin.sym} -100 228 0 0 {name=l_xpass_vout lab=vout}
+N -100 236 -80 236 {}
+C {devices/lab_pin.sym} -100 236 0 0 {name=l_xpass_vg lab=vg}
+N -100 244 -80 244 {}
+C {devices/lab_pin.sym} -100 244 0 0 {name=l_xpass_vin lab=vin}
+N -100 252 -80 252 {}
+C {devices/lab_pin.sym} -100 252 0 0 {name=l_xpass_gnd lab=gnd}
 C {vr_lo_amp.sym} 220 0 0 0 {name=xamp
 vin=vin
 mid=mid

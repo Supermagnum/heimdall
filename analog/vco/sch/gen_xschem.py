@@ -434,15 +434,18 @@ def gen_vr_lo_cout(params=None):
 
 
 def gen_vr_lo_pass(params=None):
-    """Pass PMOS leaf [decisions 2026-12-10 leaf rebuild]."""
+    """Pass PMOS leaf [decisions 2026-12-10 leaf rebuild].
+
+    gnd is a face pin for the leaf p+ ring (no device terminal) [HAND].
+    """
     sch = Sch("vr_lo_pass", os.path.join(HERE, "vr_lo_pass.sch"))
-    for port in ("vout", "vg", "vin"):
+    for port in ("vout", "vg", "vin", "gnd"):
         sch.iopin(port)
     sch.title("vr_lo_pass")
     sch.pmos("mp", "vout", "vg", "vin", "vin", "200u", "0.13u", 40)
     sch.write()
     write_sym(os.path.join(HERE, "vr_lo_pass.sym"), "vr_lo_pass",
-              ["vout", "vg", "vin"])
+              ["vout", "vg", "vin", "gnd"])
     write_vacask(
         os.path.join(HERE, "netlists", "vr_lo_pass.vacask"),
         'parameters title="vr_lo_pass"', sch.devices)
@@ -496,9 +499,12 @@ def gen_vr_lo_ref(params=None):
 
 
 def gen_vr_lo_tg(params=None):
-    """Enable / CMOS transmission-gate bypass of Rref [decisions 2026-12-10]."""
+    """Enable / CMOS transmission-gate bypass of Rref [decisions 2026-12-10].
+
+    gnd face pin ties the leaf p+ ring (mn_bp substrate taps) [HAND].
+    """
     sw_w, sw_l, sw_ng = 10.0, 0.13, 4
-    ports = ("nref0", "vref", "en_bp", "en_bpb")
+    ports = ("nref0", "vref", "en_bp", "en_bpb", "gnd")
     sch = Sch("vr_lo_tg", os.path.join(HERE, "vr_lo_tg.sch"))
     for port in ports:
         sch.iopin(port)
@@ -678,11 +684,11 @@ def gen_vr_lo(params=None):
     sch.subckt_inst(
         "vr_lo_tg.sym", "xtg",
         {"nref0": "nref0", "vref": "vref",
-         "en_bp": "en_bp", "en_bpb": "en_bpb"},
+         "en_bp": "en_bp", "en_bpb": "en_bpb", "gnd": "gnd"},
         x=0, y=120)
     sch.subckt_inst(
         "vr_lo_pass.sym", "xpass",
-        {"vout": "vout", "vg": "vg", "vin": "vin"},
+        {"vout": "vout", "vg": "vg", "vin": "vin", "gnd": "gnd"},
         x=0, y=240)
     sch.subckt_inst(
         "vr_lo_amp.sym", "xamp",

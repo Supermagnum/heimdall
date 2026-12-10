@@ -7,6 +7,7 @@ E {}
 C {devices/iopin.sym} -200 -40 0 0 {name=vout lab=vout}
 C {devices/iopin.sym} -200 -80 0 0 {name=vg lab=vg}
 C {devices/iopin.sym} -200 -120 0 0 {name=vin lab=vin}
+C {devices/iopin.sym} -200 -160 0 0 {name=gnd lab=gnd}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
 C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=vr_lo_pass}
 C {sg13g2_pr/sg13_lv_pmos.sym} 0 0 0 0 {name=mp

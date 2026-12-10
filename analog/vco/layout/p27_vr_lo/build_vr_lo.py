@@ -253,8 +253,13 @@ class B:
         return 0.5 * (pads[0] + pads[-1]), 0.5 * (y0 + y1)
 
     def _nw_vin_tap(self, c, x0, y0, x1, y1):
+        """n+ Cont in NW → metal shorts NW (PMOS body) to vin [PDK].
+
+        Must use nsd (n+), not psd — p+ in NW is a junction, not a well
+        short (leaf extract left body floating) [TOOL].
+        """
         c.shapes(self.activ).insert(pya.DBox(x0, y0, x1, y1))
-        c.shapes(self.psd).insert(pya.DBox(x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05))
+        c.shapes(self.nsd).insert(pya.DBox(x0 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05))
         c.shapes(self.nbulay).insert(pya.DBox(x0 - 0.1, y0 - 0.1, x1 + 0.1, y1 + 0.1))
         c.shapes(self.nw).insert(pya.DBox(x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3))
         cx = 0.5 * (x0 + x1)

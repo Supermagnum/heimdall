@@ -99,6 +99,11 @@ def prove(cell: str) -> dict:
     ]
     # moscap_n bulk soft-connects via TEXT-63 SUB*; join SUB* islands for
     # multi-tile arrays (PDK connect_implicit) [cap_connections.lvs].
+    # Leaf cells with moscap / NMOS p+ taps use SUB→gnd alias [decisions].
+    SUB_ALIAS_CELLS = {
+        "vr_lo_cout", "vr_lo", "vr_lo_pass", "vr_lo_amp", "vr_lo_tg",
+        "vr_lo_ref", "vr_lo_rf", "vr_lo_caps",
+    }
     if cell in ("vr_lo_cout", "vr_lo"):
         lvs_cmd.append("--implicit_nets=SUB*")
     res["klayout_lvs"] = run(
@@ -123,7 +128,7 @@ def prove(cell: str) -> dict:
     # [decisions 2026-12-10]. KLayout: re-compare via --layout_netlist.
     # netgen: same rewrite on both sides of the compare.
     res["klayout_sub_alias"] = False
-    if ext and cell in ("vr_lo_cout", "vr_lo"):
+    if ext and cell in SUB_ALIAS_CELLS:
         aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
         open(aliased, "w").write(alias_sub_to_gnd(open(ext).read()))
         if not res["klayout_pass"]:
@@ -155,7 +160,7 @@ def prove(cell: str) -> dict:
         def for_netgen(txt: str) -> str:
             txt = txt.replace(" rfcmim ", " cap_rfcmim ")
             # Shared alias — same transform as KLayout path [decisions].
-            if cell in ("vr_lo_cout", "vr_lo"):
+            if cell in SUB_ALIAS_CELLS:
                 txt = alias_sub_to_gnd(txt)
             out = []
             for ln in txt.splitlines():

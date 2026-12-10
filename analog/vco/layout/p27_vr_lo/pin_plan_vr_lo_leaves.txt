@@ -27,8 +27,9 @@ Order of net-group joins (parent gap stubs): gnd → supplies (vin) → enables
 | vin  | W    | M2    | supply channel |
 | vout | E    | M2    | to cout / rf / top |
 | vg   | S    | M1    | from amp m4 drain |
+| gnd  | S    | M1    | p+ ring tie (no device term) |
 
-Guard: p+ ring → gnd face (S or W spur); parent supplies vin only. [HAND]
+Guard: p+ ring → gnd face; parent supplies vin only. [HAND]
 
 ### vr_lo_amp  devices: ib(→mpib in fab), mb, mt, m1, m2, m3, m4, rz
 | net  | face | layer | note |
@@ -56,10 +57,9 @@ Internal nets nb, t, d1 stay inside leaf. [SCH]
 | vref   | N    | M1    | abut / stub to ref |
 | en_bp  | E    | M1    | top port |
 | en_bpb | E    | M1    | top port |
+| gnd    | S    | M1    | p+ ring + mn_bp taps |
 
-Bodies = vref (source). No dedicated gnd; sit inside amp/ref gnd channel. [SCH]
-If a p+ ring is required by the leaf rule, add a gnd face pin tied to ring
-even with no gnd device terminal (substrate taps only). [HAND]
+Bodies = vref (source). gnd face pin for ring / substrate taps only. [SCH]+[HAND]
 
 ### vr_lo_rf  devices: rf1 (serpentine b=16), rf2
 | net  | face | layer | note |
