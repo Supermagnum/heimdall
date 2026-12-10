@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — VR_LO TG body, rf value, amp leaf
+- TG NMOS body on gnd accepted [SCH]: bypass charge 10.6 ns, kick ≤ 0.22 mV, noise 6.67 nV/√Hz, ramp minimum 1.2422 V,
+  off-leakage ≤ 0.2 nA at 125 °C (a0d52f1).
+- rf drawing corrected to the 200 kΩ design value (L 3.327 µm; was ≈ 419 kΩ) and re-proven (166b528); V_LO unchanged.
+- VR_LO start-up robustness: power-up with the reference bypass already open at ss / 125 °C must reach regulation;
+  if not, a start-up aid is added.
+- vr_lo_amp built bottom-up (input pair → loads → tail), each step proven.
+
 ## 2026-12-10 — VR_LO leaves
 - VR_LO leaves accepted: pass, cout, ref (real 1 MΩ: w 0.5 µm, b 16, R ≈ 1.015 MΩ [PDK]; simulations used ideal 1 MΩ, no
   re-run needed), tg, rf, caps (DRC, KLayout LVS, netgen, fingers where applicable).

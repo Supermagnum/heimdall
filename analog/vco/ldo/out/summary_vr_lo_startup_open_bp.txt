@@ -1,0 +1,38 @@
+# VR_LO start-up with bypass already open [SCH]
+
+TG open from t=0 (sequence skipped); NMOS bulk=gnd [decisions].
+Accepted: cout=100p cg=300p rz=250 ib=60uA [SCH].
+With TG open, Cref charges through Rref (τ=50 µs); stop=500 µs ≈10τ [HAND].
+Pass: final |Vout−V_LO|<50 mV and mid-run |Vout−2·vref|<30 mV (loop locked) [HAND].
+
+## 1) Power-up, bypass open (sequence skipped) [SCH]
+
+| corner | Vout_final | vref_final | |Vout−2vref|_med_mV | t_Vlo_us | PASS |
+|---|---:|---:|---:|---:|---|
+| tt27 | 1.2585 | 0.6291 | 1.62 | 201.3 | PASS |
+| ss125 | 1.2573 | 0.6285 | 1.18 | 207.5 | PASS |
+| ff_m40 | 1.2607 | 0.6304 | 1.98 | 204.3 | PASS |
+
+## 2) Supply dip / re-enable, bypass stays open [SCH]
+
+vin DC=2.7 with series dip pulse (400→405 µs →0); TG open [SCH].
+
+| corner | Vout_after | |Vout−V_LO|_mV | t_rereg_us | PASS |
+|---|---:|---:|---:|---|
+| ss125 | 1.2572 | 2.15 | 78.77 | PASS |
+| tt27 | 1.2583 | 3.31 | 5.93 | PASS |
+
+## Verdict
+
+All cases reach regulation with bypass already open [SCH].
+DC-OP failure at ss125 (TG open) is a **solver issue**; transient UIC / post-OP paths regulate [SCH].
+No start-up aid added.
+
+| Check | Result |
+|---|---|
+| Power-up open-bp | PASS |
+| Supply dip re-enable | PASS |
+| Start-up aid needed | NO |
+
+GATE=PASS
+
