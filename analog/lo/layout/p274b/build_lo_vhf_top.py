@@ -312,6 +312,8 @@ def build(stage: str) -> float:
     }
     gnd_cells = ("bias", "buf", "div", "conv", "john")
     face_ports = {}
+    # West-apron lands for parent star joins (VR_LO → domains) [HAND]
+    apron_ports = {}
 
     def escape_to_rail(pin, face, x_col, y_rail, tag, east_i=0):
         """Face → channel M3 to west apron → M4 V → M3 land [HAND / UHF].
@@ -429,6 +431,7 @@ def build(stage: str) -> float:
                     placed[tag]["pins"]["gnd"], face,
                     x_col["gnd"], y_rail["gnd"], f"{tag}_gnd", east_i=ei)
                 face_ports["gnd"] = (px, py)
+            apron_ports["gnd"] = (x_col["gnd"], y_rail["gnd"])
 
         for net, (tag, pin_name) in domain_pins.items():
             if net not in y_rail:
@@ -439,6 +442,7 @@ def build(stage: str) -> float:
                 placed[tag]["pins"][pin_name], face,
                 x_col[net], y_rail[net], f"{tag}_{pin_name}", east_i=ei)
             face_ports[net] = (px, py)
+            apron_ports[net] = (x_col[net], y_rail[net])
 
         for net in active:
             box(m3, x_col[net] - HW, y_rail[net] - HW,
@@ -618,8 +622,15 @@ def build(stage: str) -> float:
                   flush=True)
 
     if stage_ge(stage, "gnd"):
-        print("top supply ports at face vias", flush=True)
-        for net, (vx, vy) in face_ports.items():
+        # Parent-facing supply pins on west apron (not leaf lifts) so
+        # VR_LO star joins with gap stubs only [join rule / HAND].
+        print("top supply ports at west apron", flush=True)
+        vs14 = pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal4",
+            "vn_columns": 1, "vn_rows": 1})
+        ports = apron_ports if apron_ports else face_ports
+        for net, (vx, vy) in ports.items():
+            via(vs14, vx, vy, f"{net}_vs14")
             box(m1, vx - 0.25, vy - 0.25, vx + 0.25, vy + 0.25,
                 f"{net}_m1p", "M1")
             PF.place_pin(top, m1, m1pin, m1txt, vx, vy, net)

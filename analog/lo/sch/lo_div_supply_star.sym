@@ -1,0 +1,28 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=lo_div_supply_star.sch
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -100 -40 100 -40 {}
+L 4 -100 40 100 40 {}
+L 4 -100 -40 -100 40 {}
+L 4 100 -40 100 40 {}
+T {lo_div_supply_star} -80 -10 0 0 0.25 0.25 {}
+T {@name} 40 -30 0 0 0.2 0.2 {}
+B 5 -102.5 -30.5 -97.5 -25.5 {name=vin dir=inout}
+T {vin} -95 -28 0 0 0.15 0.15 {}
+B 5 -102.5 -22.5 -97.5 -17.5 {name=vout dir=inout}
+T {vout} -95 -20 0 0 0.15 0.15 {}
+B 5 -102.5 -14.5 -97.5 -9.5 {name=nref0 dir=inout}
+T {nref0} -95 -12 0 0 0.15 0.15 {}
+B 5 -102.5 -6.5 -97.5 -1.5 {name=en_bp dir=inout}
+T {en_bp} -95 -4 0 0 0.15 0.15 {}
+B 5 -102.5 1.5 -97.5 6.5 {name=en_bpb dir=inout}
+T {en_bpb} -95 4 0 0 0.15 0.15 {}
+B 5 -102.5 9.5 -97.5 14.5 {name=gnd dir=inout}
+T {gnd} -95 12 0 0 0.15 0.15 {}

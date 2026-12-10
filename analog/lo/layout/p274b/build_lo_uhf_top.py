@@ -296,6 +296,8 @@ def build(stage: str) -> float:
     }
     gnd_cells = ("bias", "buf", "dff", "conv", "john")
     face_ports = {}
+    # West-apron lands for parent star joins (VR_LO → domains) [HAND]
+    apron_ports = {}
 
     def m4_v(x, y0, y1, tag):
         box(m4, x - HW, min(y0, y1) - HW, x + HW, max(y0, y1) + HW,
@@ -365,6 +367,7 @@ def build(stage: str) -> float:
                     placed[tag]["pins"]["gnd"], face,
                     x_col["gnd"], y_rail["gnd"], f"{tag}_gnd")
                 face_ports["gnd"] = (px, py)
+            apron_ports["gnd"] = (x_col["gnd"], y_rail["gnd"])
 
         for net, (tag, pin_name) in domain_pins.items():
             if net not in y_rail:
@@ -374,6 +377,7 @@ def build(stage: str) -> float:
                 placed[tag]["pins"][pin_name], face,
                 x_col[net], y_rail[net], f"{tag}_{pin_name}")
             face_ports[net] = (px, py)
+            apron_ports[net] = (x_col[net], y_rail[net])
 
         # M3 straps at apron only (column X span), not under the cells
         for net in active:
@@ -536,8 +540,15 @@ def build(stage: str) -> float:
             print(f"  {name} L={l_max:.3f} pad={extra:.3f}", flush=True)
 
     if stage_ge(stage, "gnd"):
-        print("top supply ports at face vias", flush=True)
-        for net, (vx, vy) in face_ports.items():
+        # Parent-facing supply pins on west apron (not leaf lifts) so
+        # VR_LO star joins with gap stubs only [join rule / HAND].
+        print("top supply ports at west apron", flush=True)
+        vs14 = pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal4",
+            "vn_columns": 1, "vn_rows": 1})
+        ports = apron_ports if apron_ports else face_ports
+        for net, (vx, vy) in ports.items():
+            via(vs14, vx, vy, f"{net}_vs14")
             box(m1, vx - 0.25, vy - 0.25, vx + 0.25, vy + 0.25,
                 f"{net}_m1p", "M1")
             PF.place_pin(top, m1, m1pin, m1txt, vx, vy, net)

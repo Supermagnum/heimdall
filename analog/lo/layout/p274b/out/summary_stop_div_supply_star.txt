@@ -1,0 +1,53 @@
+# Prompt 06 — Divider supplies from VR_LO — stop [GDS/SCH/HAND/TOOL]
+
+decisions.md **2026-12-10 — VR_LO assembled; die margin**.
+
+## Results vs pass criteria
+
+| Step | Gate | Result |
+|---|---|---|
+| 1a West-apron supply pins on tops | both tops unique LVS | **PASS** [TOOL] |
+| 1b Sch star (domains = VR_LO vout) | `lo_div_supply_star.sch` | **PASS** (written; SVG/PDF not exported this stop) |
+| 1c Layout star parent | GDS + routes | **WIP** — built 3.2286 mm² [GDS]; see LVS/DRC |
+| 1d Route IR / domain Vmin ss/125 | all domains ≥ 1.181 V | **PASS** [HAND×SCH] |
+| 2 P2.7.4d | post-layout suite | **not started** |
+| 3 Specs | five specs + phase2 §3 | partial below |
+
+### Tops (after apron pin move)
+
+| Cell | area mm² | DRC | KLayout | netgen |
+|---|---:|---|---|---|
+| lo_uhf_top | 0.33465 | PASS | PASS | PASS (92/92) |
+| lo_vhf_top | 1.07907 | PASS | PASS | PASS (159/159) |
+
+### Supply / IR table (ss/125 Vmin corner)
+
+V_LO = **1.2415 V** [SCH]. TM2 W=10 µm; RSTM2@125=14.85 mΩ/sq [DS×HAND].
+Worst: **vhf/vdv** Vmin **1.2312 V** (IR 10.3 mV) ≥ 1.181 → **PASS**.
+Max IR: vhf/vdv **16.5 mV** at I_max 6.36 mA [HAND×SCH].
+Detail: `summary_ir_div_supply_star.txt`, `routes_lo_div_supply_star.json`.
+
+### Parent `lo_div_supply_star` LVS/DRC — FAIL
+
+| Check | Result | Cause |
+|---|---|---|
+| gnd\|vout mega-short | fixed | 10 µm TM2 land bridged 4 µm apron; necked to 2 µm + TM2→M4 |
+| DRC non-density | **FAIL** M3.b ×8 | all in `lo_buffer` cell; not seen on alone top DRC |
+| KLayout / netgen | **FAIL** | pin names `u_*`/`v_*` vs extracted `tp`/`tp$1`; devices 458 vs 453; pin match fail |
+
+## Decision needed
+
+1. Accept tops unique + IR/Vmin as step-1 gate and run **P2.7.4d at Vmin 1.231 V**; parent unique LVS as a follow-up; or
+2. Stay on parent until unique LVS (rename pins / strip child labels; chase 5-device delta + M3.b).
+
+## Found, not done
+
+- Parent unique LVS / M3.b
+- xschem SVG/PDF for `lo_div_supply_star`
+- P2.7.4d suite (division, f_max, duty, MC, start-up, floors, swing, D7)
+- Spec updates for P2.7.4 complete
+- Render PNG of star parent
+
+## Next run (if option 1)
+
+**P2.7.4d** at supply min 1.231 V on extracted tops; then P2.7.5 PLL block layout.

@@ -1,0 +1,44 @@
+# Plan — divider supplies starred from VR_LO vout [HAND]
+
+decisions.md **2026-12-10 — VR_LO assembled; die margin**.
+
+## Goal
+
+Five domains (vbuf, vdv, vcv, vdg, vdd) as separate metal routes from
+`vr_lo.vout` to both band tops. Domains meet only at the LDO output star
+point. Tops keep separate ports (Option A). Parent joins with gap stubs.
+
+## Placement (chip-local µm) [HAND / p27-floorplan]
+
+| Cell | Origin | Notes |
+|---|---|---|
+| lo_uhf_top | (900, 50) | prior |
+| lo_vhf_top | (900, 555) | prior |
+| vr_lo | (50, 780) | west of VCO, north of VHF top (≈760); no VHF overlap |
+
+VR_LO local vout ≈ (357.3, 366.5) → chip ≈ (407.3, 1146.5).
+
+## Top pin change
+
+Move supply text pins from leaf-face lifts to west-apron lands
+`(x_col, y_rail)` so the parent does not reach into children. Re-prove
+both tops unique LVS after the move.
+
+## Route stack
+
+TopMetal2 horizontal spines (W = 10 µm) from hub at VR_LO.vout; private
+Y per domain (pitch ≥ 12 µm); via_stack TM2→M1 at each top apron pin.
+gnd stays on its own return (not starred from vout).
+
+## IR / Vmin
+
+R = Nsq × RSTM2(125 °C); Nsq = L_manh / W.
+I_domain from `summary_lo_stage_currents.txt` at ss/125 (Vmin corner)
+and at max corner for IR rating.
+V_domain = V_LO_ss_125 − I·R. Gate: all domains ≥ 1.181 V [D21 / VR_LO].
+
+## LVS
+
+Parent `lo_div_supply_star`: sch shorts the five domains to `vout` at the
+star; layout metal does the same. Child tops stay unique (domains open
+until parent).

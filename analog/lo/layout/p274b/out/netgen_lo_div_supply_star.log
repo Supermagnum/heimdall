@@ -1,0 +1,121 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Reading netlist file /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice for /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice lo_div_supply_star
+Reading netlist file /work/analog/lo/layout/p274b/out/lvs_lo_div_supply_star/lo_div_supply_star_extracted.cir for /work/analog/lo/layout/p274b/out/lvs_lo_div_supply_star/lo_div_supply_star_extracted.cir lo_div_supply_star
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+No property area found for device sg13_moscap_n
+No property area found for device sg13_moscap_n
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property area found for device cap_cmim
+No property area found for device cap_cmim
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property rfmode found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_pmos
+Unable to permute model sg13_lv_pmos pins 1, 3.
+No property ng found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property rfmode found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+No such pin 1 in model sg13_lv_pmos
+Unable to permute model sg13_lv_pmos pins 1, 3.
+No property ng found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+No property ic found for device cap_cmim
+No property ic found for device cap_cmim
+Comparison output logged to file /work/analog/lo/layout/p274b/out/netgen_lo_div_supply_star.json
+Logging to file "/work/analog/lo/layout/p274b/out/netgen_lo_div_supply_star.json" enabled
+
+Contents of circuit 1:  Circuit: 'lo_div_supply_star'
+Circuit lo_div_supply_star contains 464 device instances.
+  Class: sg13_moscap_n         instances:  10
+  Class: sg13_lv_pmos          instances: 168
+  Class: sg13_lv_nmos          instances: 237
+  Class: cap_cmim              instances:  17
+  Class: gnd                   instances:  32
+Circuit contains 252 nets.
+Contents of circuit 2:  Circuit: 'lo_div_supply_star'
+Circuit lo_div_supply_star contains 453 device instances.
+  Class: sg13_moscap_n         instances:  10
+  Class: sg13_lv_pmos          instances: 167
+  Class: sg13_lv_nmos          instances: 228
+  Class: cap_cmim              instances:  17
+  Class: gnd                   instances:  31
+Circuit contains 254 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'lo_div_supply_star'
+Circuit lo_div_supply_star contains 458 device instances.
+  Class: sg13_moscap_n         instances:  10
+  Class: sg13_lv_pmos          instances: 168
+  Class: sg13_lv_nmos          instances: 231
+  Class: cap_cmim              instances:  17
+  Class: gnd                   instances:  32
+Circuit contains 252 nets.
+Contents of circuit 2:  Circuit: 'lo_div_supply_star'
+Circuit lo_div_supply_star contains 453 device instances.
+  Class: sg13_moscap_n         instances:  10
+  Class: sg13_lv_pmos          instances: 167
+  Class: sg13_lv_nmos          instances: 228
+  Class: cap_cmim              instances:  17
+  Class: gnd                   instances:  31
+Circuit contains 254 nets.
+
+Circuit 1 contains 458 devices, Circuit 2 contains 453 devices. *** MISMATCH ***
+Circuit 1 contains 252 nets,    Circuit 2 contains 254 nets. *** MISMATCH ***
+
+
+Final result: 
+Top level cell failed pin matching.
+
+Logging to file "/work/analog/lo/layout/p274b/out/netgen_lo_div_supply_star.json" disabled
+LVS Done.

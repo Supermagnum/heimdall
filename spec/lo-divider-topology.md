@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted.** **VR_LO STOP (2026-12-02):** C-only LDO PM ≥ 60° PASS, but hard LO-enable step collapses; ≥ 10 µs I_div soft ramp (or other topology) for owner. **D7 ≤ 11.5 mA typical**. Band tops: UHF **0.33464** / VHF **1.07900** mm² [GDS].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted.** VR_LO soft ramp accepted; assembly PASS. **Divider supply star (2026-12-10):** tops apron pins unique LVS PASS; IR/Vmin PASS (worst **1.2312 V**); parent LVS/DRC FAIL. **D7 ≤ 11.5 mA typical**. Band tops: UHF **0.33465** / VHF **1.07907** mm² [GDS].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -738,3 +738,14 @@ I_q ≈ 60 µA; V_div_ss ≈ 1.239 V [SCH]. Hard LO-enable current step
 **collapses** the rail; nF Cout cannot restore PM ≥ 60° at light load.
 With I_div rise ≥ **10 µs**, Vmin during step ≈ **1.182 V ≥ 1.181** [SCH].
 **Owner:** accept soft ramp in afe_seq/`lo_bias`, or a different LDO topology.
+
+## 19. Divider supplies from VR_LO (2026-12-10) — WIP [GDS/SCH/HAND]
+
+Source: `analog/lo/layout/p274b/out/summary_stop_div_supply_star.txt`,
+`summary_ir_div_supply_star.txt`.
+
+Five domains (vbuf…vdd) starred from `vr_lo.vout` to both tops (west-apron
+pins). Tops unique LVS **PASS**. Route IR: worst domain Vmin **1.2312 V**
+(vhf/vdv ss/125) ≥ 1.181 **PASS** [HAND×SCH]. Parent `lo_div_supply_star`
+GDS **3.2286 mm²**; DRC M3.b + LVS pin/device mismatch **FAIL** [TOOL].
+P2.7.4d not run.
