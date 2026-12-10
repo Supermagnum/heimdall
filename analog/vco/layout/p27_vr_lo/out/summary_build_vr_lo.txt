@@ -1,7 +1,7 @@
 gds=/foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.gds
-area_mm2=0.1707
-bbox=(1.99,70.07;595.91,357.5)
-faces={'gnd': (298.95, 70.52)}
+area_mm2=0.1778
+bbox=(-0.01,70.07;598.91,366.9)
+faces={'gnd': (298.95, 70.52), 'vin': (0.2900000000000009, 234.28500000000003), 'vout': (357.315, 366.5), 'en_bp': (76.0, 111.44000000000001), 'en_bpb': (76.0, 99.72000000000001), 'nref0': (0.2900000000000009, 144.73)}
 LEAF_GAP_UM=10.0
-joined=gnd
+joined=gnd+vin+vout+enables+bias
 assembled_from_leaves=True

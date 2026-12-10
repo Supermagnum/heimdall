@@ -1,5 +1,5 @@
 LEAF_GAP_UM=10.0
-joined=gnd
+joined=gnd+vin+vout+enables+bias
 place amp=(80,120;529.93,239.13)
 place pass=(80,249.13;119.42,271.6)
 place cout=(80,281.6;265.9,357.5)
@@ -7,6 +7,6 @@ place rf=(539.93,229.23;578.14,250.03)
 place caps=(539.93,77.52;589.61,110)
 place ref=(27.93,121.79;70,173.41)
 place tg=(8.29,87.04;42.6,111.79)
-faces={'gnd': (298.95, 70.52)}
-bbox=(1.99,70.07;595.91,357.5)
-wrote /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.gds bbox=(1.99,70.07;595.91,357.5) area=0.1707 mm2
+faces={'gnd': (298.95, 70.52), 'vin': (0.2900000000000009, 234.28500000000003), 'vout': (357.315, 366.5), 'en_bp': (76.0, 111.44000000000001), 'en_bpb': (76.0, 99.72000000000001), 'nref0': (0.2900000000000009, 144.73)}
+bbox=(-0.01,70.07;598.91,366.9)
+wrote /foss/designs/analog/vco/layout/p27_vr_lo/out/vr_lo.gds bbox=(-0.01,70.07;598.91,366.9) area=0.1778 mm2

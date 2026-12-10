@@ -1375,6 +1375,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
+## 2026-12-10 — VR_LO assembly net groups (in progress)
+- Assembler takes `--until=` net group. Proven with DRC + guard + no named merges (opens OK until full join):
+  gnd → vin → vout → enables (0.1769 mm² [GDS]). Full unique LVS only required at last group.
+- gnd first merge was parent M3 through amp mid M3; fixed with south-gap exits and W/E trunks
+  (`summary_gnd_merge_cause.txt`).
+- Stopped at bias: `gnd|vref`. nref0 east-of-enables M2 is clear of tg en_bp; vref on M3 still meets the gnd M3
+  ladder (west trunk / south-gap horizontals / east trunk). Need a vref route that never shares M3 with gnd, or
+  move gnd off M3 where vref must run. `summary_bias_merge_cause.txt`.
+- Die re-total, tops/IR, P2.7.4d: not started.
+
 ## 2026-12-10 — VR_LO leaves on M2 faces; assembly
 - All VR_LO leaves on M2 faces accepted (f986d7c): DRC clean, KLayout LVS and netgen unique.
 - VR_LO assembly (b01153a, 0.1748 mm² [GDS]) not yet accepted: all-groups join merges most nets. Assembly continues one

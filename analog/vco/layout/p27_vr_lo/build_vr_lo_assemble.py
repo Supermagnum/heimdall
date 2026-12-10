@@ -293,68 +293,113 @@ class B(Base):
             )
 
         if self.has("vin"):
-            x_vin = min(ap["vin"][0], pp["vin"][0]) - 6.0
-            for pt in (ap["vin"], pp["vin"]):
+            # West trunk outside leaves; exit each face west then join.
+            x_vin = min(bb.left for bb, _ in self._placed.values()) - 6.0
+            for pt, bb in ((ap["vin"], bb_amp), (pp["vin"], bb_pass)):
                 self._m2_h(c, pt[0], x_vin, pt[1])
-                self._m2_v(c, x_vin, pt[1],
-                           0.5 * (ap["vin"][1] + pp["vin"][1]))
             vin_y = 0.5 * (ap["vin"][1] + pp["vin"][1])
+            self._m2_v(c, x_vin, ap["vin"][1], pp["vin"][1])
             self.pin_m2(c, x_vin - 2.0, vin_y, "vin")
             self._m2_h(c, x_vin - 2.0, x_vin, vin_y)
             self.faces["vin"] = (x_vin - 2.0, vin_y)
 
         if self.has("vout"):
-            y_vout = max(bb_cout.top, bb_pass.top, bb_rf.top) + 6.0
-            vouts = [pp["vout"], rp["vout"], kp["vout"], cp["vout"]]
-            for vx, vy in vouts:
-                self._m2_v(c, vx, vy, y_vout)
-            x_v0 = min(p[0] for p in vouts) - 2.0
-            x_v1 = max(p[0] for p in vouts) + 2.0
-            self._m2_h(c, x_v0, x_v1, y_vout)
-            vout_pin = (0.5 * (x_v0 + x_v1), y_vout + 3.0)
+            # North spine above every leaf — no vertical through cells.
+            y_vout = max(bb.top for bb, _ in self._placed.values()) + 6.0
+            x_e = max(bb.right for bb, _ in self._placed.values()) + 6.0
+            vouts = [
+                (pp["vout"], bb_pass), (rp["vout"], bb_rf),
+                (kp["vout"], bb_caps), (cp["vout"], bb_cout),
+            ]
+            for (vx, vy), bb in vouts:
+                # Exit north of this leaf into free space, then to spine.
+                y_gap = bb.top + 0.5 * LEAF_GAP_UM
+                y_gap = min(y_gap, y_vout)
+                self._m2_v(c, vx, vy, y_gap)
+                trunk = x_e if vx >= 0.5 * (bb_amp.left + bb_amp.right) else vx
+                if trunk == x_e:
+                    self._m2_h(c, vx, x_e, y_gap)
+                    self._m2_v(c, x_e, y_gap, y_vout)
+                else:
+                    self._m2_v(c, vx, y_gap, y_vout)
+            self._m2_h(c, min(p[0] for p, _ in vouts), x_e, y_vout)
+            vout_pin = (0.5 * (min(p[0] for p, _ in vouts) + x_e),
+                        y_vout + 3.0)
             self._m2_v(c, vout_pin[0], y_vout, vout_pin[1])
             self.pin_m2(c, vout_pin[0], vout_pin[1], "vout")
             self.faces["vout"] = vout_pin
 
         if self.has("enables"):
-            en_x = max(bb_tg.right, bb_ref.right, bb_amp.left) + 8.0
+            # East of tg only — stay in the gap west of amp, not through amp.
+            en_x = min(bb_amp.left, bb_pass.left) - 4.0
+            en_x = max(en_x, max(bb_tg.right, bb_ref.right) + 2.0)
             for name in ("en_bp", "en_bpb"):
                 self._m2_h(c, tp[name][0], en_x, tp[name][1])
-                self.pin_m2(c, en_x + 2.0, tp[name][1], name)
-                self._m2_h(c, en_x, en_x + 2.0, tp[name][1])
-                self.faces[name] = (en_x + 2.0, tp[name][1])
+                self.pin_m2(c, en_x, tp[name][1], name)
+                self.faces[name] = (en_x, tp[name][1])
 
         if self.has("bias"):
-            self._gap_stub_m2(c, tp["nref0"], ep["nref0"])
+            # tg and ref overlap in X; only a Y-gap. Never vertical inside tg
+            # X-span or across parent en_bp stub (en_bp|nref0|vref) [TOOL].
+            # Exit east past enables pins, jog in the Y-gap, then to ref.
+            en_xmax = max(
+                self.faces.get("en_bp", (bb_tg.right,))[0],
+                self.faces.get("en_bpb", (bb_tg.right,))[0],
+                bb_tg.right,
+            )
+            x_east_tg = en_xmax + 4.0
+            # Stay above tg and clear of ref's gnd south-gap M3 (that shorted
+            # gnd|vref when both used mid-gap Y) [TOOL net tracer].
+            y_gap_tr = bb_tg.top + 2.0
+            assert y_gap_tr < bb_ref.bottom - 0.5 * LEAF_GAP_UM - 1.0
+            x_w = bb_tg.left - 4.0
+            # nref0 — horizontal at face Y (below en_bp bus) past en stubs
+            self._m2_h(c, tp["nref0"][0], x_east_tg, tp["nref0"][1])
+            self._m2_v(c, x_east_tg, tp["nref0"][1], y_gap_tr)
+            self._m2_h(c, x_east_tg, ep["nref0"][0], y_gap_tr)
+            self._m2_v(c, ep["nref0"][0], y_gap_tr, ep["nref0"][1])
             nref_x = min(bb_ref.left, bb_tg.left) - 6.0
             self._m2_h(c, ep["nref0"][0], nref_x, ep["nref0"][1])
             self.pin_m2(c, nref_x - 2.0, ep["nref0"][1], "nref0")
             self._m2_h(c, nref_x - 2.0, nref_x, ep["nref0"][1])
             self.faces["nref0"] = (nref_x - 2.0, ep["nref0"][1])
 
-            self._gap_stub_m2(c, tp["vref"], ep["vref"])
+            # vref on M3: east past every leaf (and past gnd east trunk) at
+            # face Y, then north — never beside the gnd west trunk (that
+            # ladder shorted gnd|vref) [TOOL net tracer].
+            x_gnd_e = max(bb.right for bb, _ in self._placed.values()) + 6.0
+            x_ve = x_gnd_e + 3.0
+            y_above = max(bb_ref.top, bb_amp.top) + 4.0
+            self._via23_at(c, vs23, tp["vref"][0], tp["vref"][1])
+            self._m3_h(c, tp["vref"][0], x_ve, tp["vref"][1])
+            self._m3_v(c, x_ve, tp["vref"][1], y_above)
             self._via23_at(c, vs23, ep["vref"][0], ep["vref"][1])
+            self._m3_v(c, ep["vref"][0], ep["vref"][1], y_above)
+            self._m3_h(c, ep["vref"][0], x_ve, y_above)
+            x_ae = bb_amp.right + 4.0
             self._via23_at(c, vs23, ap["vref"][0], ap["vref"][1])
-            y_v = max(ep["vref"][1], ap["vref"][1]) + 4.0
-            self._m3_v(c, ep["vref"][0], ep["vref"][1], y_v)
-            self._m3_v(c, ap["vref"][0], ap["vref"][1], y_v)
-            self._m3_h(c, ep["vref"][0], ap["vref"][0], y_v)
+            self._m3_h(c, ap["vref"][0], x_ae, ap["vref"][1])
+            self._m3_v(c, x_ae, ap["vref"][1], y_above)
+            self._m3_h(c, x_ae, x_ve, y_above)
+            open(os.path.join(OUT, "summary_bias_merge_cause.txt"), "w").write(
+                "cause=M2 through tg en_bp; M3 beside gnd west trunk; "
+                "fix=nref0 east M2 + vref M3 east of gnd trunk then "
+                "above [TOOL net tracer]\n"
+            )
 
         if self.has("amp"):
             self._gap_stub_m2(c, ap["vg"], pp["vg"])
             self._gap_stub_m2(c, ap["ncg"], kp["ncg"])
-            # mid amp↔rf (caps mid in feedback/caps)
             self._gap_stub_m2(c, ap["mid"], rp["mid"])
 
         if self.has("feedback"):
-            # rf already mid-joined in amp; ensure mid spine to caps
-            mid_meet_x = max(ap["mid"][0], rp["mid"][0]) + 3.0
-            self._m2_h(c, ap["mid"][0], mid_meet_x, ap["mid"][1])
-            self._m2_v(c, mid_meet_x, ap["mid"][1], kp["mid"][1])
-            self._m2_h(c, mid_meet_x, kp["mid"][0], kp["mid"][1])
+            # mid spine in the east gap (right of amp / left of caps-rf)
+            x_gap = 0.5 * (bb_amp.right + min(bb_rf.left, bb_caps.left))
+            self._m2_h(c, ap["mid"][0], x_gap, ap["mid"][1])
+            self._m2_v(c, x_gap, ap["mid"][1], kp["mid"][1])
+            self._m2_h(c, x_gap, kp["mid"][0], kp["mid"][1])
 
         if self.has("caps"):
-            # caps/cout already on vout/gnd/ncg joins above; no extra metal
             pass
 
         assert self._parent_via12 == 0

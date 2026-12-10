@@ -1,40 +1,40 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 10/12/2026 14:16
+* Extracted by KLayout with SG13G2 LVS runset on : 10/12/2026 14:33
 
-.SUBCKT vr_lo SUB gnd
-M$1 \$10 \$13 \$5 gnd sg13_lv_nmos L=0.13u W=10u AS=2.275p AD=2.275p PS=14.32u
-+ PD=14.32u rfmode=0
-M$5 \$17 \$17 gnd gnd sg13_lv_nmos L=2u W=4u AS=1.06p AD=1.06p PS=7.06u
-+ PD=7.06u rfmode=0
-M$7 \$26 \$17 gnd gnd sg13_lv_nmos L=2u W=8u AS=2.12p AD=2.12p PS=13.06u
-+ PD=13.06u rfmode=0
-M$9 \$28 \$32 \$26 gnd sg13_lv_nmos L=2u W=400u AS=76.75p AD=76.75p PS=435.7u
-+ PD=435.7u rfmode=0
-M$89 \$29 \$27 \$26 gnd sg13_lv_nmos L=2u W=400u AS=76.75p AD=76.75p PS=435.7u
-+ PD=435.7u rfmode=0
-M$169 \$10 \$14 \$5 \$5 sg13_lv_pmos L=0.13u W=10u AS=2.275p AD=2.275p
-+ PS=14.32u PD=14.32u rfmode=0
-M$173 \$17 \$27 \$34 \$34 sg13_lv_pmos L=1u W=40u AS=9.1p AD=9.1p PS=51.82u
+.SUBCKT vr_lo SUB en_bp en_bpb gnd|vref nref0 vin vout
+M$1 nref0 en_bp gnd|vref gnd|vref sg13_lv_nmos L=0.13u W=10u AS=2.275p
++ AD=2.275p PS=14.32u PD=14.32u rfmode=0
+M$5 \$14 \$14 gnd|vref gnd|vref sg13_lv_nmos L=2u W=4u AS=1.06p AD=1.06p
++ PS=7.06u PD=7.06u rfmode=0
+M$7 \$22 \$14 gnd|vref gnd|vref sg13_lv_nmos L=2u W=8u AS=2.12p AD=2.12p
++ PS=13.06u PD=13.06u rfmode=0
+M$9 \$23 \$27 \$22 gnd|vref sg13_lv_nmos L=2u W=400u AS=76.75p AD=76.75p
++ PS=435.7u PD=435.7u rfmode=0
+M$89 \$24 gnd|vref \$22 gnd|vref sg13_lv_nmos L=2u W=400u AS=76.75p AD=76.75p
++ PS=435.7u PD=435.7u rfmode=0
+M$169 nref0 en_bpb gnd|vref gnd|vref sg13_lv_pmos L=0.13u W=10u AS=2.275p
++ AD=2.275p PS=14.32u PD=14.32u rfmode=0
+M$173 \$14 gnd|vref vin vin sg13_lv_pmos L=1u W=40u AS=9.1p AD=9.1p PS=51.82u
 + PD=51.82u rfmode=0
-M$177 \$28 \$28 \$34 \$34 sg13_lv_pmos L=2u W=200u AS=39.2p AD=39.2p PS=217.8u
+M$177 \$23 \$23 vin vin sg13_lv_pmos L=2u W=200u AS=39.2p AD=39.2p PS=217.8u
 + PD=217.8u rfmode=0
-M$202 \$29 \$28 \$34 \$34 sg13_lv_pmos L=2u W=200u AS=39.2p AD=39.2p PS=217.8u
+M$202 \$24 \$23 vin vin sg13_lv_pmos L=2u W=200u AS=39.2p AD=39.2p PS=217.8u
 + PD=217.8u rfmode=0
-M$227 \$44 \$49 \$45 \$45 sg13_lv_pmos L=0.13u W=200u AS=38.75p AD=38.75p
+M$227 vout \$41 vin vin sg13_lv_pmos L=0.13u W=200u AS=38.75p AD=38.75p
 + PS=220.5u PD=220.5u rfmode=0
-R$267 \$22 \$16 gnd rhigh w=0.5u l=21.595u ps=0.18u b=16 m=1
-R$268 \$33 \$29 gnd rhigh w=0.5u l=10u ps=0u b=0 m=1
-R$269 gnd \$41 gnd rhigh w=0.5u l=9.27u ps=0.18u b=16 m=1
-C$271 \$2 \$3 cap_cmim w=8.1u l=8.1u A=65.61p P=32.4u m=1
-C$272 \$4 gnd cap_cmim w=14.08u l=14.08u A=198.2464p P=56.32u m=1
-C$273 \$16 gnd cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
-C$274 \$50 SUB sg13_moscap_n w=30u l=30u
-C$275 \$50 SUB sg13_moscap_n w=30u l=30u
-C$276 \$50 SUB sg13_moscap_n w=30u l=30u
-C$277 \$50 SUB sg13_moscap_n w=30u l=30u
-C$278 \$50 SUB sg13_moscap_n w=30u l=30u
-C$279 \$50 SUB sg13_moscap_n w=30u l=30u
-C$280 \$50 SUB sg13_moscap_n w=30u l=30u
-C$281 \$50 SUB sg13_moscap_n w=30u l=30u
-C$282 \$50 SUB sg13_moscap_n w=30u l=30u
-C$283 \$50 SUB sg13_moscap_n w=30u l=30u
+R$267 nref0 gnd|vref gnd|vref rhigh w=0.5u l=21.595u ps=0.18u b=16 m=1
+R$268 \$28 \$24 gnd|vref rhigh w=0.5u l=10u ps=0u b=0 m=1
+R$270 gnd|vref vout gnd|vref rhigh w=0.5u l=9.27u ps=0.18u b=16 m=1
+C$271 vout \$2 cap_cmim w=8.1u l=8.1u A=65.61p P=32.4u m=1
+C$272 \$3 gnd|vref cap_cmim w=14.08u l=14.08u A=198.2464p P=56.32u m=1
+C$273 gnd|vref gnd|vref cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$274 vout SUB sg13_moscap_n w=30u l=30u
+C$275 vout SUB sg13_moscap_n w=30u l=30u
+C$276 vout SUB sg13_moscap_n w=30u l=30u
+C$277 vout SUB sg13_moscap_n w=30u l=30u
+C$278 vout SUB sg13_moscap_n w=30u l=30u
+C$279 vout SUB sg13_moscap_n w=30u l=30u
+C$280 vout SUB sg13_moscap_n w=30u l=30u
+C$281 vout SUB sg13_moscap_n w=30u l=30u
+C$282 vout SUB sg13_moscap_n w=30u l=30u
+C$283 vout SUB sg13_moscap_n w=30u l=30u
 .ENDS vr_lo
