@@ -1,10 +1,11 @@
 ** sch_path: /foss/designs/analog/vco/sch/vr_lo_tg.sch
-**.subckt vr_lo_tg nref0 vref en_bp en_bpb
+**.subckt vr_lo_tg nref0 vref en_bp en_bpb gnd
 *.iopin nref0
 *.iopin vref
 *.iopin en_bp
 *.iopin en_bpb
-Xmn_bp nref0 en_bp vref vref sg13_lv_nmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
+*.iopin gnd
+Xmn_bp nref0 en_bp vref gnd sg13_lv_nmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
 Xmp_bp nref0 en_bpb vref vref sg13_lv_pmos w=10.0u l=0.13u ng=4 m=1 mm_ok=1
 **.ends
 .end

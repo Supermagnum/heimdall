@@ -15,7 +15,7 @@ model isource isource
 
 rref (nref0 vref 0) rhigh w=0.500u l=21.595u b=16 ps=0.180u
 cref (vref 0) capacitor c=5e-11
-mn_bp (nref0 en_bp vref vref) sg13_lv_nmos w=10.0u l=0.13u ng=4
+mn_bp (nref0 en_bp vref 0) sg13_lv_nmos w=10.0u l=0.13u ng=4
 mp_bp (nref0 en_bpb vref vref) sg13_lv_pmos w=10.0u l=0.13u ng=4
 mp (vout vg vin vin) sg13_lv_pmos w=200u l=0.13u ng=40
 rf1 (vout mid 0) rhigh w=0.500u l=8.061u b=16
@@ -24,10 +24,10 @@ cfb (vout mid) capacitor c=1e-10
 ib (vin nb) isource dc=6e-05
 mb (nb nb 0 0) sg13_lv_nmos w=4u l=2u ng=2
 mt (t nb 0 0) sg13_lv_nmos w=8u l=2u ng=2
-m1 (d1 mid t 0) sg13_lv_nmos w=400.0u l=2u ng=80
-m2 (vg vref t 0) sg13_lv_nmos w=400.0u l=2u ng=80
-m3 (d1 d1 vin vin) sg13_lv_pmos w=200.0u l=2u ng=25
-m4 (vg d1 vin vin) sg13_lv_pmos w=200.0u l=2u ng=25
+m1 (d1 mid t 0) sg13_lv_nmos w=400u l=2u ng=80
+m2 (vg vref t 0) sg13_lv_nmos w=400u l=2u ng=80
+m3 (d1 d1 vin vin) sg13_lv_pmos w=200u l=2u ng=25
+m4 (vg d1 vin vin) sg13_lv_pmos w=200u l=2u ng=25
 rz (vg ncg) resistor r=250.0
 cg (ncg 0) capacitor c=3e-10
 xout0 (vout 0) sg13_moscap_n w=30.000u l=30.000u m=1

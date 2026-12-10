@@ -517,6 +517,8 @@ def gen_vr_lo_tg(params=None):
     """Enable / CMOS transmission-gate bypass of Rref [decisions 2026-12-10].
 
     gnd face pin ties the leaf p+ ring (mn_bp substrate taps) [HAND].
+    NMOS bulk = gnd (substrate); PMOS bulk = vref (NW/source)
+    [decisions 2026-12-10 VR_LO leaves].
     """
     sw_w, sw_l, sw_ng = 10.0, 0.13, 4
     ports = ("nref0", "vref", "en_bp", "en_bpb", "gnd")
@@ -524,7 +526,7 @@ def gen_vr_lo_tg(params=None):
     for port in ports:
         sch.iopin(port)
     sch.title("vr_lo_tg")
-    sch.nmos("mn_bp", "nref0", "en_bp", "vref", "vref",
+    sch.nmos("mn_bp", "nref0", "en_bp", "vref", "gnd",
              f"{sw_w}u", f"{sw_l}u", sw_ng)
     sch.pmos("mp_bp", "nref0", "en_bpb", "vref", "vref",
              f"{sw_w}u", f"{sw_l}u", sw_ng)
@@ -652,7 +654,7 @@ def gen_vr_lo_flat_accepted(params=None):
         w=p["rref_w"], l=p["rref_l"], bends=int(p["rref_bends"]),
         ps=p["rref_ps"])
     sch.capa("cref", "vref", "gnd", p["cref"])
-    sch.nmos("mn_bp", "nref0", "en_bp", "vref", "vref",
+    sch.nmos("mn_bp", "nref0", "en_bp", "vref", "gnd",
              f"{sw_w}u", f"{sw_l}u", sw_ng)
     sch.pmos("mp_bp", "nref0", "en_bpb", "vref", "vref",
              f"{sw_w}u", f"{sw_l}u", sw_ng)

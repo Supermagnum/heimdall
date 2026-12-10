@@ -5,15 +5,15 @@ Bypass: CMOS TG 10.0u/0.13u ng=4; REF_BYPASS_CYCLES=36 → T_bp=1.00 µs @ 36 MH
 
 ## 1) Cref charge with TG closed [SCH]
 
-Cref 0 → 99% of 0.6275 V through TG: **10.10 ns** [SCH]
+Cref 0 → 99% of 0.6275 V through TG: **10.57 ns** [SCH]
 Without bypass: ~5τ ≈ 250 µs [HAND].
 Bypass window T_bp=1.00 µs ≫ charge time [RTL+SCH].
 
 ## 2) Reference step when TG opens (kick) [SCH]
 
 Vout before open=1.2553 V; after settle=1.2558 V [SCH]
-Kick |ΔVout| in 5 µs after open: **0.191 mV** [SCH]
-Kick |ΔVref| in 5 µs after open: **0.168 mV** [SCH]
+Kick |ΔVout| in 5 µs after open: **0.218 mV** [SCH]
+Kick |ΔVref| in 5 µs after open: **0.191 mV** [SCH]
 
 ## 3) Noise with bypass open (tt) [SCH]
 
@@ -30,18 +30,40 @@ Vout=1.2505 V; S_v @ 1 MHz = **6.67 nV/√Hz** (expect ≈ 6.7) [SCH]
 ## 5) Wake [MODEL+SCH]
 
 Ref bypass T_bp=1.00 µs (parallel with VCO bias bypass) ≪ prior wake 128–149 µs → still ≤ 150 µs [MODEL].
-Cref charge 10.10 ns [SCH]; open kick 0.191 mV [SCH].
+Cref charge 10.57 ns [SCH]; open kick 0.218 mV [SCH].
+
+## 6) TG off-leakage into filtered vref (ss/ff, 125 °C) [SCH]
+
+### 6a) Isolated TG pin current (both ends @ VREF) [SCH]
+
+| corner | I_vref_nA |
+|---|---:|
+| ss125 | 0.0146 |
+| ff125 | 0.2020 |
+
+### 6b) Full LDO after bypass opens (sequencer path) [SCH]
+
+Start TG closed, open at T_bp (as afe_seq); settle V_LO; noise with TG open. Direct OP with TG already open fails at ss125 when NMOS bulk=gnd [SCH].
+
+| corner | Vout_tr | S_v@1MHz nV/√Hz | |Vout-V_LO| mV |
+|---|---:|---:|---:|
+| tt27 | 1.2575 | 6.98 | 2.505 |
+| ss125 | 1.2567 | 10.78 | 1.714 |
+| ff125 | 1.2780 | 10.45 | 23.042 |
+
+NMOS bulk=gnd: |I_vref| ≤ 0.2 nA isolated (6a); after bypass-open settle, V_LO and noise as in 6b [SCH]. tt noise unchanged 6.67 nV/√Hz (section 3) [SCH]. Finding: DC OP with TG already open fails at ss125 with bulk=gnd; sequencer path (closed→open) regulates [SCH].
 
 # Gate
 
 | Check | Result |
 |---|---|
-| Cref charge ≪ T_bp | PASS (10.10 ns vs T_bp=1.00 µs) |
-| Open kick < 50 mV | PASS (ΔVout=0.191 mV, ΔVref=0.168 mV) |
+| Cref charge ≪ T_bp | PASS (10.57 ns vs T_bp=1.00 µs) |
+| Open kick < 50 mV | PASS (ΔVout=0.218 mV, ΔVref=0.191 mV) |
 | Ramp V_div ≥ 1.181 | PASS (worst 1.2422) |
 | Noise still ≈ 6.7 nV | PASS (6.67) |
 | Wake ≤ 150 µs | PASS [MODEL] |
 | afe_seq en_vr_lo_ref_bp | present [RTL] (REF_BYPASS_CYCLES=36) |
+| Off-leakage ss/ff 125 °C | PASS (|I_vref|<10 nA; |Vout-V_LO|<50 mV after bypass) |
 
 GATE=PASS
 

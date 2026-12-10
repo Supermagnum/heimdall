@@ -269,8 +269,8 @@ class B(Base):
         return gds, area, bb
 
     def write_spice(self):
-        # NMOS bulk is substrate→gnd in extract (sch B=vref is soft intent);
-        # PMOS bulk = vref. Combined W=10 (= ng=4 × 2.5) [TOOL].
+        # NMOS bulk = gnd (substrate); PMOS bulk = vref
+        # [decisions 2026-12-10 VR_LO leaves]. Combined W=10 (= ng=4 × 2.5) [TOOL].
         text = """* vr_lo_tg leaf [SCH mn_bp + mp_bp]
 .subckt vr_lo_tg en_bp en_bpb gnd nref0 vref
 Mmn_bp nref0 en_bp vref gnd sg13_lv_nmos w=10u l=0.13u m=1

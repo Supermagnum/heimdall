@@ -25,8 +25,8 @@ N -20 0 -20 0 {lab=en_bp}
 C {devices/lab_pin.sym} -20 0 0 1 {name=p2 sig_type=std_logic lab=en_bp}
 N 20 30 20 30 {lab=vref}
 C {devices/lab_pin.sym} 20 30 0 0 {name=p3 sig_type=std_logic lab=vref}
-N 20 0 20 0 {lab=vref}
-C {devices/lab_pin.sym} 20 0 0 0 {name=p4 sig_type=std_logic lab=vref}
+N 20 0 20 0 {lab=gnd}
+C {devices/lab_pin.sym} 20 0 0 0 {name=p4 sig_type=std_logic lab=gnd}
 C {sg13g2_pr/sg13_lv_pmos.sym} 220 0 0 0 {name=mp_bp
 w=10.0u
 l=0.13u

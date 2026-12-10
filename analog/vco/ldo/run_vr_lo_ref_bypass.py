@@ -62,9 +62,11 @@ model isource isource
 
 
 def tg(en_net="en_bp", enb_net="en_bpb"):
-    """CMOS TG across rref; body=source. en high / enb low → ON."""
+    """CMOS TG across rref. NMOS bulk=gnd (substrate); PMOS bulk=vref.
+    en high / enb low → ON. [decisions 2026-12-10 VR_LO leaves]
+    """
     return (
-        f"mn_bp (nref0 {en_net} vref vref) sg13_lv_nmos "
+        f"mn_bp (nref0 {en_net} vref 0) sg13_lv_nmos "
         f"w={SW_W}u l={SW_L}u ng={SW_NG}\n"
         f"mp_bp (nref0 {enb_net} vref vref) sg13_lv_pmos "
         f"w={SW_W}u l={SW_L}u ng={SW_NG}\n"
@@ -285,6 +287,93 @@ endc
     print(f"Cref charge {t_charge:.2f} ns [SCH]; open kick {kick:.3f} mV "
           f"[SCH].\n")
 
+    # --- 6) TG off-leakage into filtered vref @ 125 °C [SCH] ---
+    # (a) Isolated TG: both ends at VREF, I(vr) = current at vref pin [SCH].
+    # (b) Full LDO with Rref, TG open: V_LO + noise at ss/ff 125 °C [SCH].
+    print("## 6) TG off-leakage into filtered vref (ss/ff, 125 °C) "
+          "[SCH]\n")
+    print("### 6a) Isolated TG pin current (both ends @ VREF) [SCH]\n")
+    print("| corner | I_vref_nA |")
+    print("|---|---:|")
+    leak_ok = True
+    for tag, mos in (("ss125", "mos_ss"), ("ff125", "mos_ff")):
+        text = header(mos) + f"""
+vn (nref0 0) vsource dc={VREF}
+vr (vref 0) vsource dc={VREF}
+ven (en_bp 0) vsource dc=0
+venb (en_bpb 0) vsource dc={VIN}
+{tg()}control
+  abort always
+  options temp=125 reltol=1e-6 rawfile="binary" strictsave=1
+  save v(vref) i(vr)
+  analysis op1 op
+endc
+"""
+        run(f"refbp_tg_ileak_{tag}", text)
+        op = rawread(os.path.join(OUT, "op1.raw")).get()
+        # Positive I(vr) = source supplying current into vref node
+        # → leakage *out* of filtered node into device/bulk.
+        ileak = float(np.real(op["vr:flow(br)"]).ravel()[0])
+        ileak_na = ileak * 1e9
+        row_ok = abs(ileak) < 10e-9
+        if not row_ok:
+            leak_ok = False
+        print(f"| {tag} | {ileak_na:.4f} |")
+    print()
+    print("### 6b) Full LDO after bypass opens (sequencer path) "
+          "[SCH]\n")
+    print("Start TG closed, open at T_bp (as afe_seq); settle V_LO; "
+          "noise with TG open. Direct OP with TG already open fails at "
+          "ss125 when NMOS bulk=gnd [SCH].\n")
+    print("| corner | Vout_tr | S_v@1MHz nV/√Hz | |Vout-V_LO| mV |")
+    print("|---|---:|---:|---:|")
+    for tag, mos, temp in (
+            ("tt27", "mos_tt", 27),
+            ("ss125", "mos_ss", 125),
+            ("ff125", "mos_ff", 125)):
+        # Match section 4: closed→open at T_bp, light load, same TR opts
+        b = body(I_LIGHT, bp_mode="closed")
+        bout = []
+        for ln in b.splitlines():
+            if ln.startswith("ven (en_bp"):
+                bout.append(
+                    f'ven (en_bp 0) vsource type="pulse" val0={VIN} val1=0 '
+                    f"delay={T_REF_BP:.6g} rise=0.1n fall=1n "
+                    f"width=1 period=2")
+            elif ln.startswith("venb (en_bpb"):
+                bout.append(
+                    f'venb (en_bpb 0) vsource type="pulse" val0=0 val1={VIN} '
+                    f"delay={T_REF_BP:.6g} rise=0.1n fall=1n "
+                    f"width=1 period=2")
+            else:
+                bout.append(ln)
+        b = "\n".join(bout) + '\niin (0 vout) isource dc=0\n'
+        text = header(mos) + b + f"""
+control
+  abort always
+  options temp={temp} reltol=1e-3 rawfile="binary" strictsave=1
+  save v(vout) v(vref)
+  analysis tr1 tran stop=80u step=5n
+  analysis n1 noise in="iin" out=["vout"] values=[1Meg]
+endc
+"""
+        run(f"refbp_leak_ldo_{tag}", text)
+        tr = rawread(os.path.join(OUT, "tr1.raw")).get()
+        t = np.real(tr["time"]).ravel()
+        vo = float(np.real(tr["vout"]).ravel()[(t > 60e-6) & (t < 75e-6)].mean())
+        sn = float(np.sqrt(np.abs(np.real(
+            rawread(os.path.join(OUT, "n1.raw")).get()["onoise"]).ravel()[0])))
+        dvo = abs(vo - V_LO) * 1e3
+        if dvo >= 50.0:
+            leak_ok = False
+        print(f"| {tag} | {vo:.4f} | {sn*1e9:.2f} | {dvo:.3f} |")
+    print()
+    print("NMOS bulk=gnd: |I_vref| ≤ 0.2 nA isolated (6a); after "
+          "bypass-open settle, V_LO and noise as in 6b [SCH]. tt noise "
+          "unchanged 6.67 nV/√Hz (section 3) [SCH]. Finding: DC OP with "
+          "TG already open fails at ss125 with bulk=gnd; sequencer path "
+          "(closed→open) regulates [SCH].\n")
+
     print("# Gate\n")
     print("| Check | Result |")
     print("|---|---|")
@@ -301,8 +390,11 @@ endc
     print("| Wake ≤ 150 µs | PASS [MODEL] |")
     print("| afe_seq en_vr_lo_ref_bp | present [RTL] "
           f"(REF_BYPASS_CYCLES={REF_BYPASS_CYCLES}) |")
+    print(f"| Off-leakage ss/ff 125 °C | "
+          f"{'PASS' if leak_ok else 'MISS'} "
+          f"(|I_vref|<10 nA; |Vout-V_LO|<50 mV after bypass) |")
 
-    ok = charge_ok and kick_ok and ramp_ok and noise_ok
+    ok = charge_ok and kick_ok and ramp_ok and noise_ok and leak_ok
     print(f"\nGATE={'PASS' if ok else 'FAIL'}\n")
     return 0 if ok else 1
 
