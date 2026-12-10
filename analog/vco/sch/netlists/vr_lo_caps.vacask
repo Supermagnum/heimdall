@@ -1,0 +1,17 @@
+parameters title="vr_lo_caps"
+include "sg13g2_vacask_common.lib"
+include "cornerMOSlv.lib" section=mos_tt
+include "cornerMOShv.lib" section=mos_tt
+include "cornerCAP.lib" section=cap_typ
+include "cornerMOSCAP.lib" section=moscap_tt
+load "resistor.osdi"
+load "capacitor.osdi"
+load "inductor.osdi"
+model resistor resistor
+model capacitor capacitor
+model inductor inductor
+model vsource vsource
+model isource isource
+
+cfb (vout mid) capacitor c=1e-10
+cg (ncg 0) capacitor c=3e-10

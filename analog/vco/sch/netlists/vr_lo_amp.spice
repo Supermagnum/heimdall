@@ -1,0 +1,18 @@
+** sch_path: /foss/designs/analog/vco/sch/vr_lo_amp.sch
+**.subckt vr_lo_amp vin mid vref vg ncg gnd
+*.iopin vin
+*.iopin mid
+*.iopin vref
+*.iopin vg
+*.iopin ncg
+*.iopin gnd
+ib vin nb 6e-05
+Xmb nb nb gnd gnd sg13_lv_nmos w=4u l=2u ng=2 m=1 mm_ok=1
+Xmt t nb gnd gnd sg13_lv_nmos w=8u l=2u ng=2 m=1 mm_ok=1
+Xm1 d1 mid t gnd sg13_lv_nmos w=400.0u l=2u ng=80 m=1 mm_ok=1
+Xm2 vg vref t gnd sg13_lv_nmos w=400.0u l=2u ng=80 m=1 mm_ok=1
+Xm3 d1 d1 vin vin sg13_lv_pmos w=200.0u l=2u ng=25 m=1 mm_ok=1
+Xm4 vg d1 vin vin sg13_lv_pmos w=200.0u l=2u ng=25 m=1 mm_ok=1
+rz vg ncg 250.0
+**.ends
+.end

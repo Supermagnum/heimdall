@@ -1,0 +1,9 @@
+** sch_path: /foss/designs/analog/vco/sch/vr_lo_ref.sch
+**.subckt vr_lo_ref nref0 vref gnd
+*.iopin nref0
+*.iopin vref
+*.iopin gnd
+rref nref0 vref 1000000.0
+cref vref gnd 5e-11
+**.ends
+.end

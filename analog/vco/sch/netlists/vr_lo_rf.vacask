@@ -1,0 +1,17 @@
+parameters title="vr_lo_rf"
+include "sg13g2_vacask_common.lib"
+include "cornerMOSlv.lib" section=mos_tt
+include "cornerMOShv.lib" section=mos_tt
+include "cornerCAP.lib" section=cap_typ
+include "cornerMOSCAP.lib" section=moscap_tt
+load "resistor.osdi"
+load "capacitor.osdi"
+load "inductor.osdi"
+model resistor resistor
+model capacitor capacitor
+model inductor inductor
+model vsource vsource
+model isource isource
+
+rf1 (vout mid 0) rhigh w=0.500u l=8.061u b=16
+rf2 (mid 0 0) rhigh w=0.500u l=8.061u b=16

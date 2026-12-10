@@ -1368,6 +1368,14 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   [HAND]. Divider compaction slack (UHF ≈ 0.20, VHF ≈ 0.42 mm²) kept in reserve. VCO and divider
   placement coordinates recorded.
 
+## 2026-12-10 — VR_LO rebuilt from leaf cells
+- NMOS substrate taps are tied to gnd in metal (no reliance on substrate soft-connect). Same-net M2 pad merges are
+  allowed to clear M2.b; DRC is not waived.
+- VR_LO is rebuilt from proven leaf cells with pins on faces and gap stubs only: pass device, error amplifier,
+  reference filter + bypass, enable / transmission gates, feedback resistors (rf1 serpentine, rf2), Cfb / Cg / cref
+  capacitors, vr_lo_cout. Each leaf has its own p+ ring tied to its gnd face pin. Schematic unchanged, split into
+  matching leaf schematics; pin plan written first.
+
 ## 2026-12-10 — Substrate alias for LVS
 - vr_lo_cout accepted (35f69f9): DRC, KLayout LVS, netgen, 10 / 10 fingers; 113.9 pF at V_LO [PDK]; 0.0141 mm² [GDS].
 - LVS maps the substrate net (SUB) to gnd in the shared setup, identically in KLayout and netgen, only where the layout

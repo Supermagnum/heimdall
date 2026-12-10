@@ -1,0 +1,107 @@
+# VR_LO leaf pin plan — written first [decisions 2026-12-10]
+# Latch method: pins on faces, gap stubs only, no parent M1 into child,
+# each leaf own p+ ring tied to its gnd face pin; channel supplies.
+# Source tags: [HAND] plan; [SCH] ports from leaf schematics.
+
+## Placement (parent origin = SW of assembly bbox) [HAND]
+
+  N
+  ^
+  |  [vr_lo_cout]           vout N / gnd S
+  |  [vr_lo_pass]           vin W / vout E / vg S
+  |  [vr_lo_amp]            mid/vref/vg E / vin W / ncg S / gnd S
+  |  [vr_lo_rf]             vout N / mid E / gnd S
+  |  [vr_lo_caps]           vout/mid/ncg N / gnd S
+  |  [vr_lo_ref]            nref0 W / vref E / gnd S
+  |  [vr_lo_tg]             nref0/vref N / en_bp en_bpb E
+  +-----------------------------> E
+
+Order of net-group joins (parent gap stubs): gnd → supplies (vin) → enables
+→ bias/ref (nref0, vref) → error amp (mid, vg, ncg) → pass → feedback → caps.
+
+## Leaf ports and face / layer [SCH]+[HAND]
+
+### vr_lo_pass  devices: mp
+| net  | face | layer | note |
+|------|------|-------|------|
+| vin  | W    | M2    | supply channel |
+| vout | E    | M2    | to cout / rf / top |
+| vg   | S    | M1    | from amp m4 drain |
+
+Guard: p+ ring → gnd face (S or W spur); parent supplies vin only. [HAND]
+
+### vr_lo_amp  devices: ib(→mpib in fab), mb, mt, m1, m2, m3, m4, rz
+| net  | face | layer | note |
+|------|------|-------|------|
+| vin  | W    | M2    | with m3/m4 sources |
+| mid  | E    | M1    | to rf / cfb / m1 gate |
+| vref | E    | M1    | to ref / tg / m2 gate |
+| vg   | E    | M1    | to pass / rz |
+| ncg  | S    | M1    | to Cg |
+| gnd  | S    | M1    | ring tie |
+
+Internal nets nb, t, d1 stay inside leaf. [SCH]
+
+### vr_lo_ref  devices: rref, cref  (reference filter + bypass C)
+| net   | face | layer | note |
+|-------|------|-------|------|
+| nref0 | W    | M1    | top port / TG |
+| vref  | E    | M1    | to TG / amp / cref |
+| gnd   | S    | M1    | ring + cref bottom |
+
+### vr_lo_tg  devices: mn_bp, mp_bp  (enable / TG bypass of Rref)
+| net    | face | layer | note |
+|--------|------|-------|------|
+| nref0  | N    | M1    | abut / stub to ref |
+| vref   | N    | M1    | abut / stub to ref |
+| en_bp  | E    | M1    | top port |
+| en_bpb | E    | M1    | top port |
+
+Bodies = vref (source). No dedicated gnd; sit inside amp/ref gnd channel. [SCH]
+If a p+ ring is required by the leaf rule, add a gnd face pin tied to ring
+even with no gnd device terminal (substrate taps only). [HAND]
+
+### vr_lo_rf  devices: rf1 (serpentine b=16), rf2
+| net  | face | layer | note |
+|------|------|-------|------|
+| vout | N    | M1    | to pass / cout / cfb |
+| mid  | E    | M1    | to amp / cfb |
+| gnd  | S    | M1    | body + ring (rf2 M→gnd) |
+
+### vr_lo_caps  devices: cfb, cg  (cref in vr_lo_ref)
+| net | face | layer | note |
+|-----|------|-------|------|
+| vout| N    | M1/M2 | cfb top |
+| mid | N    | M1    | cfb bottom |
+| ncg | N    | M1    | cg top (from rz) |
+| gnd | S    | M1    | cg bottom + ring |
+
+### vr_lo_cout  devices: xout0..9  (proven leaf)
+| net  | face | layer | note |
+|------|------|-------|------|
+| vout | N    | M1    | gate spine |
+| gnd  | S    | M1    | SUB/diff + ring |
+
+## Gap tracks (parent) [HAND]
+
+| net group | layer | corridor |
+|-----------|-------|----------|
+| gnd       | M1    | south rail; stub to each leaf gnd face |
+| vin       | M2    | west channel; stub to pass + amp |
+| en_bp/b   | M1    | east spur from tg |
+| nref0     | M1    | west; ref ↔ tg ↔ top |
+| vref      | M1    | mid spine; ref ↔ tg ↔ amp |
+| mid       | M1    | amp ↔ rf ↔ caps |
+| vg        | M1    | amp ↔ pass |
+| ncg       | M1    | amp ↔ caps |
+| vout      | M2    | pass ↔ rf ↔ caps ↔ cout ↔ top |
+
+No parent M1 drawn into a child bbox. Same-net M2 pad merges allowed to clear
+M2.b; density waived; DRC not waived. [decisions 2026-12-10]
+
+## Supply / gnd routing [HAND]
+
+- Each leaf with a gnd pin: own p+ ring metal-tied to that pin (no substrate
+  soft-connect reliance).
+- vin: M2 west channel shared by pass + amp only.
+- vout: M2 east/north to top pin after cout join.

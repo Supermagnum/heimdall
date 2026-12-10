@@ -1,0 +1,176 @@
+{
+  "device_net_compare": "PASS",
+  "n_devices": 27,
+  "n_accepted": 27,
+  "lines": [
+    "device_net_compare PASS (27 devices)"
+  ],
+  "leaves": {
+    "vr_lo_pass": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_pass.sch",
+      "n_devices": 1,
+      "ports": [
+        "vout",
+        "vg",
+        "vin"
+      ],
+      "device_names": [
+        "mp"
+      ]
+    },
+    "vr_lo_amp": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_amp.sch",
+      "n_devices": 8,
+      "ports": [
+        "vin",
+        "mid",
+        "vref",
+        "vg",
+        "ncg",
+        "gnd"
+      ],
+      "device_names": [
+        "ib",
+        "mb",
+        "mt",
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "rz"
+      ]
+    },
+    "vr_lo_ref": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_ref.sch",
+      "n_devices": 2,
+      "ports": [
+        "nref0",
+        "vref",
+        "gnd"
+      ],
+      "device_names": [
+        "rref",
+        "cref"
+      ]
+    },
+    "vr_lo_tg": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_tg.sch",
+      "n_devices": 2,
+      "ports": [
+        "nref0",
+        "vref",
+        "en_bp",
+        "en_bpb"
+      ],
+      "device_names": [
+        "mn_bp",
+        "mp_bp"
+      ]
+    },
+    "vr_lo_rf": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_rf.sch",
+      "n_devices": 2,
+      "ports": [
+        "vout",
+        "mid",
+        "gnd"
+      ],
+      "device_names": [
+        "rf1",
+        "rf2"
+      ]
+    },
+    "vr_lo_caps": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_caps.sch",
+      "n_devices": 2,
+      "ports": [
+        "vout",
+        "mid",
+        "ncg",
+        "gnd"
+      ],
+      "device_names": [
+        "cfb",
+        "cg"
+      ]
+    },
+    "vr_lo_cout": {
+      "path": "/foss/designs/analog/vco/sch/vr_lo_cout.sch",
+      "n_devices": 10,
+      "ports": [
+        "vout",
+        "gnd"
+      ],
+      "device_names": [
+        "xout0",
+        "xout1",
+        "xout2",
+        "xout3",
+        "xout4",
+        "xout5",
+        "xout6",
+        "xout7",
+        "xout8",
+        "xout9"
+      ]
+    }
+  },
+  "exports": {
+    "vr_lo_pass": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_pass.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_pass.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_pass.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo_amp": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_amp.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_amp.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_amp.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo_ref": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_ref.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_ref.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_ref.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo_tg": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_tg.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_tg.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_tg.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo_rf": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_rf.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_rf.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_rf.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo_caps": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_caps.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_caps.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_caps.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo_cout": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo_cout.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo_cout.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo_cout.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    },
+    "vr_lo": {
+      "spice": "/foss/designs/analog/vco/sch/netlists/vr_lo.spice",
+      "svg": "/foss/designs/analog/vco/sch/exports/vr_lo.svg",
+      "pdf": "/foss/designs/analog/vco/sch/exports/vr_lo.pdf",
+      "netlist_rc": 10,
+      "print_rc": 0
+    }
+  }
+}

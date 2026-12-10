@@ -1,0 +1,10 @@
+** sch_path: /foss/designs/analog/vco/sch/vr_lo_caps.sch
+**.subckt vr_lo_caps vout mid ncg gnd
+*.iopin vout
+*.iopin mid
+*.iopin ncg
+*.iopin gnd
+cfb vout mid 1e-10
+cg ncg gnd 3e-10
+**.ends
+.end

@@ -1,0 +1,8 @@
+** sch_path: /foss/designs/analog/vco/sch/vr_lo_pass.sch
+**.subckt vr_lo_pass vout vg vin
+*.iopin vout
+*.iopin vg
+*.iopin vin
+Xmp vout vg vin vin sg13_lv_pmos w=200u l=0.13u ng=40 m=1 mm_ok=1
+**.ends
+.end

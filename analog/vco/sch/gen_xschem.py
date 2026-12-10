@@ -389,13 +389,33 @@ def gen_ldo():
     return sch
 
 
+def _vr_lo_params(params=None):
+    """Accepted VR_LO sizes [SCH ≈10 nV / ib=60 µA; Cout-minimize pick]."""
+    p = dict(params or {})
+    p.setdefault("pair_w", 400)
+    p.setdefault("pair_ng", 80)
+    p.setdefault("mir_w", 200)
+    p.setdefault("mir_ng", 25)
+    p.setdefault("ib", 60e-6)
+    p.setdefault("cfb", 100e-12)
+    p.setdefault("cout", 100e-12)
+    p.setdefault("cg", 300e-12)
+    p.setdefault("rz", 250.0)
+    p.setdefault("rref", 1e6)
+    p.setdefault("cref", 50e-12)
+    p.setdefault("n_tiles", 10)
+    p.setdefault("rf_l", "8.061u")
+    p.setdefault("rf_bends", 16)
+    return p
+
+
 def gen_vr_lo_cout(params=None):
     """VR_LO Cout leaf: 10 × moscap_n 30/30 [decisions 2026-12-10].
 
     Ports: vout (gate face), gnd (diff/body ring face).
     """
-    p = params or {}
-    n_cout = int(p.get("n_tiles", 10))
+    p = _vr_lo_params(params)
+    n_cout = int(p["n_tiles"])
     sch = Sch("vr_lo_cout", os.path.join(HERE, "vr_lo_cout.sch"))
     for port in ("vout", "gnd"):
         sch.iopin(port)
@@ -413,72 +433,285 @@ def gen_vr_lo_cout(params=None):
     return sch
 
 
-def gen_vr_lo(params=None):
-    """VR_LO low-noise divider LDO [SCH accepted ≈10 nV / ib=60 µA].
-
-    Ports: vin (VBAT), vout (divider rail), nref0 (ideal/bandgap ref before
-    Rref), en_bp / en_bpb (CMOS TG across Rref), gnd.
-    """
-    p = params or {}
-    pair_w = p.get("pair_w", 400)
-    pair_ng = p.get("pair_ng", 80)
-    mir_w = p.get("mir_w", 200)
-    mir_ng = p.get("mir_ng", 25)
-    ib = p.get("ib", 60e-6)
-    cfb = p.get("cfb", 100e-12)
-    # Defaults = Cout-minimize pick [SCH]: 100 pF MOS / Cg=300 / Rz=250
-    cout = p.get("cout", 100e-12)
-    cg = p.get("cg", 300e-12)
-    rz = p.get("rz", 250.0)
-    rref = p.get("rref", 1e6)
-    cref = p.get("cref", 50e-12)
-    n_cout = int(p.get("n_tiles", 10))  # moscap_n 30/30 tiles [PDK]
-    sw_w, sw_l, sw_ng = 10.0, 0.13, 4
-
-    sch = Sch("vr_lo", os.path.join(HERE, "vr_lo.sch"))
-    for port in ("vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"):
+def gen_vr_lo_pass(params=None):
+    """Pass PMOS leaf [decisions 2026-12-10 leaf rebuild]."""
+    sch = Sch("vr_lo_pass", os.path.join(HERE, "vr_lo_pass.sch"))
+    for port in ("vout", "vg", "vin"):
         sch.iopin(port)
-    sch.title("vr_lo_cout100_mos_cg300")
-    # Reference RC + CMOS TG bypass (body=source)
-    sch.res("rref", "nref0", "vref", rref)
-    sch.capa("cref", "vref", "gnd", cref)
+    sch.title("vr_lo_pass")
+    sch.pmos("mp", "vout", "vg", "vin", "vin", "200u", "0.13u", 40)
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_pass.sym"), "vr_lo_pass",
+              ["vout", "vg", "vin"])
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_pass.vacask"),
+        'parameters title="vr_lo_pass"', sch.devices)
+    return sch
+
+
+def gen_vr_lo_amp(params=None):
+    """Error amplifier leaf: bias + pair + mirror + Rz [decisions 2026-12-10]."""
+    p = _vr_lo_params(params)
+    ports = ("vin", "mid", "vref", "vg", "ncg", "gnd")
+    sch = Sch("vr_lo_amp", os.path.join(HERE, "vr_lo_amp.sch"))
+    for port in ports:
+        sch.iopin(port)
+    sch.title("vr_lo_amp")
+    sch.isrc("ib", "vin", "nb", p["ib"])
+    sch.nmos("mb", "nb", "nb", "gnd", "gnd", "4u", "2u", 2)
+    sch.nmos("mt", "t", "nb", "gnd", "gnd", "8u", "2u", 2)
+    sch.nmos("m1", "d1", "mid", "t", "gnd",
+             f"{p['pair_w']}u", "2u", int(p["pair_ng"]))
+    sch.nmos("m2", "vg", "vref", "t", "gnd",
+             f"{p['pair_w']}u", "2u", int(p["pair_ng"]))
+    sch.pmos("m3", "d1", "d1", "vin", "vin",
+             f"{p['mir_w']}u", "2u", int(p["mir_ng"]))
+    sch.pmos("m4", "vg", "d1", "vin", "vin",
+             f"{p['mir_w']}u", "2u", int(p["mir_ng"]))
+    sch.res("rz", "vg", "ncg", p["rz"])
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_amp.sym"), "vr_lo_amp", list(ports))
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_amp.vacask"),
+        'parameters title="vr_lo_amp"', sch.devices)
+    return sch
+
+
+def gen_vr_lo_ref(params=None):
+    """Reference filter + bypass C: Rref + Cref [decisions 2026-12-10]."""
+    p = _vr_lo_params(params)
+    ports = ("nref0", "vref", "gnd")
+    sch = Sch("vr_lo_ref", os.path.join(HERE, "vr_lo_ref.sch"))
+    for port in ports:
+        sch.iopin(port)
+    sch.title("vr_lo_ref")
+    sch.res("rref", "nref0", "vref", p["rref"])
+    sch.capa("cref", "vref", "gnd", p["cref"])
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_ref.sym"), "vr_lo_ref", list(ports))
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_ref.vacask"),
+        'parameters title="vr_lo_ref"', sch.devices)
+    return sch
+
+
+def gen_vr_lo_tg(params=None):
+    """Enable / CMOS transmission-gate bypass of Rref [decisions 2026-12-10]."""
+    sw_w, sw_l, sw_ng = 10.0, 0.13, 4
+    ports = ("nref0", "vref", "en_bp", "en_bpb")
+    sch = Sch("vr_lo_tg", os.path.join(HERE, "vr_lo_tg.sch"))
+    for port in ports:
+        sch.iopin(port)
+    sch.title("vr_lo_tg")
     sch.nmos("mn_bp", "nref0", "en_bp", "vref", "vref",
              f"{sw_w}u", f"{sw_l}u", sw_ng)
     sch.pmos("mp_bp", "nref0", "en_bpb", "vref", "vref",
              f"{sw_w}u", f"{sw_l}u", sw_ng)
-    # Error amp + pass
-    sch.pmos("mp", "vout", "vg", "vin", "vin", "200u", "0.13u", 40)
-    # Folded rhigh (same R as 154 µm straight / 200 kΩ) [PDK/layout 2026-12-10]
-    rf_l = p.get("rf_l", "8.061u")
-    rf_b = int(p.get("rf_bends", 16))
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_tg.sym"), "vr_lo_tg", list(ports))
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_tg.vacask"),
+        'parameters title="vr_lo_tg"', sch.devices)
+    return sch
+
+
+def gen_vr_lo_rf(params=None):
+    """Feedback resistors rf1 (serpentine) + rf2 [decisions 2026-12-10]."""
+    p = _vr_lo_params(params)
+    rf_l = p["rf_l"]
+    rf_b = int(p["rf_bends"])
+    ports = ("vout", "mid", "gnd")
+    sch = Sch("vr_lo_rf", os.path.join(HERE, "vr_lo_rf.sch"))
+    for port in ports:
+        sch.iopin(port)
+    sch.title("vr_lo_rf")
     sch.rhigh("rf1", "vout", "mid", "gnd", w="0.5u", l=rf_l, bends=rf_b)
     sch.rhigh("rf2", "mid", "gnd", "gnd", w="0.5u", l=rf_l, bends=rf_b)
-    sch.capa("cfb", "vout", "mid", cfb)
-    sch.isrc("ib", "vin", "nb", ib)
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_rf.sym"), "vr_lo_rf", list(ports))
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_rf.vacask"),
+        'parameters title="vr_lo_rf"', sch.devices)
+    return sch
+
+
+def gen_vr_lo_caps(params=None):
+    """Cfb + Cg (cref lives in vr_lo_ref) [decisions 2026-12-10]."""
+    p = _vr_lo_params(params)
+    ports = ("vout", "mid", "ncg", "gnd")
+    sch = Sch("vr_lo_caps", os.path.join(HERE, "vr_lo_caps.sch"))
+    for port in ports:
+        sch.iopin(port)
+    sch.title("vr_lo_caps")
+    sch.capa("cfb", "vout", "mid", p["cfb"])
+    sch.capa("cg", "ncg", "gnd", p["cg"])
+    sch.write()
+    write_sym(os.path.join(HERE, "vr_lo_caps.sym"), "vr_lo_caps", list(ports))
+    write_vacask(
+        os.path.join(HERE, "netlists", "vr_lo_caps.vacask"),
+        'parameters title="vr_lo_caps"', sch.devices)
+    return sch
+
+
+def gen_vr_lo_leaves(params=None):
+    """All VR_LO leaf schematics; order matches decisions.md leaf list."""
+    p = _vr_lo_params(params)
+    return {
+        "vr_lo_pass": gen_vr_lo_pass(p),
+        "vr_lo_amp": gen_vr_lo_amp(p),
+        "vr_lo_ref": gen_vr_lo_ref(p),
+        "vr_lo_tg": gen_vr_lo_tg(p),
+        "vr_lo_rf": gen_vr_lo_rf(p),
+        "vr_lo_caps": gen_vr_lo_caps(p),
+        "vr_lo_cout": gen_vr_lo_cout(p),
+    }
+
+
+def flatten_vr_lo_devices(leaves):
+    """Primitive DeviceRec list in accepted flat order for net compare.
+
+    Accepted flat order: rref, cref, mn_bp, mp_bp, mp, rf1, rf2, cfb,
+    ib, mb, mt, m1, m2, m3, m4, rz, cg, xout*.
+    """
+    caps = {d.name: d for d in leaves["vr_lo_caps"].devices}
+    flat = []
+    flat += leaves["vr_lo_ref"].devices          # rref, cref
+    flat += leaves["vr_lo_tg"].devices           # mn_bp, mp_bp
+    flat += leaves["vr_lo_pass"].devices         # mp
+    flat += leaves["vr_lo_rf"].devices           # rf1, rf2
+    flat.append(caps["cfb"])
+    flat += leaves["vr_lo_amp"].devices          # ib..rz
+    flat.append(caps["cg"])
+    flat += leaves["vr_lo_cout"].devices
+    return flat
+
+
+def device_key(d):
+    """Canonical key for sch device / net compare."""
+    nodes = tuple("0" if n in ("gnd", "GND", "0") else n for n in d.nodes)
+    params = tuple(sorted((k, str(v)) for k, v in d.params.items()))
+    return (d.kind, d.name, nodes, params)
+
+
+def compare_vr_lo_devices(got, ref):
+    """Return (ok, report_lines) for device/net identity vs accepted flat."""
+    gmap = {d.name: d for d in got}
+    rmap = {d.name: d for d in ref}
+    lines = []
+    ok = True
+    only_got = sorted(set(gmap) - set(rmap))
+    only_ref = sorted(set(rmap) - set(gmap))
+    if only_got:
+        ok = False
+        lines.append(f"only_in_hier: {only_got}")
+    if only_ref:
+        ok = False
+        lines.append(f"only_in_accepted: {only_ref}")
+    for name in sorted(set(gmap) & set(rmap)):
+        if device_key(gmap[name]) != device_key(rmap[name]):
+            ok = False
+            lines.append(
+                f"mismatch {name}: hier={device_key(gmap[name])} "
+                f"accepted={device_key(rmap[name])}")
+    if ok:
+        lines.append(f"device_net_compare PASS ({len(got)} devices)")
+    return ok, lines
+
+
+def gen_vr_lo_flat_accepted(params=None):
+    """Flat VR_LO inventory matching the pre-leaf accepted schematic."""
+    p = _vr_lo_params(params)
+    sch = Sch("vr_lo_flat_accepted", os.path.join(HERE, "_vr_lo_flat_accepted.sch"))
+    for port in ("vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"):
+        sch.iopin(port)
+    sch.title("vr_lo_flat_accepted_ref")
+    sw_w, sw_l, sw_ng = 10.0, 0.13, 4
+    sch.res("rref", "nref0", "vref", p["rref"])
+    sch.capa("cref", "vref", "gnd", p["cref"])
+    sch.nmos("mn_bp", "nref0", "en_bp", "vref", "vref",
+             f"{sw_w}u", f"{sw_l}u", sw_ng)
+    sch.pmos("mp_bp", "nref0", "en_bpb", "vref", "vref",
+             f"{sw_w}u", f"{sw_l}u", sw_ng)
+    sch.pmos("mp", "vout", "vg", "vin", "vin", "200u", "0.13u", 40)
+    rf_l = p["rf_l"]
+    rf_b = int(p["rf_bends"])
+    sch.rhigh("rf1", "vout", "mid", "gnd", w="0.5u", l=rf_l, bends=rf_b)
+    sch.rhigh("rf2", "mid", "gnd", "gnd", w="0.5u", l=rf_l, bends=rf_b)
+    sch.capa("cfb", "vout", "mid", p["cfb"])
+    sch.isrc("ib", "vin", "nb", p["ib"])
     sch.nmos("mb", "nb", "nb", "gnd", "gnd", "4u", "2u", 2)
     sch.nmos("mt", "t", "nb", "gnd", "gnd", "8u", "2u", 2)
     sch.nmos("m1", "d1", "mid", "t", "gnd",
-             f"{pair_w}u", "2u", pair_ng)
+             f"{p['pair_w']}u", "2u", int(p["pair_ng"]))
     sch.nmos("m2", "vg", "vref", "t", "gnd",
-             f"{pair_w}u", "2u", pair_ng)
+             f"{p['pair_w']}u", "2u", int(p["pair_ng"]))
     sch.pmos("m3", "d1", "d1", "vin", "vin",
-             f"{mir_w}u", "2u", mir_ng)
+             f"{p['mir_w']}u", "2u", int(p["mir_ng"]))
     sch.pmos("m4", "vg", "d1", "vin", "vin",
-             f"{mir_w}u", "2u", mir_ng)
-    sch.res("rz", "vg", "ncg", rz)
-    sch.capa("cg", "ncg", "gnd", cg)
-    # Cout: thin-ox moscap_n array (decoupling at DC V_LO) [PDK/SCH build]
-    for i in range(n_cout):
+             f"{p['mir_w']}u", "2u", int(p["mir_ng"]))
+    sch.res("rz", "vg", "ncg", p["rz"])
+    sch.capa("cg", "ncg", "gnd", p["cg"])
+    for i in range(int(p["n_tiles"])):
         sch.moscap_n(f"xout{i}", "vout", "gnd", "30.0u", "30.0u", m=1)
+    return sch
+
+
+def gen_vr_lo(params=None):
+    """Hierarchical VR_LO from proven leaf symbols [decisions 2026-12-10].
+
+    Schematic netlist identical to the accepted flat capture (device/net
+    compare). Ports: vin, vout, nref0, en_bp, en_bpb, gnd.
+    """
+    p = _vr_lo_params(params)
+    leaves = gen_vr_lo_leaves(p)
+
+    sch = Sch("vr_lo", os.path.join(HERE, "vr_lo.sch"))
+    for port in ("vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"):
+        sch.iopin(port)
+    sch.title("vr_lo_cout100_mos_cg300_hier")
+
+    # Placement: left column ref/tg/pass; mid amp/rf/caps; right cout
+    sch.subckt_inst(
+        "vr_lo_ref.sym", "xref",
+        {"nref0": "nref0", "vref": "vref", "gnd": "gnd"},
+        x=0, y=0)
+    sch.subckt_inst(
+        "vr_lo_tg.sym", "xtg",
+        {"nref0": "nref0", "vref": "vref",
+         "en_bp": "en_bp", "en_bpb": "en_bpb"},
+        x=0, y=120)
+    sch.subckt_inst(
+        "vr_lo_pass.sym", "xpass",
+        {"vout": "vout", "vg": "vg", "vin": "vin"},
+        x=0, y=240)
+    sch.subckt_inst(
+        "vr_lo_amp.sym", "xamp",
+        {"vin": "vin", "mid": "mid", "vref": "vref",
+         "vg": "vg", "ncg": "ncg", "gnd": "gnd"},
+        x=220, y=0)
+    sch.subckt_inst(
+        "vr_lo_rf.sym", "xrf",
+        {"vout": "vout", "mid": "mid", "gnd": "gnd"},
+        x=220, y=200)
+    sch.subckt_inst(
+        "vr_lo_caps.sym", "xcaps",
+        {"vout": "vout", "mid": "mid", "ncg": "ncg", "gnd": "gnd"},
+        x=220, y=320)
+    sch.subckt_inst(
+        "vr_lo_cout.sym", "xcout",
+        {"vout": "vout", "gnd": "gnd"},
+        x=440, y=100)
+
+    sch.devices = flatten_vr_lo_devices(leaves)
     sch.write()
     write_sym(os.path.join(HERE, "vr_lo.sym"), "vr_lo",
               ["vin", "vout", "nref0", "en_bp", "en_bpb", "gnd"])
-    # VACASK netlist for equiv
     write_vacask(
         os.path.join(HERE, "netlists", "vr_lo.vacask"),
         'parameters title="vr_lo"',
         sch.devices,
     )
+    sch.leaves = leaves
     return sch
 
 

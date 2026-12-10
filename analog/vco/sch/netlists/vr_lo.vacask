@@ -18,8 +18,8 @@ cref (vref 0) capacitor c=5e-11
 mn_bp (nref0 en_bp vref vref) sg13_lv_nmos w=10.0u l=0.13u ng=4
 mp_bp (nref0 en_bpb vref vref) sg13_lv_pmos w=10.0u l=0.13u ng=4
 mp (vout vg vin vin) sg13_lv_pmos w=200u l=0.13u ng=40
-rf1 (vout mid) resistor r=200000.0
-rf2 (mid 0) resistor r=200000.0
+rf1 (vout mid 0) rhigh w=0.500u l=8.061u b=16
+rf2 (mid 0 0) rhigh w=0.500u l=8.061u b=16
 cfb (vout mid) capacitor c=1e-10
 ib (vin nb) isource dc=6e-05
 mb (nb nb 0 0) sg13_lv_nmos w=4u l=2u ng=2
