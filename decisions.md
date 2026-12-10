@@ -1375,6 +1375,12 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
+## 2026-12-10 — VR_LO amp leaves; join rule
+- vr_lo_amp pair (80 / 80 fingers), loads (25 / 25) and tail (2 / 2 / 4) accepted [TOOL]: DRC clean, KLayout LVS and netgen
+  unique.
+- Join rule for leaves with M1 tap rings: signal pins on M2 at the face (via to M1 inside the leaf, clear of the ring);
+  rings M1 only and gnd only; the parent uses M2 / M3 and no Via12; leaves placed with a small gap, not abutted.
+
 ## 2026-12-10 — VR_LO TG body, rf value, amp leaf
 - TG NMOS body on gnd accepted [SCH]: bypass charge 10.6 ns, kick ≤ 0.22 mV, noise 6.67 nV/√Hz, ramp minimum 1.2422 V,
   off-leakage ≤ 0.2 nA at 125 °C (a0d52f1).
