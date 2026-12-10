@@ -1398,6 +1398,15 @@ the estimate, then scale leaf/spine **or** add a missing-wiring term (not a
 blind overall factor). **P2.7.4c packs one-die both bands** unless the owner
 picks a split.
 
+##### Divider supply star + P2.7.4d @ 1.231 V (2026-12-10) [GDS/SCH/TOOL]
+
+Parent `lo_div_supply_star`: Y-separate tops (overlap had caused 458/453 and
+M3.b); apron M4 stub; u_*/v_* pins; SUB→gnd. Unique LVS **PASS**; DRC
+non-density **PASS**; area **3.59393 mm²** [GDS]; IR Vmin **1.2316 V** PASS.
+P2.7.4d: corners/f_max/all-16/UHF MC **PASS**; VHF MC mean+3σ **1.823°** vs
+≤≈1° **FAIL** (99/100) — **STOP**; floors/swing/D7 not run. P2.7.4 not closed.
+Detail: `summary_parent_lvs_lo_div_supply_star.txt`, `summary_p274d_vmin1231.txt`.
+
 ### P2.7.5 — xschem + layout: PFD, CP, bias, hold, window delay, V_tune monitors, loop filter
 **Inputs:** `analog/pll/step2|step4`, `vtune_mon/`; D19 values.  
 **Outputs:** sch + gds.gz + DRC/LVS; LF MOS area ≈ 0.062 mm².  

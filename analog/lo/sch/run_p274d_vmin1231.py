@@ -93,6 +93,17 @@ def inject(path: str, cy_f: float, phase_c: dict, r_ser: dict | None,
     open(path, "w").write(text[: i + 1] + inj + text[i + 1 :])
 
 
+def drop_raw(sim_path: str) -> None:
+    """Unlink vacask binary raw after analyse — MC fills the disk [TOOL]."""
+    raw = sim_path[:-4] + ".tr.raw" if sim_path.endswith(".sim") else (
+        sim_path + ".tr.raw")
+    try:
+        if os.path.isfile(raw):
+            os.remove(raw)
+    except OSError:
+        pass
+
+
 def one(band, cname, mos, vdd, temp, f, L, tag="", c_ck=None, rng=None):
     corner = (cname, mos, vdd, temp)
     path, names, ideal, ndiv, duty, v = EQ.build(
@@ -101,6 +112,7 @@ def one(band, cname, mos, vdd, temp, f, L, tag="", c_ck=None, rng=None):
            None if c_ck is None else c_ck * 1e-15)
     d = EQ.run(path)
     r = EQ.analyse(d, names, ideal, ndiv, duty, v, f)
+    drop_raw(path)
     return r, d
 
 
@@ -289,6 +301,7 @@ def main() -> int:
             inject(path, L["cy_ff"] * 1e-15, L["phase_c_ff"], L.get("r_ser"))
             d = EQ.run(path)
             r = EQ.analyse(d, names, ideal, ndiv, duty, V_MIN, f_su)
+            drop_raw(path)
             ok = bool(r["ok"]) and r["max_phase_err"] <= PHASE8_MAX + 0.05
             if not ok:
                 bad16.append(st)

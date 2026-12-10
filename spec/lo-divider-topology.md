@@ -1,6 +1,6 @@
 # LO divider and phase-generation topology memo (P2.4)
 
-Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4d not accepted.** VR_LO soft ramp accepted; assembly PASS. **Divider supply star (2026-12-10):** tops apron pins unique LVS PASS; IR/Vmin PASS (worst **1.2312 V**); parent LVS/DRC FAIL. **D7 ≤ 11.5 mA typical**. Band tops: UHF **0.33465** / VHF **1.07907** mm² [GDS].
+Status: **topology accepted by the owner, 2026-10-20 (§4: D12 VCO capped at 4 mA, D13 and D14 as proposed). Step 1–3 done; P2.4 accepted 2026-10-21.** P2.6 UHF floor −150.1 dBc/Hz [SCH]. **P2.7.4a3–c** as before. **P2.7.4 not closed.** VR_LO soft ramp accepted; assembly PASS. **Divider supply star (2026-12-10):** tops apron unique LVS PASS; parent `lo_div_supply_star` unique LVS PASS (density waived); IR/Vmin PASS (worst **1.2316 V** after Y-separate). **P2.7.4d at V_min 1.231 V STOP** — VHF MC N=100 mean+3σ **1.823°** vs ≤≈1°; divide 99/100 [SCH+PEX-RC]. **D7 ≤ 11.5 mA typical** (floors/swing/D7 not run). Band tops: UHF **0.33465** / VHF **1.07907** mm² [GDS]; star parent **3.59393 mm²** [GDS].
 Numbers are hand estimates `[HAND]` unless marked. Inputs: the simulated VCO (`spec/vco-topology.md` §9), D4 and D7 (`spec/phase2-plan.md` §5), `spec/rf-frontend.md` §3–5, `spec/derived-limits.md` §7.3–7.4.
 
 ---
@@ -739,13 +739,27 @@ I_q ≈ 60 µA; V_div_ss ≈ 1.239 V [SCH]. Hard LO-enable current step
 With I_div rise ≥ **10 µs**, Vmin during step ≈ **1.182 V ≥ 1.181** [SCH].
 **Owner:** accept soft ramp in afe_seq/`lo_bias`, or a different LDO topology.
 
-## 19. Divider supplies from VR_LO (2026-12-10) — WIP [GDS/SCH/HAND]
+## 19. Divider supplies from VR_LO (2026-12-10) — parent PASS; 4d STOP [GDS/SCH/HAND/TOOL]
 
-Source: `analog/lo/layout/p274b/out/summary_stop_div_supply_star.txt`,
-`summary_ir_div_supply_star.txt`.
+Source: `summary_parent_lvs_lo_div_supply_star.txt`, `summary_ir_div_supply_star.txt`,
+`summary_p274d_vmin1231.txt`.
 
 Five domains (vbuf…vdd) starred from `vr_lo.vout` to both tops (west-apron
-pins). Tops unique LVS **PASS**. Route IR: worst domain Vmin **1.2312 V**
-(vhf/vdv ss/125) ≥ 1.181 **PASS** [HAND×SCH]. Parent `lo_div_supply_star`
-GDS **3.2286 mm²**; DRC M3.b + LVS pin/device mismatch **FAIL** [TOOL].
-P2.7.4d not run.
+pins). Tops unique LVS **PASS**. Parent origins Y-separated (prior oy=555
+overlapped UHF/VHF → false 458/453 and M3.b); apron M4 stub; u_*/v_* pins;
+SUB→gnd alias. Parent unique LVS **PASS**; DRC non-density **PASS**; area
+**3.59393 mm²** [GDS]. IR after longer spines: worst Vmin **1.2316 V**
+(vhf/vdv) ≥ 1.181 **PASS** [HAND×SCH].
+
+### P2.7.4d at V_min 1.231 V — STOP on VHF MC [SCH+PEX-RC lumped]
+
+| Gate | Result | tag |
+|---|---|---|
+| Corners (ss/tt/ff × −40/27/125, V_min/V_max) | all **PASS** | [SCH+PEX-RC] |
+| f_max ss/125/V_min | **4.83 GHz** (≥ 4.83) **PASS** | [SCH+PEX-RC] |
+| VHF all-16 start-up | **16/16 PASS** | [SCH+PEX-RC] |
+| UHF MC N=100 I/Q | 100/100; mean+3σ **0.817°** ≤ 1.5 **PASS** | [SCH] |
+| VHF MC N=100 8-phase | **99/100**; mean+3σ **1.823°** vs ≤≈1° **FAIL** | [SCH] |
+| Floors / swing / D7 / UHF random start | **not run** (stop) | |
+
+**P2.7.4 incomplete.** Owner: accept VHF MC, retune, or more layout C margin.
