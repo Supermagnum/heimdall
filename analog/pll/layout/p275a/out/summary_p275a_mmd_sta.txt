@@ -1,0 +1,57 @@
+# MMD and bandcal-hi static timing at 550 MHz, ss 1.08 V 125 C [TOOL]
+
+Period = 1/550e6 = 1.818182 ns.
+Liberty: `sg13g2_stdcell_slow_1p08V_125C.lib`
+(LibreLane corner name `nom_slow_1p08V_125C`).
+Counters only. The 2/3 cells are not in this netlist.
+
+Constraints: ideal clock, 3 fF added on every net, setup uncertainty 50 ps,
+hold uncertainty 20 ps, input delay 0.30 ns, `rst_n` false path.
+`mmd_cnt` keeps `mc` / `pc` / `sc` so the swallow state is not swept.
+`mc` must be valid 0.900 ns after the edge (`spec/pll-topology.md` §9).
+
+## mmd_cnt (program / swallow / mc / div_out)
+
+Pre-place, minimum-drive `abc` map:
+
+| Check | WNS | Result |
+|---|---:|---|
+| setup | **-0.0107 ns** | **FAIL** |
+| hold | **+0.0265 ns** | **PASS** |
+
+The setup miss is one undersized `sg13g2_o21ai_1` (slew 0.46 ns) in a
+4-gate cloud. Arrival 1.566 ns, required 1.555 ns.
+
+OpenROAD global placement + `repair_timing`, same SDC, estimated parasitics:
+
+| Check | WNS | Result |
+|---|---:|---|
+| setup | **+0.187 ns** | **PASS** |
+| hold | **+0.039 ns** | **PASS** |
+
+LibreLane CTS of `pll_dig_slow` (this counter is in that island), ss corner
+from `final/metrics.json`: setup worst slack **+0.075 ns**, hold **+0.233 ns**.
+
+**Verdict: PASS as standard cells.** Not moved to custom TSPC.
+
+## bandcal_hi (14-bit incrementer on div4 = f1/4)
+
+Pre-place minimum-drive map: setup **-0.748 ns**, hold **+0.305 ns**.
+
+After the same OpenROAD repair:
+
+| Check | WNS | Result |
+|---|---:|---|
+| setup | **-0.149 ns** | **FAIL** |
+| hold | **+0.310 ns** | **PASS** |
+
+The path is still `and4_1`, `nand4_1`, `nor4_2`, `nand4_1`, `xnor2_1`
+(arrival 1.730 ns, required 1.580 ns). This liberty has no larger
+`nand4` / `and4` / `xnor2`. Repair cannot close it.
+
+**Verdict: FAIL.** Not in the slow LibreLane island. The GHz bits are the
+custom ripple `pll_bandcal_rip`. This 14-bit cloud was not laid out as
+custom TSPC.
+
+Reports: `sta_mmd_cnt.rpt`, `sta_mmd_cnt_repair.rpt`,
+`sta_bandcal_hi.rpt`, `sta_bandcal_hi_repair.rpt`.

@@ -1,0 +1,56 @@
+# P2.7.6 slow PLL digital island [TOOL]
+
+Top `pll_dig_slow` keeps sdm, lockdet, bandcal SAR (`bandcal_sar`), and
+`mmd_cnt` (the prescaler-output counters, STA PASS at 550 MHz).
+Excluded: `mmd_cell` 2/3 (custom `pll_mmd23`), the bandcal f1 measure
+front-end (custom `pll_bandcal_rip`), and `bandcal_hi` (14-bit incrementer,
+STA FAIL at 550 MHz). `cnt[15:0]` is a port. `afe_seq` is not in this run.
+
+## Result
+
+| Quantity | Value | Tag |
+|---|---:|---|
+| **Placed core** | **0.0532 mm²** (53 236 µm²) | **[TOOL]** |
+| Core bbox | 230.88 × 230.58 µm, (5.76, 15.12) .. (236.64, 245.70) | [TOOL] |
+| DEF die outline | **0.0633 mm²** (63 348 µm²), 242.51 × 261.23 µm | [TOOL] |
+| Real cell area after CTS (no filler) | **0.0337 mm²** (33 679 µm²), 2211 cells | [TOOL] |
+
+Core util 55 % at floorplan (FP_CORE_UTIL 55). 284 flops. CTS clocks:
+`div_clk` 177 sinks, `clk_cal` 80, `clk_su` 15, `f2` 11. `clk_sd` has 1 sink
+and was skipped (CTS-0041). Flow errors 0. Stopped at CTS.
+
+ss corner (`nom_slow_1p08V_125C`) after CTS: setup worst slack **+0.075 ns**,
+hold **+0.233 ns**. That includes `f2` at 1.818 ns.
+
+The previous full-island core was **0.0568 mm²** with every clock at 27.778 ns
+(`summary_p275a_digital_area.txt`). This core is smaller because the 2/3 cells
+and the f1 measure flops are gone. The custom GDS is not in this number.
+
+## Method
+
+LibreLane Classic v3.1.0.dev3 in `hpretl/iic-osic-tools:2026.10`, PDK
+ihp-sg13g2, stdcell `sg13g2_stdcell`. Config `digital/config_slow.yaml`.
+`f2` period 1.818182 ns in `constraints_slow.sdc`. The other clocks are
+27.778 ns.
+
+```
+librelane --manual-pdk --pdk-root /foss/pdks --pdk ihp-sg13g2 \
+  --scl sg13g2_stdcell --flow classic --run-tag p275a_pll_dig_slow \
+  -T OpenROAD.CTS config_slow.yaml
+```
+
+Run: `analog/pll/layout/p275a/digital/runs/p275a_pll_dig_slow/`
+Metrics: `final/metrics.json` (`design__core__area` 53236.3,
+`design__die__area` 63348.4, `design__instance__area__stdcell` 33678.9).
+DEF: `final/def/pll_dig_slow.def` DIEAREA (0 0) (242505 261225) at 1000 DBU/µm.
+
+## Not in this area
+
+| Block | Why |
+|---|---|
+| `pll_mmd23` × 2 | Custom TSPC, up to 2.2 GHz. 0.01832 mm² each [GDS] |
+| `pll_bandcal_rip` | Custom TSPC ripple + sync. 0.07457 mm² [GDS] |
+| `bandcal_hi` | Stdcell 14-bit incrementer, setup **-0.149 ns** at ss after repair |
+
+Custom GDS sum **0.1112 mm²**. Slow core + custom = **0.1644 mm²**,
+which replaces the old 0.0568 mm² die row.

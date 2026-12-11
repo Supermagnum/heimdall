@@ -1,5 +1,13 @@
 # PLL digital — clocks above ~200 MHz [RTL]
 
+Built this run (detail in `summary_stop_p275a.txt`):
+`pll_mmd23` 0.01832 mm² × 2, prove PASS, ÷3 still correct at 2.9 GHz ss.
+`pll_bandcal_rip` 0.07457 mm², prove PASS. `mmd_cnt` passed 550 MHz STA
+and stayed in the slow island (core 0.0532 mm²). The 14-bit `bandcal_hi`
+incrementer did not (setup -0.149 ns at ss).
+
+
+
 LibreLane (`summary_p275a_digital_area.txt`) placed `pll_dig` with every
 clock at 27.778 ns (36 MHz). That core area does not close the cones
 below. Parts above about 200 MHz need custom cells (TSPC, same family as
@@ -30,5 +38,6 @@ and `f2` stays ≤550 MHz at 2.2 GHz.
 | `lockdet` | `clk_su`, `clk_sd` | **32 or 36 MHz** | `clk_su` = reference + window; `clk_sd` = divider + window. `dq` is on `clk_sd`. `u1`/`u2`/`d1`/`d2`, `good`, `bad`, `lock` are on `clk_su`. |
 | `bandcal` sequencer | `clk` (`clk_cal`) | **36 MHz** | SAR state machine (`st`, `band`, `vco_bias`, `hold`, …). Header: ≤72.8 µs at 36 MHz. Not the `f1` counter. |
 
-`afe_seq` is not in `pll_dig`. No custom-cell GDS yet; the 0.0568 mm²
-figure stays the slow-clock estimate only.
+`afe_seq` is not in `pll_dig`. The 0.0568 mm² figure is the old full-island
+estimate. The slow island is now 0.0532 mm² and the custom GDS is 0.1112 mm²
+(`summary_p275a_digital_slow_area.txt`).

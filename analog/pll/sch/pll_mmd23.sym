@@ -1,0 +1,30 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=pll_mmd23.sch
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -80 -34 80 -34 {}
+L 4 -80 34 80 34 {}
+L 4 -80 -34 -80 34 {}
+L 4 80 -34 80 34 {}
+T {pll_mmd23} -60 -10 0 0 0.3 0.3 {}
+T {@name} 40 -30 0 0 0.2 0.2 {}
+B 5 -82.5 -26.5 -77.5 -21.5 {name=fin dir=inout}
+T {fin} -75 -24 0 0 0.15 0.15 {}
+B 5 -82.5 -18.5 -77.5 -13.5 {name=modin dir=inout}
+T {modin} -75 -16 0 0 0.15 0.15 {}
+B 5 -82.5 -10.5 -77.5 -5.5 {name=p dir=inout}
+T {p} -75 -8 0 0 0.15 0.15 {}
+B 5 -82.5 -2.5 -77.5 2.5 {name=fo dir=inout}
+T {fo} -75 0 0 0 0.15 0.15 {}
+B 5 -82.5 5.5 -77.5 10.5 {name=modout dir=inout}
+T {modout} -75 8 0 0 0.15 0.15 {}
+B 5 -82.5 13.5 -77.5 18.5 {name=vdd dir=inout}
+T {vdd} -75 16 0 0 0.15 0.15 {}
+B 5 -82.5 21.5 -77.5 26.5 {name=gnd dir=inout}
+T {gnd} -75 24 0 0 0.15 0.15 {}

@@ -1,0 +1,15 @@
+# PLL fast digital cells [SCH] mode=smoke
+
+Corners tt 1.20 V 27 C, ss 1.08 V 125 C, ff 1.32 V -40 C. Mismatch MC uses the P2.4 A_VT / A_beta model, N=100 at ss.
+
+## smoke
+
+5 / 5 passed
+
+- OK band_ss_2.20_32: {'enabled': 52, 'q0': 0, 'q1': 0, 'div4_rises': 13, 'word': 52, 'swing_q0': 0.679790745372745, 'swing_div4': 1.1203150737034437}  I=0.362 mA
+- OK mmd_ss_d2_2.20: ratio=1.9996702123353929 edges 38/19 swing=1.152 V  I=0.230 mA
+- OK mmd_ss_d3_2.20: ratio=2.9969094128701452 edges 38/13 swing=1.212 V  I=0.182 mA
+- OK presc_ss_d4_2.20: ratio=3.998355001997293 edges 44/11 swing=1.237 V  I=0.312 mA
+- OK presc_ss_d5_2.20: ratio=5.001117035365662 edges 44/9 swing=1.238 V  I=0.284 mA
+
+**PASS**

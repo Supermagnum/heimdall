@@ -1,0 +1,41 @@
+* pll_mmd23 LVS [SCH]
+.subckt pll_mmd23 fin modin p fo modout vdd gnd
+Mxck1p ckb fin vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxck1n ckb fin gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxck2p ck ckb vdd vdd sg13_lv_pmos w=6u l=0.13u
+Mxck2n ck ckb gnd gnd sg13_lv_nmos w=3u l=0.13u
+Mxanpa nand_y modin vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxanpb nand_y p vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxanna nand_y modin nan_m gnd sg13_lv_nmos w=1u l=0.13u
+Mxannb nan_m p gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxai_mcp mc nand_y vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxai_mcn mc nand_y gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxa1 aoi_m modout vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxa2 aoi_m mc vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxa3 aoi fo aoi_m vdd sg13_lv_pmos w=2u l=0.13u
+Mxa4 aoi fo gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxa5 aoi modout x_an gnd sg13_lv_nmos w=1u l=0.13u
+Mxa6 x_an mc gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxidp d1 aoi vdd vdd sg13_lv_pmos w=1u l=0.13u
+Mxidn d1 aoi gnd gnd sg13_lv_nmos w=0.5u l=0.13u
+Mxf1p1 nf1_x1 d1 vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxf1p2 nf1_a ck nf1_x1 vdd sg13_lv_pmos w=2u l=0.13u
+Mxf1n1 nf1_a d1 gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxf1p3 nf1_b ck vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxf1n2 nf1_b nf1_a nf1_x2 gnd sg13_lv_nmos w=1u l=0.13u
+Mxf1n3 nf1_x2 ck gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxf1p4 fo nf1_b vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxf1n4 fo ck nf1_x3 gnd sg13_lv_nmos w=1u l=0.13u
+Mxf1n5 nf1_x3 nf1_b gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxiqp q1b fo vdd vdd sg13_lv_pmos w=1u l=0.13u
+Mxiqn q1b fo gnd gnd sg13_lv_nmos w=0.5u l=0.13u
+Mxf2p1 nf2_x1 q1b vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxf2p2 nf2_a ck nf2_x1 vdd sg13_lv_pmos w=2u l=0.13u
+Mxf2n1 nf2_a q1b gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxf2p3 nf2_b ck vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxf2n2 nf2_b nf2_a nf2_x2 gnd sg13_lv_nmos w=1u l=0.13u
+Mxf2n3 nf2_x2 ck gnd gnd sg13_lv_nmos w=1u l=0.13u
+Mxf2p4 modout nf2_b vdd vdd sg13_lv_pmos w=2u l=0.13u
+Mxf2n4 modout ck nf2_x3 gnd sg13_lv_nmos w=1u l=0.13u
+Mxf2n5 nf2_x3 nf2_b gnd gnd sg13_lv_nmos w=1u l=0.13u
+.ends

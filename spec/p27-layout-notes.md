@@ -1476,18 +1476,23 @@ monitor / window in one column; CP to the east. LEAF_GAP 2 µm, shared
 rings, parent M2/M3. DRC non-density / KLayout LVS (moscap SUB alias) /
 netgen unique / fingers PASS. Die row is this bbox.
 
-**Digital:** LibreLane Classic through CTS — core **0.0568 mm²**, DEF
-**0.0674 mm²** [TOOL] (MMD/Σ-Δ/lockdet/bandcal; no afe_seq; not 2.2 GHz).
-Clocks above ~200 MHz that need TSPC instead of that run:
-`summary_p275a_digital_custom_cells.txt`.
+**Digital (superseded below):** LibreLane Classic through CTS — core **0.0568 mm²**,
+DEF **0.0674 mm²** [TOOL], every clock at 36 MHz.
 
-**Die re-total:** fixed **4.55996** + PLL bbox **0.5303** + AFE digital
-**0.0568** = **5.1471**, plus ~15 % routing → **5.9191**. Margin ≈ **5.3 %**
-vs 2.5×2.5 (under ≈ 10 %) and ≈ **12.4 %** vs 2.6×2.6. Package cavity for
-2.6×2.6 not sized in-repo (info only).
-Detail: `summary_p275a_die_retotal.txt`, `summary_p275a_digital_area.txt`,
-`summary_stop_p275a.txt`.
-**P2.7.5 top PASS.** Next: **owner** — divider compaction vs 2.6×2.6 die.
+**P2.7.6 fast cells (2026-12-11) [GDS/TOOL/SCH]:** `mmd_cnt` passes 550 MHz
+at ss after sizing (setup **+0.187 ns**). Slow island `pll_dig_slow` through
+CTS: core **0.0532 mm²**, DEF **0.0633 mm²**. Custom TSPC: `pll_mmd23`
+**0.01832 mm²** × 2 (÷3 still correct at 2.9 GHz ss, 1.32×) and
+`pll_bandcal_rip` **0.07457 mm²**. Both DRC / KLayout LVS / netgen / fingers
+PASS. The 14-bit bandcal incrementer does not close (setup **-0.149 ns**).
+Digital die row is slow core + custom GDS = **0.1644 mm²**.
+
+**Die re-total:** fixed **4.55996** + PLL bbox **0.5303** + digital **0.1644**
+= **5.2547**, plus ~15 % routing → **6.0429**. Margin ≈ **10.6 %** vs 2.6×2.6
+(the recorded target, still provisional). Package cavity is not sized in-repo.
+Detail: `summary_p275a_die_retotal.txt`, `summary_p275a_mmd_sta.txt`,
+`summary_p275a_digital_slow_area.txt`, `summary_stop_p275a.txt`.
+**Next:** owner package-cavity check, then the 14-bit count or P2.7.6 LO route EM.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  

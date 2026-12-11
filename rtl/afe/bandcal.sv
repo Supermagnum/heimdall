@@ -45,6 +45,11 @@ module bandcal #(
     reg         aphase;          // 0 pre-band, 1 touch-up
     wire [15:0] target = m_full >> (24 - K_LOG2);
 
+    // Silicon split (P2.7.6 fast cells): g1/g2/k1/k2 and the low two count
+    // bits are pll_bandcal_rip (TSPC, clock f1). cnt[15:2] is clocked by
+    // div4 (q1 falling, f1/4). This RTL stays a single posedge-f1 counter
+    // so the cocotb model is unchanged. The ripple matches it when clr is
+    // high for many f1 cycles before gate, which the SAR settle already does.
     reg g1, g2, k1, k2;
     reg [15:0] cnt;
     always @(posedge f1 or negedge rst_n) begin

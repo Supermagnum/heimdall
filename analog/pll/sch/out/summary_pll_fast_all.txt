@@ -1,0 +1,69 @@
+# PLL fast digital cells [SCH] mode=all
+
+Corners tt 1.20 V 27 C, ss 1.08 V 125 C, ff 1.32 V -40 C. Mismatch MC uses the P2.4 A_VT / A_beta model, N=100 at ss.
+
+## mmd23 divide-by-2 and divide-by-3
+
+18 / 18 passed
+
+- OK mmd_ff_d2_1.00: ratio=1.9992179419330915 edges 39/19 swing=1.528 V  I=0.350 mA
+- OK mmd_ff_d2_2.20: ratio=1.99958400999328 edges 38/19 swing=1.531 V  I=0.388 mA
+- OK mmd_ff_d2_2.90: ratio=1.9990405959190813 edges 38/19 swing=1.527 V  I=0.434 mA
+- OK mmd_ff_d3_1.00: ratio=3.0005926348256016 edges 39/13 swing=1.541 V  I=0.250 mA
+- OK mmd_ff_d3_2.20: ratio=2.999679496572993 edges 38/13 swing=1.547 V  I=0.292 mA
+- OK mmd_ff_d3_2.90: ratio=3.001015644653548 edges 38/13 swing=1.550 V  I=0.339 mA
+- OK mmd_ss_d2_1.00: ratio=1.9999833729093366 edges 39/19 swing=1.242 V  I=0.131 mA
+- OK mmd_ss_d2_2.20: ratio=1.9996702123353929 edges 38/19 swing=1.152 V  I=0.230 mA
+- OK mmd_ss_d2_2.90: ratio=2.0003402448957854 edges 38/19 swing=0.993 V  I=0.290 mA
+- OK mmd_ss_d3_1.00: ratio=2.998604229311087 edges 39/13 swing=1.253 V  I=0.097 mA
+- OK mmd_ss_d3_2.20: ratio=2.9969094128701452 edges 38/13 swing=1.212 V  I=0.182 mA
+- OK mmd_ss_d3_2.90: ratio=2.996652028446707 edges 38/13 swing=1.027 V  I=0.221 mA
+- OK mmd_tt_d2_1.00: ratio=1.9999456605174752 edges 39/19 swing=1.386 V  I=0.218 mA
+- OK mmd_tt_d2_2.20: ratio=1.999928803512549 edges 38/19 swing=1.382 V  I=0.278 mA
+- OK mmd_tt_d2_2.90: ratio=1.9988799583256707 edges 38/19 swing=1.333 V  I=0.348 mA
+- OK mmd_tt_d3_1.00: ratio=2.99884756062085 edges 39/13 swing=1.398 V  I=0.158 mA
+- OK mmd_tt_d3_2.20: ratio=2.999533448955742 edges 38/13 swing=1.405 V  I=0.217 mA
+- OK mmd_tt_d3_2.90: ratio=2.999775503040255 edges 38/13 swing=1.396 V  I=0.274 mA
+
+## prescaler divide-by-4 and divide-by-5 at 2.2 GHz
+
+6 / 6 passed
+
+- OK presc_ff_d4_2.20: ratio=4.002980407463795 edges 44/11 swing=1.525 V  I=0.499 mA
+- OK presc_ff_d5_2.20: ratio=5.003748555762272 edges 44/8 swing=1.526 V  I=0.469 mA
+- OK presc_ss_d4_2.20: ratio=3.998355001997293 edges 44/11 swing=1.237 V  I=0.312 mA
+- OK presc_ss_d5_2.20: ratio=5.001117035365662 edges 44/9 swing=1.238 V  I=0.284 mA
+- OK presc_tt_d4_2.20: ratio=3.9979501866278135 edges 44/11 swing=1.383 V  I=0.396 mA
+- OK presc_tt_d5_2.20: ratio=4.999824341389514 edges 44/8 swing=1.384 V  I=0.376 mA
+
+## startup, supply ramp, then divide-by-3 at 2.2 GHz
+
+3 / 3 passed
+
+- OK mmd_start_ff_2.20: after 15 ns ratio=2.999581728760492 edges 31/10 swing=1.547 V
+- OK mmd_start_ss_2.20: after 15 ns ratio=2.997017430627847 edges 31/10 swing=1.212 V
+- OK mmd_start_tt_2.20: after 15 ns ratio=2.9999230529266567 edges 31/10 swing=1.406 V
+
+## bandcal ripple count
+
+2 / 6 passed
+
+- FAIL band_ff_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 1, 'div4_rises': 17, 'word': 70, 'swing_q0': 1.4007180344342374, 'swing_div4': 1.3685658171806236}  I=0.424 mA
+- OK band_ff_2.20_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'div4_rises': 17, 'word': 68, 'swing_q0': 1.3646045185939693, 'swing_div4': 1.369279285134179}  I=0.570 mA
+- FAIL band_ss_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 1, 'div4_rises': 17, 'word': 70, 'swing_q0': 1.1093323610753725, 'swing_div4': 1.1229816968538782}  I=0.196 mA
+- OK band_ss_2.20_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'div4_rises': 17, 'word': 68, 'swing_q0': 0.6797120237302638, 'swing_div4': 1.1202990926099703}  I=0.362 mA
+- FAIL band_tt_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 1, 'div4_rises': 17, 'word': 70, 'swing_q0': 1.2713645543452001, 'swing_div4': 1.2474498644916117}  I=0.263 mA
+- FAIL band_tt_2.20_48: {'enabled': 68, 'q0': 1, 'q1': 0, 'div4_rises': 17, 'word': 69, 'swing_q0': 1.1204417569341947, 'swing_div4': 1.248972043021892}  I=0.432 mA
+
+## mismatch N=100 at ss / 2.2 GHz
+
+- mmd23 ÷2: 100 / 100
+- mmd23 ÷3: 100 / 100
+- bandcal ripple: 0 / 100
+  fail bandmc_003: {'enabled': 48, 'q0': 1, 'q1': 0, 'div4_rises': 12, 'word': 49, 'swing_q0': 0.69337990764915, 'swing_div4': 1.1201017048770348}
+  fail bandmc_001: {'enabled': 48, 'q0': 1, 'q1': 0, 'div4_rises': 12, 'word': 49, 'swing_q0': 0.7210871468476028, 'swing_div4': 1.1220938632215423}
+  fail bandmc_000: {'enabled': 48, 'q0': 1, 'q1': 0, 'div4_rises': 12, 'word': 49, 'swing_q0': 0.6715189602692735, 'swing_div4': 1.1230780828096167}
+  fail bandmc_002: {'enabled': 48, 'q0': 1, 'q1': 0, 'div4_rises': 12, 'word': 49, 'swing_q0': 0.6879853185878795, 'swing_div4': 1.1200476859495947}
+  fail bandmc_004: {'enabled': 48, 'q0': 0, 'q1': 1, 'div4_rises': 12, 'word': 50, 'swing_q0': 0.6469887035409015, 'swing_div4': 1.119416001168362}
+
+**FAIL**

@@ -1,0 +1,23 @@
+# LibreLane Classic for the slow PLL island only.
+# Clocks above the prescaler output are custom cells and are not in this netlist.
+# f2 is constrained at 1/550e6 in constraints_slow.sdc. Other clocks are 36 MHz.
+DESIGN_NAME: pll_dig_slow
+VERILOG_FILES:
+  - /foss/designs/rtl/afe/sdm.sv
+  - /foss/designs/rtl/afe/lockdet.sv
+  - dir::mmd_cnt.sv
+  - dir::bandcal_sar.sv
+  - dir::pll_dig_slow.sv
+CLOCK_PORT: div_clk
+CLOCK_PERIOD: 27.778
+FALLBACK_SDC: dir::constraints_slow.sdc
+FP_CORE_UTIL: 55
+PL_TARGET_DENSITY_PCT: 60
+pdk::ihp-sg13g2:
+  STD_CELL_LIBRARY: sg13g2_stdcell
+  CLOCK_PERIOD: 27.778
+RUN_LINTER: false
+PL_TIMING_DRIVEN: true
+RUN_POST_GPL_DESIGN_REPAIR: true
+RUN_CTS: true
+RUN_POST_CTS_RESIZER_TIMING: true

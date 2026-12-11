@@ -1,0 +1,136 @@
+OpenROAD 26Q4-407-geb14e40b7 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ODB-0227] LEF file: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_tech.lef, created 19 layers, 70 vias
+[INFO ODB-0227] LEF file: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lef/sg13g2_stdcell.lef, created 84 library cells
+[WARNING IFP-0028] Core area lower left (10.000, 12.000) snapped to (10.080, 15.120).
+[INFO IFP-0001] Added 35 rows of 291 site CoreSite.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 160.000 160.000 ) um
+[INFO IFP-0101] Core BBox: ( 10.080 15.120 ) ( 149.760 147.420 ) um
+[INFO IFP-0102] Core area:                        18479.664 um^2
+[INFO IFP-0103] Total instances area:               811.037 um^2
+[INFO IFP-0104] Effective utilization:                0.044
+[INFO IFP-0105] Number of instances:                     42
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 698
+[INFO PPL-0002] Number of I/O             19
+[INFO PPL-0003] Number of I/O w/sink      19
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 1606.56 um.
+[INFO GPL-0190] Using 12 of 24 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.480  3.780 ) um
+[INFO GPL-0004] CoreBBox: ( 10.080 15.120 ) ( 149.760 147.420 ) um
+[INFO GPL-0016] Core area:                   18479.664 um^2
+[INFO GPL-0036] Movable instances area:        811.037 um^2
+[INFO GPL-0037] Total instances area:          811.037 um^2
+[INFO GPL-0035] Pin density area adjust:        50.197 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:                42
+[INFO GPL-0007] Movable instances:                  42
+[INFO GPL-0008] Fixed instances:                     0
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                     52
+[INFO GPL-0011] Number of pins:                    171
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 160.000 160.000 ) um
+[INFO GPL-0013] Placement BBox: ( 10.080 15.120 ) ( 149.760 147.420 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 18479.664 um^2
+[INFO GPL-0017] Fixed instances area:            0.000 um^2
+[INFO GPL-0018] Movable instances area:        861.233 um^2
+[INFO GPL-0019] Utilization:                     4.660 %
+[INFO GPL-0020] Standard cells area:           861.233 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 42	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00000009 HPWL: 1935580
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00000007 HPWL: 868514
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00000005 HPWL: 864320
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00000006 HPWL: 867693
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00000004 HPWL: 865223
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.7000
+[INFO GPL-0024] Movable insts average area:     20.506 um^2
+[INFO GPL-0025] Ideal bin area:                 29.294 um^2
+[INFO GPL-0026] Ideal bin count:                   630
+[INFO GPL-0027] Total bin area:              18479.664 um^2
+[INFO GPL-0028] Bin count (X, Y):          16 ,     16
+[INFO GPL-0029] Bin size (W * H):       8.730 *  8.269 um
+[INFO GPL-0030] Number of bins:                    256
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.7467 |  5.967640e+02 |   +0.00% |  2.32e-14 |      
+       10 |   0.7504 |  6.014540e+02 |   +0.79% |  3.78e-14 |      
+       20 |   0.7506 |  6.011210e+02 |   -0.06% |  6.15e-14 |      
+       30 |   0.7505 |  6.010010e+02 |   -0.02% |  1.00e-13 |      
+       40 |   0.7506 |  6.011010e+02 |   +0.02% |  1.63e-13 |      
+       50 |   0.7506 |  6.011080e+02 |   +0.00% |  2.66e-13 |      
+       60 |   0.7506 |  6.012160e+02 |   +0.02% |  4.33e-13 |      
+       70 |   0.7506 |  6.013610e+02 |   +0.02% |  7.05e-13 |      
+       80 |   0.7506 |  6.016170e+02 |   +0.04% |  1.15e-12 |      
+       90 |   0.7505 |  6.020280e+02 |   +0.07% |  1.87e-12 |      
+      100 |   0.7505 |  6.027200e+02 |   +0.11% |  3.05e-12 |      
+      110 |   0.7505 |  6.038990e+02 |   +0.20% |  4.97e-12 |      
+      120 |   0.7504 |  6.061930e+02 |   +0.38% |  8.09e-12 |      
+      130 |   0.7499 |  6.088240e+02 |   +0.43% |  1.32e-11 |      
+      140 |   0.7494 |  6.102720e+02 |   +0.24% |  2.15e-11 |      
+      150 |   0.7497 |  6.082290e+02 |   -0.33% |  3.50e-11 |      
+      160 |   0.7496 |  6.035930e+02 |   -0.76% |  5.70e-11 |      
+      170 |   0.7483 |  6.095220e+02 |   +0.98% |  9.28e-11 |      
+      180 |   0.7476 |  6.048950e+02 |   -0.76% |  1.51e-10 |      
+      190 |   0.7456 |  6.092030e+02 |   +0.71% |  2.46e-10 |      
+      200 |   0.7405 |  6.126380e+02 |   +0.56% |  4.01e-10 |      
+      210 |   0.7286 |  6.202030e+02 |   +1.23% |  6.53e-10 |      
+      220 |   0.7048 |  6.340400e+02 |   +2.23% |  1.06e-09 |      
+      230 |   0.6596 |  6.541190e+02 |   +3.17% |  1.73e-09 |      
+      240 |   0.6092 |  6.801540e+02 |   +3.98% |  2.82e-09 |      
+      250 |   0.5688 |  7.165700e+02 |   +5.35% |  4.60e-09 |      
+      260 |   0.5287 |  7.493150e+02 |   +4.57% |  7.49e-09 |      
+      270 |   0.4875 |  7.931930e+02 |   +5.86% |  1.22e-08 |      
+      280 |   0.4375 |  8.266130e+02 |   +4.21% |  1.99e-08 |      
+      290 |   0.3864 |  8.527990e+02 |   +3.17% |  3.24e-08 |      
+      300 |   0.3230 |  8.797310e+02 |   +3.16% |  5.12e-08 |      
+      310 |   0.2714 |  9.011640e+02 |   +2.44% |  7.54e-08 |      
+      320 |   0.2148 |  9.129480e+02 |   +1.31% |  1.11e-07 |      
+      330 |   0.1701 |  9.456050e+02 |   +3.58% |  1.64e-07 |      
+      340 |   0.1223 |  9.712010e+02 |   +2.71% |  2.41e-07 |      
+      350 |   0.1216 |  9.796630e+02 |   +0.87% |  3.55e-07 |      
+      360 |   0.0987 |  9.960500e+02 |   +1.67% |  5.23e-07 |      
+      360 |   0.0987 |  9.960500e+02 |          |  5.43e-07 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 360
+[INFO GPL-1002] Placed Cell Area              861.2333
+[INFO GPL-1003] Available Free Area         18479.6640
+[INFO GPL-1004] Minimum Feasible Density        0.0500 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.0518
+[INFO GPL-1008]     - For 80% usage of free space: 0.0583
+[INFO GPL-1009]     - For 50% usage of free space: 0.0932
+[INFO GPL-1014] Final placement area: 861.23 (+0.00%)
+[INFO GPL-1018] Final HPWL (um): 996.68
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0094] Found 1 endpoints with setup violations.
+[INFO RSZ-0099] Repairing 1 out of 1 (100.00%) violating endpoints...
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -0.024 |       -0.0 |      1 | _62_/D
+       3* |       0 |       0 |        2 |      0 |     1 |    +2.0% |    0.187 |        0.0 |      1 | _60_/D
+    final |       0 |       0 |        2 |      0 |     1 |    +2.0% |    0.187 |        0.0 |      0 | _60_/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0040] Inserted 2 buffers.
+[INFO RSZ-0043] Swapped pins on 1 instances.
+[INFO RSZ-0505] Runtime: 0.02s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.00s
+WNS_MAX 0.18714186285880882
+WNS_MIN 0.03931020897839606
+REPAIR_DONE

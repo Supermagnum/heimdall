@@ -1,37 +1,27 @@
-# P2.7.5 die re-total — pll_analog_top repacked [GDS/TOOL/HAND]
+# P2.7.6 die re-total — slow digital + custom TSPC [GDS/TOOL/HAND]
 
-PLL is the placed bbox, same rule as the VCO island and the divider tops.
-Leaf sum is shown only as the packing check.
+PLL analog is the placed bbox, same rule as the VCO island and the divider tops.
+Digital is the slow LibreLane core plus the custom GDS, replacing the old
+0.0568 mm² full-island core.
 
 ## Analog PLL
-| Block | Area mm² | Tag |
-|---|---:|---|
-| pll_cp (dummy OTA b=3, Miller caps) | **0.1309** | [GDS] |
-| pll_pfd | **0.0098** | [GDS] |
-| pll_hold | **0.0067** | [GDS] |
-| pll_bias | **0.0785** | [GDS] |
-| pll_window | **0.0289** | [GDS] |
-| pll_vtune_mon | **0.0326** | [GDS] |
-| pll_lf (packed; device caps 0.0620) | **0.0909** | [GDS] |
-| PLL analog leaf sum | 0.3783 | [GDS] |
-| **pll_analog_top placed bbox** | **0.5303** | [GDS] — die row |
+Unchanged from the repack. `pll_analog_top` placed bbox **0.5303 mm²** [GDS].
+Leaf sum 0.3783. Not repeated here.
 
-Was 0.9672 mm² (bias width × LF height). `pll_lf` is placed R270 so the
-822 µm side lies on the bias row. PFD, hold, monitor and window share
-one column; the charge pump sits to their east. LEAF_GAP 2.0 µm
-(2.8 µm PFD–hold, rings still shared). Parent M2/M3 only, parent M1 = 0,
-parent Via12 = 0. Bbox is 1.40× the leaf sum (target ≈ 1.3×, 0.49–0.55).
-
-## Digital PLL (MMD + Σ-Δ + lockdet + bandcal)
+## Digital
 | Quantity | Area mm² | Tag |
 |---|---:|---|
-| LibreLane core (through CTS) | **0.0568** | [TOOL] |
-| DEF outline (pin halo) | 0.0674 | [TOOL] |
-| Real cell area (no filler) | 0.0358 | [TOOL] |
+| Slow island core (`pll_dig_slow`, through CTS) | **0.0532** | [TOOL] |
+| Slow island DEF outline | 0.0633 | [TOOL] |
+| Slow island cells (no filler) | 0.0337 | [TOOL] |
+| `pll_mmd23` × 2 | **0.03664** | [GDS] |
+| `pll_bandcal_rip` | **0.07457** | [GDS] |
+| Custom GDS sum | **0.1112** | [GDS] |
+| **Die row (slow core + custom)** | **0.1644** | [TOOL/GDS] |
 
-afe_seq not included. Not routed / not timed at 2.2 GHz. Clocks above
-about 200 MHz are listed in `summary_p275a_digital_custom_cells.txt`
-and are not in this LibreLane area.
+Was 0.0568 mm² [TOOL], every clock at 36 MHz, fast cones included as
+stdcells and not timed at 2.2 GHz. `bandcal_hi` (14-bit, setup -0.149 ns
+at ss) is in neither number.
 
 ## Whole-die tally
 Fixed (non-PLL): VCO 0.4624 + dividers 1.47976 + RX 0.90 + TX 0.65
@@ -41,24 +31,21 @@ Fixed (non-PLL): VCO 0.4624 + dividers 1.47976 + RX 0.90 + TX 0.65
 |---|---:|---|
 | Fixed (above) | **4.55996** | |
 | PLL analog (placed bbox) | **0.5303** | [GDS] |
-| AFE digital (pll_dig core) | **0.0568** | [TOOL] |
-| **Sum** | **5.1471** | |
-| Routing / spacing (~15 %) | **0.7721** | [HAND] |
-| **Total** | **5.9191** | |
-| vs 2.5×2.5 = 6.25 | fill **≈ 94.7 %**, margin **≈ 5.3 %** | **UNDER ≈ 10 % trigger** |
-| vs 2.6×2.6 = 6.76 | fill **≈ 87.6 %**, margin **≈ 12.4 %** | [HAND] |
+| AFE digital (slow core + custom GDS) | **0.1644** | [TOOL/GDS] |
+| **Sum** | **5.2547** | |
+| Routing / spacing (~15 %) | **0.7882** | [HAND] |
+| **Total** | **6.0429** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 96.7 %**, margin **≈ 3.3 %** | |
+| vs 2.6×2.6 = 6.76 | fill **≈ 89.4 %**, margin **≈ 10.6 %** | [HAND] |
 
-5.14706 × 1.15 = 5.9191. The previous 5.744 / 8.1 % tally used the leaf
-sum (0.378) and left the 0.9672 rectangle out. This row uses the packed
-bbox, so the die total went up even though the rectangle shrank.
+5.254706 × 1.15 = 6.0429. The previous 5.919 / 12.4 % tally used digital
+0.0568 only. Custom GDS adds 0.1112 and the slow core is 0.0532, so the
+digital row is 0.1644 and the die total went up.
+
+Die target remains **2.6 × 2.6 mm** (`decisions.md` 2026-12-11), provisional
+until the package check. Margin at that outline is about 10.6 %.
 
 ## Package (information only)
 MLPQ-W 5 × 5 mm, 32 leads + exposed pad (`spec/rf-frontend.md` §1–2).
-Repo has no cavity opening, exposed-pad size, or max-die figure; no SX1255
-datasheet in tree. 2.6 × 2.6 mm is a proposed check, not a measured fit.
-
-## Owner decision still open
-Margin at 2.5 × 2.5 is under ≈ 10 % after the repack, once the placed
-bbox is the die row. Choose: (1) divider compaction ≈ 0.6 mm² + full
-P2.7.4d re-run, or (2) larger die e.g. 2.6 × 2.6 mm (margin ≈ 12.4 %
-here) with the package cavity checked [HAND].
+Repo has no cavity opening, exposed-pad size, or max-die figure. No SX1255
+datasheet numbers are stated here.
