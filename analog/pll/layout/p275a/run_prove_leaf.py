@@ -66,9 +66,10 @@ def fingers(gds, cell):
         return len(xs)
 
     def walk(c):
-        # Assembled parents instantiate pll_cp_* leaves. Strap poly on those
-        # cells is not a device; keep walking to the MOS instances.
-        if c.name.startswith("pll_cp"):
+        # Assembled parents instantiate pll_cp_*, pll_rr_*, and pll_pfd_*
+        # leaves. Strap poly on those cells is not a device; keep walking
+        # to the MOS instances.
+        if c.name.startswith(("pll_cp", "pll_rr", "pll_pfd")):
             for inst in c.each_inst():
                 walk(inst.cell)
             return
