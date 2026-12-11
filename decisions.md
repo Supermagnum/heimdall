@@ -1375,6 +1375,21 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   active area. Re-built with separated pins, gates contacted off active, and a closed p+ tap ring with gnd M1 on the
   ring only (taps stay tied to gnd in metal).
 
+## 2026-12-10 — P2.7.4d: VHF phase and division
+- Parent (supply star + tops) accepted: DRC clean, KLayout LVS and netgen unique after fixing overlapping tops; 3.59393 mm²
+  [GDS]; IR minimum 1.2316 V.
+- P2.7.4d passes corners, f_max (4.83 GHz at ss), VHF all-16 start-up, UHF MC (100 / 100, 0.817°) [SCH + PEX-RC]. VHF MC
+  N = 100 at ss / 4.20 GHz / V_min fails: 8-phase mean + 3σ 1.823° (≈ 1° gate) and 99 / 100 division.
+- The deferred VHF Johnson true-phase C matching is now done (trigger met); target a few-percent spread. The failing seed is
+  diagnosed by waveforms and per-block mismatch bisection and fixed. The ≈ 1° gate and 100 / 100 division are kept.
+
+## 2026-12-11 — P2.7.4d closed (C-match + I=0.35)
+- VHF Johnson true/complement C: leaf 1.00 %, top 0.89 %, Cy 188.87 fF [PEX-RC]; leaf/top DRC + both LVS unique + fingers PASS.
+- Seed 1596387604: ÷3 wrong-mode under mismatch (q2 1.05 vs 1.40 GHz). I=0.32 clears top MC but breaks isolated CML floor
+  TIE; vhf_i_latch **0.35 mA** clears MC and floor TB [SCH].
+- VHF MC N=100: 100/100, mean+3σ **0.983°** PASS. Floors UHF −151.1 / VHF −157.4; swing 0.611 V/side; D7 typ 10.83 mA;
+  VR_LO chain 5.67 mA vs ≈7; UHF random 16/16 [SCH+PEX-RC]. **P2.7.4 complete.** Next: P2.7.5.
+
 ## 2026-12-10 — Divider supply star; P2.7.4d before parent LVS
 - Divider supply star from VR_LO: IR worst 16.5 mV (VHF vdv), domain minimum 1.2312 V at ss / 125 °C (V_LO 1.2415 V, TM2
   10 µm) [SCH / PDK]; band tops (UHF 0.33465, VHF 1.07907 mm²) unique LVS with apron pins.

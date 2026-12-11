@@ -1403,9 +1403,15 @@ picks a split.
 Parent `lo_div_supply_star`: Y-separate tops (overlap had caused 458/453 and
 M3.b); apron M4 stub; u_*/v_* pins; SUB→gnd. Unique LVS **PASS**; DRC
 non-density **PASS**; area **3.59393 mm²** [GDS]; IR Vmin **1.2316 V** PASS.
-P2.7.4d: corners/f_max/all-16/UHF MC **PASS**; VHF MC mean+3σ **1.823°** vs
-≤≈1° **FAIL** (99/100) — **STOP**; floors/swing/D7 not run. P2.7.4 not closed.
-Detail: `summary_parent_lvs_lo_div_supply_star.txt`, `summary_p274d_vmin1231.txt`.
+
+**P2.7.4d closed:** VHF Johnson true-phase C match (leaf **1.00 %** / top
+**0.89 %**; area leaf **0.54747** / top **1.14511** mm²); seed 1596387604
+÷3 wrong-mode → `vhf_i_latch` **0.35 mA**; VHF MC **100/100**, mean+3σ
+**0.983°**; floors UHF **−151.1** / VHF **−157.4**; swing **0.611 V**/side;
+D7 typ **10.83 mA**; VR_LO chain **5.67 mA** vs ≈7; UHF random **16/16**.
+**P2.7.4 complete.** Detail: `summary_johnson_vhf_phase_match.txt`,
+`summary_vhf_mc_i035.txt`, `summary_p274d_remaining.txt`,
+`summary_p274d_i035_reprove.txt`.
 
 ### P2.7.5 — xschem + layout: PFD, CP, bias, hold, window delay, V_tune monitors, loop filter
 **Inputs:** `analog/pll/step2|step4`, `vtune_mon/`; D19 values.  

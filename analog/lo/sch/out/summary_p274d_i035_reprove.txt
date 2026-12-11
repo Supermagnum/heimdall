@@ -1,0 +1,34 @@
+# VHF MC + floors + D7 at vhf_i_latch=0.35 mA [SCH+PEX-RC]
+
+- Cy VHF **188.87 fF**; phase **67.29–67.89 fF** [PEX-RC]
+- vhf_i_latch **0.35 mA** (0.32 breaks CML floor TB; 0.30 fails seed 1596387604) [SCH]
+
+## VHF MC N=100 ss / 4.20 GHz / V_min
+
+- Divide **100/100**
+- mean|φ| **0.488°**, mean+3σ **0.983°** vs ≤ 1.0 → **PASS** [SCH]
+- Gate **PASS**
+- fails=[]
+
+## Floors with final VR_LO noise @ ss/125 [SCH]
+
+- **UHF**: Cy=91.8 fF, S_v=9.93 nV, L_sum **-151.1** vs ≤ -151 → **PASS** [SCH+PEX-RC]
+  - buffer: L=-149.1 → LO -167.2 (jit 145 fs)
+  - pex: L=-142.7 → LO -154.7 (jit 214 fs)
+  - converter: L=-145.0 → LO -157.1 (jit 228 fs)
+  - logic: L=-156.5 → LO -156.5 (jit 137 fs)
+- **VHF**: Cy=188.9 fF, S_v=9.93 nV, L_sum **-157.4** vs ≤ -150 → **PASS** [SCH+PEX-RC]
+  - buffer: L=-146.5 → LO -174.1 (jit 148 fs)
+  - pex: L=-145.3 → LO -163.3 (jit 173 fs)
+  - converter: L=-144.9 → LO -163.0 (jit 245 fs)
+  - logic: L=-160.9 → LO -160.9 (jit 121 fs)
+
+Floor gate **PASS**
+
+## D7 typical @ I=0.35
+
+- VHF tt chain **5.67 mA**, D7-total **10.83 mA** vs ≤ 11.5 → **PASS** [SCH]
+
+## Gate
+
+**PASS** — I=0.35 re-prove (swing/UHF-random already PASS at I=0.32; re-check only if D7 or floor margin tight).

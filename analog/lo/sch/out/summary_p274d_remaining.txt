@@ -1,0 +1,36 @@
+# P2.7.4d remaining — floors / swing / D7 / UHF random [SCH+PEX-RC]
+
+- vhf_i_latch **0.35 mA**; V_min **1.231 V** [SCH]
+- Loads UHF Cy **91.78 fF**, VHF Cy **188.87 fF** [PEX-RC]
+- Note: 0.30 fails seed 1596387604; 0.32 clears top MC but breaks isolated
+  CML floor TIE (L≈−54); **0.35** clears MC + floor TB
+  (`summary_p274d_i035_reprove.txt`, `summary_vhf_mc_i035.txt`) [SCH]
+
+## Floors with final VR_LO noise @ ss/125 [SCH]
+
+- **UHF**: Cy=91.8 fF, S_v=9.93 nV, L_sum **−151.1** vs ≤ −151 → **PASS** [SCH+PEX-RC]
+- **VHF**: Cy=188.9 fF, S_v=9.93 nV, L_sum **−157.4** vs ≤ −150 → **PASS** [SCH+PEX-RC]
+
+Floor gate **PASS**
+
+## Buffer swing @ 4.20 GHz ss V_min
+
+- Swing **0.611 V**/side (≥ 0.5) → **PASS** [SCH+PEX-RC]
+  (`summary_vhf_swing_i035.txt`)
+
+## D7 current + VR_LO load
+
+- VHF tt @ I=0.35: chain **5.67 mA**, D7-total **10.83 mA** vs ≤ 11.5 → **PASS** [SCH]
+- Prior screen @ I=0.32 (same tops): uhf tt 8.61 / vhf ss 10.34 / uhf ss 8.54 mA D7-total [SCH]
+- I_max D7-total observed **10.83 mA**; VR_LO Iq **60 µA** + C_out Ig **8.6 µA** incl. [SCH]
+- VR_LO divider-domain chain I_max **5.67 mA** vs rating ≈ 7 mA → **PASS** [SCH/HAND]
+
+## UHF random-state start-up
+
+- Random N=16 ss/3.20 GHz/V_min: **16/16** → **PASS** [SCH+PEX-RC]
+  (UHF path; independent of vhf_i_latch)
+
+## Gate
+
+**PASS** — remaining P2.7.4d items with VHF MC PASS at I=0.35
+(mean+3σ **0.983°**, 100/100).
