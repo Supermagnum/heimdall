@@ -2,10 +2,12 @@
 """pll_lf — D19 loop filter, packed [compact leaf].
 
 C1 30.8 pF and C2 465.2 pF are complementary thin-ox MOS at 8 fF/µm².
+The moscap pcell clamps w and l at 30 µm, so the array is 30 µm tiles.
 NMOS caps (bulk gnd) sit in the south half. PMOS caps (nwell vdd) sit
-in the north half. An 8 µm gap keeps gnd M1 off vdd M1. n1 and n2 leave
-on separate M2 spines; the n2 jumper between halves is M3 so it can
-cross the n1 stub. C3 is 3.08 pF cap_cmim. R1 / R3 are rhigh.
+in the north half. HALF_GAP keeps the south gate M1 off the north gate
+M1 and the gnd ring metal off the vdd ring metal. n1 and n2 leave on
+separate M2 spines; the n2 jumper between halves is M3 so it can cross
+the n1 stub. C3 is 3.08 pF cap_cmim in a south bay with R1 / R3 (rhigh).
 """
 from __future__ import annotations
 
@@ -29,10 +31,19 @@ C1_PF = 30.8
 C2_PF = 465.2
 C3_PF = 3.08
 FULL = 30.0
-COLS = 6
-HALF_GAP = 8.0
+# 33 C2 tiles fill 11 rows of 3, then 3 C1 tiles. No empty column.
+COLS = 3
+# 3.0 µm holds a rotated rhigh (0.9 µm wide) between the halves.
+HALF_GAP = 3.0
+# Horizontal 1.0 µm clears M1 and the nwell space (NW.b is 0.62).
+# Vertical must be 2.0 µm: moscap_n poly reaches the cell top, and a
+# 1.0 µm row pitch makes the extractor merge a whole column.
+TILE_GAP_X = 1.0
+TILE_GAP_Y = 2.0
 M1_GAP = 0.20
 M2_GAP = 0.28
+# Pin channel under the array. C3 (MIM) sits on the array.
+ARRAY_Y = 14.0
 
 
 def tiles_for(c_pf):
@@ -90,7 +101,10 @@ class B(LeafBase):
                     if n1 == n2:
                         continue
                     if _gap(r1, r2) < gap:
-                        bad.append(f"  {what} {n1}|{n2} gap={_gap(r1, r2):.3f}")
+                        bad.append(
+                            f"  {what} {n1}|{n2} gap={_gap(r1, r2):.3f} "
+                            f"a={tuple(round(v, 2) for v in r1)} "
+                            f"b={tuple(round(v, 2) for v in r2)}")
                         if len(bad) >= 8:
                             break
                 if len(bad) >= 8:
@@ -164,8 +178,8 @@ class B(LeafBase):
             cid = cache[key]
             loc = self.ly.cell(cid).bbox().to_dtype(self.ly.dbu)
             if pitch_x is None:
-                pitch_x = loc.width() + 2.0
-                pitch_y = loc.height() + 2.0
+                pitch_x = loc.width() + TILE_GAP_X
+                pitch_y = loc.height() + TILE_GAP_Y
             ox = x0 + col * pitch_x
             oy = y0 + row * pitch_y
             bb, trans = self.place(c, cid, ox - loc.left, oy - loc.bottom)
@@ -238,7 +252,7 @@ class B(LeafBase):
         c2 = tiles_for(C2_PF / 2.0)
         c1 = tiles_for(C1_PF / 2.0)
         groups = [("n2", c2), ("n1", c1)]
-        x0, y0 = 16.0, 16.0
+        x0, y0 = 12.0, ARRAY_Y
         south, right, top_s, pitch_x, pitch_y = self._half(
             c, "moscap_n", groups, x0, y0)
         y_p = top_s + HALF_GAP
@@ -249,22 +263,26 @@ class B(LeafBase):
         # Spines are 0.80 wide so they contain the Via12 pad (about
         # ±0.36). A 0.44 spine left a 0.14 µm M1.b step on that pad.
         gnd_ys = [0.5 * (p["bulk"].bottom + p["bulk"].top) for p in south]
-        x_gnd = x0 - 3.0
+        # Supply spines sit just outside the gate bars. The left gate
+        # bar starts ~1.2 µm inside the cell, so the spine is in that
+        # sliver and does not cross n2.
+        x_gnd = x0 - 0.9
         hw_s = 0.40
         self._row_strap(c, south, "bulk", "gnd", x_lo=x_gnd - hw_s)
         self.add1(c, "gnd", x_gnd - hw_s, min(gnd_ys) - 0.3,
                   x_gnd + hw_s, max(gnd_ys) + 0.3)
         vdd_ys = [0.5 * (p["bulk"].bottom + p["bulk"].top) for p in north]
-        x_vdd = right + 1.6
+        # M2 spines over the right-hand column, east of the gate centers.
+        # n2 is the western one so its stubs stop before the n1 spine.
+        # n1 is only the outer row of each half, so its vertical misses
+        # the n2 stubs. 1.8 µm pitch: Via23 pad 0.84, edge gap 0.96.
+        x_n2 = right - 6.0
+        x_n1 = x_n2 + 1.8
+        # PMOS gate bars end ~1.4 µm inside the cell. Stay clear of them.
+        x_vdd = right - 0.5
         self._row_strap(c, north, "bulk", "vdd", x_hi=x_vdd + hw_s)
         self.add1(c, "vdd", x_vdd - hw_s, min(vdd_ys) - 0.3,
                   x_vdd + hw_s, max(vdd_ys) + 0.3)
-
-        # M2 gate spines. n2 stops at C2 rows. n1 is the last row only,
-        # so its Y is outside the n2 spine. n1's vertical is 4 µm east.
-        x_n2 = right + 6.0
-        x_n1 = x_n2 + 4.0
-        x_n3 = x_n1 + 4.0
 
         def gate_to(pts, net, x_spine):
             ys = []
@@ -298,7 +316,8 @@ class B(LeafBase):
         self.via23(c, vs23, "n2", x_n2, y_j1)
         self.box_m3(c, x_n2 - 0.28, y_j0, x_n2 + 0.28, y_j1)
 
-        # C3 south of the array, its M1 on gnd only.
+        # C3 is cap_cmim (no FEOL). It sits on the array. The gnd via
+        # and the n3 drop are in the left margin, off the moscap M1.
         side = math.sqrt(C3_PF * 1e3 / MIM_FF)
         cm = self.pcell("cmim", {
             "w": f"{side:.3f}u", "l": f"{side:.3f}u",
@@ -306,23 +325,16 @@ class B(LeafBase):
             "guardRingType": "none",
         })
         loc = self.ly.cell(cm).bbox().to_dtype(self.ly.dbu)
-        # Empty pocket: C2 fills only 3 of 6 sites on its last row, and
-        # C1 is the next row. Park C3 and the resistors there so the
-        # bbox stays the capacitor array.
-        x_c = x0 + 3 * pitch_x + 2.0
-        y_c = y0 + 5 * pitch_y + 2.0
+        x_c = x0 + 8.0
+        y_c = y0 + 4.0
         bb_c, tc = self.place(c, cm, x_c - loc.left, y_c - loc.bottom)
         m5, tm = self._cmim_plates(cm, tc)
-        mx = 0.5 * (m5.left + m5.right)
-        y_vs = m5.bottom - 1.6
-        self.place(c, vs5, mx, y_vs)
-        self.box_m5(c, m5.left - 0.2, y_vs - 1.5, m5.right + 0.2, m5.bottom + 0.3)
-        self.add1(c, "gnd", mx - 2.0, y_vs - 2.0, mx + 2.0, y_vs + 1.0)
-        # Across the 2 µm row gap, then up the empty pocket to the via.
-        y_gap = q(y0 + 5 * pitch_y - 1.0)
-        self.add1(c, "gnd", x_gnd - 0.4, y_gap - 0.2, mx + 2.0, y_gap + 0.2)
-        self.add1(c, "gnd", mx - 0.4, min(y_vs, y_gap) - 0.2,
-                  mx + 0.4, max(y_vs, y_gap) + 0.2)
+        # Gnd via on the gnd spine, below the first devices.
+        y_vs = q(y0 - 3.0)
+        self.place(c, vs5, x_gnd, y_vs)
+        self.box_m5(c, min(m5.left, x_gnd) - 0.4, y_vs - 1.2,
+                    m5.right + 0.3, m5.bottom + 0.3)
+        self.add1(c, "gnd", x_gnd - 1.2, y_vs - 1.2, x_gnd + 1.2, y_vs + 1.2)
         mim = self.ly.layer(36, 0)
         dw = dl = side
         best = 0.0
@@ -332,17 +344,20 @@ class B(LeafBase):
                 if b.width() * b.height() > best:
                     best = b.width() * b.height()
                     dw, dl = b.width(), b.height()
-        drop_x = q(m5.right + 4.0)
-        drop_y = q(min(max(n1p1 + 6.0, m5.bottom + 4.0), m5.top - 4.0))
+        # n3 drop west of M5, in the left margin.
+        drop_x = q(m5.left - 4.0)
+        drop_y = q(0.5 * (m5.bottom + m5.top))
         cx = 0.5 * (tm.left + tm.right)
         cy = 0.5 * (tm.bottom + tm.top)
         self._tm1_drop_outside_m5(
             c, vs12, m5, (cx, cy), (drop_x, drop_y), drop_y)
+        self.m1n.setdefault("n3", []).append(
+            (drop_x - 0.40, drop_y - 0.40, drop_x + 0.40, drop_y + 0.40))
         self.add2(c, "n3", drop_x - 0.36, drop_y - 0.36, drop_x + 0.36, drop_y + 0.36)
         self.via23(c, vs23, "n3", drop_x, drop_y)
-        self.say(f"  C3 draw {dw:.2f}x{dl:.2f}")
+        self.say(f"  C3 draw {dw:.2f}x{dl:.2f} bb={bb_c}")
 
-        def rhigh(name, ohms, x, y):
+        def rhigh_v(name, ohms, x, y):
             l_um = round(ohms * 0.5 / R_PER_SQ, 3)
             cid = self.pcell("rhigh", {
                 "w": "0.5u", "l": f"{l_um:.3f}u", "b": "0",
@@ -354,52 +369,64 @@ class B(LeafBase):
             boxes = []
             for s in self.ly.cell(cid).shapes(self.m1).each():
                 if s.is_box():
-                    boxes.append(s.bbox().transformed(trans).to_dtype(self.ly.dbu))
+                    boxes.append(
+                        s.bbox().transformed(trans).to_dtype(self.ly.dbu))
             boxes.sort(key=lambda b: b.bottom)
             self.say(f"  {name} L={l_um:.3f} bb={bb}")
             return bb, boxes[0], boxes[-1], l_um
 
         # Previous extract: straight w=0.5 reads ~0.43 µm short of 8.4
         # and ~1.6 µm short of 39.6. Spice uses those measured lengths.
-        rr, ra, rb, l1 = rhigh("R1", 22.9e3, x_c + loc.width() + 4.0, y_c)
-        r3, r3a, r3b, l3 = rhigh("R3", 107.8e3, rr.right + 3.0, y_c)
+        # Vertical, in the left margin, so each terminal has its own Y.
+        x_r = x0 - 3.4
+        # Terminals sit between gate-row M2, not on it.
+        r3, r3_lo, r3_hi, l3 = rhigh_v("R3", 107.8e3, x_r, y0 + 18.0)
+        rr, r1_lo, r1_hi, l1 = rhigh_v("R1", 22.9e3, x_r, y0 + 84.0)
         l1_ext, l3_ext = 7.99, 38.03
 
-        def rend(box, net, x_spine):
-            cx = q(0.5 * (box.left + box.right))
-            cy = q(0.5 * (box.bottom + box.top))
-            self.via12(c, vs12, net, cx, cy)
-            self.via23(c, vs23, net, cx, cy)
-            self.via23(c, vs23, net, x_spine, cy)
-            self.box_m3(c, min(cx, x_spine) - 0.28, cy - 0.28,
-                        max(cx, x_spine) + 0.28, cy + 0.28)
+        def end_xy(box):
+            return (q(0.5 * (box.left + box.right)),
+                    q(0.5 * (box.bottom + box.top)))
 
-        # R1 stays on M3 at the resistor Y. Those Ys sit between the
-        # n2 pin drop (ends at the first gate) and the n2 half-jumper
-        # (starts at the last C2 gate), so they do not cross foreign M3.
-        rend(ra, "n1", x_n1)
-        rend(rb, "n2", x_n2)
-        rend(r3a, "n1", x_n1)
-        # n3 must not cross the n1 pin drop or the n2 jumper. Drop west
-        # of the passives, down below every gate spine, then east on M2.
-        y_bus = q(n2s0 - 4.0)
-        x_bus = q(min(m5.left, rr.left, r3.left) - 4.0)
-        r3x = q(0.5 * (r3b.left + r3b.right))
-        r3y = q(0.5 * (r3b.bottom + r3b.top))
-        self.via12(c, vs12, "n3", r3x, r3y)
-        self.via23(c, vs23, "n3", r3x, r3y)
+        # Bottom of R3 is n3, top of R3 is n1. Bottom of R1 is n1,
+        # top of R1 is n2. n1 rides M2 to x_n1 (the eastern spine).
+        # n2 rides M3 at x_n2, which n1's M2 may cross. n3 stays on
+        # the left bus, below both.
+        n3e = end_xy(r3_lo)
+        n1a = end_xy(r3_hi)
+        n1b = end_xy(r1_lo)
+        n2e = end_xy(r1_hi)
+        # n1 is M3 so it can cross the n2 M2 spine.
+        for xy in (n1a, n1b):
+            self.via12(c, vs12, "n1", *xy)
+            self.via23(c, vs23, "n1", *xy)
+            self.box_m3(c, xy[0] - 0.22, xy[1] - 0.22,
+                        x_n1 + 0.22, xy[1] + 0.22)
+        self.box_m3(c, x_n1 - 0.22, min(n1a[1], n1b[1], n1s1),
+                    x_n1 + 0.22, max(n1a[1], n1b[1], n1s1))
+        self.via23(c, vs23, "n1", x_n1, n1s1)
 
-        def n3_west(x, y):
-            self.box_m3(c, min(x, x_bus) - 0.28, y - 0.28,
-                        max(x, x_bus) + 0.28, y + 0.28)
-            self.box_m3(c, x_bus - 0.28, min(y, y_bus),
-                        x_bus + 0.28, max(y, y_bus))
+        self.via12(c, vs12, "n2", *n2e)
+        self.via23(c, vs23, "n2", *n2e)
+        self.via23(c, vs23, "n2", x_n2, n2e[1])
+        self.box_m3(c, n2e[0] - 0.22, n2e[1] - 0.22,
+                    x_n2 + 0.22, n2e[1] + 0.22)
+        self.box_m3(c, x_n2 - 0.22, min(n2e[1], n2s1),
+                    x_n2 + 0.22, max(n2e[1], n2s1))
+        self.via23(c, vs23, "n2", x_n2, n2s1)
 
-        n3_west(drop_x, drop_y)
-        n3_west(r3x, r3y)
+        x_bus = q(min(drop_x, x_r - 1.6))
+        y_bus = q(y0 - 6.0)
+        self.via12(c, vs12, "n3", *n3e)
+        self.via23(c, vs23, "n3", *n3e)
+        self.box_m3(c, min(n3e[0], x_bus) - 0.22, n3e[1] - 0.22,
+                    max(n3e[0], x_bus) + 0.22, n3e[1] + 0.22)
+        self.box_m3(c, min(drop_x, x_bus) - 0.28, drop_y - 0.28,
+                    max(drop_x, x_bus) + 0.28, drop_y + 0.28)
+        self.box_m3(c, x_bus - 0.28, min(n3e[1], drop_y, y_bus),
+                    x_bus + 0.28, max(n3e[1], drop_y, y_bus))
         self.via23(c, vs23, "n3", x_bus, y_bus)
-        self.add2(c, "n3", x_bus - 0.36, y_bus - 0.28, x_n3 + 0.36, y_bus + 0.28)
-        self.via23(c, vs23, "n3", x_n3, y_bus)
+        self.add2(c, "n3", x_bus - 0.36, y_bus - 0.28, x_r + 0.4, y_bus + 0.28)
 
         lines = []
         for i, (w, l) in enumerate(c1):
@@ -418,46 +445,50 @@ class B(LeafBase):
             f"* {CELL} [SCH]\n.subckt {CELL} {' '.join(PORTS)}\n"
             + "".join(lines) + ".ends\n")
 
-        core_l = x_gnd - 2.0
-        core_b = min(y0 - 4.0, y_vs - 2.0)
-        core_r = max(right, x_n3, r3.right, drop_x) + 4.0
-        core_t = top_p + 4.0
+        core_l = min(x_bus, drop_x) - 1.5
+        core_b = min(y_vs, y_bus) - 3.0
+        core_r = right + 1.0
+        core_t = top_p + 2.0
         self.check()
-        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=True)
+        # Lip only. The moscap tiles already tie the substrate; the parent
+        # assembly draws the shared p+ ring onto this lip.
+        fr = self.frame_pins(
+            c, core_l, core_b, core_r, core_t, ring=False)
         for rect in fr["gnd_rects"]:
             self.m1n.setdefault("gnd", []).append(rect)
-        # gnd spine bites the south ring. vdd stops 2 µm short of the north ring.
         self.add1(c, "gnd", x_gnd - hw_s, fr["oy0"], x_gnd + hw_s, min(gnd_ys))
-        y_vvia = q(min(fr["iy1"] - 2.0, max(vdd_ys)))
+        y_vvia = q(min(max(vdd_ys), fr["iy1"] - 0.4))
         self.via12(c, vs12, "vdd", x_vdd, y_vvia)
         self.add2(c, "vdd", x_vdd - 0.30, y_vvia, x_vdd + 0.30, fr["pin_n"])
         self.pin_m2(c, x_vdd, fr["pin_n"], "vdd")
         self.faces["vdd"] = (x_vdd, fr["pin_n"])
-        self.via12(c, vs12, "gnd", x_gnd, fr["iy0"] + 0.5)
+        self.via12(c, vs12, "gnd", x_gnd, fr["iy0"] + 0.4)
         self.add2(c, "gnd", x_gnd - 0.30, fr["pin_s"], x_gnd + 0.30, fr["iy0"] + 0.6)
         self.pin_m2(c, x_gnd, fr["pin_s"], "gnd")
         self.faces["gnd"] = (x_gnd, fr["pin_s"])
 
-        # West pins, each on its own Y below the array, reached on M3.
-        y_pins = {"n2": q(fr["iy0"] + 1.5), "n1": q(fr["iy0"] + 3.5),
-                  "n3": q(fr["iy0"] + 5.5)}
-        spines = {"n2": x_n2, "n1": x_n1, "n3": x_n3}
+        # West pins in the bottom channel, each on its own Y.
+        y_pins = {
+            "n2": q(y_bus - 2.0),
+            "n1": q(y_bus + 2.2),
+            "n3": q(y_bus),
+        }
+        spines = {"n2": x_n2, "n1": x_n1}
         for net, ypin in y_pins.items():
-            xs = spines[net]
-            self.via23(c, vs23, net, xs, ypin)
-            self.add2(c, net, xs - 0.28, ypin - 0.28, fr["pin_w"], ypin + 0.28)
-            # M3 down from the lowest spine metal. n2/n1 spines already
-            # cover their gate Y; extend M3 from a via on the spine.
-            self.box_m3(c, xs - 0.28, ypin, xs + 0.28, ypin + 0.01)
+            if net == "n3":
+                self.add2(c, net, x_bus, ypin - 0.28, fr["pin_w"], ypin + 0.28)
+            else:
+                xs = spines[net]
+                self.via23(c, vs23, net, xs, ypin)
+                self.add2(c, net, min(xs, fr["pin_w"]), ypin - 0.28,
+                          max(xs, fr["pin_w"]), ypin + 0.28)
+                self.box_m3(c, xs - 0.28, ypin, xs + 0.28, ypin + 0.01)
             self.pin_m2(c, fr["pin_w"], ypin, net)
             self.faces[net] = (fr["pin_w"], ypin)
-        # Connect those pin vias up to the real spines with M3.
         self.via23(c, vs23, "n2", x_n2, n2s0)
         self.box_m3(c, x_n2 - 0.28, y_pins["n2"], x_n2 + 0.28, n2s0)
         self.via23(c, vs23, "n1", x_n1, n1s0)
         self.box_m3(c, x_n1 - 0.28, y_pins["n1"], x_n1 + 0.28, n1s0)
-        self.via23(c, vs23, "n3", x_n3, y_bus)
-        self.box_m3(c, x_n3 - 0.28, y_pins["n3"], x_n3 + 0.28, y_bus)
         self.check()
         self.say(f"faces={self.faces} cap_mm2={self.cap_mm2:.4f}")
         bb = c.bbox().to_dtype(self.ly.dbu)
@@ -474,7 +505,10 @@ def main():
         f"cap_device_mm2={b.cap_mm2:.4f}\n"
         f"C1_pF={C1_PF:.2f} C2_pF={C2_PF:.2f} C3_pF={C3_PF:.2f}\n"
         f"faces={b.faces}\n"
-        f"method=packed halves, gnd south / vdd north, M2 spines\n"
+        f"HALF_GAP={HALF_GAP} TILE_GAP_X={TILE_GAP_X} "
+        f"TILE_GAP_Y={TILE_GAP_Y} COLS={COLS}\n"
+        f"method=3-col halves, C3 over the array, R in the left margin, "
+        f"gnd lip (shared ring is the parent's)\n"
     )
     open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(text)
     open(os.path.join(HERE, f"build_log_{CELL}.txt"), "w").write(

@@ -1,8 +1,8 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 13:33
+* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 16:56
 
 .SUBCKT pll_lf NW SUB gnd n1 n2 n3
-R$1 n1 n2 gnd rhigh w=0.5u l=7.99u ps=0u b=0 m=1
-R$2 n1 n3 gnd rhigh w=0.5u l=38.03u ps=0u b=0 m=1
+R$1 n3 n1 gnd rhigh w=0.5u l=38.03u ps=0u b=0 m=1
+R$2 n1 n2 gnd rhigh w=0.5u l=7.99u ps=0u b=0 m=1
 C$3 n3 gnd cap_cmim w=45.314u l=45.314u A=2053.358596p P=181.256u m=1
 C$4 n2 SUB sg13_moscap_n w=30u l=30u
 C$5 n2 SUB sg13_moscap_n w=30u l=30u

@@ -377,23 +377,33 @@ true-phase C match **1.14511 mm²** [GDS] (was 1.07900). Divider row
 **P2.7.5 compact + Miller re-total (2026-12-11) [GDS/HAND]:** superseded below
 after bias/hold/window/monitor/LF GDS.
 
-**P2.7.5 full analog re-total (2026-12-11) [GDS]:** PLL sum **0.4070 mm²**
-(CP 0.1309 + PFD 0.0098 + hold 0.0067 + bias 0.0785 + window 0.0289 +
-monitor 0.0326 + LF 0.1196). Detail: `summary_p275a_die_retotal.txt`.
+**P2.7.5 full analog re-total (2026-12-11) [GDS]:** superseded below after LF
+pack + `pll_analog_top` + digital estimate. Prior: PLL sum **0.4070 mm²**
+(LF then 0.1196), die ≈ 5.712, margin ≈ 8.6 %.
+
+**P2.7.5 LF pack + top + digital re-total (2026-12-11) [GDS/TOOL/HAND]:**
+LF packed **0.0909** (caps 0.0620) [GDS]. PLL leaf sum **0.3783** [GDS].
+`pll_analog_top` placed bbox **0.9672** [GDS] proved PASS — use leaf sum for
+die row until a tighter pack overlaps bias × LF whitespace. AFE digital
+(MMD/Σ-Δ/lockdet/bandcal) LibreLane core **0.0568** [TOOL]
+(`summary_p275a_digital_area.txt`). Detail: `summary_p275a_die_retotal.txt`.
 
 | Block | Area (mm²) | Tag |
 |---|---:|---|
 | VCO island | **0.4624** | [GDS] |
 | lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
-| PLL + LF | **0.407** | [GDS] |
+| PLL + LF (leaf sum) | **0.378** | [GDS] |
+| AFE digital (pll_dig core) | **0.057** | [TOOL] |
 | RX | **0.90** | [HAND] |
 | TX | **0.65** | [HAND] |
 | VR_LO | **0.1778** | [GDS] |
 | phase1l | **0.340** | [SCH] |
 | Pad ring / ESD | **0.55** | [HAND] |
-| **Sum** | **≈ 4.967** | |
-| Routing / spacing (~15 %) | **≈ 0.745** | [HAND] |
-| **Total** | **≈ 5.712** | |
-| vs 2.5×2.5 = 6.25 | fill **≈ 91.4 %**, margin **≈ 8.6 %** | **UNDER ≈ 10 % trigger** |
+| **Sum** | **≈ 4.995** | |
+| Routing / spacing (~15 %) | **≈ 0.749** | [HAND] |
+| **Total** | **≈ 5.744** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 91.9 %**, margin **≈ 8.1 %** | **UNDER ≈ 10 % trigger** |
+| vs 2.6×2.6 = 6.76 (info) | fill **≈ 85 %**, margin **≈ 15 %** | [HAND] |
 
-First spend: divider compaction reserve (≈ 0.6 mm²).
+Owner decision open: divider compaction (≈ 0.6 mm² + P2.7.4d re-run) or
+larger die (e.g. 2.6 × 2.6 mm; package cavity not sized in-repo — info only).

@@ -1,6 +1,6 @@
-# P2.7.5 die re-total — all analog PLL blocks laid [GDS/HAND]
+# P2.7.5 die re-total — LF packed, top assembled, digital estimated [GDS/TOOL/HAND]
 
-## Analog PLL GDS areas (compact method)
+## Analog PLL GDS areas (leaf sum; compact method)
 | Block | Area mm² | Tag |
 |---|---:|---|
 | pll_cp (dummy OTA b=3, Miller caps) | **0.1309** | [GDS] |
@@ -9,23 +9,46 @@
 | pll_bias | **0.0785** | [GDS] |
 | pll_window | **0.0289** | [GDS] |
 | pll_vtune_mon | **0.0326** | [GDS] |
-| pll_lf (bbox; device caps 0.0620) | **0.1196** | [GDS] |
-| **PLL analog sum** | **0.4070** | [GDS] |
+| pll_lf (packed; device caps 0.0620) | **0.0909** | [GDS] |
+| **PLL analog leaf sum** | **0.3783** | [GDS] |
+| pll_analog_top placed bbox | 0.9672 | [GDS] — packing slack, not die row |
 
 Dummy OTA: layout matched step-2 b=3. LEAF_GAP 2 µm, shared rings.
+Do not put the 0.9672 rectangle into the die total in place of the leaf sum
+(bias ~968 µm × LF ~822 µm whitespace).
+
+## Digital PLL (MMD + Σ-Δ + lockdet + bandcal)
+| Quantity | Area mm² | Tag |
+|---|---:|---|
+| LibreLane core (through CTS) | **0.0568** | [TOOL] |
+| DEF outline (pin halo) | 0.0674 | [TOOL] |
+| Real cell area (no filler) | 0.0358 | [TOOL] |
+
+afe_seq not included. Not routed / not timed at 2.2 GHz.
+Detail: `summary_p275a_digital_area.txt`.
 
 ## Whole-die tally
-Fixed (non-PLL) from prior row: VCO 0.4624 + dividers 1.47976 + RX 0.90 + TX 0.65
+Fixed (non-PLL, non-AFE-dig): VCO 0.4624 + dividers 1.47976 + RX 0.90 + TX 0.65
 + VR_LO 0.1778 + phase1l 0.340 + pads 0.55 = **4.55996** [GDS/HAND/SCH].
 
 | Block | Area (mm²) | Tag |
 |---|---:|---|
 | Fixed (above) | **4.560** | |
-| PLL analog | **0.407** | [GDS] |
-| **Sum** | **≈ 4.967** | |
-| Routing / spacing (~15 %) | **≈ 0.745** | [HAND] |
-| **Total** | **≈ 5.712** | |
-| vs 2.5×2.5 = 6.25 | fill **≈ 91.4 %**, margin **≈ 8.6 %** | **UNDER ≈ 10 % trigger** |
+| PLL analog (leaf sum) | **0.378** | [GDS] |
+| AFE digital (pll_dig core) | **0.057** | [TOOL] |
+| **Sum** | **≈ 4.995** | |
+| Routing / spacing (~15 %) | **≈ 0.749** | [HAND] |
+| **Total** | **≈ 5.744** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 91.9 %**, margin **≈ 8.1 %** | **UNDER ≈ 10 % trigger** |
+| vs 2.6×2.6 = 6.76 (info) | fill **≈ 85.0 %**, margin **≈ 15.0 %** | [HAND] |
 
-First response: divider compaction reserve (≈ 0.6 mm²) before die growth
-(decisions 2026-12-11 P2.7.5a plan; PLL compacted).
+## Package (information only)
+MLPQ-W 5 × 5 mm, 32 leads + exposed pad (`spec/rf-frontend.md` §1–2).
+Repo has no cavity opening, exposed-pad size, or max-die figure; no SX1255
+datasheet in tree. 2.6 × 2.6 mm is a proposed check, not a measured fit
+(`summary_p275a_digital_area.txt`).
+
+## Owner decision still open
+Margin still under ≈ 10 % after LF pack + top assemble + digital estimate.
+Choose: (1) divider compaction ≈ 0.6 mm² + full P2.7.4d re-run, or
+(2) larger die e.g. 2.6 × 2.6 mm with package cavity checked [HAND].

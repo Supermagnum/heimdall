@@ -1,0 +1,23 @@
+# LibreLane Classic area run for the digital PLL island (MMD, Sigma-Delta, lockdet, bandcal).
+# Stop at CTS. Clock period matches phase1l (36 MHz). Not a 2.2 GHz sign-off.
+# Pattern: rtl/digital/config.yaml, docs/HANDOFF.md section 5.
+DESIGN_NAME: pll_dig
+VERILOG_FILES:
+  - /foss/designs/rtl/afe/mmd.sv
+  - /foss/designs/rtl/afe/sdm.sv
+  - /foss/designs/rtl/afe/lockdet.sv
+  - /foss/designs/rtl/afe/bandcal.sv
+  - dir::pll_dig.sv
+CLOCK_PORT: div_clk
+CLOCK_PERIOD: 27.778
+FALLBACK_SDC: dir::constraints.sdc
+FP_CORE_UTIL: 55
+PL_TARGET_DENSITY_PCT: 60
+pdk::ihp-sg13g2:
+  STD_CELL_LIBRARY: sg13g2_stdcell
+  CLOCK_PERIOD: 27.778
+RUN_LINTER: false
+PL_TIMING_DRIVEN: true
+RUN_POST_GPL_DESIGN_REPAIR: true
+RUN_CTS: true
+RUN_POST_CTS_RESIZER_TIMING: false

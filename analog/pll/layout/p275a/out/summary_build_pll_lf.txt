@@ -1,7 +1,8 @@
 gds=/foss/designs/analog/pll/layout/p275a/out/pll_lf.gds
-area_mm2=0.1196
-bbox=(4.7,5.7;245.33,502.73)
+area_mm2=0.0909
+bbox=(4.3,3.8;114.84,826.08)
 cap_device_mm2=0.0620
 C1_pF=30.80 C2_pF=465.20 C3_pF=3.08
-faces={'vdd': (224.88, 502.43), 'gnd': (13.0, 6.0), 'n2': (5.0, 10.5), 'n1': (5.0, 12.5), 'n3': (5.0, 14.5)}
-method=packed halves, gnd south / vdd north, M2 spines
+faces={'vdd': (112.14, 825.78), 'gnd': (11.1, 4.1), 'n2': (4.6, 6.0), 'n1': (4.6, 10.2), 'n3': (4.6, 8.0)}
+HALF_GAP=3.0 TILE_GAP_X=1.0 TILE_GAP_Y=2.0 COLS=3
+method=3-col halves, C3 over the array, R in the left margin, gnd lip (shared ring is the parent's)

@@ -1,0 +1,334 @@
+* pll_analog_top flat from proven leaves [SCH]
+* CP ibn_*/ibp_* stay ports: bias leaf tails feed its own OTA.
+.subckt pll_analog_top div0 gnd hold ibn_db ibn_ra ibp_db ibp_ra inp iout nbias porb ref0 strobe sw1 sw2 sw3 thi tlo vdd vhi vhi_out vlo vlo_out vref vtune
+Mcp_mnb cp_nb cp_nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mcp_mn1 cp_nz cp_nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mcp_mn2 vt cp_dnd cp_nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mcp_mn3 cp_vdm cp_dnb cp_nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mcp_mp1 cp_pz cp_pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mcp_mp2 vt cp_upb cp_pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mcp_mp3 cp_vdm cp_upd cp_pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mcp_mrn1 cp_rnz cp_nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mcp_mrn2 cp_vr vdd cp_rnz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mcp_mrp1 cp_rpz cp_pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mcp_mrp2 cp_vr gnd cp_rpz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mcp_mof vt cp_nb gnd gnd sg13_lv_nmos w=6u l=2u ng=4
+Mcp_mofp cp_vdm cp_pg vdd vdd sg13_lv_pmos w=48u l=2u ng=8
+Mcp_drv_bu1n cp_drv_x_up1 up gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mcp_drv_bu1p cp_drv_x_up1 up vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mcp_drv_bu2n cp_drv_upq cp_drv_x_up1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mcp_drv_bu2p cp_drv_upq cp_drv_x_up1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mcp_drv_bd1n cp_drv_x_dn1 dn gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mcp_drv_bd1p cp_drv_x_dn1 dn vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mcp_drv_bd2n cp_drv_dnq cp_drv_x_dn1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mcp_drv_bd2p cp_drv_dnq cp_drv_x_dn1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mcp_drv_sun cp_upb cp_drv_upq gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mcp_drv_sup cp_upb cp_drv_upq vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mcp_drv_sutn cp_upd vdd cp_drv_upq gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mcp_drv_sutp cp_upd gnd cp_drv_upq vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mcp_drv_sdn cp_dnb cp_drv_dnq gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mcp_drv_sdp cp_dnb cp_drv_dnq vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mcp_drv_sdtn cp_dnd vdd cp_drv_dnq gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mcp_drv_sdtp cp_dnd gnd cp_drv_dnq vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mcp_ra_mbn ibn_ra ibn_ra gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mcp_ra_mtn cp_ra_tn ibn_ra gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mcp_ra_mn1 cp_ra_a1 cp_vr cp_ra_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mcp_ra_mn2 cp_ra_a2 vt cp_ra_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mcp_ra_mpa1 cp_ra_a1 cp_ra_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_ra_mpa1o cp_pg cp_ra_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_ra_mpa2 cp_ra_a2 cp_ra_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_ra_mpa2o cp_ra_c2 cp_ra_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_ra_mnc2 cp_ra_c2 cp_ra_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_ra_mnc2o cp_pg cp_ra_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_ra_mbp ibp_ra ibp_ra vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mcp_ra_mtp cp_ra_tp ibp_ra vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mcp_ra_mp1 cp_ra_b1 cp_vr cp_ra_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mcp_ra_mp2 cp_ra_b2 vt cp_ra_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mcp_ra_mnb1 cp_ra_b1 cp_ra_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_ra_mnb1o cp_pg cp_ra_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_ra_mnb2 cp_ra_b2 cp_ra_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_ra_mnb2o cp_ra_d2 cp_ra_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_ra_mpd2 cp_ra_d2 cp_ra_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_ra_mpd2o cp_pg cp_ra_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_db_mbn ibn_db ibn_db gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mcp_db_mtn cp_db_tn ibn_db gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mcp_db_mn1 cp_db_a1 vt cp_db_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mcp_db_mn2 cp_db_a2 cp_vdm cp_db_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mcp_db_mpa1 cp_db_a1 cp_db_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_db_mpa1o cp_vdm cp_db_a1 vdd vdd sg13_lv_pmos w=6u l=1u ng=1
+Mcp_db_mpa2 cp_db_a2 cp_db_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_db_mpa2o cp_db_c2 cp_db_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_db_mnc2 cp_db_c2 cp_db_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_db_mnc2o cp_vdm cp_db_c2 gnd gnd sg13_lv_nmos w=3u l=1u ng=1
+Mcp_db_mbp ibp_db ibp_db vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mcp_db_mtp cp_db_tp ibp_db vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mcp_db_mp1 cp_db_b1 vt cp_db_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mcp_db_mp2 cp_db_b2 cp_vdm cp_db_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mcp_db_mnb1 cp_db_b1 cp_db_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_db_mnb1o cp_vdm cp_db_b1 gnd gnd sg13_lv_nmos w=3u l=1u ng=1
+Mcp_db_mnb2 cp_db_b2 cp_db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_db_mnb2o cp_db_d2 cp_db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mcp_db_mpd2 cp_db_d2 cp_db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mcp_db_mpd2o cp_vdm cp_db_d2 vdd vdd sg13_lv_pmos w=6u l=1u ng=1
+Ccp_ccm cp_pg cp_vr cap_cmim w=57.67u l=57.67u m=1 A=3325.8289p P=230.68u
+Ccp_cdm cp_vdm gnd cap_cmim w=81.65u l=81.65u m=1 A=6666.7225p P=326.60u
+Mpfd_rb1n pfd_ref1 ref0 gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_rb1p pfd_ref1 ref0 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_rb2n pfd_ref pfd_ref1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mpfd_rb2p pfd_ref pfd_ref1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mpfd_db1n pfd_div1 div0 gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_db1p pfd_div1 div0 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_db2n pfd_div pfd_div1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mpfd_db2p pfd_div pfd_div1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mpfd_fuc1n pfd_x_fucb pfd_ref gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fuc1p pfd_x_fucb pfd_ref vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fuc2n pfd_x_fuc pfd_x_fucb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fuc2p pfd_x_fuc pfd_x_fucb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fut1n vdd pfd_x_fucb pfd_x_fux gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fut1p vdd pfd_x_fuc pfd_x_fux vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fut2n pfd_x_fuv pfd_x_fuc pfd_x_fux gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fut2p pfd_x_fuv pfd_x_fucb pfd_x_fux vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fui1n pfd_x_fuxb pfd_x_fux gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fui1p pfd_x_fuxb pfd_x_fux vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fun1pa pfd_x_fun1m pfd_x_fuxb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fun1pb pfd_x_fuv pfd_rst pfd_x_fun1m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fun1na pfd_x_fuv pfd_x_fuxb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fun1nb pfd_x_fuv pfd_rst gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fut3n pfd_x_fuv pfd_x_fuc pfd_x_fuy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fut3p pfd_x_fuv pfd_x_fucb pfd_x_fuy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fut4n up pfd_x_fucb pfd_x_fuy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fut4p up pfd_x_fuc pfd_x_fuy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fui2n pfd_x_fuyb pfd_x_fuy gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fui2p pfd_x_fuyb pfd_x_fuy vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fun2pa pfd_x_fun2m pfd_x_fuyb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fun2pb up pfd_rst pfd_x_fun2m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fun2na up pfd_x_fuyb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fun2nb up pfd_rst gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdc1n pfd_x_fdcb pfd_div gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdc1p pfd_x_fdcb pfd_div vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fdc2n pfd_x_fdc pfd_x_fdcb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdc2p pfd_x_fdc pfd_x_fdcb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fdt1n vdd pfd_x_fdcb pfd_x_fdx gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fdt1p vdd pfd_x_fdc pfd_x_fdx vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdt2n pfd_x_fdv pfd_x_fdc pfd_x_fdx gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fdt2p pfd_x_fdv pfd_x_fdcb pfd_x_fdx vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdi1n pfd_x_fdxb pfd_x_fdx gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdi1p pfd_x_fdxb pfd_x_fdx vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fdn1pa pfd_x_fdn1m pfd_x_fdxb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdn1pb pfd_x_fdv pfd_rst pfd_x_fdn1m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdn1na pfd_x_fdv pfd_x_fdxb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdn1nb pfd_x_fdv pfd_rst gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdt3n pfd_x_fdv pfd_x_fdc pfd_x_fdy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fdt3p pfd_x_fdv pfd_x_fdcb pfd_x_fdy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdt4n dn pfd_x_fdcb pfd_x_fdy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_fdt4p dn pfd_x_fdc pfd_x_fdy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdi2n pfd_x_fdyb pfd_x_fdy gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdi2p pfd_x_fdyb pfd_x_fdy vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_fdn2pa pfd_x_fdn2m pfd_x_fdyb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdn2pb dn pfd_rst pfd_x_fdn2m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mpfd_fdn2na dn pfd_x_fdyb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_fdn2nb dn pfd_rst gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_rapa pfd_x_r0 up vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_rapb pfd_x_r0 dn vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_rana pfd_x_r0 up pfd_x_ram gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_ranb pfd_x_ram dn gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_rd0n pfd_x_r1 pfd_x_r0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_rd0p pfd_x_r1 pfd_x_r0 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_rd1n pfd_x_r2 pfd_x_r1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mpfd_rd1p pfd_x_r2 pfd_x_r1 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_rd2pa pfd_rst pfd_x_r2 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_rd2pb pfd_rst porb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mpfd_rd2na pfd_rst pfd_x_r2 pfd_x_rd2m gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mpfd_rd2nb pfd_x_rd2m porb gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mbias_mbn bias_ibn bias_ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mbias_mtn bias_tn bias_ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mbias_mn1 bias_a1 bias_vx bias_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mbias_mn2 bias_a2 vref bias_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mbias_mpa1 bias_a1 bias_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mbias_mpa1o pbias bias_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mbias_mpa2 bias_a2 bias_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mbias_mpa2o bias_c2 bias_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mbias_mnc2 bias_c2 bias_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mbias_mnc2o pbias bias_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mbias_mbp bias_ibp bias_ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mbias_mtp bias_tp bias_ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mbias_mp1 bias_b1 bias_vx bias_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mbias_mp2 bias_b2 vref bias_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mbias_mnb1 bias_b1 bias_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mbias_mnb1o pbias bias_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mbias_mnb2 bias_b2 bias_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mbias_mnb2o bias_d2 bias_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mbias_mpd2 bias_d2 bias_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mbias_mpd2o pbias bias_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mbias_mb0 bias_vx pbias vdd vdd sg13_lv_pmos w=20u l=2u ng=10
+Mbias_mnf nbias pbias vdd vdd sg13_lv_pmos w=20u l=2u ng=10
+Mbias_mnd nbias nbias gnd gnd sg13_lv_nmos w=10u l=2u ng=10
+Mbias_msu1a bias_xsun gnd bias_xsuna vdd sg13_lv_pmos w=0.15u l=10u ng=1
+Mbias_msu1b bias_xsuna gnd vdd vdd sg13_lv_pmos w=0.15u l=10u ng=1
+Mbias_msu2 bias_xsun nbias gnd gnd sg13_lv_nmos w=4u l=1u ng=1
+Mbias_msu3 pbias bias_xsun gnd gnd sg13_lv_nmos w=1u l=0.5u ng=1
+Mbias_mtbn bias_ibn pbias vdd vdd sg13_lv_pmos w=4u l=2u ng=2
+Mbias_mtbp bias_ibp nbias gnd gnd sg13_lv_nmos w=2u l=2u ng=2
+Mbias_mdac0 bias_xd0 pbias vdd vdd sg13_lv_pmos w=50u l=2u ng=25
+Mbias_msw0 iout gnd bias_xd0 vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mbias_mdac1 bias_xd1 pbias vdd vdd sg13_lv_pmos w=50u l=2u ng=25
+Mbias_msw1 iout sw1 bias_xd1 vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mbias_mdac2 bias_xd2 pbias vdd vdd sg13_lv_pmos w=100u l=2u ng=50
+Mbias_msw2 iout sw2 bias_xd2 vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mbias_mdac3 bias_xd3 pbias vdd vdd sg13_lv_pmos w=200u l=2u ng=100
+Mbias_msw3 iout sw3 bias_xd3 vdd sg13_lv_pmos w=8u l=0.13u ng=1
+Xbias_rb bias_vx gnd gnd rhigh w=0.5u l=14.04u ps=0u b=0 m=1
+Mhold_hin hold_holdb hold gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mhold_hip hold_holdb hold vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mhold_h1n vt hold hold_vmid gnd sg13_lv_nmos w=10u l=0.13u ng=1
+Mhold_h1p vt hold_holdb hold_vmid vdd sg13_lv_pmos w=19.98u l=0.13u ng=3
+Mhold_h2n n2 hold hold_vmid gnd sg13_lv_nmos w=10u l=0.13u ng=1
+Mhold_h2p n2 hold_holdb hold_vmid vdd sg13_lv_pmos w=19.98u l=0.13u ng=3
+Mhold_mdt hold_xdt hold_holdb vdd vdd sg13_lv_pmos w=10u l=0.13u ng=1
+Mhold_mdb hold_xdb hold gnd gnd sg13_lv_nmos w=5u l=0.13u ng=1
+Xhold_rd1 hold_xdt hold_vmid gnd rhigh w=6.8u l=5.080u ps=0u b=0 m=1
+Xhold_rd2 hold_vmid hold_xdb gnd rhigh w=6.8u l=5.080u ps=0u b=0 m=1
+Mwindow_b1n window_i1 inp gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_b1p window_i1 inp vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_b2n window_ib window_i1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mwindow_b2p window_ib window_i1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mwindow_fc1n window_x_fcb window_ib gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_fc1p window_x_fcb window_ib vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mwindow_fc2n window_x_fc window_x_fcb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_fc2p window_x_fc window_x_fcb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mwindow_ft1n vdd window_x_fcb window_x_fx gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_ft1p vdd window_x_fc window_x_fx vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_ft2n window_x_fv window_x_fc window_x_fx gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_ft2p window_x_fv window_x_fcb window_x_fx vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_fi1n window_x_fxb window_x_fx gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_fi1p window_x_fxb window_x_fx vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mwindow_fn1pa window_x_fn1m window_x_fxb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_fn1pb window_x_fv window_rs window_x_fn1m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_fn1na window_x_fv window_x_fxb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_fn1nb window_x_fv window_rs gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_ft3n window_x_fv window_x_fc window_x_fy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_ft3p window_x_fv window_x_fcb window_x_fy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_ft4n window_q window_x_fcb window_x_fy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_ft4p window_q window_x_fc window_x_fy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_fi2n window_x_fyb window_x_fy gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_fi2p window_x_fyb window_x_fy vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mwindow_fn2pa window_x_fn2m window_x_fyb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_fn2pb window_q window_rs window_x_fn2m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_fn2na window_q window_x_fyb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_fn2nb window_q window_rs gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_qin window_qb window_q gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_qip window_qb window_q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_rsn window_rp window_qb gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_ch window_rp pbias vdd vdd sg13_lv_pmos w=8u l=2u ng=4
+Mwindow_c1n window_c1n window_rp gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_c1p window_c1n window_rp vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mwindow_c2n strobe window_c1n gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mwindow_c2p strobe window_c1n vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mwindow_d1n window_d1n strobe gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_d1p window_d1n strobe vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mwindow_d2n window_rs window_d1n gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mwindow_d2p window_rs window_d1n vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Cwindow_cr window_rp gnd cap_cmim w=4.64u l=4.64u m=1 A=21.5296p P=18.56u
+Mvtune_mon_lo1 vtune_mon_loa vtune_mon_losoft tlo vdd sg13_lv_pmos w=8u l=0.5u ng=2
+Mvtune_mon_lo2 vtune_mon_lob vtune tlo vdd sg13_lv_pmos w=8u l=0.5u ng=2
+Mvtune_mon_lon1 vtune_mon_loa vtune_mon_loa gnd gnd sg13_lv_nmos w=1u l=2u ng=1
+Mvtune_mon_lon2 vtune_mon_lob vtune_mon_loa gnd gnd sg13_lv_nmos w=1u l=2u ng=1
+Mvtune_mon_loip vtune_mon_lox vtune_mon_lob vdd vdd sg13_lv_pmos w=0.5u l=0.13u ng=1
+Mvtune_mon_loin vtune_mon_lox vtune_mon_lob gnd gnd sg13_lv_nmos w=1.5u l=0.13u ng=1
+Mvtune_mon_lobp vlo_out vtune_mon_lox vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mvtune_mon_lobn vlo_out vtune_mon_lox gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mvtune_mon_hi1 vtune_mon_hia vtune_mon_hivin thi gnd sg13_lv_nmos w=4u l=0.5u ng=2
+Mvtune_mon_hi2 vtune_mon_hib vtune_mon_hithd thi gnd sg13_lv_nmos w=4u l=0.5u ng=2
+Mvtune_mon_hip1 vtune_mon_hia vtune_mon_hia vdd vdd sg13_lv_pmos w=2u l=2u ng=1
+Mvtune_mon_hip2 vtune_mon_hib vtune_mon_hia vdd vdd sg13_lv_pmos w=2u l=2u ng=1
+Mvtune_mon_hiip vtune_mon_hix vtune_mon_hib vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mvtune_mon_hiin vtune_mon_hix vtune_mon_hib gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mvtune_mon_hibp vhi_out vtune_mon_hix vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mvtune_mon_hibn vhi_out vtune_mon_hix gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mvtune_mon_hifbp vtune_mon_hifb vhi_out vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mvtune_mon_hifbn vtune_mon_hifb vhi_out gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Xvtune_mon_los vtune_mon_losoft vlo gnd rhigh w=0.5u l=28.19u ps=0u b=0 m=1
+Xvtune_mon_lof vtune_mon_losoft vlo_out gnd rhigh w=0.5u l=21.945u ps=0.18u b=32 m=1
+Xvtune_mon_hiv1 vtune vtune_mon_hivin gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Xvtune_mon_hiv2 vtune_mon_hivin gnd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Xvtune_mon_hit1 vhi vtune_mon_hithd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Xvtune_mon_hit2 vtune_mon_hithd gnd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Xvtune_mon_hif vtune_mon_hithd vtune_mon_hifb gnd rhigh w=0.5u l=36.61u ps=0.18u b=48 m=1
+Cvtune_mon_lox vtune_mon_lox gnd cap_cmim w=3.59u l=3.59u m=1 A=12.8881p P=14.36u
+Cvtune_mon_hout vhi_out gnd cap_cmim w=3.59u l=3.59u m=1 A=12.8881p P=14.36u
+Xlf_c1n0 vt gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c1p0 vt vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c1n1 vt gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c1p1 vt vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c1n2 vt gnd sg13_moscap_n w=11.18u l=11.18u m=1
+Xlf_c1p2 vt vdd sg13_moscap_p w=11.18u l=11.18u m=1
+Xlf_c2n0 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p0 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n1 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p1 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n2 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p2 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n3 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p3 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n4 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p4 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n5 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p5 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n6 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p6 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n7 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p7 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n8 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p8 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n9 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p9 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n10 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p10 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n11 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p11 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n12 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p12 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n13 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p13 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n14 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p14 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n15 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p15 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n16 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p16 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n17 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p17 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n18 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p18 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n19 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p19 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n20 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p20 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n21 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p21 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n22 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p22 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n23 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p23 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n24 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p24 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n25 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p25 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n26 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p26 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n27 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p27 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n28 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p28 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n29 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p29 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n30 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p30 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n31 n2 gnd sg13_moscap_n w=30.00u l=30.00u m=1
+Xlf_c2p31 n2 vdd sg13_moscap_p w=30.00u l=30.00u m=1
+Xlf_c2n32 n2 gnd sg13_moscap_n w=16.58u l=16.58u m=1
+Xlf_c2p32 n2 vdd sg13_moscap_p w=16.58u l=16.58u m=1
+Clf_c3 vtune gnd cap_cmim w=45.314u l=45.314u A=2053.358596p P=181.256u m=1
+Xlf_r1 vt n2 gnd rhigh w=0.5u l=7.99u ps=0u b=0 m=1
+Xlf_r3 vt vtune gnd rhigh w=0.5u l=38.03u ps=0u b=0 m=1
+.ends

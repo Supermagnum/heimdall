@@ -1414,8 +1414,27 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 
 ## 2026-12-11 — Dummy OTA layout matched step-2 b=3
 - Dummy OTA output mirrors match step-2 `rr_ota("db", ..., b=3)`: mpa1o w=6, mnc2o w=3, mnb1o w=3, mpd2o w=6 (l unchanged, ng=1). Replica stays b=1. Layout matched step-2 b=3.
+
+## 2026-12-11 — PLL analog blocks; die margin below trigger
+- PLL analog blocks accepted (a965010): cp 0.1309, pfd 0.0098, hold 0.0067, bias 0.0785, window 0.0289, vtune_mon 0.0326,
+  lf 0.1196 mm² (sum 0.407) [GDS]; dummy OTA matches step-2 (b = 3). Die ≈ 5.712 mm², margin ≈ 8.6 % [GDS / HAND].
+- Order changed: the PLL is packed and assembled first (loop filter packing, shared rings), and the digital PLL area
+  estimated, before touching the divider tops (their compaction would require a full P2.7.4d re-run on thin margins).
+- If the margin is still below ≈ 10 % after that: owner decides between divider compaction and a larger die (e.g.
+  2.6 × 2.6 mm, package cavity checked).
 - `pll_rr_ota_db` and full `pll_cp` re-proved: DRC, KLayout LVS, netgen, fingers pass. CP area stays 0.1309 mm² [GDS].
 - Hold leaf proved (0.0067 mm²). Wide TG PMOS is ng=3, W=19.98 µm (pcell max finger 10 µm, grid snap). Start-up pull-up l=20 µm is two series l=10 µm devices (pcell max L). Bias leaf proved at 0.0785 mm² (37 MOS, DAC included).
+
+## 2026-12-11 — PLL analog top; LF packed; digital area; margin still under trigger
+- pll_lf packed 0.1196 → **0.0909 mm²** (caps 0.0620) [GDS]; DRC / both LVS / fingers PASS. Floor near 0.091 from
+  30 µm pcell clamp + 2 µm row pitch (tighter pitch merges columns in the extractor).
+- pll_analog_top assembled (LEAF_GAP 2 µm, shared rings, parent M2/M3 only): DRC / KLayout LVS / netgen / fingers PASS;
+  placed bbox **0.9672 mm²** [GDS]; leaf sum **0.3783** [GDS]. Die row uses the leaf sum until a tighter pack removes
+  bias×LF whitespace.
+- Digital PLL (MMD / Σ-Δ / lockdet / bandcal) LibreLane Classic through CTS: core **0.0568 mm²**, DEF **0.0674 mm²**
+  [TOOL]. afe_seq and 2.2 GHz timing not in this estimate.
+- Die re-total ≈ **5.744 mm²**, margin ≈ **8.1 %** of 2.5 × 2.5 [GDS / TOOL / HAND] — still under ≈ 10 % trigger.
+  Package cavity / max die for 2.6 × 2.6 not stated in-repo (info only). **Owner decides** divider compaction vs larger die.
 
 ## 2026-12-11 — PLL compacted
 - pll_cp 0.1309 mm² (incl. Miller caps Cccm 5 pF, Ccdm 10 pF, both in LVS) and pll_pfd 0.0098 mm² after compaction (leaf gap

@@ -1466,13 +1466,23 @@ LEAF_GAP **2.0 µm**, shared rings, parent Via12 = 0. Ports
 `ref0 div0 porb up dn vdd gnd`. DRC / both LVS / fingers PASS.
 
 **Remaining blocks (compact):** hold **0.0067**, bias **0.0785**, window
-**0.0289**, V_tune mon **0.0326**, LF **0.1196** (device caps 0.0620) [GDS].
-All DRC / both LVS / fingers PASS. Dummy OTA layout matched step-2 **b=3**.
+**0.0289**, V_tune mon **0.0326**; LF then packed **0.1196 → 0.0909**
+(device caps 0.0620) [GDS]. All DRC / both LVS / fingers PASS. Dummy OTA
+layout matched step-2 **b=3**.
 
-**Die re-total:** PLL analog **0.407 mm²** [GDS]; whole die ≈ **5.712 mm²**,
-margin ≈ **8.6 %** — under ≈ 10 % trigger → divider reserve first.
-Detail: `summary_p275a_die_retotal.txt`, `summary_stop_p275a.txt`.
-**P2.7.5 analog PASS.** Next: divider compaction or `pll_analog_top` assemble.
+**pll_analog_top:** assembled LEAF_GAP 2 µm, shared rings, parent M2/M3;
+DRC / both LVS / fingers PASS; placed bbox **0.9672 mm²**; leaf sum
+**0.3783 mm²** [GDS]. Die row uses leaf sum until bias×LF whitespace is
+repacked.
+
+**Digital:** LibreLane Classic through CTS — core **0.0568 mm²**, DEF
+**0.0674 mm²** [TOOL] (MMD/Σ-Δ/lockdet/bandcal; no afe_seq; not 2.2 GHz).
+
+**Die re-total:** ≈ **5.744 mm²**, margin ≈ **8.1 %** — still under ≈ 10 %
+trigger. Package cavity for 2.6×2.6 not sized in-repo (info only).
+Detail: `summary_p275a_die_retotal.txt`, `summary_p275a_digital_area.txt`,
+`summary_stop_p275a.txt`.
+**P2.7.5 top PASS.** Next: **owner** — divider compaction vs larger die.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  

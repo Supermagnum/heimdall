@@ -1,0 +1,102 @@
+# P2.7.5a digital PLL area — MMD + Sigma-Delta + lockdet + bandcal [TOOL]
+
+Top `pll_dig` (analog/pll/layout/p275a/digital/pll_dig.sv) instantiates
+rtl/afe/mmd.sv, sdm.sv, lockdet.sv, bandcal.sv. `div_n` and `m_full` are
+internal. `afe_seq` is not in this run.
+
+## Result
+
+| Quantity | Value | Tag |
+|---|---:|---|
+| **Placed core** | **0.0568 mm²** (56 811 µm²) | **[TOOL]** |
+| Core bbox | 238.56 × 238.14 µm (5.76, 15.12) .. (244.32, 253.26) | [TOOL] |
+| DEF die outline | **0.0674 mm²** (67 357 µm²), 250.34 × 269.06 µm | [TOOL] |
+| Real cell area after CTS (no filler) | **0.0358 mm²** (35 780 µm²), 2282 cells | [TOOL] |
+| Cell area at floorplan (before repair / CTS) | 0.0314 mm² (31 369 µm²), 1989 cells | [TOOL] |
+
+Core utilization 55.2 % at floorplan (FP_CORE_UTIL 55, same as phase1l),
+63.0 % after post-placement repair and CTS (313 flops, 15 334 µm²;
+201 timing-repair buffers, 1 459 µm²; 79 clock buffers + 16 clock inverters,
+2 974 µm²). Detailed placement reported 0 violations. Power grid violations 0.
+Fill was not inserted (flow stopped at CTS).
+
+Use **0.0568 mm²** as the core area. The DEF outline **0.0674 mm²** is the
+rectangle that includes the pin halo and the core-ring power straps.
+
+phase1l real cell area is 339 617 µm² [SCH] (`docs/HANDOFF.md`,
+`decisions.md` 2026-10-19). This island's 35 780 µm² is 10.5 % of that.
+`spec/p27-floorplan.md` §2 sketched AFE/LO digital (MMD, Σ-Δ, bandcal,
+lockdet, afe_seq) at ≈ 0.01–0.02 mm² [HAND]. This core is already above
+that sketch, and it does not include `afe_seq`.
+
+## Method
+
+LibreLane Classic v3.1.0.dev3 in `hpretl/iic-osic-tools:2026.10`
+(`docs/HANDOFF.md` §4–5), PDK ihp-sg13g2, stdcell `sg13g2_stdcell`.
+Config `analog/pll/layout/p275a/digital/config.yaml`, same util / density
+as `rtl/digital/config.yaml` (FP_CORE_UTIL 55, PL_TARGET_DENSITY_PCT 60).
+
+```
+librelane --manual-pdk --pdk-root /foss/pdks --pdk ihp-sg13g2 \
+  --scl sg13g2_stdcell --flow classic --run-tag p275a_pll_dig \
+  -T OpenROAD.CTS config.yaml
+```
+
+Run: `analog/pll/layout/p275a/digital/runs/p275a_pll_dig/`
+Metrics: `final/metrics.json` (`design__core__area` 56810.7,
+`design__die__area` 67356.5, `design__instance__area__stdcell` 35780).
+DEF: `final/def/pll_dig.def` DIEAREA (0 0) (250340 269060) at 1000 DBU/µm.
+CTS (`31-openroad-cts/cts.rpt`, `openroad-cts.log`): 5 trees, 296 sinks
+(div_clk 177, clk_cal 80, f1 20, clk_su 15, fin 4). `clk_sd` has 1 sink
+and was skipped (CTS-0041). Flow errors 0.
+
+All six primary clocks are constrained at 27.778 ns (36 MHz, the phase1l
+period) in `constraints.sdc`. Pre-CTS setup slack on the typical corner is
+16.0 ns, which matches that relaxed period. `fin` (MMD prescaler, RTL up to
+2.2 GHz) and `f1` (band-cal counter) are not closed at that rate; the period
+is relaxed so the resizer does not inflate the area. The second 2/3 cell and
+the program/swallow counters are clocked by generated nets inside `mmd` and
+are in the cell area, not in a CTS root.
+
+## Package — information only
+
+No cavity opening, exposed-pad size, or maximum die is stated in the repo,
+and there is no SX1255 datasheet in the tree to cite. Do not treat 2.6 × 2.6 mm
+as a checked fit.
+
+Quoted:
+
+- `spec/rf-frontend.md` §1: "same package and pinout as the SX1255 (MLPQ-W
+  5 × 5 mm, 32 leads + exposed pad)".
+- `spec/rf-frontend.md` §2 pin 0: SX1255 "GND pad", RFIC "GND pad (also RF
+  ground)". The exposed pad is named, not dimensioned.
+- `spec/p27-floorplan.md` §8 [HAND]: "Package outline = 25 mm²; usable silicon
+  is smaller." Typical die assumed "~2.5 × 2.5 mm (6.25 mm²) die inside a
+  5 × 5 MLPQ." "Package is not the limit; die outline is." Pad ring / ESD /
+  seal row is 0.55 mm², "typical MLPQ pad + ESD strip [HAND]". The 1.6 × 1.6 mm
+  (2.56 mm²) sketch in the same section does not fit the §8 tally.
+- `decisions.md` 2026-11-11: "≈ 2.5 × 2.5 mm does and fits the QFN-32 5 × 5 mm
+  package. Die outline decided in Phase 5".
+- `decisions.md` 2026-12-11: if the die margin stays under ≈ 10 % after the
+  PLL is packed, the owner chooses between divider compaction and a larger
+  die, "e.g. 2.6 × 2.6 mm, package cavity checked". That is the proposed
+  check, not a measured cavity. 2.6 × 2.6 mm = 6.76 mm², 0.51 mm² above the
+  §8 typical 6.25 mm². The repo does not say whether that outline fits the
+  MLPQ cavity.
+
+This digital core (0.057 mm²) does not by itself move a 2.5 × 2.5 mm die
+to 2.6 × 2.6 mm.
+
+## Blockers (this estimate)
+
+- Stopped at CTS. No global or detailed route, no filler, no GDS, no DRC, no LVS.
+- Not a 2.2 GHz timing closure. `fin` and `f1` are standard-cell area at 27.778 ns.
+  Upsizing those paths later can grow a minority of the 313 flops (fin 4 sinks,
+  f1 20 sinks). The bulk is `div_clk` (177) and `clk_cal` (80) at the reference rate.
+- Post-CTS STA and post-CTS timing repair were not run. Timing numbers in
+  `metrics.json` are from the pre-CTS mid-PnR STA.
+- GPL-0302: target density 0.60 was low for the free area once repair cells
+  were in the 55 % floorplan. Placement still finished with 0 violations.
+  Routing could ask for a slightly larger core; that was not run.
+- `clk_sd` clock tree skipped (1 sink).
+- `afe_seq` is outside this number.

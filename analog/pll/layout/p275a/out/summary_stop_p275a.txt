@@ -1,10 +1,17 @@
-# P2.7.5 STOP — remaining PLL analog blocks [GDS/TOOL/SCH]
+# P2.7.5 STOP — PLL analog top, LF pack, digital area [GDS/TOOL/SCH/HAND]
 
 ## Results
-- Compaction pushed (1d403ec). decisions.md "PLL compacted" + dummy OTA b=3 note.
-- Dummy OTA: **layout matched step-2 b=3** (mpa1o/mpd2o w=6, mnc2o/mnb1o w=3).
-  pll_cp re-proved 0.1309 mm² PASS.
-- Remaining blocks (compact: gap 2 µm, shared rings) all PASS:
+- pll_lf packed and re-proved. bbox 0.1196 -> **0.0909 mm²** [GDS].
+  Device caps still **0.0620 mm²**. HALF_GAP=3.0, TILE_GAP_X=1.0,
+  TILE_GAP_Y=2.0, COLS=3. Vertical pitch 0.5 / 1.0 merges moscap columns
+  in the extractor; 2.0 µm is the pitch that keeps devices apart.
+  Target 0.062–0.08 not reached (30 µm pcell clamp + 2 µm row pitch).
+- pll_analog_top assembled from the seven proved leaves; prove **PASS**.
+  Placed bbox **0.9672 mm²** [GDS]. LEAF_GAP=2.0. Parent M1=0, Via12=0.
+  Shared p+ on a child cell.
+- Digital PLL (MMD + Σ-Δ + lockdet + bandcal) LibreLane Classic through CTS:
+  core **0.0568 mm²**, DEF outline **0.0674 mm²**, cell area 0.0358 [TOOL].
+  afe_seq not included; clocks constrained at 36 MHz (not 2.2 GHz close).
 
 | Block | Area mm² | Prove |
 |---|---:|---|
@@ -14,25 +21,64 @@
 | pll_bias | 0.0785 | PASS |
 | pll_window | 0.0289 | PASS |
 | pll_vtune_mon | 0.0326 | PASS |
-| pll_lf | 0.1196 (caps 0.0620) | PASS |
-| **Sum** | **0.4070** | |
+| pll_lf | 0.0909 (caps 0.0620) | PASS |
+| **Leaf sum** | **0.3783** | |
+| pll_analog_top bbox | 0.9672 | PASS (do not die-row this) |
+| pll_dig core | 0.0568 | CTS [TOOL] |
 
-- Die re-total: total ≈ **5.712 mm²**, margin ≈ **8.6 %** — **under ≈ 10 % trigger**.
-  First spend: divider compaction reserve.
+## Die re-total (`spec/p27-floorplan.md` §8)
+| | mm² |
+|---|---:|
+| Fixed (VCO+div+RX+TX+VR_LO+phase1l+pads) | 4.560 |
+| PLL leaf sum | 0.378 |
+| AFE digital core | 0.057 |
+| Sum | ≈ 4.995 |
+| Routing / spacing (~15 %) | ≈ 0.749 |
+| **Total** | **≈ 5.744** |
+| vs 2.5×2.5 = 6.25 | fill ≈ 91.9 %, **margin ≈ 8.1 %** — under ≈ 10 % trigger |
+| vs 2.6×2.6 = 6.76 (info) | margin ≈ 15 % [HAND] |
+
+## Prove quotes
+pll_lf: DRC none / KLayout LVS / netgen / fingers (empty OK) → PASS
+pll_analog_top: DRC none / KLayout LVS / netgen / fingers (240 ng) → PASS
+
+## Top ports
+div0 gnd hold ibn_db ibn_ra ibp_db ibp_ra inp iout nbias porb ref0
+strobe sw1 sw2 sw3 thi tlo vdd vhi vhi_out vlo vlo_out vref vtune
+
+Joined inside, not ports: up, dn, vt (CP vt + hold n1 + LF n1),
+n2 (hold n2 + LF n2), pbias (bias + window).
+LF n3 = vtune port and vtune_mon vin.
+CP ibn_*/ibp_* stay ports (bias leaf tails are its own OTA).
+
+## Package (information only)
+SX1255-compatible MLPQ-W 5 × 5 mm, 32 leads + exposed pad
+(`spec/rf-frontend.md` §1–2). No cavity opening, exposed-pad size, or
+max die in the repo; no SX1255 datasheet in tree. 2.6 × 2.6 mm is a
+proposed check, not a measured fit.
 
 ## Failures
-- None open on prove. LF bbox 0.1196 > device 0.062 (moscap array + gap floor).
+- None open on analog prove.
+- Digital: not routed / no GDS / not timed at 2.2 GHz (estimate only).
 
-## Decisions needed
-- Apply divider compaction reserve (≈ 0.6 mm²) now that margin < 10 %, or accept
-  and re-check after digital LEF abutment / packing.
+## Decisions needed (owner)
+Margin still **≈ 8.1 %** after LF pack + top + digital. Choose:
+1. Divider compaction (~0.6 mm²) + full P2.7.4d re-run (thin UHF floor /
+   VHF phase margins).
+2. Larger die e.g. 2.6 × 2.6 mm (+0.51 mm²), package cavity checked [HAND]
+   (owner lean).
+
+Also: whether to repack `pll_analog_top` so bbox approaches the 0.378 leaf
+sum (overlap bias row with LF column) before counting the placed rectangle.
 
 ## Found, not done
-- Assemble pll_analog_top (CP+PFD+bias+hold+window+monitor+LF).
-- LibreLane digital (MMD, Σ-Δ, lockdet, bandcal).
-- Divider compaction to recover margin.
-- Optional: further pack pll_lf toward 0.062.
+- Tighter pll_analog_top floorplan (bias × LF whitespace).
+- Divider compaction / P2.7.4d re-run (held by design).
+- Digital: route, filler, GDS, DRC/LVS; 2.2 GHz timing on fin/f1; afe_seq.
+- Package cavity / exposed-pad size from SX1255 datasheet (not in repo).
+- RX/TX still HAND (0.90 / 0.65).
 
 ## Next run
-Divider compaction reserve (P2.7.4 pack) or assemble pll_analog_top, then
-digital LEF / P2.7.6 LO route EM.
+Owner decides die growth vs divider compaction. Until then: optional
+repack of pll_analog_top whitespace, or P2.7.6 LO route EM if die decision
+is deferred.
