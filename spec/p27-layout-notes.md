@@ -1434,11 +1434,28 @@ LF C2 **465 pF complementary thin MOS** (with C1 ≈ **0.062 mm²**). Digital MM
 **Plan:** place PLL/LF/monitors NE of VCO (Option A); CP on **VR_ANA1** (D21);
 order CP → OTA/PFD → bias → hold/window → monitor → LF → assemble.
 
-**First cell `pll_cp`:** core sources+switches+offset (13 MOS, OTA/driver
-ports); bbox area **0.03995 mm²** [GDS]. Prove **FAIL** — DRC **M1.b**;
-KLayout LVS / netgen unique FAIL (likely M1 shorts merging nets); fingers
-walker empty. Detail: `summary_drc_lvs_pll_cp.txt`, `summary_build_pll_cp.txt`.
-**STOP** — next run fixes `pll_cp` prove before PFD / OTA leaves.
+**decisions.md** "2026-12-11 — P2.7.5a plan; die size deferred": die growth held;
+compaction first if margin < ≈10 % after PLL; leaf method for analog; LibreLane
+for digital; CP rebuilt from leaves.
+
+**xschem leaves** (`analog/pll/sch/`): `pll_cp_mir`, `pll_cp_ref`, `pll_cp_sw`,
+`pll_cp_drv`, `pll_rr_ota` + SVG/PDF exports. Layout leaves (M2 face pins, p+
+ring, Via12 inside): all **PASS** DRC / both LVS / fingers —
+
+| leaf | area mm² | notes |
+|---|---|---|
+| `pll_cp_mir` | 0.0191 | mirrors + offset |
+| `pll_cp_ref` | 0.0217 | replica branch |
+| `pll_cp_sw` | 0.0025 | switch core (pz ≠ vdd) |
+| `pll_cp_drv` | 0.0318 | UP/DN drivers (separate) |
+| `pll_rr_ota` | 0.0303 | RR OTA leaf (separate) |
+
+**Assemble `pll_cp`:** mir + sw + ref, LEAF_GAP **10 µm**, parent M2/M3 only
+(parent Via12 = 0, parent M1 = 0). Area **0.0945 mm²** [GDS]. DRC non-density
+PASS; KLayout LVS PASS; netgen unique PASS; fingers
+`[4,4,4,4,5,5,5,8,40,40,40,80,80]` PASS. Detail: `summary_prove_pll_cp.txt`,
+`summary_build_pll_cp.txt`, `summary_stop_p275a.txt`.
+**P2.7.5a PASS.** Next: PFD / OTA join (P2.7.5b).
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  

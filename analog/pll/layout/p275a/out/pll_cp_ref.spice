@@ -1,0 +1,7 @@
+* pll_cp_ref P2.7.5a leaf [SCH]
+.subckt pll_cp_ref nb pg vr vdd gnd
+Mmrn1 rnz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmrn2 vr vdd rnz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmrp1 rpz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mmrp2 vr gnd rpz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+.ends

@@ -1,0 +1,19 @@
+* P2.7.5a pll_cp_drv LVS [SCH]
+.subckt pll_cp_drv up dn upb upd dnb dnd vdd gnd
+Mbu1n x_up1 up gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mbu1p x_up1 up vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mbu2n upq x_up1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mbu2p upq x_up1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mbd1n x_dn1 dn gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mbd1p x_dn1 dn vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mbd2n dnq x_dn1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mbd2p dnq x_dn1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Msun upb upq gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Msup upb upq vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Msutn upd vdd upq gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Msutp upd gnd upq vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Msdn dnb dnq gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Msdp dnb dnq vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Msdtn dnd vdd dnq gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Msdtp dnd gnd dnq vdd sg13_lv_pmos w=4u l=0.13u ng=1
+.ends

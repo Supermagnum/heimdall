@@ -1,0 +1,7 @@
+* P2.7.5a pll_cp_sw LVS [SCH]
+.subckt pll_cp_sw vt vdm nz pz dnd dnb upb upd vdd gnd
+Mmn2 vt dnd nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmn3 vdm dnb nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmp2 vt upb pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmp3 vdm upd pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+.ends

@@ -1,0 +1,14 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 06:29
+
+.SUBCKT pll_cp_mir gnd nb nz pg pz vdd vdm vt
+M$1 vt nb gnd gnd sg13_lv_nmos L=2u W=6u AS=1.365p AD=1.365p PS=9.32u PD=9.32u
++ rfmode=0
+M$5 nb nb gnd gnd sg13_lv_nmos L=2u W=60u AS=11.625p AD=11.625p PS=77u PD=77u
++ rfmode=0
+M$45 nz nb gnd gnd sg13_lv_nmos L=2u W=60u AS=11.625p AD=11.625p PS=77u PD=77u
++ rfmode=0
+M$85 vdm pg vdd vdd sg13_lv_pmos L=2u W=48u AS=10.02p AD=10.02p PS=57.34u
++ PD=57.34u rfmode=0
+M$93 pz pg vdd vdd sg13_lv_pmos L=2u W=480u AS=92.1p AD=92.1p PS=516.7u
++ PD=516.7u rfmode=0
+.ENDS pll_cp_mir

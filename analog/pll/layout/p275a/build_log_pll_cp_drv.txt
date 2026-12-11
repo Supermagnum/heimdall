@@ -1,0 +1,47 @@
+  bu1n  nmos x_up1  up     gnd  dx=50.15 dy=44.40 sx=50.66 sy=41.00
+  bu1p  pmos x_up1  up     vdd  dx=50.15 dy=56.00 sx=50.66 sy=60.40
+  bu2n  nmos upq    x_up1  gnd  dx=50.15 dy=80.40 sx=50.66 sy=76.00
+  bu2p  pmos upq    x_up1  vdd  dx=50.15 dy=92.00 sx=50.66 sy=98.40
+  sun   nmos upb    upq    gnd  dx=50.15 dy=118.40 sx=50.66 sy=114.00
+  sup   pmos upb    upq    vdd  dx=50.15 dy=130.00 sx=50.66 sy=136.40
+  sutn  nmos upd    vdd    upq  dx=102.15 dy=118.40 sx=102.66 sy=114.00
+  sutp  pmos upd    gnd    upq  dx=102.15 dy=130.00 sx=102.66 sy=136.40
+  bd1n  nmos x_dn1  dn     gnd  dx=218.15 dy=44.40 sx=218.66 sy=41.00
+  bd1p  pmos x_dn1  dn     vdd  dx=218.15 dy=56.00 sx=218.66 sy=60.40
+  bd2n  nmos dnq    x_dn1  gnd  dx=218.15 dy=80.40 sx=218.66 sy=76.00
+  bd2p  pmos dnq    x_dn1  vdd  dx=218.15 dy=92.00 sx=218.66 sy=98.40
+  sdn   nmos dnb    dnq    gnd  dx=218.15 dy=118.40 sx=218.66 sy=114.00
+  sdp   pmos dnb    dnq    vdd  dx=218.15 dy=130.00 sx=218.66 sy=136.40
+  sdtn  nmos dnd    vdd    dnq  dx=166.15 dy=118.40 sx=166.66 sy=114.00
+  sdtp  pmos dnd    gnd    dnq  dx=166.15 dy=130.00 sx=166.66 sy=136.40
+  gate bu1n  west  (47.50,43.48) up
+  gate bu1p  west  (47.50,59.48) up
+  gate bu2n  west  (47.50,79.48) x_up1
+  gate bu2p  west  (47.50,97.48) x_up1
+  gate sun   west  (47.50,117.48) upq
+  gate sup   west  (47.50,135.48) upq
+  gate sutn  west  (99.50,117.48) vdd
+  gate sutp  east  (105.24,135.48) gnd
+  gate bd1n  east  (221.24,43.48) dn
+  gate bd1p  east  (221.24,59.48) dn
+  gate bd2n  east  (221.24,79.48) x_dn1
+  gate bd2p  east  (221.24,97.48) x_dn1
+  gate sdn   east  (221.24,117.48) dnq
+  gate sdp   east  (221.24,135.48) dnq
+  gate sdtn  east  (169.24,117.48) vdd
+  gate sdtp  west  (163.50,135.48) gnd
+  tap bu1p (45.00,58.00)
+  tap bu2p (45.00,95.00)
+  tap sup (45.00,133.00)
+  tap sutp (107.50,133.00)
+  tap bd1p (223.00,58.00)
+  tap bd2p (223.00,95.00)
+  tap sdp (223.00,133.00)
+  tap sdtp (160.50,133.00)
+  x_up1 jog=50.20 upq jog=86.20 branch=112.40
+  x_dn1 jog=50.20 dnq jog=86.20 branch=112.40
+  exits upb/dnb=138.80 upd/dnd=141.00
+faces={'up': (14.0, 43.48), 'upb': (14.0, 138.8), 'upd': (14.0, 141.0), 'dn': (268.0, 43.48), 'dnb': (268.0, 138.8), 'dnd': (268.0, 141.0), 'vdd': (141.0, 151.0), 'gnd': (64.0, 27.0)}
+ring outer=(16.00,29.00)-(266.00,149.00)
+bbox=(13.64,26.64;268.36,151.36)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_cp_drv.gds bbox=(13.64,26.64;268.36,151.36) area=0.0318 mm2

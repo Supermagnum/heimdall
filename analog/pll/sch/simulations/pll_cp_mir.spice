@@ -1,0 +1,17 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_cp_mir.sch
+**.subckt pll_cp_mir nb nz pz pg vt vdm vdd gnd
+*.iopin nb
+*.iopin nz
+*.iopin pz
+*.iopin pg
+*.iopin vt
+*.iopin vdm
+*.iopin vdd
+*.iopin gnd
+Xmnb nb nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40 m=1 mm_ok=1
+Xmn1 nz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40 m=1 mm_ok=1
+Xmp1 pz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80 m=1 mm_ok=1
+Xmof vt nb gnd gnd sg13_lv_nmos w=6u l=2u ng=4 m=1 mm_ok=1
+Xmofp vdm pg vdd vdd sg13_lv_pmos w=48u l=2u ng=8 m=1 mm_ok=1
+**.ends
+.end

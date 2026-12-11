@@ -1,21 +1,32 @@
-# P2.7.5a STOP — plan done; pll_cp prove FAIL [GDS/TOOL/HAND]
+# P2.7.5a STOP — pll_cp from leaves PASS [GDS/TOOL/SCH]
 
-## Done
-- decisions.md "P2.7.4 dividers complete" recorded.
-- Die re-total with matched VHF **1.14511 mm²**: total ≈ **5.41 mm²**,
-  margin **≈ 13.5 %** vs 2.5×2.5 **TIGHT** (`summary_p275a_die_retotal.txt`).
-- PLL inventory + placement/supply/order plan
-  (`summary_p275a_pll_inventory.txt`). C2 = complementary thin MOS 465 pF;
-  digital PnR = LibreLane Classic (Yosys/OpenROAD).
-- First cell `pll_cp` built: 13 MOS core (sources+switches+offset), area
-  **0.03995 mm²** [GDS]. UP/DN CMOS drivers and rr_ota left as ports.
+## Results
+- decisions.md "2026-12-11 — P2.7.5a plan; die size deferred" recorded.
+- Die re-total: total ≈ **5.41 mm²**, margin **≈ 13.5 %** TIGHT
+  (`summary_p275a_die_retotal.txt`); growth deferred.
+- xschem leaves + SVG/PDF: mir, ref, sw, drv, rr_ota (`analog/pll/sch/exports/`).
+- Leaf layout (M2 faces, p+ ring) all PASS:
+  - mir 0.0191 / ref 0.0217 / sw 0.0025 / drv 0.0318 / rr_ota 0.0303 mm² [GDS]
+- Assemble `pll_cp` = mir + sw + ref: area **0.0945 mm²**, LEAF_GAP **10 µm**,
+  parent Via12 = 0, parent M1 = 0. DRC non-density PASS; KLayout LVS PASS;
+  netgen unique PASS; fingers `[4,4,4,4,5,5,5,8,40,40,40,80,80]` PASS
+  (`summary_prove_pll_cp.txt`).
+- Drivers and `pll_rr_ota` proven as separate leaves (not in this top cell;
+  match flat CP spice ports).
 
-## Fail
-- DRC non-density **M1.b** [TOOL].
-- Extract shows mega-short `dnb|dnd|gnd|nb|upb|upd|vdm|vr|vt` — M1 track
-  bay merges nets → KLayout LVS / netgen **FAIL** [TOOL].
-- Finger walker returned [] (pcell walk; fix with prove).
+## Failures
+- None on the leaf rebuild path. Earlier monolithic `pll_cp` (0.03995 mm²)
+  failed DRC M1.b + LVS mega-shorts — superseded by leaf assemble.
 
-## Next
-Fix M1 spacing / per-net M2-only bays on `pll_cp`; re-prove DRC + both LVS +
-fingers; then PFD / OTA leaves (P2.7.5b).
+## Decisions needed
+- None for this stop. Die growth still deferred per decisions.md.
+
+## Found, not done
+- Join `pll_cp_drv` + 2× `pll_rr_ota` (replica + dummy) into a CP+drivers+OTA
+  parent for full step-2 equivalence (P2.7.5b).
+- PFD, bias, hold, window delay, V_tune monitor, LF MOS layout (P2.7.5 rest).
+- Die re-total after full PLL block placed.
+- Monolithic `build_pll_cp.py` left in tree as historical FAIL reference.
+
+## Next run
+P2.7.5b — PFD leaf (or join drv + rr_ota onto `pll_cp` first if preferred).

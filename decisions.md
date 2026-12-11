@@ -1391,6 +1391,21 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   they touch the dividers.
 - Die re-total with the matched VHF top (1.14511 mm²) before the die-size decision.
 
+## 2026-12-11 — P2.7.5a plan; die size deferred
+- Die re-total with the matched VHF top ≈ 5.41 mm², margin ≈ 13.5 % [GDS / HAND]. Target stays 2.5 × 2.5 mm; if the margin
+  falls below ≈ 10 % after the PLL layout, the divider compaction reserve (≈ 0.6 mm²) is used first; die growth decided after
+  RX / TX estimates firm up.
+- PLL plan accepted: analog cells (CP, PFD, OTA, bias, hold, monitor, LF with C2 465 pF thin MOS ≈ 0.062 mm²) by the leaf
+  method; digital (MMD, Σ-Δ, lock detector, band calibration) through LibreLane (Yosys + OpenROAD). Placement NE of the VCO;
+  CP on VR_ANA1.
+- pll_cp rebuilt from proven leaves (pins on M2 faces, parent M2 / M3 only).
+
+## 2026-12-11 — pll_cp core accepted
+- pll_cp rebuilt from leaves (mir, ref, sw) accepted: DRC clean, KLayout LVS and netgen unique, fingers; 0.0945 mm² [GDS].
+  drv (0.0318) and rr_ota (0.0303 mm²) proven as leaves.
+- Full charge pump ≈ 0.19 mm² against ≈ 0.14 mm² budgeted for the whole PLL + LF; die margin re-totalled after the PLL is
+  placed (trigger ≈ 10 %: divider reserve first).
+
 ## 2026-12-10 — Divider supply star; P2.7.4d before parent LVS
 - Divider supply star from VR_LO: IR worst 16.5 mV (VHF vdv), domain minimum 1.2312 V at ss / 125 °C (V_LO 1.2415 V, TM2
   10 µm) [SCH / PDK]; band tops (UHF 0.33465, VHF 1.07907 mm²) unique LVS with apron pins.
