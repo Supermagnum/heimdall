@@ -1,0 +1,25 @@
+# P2.7.5a die re-total with matched VHF top [GDS/HAND]
+
+Source: `summary_build_lo_uhf_top.txt` area **0.33465**;
+`summary_build_lo_vhf_top.txt` / `summary_johnson_vhf_phase_match.txt` area
+**1.14511**; VCO island **0.4624**; VR_LO **0.1778** [GDS]. Prior row used
+VHF **1.07900** (pre-match); matched top is **+0.06611 mm²**.
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] 0.33465 + 1.14511 |
+| PLL + LF (MOS C2 465 pF ≈0.062 with C1; + PFD/CP/bias/hold) | **≈ 0.14** | [HAND] D19 |
+| RX | **0.90** | [HAND] |
+| TX | **0.65** | [HAND] |
+| VR_LO | **0.1778** | [GDS] |
+| phase1l | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] |
+| **Sum** | **≈ 4.700** | |
+| Routing / spacing (~15 %) | **≈ 0.705** | [HAND] |
+| **Total** | **≈ 5.41** | |
+| Chip-art TM2-free keep-out | **0.90** (0.9×1.0) | [GDS] overlay |
+| vs 2.5×2.5 = 6.25 | fill **≈ 86.5 %**, margin **≈ 13.5 %** | **TIGHT** (< 15 %) |
+
+Prior VR_LO re-total margin was **14.7 %** TIGHT. Matched VHF top worsens
+margin by ≈ 1.2 pp. Die-size decision still open (waive / grow die / pack).

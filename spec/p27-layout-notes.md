@@ -1419,6 +1419,27 @@ D7 typ **10.83 mA**; VR_LO chain **5.67 mA** vs ≈7; UHF random **16/16**.
 **Pass:** equivalence; DRC/LVS; monitors thresholds ≈ 0.30 / 0.90 V per D20 design.  
 **Re-run (PEX):** CP match / leakage vs step-2/3 limits; hold τ and leakage; monitor offset MC summary vs existing.
 
+#### P2.7.5a — plan + first cell (charge pump) (2026-12-11) [GDS/HAND/SCH]
+
+**Die re-total:** matched VHF top **1.14511** → divider row **1.47976**;
+whole-die total ≈ **5.41 mm²**, margin **≈ 13.5 %** vs 2.5×2.5 **TIGHT**
+(`summary_p275a_die_retotal.txt`; `p27-floorplan.md` §8).
+
+**Inventory:** `summary_p275a_pll_inventory.txt`. Analog: PFD ~68 MOS; CP+offset
+69 MOS (or 29 + OTA ports); bias ~108; hold TG; window delay; V_tune mon ~18;
+LF C2 **465 pF complementary thin MOS** (with C1 ≈ **0.062 mm²**). Digital MMD /
+Σ-Δ / lockdet / bandcal: **LibreLane Classic** (Yosys + OpenROAD) in
+`hpretl/iic-osic-tools:2026.10` (`docs/HANDOFF.md`).
+
+**Plan:** place PLL/LF/monitors NE of VCO (Option A); CP on **VR_ANA1** (D21);
+order CP → OTA/PFD → bias → hold/window → monitor → LF → assemble.
+
+**First cell `pll_cp`:** core sources+switches+offset (13 MOS, OTA/driver
+ports); bbox area **0.03995 mm²** [GDS]. Prove **FAIL** — DRC **M1.b**;
+KLayout LVS / netgen unique FAIL (likely M1 shorts merging nets); fingers
+walker empty. Detail: `summary_drc_lvs_pll_cp.txt`, `summary_build_pll_cp.txt`.
+**STOP** — next run fixes `pll_cp` prove before PFD / OTA leaves.
+
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  
 **Outputs:** openEMS or Palace S-params (same stack pin as tapped L2n0); `out/summary_lo_route_em.txt`.  

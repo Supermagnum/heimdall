@@ -1,0 +1,46 @@
+# P2.7.5a PLL block inventory [SCH/HAND/RTL]
+
+Sources: `analog/pll/step2|step4`, `vtune_mon/`, `rtl/afe/`, `spec/pll-topology.md`
+D19, `docs/HANDOFF.md` (LibreLane). Device counts at I_cp = 100 µA [SCH].
+
+## Analog cells (scripted KLayout pcells — same method as LO/VCO)
+
+| Block | Devices (approx.) | Area est. (mm²) | Notes |
+|---|---:|---:|---|
+| PFD | **68** MOS | ≈ 0.008–0.012 [HAND] | Static FF + POR; `step2.pfd` |
+| Charge pump + offset | **69** MOS (2× rr_ota) / **29** MOS + ports if OTAs split | ≈ 0.015–0.025 [HAND] | Long-ch. L=2 µm sources; D18 offset 10 % |
+| Replica + dummy OTAs | **20** MOS each | (in CP 69) | Split as `pll_rr_ota` leaves if needed |
+| Bias generator + I_cp DAC | ~**108** MOS [SCH deck] | ≈ 0.010–0.015 [HAND] | `step4`; V_REF still ideal |
+| V_tune hold switch | TG NMOS 10 µm + PMOS 20 µm + 2×1 kΩ | ≈ 0.002 [HAND] | Hold to V_DD/2 during bandcal |
+| Window delay | Delay cells in step-4 decks | ≈ 0.002 [HAND] | Lock-detector window |
+| V_tune monitor (D20) | ~**18** MOS + ~10 R | ≈ 0.003 [HAND] | Comparators ≈ 0.30 / 0.90 V |
+| Loop filter (D19) | C1 **30.8 pF** + C2 **465 pF** complementary thin MOS; C3 **3.1 pF** MIM; R1 22.9 kΩ; R3 108 kΩ | **≈ 0.062** MOS (+ MIM C3 small) [HAND] | C2 type: **complementary thin-oxide MOS pair** (NMOS∥PMOS), dens. ≈ 8 fF/µm² → C2 alone ≈ **0.058 mm²**; with C1 ≈ **0.062** |
+
+Analog PLL+LF hand sum ≈ **0.10–0.14 mm²** (matches §8 PLL+LF ≈ 0.14).
+
+## Digital (RTL — not re-laid as analogue)
+
+| Block | RTL | Flow in pinned container |
+|---|---|---|
+| MMD (pulse-swallow) | `rtl/afe/mmd.sv` | **LibreLane** Classic (`librelane --manual-pdk --pdk ihp-sg13g2`), Yosys 0.70 + OpenROAD + OpenSTA (`docs/HANDOFF.md`) |
+| Σ-Δ MASH 1-1-1 | `rtl/afe/sdm.sv` | same |
+| Lock detector | `rtl/afe/lockdet.sv` | same |
+| Band calibration | `rtl/afe/bandcal.sv` | same (8-bit D20) |
+| AFE sequencer / SPI face | `rtl/afe/afe_seq.sv` (+ phase1l back end) | same; signed-off phase1l **0.340 mm²** [SCH] |
+
+Place-and-route for PLL digital: reuse the **LibreLane Classic** IHP SG13G2 flow already used for phase1l (not a separate custom PnR). Soft macros / LEF abutment into the synthesizer top at P2.7.8.
+
+## Placement / supplies / order (plan)
+
+**Placement (Option A, D23):** PLL + LF + monitors **north-east of VCO**; away from tank for IB coupling ≤ −35 dBc VHF. Dividers stay **south** of VCO. Charge pump **≥ 250 µm** from inductor [HAND floorplan §3]. Large C2 MOS off the coil.
+
+**Supplies (D21):** VCO + LO + **charge pump** on **VR_ANA1** (pad side of 10 Ω). Loop-filter reference side and digital on their rails (VR_DIG / AFE). Local GHz MIM at CP supply tap.
+
+**Build order (bottom-up):**
+1. `pll_cp` (this run) — charge-pump core
+2. `pll_rr_ota` ×2 (if split) / PFD
+3. Bias generator + I_cp DAC
+4. Hold switch + window delay
+5. V_tune monitor
+6. Loop filter MOS C1/C2 + MIM C3 + R
+7. Assemble `pll_analog_top`; digital LEF abutment later

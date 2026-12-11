@@ -1,0 +1,21 @@
+# P2.7.5a STOP — plan done; pll_cp prove FAIL [GDS/TOOL/HAND]
+
+## Done
+- decisions.md "P2.7.4 dividers complete" recorded.
+- Die re-total with matched VHF **1.14511 mm²**: total ≈ **5.41 mm²**,
+  margin **≈ 13.5 %** vs 2.5×2.5 **TIGHT** (`summary_p275a_die_retotal.txt`).
+- PLL inventory + placement/supply/order plan
+  (`summary_p275a_pll_inventory.txt`). C2 = complementary thin MOS 465 pF;
+  digital PnR = LibreLane Classic (Yosys/OpenROAD).
+- First cell `pll_cp` built: 13 MOS core (sources+switches+offset), area
+  **0.03995 mm²** [GDS]. UP/DN CMOS drivers and rr_ota left as ports.
+
+## Fail
+- DRC non-density **M1.b** [TOOL].
+- Extract shows mega-short `dnb|dnd|gnd|nb|upb|upd|vdm|vr|vt` — M1 track
+  bay merges nets → KLayout LVS / netgen **FAIL** [TOOL].
+- Finger walker returned [] (pcell walk; fix with prove).
+
+## Next
+Fix M1 spacing / per-net M2-only bays on `pll_cp`; re-prove DRC + both LVS +
+fingers; then PFD / OTA leaves (P2.7.5b).

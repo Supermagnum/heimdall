@@ -353,3 +353,25 @@ LEAF_GAP=10 kept (gap=6 shorted). Decision: waive 14.7 %, grow die, or further p
 before tops/P2.7.4d.
 
 **Flag:** the §1 sketch of a **1.6 × 1.6 mm** active core **does not fit** the Phase 3/4 RX+TX + synth + digital + pads tally. Before Phase 5, plan on a die closer to **≥ ~2.2 × 2.2 mm** (≈ 4.8 mm²) or tighten RX/TX. The 2.5×2.5 tally is **TIGHT** at **14.7 %** after VR_LO GDS.
+
+**P2.7.5a matched-VHF die re-total (2026-12-11) [GDS/HAND]:** VHF top after
+true-phase C match **1.14511 mm²** [GDS] (was 1.07900). Divider row
+**0.33465 + 1.14511 = 1.47976**. Detail:
+`analog/pll/layout/p275a/out/summary_p275a_die_retotal.txt`.
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
+| PLL + LF | **≈ 0.14** | [HAND] |
+| RX | **0.90** | [HAND] |
+| TX | **0.65** | [HAND] |
+| VR_LO | **0.1778** | [GDS] |
+| phase1l | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] |
+| **Sum** | **≈ 4.700** | |
+| Routing / spacing (~15 %) | **≈ 0.705** | [HAND] |
+| **Total** | **≈ 5.41** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 86.5 %**, margin **≈ 13.5 %** | **TIGHT** (< 15 %) |
+
+Die-size decision still open (waive margin / grow die / further pack).

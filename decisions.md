@@ -1383,12 +1383,13 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - The deferred VHF Johnson true-phase C matching is now done (trigger met); target a few-percent spread. The failing seed is
   diagnosed by waveforms and per-block mismatch bisection and fixed. The ≈ 1° gate and 100 / 100 division are kept.
 
-## 2026-12-11 — P2.7.4d closed (C-match + I=0.35)
-- VHF Johnson true/complement C: leaf 1.00 %, top 0.89 %, Cy 188.87 fF [PEX-RC]; leaf/top DRC + both LVS unique + fingers PASS.
-- Seed 1596387604: ÷3 wrong-mode under mismatch (q2 1.05 vs 1.40 GHz). I=0.32 clears top MC but breaks isolated CML floor
-  TIE; vhf_i_latch **0.35 mA** clears MC and floor TB [SCH].
-- VHF MC N=100: 100/100, mean+3σ **0.983°** PASS. Floors UHF −151.1 / VHF −157.4; swing 0.611 V/side; D7 typ 10.83 mA;
-  VR_LO chain 5.67 mA vs ≈7; UHF random 16/16 [SCH+PEX-RC]. **P2.7.4 complete.** Next: P2.7.5.
+## 2026-12-11 — P2.7.4 dividers complete
+- P2.7.4d passes on the extracted tops [SCH + PEX-RC]: VHF ÷3 I_latch 0.35 mA (seed 1596387604 wrong-mode fixed); VHF
+  Johnson phase C matched (leaf 1.00 %, top 0.89 %); VHF MC 100 / 100, 8-phase mean + 3σ 0.983°; UHF MC 100 / 100; floors
+  UHF −151.1 / VHF −157.4 dBc/Hz; swing 0.611 V / side; D7 typical VHF 10.83 mA; UHF random start 16 / 16. P2.7.4 complete.
+- Thin margins carried forward: UHF floor 0.1 dB to the −151 gate; VHF 8-phase 0.017° to ≈ 1°. Later steps re-check them if
+  they touch the dividers.
+- Die re-total with the matched VHF top (1.14511 mm²) before the die-size decision.
 
 ## 2026-12-10 — Divider supply star; P2.7.4d before parent LVS
 - Divider supply star from VR_LO: IR worst 16.5 mV (VHF vdv), domain minimum 1.2312 V at ss / 125 °C (V_LO 1.2415 V, TM2
