@@ -136,7 +136,9 @@ def main() -> int:
         "vhf": dict(cy_ff=vhf["cy_ff"], phase_c_ff=vhf["phase_c_ff"],
                     r_ser=vhf.get("r_series_ohm") or {}),
     }
-    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.30e-3, b2=4.0,
+    # vhf_i_latch 0.32 clears ÷3 wrong-mode seed 1596387604 (was 0.30;
+    # bisection: ÷3 MM only; q2 fo 1.05 vs 1.40 GHz) [SCH+PEX-RC]
+    C.apply_knobs(i_latch=0.75e-3, vhf_i_latch=0.32e-3, b2=4.0,
                   vhf_tailless=True)
 
     lines = [
