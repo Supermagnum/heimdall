@@ -1,0 +1,5 @@
+* pll_pfd_inv05 P2.7.5a PFD [SCH]
+.subckt pll_pfd_inv05 a y vdd gnd
+Min y a gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mip y a vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+.ends

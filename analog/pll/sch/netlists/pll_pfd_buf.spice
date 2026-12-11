@@ -1,0 +1,11 @@
+* pll_pfd_buf P2.7.5a PFD [SCH]
+.subckt pll_pfd_buf ref0 div0 ref div vdd gnd
+Mrb1n ref1 ref0 gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mrb1p ref1 ref0 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mrb2n ref ref1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mrb2p ref ref1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mdb1n div1 div0 gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mdb1p div1 div0 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mdb2n div div1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdb2p div div1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+.ends

@@ -1,0 +1,21 @@
+  rb1n   nmos D=ref1   G=ref0   S=gnd    dx=90.15 sx=90.66 dy=82.40 sy=79.00
+  rb1p   pmos D=ref1   G=ref0   S=vdd    dx=90.15 sx=90.66 dy=94.00 sy=98.40
+  gate rb1n   west  (87.50,81.48) ref0
+  gate rb1p   west  (87.50,97.48) ref0
+  rb2n   nmos D=ref    G=ref1   S=gnd    dx=150.15 sx=150.66 dy=83.40 sy=79.00
+  rb2p   pmos D=ref    G=ref1   S=vdd    dx=150.15 sx=150.66 dy=95.00 sy=101.40
+  gate rb2n   west  (147.50,82.48) ref1
+  gate rb2p   west  (147.50,100.48) ref1
+  db1n   nmos D=div1   G=div0   S=gnd    dx=230.15 sx=230.66 dy=82.40 sy=79.00
+  db1p   pmos D=div1   G=div0   S=vdd    dx=230.15 sx=230.66 dy=94.00 sy=98.40
+  gate db1n   west  (227.50,81.48) div0
+  gate db1p   west  (227.50,97.48) div0
+  db2n   nmos D=div    G=div1   S=gnd    dx=300.15 sx=300.66 dy=83.40 sy=79.00
+  db2p   pmos D=div    G=div1   S=vdd    dx=300.15 sx=300.66 dy=95.00 sy=101.40
+  gate db2n   west  (297.50,82.48) div1
+  gate db2p   west  (297.50,100.48) div1
+  nwell (80.30,94.40)-(301.54,105.80)
+  rails vdd_y=104.40 gnd_y=76.00 tap_x=81.50
+faces={'vdd': (81.5, 112.4), 'gnd': (90.66, 68.0), 'ref0': (71.0, 81.48), 'ref': (148.7, 112.4), 'div0': (227.5, 68.0), 'div': (317.74, 89.2)}
+ring outer=(73.00,70.00)-(315.74,110.40)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_buf.gds bbox=(70.7,67.7;318.04,112.7) area=0.0111 mm2

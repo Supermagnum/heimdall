@@ -1,0 +1,29 @@
+  rana   nmos D=x_r0   G=up     S=x_ram  dx=90.15 sx=90.66 dy=92.40 sy=89.00
+  ranb   nmos D=x_ram  G=dn     S=gnd    dx=118.15 sx=118.66 dy=92.40 sy=89.00
+  rapa   pmos D=x_r0   G=up     S=vdd    dx=90.15 sx=90.66 dy=104.00 sy=107.40
+  rapb   pmos D=x_r0   G=dn     S=vdd    dx=118.15 sx=118.66 dy=104.00 sy=107.40
+  gate rana   west  (87.50,91.48) up
+  gate rapa   west  (87.50,106.48) up
+  gate ranb   east  (121.24,91.48) dn
+  gate rapb   east  (121.24,106.48) dn
+  rd0n   nmos D=x_r1   G=x_r0   S=gnd    dx=180.15 sx=180.66 dy=91.90 sy=89.00
+  rd0p   pmos D=x_r1   G=x_r0   S=vdd    dx=180.15 sx=180.66 dy=103.50 sy=106.90
+  gate rd0n   west  (177.50,90.98) x_r0
+  gate rd0p   west  (177.50,105.98) x_r0
+  rd1n   nmos D=x_r2   G=x_r1   S=gnd    dx=240.15 sx=240.66 dy=91.90 sy=89.00
+  rd1p   pmos D=x_r2   G=x_r1   S=vdd    dx=240.15 sx=240.66 dy=103.50 sy=106.90
+  gate rd1n   west  (237.50,90.98) x_r1
+  gate rd1p   west  (237.50,105.98) x_r1
+  rd2na  nmos D=rst    G=x_r2   S=x_rd2m dx=300.15 sx=300.66 dy=92.40 sy=89.00
+  rd2nb  nmos D=x_rd2m G=porb   S=gnd    dx=328.15 sx=328.66 dy=92.40 sy=89.00
+  rd2pa  pmos D=rst    G=x_r2   S=vdd    dx=300.15 sx=300.66 dy=104.00 sy=107.40
+  rd2pb  pmos D=rst    G=porb   S=vdd    dx=328.15 sx=328.66 dy=104.00 sy=107.40
+  gate rd2na  west  (297.50,91.48) x_r2
+  gate rd2pa  west  (297.50,106.48) x_r2
+  gate rd2nb  east  (331.24,91.48) porb
+  gate rd2pb  east  (331.24,106.48) porb
+  nwell (80.30,103.90)-(329.54,111.80)
+  rails vdd_y=110.40 gnd_y=86.00 tap_x=81.50
+faces={'vdd': (81.5, 118.4), 'gnd': (118.66, 75.4), 'rst': (345.74, 109.2), 'up': (71.0, 91.48), 'dn': (121.24, 118.4), 'porb': (331.24, 75.4)}
+ring outer=(73.00,77.40)-(343.74,116.40)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_rst.gds bbox=(70.7,75.1;346.04,118.7) area=0.0120 mm2

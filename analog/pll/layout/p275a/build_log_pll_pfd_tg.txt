@@ -1,0 +1,9 @@
+  tn     nmos D=a      G=cn     S=b      dx=72.15 sx=72.66 dy=54.40 sy=51.00
+  tp     pmos D=a      G=cp     S=b      dx=72.15 sx=72.66 dy=66.00 sy=70.40
+  gate tn     west  (69.50,53.48) cn
+  gate tp     east  (75.24,69.48) cp
+  nwell (62.30,66.40)-(73.54,74.80)
+  rails vdd_y=73.40 gnd_y=48.00 tap_x=63.50
+faces={'vdd': (63.5, 81.4), 'gnd': (79.24, 40.0), 'cn': (53.0, 53.48), 'cp': (89.74, 69.48), 'a': (70.7, 81.4), 'b': (73.95, 40.0)}
+ring outer=(55.00,42.00)-(87.74,79.40)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_tg.gds bbox=(52.7,39.7;90.04,81.7) area=0.0016 mm2

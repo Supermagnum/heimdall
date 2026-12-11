@@ -1,0 +1,33 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_pfd_dff.sch
+**.subckt pll_pfd_dff ck r q vdd gnd
+*.iopin ck
+*.iopin r
+*.iopin q
+*.iopin vdd
+*.iopin gnd
+Xuc1n x_ucb ck gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xuc1p x_ucb ck vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xuc2n x_uc x_ucb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xuc2p x_uc x_ucb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xut1n vdd x_ucb x_ux gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xut1p vdd x_uc x_ux vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xut2n x_uv x_uc x_ux gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xut2p x_uv x_ucb x_ux vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xui1n x_uxb x_ux gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xui1p x_uxb x_ux vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xun1pa x_un1m x_uxb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xun1pb x_uv r x_un1m vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xun1na x_uv x_uxb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xun1nb x_uv r gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xut3n x_uv x_uc x_uy gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xut3p x_uv x_ucb x_uy vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xut4n q x_ucb x_uy gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xut4p q x_uc x_uy vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xui2n x_uyb x_uy gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xui2p x_uyb x_uy vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xun2pa x_un2m x_uyb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xun2pb q r x_un2m vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xun2na q x_uyb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xun2nb q r gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+**.ends
+.end

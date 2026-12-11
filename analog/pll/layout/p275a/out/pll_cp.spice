@@ -1,5 +1,7 @@
-* pll_cp assembled from pll_cp_mir + pll_cp_sw + pll_cp_ref [SCH]
-.subckt pll_cp upb upd dnb dnd nb pg vr vt vdm vdd gnd
+* pll_cp full: mir+sw+ref + pll_cp_drv + pll_rr_ota ra + pll_rr_ota db [SCH]
+* bias: four ports (ra 2 uA, db 10 uA). ccm/cdm omitted. dummy b=1 leaf.
+* db out shorted to vdm (vdmo).
+.subckt pll_cp up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db
 Mmnb nb nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
 Mmn1 nz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
 Mmn2 vt dnd nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
@@ -13,4 +15,60 @@ Mmrp1 rpz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
 Mmrp2 vr gnd rpz vdd sg13_lv_pmos w=24u l=0.13u ng=4
 Mmof vt nb gnd gnd sg13_lv_nmos w=6u l=2u ng=4
 Mmofp vdm pg vdd vdd sg13_lv_pmos w=48u l=2u ng=8
+Mdrv_bu1n drv_x_up1 up gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mdrv_bu1p drv_x_up1 up vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mdrv_bu2n drv_upq drv_x_up1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdrv_bu2p drv_upq drv_x_up1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mdrv_bd1n drv_x_dn1 dn gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mdrv_bd1p drv_x_dn1 dn vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mdrv_bd2n drv_dnq drv_x_dn1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdrv_bd2p drv_dnq drv_x_dn1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mdrv_sun upb drv_upq gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdrv_sup upb drv_upq vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mdrv_sutn upd vdd drv_upq gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdrv_sutp upd gnd drv_upq vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mdrv_sdn dnb drv_dnq gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdrv_sdp dnb drv_dnq vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mdrv_sdtn dnd vdd drv_dnq gnd sg13_lv_nmos w=2u l=0.13u ng=1
+Mdrv_sdtp dnd gnd drv_dnq vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mra_mbn ibn_ra ibn_ra gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mra_mtn ra_tn ibn_ra gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mra_mn1 ra_a1 vr ra_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mra_mn2 ra_a2 vt ra_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mra_mpa1 ra_a1 ra_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mra_mpa1o pg ra_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mra_mpa2 ra_a2 ra_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mra_mpa2o ra_c2 ra_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mra_mnc2 ra_c2 ra_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mra_mnc2o pg ra_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mra_mbp ibp_ra ibp_ra vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mra_mtp ra_tp ibp_ra vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mra_mp1 ra_b1 vr ra_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mra_mp2 ra_b2 vt ra_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mra_mnb1 ra_b1 ra_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mra_mnb1o pg ra_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mra_mnb2 ra_b2 ra_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mra_mnb2o ra_d2 ra_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mra_mpd2 ra_d2 ra_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mra_mpd2o pg ra_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mbn ibn_db ibn_db gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mdb_mtn db_tn ibn_db gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mdb_mn1 db_a1 vt db_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mdb_mn2 db_a2 vdm db_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mdb_mpa1 db_a1 db_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mpa1o vdm db_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mpa2 db_a2 db_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mpa2o db_c2 db_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mnc2 db_c2 db_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mnc2o vdm db_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mbp ibp_db ibp_db vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mdb_mtp db_tp ibp_db vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mdb_mp1 db_b1 vt db_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mdb_mp2 db_b2 vdm db_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mdb_mnb1 db_b1 db_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mnb1o vdm db_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mnb2 db_b2 db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mnb2o db_d2 db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mpd2 db_d2 db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mpd2o vdm db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
 .ends

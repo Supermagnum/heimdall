@@ -1,0 +1,53 @@
+  uc1n   nmos D=x_ucb  G=ck     S=gnd    dx=90.15 sx=90.66 dy=111.90 sy=109.00
+  uc1p   pmos D=x_ucb  G=ck     S=vdd    dx=90.15 sx=90.66 dy=123.50 sy=126.90
+  gate uc1n   west  (87.50,110.98) ck
+  gate uc1p   west  (87.50,125.98) ck
+  uc2n   nmos D=x_uc   G=x_ucb  S=gnd    dx=150.15 sx=150.66 dy=111.90 sy=109.00
+  uc2p   pmos D=x_uc   G=x_ucb  S=vdd    dx=150.15 sx=150.66 dy=123.50 sy=126.90
+  gate uc2n   west  (147.50,110.98) x_ucb
+  gate uc2p   west  (147.50,125.98) x_ucb
+  ut1n   nmos D=vdd    G=x_ucb  S=x_ux   dx=210.15 sx=210.66 dy=112.40 sy=109.00
+  ut1p   pmos D=vdd    G=x_uc   S=x_ux   dx=210.15 sx=210.66 dy=124.00 sy=128.40
+  gate ut1n   west  (207.50,111.48) x_ucb
+  gate ut1p   east  (213.24,127.48) x_uc
+  ut2n   nmos D=x_uv   G=x_uc   S=x_ux   dx=270.15 sx=270.66 dy=112.40 sy=109.00
+  ut2p   pmos D=x_uv   G=x_ucb  S=x_ux   dx=270.15 sx=270.66 dy=124.00 sy=128.40
+  gate ut2n   west  (267.50,111.48) x_uc
+  gate ut2p   east  (273.24,127.48) x_ucb
+  ui1n   nmos D=x_uxb  G=x_ux   S=gnd    dx=340.15 sx=340.66 dy=111.90 sy=109.00
+  ui1p   pmos D=x_uxb  G=x_ux   S=vdd    dx=340.15 sx=340.66 dy=123.50 sy=126.90
+  gate ui1n   west  (337.50,110.98) x_ux
+  gate ui1p   west  (337.50,125.98) x_ux
+  un1na  nmos D=x_uv   G=x_uxb  S=gnd    dx=400.15 sx=400.66 dy=111.90 sy=109.00
+  un1nb  nmos D=x_uv   G=r      S=gnd    dx=428.15 sx=428.66 dy=111.90 sy=109.00
+  un1pa  pmos D=x_un1m G=x_uxb  S=vdd    dx=400.15 sx=400.66 dy=123.50 sy=127.90
+  un1pb  pmos D=x_uv   G=r      S=x_un1m dx=428.15 sx=428.66 dy=123.50 sy=127.90
+  gate un1na  west  (397.50,110.98) x_uxb
+  gate un1pa  west  (397.50,126.98) x_uxb
+  gate un1nb  east  (431.24,110.98) r
+  gate un1pb  east  (431.24,126.98) r
+  ut3n   nmos D=x_uv   G=x_uc   S=x_uy   dx=490.15 sx=490.66 dy=112.40 sy=109.00
+  ut3p   pmos D=x_uv   G=x_ucb  S=x_uy   dx=490.15 sx=490.66 dy=124.00 sy=128.40
+  gate ut3n   west  (487.50,111.48) x_uc
+  gate ut3p   east  (493.24,127.48) x_ucb
+  ut4n   nmos D=q      G=x_ucb  S=x_uy   dx=550.15 sx=550.66 dy=112.40 sy=109.00
+  ut4p   pmos D=q      G=x_uc   S=x_uy   dx=550.15 sx=550.66 dy=124.00 sy=128.40
+  gate ut4n   west  (547.50,111.48) x_ucb
+  gate ut4p   east  (553.24,127.48) x_uc
+  ui2n   nmos D=x_uyb  G=x_uy   S=gnd    dx=620.15 sx=620.66 dy=111.90 sy=109.00
+  ui2p   pmos D=x_uyb  G=x_uy   S=vdd    dx=620.15 sx=620.66 dy=123.50 sy=126.90
+  gate ui2n   west  (617.50,110.98) x_uy
+  gate ui2p   west  (617.50,125.98) x_uy
+  un2na  nmos D=q      G=x_uyb  S=gnd    dx=680.15 sx=680.66 dy=111.90 sy=109.00
+  un2nb  nmos D=q      G=r      S=gnd    dx=708.15 sx=708.66 dy=111.90 sy=109.00
+  un2pa  pmos D=x_un2m G=x_uyb  S=vdd    dx=680.15 sx=680.66 dy=123.50 sy=127.90
+  un2pb  pmos D=q      G=r      S=x_un2m dx=708.15 sx=708.66 dy=123.50 sy=127.90
+  gate un2na  west  (677.50,110.98) x_uyb
+  gate un2pa  west  (677.50,126.98) x_uyb
+  gate un2nb  east  (711.24,110.98) r
+  gate un2pb  east  (711.24,126.98) r
+  nwell (80.30,123.90)-(709.54,132.80)
+  rails vdd_y=131.40 gnd_y=106.00 tap_x=81.50
+faces={'vdd': (81.5, 139.4), 'gnd': (90.66, 86.6), 'ck': (71.0, 110.98), 'r': (71.0, 94.6), 'q': (725.74, 96.8)}
+ring outer=(73.00,88.60)-(723.74,137.40)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_dff.gds bbox=(70.7,86.3;726.04,139.7) area=0.0350 mm2

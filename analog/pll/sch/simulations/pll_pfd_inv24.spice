@@ -1,0 +1,10 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_pfd_inv24.sch
+**.subckt pll_pfd_inv24 a y vdd gnd
+*.iopin a
+*.iopin y
+*.iopin vdd
+*.iopin gnd
+Xin y a gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xip y a vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
+**.ends
+.end

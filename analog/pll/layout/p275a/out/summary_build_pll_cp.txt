@@ -1,13 +1,20 @@
 gds=/foss/designs/analog/pll/layout/p275a/out/pll_cp.gds
-area_mm2=0.0945
-bbox=(-9.3,-102.43;496.07,84.56)
+area_mm2=0.2577
+bbox=(-35.45,-102.43;772.94,216.36)
 LEAF_GAP_UM=10.0
-joined=gnd+vdd+nb+pg+nz+pz+vt+vdm+faces
+joined=gnd+vdd+nb+pg+nz+pz+vt+vdm+faces+drv+ota_ra+ota_db
 full=True
 guard_ok=True
 parent_via12=0
-faces={'gnd': (495.77, -101.98), 'vdd': (147.98, 76.11), 'nb': (-6.0, -88.95), 'pg': (267.54, 42.35), 'vt': (-3.0, 14.26), 'vdm': (-9.0, 84.11), 'vr': (272.54, -57.025), 'upb': (274.34, 51.83), 'dnd': (274.34, 25.34), 'upd': (322.89, 51.83), 'dnb': (322.89, 25.34)}
-fingers_expect=[4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80]
+parent_m1=0
+mos=69
+area_vs_watch=0.2577 vs ~0.19 (drv east of core, both OTAs north; rectangular hull)
+top_ports=['dn', 'gnd', 'ibn_db', 'ibn_ra', 'ibp_db', 'ibp_ra', 'up', 'vdd', 'vt']
+faces={'gnd': (495.77, -101.98), 'vdd': (147.98, 76.11), 'nb': (-6.0, -88.95), 'pg': (267.54, 42.35), 'vt': (-3.0, 14.26), 'vdm': (-9.0, 84.11), 'vr': (272.54, -57.025), 'upb': (274.34, 51.83), 'dnd': (274.34, 25.34), 'upd': (322.89, 51.83), 'dnb': (322.89, 25.34), 'up': (502.27, -23.77), 'dn': (763.99, -23.77), 'ibn_ra': (-4.0, 193.41), 'ibp_ra': (-8.5, 195.16), 'ibn_db': (393.41, 193.41), 'ibp_db': (389.91, 195.16)}
+fingers_expect=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80]
+bias=four ports ibn_ra ibp_ra ibn_db ibp_db (ra 2 uA, db 10 uA; no shared bias leaf)
+caps=ccm and cdm omitted (transistor-only LVS)
+dummy_ota=b=1 leaf; step-2 gain b=3 is not a separate leaf; vdmo shorted to vdm
 named_merges=[]
 drc_ok=True
 klayout_ok=True
@@ -20,6 +27,6 @@ PASS=True
 - DRC non-density: none → **PASS** [TOOL]
 - KLayout LVS → **PASS** [TOOL]
 - netgen LVS → **PASS** [TOOL]
-- fingers got=[4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80] expect=[4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80] → **PASS** [GDS]
+- fingers got=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80] expect=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80] → **PASS** [GDS]
 
 **PASS** overall

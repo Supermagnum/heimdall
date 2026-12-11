@@ -1,0 +1,15 @@
+* pll_pfd_rst P2.7.5a PFD [SCH]
+.subckt pll_pfd_rst up dn porb rst vdd gnd
+Mrapa x_r0 up vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mrapb x_r0 dn vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mrana x_r0 up x_ram gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mranb x_ram dn gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mrd0n x_r1 x_r0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mrd0p x_r1 x_r0 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mrd1n x_r2 x_r1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mrd1p x_r2 x_r1 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mrd2pa rst x_r2 vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mrd2pb rst porb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mrd2na rst x_r2 x_rd2m gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mrd2nb x_rd2m porb gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+.ends

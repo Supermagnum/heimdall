@@ -1,0 +1,7 @@
+* pll_pfd_nor2 P2.7.5a PFD [SCH]
+.subckt pll_pfd_nor2 a b y vdd gnd
+Mnpa x_nm a vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mnpb y b x_nm vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mnna y a gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mnnb y b gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+.ends

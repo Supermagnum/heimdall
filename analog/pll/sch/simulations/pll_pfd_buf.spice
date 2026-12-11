@@ -1,0 +1,18 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_pfd_buf.sch
+**.subckt pll_pfd_buf ref0 div0 ref div vdd gnd
+*.iopin ref0
+*.iopin div0
+*.iopin ref
+*.iopin div
+*.iopin vdd
+*.iopin gnd
+Xrb1n ref1 ref0 gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xrb1p ref1 ref0 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xrb2n ref ref1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xrb2p ref ref1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
+Xdb1n div1 div0 gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xdb1p div1 div0 vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xdb2n div div1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xdb2p div div1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
+**.ends
+.end

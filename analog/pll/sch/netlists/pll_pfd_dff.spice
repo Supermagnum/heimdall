@@ -1,0 +1,27 @@
+* pll_pfd_dff P2.7.5a PFD [SCH]
+.subckt pll_pfd_dff ck r q vdd gnd
+Muc1n x_ucb ck gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Muc1p x_ucb ck vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Muc2n x_uc x_ucb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Muc2p x_uc x_ucb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mut1n vdd x_ucb x_ux gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mut1p vdd x_uc x_ux vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mut2n x_uv x_uc x_ux gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mut2p x_uv x_ucb x_ux vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mui1n x_uxb x_ux gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mui1p x_uxb x_ux vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mun1pa x_un1m x_uxb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mun1pb x_uv r x_un1m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mun1na x_uv x_uxb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mun1nb x_uv r gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mut3n x_uv x_uc x_uy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mut3p x_uv x_ucb x_uy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mut4n q x_ucb x_uy gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mut4p q x_uc x_uy vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mui2n x_uyb x_uy gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mui2p x_uyb x_uy vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mun2pa x_un2m x_uyb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mun2pb q r x_un2m vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mun2na q x_uyb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mun2nb q r gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+.ends

@@ -1,0 +1,5 @@
+* pll_pfd_tg P2.7.5a PFD [SCH]
+.subckt pll_pfd_tg a b cn cp vdd gnd
+Mtn a cn b gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mtp a cp b vdd sg13_lv_pmos w=2u l=0.13u ng=1
+.ends

@@ -1450,12 +1450,22 @@ ring, Via12 inside): all **PASS** DRC / both LVS / fingers —
 | `pll_cp_drv` | 0.0318 | UP/DN drivers (separate) |
 | `pll_rr_ota` | 0.0303 | RR OTA leaf (separate) |
 
-**Assemble `pll_cp`:** mir + sw + ref, LEAF_GAP **10 µm**, parent M2/M3 only
-(parent Via12 = 0, parent M1 = 0). Area **0.0945 mm²** [GDS]. DRC non-density
-PASS; KLayout LVS PASS; netgen unique PASS; fingers
-`[4,4,4,4,5,5,5,8,40,40,40,80,80]` PASS. Detail: `summary_prove_pll_cp.txt`,
-`summary_build_pll_cp.txt`, `summary_stop_p275a.txt`.
-**P2.7.5a PASS.** Next: PFD / OTA join (P2.7.5b).
+**Assemble core `pll_cp` (mir+sw+ref):** LEAF_GAP **10 µm**, parent M2/M3 only
+(parent Via12 = 0). Area **0.0945 mm²** [GDS]. Accepted
+(`decisions.md` "pll_cp core accepted").
+
+**Full charge pump:** core + drv + 2× `pll_rr_ota` (replica + dummy). Area
+**0.2577 mm²** [GDS] (69 MOS; rectangular hull above the ≈0.19 mm² leaf-sum
+watch). Top ports `up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db`. DRC /
+both LVS / fingers PASS. Miller `ccm`/`cdm` omitted (transistor-only LVS);
+dummy OTA is b=1 leaf (step-2 sim used b=3).
+
+**PFD `pll_pfd`:** leaf method (inv/nand/nor/tg → buf/rst/dff → top). Area
+**0.1794 mm²** [GDS], 68 MOS, LEAF_GAP **10 µm**, parent Via12 = 0. Ports
+`ref0 div0 porb up dn vdd gnd`. DRC / both LVS / fingers PASS vs step-2
+netlist. Detail: `summary_prove_pll_cp.txt`, `summary_prove_pll_pfd.txt`,
+`summary_stop_p275a.txt`.
+**P2.7.5 CP+PFD PASS.** Next: bias / hold / window / monitor / LF.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  

@@ -1,32 +1,33 @@
-# P2.7.5a STOP — pll_cp from leaves PASS [GDS/TOOL/SCH]
+# P2.7.5 STOP — full charge pump + PFD PASS [GDS/TOOL/SCH]
 
 ## Results
-- decisions.md "2026-12-11 — P2.7.5a plan; die size deferred" recorded.
-- Die re-total: total ≈ **5.41 mm²**, margin **≈ 13.5 %** TIGHT
-  (`summary_p275a_die_retotal.txt`); growth deferred.
-- xschem leaves + SVG/PDF: mir, ref, sw, drv, rr_ota (`analog/pll/sch/exports/`).
-- Leaf layout (M2 faces, p+ ring) all PASS:
-  - mir 0.0191 / ref 0.0217 / sw 0.0025 / drv 0.0318 / rr_ota 0.0303 mm² [GDS]
-- Assemble `pll_cp` = mir + sw + ref: area **0.0945 mm²**, LEAF_GAP **10 µm**,
-  parent Via12 = 0, parent M1 = 0. DRC non-density PASS; KLayout LVS PASS;
-  netgen unique PASS; fingers `[4,4,4,4,5,5,5,8,40,40,40,80,80]` PASS
-  (`summary_prove_pll_cp.txt`).
-- Drivers and `pll_rr_ota` proven as separate leaves (not in this top cell;
-  match flat CP spice ports).
+- decisions.md "pll_cp core accepted" recorded; P2.7.5a pushed (eb9d566).
+- Full `pll_cp` = mir+sw+ref + drv + 2× rr_ota: area **0.2577 mm²** [GDS],
+  69 MOS. DRC non-density PASS; KLayout LVS PASS; netgen unique PASS; fingers
+  PASS. Parent Via12 = 0. Top ports: up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db.
+  Leaf-sum watch ≈ 0.19 mm²; hull larger (drv east, OTAs north).
+- Bias: four ports (ra 2 µA / db 10 µA tails). Dummy out shorted to vdm.
+  Both OTAs are the b=1 leaf. Miller ccm/cdm omitted (transistor-only LVS).
+- `pll_pfd` leaf assemble: area **0.1794 mm²** [GDS], 68 MOS. DRC / both LVS /
+  fingers PASS vs step-2 transistor netlist. Parent Via12 = 0. Ports
+  ref0 div0 porb up dn vdd gnd.
+- Combined CP+PFD bbox areas ≈ **0.437 mm²** before bias/LF (vs ≈ 0.14 mm²
+  old PLL+LF budget line — die margin re-total after full PLL place; trigger
+  ≈ 10 % → divider reserve first).
 
 ## Failures
-- None on the leaf rebuild path. Earlier monolithic `pll_cp` (0.03995 mm²)
-  failed DRC M1.b + LVS mega-shorts — superseded by leaf assemble.
+- None on prove path. CP area above the ≈ 0.19 mm² leaf-sum watch (0.2577).
 
 ## Decisions needed
-- None for this stop. Die growth still deferred per decisions.md.
+- None for this stop. Die growth still deferred; margin will drop as PLL fills.
+- Optional later: compact CP floorplan toward ≈ 0.19 mm²; dummy OTA b=3 leaf;
+  add Miller ccm/cdm.
 
 ## Found, not done
-- Join `pll_cp_drv` + 2× `pll_rr_ota` (replica + dummy) into a CP+drivers+OTA
-  parent for full step-2 equivalence (P2.7.5b).
-- PFD, bias, hold, window delay, V_tune monitor, LF MOS layout (P2.7.5 rest).
+- Bias generator, hold TG, window delay, V_tune monitor, LF MOS (rest of P2.7.5).
+- Join CP+PFD into one checkable parent (optional).
 - Die re-total after full PLL block placed.
-- Monolithic `build_pll_cp.py` left in tree as historical FAIL reference.
+- Caps ccm (pg–vr) and cdm on dummy node omitted from LVS.
 
 ## Next run
-P2.7.5b — PFD leaf (or join drv + rr_ota onto `pll_cp` first if preferred).
+P2.7.5 continue — bias leaf (or hold / window), then LF C2 thin MOS.

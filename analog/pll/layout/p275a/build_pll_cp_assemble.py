@@ -4,6 +4,14 @@
 Parent metal is M2 and M3 only. No parent Via12, no parent M1.
 Leaves sit LEAF_GAP_UM apart (not abutted). Via12 stays inside each leaf.
 
+--until=faces is the proven core (mir + sw + ref). Groups after faces join
+pll_cp_drv and two pll_rr_ota instances (replica ra, dummy db) into the
+same top cell. Bias is four top ports (ibn_ra ibp_ra ibn_db ibp_db): the
+step-2 tails differ (ra 2 uA, db 10 uA) and there is no shared bias leaf.
+Miller ccm and dummy cdm are not in the leaves; this LVS is transistors
+only. The dummy uses the proven b=1 OTA leaf (step-2 gain b=3 is not a
+separate leaf). vdmo is shorted to vdm on the parent.
+
 Floorplan, nz Y-aligned so the mir/sw nz faces meet across the gap::
 
     west ch.     [ pll_cp_mir ] gap [ pll_cp_sw ]
@@ -30,19 +38,23 @@ import argparse
 import gzip
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
+SCH_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "sch", "netlists"))
 os.makedirs(OUT, exist_ok=True)
 
 sys.path.insert(0, HERE)
+from build_pll_cp_drv import B as DrvB  # noqa: E402
 from build_pll_cp_mir import B as MirB  # noqa: E402
 from build_pll_cp_mir import metal_gap, q  # noqa: E402
 from build_pll_cp_ref import B as RefB  # noqa: E402
 from build_pll_cp_sw import B as SwB  # noqa: E402
+from build_pll_rr_ota import B as OtaB  # noqa: E402
 from pll_leaf_common import LeafBase  # noqa: E402
 import pya  # noqa: E402
 
@@ -55,33 +67,34 @@ PIN_CLEAR = 0.50   # parent metal vs a different leaf pin
 
 CELL = "pll_cp"
 # Flat device ng, sorted. ref contributes the third 5 (mrn2).
-EXPECT_NG = [4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80]
+CORE_NG = [4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80]
+# drv 16 x ng=1, each OTA 20 x ng=1. Sorted concatenation.
+FULL_NG = sorted(CORE_NG + [1] * (16 + 20 + 20))
+EXPECT_NG = CORE_NG  # core-only prove; full join uses FULL_NG
 
-NET_GROUPS = (
+CORE_GROUPS = (
     "gnd", "vdd", "nb", "pg", "nz", "pz", "vt", "vdm", "faces",
 )
+# Cumulative after the proven core. drv consumes upb/upd/dnb/dnd.
+# ota_ra consumes vr/pg. ota_db consumes vdm and retires nb as a port.
+NET_GROUPS = CORE_GROUPS + ("drv", "ota_ra", "ota_db")
 
-_GROUP_LABELS = {
-    "gnd": frozenset({"gnd"}),
-    "vdd": frozenset({"vdd"}),
-    "nb": frozenset({"nb"}),
-    "pg": frozenset({"pg"}),
-    "nz": frozenset({"nz"}),
-    "pz": frozenset({"pz"}),
-    "vt": frozenset({"vt"}),
-    "vdm": frozenset({"vdm"}),
-    "faces": frozenset({"upb", "upd", "dnb", "dnd", "vr"}),
-}
-
-# Top ports only. nz/pz/rnz/rpz stay internal [SCH].
+# Core top ports. nz/pz/rnz/rpz stay internal [SCH]. The full join replaces
+# this set (see top_ports_for).
 _TOP_PORTS = frozenset({
     "upb", "upd", "dnb", "dnd", "nb", "pg", "vr", "vt", "vdm", "vdd", "gnd",
+})
+_FULL_PORTS = frozenset({
+    "up", "dn", "vt", "vdd", "gnd",
+    "ibn_ra", "ibp_ra", "ibn_db", "ibp_db",
 })
 
 _LEAF_AREA = {
     "pll_cp_mir": 0.0191,
     "pll_cp_sw": 0.0025,
     "pll_cp_ref": 0.0217,
+    "pll_cp_drv": 0.0318,
+    "pll_rr_ota": 0.0303,
 }
 
 
@@ -94,13 +107,65 @@ def groups_until(name: str) -> list[str]:
     return list(NET_GROUPS[: i + 1])
 
 
+def top_ports_for(joined: list[str]) -> frozenset[str]:
+    """Ports visible at this --until prefix.
+
+    Core groups match the proven pll_cp port list. drv retires the switch
+    gates and adds up/dn. ota_ra retires vr/pg. ota_db retires vdm and nb
+    (nb stays inside the mirrors; no new leaf ties to it).
+    """
+    ports = set()
+    if "gnd" in joined:
+        ports.add("gnd")
+    if "vdd" in joined:
+        ports.add("vdd")
+    if "nb" in joined and "ota_db" not in joined:
+        ports.add("nb")
+    if "pg" in joined and "ota_ra" not in joined:
+        ports.add("pg")
+    if "vt" in joined:
+        ports.add("vt")
+    if "vdm" in joined and "ota_db" not in joined:
+        ports.add("vdm")
+    if "faces" in joined and "drv" not in joined:
+        ports |= {"upb", "upd", "dnb", "dnd"}
+    if "faces" in joined and "ota_ra" not in joined:
+        ports.add("vr")
+    if "drv" in joined:
+        ports |= {"up", "dn"}
+    if "ota_ra" in joined:
+        ports |= {"ibn_ra", "ibp_ra"}
+    if "ota_db" in joined:
+        ports |= {"ibn_db", "ibp_db"}
+    ports = frozenset(ports)
+    if list(joined) == list(CORE_GROUPS) and ports != _TOP_PORTS:
+        raise RuntimeError(f"core ports {sorted(ports)} != {sorted(_TOP_PORTS)}")
+    if list(joined) == list(NET_GROUPS) and ports != _FULL_PORTS:
+        raise RuntimeError(f"full ports {sorted(ports)} != {sorted(_FULL_PORTS)}")
+    return ports
+
+
 def keep_labels(joined: list[str], full: bool) -> frozenset[str]:
-    if full:
-        return _TOP_PORTS
-    s = set()
-    for g in joined:
-        s |= _GROUP_LABELS[g]
-    return frozenset(s)
+    # full is retained so callers stay stable; the port set follows `joined`.
+    del full
+    return top_ports_for(joined)
+
+
+def _pinmap(d):
+    """name -> list of (x, y). One leaf pin, or several when a net hits twice."""
+    out = {}
+    for k, v in d.items():
+        if v and isinstance(v[0], (int, float)):
+            out[k] = [v]
+        else:
+            out[k] = list(v)
+    return out
+
+
+def _iter_pins(pins):
+    for name, pts in pins.items():
+        for x, y in pts:
+            yield name, x, y
 
 
 def _face_of(pin, bb) -> str:
@@ -258,9 +323,16 @@ class B(LeafBase):
         self._vias.append((net, x, y))
 
     def mark(self, net, x, y):
-        """Parent M2 pin label on metal that already belongs to `net`."""
+        """Parent M2 pin on metal that already belongs to `net`.
+
+        Text is emitted only for nets in the current top-port set. Internal
+        nets still get the metal pad so the route graph sees the point.
+        """
         x, y = q(x), q(y)
-        self.pin_m2(self.top, x, y, net)
+        if net in self.keep:
+            self.pin_m2(self.top, x, y, net)
+        else:
+            self.box_m2(self.top, x - 0.30, y - 0.30, x + 0.30, y + 0.30)
         self._add(net, "m2", x - 0.30, y - 0.30, x + 0.30, y + 0.30)
         self.faces[net] = (x, y)
 
@@ -305,27 +377,28 @@ class B(LeafBase):
                 if ix1 - ix0 < 0.02 or iy1 - iy0 < 0.02:
                     continue
                 cx, cy = 0.5 * (ix0 + ix1), 0.5 * (iy0 + iy1)
-                own = pins.get(net)
-                if own is None or math.hypot(cx - own[0], cy - own[1]) > 0.9:
+                owns = pins.get(net) or []
+                if not any(math.hypot(cx - ox, cy - oy) <= 0.9
+                           for ox, oy in owns):
                     raise RuntimeError(
                         f"{net} {layer} enters {name} at ({cx:.2f},{cy:.2f}) "
-                        f"rect={r} pin={own}")
+                        f"rect={r} pin={owns}")
             for _, (_, pins) in self._placed.items():
-                for pname, (px, py) in pins.items():
+                for pname, ox, oy in _iter_pins(pins):
                     if pname == net:
                         continue
-                    d = _point_rect_dist(px, py, r)
+                    d = _point_rect_dist(ox, oy, r)
                     if d < PIN_CLEAR:
                         raise RuntimeError(
                             f"{net} {layer} is {d:.2f} um from pin {pname} "
-                            f"at ({px:.2f},{py:.2f})")
+                            f"at ({ox:.2f},{oy:.2f})")
 
         # Same-net connectivity, per layer, with via pads bridging M2 and M3.
         by_net = {}
         for net, layer, r in items:
             by_net.setdefault(net, []).append((layer, r))
         for name, (_, pins) in self._placed.items():
-            for pname, (px, py) in pins.items():
+            for pname, px, py in _iter_pins(pins):
                 if pname not in by_net:
                     continue
                 if not self._net_active(pname):
@@ -367,8 +440,22 @@ class B(LeafBase):
             f"parent_via12={self._parent_via12}")
 
     def _net_active(self, net: str) -> bool:
-        if net in ("upb", "upd", "dnb", "dnd", "vr"):
+        if net in ("upb", "upd", "dnb", "dnd"):
             return self.has("faces")
+        if net == "vr":
+            return self.has("faces") or self.has("ota_ra")
+        if net in ("up", "dn"):
+            return self.has("drv")
+        if net in ("ibn_ra", "ibp_ra"):
+            return self.has("ota_ra")
+        if net in ("ibn_db", "ibp_db"):
+            return self.has("ota_db")
+        if net == "pg":
+            return self.has("pg") or self.has("ota_ra")
+        if net == "vdm":
+            return self.has("vdm") or self.has("ota_db")
+        if net == "vt":
+            return self.has("vt") or self.has("ota_ra") or self.has("ota_db")
         return self.has(net)
 
     def build_pll_cp(self):
@@ -409,9 +496,9 @@ class B(LeafBase):
         rp = {k: (x_ref + rf[k][0], y_ref + rf[k][1]) for k in rf}
 
         self._placed = {
-            "mir": (bb_mir, mp),
-            "sw": (bb_sw, sp),
-            "ref": (bb_ref, rp),
+            "mir": (bb_mir, _pinmap(mp)),
+            "sw": (bb_sw, _pinmap(sp)),
+            "ref": (bb_ref, _pinmap(rp)),
         }
         for n, (bb, pins) in self._placed.items():
             self.say(f"place {n}={bb}")
@@ -446,6 +533,14 @@ class B(LeafBase):
         x_pg_via = bb_ref.left - 1.5
         x_vt_via = bb_sw.left - 1.5
         x_rg = bb_ref.left - 2.5
+        self._core = {
+            "bb_mir": bb_mir, "bb_sw": bb_sw, "bb_ref": bb_ref,
+            "mp": mp, "sp": sp, "rp": rp,
+            "t_pg": t_pg, "t_vt": t_vt, "t_pz": t_pz,
+            "y_vdd": y_vdd, "y_pz": y_pz, "y_vdm": y_vdm,
+            "y_gnd": y_gnd, "x_east": x_east, "x_vd": x_vd,
+            "x_vt": x_vt, "x_nb": x_nb, "x_vdm": x_vdm,
+        }
 
         assert x_vdm < x_nb < x_vt < bb_mir.left - 1.5
         assert bb_mir.right + 1.2 < t_pg < t_vt < t_pz < bb_sw.left - 1.2
@@ -559,18 +654,345 @@ class B(LeafBase):
             self.stub_pin("upd", sp["upd"], bb_sw, 2.0)
             self.stub_pin("dnb", sp["dnb"], bb_sw, 2.0)
 
+        if self.has("drv") or self.has("ota_ra") or self.has("ota_db"):
+            self._join_extras()
+
         if self._parent_via12 != 0:
             raise RuntimeError(f"parent Via12 count {self._parent_via12}")
         self._check_routes()
         ngs = _finger_ngs(self.ly, c)
         self.say(f"fingers_in_memory={ngs}")
-        if self.full and ngs != EXPECT_NG:
+        expect = FULL_NG if self.full else CORE_NG
+        self.expect_ng = expect
+        core_done = self.joined == list(CORE_GROUPS)
+        if (self.full or core_done) and ngs != expect:
             raise RuntimeError(
-                f"finger count {ngs} != {EXPECT_NG} (copy_tree / pcell)")
+                f"finger count {ngs} != {expect} (copy_tree / pcell)")
         bb = c.bbox().to_dtype(self.ly.dbu)
         self.say(f"faces={self.faces}")
         self.say(f"bbox={bb}")
         return c.cell_index()
+
+    def _seg(self, net, layer, pts):
+        self.route(net, layer, pts)
+
+    def _m3_span(self, net, a, b):
+        """M2 at both ends, M3 between, vias at the ends."""
+        self.via(net, a[0], a[1])
+        self._seg(net, "m3", [a, b])
+        self.via(net, b[0], b[1])
+
+    def _tap(self, net, pin, track_x, y_track):
+        """West/east M2 jog off a face pin, then M3 down or up onto an M2 track."""
+        px, py = pin
+        tx, yt = q(track_x), q(y_track)
+        self._seg(net, "m2", [(px, py), (tx, py)])
+        if abs(py - yt) < 0.05:
+            return
+        self._m3_span(net, (tx, py), (tx, yt))
+
+    def _port_stub(self, net, pin, end_x):
+        end = (q(end_x), q(pin[1]))
+        self._seg(net, "m2", [pin, end])
+        self.mark(net, end[0], end[1])
+
+    def _join_extras(self):
+        """drv east of ref; OTAs north of the core. Parent M2/M3 only.
+
+        Switch-gate escapes use the open band between sw's top and the vdd
+        bus, then an M2 highway above the core. Replica/dummy signals use
+        a west apron and the gap between the two OTAs. Supplies share one
+        M2 highway; vertical crossings of those highways are M3.
+        """
+        C = self._core
+        bb_sw = C["bb_sw"]
+        bb_ref = C["bb_ref"]
+        y_vdd = C["y_vdd"]
+        y_vdm = C["y_vdm"]
+        y_gnd = C["y_gnd"]
+        x_vdd_m3 = C["rp"]["vdd"][0]
+        x_sw_vdd = C["sp"]["vdd"][0]
+        pz_y = C["mp"]["pz"][1]
+
+        pitch = 3.6
+        y0 = q(y_vdm + 8.0)
+        order = ("upb", "upd", "dnb", "dnd", "vdm", "pg", "vt", "vdd", "gnd")
+        ytr = {n: q(y0 + i * pitch) for i, n in enumerate(order)}
+        self.say("highways " + " ".join(f"{n}@{ytr[n]:.2f}" for n in order))
+
+        # --- place ---
+        if self.has("drv"):
+            drv_c, df = self._import("pll_cp_drv", DrvB, "build")
+            dbb = drv_c.bbox().to_dtype(self.ly.dbu)
+            drv_left = q(bb_ref.right + 14.0)
+            drv_top = q(y_vdm)
+            x0 = drv_left - dbb.left
+            y0p = drv_top - dbb.top
+            bb, _ = self.place(self.top, drv_c.cell_index(), x0, y0p)
+            pins = {k: (q(x0 + df[k][0]), q(y0p + df[k][1])) for k in df}
+            self._placed["drv"] = (bb, _pinmap(pins))
+            self.say(f"place drv={bb}")
+            self.say(f"  pins drv={pins}")
+
+        need_ota = self.has("ota_ra") or self.has("ota_db")
+        ota_c = of = obb = None
+        if need_ota:
+            ota_c, of = self._import("pll_rr_ota", OtaB, "build")
+            obb = ota_c.bbox().to_dtype(self.ly.dbu)
+
+        def _shift(bb0, origin, faces):
+            x0, y0s = origin
+            return {k: (q(x0 + faces[k][0]), q(y0s + faces[k][1])) for k in faces}
+
+        ra_bb = db_bb = None
+        if self.has("ota_ra"):
+            ota_bot = q(ytr["gnd"] + 10.0)
+            x0 = 0.0 - obb.left
+            y0s = ota_bot - obb.bottom
+            ra_bb, _ = self.place(self.top, ota_c.cell_index(), x0, y0s)
+            fp = _shift(obb, (x0, y0s), of)
+            renamed = {
+                "vr": fp["inp"], "vt": fp["inn"], "pg": fp["out"],
+                "ibn_ra": fp["ibn"], "ibp_ra": fp["ibp"],
+                "vdd": fp["vdd"], "gnd": fp["gnd"],
+            }
+            self._placed["ra"] = (ra_bb, _pinmap(renamed))
+            self.say(f"place ra={ra_bb}")
+            self.say(f"  pins ra={renamed}")
+        if self.has("ota_db"):
+            ota_bot = q(ytr["gnd"] + 10.0)
+            if ra_bb is not None:
+                left = q(ra_bb.right + 22.0)
+            else:
+                left = 0.0
+            x0 = left - obb.left
+            y0s = ota_bot - obb.bottom
+            db_bb, _ = self.place(self.top, ota_c.cell_index(), x0, y0s)
+            fp = _shift(obb, (x0, y0s), of)
+            # inn and out are both vdm (unity gain, vdmo shorted to vdm).
+            renamed = {
+                "vt": [fp["inp"]],
+                "vdm": [fp["inn"], fp["out"]],
+                "ibn_db": [fp["ibn"]],
+                "ibp_db": [fp["ibp"]],
+                "vdd": [fp["vdd"]],
+                "gnd": [fp["gnd"]],
+            }
+            self._placed["db"] = (db_bb, renamed)
+            self.say(f"place db={db_bb}")
+            self.say(f"  pins db={ {k: v for k, v in renamed.items()} }")
+        self._check_leaves()
+
+        def pin(leaf, net, which=0):
+            return self._placed[leaf][1][net][which]
+
+        # --- switch gates: core stubs -> drv ---
+        if self.has("drv"):
+            bb = self._placed["drv"][0]
+            # Stay clear of sw's top, mir's top, and the vdd bus.
+            y_upb_run = q(bb_sw.top + 2.6)
+            y_dnd_run = q(y_vdd - 2.2)
+            if not (bb_sw.top + 1.6 < y_upb_run < y_dnd_run < y_vdd - 1.6):
+                raise RuntimeError(
+                    f"gate corridor {y_upb_run} {y_dnd_run} vs sw/vdd")
+            x_hop0 = q(x_sw_vdd - 7.0)
+            x_hop1 = q(x_sw_vdd + 8.0)
+            x_rise = {
+                "upb": q(bb_sw.right + 28.0),
+                "upd": q(bb_sw.right + 42.0),
+                "dnb": q(bb_sw.right + 56.0),
+                "dnd": q(x_vdd_m3 + 14.0),
+            }
+            # drops just outside the drv faces, clear of the up/dn stubs
+            drop = {
+                "upb": q(bb.left - 8.0),
+                "upd": q(bb.left - 12.0),
+                "dnb": q(bb.right + 8.0),
+                "dnd": q(bb.right + 12.0),
+            }
+
+            upb = self.faces["upb"]
+            self._seg("upb", "m2", [upb, (upb[0], y_upb_run)])
+            self._seg("upb", "m2", [(upb[0], y_upb_run), (x_hop0, y_upb_run)])
+            self._m3_span("upb", (x_hop0, y_upb_run), (x_hop1, y_upb_run))
+            self._seg("upb", "m2", [(x_hop1, y_upb_run),
+                                    (x_rise["upb"], y_upb_run)])
+            self._m3_span("upb", (x_rise["upb"], y_upb_run),
+                          (x_rise["upb"], ytr["upb"]))
+            self._seg("upb", "m2", [(x_rise["upb"], ytr["upb"]),
+                                    (drop["upb"], ytr["upb"])])
+            self._m3_span("upb", (drop["upb"], ytr["upb"]),
+                          (drop["upb"], pin("drv", "upb")[1]))
+            self._seg("upb", "m2", [(drop["upb"], pin("drv", "upb")[1]),
+                                    pin("drv", "upb")])
+
+            upd = self.faces["upd"]
+            self._seg("upd", "m2", [upd, (x_rise["upd"], upd[1])])
+            self._m3_span("upd", (x_rise["upd"], upd[1]),
+                          (x_rise["upd"], ytr["upd"]))
+            self._seg("upd", "m2", [(x_rise["upd"], ytr["upd"]),
+                                    (drop["upd"], ytr["upd"])])
+            self._m3_span("upd", (drop["upd"], ytr["upd"]),
+                          (drop["upd"], pin("drv", "upd")[1]))
+            self._seg("upd", "m2", [(drop["upd"], pin("drv", "upd")[1]),
+                                    pin("drv", "upd")])
+
+            dnb = self.faces["dnb"]
+            self._seg("dnb", "m2", [dnb, (x_rise["dnb"], dnb[1])])
+            self._m3_span("dnb", (x_rise["dnb"], dnb[1]),
+                          (x_rise["dnb"], ytr["dnb"]))
+            self._seg("dnb", "m2", [(x_rise["dnb"], ytr["dnb"]),
+                                    (drop["dnb"], ytr["dnb"])])
+            self._m3_span("dnb", (drop["dnb"], ytr["dnb"]),
+                          (drop["dnb"], pin("drv", "dnb")[1]))
+            self._seg("dnb", "m2", [(drop["dnb"], pin("drv", "dnb")[1]),
+                                    pin("drv", "dnb")])
+
+            dnd = self.faces["dnd"]
+            x_dnd = q(C["t_pg"] + 1.6)
+            y_before = q(pz_y - 5.0)
+            y_after = q(pz_y + 5.0)
+            self._seg("dnd", "m2", [dnd, (x_dnd, dnd[1])])
+            self._seg("dnd", "m2", [(x_dnd, dnd[1]), (x_dnd, y_before)])
+            self._m3_span("dnd", (x_dnd, y_before), (x_dnd, y_after))
+            self._seg("dnd", "m2", [(x_dnd, y_after), (x_dnd, y_dnd_run)])
+            self._seg("dnd", "m2", [(x_dnd, y_dnd_run), (x_hop0, y_dnd_run)])
+            self._m3_span("dnd", (x_hop0, y_dnd_run), (x_hop1, y_dnd_run))
+            self._seg("dnd", "m2", [(x_hop1, y_dnd_run),
+                                    (x_rise["dnd"], y_dnd_run)])
+            self._m3_span("dnd", (x_rise["dnd"], y_dnd_run),
+                          (x_rise["dnd"], ytr["dnd"]))
+            self._seg("dnd", "m2", [(x_rise["dnd"], ytr["dnd"]),
+                                    (drop["dnd"], ytr["dnd"])])
+            self._m3_span("dnd", (drop["dnd"], ytr["dnd"]),
+                          (drop["dnd"], pin("drv", "dnd")[1]))
+            self._seg("dnd", "m2", [(drop["dnd"], pin("drv", "dnd")[1]),
+                                    pin("drv", "dnd")])
+
+            self._port_stub("up", pin("drv", "up"), bb.left - 3.5)
+            self._port_stub("dn", pin("drv", "dn"), bb.right + 3.5)
+            self.say("routed drv gates + up/dn")
+
+        # --- replica OTA (vr, vt, pg) on the west apron ---
+        x_vr, x_vt_ra, x_pg_ra = -13.0, -18.0, -23.0
+        x_gnd_sp, x_vdd_sp = -29.0, -35.0
+        if self.has("ota_ra"):
+            ra_pins = self._placed["ra"][1]
+            self._port_stub("ibn_ra", ra_pins["ibn_ra"][0], -4.0)
+            self._port_stub("ibp_ra", ra_pins["ibp_ra"][0], -8.5)
+            vr = self.faces["vr"]
+            x_nb = C["x_nb"]
+            x_cross = q(x_nb + 10.0)
+            self._seg("vr", "m2", [vr, (x_cross, vr[1])])
+            self._m3_span("vr", (x_cross, vr[1]), (x_vr, vr[1]))
+            inp = ra_pins["vr"][0]
+            self._seg("vr", "m3", [(x_vr, vr[1]), (x_vr, inp[1])])
+            self.via("vr", x_vr, inp[1])
+            self._seg("vr", "m2", [(x_vr, inp[1]), inp])
+
+            pg = self.faces["pg"]
+            self._seg("pg", "m3", [pg, (pg[0], ytr["pg"])])
+            self.via("pg", pg[0], ytr["pg"])
+            self._seg("pg", "m2", [(pg[0], ytr["pg"]), (x_pg_ra, ytr["pg"])])
+            self._tap("pg", ra_pins["pg"][0], x_pg_ra, ytr["pg"])
+
+            # Rise on M3 from the existing west vt mark. An M2 rise
+            # crosses the nb bus one track above the mark.
+            vt = self.faces["vt"]
+            self.via("vt", vt[0], vt[1])
+            self._seg("vt", "m3", [vt, (vt[0], ytr["vt"])])
+            self.via("vt", vt[0], ytr["vt"])
+            self.say("routed ra vr/pg/vt spine")
+
+        if self.has("ota_ra") or self.has("ota_db"):
+            # vt highway spans every tap that exists
+            x_lo = self.faces["vt"][0]
+            x_hi = x_lo
+            if self.has("ota_ra"):
+                x_lo = min(x_lo, x_vt_ra)
+                self._tap("vt", pin("ra", "vt"), x_vt_ra, ytr["vt"])
+            if self.has("ota_db"):
+                x_vt_db = q(self._placed["db"][0].left - 10.0)
+                x_hi = max(x_hi, x_vt_db)
+                self._tap("vt", pin("db", "vt"), x_vt_db, ytr["vt"])
+            self._seg("vt", "m2", [(q(x_lo), ytr["vt"]), (q(x_hi), ytr["vt"])])
+
+        if self.has("ota_db"):
+            bb = self._placed["db"][0]
+            x_ibn = q(bb.left - 3.0)
+            x_ibp = q(bb.left - 6.5)
+            x_inn = q(bb.left - 13.0)
+            x_out = q(bb.left - 16.5)
+            self._port_stub("ibn_db", pin("db", "ibn_db"), x_ibn)
+            self._port_stub("ibp_db", pin("db", "ibp_db"), x_ibp)
+            vdm = self.faces["vdm"]
+            y_v = q(vdm[1] + 4.0)
+            self._seg("vdm", "m2", [vdm, (vdm[0], y_v)])
+            self.via("vdm", vdm[0], y_v)
+            self._seg("vdm", "m3", [(vdm[0], y_v), (vdm[0], ytr["vdm"])])
+            self.via("vdm", vdm[0], ytr["vdm"])
+            self._tap("vdm", pin("db", "vdm", 0), x_inn, ytr["vdm"])
+            self._tap("vdm", pin("db", "vdm", 1), x_out, ytr["vdm"])
+            x_left = min(vdm[0], x_inn, x_out)
+            x_right = max(vdm[0], x_inn, x_out)
+            self._seg("vdm", "m2", [(q(x_left), ytr["vdm"]),
+                                    (q(x_right), ytr["vdm"])])
+            self.say("routed db vdm unity + bias ports")
+
+        # --- supplies: one highway, M3 where it crosses M2 ---
+        if self.has("drv") or need_ota:
+            # continue the existing ref vdd M3 up onto the highway
+            self._seg("vdd", "m3", [(x_vdd_m3, y_vdd), (x_vdd_m3, ytr["vdd"])])
+            self.via("vdd", x_vdd_m3, ytr["vdd"])
+            xs = [x_vdd_m3]
+            if self.has("drv"):
+                vx, vy = pin("drv", "vdd")
+                bb = self._placed["drv"][0]
+                y_above = q(bb.top + 2.2)
+                xs.append(vx)
+                self._m3_span("vdd", (vx, ytr["vdd"]), (vx, y_above))
+                self._seg("vdd", "m2", [(vx, y_above), (vx, vy)])
+            if need_ota:
+                xs.append(x_vdd_sp)
+                y_bus = None
+                tops = []
+                for leaf in ("ra", "db"):
+                    if leaf not in self._placed:
+                        continue
+                    tops.append(self._placed[leaf][0].top)
+                y_bus = q(max(tops) + 4.0)
+                self._m3_span("vdd", (x_vdd_sp, ytr["vdd"]), (x_vdd_sp, y_bus))
+                vxx = [x_vdd_sp]
+                for leaf in ("ra", "db"):
+                    if leaf not in self._placed:
+                        continue
+                    px, py = pin(leaf, "vdd")
+                    vxx.append(px)
+                    self._seg("vdd", "m2", [(px, y_bus), (px, py)])
+                self._seg("vdd", "m2", [(min(vxx), y_bus), (max(vxx), y_bus)])
+            self._seg("vdd", "m2", [(min(xs), ytr["vdd"]), (max(xs), ytr["vdd"])])
+
+            gxs = [self.faces["gnd"][0]]
+            if self.has("drv"):
+                gx, gy = pin("drv", "gnd")
+                gxs.append(gx)
+                self._seg("gnd", "m2", [(gx, gy), (gx, y_gnd)])
+            if need_ota:
+                gxs.append(x_gnd_sp)
+                self.via("gnd", x_gnd_sp, ytr["gnd"])
+                self._seg("gnd", "m3", [(x_gnd_sp, ytr["gnd"]),
+                                        (x_gnd_sp, y_gnd)])
+                self.via("gnd", x_gnd_sp, y_gnd)
+                for leaf in ("ra", "db"):
+                    if leaf not in self._placed:
+                        continue
+                    px, py = pin(leaf, "gnd")
+                    gxs.append(px)
+                    self._seg("gnd", "m2", [(px, ytr["gnd"]), (px, py)])
+                self._seg("gnd", "m2", [(x_gnd_sp, ytr["gnd"]),
+                                        (max(gxs), ytr["gnd"])])
+            self._seg("gnd", "m2", [(min(gxs), y_gnd), (max(gxs), y_gnd)])
+            self.say("routed vdd/gnd to joined leaves")
 
     def write_cell(self, name, cid):
         gds = os.path.join(OUT, f"{name}.gds")
@@ -583,24 +1005,11 @@ class B(LeafBase):
         return gds, area, bb
 
     def write_spice(self):
-        # Flat device list: mir + sw + ref, same ports as the original pll_cp.
-        text = """* pll_cp assembled from pll_cp_mir + pll_cp_sw + pll_cp_ref [SCH]
-.subckt pll_cp upb upd dnb dnd nb pg vr vt vdm vdd gnd
-Mmnb nb nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
-Mmn1 nz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
-Mmn2 vt dnd nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
-Mmn3 vdm dnb nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
-Mmp1 pz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
-Mmp2 vt upb pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
-Mmp3 vdm upd pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
-Mmrn1 rnz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
-Mmrn2 vr vdd rnz gnd sg13_lv_nmos w=8u l=0.13u ng=5
-Mmrp1 rpz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
-Mmrp2 vr gnd rpz vdd sg13_lv_pmos w=24u l=0.13u ng=4
-Mmof vt nb gnd gnd sg13_lv_nmos w=6u l=2u ng=4
-Mmofp vdm pg vdd vdd sg13_lv_pmos w=48u l=2u ng=8
-.ends
-"""
+        if self.full:
+            text = _full_spice()
+        else:
+            # Flat device list: mir + sw + ref, same ports as the core pll_cp.
+            text = _CORE_SPICE
         open(os.path.join(OUT, "pll_cp.spice"), "w").write(text)
 
 
@@ -624,7 +1033,9 @@ def _finger_ngs(ly, top_cell):
     def walk(cell):
         # Leaf strap poly sits on pll_cp_* cells. Do not treat that as one
         # device; the MOS pcells are instances underneath.
-        if cell.name.startswith("pll_cp"):
+        # pll_rr_ota is instantiated under the full CP. Its strap poly is
+        # not a device; same rule as the pll_cp_* leaves.
+        if cell.name.startswith("pll_cp") or cell.name.startswith("pll_rr"):
             for inst in cell.each_inst():
                 walk(inst.cell)
             return
@@ -695,6 +1106,98 @@ def _named_merges(ext_path: str) -> list[str]:
     return sorted({p for p in ports if "|" in p and not p.startswith("$")})
 
 
+_CORE_SPICE = """* pll_cp assembled from pll_cp_mir + pll_cp_sw + pll_cp_ref [SCH]
+.subckt pll_cp upb upd dnb dnd nb pg vr vt vdm vdd gnd
+Mmnb nb nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmn1 nz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmn2 vt dnd nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmn3 vdm dnb nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmp1 pz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mmp2 vt upb pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmp3 vdm upd pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmrn1 rnz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmrn2 vr vdd rnz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmrp1 rpz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mmrp2 vr gnd rpz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmof vt nb gnd gnd sg13_lv_nmos w=6u l=2u ng=4
+Mmofp vdm pg vdd vdd sg13_lv_pmos w=48u l=2u ng=8
+.ends
+"""
+
+
+def _mos_lines(path):
+    lines = []
+    for raw in open(path):
+        ln = raw.strip()
+        if ln.startswith("M"):
+            lines.append(ln)
+    if not lines:
+        raise RuntimeError(f"no devices in {path}")
+    return lines
+
+
+def _remap_mos(lines, netmap, prefix):
+    """Keep w/l/ng. Rename the device and prefix internal nets."""
+    out = []
+    for ln in lines:
+        parts = ln.split()
+        if len(parts) < 7:
+            raise RuntimeError(f"bad mos line {ln}")
+        name, d, g, s, b, model = parts[:6]
+        params = " ".join(parts[6:])
+
+        def mapn(n, netmap=netmap, prefix=prefix):
+            if n in netmap:
+                return netmap[n]
+            return prefix + n
+
+        new = "M" + prefix + name[1:]
+        out.append(
+            f"{new} {mapn(d)} {mapn(g)} {mapn(s)} {mapn(b)} {model} {params}")
+    return out
+
+
+def _full_spice():
+    """69 MOS: core 13 + drv 16 + replica 20 + dummy 20.
+
+    Bias ports are separate (ibn_ra/ibp_ra and ibn_db/ibp_db). Step-2 tails
+    differ (ra 2 uA, db 10 uA) and there is no shared bias leaf yet.
+    Dummy out is tied to vdm (vdmo short). Miller ccm and cdm are omitted
+    (not in the leaves; transistor-only LVS). Both OTAs are the b=1 leaf.
+    """
+    drv_map = {n: n for n in
+               ("up", "dn", "upb", "upd", "dnb", "dnd", "vdd", "gnd")}
+    ra_map = {
+        "inp": "vr", "inn": "vt", "out": "pg",
+        "ibn": "ibn_ra", "ibp": "ibp_ra", "vdd": "vdd", "gnd": "gnd",
+    }
+    db_map = {
+        "inp": "vt", "inn": "vdm", "out": "vdm",
+        "ibn": "ibn_db", "ibp": "ibp_db", "vdd": "vdd", "gnd": "gnd",
+    }
+    core = [ln for ln in _CORE_SPICE.splitlines() if ln.startswith("M")]
+    drv = _remap_mos(_mos_lines(os.path.join(SCH_DIR, "pll_cp_drv.spice")),
+                     drv_map, "drv_")
+    ra = _remap_mos(_mos_lines(os.path.join(SCH_DIR, "pll_rr_ota.spice")),
+                    ra_map, "ra_")
+    db = _remap_mos(_mos_lines(os.path.join(SCH_DIR, "pll_rr_ota.spice")),
+                    db_map, "db_")
+    body = core + drv + ra + db
+    if len(body) != 69:
+        raise RuntimeError(f"full CP has {len(body)} MOS, expected 69")
+    ngs = sorted(int(re.search(r"ng=(\d+)", ln).group(1)) for ln in body)
+    if ngs != FULL_NG:
+        raise RuntimeError(f"spice ng {ngs} != {FULL_NG}")
+    text = (
+        "* pll_cp full: mir+sw+ref + pll_cp_drv + pll_rr_ota ra + pll_rr_ota db [SCH]\n"
+        "* bias: four ports (ra 2 uA, db 10 uA). ccm/cdm omitted. dummy b=1 leaf.\n"
+        "* db out shorted to vdm (vdmo).\n"
+        ".subckt pll_cp up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db\n"
+        + "\n".join(body) + "\n.ends\n"
+    )
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -703,7 +1206,7 @@ def main():
     args = ap.parse_args()
     joined = groups_until(args.until)
     full = joined == list(NET_GROUPS)
-    step = "all" if full else args.until
+    core_done = joined == list(CORE_GROUPS)
 
     b = B(joined, full)
     cid = b.build_pll_cp()
@@ -716,7 +1219,9 @@ def main():
     prov = ""
     drc_ok = kl_ok = ng_ok = f_ok = False
     merges = []
-    if full:
+    expect = FULL_NG if full else CORE_NG
+    do_prove = (full or core_done) and not os.environ.get("SKIP_PROVE")
+    if do_prove:
         for d in (f"drc_{CELL}", f"lvs_{CELL}"):
             p = os.path.join(OUT, d)
             if os.path.isdir(p):
@@ -724,7 +1229,7 @@ def main():
         rc = subprocess.call([
             sys.executable, os.path.join(HERE, "run_prove_leaf.py"),
             "--cell", CELL,
-            "--expect-ng", ",".join(str(n) for n in EXPECT_NG),
+            "--expect-ng", ",".join(str(n) for n in expect),
         ])
         prov_path = os.path.join(OUT, f"summary_prove_{CELL}.txt")
         prov = open(prov_path, errors="ignore").read() if os.path.exists(prov_path) else ""
@@ -749,9 +1254,10 @@ def main():
         drc_ok = kl_ok = ng_ok = f_ok = True
         merges = ["<partial, prove skipped>"]
 
+    proved = do_prove
     ok = guard_ok and drc_ok and kl_ok and ng_ok and f_ok and len(merges) == 0
     # partial runs have a sentinel merge tag; don't require empty merges
-    if not full:
+    if not proved:
         ok = guard_ok
     summary = (
         f"gds={gds}\n"
@@ -762,8 +1268,14 @@ def main():
         f"full={full}\n"
         f"guard_ok={guard_ok}\n"
         f"parent_via12={b._parent_via12}\n"
+        f"top_ports={sorted(b.keep)}\n"
         f"faces={b.faces}\n"
-        f"fingers_expect={EXPECT_NG}\n"
+        f"fingers_expect={expect}\n"
+        f"bias=four ports ibn_ra ibp_ra ibn_db ibp_db "
+        f"(ra 2 uA, db 10 uA; no shared bias leaf)\n"
+        f"caps=ccm and cdm omitted (transistor-only LVS)\n"
+        f"dummy_ota=b=1 leaf; step-2 gain b=3 is not a separate leaf; "
+        f"vdmo shorted to vdm\n"
         f"named_merges={merges}\n"
         f"drc_ok={drc_ok}\nklayout_ok={kl_ok}\nnetgen_ok={ng_ok}\n"
         f"fingers_ok={f_ok}\n"
