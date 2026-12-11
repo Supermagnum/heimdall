@@ -1406,6 +1406,19 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Full charge pump ≈ 0.19 mm² against ≈ 0.14 mm² budgeted for the whole PLL + LF; die margin re-totalled after the PLL is
   placed (trigger ≈ 10 %: divider reserve first).
 
+## 2026-12-11 — PLL area; Miller caps in LVS
+- Full pll_cp (0.2577 mm², 69 MOS) and pll_pfd (0.1794 mm², 68 MOS) pass DRC, KLayout LVS, netgen, fingers [TOOL].
+- Area overhead from per-leaf rings and 10 µm gaps is reduced before further PLL blocks: gaps to the M2 / M3 rule minimum,
+  shared gnd rings between neighbouring leaves; CP and PFD compacted; die re-totalled.
+- OTA Miller capacitors (ccm, cdm) are drawn and checked in LVS, not omitted.
+
+## 2026-12-11 — PLL compacted
+- pll_cp 0.1309 mm² (incl. Miller caps Cccm 5 pF, Ccdm 10 pF, both in LVS) and pll_pfd 0.0098 mm² after compaction (leaf gap
+  2 µm, shared p+ rings): DRC, KLayout LVS, netgen, fingers pass [GDS / TOOL]. Die ≈ 5.55 mm², margin ≈ 11.2 % [GDS / HAND].
+- Remaining PLL blocks use the compact method from the start.
+- Dummy OTA: schematic, layout and the step-2 simulation agree on b (layout to b = 3, or schematic to b = 1 with the affected
+  charge-pump check re-run).
+
 ## 2026-12-10 — Divider supply star; P2.7.4d before parent LVS
 - Divider supply star from VR_LO: IR worst 16.5 mV (VHF vdv), domain minimum 1.2312 V at ss / 125 °C (V_LO 1.2415 V, TM2
   10 µm) [SCH / PDK]; band tops (UHF 0.33465, VHF 1.07907 mm²) unique LVS with apron pins.

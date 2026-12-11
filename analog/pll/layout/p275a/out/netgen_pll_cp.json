@@ -4,10 +4,23 @@ Circuit 1: pll_cp                          |Circuit 2: pll_cp
 -------------------------------------------|-------------------------------------------
 sg13_lv_nmos (35)                          |sg13_lv_nmos (35)                          
 sg13_lv_pmos (34)                          |sg13_lv_pmos (34)                          
-Number of devices: 69                      |Number of devices: 69                      
+cap_cmim (2)                               |cap_cmim (2)                               
+Number of devices: 71                      |Number of devices: 71                      
 Number of nets: 41                         |Number of nets: 41                         
 ---------------------------------------------------------------------------------------
-Netlists match uniquely.
+Netlists match uniquely with property errors.
+cap_cmim:cdm vs. cap_cmim:$376:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:cdm vs. cap_cmim:$376:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:cdm vs. cap_cmim:$376:
+Property area in circuit2 has no matching property in circuit1
+cap_cmim:ccm vs. cap_cmim:$377:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:ccm vs. cap_cmim:$377:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:ccm vs. cap_cmim:$377:
+Property area in circuit2 has no matching property in circuit1
 
 Subcircuit pins:
 Circuit 1: pll_cp                          |Circuit 2: pll_cp                          
@@ -26,4 +39,7 @@ Cell pin lists are equivalent.
 Device classes pll_cp and pll_cp are equivalent.
 
 Final result: Circuits match uniquely.
-.
+Property errors were found.
+
+The following cells had property errors:
+ pll_cp

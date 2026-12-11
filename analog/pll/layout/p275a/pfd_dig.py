@@ -18,15 +18,25 @@ sys.path.insert(0, HERE)
 from build_pll_cp_mir import Route, metal_gap, q  # noqa: E402
 from pll_leaf_common import LeafBase, pya  # noqa: E402
 
-HW = 0.28          # M2 half-width (drawn 0.56)
-M1H = 0.20         # M1 half-width (drawn 0.40)
-GAP_NP = 14.0
+HW = 0.28          # M2 half-width (drawn 0.56; Mn.e space 0.24)
+M1H = 0.20         # M1 half-width (drawn 0.40; M1.e space 0.22)
+# Drain-via centers land GAP_NP-2.4 um apart. 6 um leaves 3.6 um
+# between opposite-net drains (via pad 0.68, so edge gap ~2.9).
+GAP_NP = 6.0
 VIA_E = 0.34
+RAIL_CLEAR = 1.6   # past the furthest source via (stub ends at ±0.34)
+CORE_M = 1.2
+RING_W = 1.0
+RING_GAP = 1.0     # core to p+ ; Act.b is 0.21, nwell stays inside the core
+LIP = 0.40         # gnd M1 lip when the p+ ring is deferred to the parent
+PIN_IN = 0.30      # pin center inset so the M2 pad lands on the cell edge
 
 
 class Dig(LeafBase):
-    def __init__(self):
+    def __init__(self, ring=True):
         super().__init__()
+        self.ring = ring
+        self.lips = []
         self.dev = {}
         self.m1r = Route()
         self.rt = Route()
@@ -205,13 +215,19 @@ class Dig(LeafBase):
         nm = [h for h in self.dev.values() if h["kind"] == "nmos"]
         if not pm or not nm:
             raise RuntimeError("leaf needs both polarities")
-        # Rail sits 3 um past the furthest source via, including signal
-        # sources, so a stub (~0.4 um) cannot meet the rail.
-        y_vdd = q(max(h["sy"] for h in pm) + 3.0)
-        y_gnd = q(min(h["sy"] for h in nm) - 3.0)
-        xs = [h["x"] for h in self.dev.values()]
-        x0 = q(min(xs) - 10.0)
-        x1 = q(max(h["ar"] for h in self.dev.values()) + 8.0)
+        # 1.6 um past the furthest source via. The stub ends 0.34 um
+        # past that via, so the rail stays >1 um clear (M1.e is 0.22).
+        y_vdd = q(max(h["sy"] for h in pm) + RAIL_CLEAR)
+        y_gnd = q(min(h["sy"] for h in nm) - RAIL_CLEAR)
+        lefts = [h["gx"] - 0.30 for h in self.dev.values()]
+        rights = []
+        for h in self.dev.values():
+            if h.get("side") == "east":
+                rights.append(h["gx"] + 0.30)
+            else:
+                rights.append(h["sx"] + 0.34)
+        x0 = q(min(lefts) - 2.0)
+        x1 = q(max(rights) + 1.0)
         self.m1h("vdd", x0, x1, y_vdd)
         for h in pm:
             if h["ns"] == "vdd":
@@ -232,10 +248,11 @@ class Dig(LeafBase):
         self.say(f"  rails vdd_y={y_vdd:.2f} gnd_y={y_gnd:.2f} tap_x={tx:.2f}")
 
     def _tap(self, pm, tx, ty):
-        x0 = q(min(tx - 1.2, min(h["al"] for h in pm) - 0.8))
-        x1 = q(max(h["ar"] for h in pm) + 0.8)
-        y0 = q(min(h["ab"] for h in pm) - 0.6)
-        y1 = q(ty + 1.4)
+        x0 = q(min(tx - 1.2, min(h["al"] for h in pm) - 0.46))
+        x1 = q(max(h["ar"] for h in pm) + 0.46)
+        # NW.c enclosure of P+Activ is 0.31; NW.e of an nwell tie is 0.24.
+        y0 = q(min(h["ab"] for h in pm) - 0.45)
+        y1 = q(ty + 0.70)
         self._c.shapes(self.nw).insert(pya.DBox(x0, y0, x1, y1))
         self._nw_vin_tap(self._c, tx - 0.45, ty - 0.40, tx + 0.45, ty + 0.40)
         self.m1r.add("vdd", tx - 0.45, ty - 0.40, tx + 0.45, ty + 0.40)
@@ -329,9 +346,7 @@ class Dig(LeafBase):
         if broken:
             raise RuntimeError("route open\n" + "\n".join(broken))
 
-    def seal(self, vdd_x, gnd_x):
-        """p+ ring, supply pins, and the signal face pins in self.exits."""
-        c = self._c
+    def _core_box(self, vdd_x, gnd_x):
         xs, ys = [], []
         for h in self.dev.values():
             xs += [h["al"], h["ar"], h["dx"], h["sx"], h["gx"]]
@@ -344,43 +359,55 @@ class Dig(LeafBase):
             ys.append(y)
         xs += [self._vdd_span[0], self._vdd_span[1], vdd_x, gnd_x, self._tap_x]
         ys += [self._y_vdd, self._y_gnd]
-        core_l = q(min(xs) - 3.0)
-        core_r = q(max(xs) + 3.0)
-        core_b = q(min(ys) - 2.0)
-        core_t = q(max(ys) + 2.0)
+        core_l = q(min(xs) - CORE_M)
+        core_r = q(max(xs) + CORE_M)
+        core_b = q(min(ys) - CORE_M)
+        core_t = q(max(ys) + CORE_M)
         if not (core_b + 1 < self._y_gnd < self._y_vdd < core_t - 1):
-            raise RuntimeError("rails outside the core")
-        ox0, oy0, ox1, oy1, ix0, iy0, ix1, iy1 = self._ptap_ring_m1(
-            c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
-        for rect in (
-            (ox0, oy0, ox1, iy0), (ox0, iy1, ox1, oy1),
-            (ox0, iy0, ix0, iy1), (ix1, iy0, ox1, iy1),
-        ):
-            self.m1r.add("gnd", *rect)
-        # gnd bus down into the bottom bar, via just outside the bar.
-        self.m1v("gnd", gnd_x, self._y_gnd, iy0 - 0.05)
-        gnd_vy = q(oy0 - 0.90)
-        self._via12(c, self._vs12, gnd_x, gnd_vy)
-        self.m1v("gnd", gnd_x, gnd_vy, iy0 - 0.05)
-        self.m1r.add("gnd", gnd_x - VIA_E, gnd_vy - VIA_E,
-                     gnd_x + VIA_E, gnd_vy + VIA_E)
-        # vdd via on the rail, inside the ring.
+            raise RuntimeError(
+                f"rails outside the core gnd={self._y_gnd:.2f} "
+                f"vdd={self._y_vdd:.2f} "
+                f"core=({core_l:.2f},{core_b:.2f})-({core_r:.2f},{core_t:.2f})")
+        return core_l, core_b, core_r, core_t
+
+    def _supply_vias(self, c, vdd_x, gnd_x, core_l, core_r):
+        """Via12 on the M1 rails, inside the cell, clear of any p+ ring."""
         if not (core_l + 1 < vdd_x < core_r - 1):
             raise RuntimeError(f"vdd via x={vdd_x} outside core")
         self._via12(c, self._vs12, vdd_x, self._y_vdd)
         self.m1r.add("vdd", vdd_x - VIA_E, self._y_vdd - VIA_E,
                      vdd_x + VIA_E, self._y_vdd + VIA_E)
+        self._via12(c, self._vs12, gnd_x, self._y_gnd)
+        self.m1r.add("gnd", gnd_x - VIA_E, self._y_gnd - VIA_E,
+                     gnd_x + VIA_E, self._y_gnd + VIA_E)
 
-        pin_w = q(ox0 - 2.0)
-        pin_e = q(ox1 + 2.0)
-        pin_n = q(oy1 + 2.0)
-        pin_s = q(oy0 - 2.0)
+    def _paint_faces(self, c, faces):
+        got = set(faces)
+        want = set(self.ports)
+        if got != want:
+            raise RuntimeError(
+                f"pins {sorted(got)} != ports {sorted(want)}")
+        pts = list(faces.values())
+        for i, a in enumerate(pts):
+            for b in pts[i + 1:]:
+                if abs(a[0] - b[0]) < 1.2 and abs(a[1] - b[1]) < 1.2:
+                    raise RuntimeError(f"pins too close {a} {b}")
+        self.m1r.check()
+        self.check_routes()
+        self.rt.paint(self, c)
+        for rects in self.m3r.nets.values():
+            for x0, y0, x1, y1 in rects:
+                self.box_m3(c, x0, y0, x1, y1)
+        for net, (px, py) in faces.items():
+            self.pin_m2(c, px, py, net)
+        self.faces = faces
+        self.say(f"faces={faces}")
 
+    def _exit_faces(self, pin_w, pin_e, pin_n, pin_s, vdd_x, gnd_x, gnd_y):
         self.rt.via("vdd", vdd_x, self._y_vdd)
         self.m2v("vdd", vdd_x, self._y_vdd, pin_n)
-        self.rt.via("gnd", gnd_x, gnd_vy)
-        self.m2v("gnd", gnd_x, gnd_vy, pin_s)
-
+        self.rt.via("gnd", gnd_x, gnd_y)
+        self.m2v("gnd", gnd_x, gnd_y, pin_s)
         faces = {
             "vdd": (vdd_x, pin_n),
             "gnd": (gnd_x, pin_s),
@@ -401,29 +428,65 @@ class Dig(LeafBase):
             else:
                 raise RuntimeError(face)
             faces[net] = (q(px), q(py))
+        return faces
 
-        got = set(faces)
-        want = set(self.ports)
-        if got != want:
-            raise RuntimeError(
-                f"pins {sorted(got)} != ports {sorted(want)}")
-        pts = list(faces.values())
-        for i, a in enumerate(pts):
-            for b in pts[i + 1:]:
-                if abs(a[0] - b[0]) < 1.2 and abs(a[1] - b[1]) < 1.2:
-                    raise RuntimeError(f"pins too close {a} {b}")
+    def seal(self, vdd_x, gnd_x):
+        """Supply pins and the signal face pins in self.exits.
 
-        self.m1r.check()
-        self.check_routes()
-        self.rt.paint(self, c)
-        for rects in self.m3r.nets.values():
-            for x0, y0, x1, y1 in rects:
-                self.box_m3(c, x0, y0, x1, y1)
-        for net, (px, py) in faces.items():
-            self.pin_m2(c, px, py, net)
-        self.faces = faces
-        self.say(f"faces={faces}")
-        self.say(f"ring outer=({ox0:.2f},{oy0:.2f})-({ox1:.2f},{oy1:.2f})")
+        ring=True draws this leaf's own p+ ring (standalone prove).
+        ring=False leaves a gnd M1 lip on every edge so the parent can
+        overlap one shared p+ bar. No Via12 is added for that bar.
+        """
+        c = self._c
+        core_l, core_b, core_r, core_t = self._core_box(vdd_x, gnd_x)
+        self._supply_vias(c, vdd_x, gnd_x, core_l, core_r)
+        if self.ring:
+            ox0, oy0, ox1, oy1, ix0, iy0, ix1, iy1 = self._ptap_ring_m1(
+                c, core_l, core_b, core_r, core_t, ring=RING_W, gap=RING_GAP)
+            for rect in (
+                (ox0, oy0, ox1, iy0), (ox0, iy1, ox1, oy1),
+                (ox0, iy0, ix0, iy1), (ix1, iy0, ox1, iy1),
+            ):
+                self.m1r.add("gnd", *rect)
+            self.m1v("gnd", gnd_x, self._y_gnd, iy0 - 0.05)
+            self.lips = []
+            pin_w = q(ox0 - 1.2)
+            pin_e = q(ox1 + 1.2)
+            pin_n = q(oy1 + 1.2)
+            pin_s = q(oy0 - 1.2)
+            self.say(
+                f"ring outer=({ox0:.2f},{oy0:.2f})-({ox1:.2f},{oy1:.2f}) "
+                f"gap={RING_GAP}")
+        else:
+            # Pins land on the outer edge. The lip is the outer 0.40 um,
+            # so a parent bar that overlaps the bbox by 0.20 um hits gnd
+            # and not the vdd rail (the rail stops inside the core).
+            outer_l = q(core_l - CORE_M)
+            outer_r = q(core_r + CORE_M)
+            outer_b = q(core_b - CORE_M)
+            outer_t = q(core_t + CORE_M)
+            lips = (
+                (outer_l, outer_b, outer_r, q(outer_b + LIP)),
+                (outer_l, q(outer_t - LIP), outer_r, outer_t),
+                (outer_l, outer_b, q(outer_l + LIP), outer_t),
+                (q(outer_r - LIP), outer_b, outer_r, outer_t),
+            )
+            self.lips = [tuple(q(v) for v in r) for r in lips]
+            for rect in self.lips:
+                self.box_m1(c, *rect)
+                self.m1r.add("gnd", *rect)
+            self.m1h("gnd", outer_l, self._gnd_span[0], self._y_gnd)
+            self.m1h("gnd", self._gnd_span[1], outer_r, self._y_gnd)
+            pin_w = q(outer_l + PIN_IN)
+            pin_e = q(outer_r - PIN_IN)
+            pin_n = q(outer_t - PIN_IN)
+            pin_s = q(outer_b + PIN_IN)
+            self.say(
+                f"ring deferred lip={LIP} "
+                f"outer=({outer_l:.2f},{outer_b:.2f})-({outer_r:.2f},{outer_t:.2f})")
+        faces = self._exit_faces(
+            pin_w, pin_e, pin_n, pin_s, vdd_x, gnd_x, self._y_gnd)
+        self._paint_faces(c, faces)
         return c.cell_index()
 
 

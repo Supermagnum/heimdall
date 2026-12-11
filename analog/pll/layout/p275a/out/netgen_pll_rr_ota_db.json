@@ -1,0 +1,35 @@
+
+Subcircuit summary:
+Circuit 1: pll_rr_ota_db                   |Circuit 2: pll_rr_ota_db                   
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (10)                          |sg13_lv_nmos (10)                          
+sg13_lv_pmos (10)                          |sg13_lv_pmos (10)                          
+cap_cmim (1)                               |cap_cmim (1)                               
+Number of devices: 21                      |Number of devices: 21                      
+Number of nets: 15                         |Number of nets: 15                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+cap_cmim:cdm vs. cap_cmim:$21:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:cdm vs. cap_cmim:$21:
+Property A in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: pll_rr_ota_db                   |Circuit 2: pll_rr_ota_db                   
+-------------------------------------------|-------------------------------------------
+out                                        |out                                        
+vdd                                        |vdd                                        
+inn                                        |inn                                        
+inp                                        |inp                                        
+gnd                                        |gnd                                        
+ibn                                        |ibn                                        
+ibp                                        |ibp                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pll_rr_ota_db and pll_rr_ota_db are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ pll_rr_ota_db

@@ -1,33 +1,36 @@
-# P2.7.5 STOP — full charge pump + PFD PASS [GDS/TOOL/SCH]
+# P2.7.5 STOP — compact CP/PFD + Miller caps in LVS [GDS/TOOL]
 
 ## Results
-- decisions.md "pll_cp core accepted" recorded; P2.7.5a pushed (eb9d566).
-- Full `pll_cp` = mir+sw+ref + drv + 2× rr_ota: area **0.2577 mm²** [GDS],
-  69 MOS. DRC non-density PASS; KLayout LVS PASS; netgen unique PASS; fingers
-  PASS. Parent Via12 = 0. Top ports: up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db.
-  Leaf-sum watch ≈ 0.19 mm²; hull larger (drv east, OTAs north).
-- Bias: four ports (ra 2 µA / db 10 µA tails). Dummy out shorted to vdm.
-  Both OTAs are the b=1 leaf. Miller ccm/cdm omitted (transistor-only LVS).
-- `pll_pfd` leaf assemble: area **0.1794 mm²** [GDS], 68 MOS. DRC / both LVS /
-  fingers PASS vs step-2 transistor netlist. Parent Via12 = 0. Ports
-  ref0 div0 porb up dn vdd gnd.
-- Combined CP+PFD bbox areas ≈ **0.437 mm²** before bias/LF (vs ≈ 0.14 mm²
-  old PLL+LF budget line — die margin re-total after full PLL place; trigger
-  ≈ 10 % → divider reserve first).
+- decisions.md "PLL area; Miller caps in LVS" recorded.
+- Miller: `Cccm` 5 pF (pg–vr) and `Ccdm` 10 pF (vdm–gnd) as `cap_cmim` inside
+  OTA leaves; both in flat spice and LVS (KLayout + netgen) **PASS**.
+- Compaction: LEAF_GAP **10 → 2.0 µm** (Mn space 0.21 µm); shared p+ rings;
+  leaves rebuilt ring=False where needed.
+
+| Block | Before | After | Prove |
+|---|---:|---:|---|
+| pll_cp | 0.2577 | **0.1309** | DRC / both LVS / fingers PASS |
+| pll_pfd | 0.1794 | **0.0098** | DRC / both LVS / fingers PASS |
+| CP + PFD | 0.4371 | **0.1407** | |
+
+- Die re-total: PLL+LF ≈ **0.27** [GDS+HAND] (CP+PFD 0.1407 + remaining
+  ≈ 0.13 incl. LF 0.062). Whole die ≈ **5.55 mm²**, margin ≈ **11.2 %**
+  vs 2.5×2.5 (still above ≈ 10 % trigger). See `summary_p275a_die_retotal.txt`.
 
 ## Failures
-- None on prove path. CP area above the ≈ 0.19 mm² leaf-sum watch (0.2577).
+- None on prove. CP hull floor ≈ 0.13 mm² set by 80-finger PMOS rows + 10 pF
+  MIM; further cut needs device overlap or smaller cdm.
 
 ## Decisions needed
-- None for this stop. Die growth still deferred; margin will drop as PLL fills.
-- Optional later: compact CP floorplan toward ≈ 0.19 mm²; dummy OTA b=3 leaf;
-  add Miller ccm/cdm.
+- None to continue. If remaining blocks push margin under ≈ 10 %, spend
+  divider compaction reserve first (already agreed).
 
 ## Found, not done
-- Bias generator, hold TG, window delay, V_tune monitor, LF MOS (rest of P2.7.5).
-- Join CP+PFD into one checkable parent (optional).
-- Die re-total after full PLL block placed.
-- Caps ccm (pg–vr) and cdm on dummy node omitted from LVS.
+- Bias, hold, window, monitor, LF (compact method).
+- Optional: shrink cdm (10 pF MIM is large) if a smaller load is acceptable.
+- Dummy OTA still b=1 (step-2 sim b=3).
+- Join CP+PFD parent (optional).
 
 ## Next run
-P2.7.5 continue — bias leaf (or hold / window), then LF C2 thin MOS.
+P2.7.5 continue — bias leaf (compact: gap 2 µm, shared rings), then hold /
+window / monitor / LF.

@@ -1,12 +1,25 @@
 #!/usr/bin/env python3
 """Assemble pll_pfd from pll_pfd_buf, two pll_pfd_dff, and pll_pfd_rst.
 
-Parent metal is M2 and M3 only. No parent Via12. Leaves sit 10 um apart.
-Flat LVS spice is step2 pfd() with porb as a port (68 MOS, all ng=1).
+Parent signal metal is M2 and M3 only. No parent Via12. Leaves sit
+LEAF_GAP_UM apart. Flat LVS spice is step2 pfd() with porb as a port
+(68 MOS, all ng=1).
+
+LEAF_GAP_UM is 2.0, not the M2/M3 minimum space (Mn.b 0.21, Mn.e 0.24
+for these 0.56-wide wires). A Via23 center has to sit 0.80 um off a
+leaf, so the narrowest channel that can hold one via is 1.60 um. 2.0 um
+puts that via 1.0 um off each leaf and still stacks one M2 net over one
+M3 net. Two side-by-side M2 tracks do not fit at Mn.e, so the router
+does not try to go tighter.
+
+Leaves are built with Dig(ring=False): no per-leaf p+ ring. The parent
+draws one shared p+ / M1 frame plus one wall in each neighbour channel
+(buf|dff, the two DFFs, dff|rst). Each wall overlaps the leaf gnd M1
+lip by 0.45 um. CP leaves still call _ptap_ring_m1(gap=3).
 
     west                 east
-    [ pll_pfd_buf ] gap [ pll_pfd_dff fu ] gap [ pll_pfd_rst ]
-                         gap
+    [ pll_pfd_buf ] 2um [ pll_pfd_dff fu ] 2um [ pll_pfd_rst ]
+                         2um
                         [ pll_pfd_dff fd ]
 """
 from __future__ import annotations
@@ -22,6 +35,7 @@ sys.path.insert(0, SCH)
 
 import pfd_netlist as nl  # noqa: E402
 from build_pll_cp_assemble import (  # noqa: E402
+    _face_of,
     _iter_pins,
     _layers_interact,
     _outside,
@@ -33,12 +47,19 @@ from build_pll_cp_mir import metal_gap, q  # noqa: E402
 from build_pll_pfd_logic import build_buf, build_dff, build_rst  # noqa: E402
 from pll_leaf_common import LeafBase  # noqa: E402
 
-LEAF_GAP_UM = 10.0
+# See the module docstring. 2.0 um is the parent route channel.
+LEAF_GAP_UM = 2.0
 HW = 0.28
 VIA_E = 0.45
 VIA_CLEAR = 0.80
-SPACE_MIN = 0.45
-PIN_CLEAR = 0.50
+SPACE_MIN = 0.28   # above Mn.e (0.24) for 0.56-wide M2/M3
+PIN_CLEAR = 0.35
+# Shared p+ bar: 0.45 um into the leaf (onto the 0.40 gnd lip) and
+# 0.75 um outside the bbox. One bar replaces two rings plus two gaps.
+RING_IN = 0.45
+RING_OUT = 0.75
+# Point this far outside a leaf before a via or a turn. 1.0 > VIA_CLEAR.
+OUT_D = 1.0
 CELL = "pll_pfd"
 PORTS = ["ref0", "div0", "porb", "up", "dn", "vdd", "gnd"]
 
@@ -234,6 +255,93 @@ class B(LeafBase):
         pins = {k: (q(dx + x), q(dy + y)) for k, (x, y) in faces.items()}
         return bb, pins
 
+    def _out(self, net, pin, bb, layer="m2"):
+        """Jog from a face pin to a point OUT_D um outside the leaf."""
+        x, y = pin
+        face = _face_of(pin, bb)
+        if face == "N":
+            p2 = (q(x), q(bb.top + OUT_D))
+        elif face == "S":
+            p2 = (q(x), q(bb.bottom - OUT_D))
+        elif face == "W":
+            p2 = (q(bb.left - OUT_D), q(y))
+        elif face == "E":
+            p2 = (q(bb.right + OUT_D), q(y))
+        else:
+            raise RuntimeError(face)
+        self.route(net, layer, [(q(x), q(y)), p2])
+        return p2
+
+    def _shared_rings(self):
+        """p+ frame plus one wall on each face where two leaves actually meet.
+
+        The wall overlaps each leaf by RING_IN onto the gnd M1 lip.
+        No Via12. CP leaves are untouched.
+        """
+        boxes = [bb for bb, _pins in self._placed.values()]
+        left = min(bb.left for bb in boxes)
+        bot = min(bb.bottom for bb in boxes)
+        right = max(bb.right for bb in boxes)
+        top = max(bb.top for bb in boxes)
+        self.ptap_bar(
+            self.top, left - RING_OUT, bot - RING_OUT,
+            right + RING_OUT, bot + RING_IN)
+        self.ptap_bar(
+            self.top, left - RING_OUT, top - RING_IN,
+            right + RING_OUT, top + RING_OUT)
+        self.ptap_bar(
+            self.top, left - RING_OUT, bot - RING_OUT,
+            left + RING_IN, top + RING_OUT)
+        self.ptap_bar(
+            self.top, right - RING_IN, bot - RING_OUT,
+            right + RING_OUT, top + RING_OUT)
+        names = list(self._placed.items())
+        n_wall = 0
+        for i, (na, (ba, _)) in enumerate(names):
+            for nb, (bb, _) in names[i + 1:]:
+                if ba.right <= bb.left + 0.01:
+                    gap, lo, hi = bb.left - ba.right, ba, bb
+                    vertical = True
+                elif bb.right <= ba.left + 0.01:
+                    gap, lo, hi = ba.left - bb.right, bb, ba
+                    vertical = True
+                elif ba.top <= bb.bottom + 0.01:
+                    gap, lo, hi = bb.bottom - ba.top, ba, bb
+                    vertical = False
+                elif bb.top <= ba.bottom + 0.01:
+                    gap, lo, hi = ba.bottom - bb.top, bb, ba
+                    vertical = False
+                else:
+                    continue
+                if gap > LEAF_GAP_UM + 0.25:
+                    continue
+                if vertical:
+                    y0 = max(lo.bottom, hi.bottom)
+                    y1 = min(lo.top, hi.top)
+                    if y1 - y0 < 0.5:
+                        continue
+                    self.ptap_bar(
+                        self.top, lo.right - RING_IN, y0,
+                        hi.left + RING_IN, y1)
+                    kind = "vertical"
+                else:
+                    x0 = max(lo.left, hi.left)
+                    x1 = min(lo.right, hi.right)
+                    if x1 - x0 < 0.5:
+                        continue
+                    self.ptap_bar(
+                        self.top, x0, lo.top - RING_IN,
+                        x1, hi.bottom + RING_IN)
+                    kind = "horizontal"
+                n_wall += 1
+                self.say(
+                    f"shared wall {na}|{nb} {kind} gap={gap:.2f}")
+        self.shared_walls = n_wall
+        self.say(
+            f"shared_ring frame=({left:.2f},{bot:.2f})-({right:.2f},{top:.2f}) "
+            f"walls={n_wall} in={RING_IN} out={RING_OUT}")
+        return n_wall
+
     def build(self):
         c = self.ly.create_cell(CELL)
         self.top = c
@@ -243,15 +351,19 @@ class B(LeafBase):
             "vn_columns": 1, "vn_rows": 1,
         })
         self.say(f"LEAF_GAP_UM={LEAF_GAP_UM}")
-        self.say("parent_metal=M2/M3 parent_via12=forbidden [join rule]")
+        self.say(
+            "parent_signal=M2/M3 parent_via12=forbidden "
+            "shared_ptap=M1 [join rule]")
 
-        buf_c, buf_f, buf0 = self._import("pll_pfd_buf", build_buf)
-        dff_c, dff_f, dff0 = self._import("pll_pfd_dff", build_dff)
-        rst_c, rst_f, rst0 = self._import("pll_pfd_rst", build_rst)
+        buf_c, buf_f, buf0 = self._import(
+            "pll_pfd_buf", lambda: build_buf(ring=False))
+        dff_c, dff_f, dff0 = self._import(
+            "pll_pfd_dff", lambda: build_dff(ring=False))
+        rst_c, rst_f, rst0 = self._import(
+            "pll_pfd_rst", lambda: build_rst(ring=False))
 
         gap = LEAF_GAP_UM
-        # Lower DFF, then upper DFF. Buf west of them. Reset east of the
-        # upper DFF, held 10 um above the lower DFF.
+        # Lower DFF, upper DFF stacked on it. Buf west, reset east.
         bb_d, pdraw = self._put(dff_c, 0.0, 0.0, dff_f)
         bb_u, puraw = self._put(dff_c, bb_d.left, bb_d.top + gap, dff_f)
 
@@ -261,8 +373,7 @@ class B(LeafBase):
         bb_b, pbraw = self._put(buf_c, x_buf, y_buf, buf_f)
 
         up_off = rst_f["up"][1] - rst0.bottom
-        y_align = puraw["q"][1] - up_off
-        y_rst = max(y_align, bb_d.top + gap)
+        y_rst = puraw["q"][1] - up_off
         x_rst = bb_u.right + gap
         bb_r, prraw = self._put(rst_c, x_rst, y_rst, rst_f)
 
@@ -293,145 +404,163 @@ class B(LeafBase):
         if abs(pb["div"][1] - pd["div"][1]) > 0.05:
             raise RuntimeError(
                 f"div Y {pb['div'][1]:.2f} vs {pd['div'][1]:.2f}")
+        if abs(pu["up"][1] - pr["up"][1]) > 0.05:
+            raise RuntimeError(
+                f"up Y {pu['up'][1]:.2f} vs {pr['up'][1]:.2f}")
+        self._shared_rings()
 
-        y_hi = q(max(bb_b.top, bb_u.top, bb_r.top) + 8.0)
-        y_lo = q(min(bb_b.bottom, bb_d.bottom, bb_r.bottom) - 8.0)
-        x_lo = q(min(bb_b.left, bb_d.left) - 8.0)
-        x_hi = q(max(bb_u.right, bb_r.right) + 8.0)
-        x_gl = q(bb_d.left - 3.0)   # buf/dff channel, near the DFFs
-        x_gr = q(bb_u.right + 4.0)  # dff/rst channel
-        y_bus_v = q(y_hi + 6.0)
-        y_bus_g = q(y_lo)
-        y_under = q(y_lo - 8.0)
+        left = min(bb.left for bb, _p in self._placed.values())
+        bot = min(bb.bottom for bb, _p in self._placed.values())
+        right = max(bb.right for bb, _p in self._placed.values())
+        top = max(bb.top for bb, _p in self._placed.values())
+        # Supply buses sit 2 um outside the leaves, past the 0.75 um
+        # ring overhang. y_low is an M3 trunk under the gnd bus.
+        y_vdd = q(top + 2.0)
+        y_gnd = q(bot - 2.0)
+        y_low = q(bot - 4.6)
+        y_port = q(y_vdd + 1.6)
+        x_bd = q(0.5 * (bb_b.right + bb_d.left))
+        x_dr = q(0.5 * (bb_u.right + bb_r.left))
+        x_m3w = q(left - 2.6)    # reset trunk, west of the block
+        x_vddw = q(left - 1.3)   # lower-dff vdd spine
+        x_e1 = q(right + 1.3)    # reset trunk, east
+        x_e2 = q(right + 2.6)    # dn port spine
         self.say(
-            f"channels y_hi={y_hi:.2f} y_lo={y_lo:.2f} "
-            f"x_gl={x_gl:.2f} x_gr={x_gr:.2f}")
+            f"channels x_bd={x_bd:.2f} x_dr={x_dr:.2f} "
+            f"y_vdd={y_vdd:.2f} y_gnd={y_gnd:.2f} y_low={y_low:.2f}")
 
-        # div: straight across the buf/dff gap (Y aligned).
+        # div: straight M2. Y is aligned by placement.
         self.route("div", "m2", [pb["div"], pd["div"]])
 
-        # ref rises on M3 so it crosses the reset run on the west side.
-        y_ref = q(pb["ref"][1] + 2.5)
-        # Drop west of the vdd M3 spine so the two M3 runs do not meet.
-        x_ref = q(bb_d.left - 9.0)
-        self.route("ref", "m2", [pb["ref"], (pb["ref"][0], y_ref)])
-        self.via("ref", pb["ref"][0], y_ref)
-        self.route("ref", "m3", [
-            (pb["ref"][0], y_ref), (pb["ref"][0], y_hi),
-            (x_ref, y_hi), (x_ref, pu["ref"][1]),
-        ])
-        self.via("ref", x_ref, pu["ref"][1])
-        self.route("ref", "m2", [(x_ref, pu["ref"][1]), pu["ref"]])
+        # ref climbs on M2 through the lower-dff vdd M3 (y of the
+        # inter-DFF gap), then M2 east above that wire, then M3 up
+        # into the upper ck pin. The reset trunk is M3 one track below.
+        p_ref = self._out("ref", pb["ref"], bb_b)
+        y_ref = q(pu["rst"][1] + 1.6)
+        self.route("ref", "m2", [p_ref, (p_ref[0], y_ref), (x_bd, y_ref)])
+        self.via("ref", x_bd, y_ref)
+        self.route("ref", "m3", [(x_bd, y_ref), (x_bd, pu["ref"][1])])
+        self.via("ref", x_bd, pu["ref"][1])
+        self.route("ref", "m2", [(x_bd, pu["ref"][1]), pu["ref"]])
 
-        # up: across the dff/rst gap. The top pin stays below the vdd bus.
-        self.route("up", "m2", [
-            pu["up"], (x_gr, pu["up"][1]), (x_gr, pr["up"][1]), pr["up"],
-        ])
-        self.route("up", "m2", [(x_gr, pr["up"][1]), (x_gr, y_hi)])
-        self.mark("up", x_gr, y_hi)
+        # up: straight M2 across the dff/rst channel. The port leaves
+        # north on M3 so it can cross the vdd bus.
+        self.route("up", "m2", [pu["up"], pr["up"]])
+        self.via("up", x_dr, pu["up"][1])
+        self.route("up", "m3", [(x_dr, pu["up"][1]), (x_dr, y_port)])
+        self.via("up", x_dr, y_port)
+        self.mark("up", x_dr, y_port)
 
-        # dn: east of the lower DFF, along the north, then M2 down onto rst.dn.
-        # The via sits 2 um above the pin, clear of the leaf.
-        y_dn = q(pr["dn"][1] + 2.5)
-        self.route("dn", "m2", [
-            pd["dn"], (x_hi, pd["dn"][1]), (x_hi, y_hi), (pr["dn"][0], y_hi),
-        ])
-        self.route("dn", "m2", [(pr["dn"][0], y_hi), (pr["dn"][0], y_dn)])
+        # dn: east under the reset leaf on M3 (the gnd drops there are
+        # M2), up the east spine, then west onto rst.dn.
+        p_dn = self._out("dn", pd["dn"], bb_d)
+        x_dnvia = q(p_dn[0] + 4.0)
+        # M2 only while crossing the reset spine (x_e1). West of that
+        # the run is M3 so it can cross the reset leaf's M2 gnd drop.
+        x_dnjog = q(x_e1 - 1.2)
+        self.route("dn", "m2", [p_dn, (x_dnvia, p_dn[1])])
+        self.via("dn", x_dnvia, p_dn[1])
+        y_dn = q(bb_r.top + OUT_D)
+        self.route("dn", "m3", [(x_dnvia, p_dn[1]), (x_dnjog, p_dn[1])])
+        self.via("dn", x_dnjog, p_dn[1])
+        self.route("dn", "m2", [(x_dnjog, p_dn[1]), (x_e2, p_dn[1])])
+        self.via("dn", x_e2, p_dn[1])
+        self.route("dn", "m3", [(x_e2, p_dn[1]), (x_e2, y_port)])
+        self.route("dn", "m3", [(x_e2, y_dn), (pr["dn"][0], y_dn)])
+        self.via("dn", pr["dn"][0], y_dn)
         self.route("dn", "m2", [(pr["dn"][0], y_dn), pr["dn"]])
-        self.mark("dn", x_hi, y_hi)
+        self.via("dn", x_e2, y_port)
+        self.mark("dn", x_e2, y_port)
 
-        # rst: east, under everything, M3 up the west side. The lower r pin
-        # is beside the buffer, so it drops in the buf/dff channel first.
-        x_stub = q(pr["rst"][0] + 2.0)
-        self.route("rst", "m2", [pr["rst"], (x_stub, pr["rst"][1])])
-        self.via("rst", x_stub, pr["rst"][1])
+        # rst: M3 trunk around the south and west. Upper r is above the
+        # buffer, so the last hop is M2. Lower r vias to M2 above the
+        # gnd bus, in the buf/dff channel (gnd does not use that channel).
+        p_rst = self._out("rst", pr["rst"], bb_r)
+        self.route("rst", "m2", [p_rst, (x_e1, p_rst[1])])
+        self.via("rst", x_e1, p_rst[1])
         self.route("rst", "m3", [
-            (x_stub, pr["rst"][1]), (x_stub, y_under), (x_lo, y_under),
+            (x_e1, p_rst[1]), (x_e1, y_low), (x_m3w, y_low),
+            (x_m3w, pu["rst"][1]),
         ])
-        self.via("rst", x_lo, y_under)
-        self.route("rst", "m3", [
-            (x_lo, y_under), (x_lo, pu["rst"][1]),
-        ])
-        self.via("rst", x_lo, pu["rst"][1])
-        self.route("rst", "m2", [(x_lo, pu["rst"][1]), pu["rst"]])
-        y_cross = q(y_bus_g + 3.0)
+        # M2 across the lower-dff vdd spine, then M3 again to the channel.
+        self.via("rst", x_m3w, pu["rst"][1])
+        x_past = q(x_vddw + 3.4)
         self.route("rst", "m2", [
-            pd["rst"], (x_gl, pd["rst"][1]), (x_gl, y_cross),
+            (x_m3w, pu["rst"][1]), (x_past, pu["rst"][1]),
         ])
-        self.via("rst", x_gl, y_cross)
+        self.via("rst", x_past, pu["rst"][1])
         self.route("rst", "m3", [
-            (x_gl, y_cross), (x_gl, y_under), (x_lo, y_under),
+            (x_past, pu["rst"][1]), (x_bd, pu["rst"][1]),
+        ])
+        self.via("rst", x_bd, pu["rst"][1])
+        self.route("rst", "m2", [(x_bd, pu["rst"][1]), pu["rst"]])
+        # 0.90 um under the leaf (via clear is 0.80) and 0.37 um
+        # above the gnd-bus metal.
+        y_rvia = q(bot - 0.90)
+        self.route("rst", "m3", [
+            (x_m3w, y_low), (x_bd, y_low), (x_bd, y_rvia),
+        ])
+        self.via("rst", x_bd, y_rvia)
+        self.route("rst", "m2", [
+            (x_bd, y_rvia), (x_bd, pd["rst"][1]), pd["rst"],
         ])
 
-        # vdd. Lower DFF vdd and upper DFF gnd share the 10 um dff gap.
-        # Separate tracks, then M3 on distinct X in the buf/dff channel.
-        y_v = q(bb_d.top + 2.2)
-        y_g = q(bb_u.bottom - 2.2)
-        x_v = q(bb_d.left - 6.0)
-        x_gnd = q(bb_d.left - 8.5)
-        y_bv = q(pb["vdd"][1] + 2.5)
-        self.route("vdd", "m2", [pb["vdd"], (pb["vdd"][0], y_bv)])
-        self.via("vdd", pb["vdd"][0], y_bv)
-        self.route("vdd", "m3", [(pb["vdd"][0], y_bv), (pb["vdd"][0], y_bus_v)])
-        self.via("vdd", pb["vdd"][0], y_bus_v)
-        self.route("vdd", "m2", [
-            (pb["vdd"][0], y_bus_v), (pr["vdd"][0], y_bus_v),
+        # vdd. North pins rise on M2 onto one bus. The lower DFF pin
+        # faces the inter-DFF gap: M3 west (gnd takes M2 east from the
+        # other pin), then up a spine clear of the reset trunk.
+        for pin, bb in (
+            (pb["vdd"], bb_b), (pu["vdd"], bb_u), (pr["vdd"], bb_r),
+        ):
+            p = self._out("vdd", pin, bb)
+            self.route("vdd", "m2", [p, (p[0], y_vdd)])
+        p_vd = self._out("vdd", pd["vdd"], bb_d)
+        self.via("vdd", *p_vd)
+        self.route("vdd", "m3", [
+            p_vd, (x_vddw, p_vd[1]), (x_vddw, y_vdd),
         ])
-        self.route("vdd", "m2", [pu["vdd"], (pu["vdd"][0], y_bus_v)])
-        self.route("vdd", "m2", [pr["vdd"], (pr["vdd"][0], y_bus_v)])
-        self.route("vdd", "m2", [
-            pd["vdd"], (pd["vdd"][0], y_v), (x_v, y_v),
-        ])
-        self.via("vdd", x_v, y_v)
-        self.route("vdd", "m3", [(x_v, y_v), (x_v, y_bus_v)])
-        self.via("vdd", x_v, y_bus_v)
-        self.mark("vdd", pb["vdd"][0], y_bus_v)
+        self.via("vdd", x_vddw, y_vdd)
+        vx0 = min(pb["vdd"][0], pu["vdd"][0], pr["vdd"][0], x_vddw)
+        vx1 = max(pb["vdd"][0], pu["vdd"][0], pr["vdd"][0], x_vddw)
+        self.route("vdd", "m2", [(vx0, y_vdd), (vx1, y_vdd)])
+        self.mark("vdd", pb["vdd"][0], y_vdd)
 
-        self.route("gnd", "m2", [
-            pb["gnd"], (pb["gnd"][0], y_bus_g),
-            (pd["gnd"][0], y_bus_g), (pr["gnd"][0], y_bus_g),
-        ])
-        self.route("gnd", "m2", [pd["gnd"], (pd["gnd"][0], y_bus_g)])
-        y_rg = q(bb_r.bottom - 2.5)
-        self.route("gnd", "m2", [pr["gnd"], (pr["gnd"][0], y_rg)])
-        self.via("gnd", pr["gnd"][0], y_rg)
-        self.route("gnd", "m3", [(pr["gnd"][0], y_rg), (pr["gnd"][0], y_bus_g)])
-        self.via("gnd", pr["gnd"][0], y_bus_g)
-        self.route("gnd", "m2", [
-            pu["gnd"], (pu["gnd"][0], y_g), (x_gnd, y_g),
-        ])
-        self.via("gnd", x_gnd, y_g)
-        self.route("gnd", "m3", [(x_gnd, y_g), (x_gnd, y_bus_g)])
-        self.via("gnd", x_gnd, y_bus_g)
-        self.mark("gnd", pr["gnd"][0], y_bus_g)
+        # gnd. Three south pins drop onto the south bus. The upper DFF
+        # gnd faces the inter-DFF gap and leaves east on M2, then M3
+        # down the dff/rst channel (dn's run there is M2).
+        for pin, bb in (
+            (pb["gnd"], bb_b), (pd["gnd"], bb_d), (pr["gnd"], bb_r),
+        ):
+            p = self._out("gnd", pin, bb)
+            self.route("gnd", "m2", [p, (p[0], y_gnd)])
+        p_gu = self._out("gnd", pu["gnd"], bb_u)
+        self.route("gnd", "m2", [p_gu, (x_dr, p_gu[1])])
+        self.via("gnd", x_dr, p_gu[1])
+        self.route("gnd", "m3", [(x_dr, p_gu[1]), (x_dr, y_gnd)])
+        self.via("gnd", x_dr, y_gnd)
+        gx0 = min(pb["gnd"][0], pd["gnd"][0], pr["gnd"][0], x_dr)
+        gx1 = max(pb["gnd"][0], pd["gnd"][0], pr["gnd"][0], x_dr)
+        self.route("gnd", "m2", [(gx0, y_gnd), (gx1, y_gnd)])
+        self.mark("gnd", pr["gnd"][0], y_gnd)
 
-        # Top ports that are already a leaf face. Short stubs outward.
-        self.route("ref0", "m2", [pb["ref0"], (x_lo, pb["ref0"][1])])
-        self.mark("ref0", x_lo, pb["ref0"][1])
-        # div0 and porb drop through the gnd bus on M3.
-        # porb's M2 stops just under the reset leaf so it misses dn.
-        self.route("div0", "m2", [pb["div0"], (pb["div0"][0], y_cross)])
-        self.via("div0", pb["div0"][0], y_cross)
-        self.route("div0", "m3", [
-            (pb["div0"][0], y_cross), (pb["div0"][0], y_under + 4.0),
-        ])
-        self.via("div0", pb["div0"][0], y_under + 4.0)
-        self.route("div0", "m2", [
-            (pb["div0"][0], y_under + 4.0),
-            (pb["div0"][0] - 6.0, y_under + 4.0),
-        ])
-        self.mark("div0", pb["div0"][0] - 6.0, y_under + 4.0)
-        self.route("porb", "m2", [pr["porb"], (pr["porb"][0], y_rg)])
-        self.via("porb", pr["porb"][0], y_rg)
-        self.route("porb", "m3", [
-            (pr["porb"][0], y_rg), (pr["porb"][0], y_under + 4.0),
-        ])
-        self.via("porb", pr["porb"][0], y_under + 4.0)
-        self.route("porb", "m2", [
-            (pr["porb"][0], y_under + 4.0),
-            (pr["porb"][0] + 6.0, y_under + 4.0),
-        ])
-        self.mark("porb", pr["porb"][0] + 6.0, y_under + 4.0)
+        # ref0 stays M2; it crosses the west M3 spines.
+        self.route("ref0", "m2", [pb["ref0"], (q(left - 4.0), pb["ref0"][1])])
+        self.mark("ref0", q(left - 4.0), pb["ref0"][1])
+
+        # div0 and porb stay on M2 across dn's east M3, then M3 only
+        # for the hop through the gnd bus. The mark is below the trunk.
+        y_sv = q(y_gnd - 1.4)
+        y_m2s = q(y_gnd + 1.15)
+        for net, pin, bb in (
+            ("div0", pb["div0"], bb_b),
+            ("porb", pr["porb"], bb_r),
+        ):
+            p = self._out(net, pin, bb)
+            self.route(net, "m2", [p, (p[0], y_m2s)])
+            self.via(net, p[0], y_m2s)
+            self.route(net, "m3", [(p[0], y_m2s), (p[0], y_sv)])
+            self.via(net, p[0], y_sv)
+            self.route(net, "m2", [(p[0], y_sv), (p[0], q(y_low - 1.4))])
+            self.mark(net, p[0], q(y_low - 1.4))
 
         self._check_routes()
         if self._parent_via12:
@@ -450,7 +579,10 @@ def main():
     gds, area, bb = b.write_cell(CELL, cid)
     text = (
         f"gds={gds}\narea_mm2={area:.4f}\nbbox={bb}\n"
-        f"LEAF_GAP_UM={LEAF_GAP_UM}\nfaces={b.faces}\n"
+        f"LEAF_GAP_UM={LEAF_GAP_UM}\n"
+        f"shared_walls={b.shared_walls} ring_in={RING_IN} "
+        f"ring_out={RING_OUT}\n"
+        f"faces={b.faces}\n"
         f"mos={len(devs)}\nparent_via12={b._parent_via12}\n"
     )
     open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(text)

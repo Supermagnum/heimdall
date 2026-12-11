@@ -7,9 +7,19 @@ above the devices (M2 risers stay on private X). Supplies are M1.
 Face pins are M2.
 
 Ports: inp inn out ibn ibp vdd gnd.
+
+Variants (Miller, decisions 2026-12-11):
+  pll_rr_ota_ra  Cccm 5 pF series, out–inp (M5=inp, TM1=out)
+  pll_rr_ota_db  Ccdm 10 pF, out–gnd (M5=gnd, TM1=out)
+
+cmim density 1.5 fF/µm². Side = sqrt(C_fF/1.5): 5 pF → 57.735 µm,
+10 pF → 81.650 µm. PDK Cmax on one cmim is 8 pF; the 10 pF device is
+drawn with Calculate=C so w/l stay at 81.650 µm (the w&l callback
+clamps C to 8 pF). Spice uses those w/l and model cap_cmim.
 """
 from __future__ import annotations
 
+import math
 import os
 import shutil
 import subprocess
@@ -26,6 +36,11 @@ from pll_leaf_common import LeafBase, pya  # noqa: E402
 CELL = "pll_rr_ota"
 PORTS = ["inp", "inn", "out", "ibn", "ibp", "vdd", "gnd"]
 EXPECT_NG = ",".join(["1"] * 20)
+MIM_FF = 1.5  # fF/µm² [PDK]
+# PDK cmim Cmax is 8 pF (side 73.03 µm). 5 pF is under that.
+# 10 pF is over it; w/l are forced (see module doc).
+CCM_FF = 5000.0
+CDM_FF = 10000.0
 PORT_SIG = ("ibn", "ibp", "inp", "inn", "out")
 
 # Stacked pairs. Drain nets match except the two bias columns.
@@ -44,11 +59,14 @@ COLS = [
 SIGS = ["tn", "tp", "a1", "a2", "b1", "b2", "c2", "d2",
         "ibn", "ibp", "inp", "inn", "out"]
 
-X0 = 58.0
-PITCH = 34.0
-Y_N = 46.0
-Y_P = Y_N + 4.0 + 20.0   # clear of the W=4 NMOS
-X_EDGE = 30.0            # M3 port via, inside the ring
+# ng=1 devices are ~2 um wide. East gate sits near ox+4, so the
+# PMOS drain riser is at ox+8 and the next column's west riser at
+# ox+12 (pitch 18). Was pitch 34.
+X0 = 14.0
+PITCH = 18.0
+Y_N = 16.0
+Y_P = Y_N + 14.0         # clear of the W=4 NMOS (~5 um tall)
+X_EDGE = 6.0             # M3 port via, inside the cell
 
 
 def check_space(route, gap=0.25, what="M2"):
@@ -73,13 +91,46 @@ def check_space(route, gap=0.25, what="M2"):
         raise RuntimeError(what + " spacing\n" + "\n".join(bad))
 
 
+def mim_side_ff(c_ff: float) -> float:
+    return math.sqrt(c_ff / MIM_FF)
+
+
+def _wl_um(text) -> float:
+    s = str(text).strip().lower().replace("u", "")
+    return float(s)
+
+
+def _mim_draw(ly, cid, trans):
+    """Drawn MIM (layer 36) width and length in microns. LVS measures this."""
+    mim = ly.layer(36, 0)
+    best = None
+    for s in ly.cell(cid).shapes(mim).each():
+        if not s.is_box():
+            continue
+        b = s.bbox().transformed(trans).to_dtype(ly.dbu)
+        area = b.width() * b.height()
+        if best is None or area > best[0]:
+            best = (area, b.width(), b.height())
+    if best is None:
+        raise RuntimeError("cmim has no MIM draw")
+    return best[1], best[2]
+
+
 class B(LeafBase):
+    """Transistor OTA. Subclasses set cell_name and miller."""
+
+    cell_name = CELL
+    # ("series", fF) out–inp, or ("gnd", fF) out–gnd. None = transistors only.
+    miller = None
+
     def __init__(self):
         super().__init__()
         self.m1r = Route()
         self.rt2 = Route()
         self.rt3 = Route()
         self.tracks = {}
+        self.cap_spice = ""
+        self.cap_wl = None
 
     def add_m1(self, net, x0, y0, x1, y1):
         self.m1r.add(net, x0, y0, x1, y1)
@@ -178,8 +229,9 @@ class B(LeafBase):
         self.via23(net, x, y1)
         self._m3x.setdefault(net, []).append(q(x))
 
-    def build(self):
-        c = self.ly.create_cell(CELL)
+    def build(self, ring=True):
+        self.ring = ring
+        c = self.ly.create_cell(self.cell_name)
         self._c = c
         self._vias = []
         self._m3x = {}
@@ -190,6 +242,10 @@ class B(LeafBase):
         self._vs23 = self.pcell("via_stack", {
             "b_layer": "Metal2", "t_layer": "Metal3",
             "vn_columns": 1, "vn_rows": 1,
+        })
+        self._vs5 = self.pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal5",
+            "vn_columns": 2, "vn_rows": 2,
         })
         dev = {}
         for i, spec in enumerate(COLS):
@@ -269,27 +325,32 @@ class B(LeafBase):
 
     def _column(self, n, p):
         ox = n["x"]
-        sp_d = q(ox + 13.0)
         if n["nd"] == p["nd"]:
             net = n["nd"]
-            self.rt2.v(net, n["dx"], n["dy"], p["dy"], hw=0.24)
-            self.rt2.via(net, n["dx"], n["dy"])
-            self.rt2.via(net, p["dx"], p["dy"])
+            # Strap and via pad the same width (0.52). A 0.34 via on a
+            # 0.48 strap leaves a 0.10 tab; M2.b notches anything under 0.21.
+            self.rt2.v(net, n["dx"], n["dy"], p["dy"], hw=0.26)
+            self.rt2.via(net, n["dx"], n["dy"], e=0.26)
+            self.rt2.via(net, p["dx"], p["dy"], e=0.26)
             yj = q(0.5 * (n["dy"] + p["dy"]))
-            self.rt2.h(net, n["dx"], sp_d, yj, hw=0.24)
-            self.rise(net, sp_d, yj)
+            # Rise west of the drain via. Via pad reaches dx-0.26; the
+            # riser (hw 0.26) must stay >= 0.21 clear of that edge.
+            # dx-1.15 puts the riser right edge at dx-0.89 (gap 0.63).
+            rx = q(n["dx"] - 1.15)
+            self.rt2.h(net, rx, n["dx"], yj, hw=0.26)
+            self.rise(net, rx, yj)
             self._diode_n(n)
             self._diode_p(p, yj)
         else:
             # West of the gate contact, below the gate via, so the jog
             # does not run through the gate riser or the PMOS drain strap.
             yjn = q(n["gy"] - 1.35)
-            sp_n = q(ox - 8.0)
+            sp_n = q(ox - 6.0)
             self.rt2.v(n["nd"], n["dx"], yjn, n["dy"], hw=0.20)
             self.rt2.via(n["nd"], n["dx"], n["dy"])
             self.rt2.h(n["nd"], sp_n, n["dx"], yjn, hw=0.20)
             self.rise(n["nd"], sp_n, yjn)
-            sp_p = q(ox + 17.5)
+            sp_p = q(ox + 8.0)
             yjp = q(p["dy"] - 2.0)
             self.rt2.v(p["nd"], p["dx"], yjp, p["dy"], hw=0.24)
             self.rt2.via(p["nd"], p["dx"], p["dy"])
@@ -327,11 +388,135 @@ class B(LeafBase):
             return
         self.rt2.via(net, h["sx"], h["sy"])
         if h["kind"] == "nmos":
-            sp = q(h["x"] - 8.0)
+            sp = q(h["x"] - 6.0)
             self.rt2.h(net, h["sx"], sp, h["sy"], hw=0.20)
             self.rise(net, sp, h["sy"])
         else:
             self.rise(net, h["sx"], h["sy"])
+
+    def _miller_cap(self, c, core_l, core_b, core_r, core_t):
+        """East cmim. Series: M5=inp, TM1=out. To-gnd: M5=gnd, TM1=out.
+
+        Bottom plate leaves through the M1–M5 stack (its M2 is the net;
+        no second Via12 on that stack). Top plate drops to M2 east of M5,
+        clear by >= 3 µm, then up to that net's M3 track.
+        """
+        if not self.miller:
+            return core_l, core_b, core_r, core_t
+        kind, c_ff = self.miller
+        side = mim_side_ff(c_ff)
+        # w&l callback clamps C to 8 pF. Force w/l when the target is over that.
+        calc = "C" if c_ff > 8000.0 else "w&l"
+        c_txt = f"{c_ff / 1000.0:.0f}p" if c_ff >= 1000.0 else f"{c_ff:.0f}f"
+        cid = self.pcell("cmim", {
+            "w": f"{side:.3f}u", "l": f"{side:.3f}u",
+            "C": c_txt, "Calculate": calc,
+            "guardRingType": "none",
+        })
+        pd = self.ly.cell(cid).pcell_parameters_by_name()
+        # Spice w/l must match the extracted MIM draw (layer 36), which is
+        # what KLayout measures. The w&l callback can leave the parameter
+        # at the requested side while the drawn plate is 0.065 µm smaller
+        # (5 pF: param 57.735, draw 57.67).
+        w_um = _wl_um(pd["w"])
+        l_um = _wl_um(pd["l"])
+        self.cap_wl = (w_um, l_um)
+        if kind == "series":
+            bot, top = "inp", "out"
+            spice_name = "Cccm"
+        elif kind == "gnd":
+            bot, top = "gnd", "out"
+            spice_name = "Ccdm"
+        else:
+            raise RuntimeError(f"miller kind {kind}")
+        self.cap_spice = (
+            f"{spice_name} {top} {bot} cap_cmim "
+            f"w={w_um:.3f}u l={l_um:.3f}u m=1\n"
+        )
+        self.say(
+            f"  miller {spice_name} {top}-{bot} {c_ff / 1000.0:.0f} pF "
+            f"side={side:.3f} draw={w_um:.3f}x{l_um:.3f} calc={calc}")
+
+        # M5 of the pcell starts 0.6 µm left/below the cell origin [probe].
+        origin_x = q(core_r + 8.0 + 0.6)
+        origin_y = q(core_b + 10.0 + 0.6)
+        _bb, trans = self.place(c, cid, origin_x, origin_y)
+        dw, dl = _mim_draw(self.ly, cid, trans)
+        # Two decimals, matching the extracted `57.67u` / `81.65u` text.
+        self.cap_wl = (dw, dl)
+        self.cap_spice = (
+            f"{spice_name} {top} {bot} cap_cmim "
+            f"w={dw:.2f}u l={dl:.2f}u m=1\n"
+        )
+        self.say(
+            f"  miller {spice_name} {top}-{bot} {c_ff / 1000.0:.0f} pF "
+            f"request={side:.3f} param={w_um:.3f} draw={dw:.3f}x{dl:.3f}")
+        m5, tm = self._cmim_plates(cid, trans)
+        if m5.left < core_r + 4.0:
+            raise RuntimeError(
+                f"cmim M5 left {m5.left:.2f} too close to core {core_r:.2f}")
+
+        # Bottom plate: M1–M5 stack south of M5. Stack M2 is `bot`.
+        mx = 0.5 * (m5.left + m5.right)
+        y_vs = m5.bottom - 1.5
+        bb_vs, _ = self.place(c, self._vs5, mx, y_vs)
+        self.box_m5(
+            c, min(bb_vs.left, m5.left),
+            min(bb_vs.bottom, m5.bottom) - 0.2,
+            max(bb_vs.right, m5.right), m5.bottom + 0.3)
+        self.box_m1(
+            c, bb_vs.left - 0.15, bb_vs.bottom - 0.30,
+            bb_vs.right + 0.15, bb_vs.top + 0.15)
+        if bot == "gnd":
+            # Strap on the existing gnd bar. No Via12: the stack already
+            # ties M5 to M1, and M1 is the leaf gnd net.
+            self.m1_v("gnd", mx, y_vs, self._y_gnd, hw=0.40)
+            self.m1_h("gnd", self._gnd_x1, mx, self._y_gnd, hw=0.22)
+            self.m1r.add(
+                "gnd", bb_vs.left - 0.15, bb_vs.bottom - 0.30,
+                bb_vs.right + 0.15, bb_vs.top + 0.15)
+        else:
+            self._m1_block(
+                bot, bb_vs.left - 0.20, bb_vs.bottom - 0.40,
+                bb_vs.right + 0.20, bb_vs.top + 0.20)
+            # Overlap the stack's M2 and rise to the M3 track.
+            self.rt2.v(bot, mx, y_vs, self.tracks[bot], hw=0.26)
+            self.rt2.via(bot, mx, y_vs, e=0.70)
+            self.via23(bot, mx, self.tracks[bot])
+            xs = self._m3x.get(bot, [])
+            if not xs:
+                raise RuntimeError(f"{bot} has no M3 track")
+            self.rt3.h(bot, min(xs), mx, self.tracks[bot], hw=0.32)
+            self._m3x[bot].append(q(mx))
+
+        # Top plate: TM1 east of M5, then M2 up to the track.
+        drop_x = q(m5.right + 4.0)
+        drop_y = q(min(self.tracks[top], tm.top - 2.0))
+        if drop_y < m5.bottom - 1.0:
+            drop_y = q(0.5 * (m5.bottom + m5.top))
+        cx = 0.5 * (tm.left + tm.right)
+        cy = 0.5 * (tm.bottom + tm.top)
+        # Land the drop on the track Y when that Y is clear of M5;
+        # otherwise park it beside the plate and jog on M2.
+        y_m2 = self.tracks[top]
+        self._tm1_drop_outside_m5(
+            c, self._vs12, m5, (cx, cy), (drop_x, drop_y), y_m2)
+        self._m1_block(top, drop_x - 0.50, y_m2 - 0.50, drop_x + 0.50, y_m2 + 0.50)
+        self.rt2.via(top, drop_x, y_m2, e=0.45)
+        self.via23(top, drop_x, self.tracks[top])
+        xs = self._m3x.get(top, [])
+        if not xs:
+            raise RuntimeError(f"{top} has no M3 track")
+        self.rt3.h(top, min(xs), drop_x, self.tracks[top], hw=0.32)
+        self._m3x[top].append(q(drop_x))
+
+        core_r = q(max(core_r, drop_x + 2.0, m5.right + 1.0))
+        core_b = q(min(core_b, bb_vs.bottom - 1.0, m5.bottom - 1.0))
+        core_t = q(max(core_t, m5.top + 1.0, tm.top + 1.0, y_m2 + 1.0))
+        self.say(
+            f"  miller box m5=({m5.left:.2f},{m5.bottom:.2f})-"
+            f"({m5.right:.2f},{m5.top:.2f}) drop=({drop_x:.2f},{drop_y:.2f})")
+        return core_l, core_b, core_r, core_t
 
     def _finish(self, c, dev):
         # vdd rail above the M3 tracks. PMOS source M1 rises to it.
@@ -343,25 +528,25 @@ class B(LeafBase):
                 self.m1_v("vdd", h["sx"], h["sy"], self._y_rail, hw=0.16)
                 xs.append(h["sx"])
         xs.append(tx)
+        self._gnd_x1 = q(max(
+            h["sx"] for h in dev.values()
+            if h["kind"] == "nmos" and h["ns"] == "gnd"))
         self.m1_h("vdd", min(xs), max(xs), self._y_rail, hw=0.22)
         x_vdd = q(0.5 * (min(xs) + max(xs)))
 
-        core_l = q(X_EDGE - 6.0)
-        core_r = q(X0 + (len(COLS) - 1) * PITCH + 24.0)
+        core_l = q(min(X_EDGE - 2.0, X0 - 6.0))
+        core_r = q(X0 + (len(COLS) - 1) * PITCH + 8.0)
         core_b = q(self._y_gnd - 2.0)
         core_t = q(self._y_rail + 2.0)
-        ox0, oy0, ox1, oy1, ix0, iy0, ix1, iy1 = self._ptap_ring_m1(
-            c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
-        for rect in (
-            (ox0, oy0, ox1, iy0), (ox0, iy1, ox1, oy1),
-            (ox0, iy0, ix0, iy1), (ix1, iy0, ox1, iy1),
-        ):
+        core_l, core_b, core_r, core_t = self._miller_cap(
+            c, core_l, core_b, core_r, core_t)
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=self.ring)
+        ox0, oy0, ox1, oy1 = fr["ox0"], fr["oy0"], fr["ox1"], fr["oy1"]
+        ix0, iy0, ix1, iy1 = fr["ix0"], fr["iy0"], fr["ix1"], fr["iy1"]
+        pin_w, pin_n, pin_s = fr["pin_w"], fr["pin_n"], fr["pin_s"]
+        for rect in fr["gnd_rects"]:
             self.m1r.add("gnd", *rect)
         self.m1_v("gnd", self._gnd_x, oy0 + 0.35, self._y_gnd + 0.3, hw=0.16)
-
-        pin_w = q(ox0 - 2.0)
-        pin_n = q(oy1 + 2.0)
-        pin_s = q(oy0 - 2.0)
         for name in PORT_SIG:
             y = self.tracks[name]
             self.rt2.blocks.setdefault(name, []).append(
@@ -378,7 +563,7 @@ class B(LeafBase):
         self.pin_m2(c, x_vdd, pin_n, "vdd")
         self.faces["vdd"] = (x_vdd, pin_n)
 
-        gnd_via_y = q(oy0 - 0.75)
+        gnd_via_y = q(oy0 - 0.75) if self.ring else pin_s
         self._via12(c, self._vs12, self._gnd_x, gnd_via_y)
         self.m1_v("gnd", self._gnd_x, pin_s, iy0 - 0.05, hw=0.22)
         self.m1r.add("gnd", self._gnd_x - 0.34, gnd_via_y - 0.34,
@@ -391,22 +576,68 @@ class B(LeafBase):
         self.say(f"ring outer=({ox0:.2f},{oy0:.2f})-({ox1:.2f},{oy1:.2f})")
 
 
-def main():
-    b = B()
+class Bra(B):
+    """Replica OTA: 5 pF Miller from out to inp."""
+
+    cell_name = "pll_rr_ota_ra"
+    miller = ("series", CCM_FF)
+
+
+class Bdb(B):
+    """Dummy OTA: 10 pF from out to gnd."""
+
+    cell_name = "pll_rr_ota_db"
+    miller = ("gnd", CDM_FF)
+
+
+def _write_spice(b):
+    name = b.cell_name
+    body = open(SCH).read()
+    if ".ends" not in body:
+        raise RuntimeError(f"no .ends in {SCH}")
+    if b.cap_spice:
+        # Rename the subckt so the variant LVS top matches the GDS cell.
+        body = body.replace(
+            f".subckt {CELL} ", f".subckt {name} ", 1)
+        body = body.replace(".ends", b.cap_spice + ".ends", 1)
+    elif name != CELL:
+        body = body.replace(
+            f".subckt {CELL} ", f".subckt {name} ", 1)
+    path = os.path.join(OUT, f"{name}.spice")
+    open(path, "w").write(body)
+    return path
+
+
+def build_one(cls, prove):
+    b = cls()
     cid = b.build()
-    shutil.copyfile(SCH, os.path.join(OUT, f"{CELL}.spice"))
-    gds, area, bb = b.write_cell(CELL, cid)
-    open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(
-        f"gds={gds}\narea_mm2={area:.4f}\nbbox={bb}\nfaces={b.faces}\n")
-    open(os.path.join(HERE, f"build_log_{CELL}.txt"), "w").write(
+    _write_spice(b)
+    gds, area, bb = b.write_cell(b.cell_name, cid)
+    open(os.path.join(OUT, f"summary_build_{b.cell_name}.txt"), "w").write(
+        f"gds={gds}\narea_mm2={area:.4f}\nbbox={bb}\nfaces={b.faces}\n"
+        f"cap={b.cap_spice.strip()}\n")
+    open(os.path.join(HERE, f"build_log_{b.cell_name}.txt"), "w").write(
         "\n".join(b.log) + "\n")
-    if os.environ.get("SKIP_PROVE"):
-        print("SKIP_PROVE", flush=True)
+    if not prove:
+        print("SKIP_PROVE", b.cell_name, flush=True)
         return 0
-    rc = subprocess.call(
+    return subprocess.call(
         [sys.executable, os.path.join(HERE, "run_prove_leaf.py"),
-         "--cell", CELL, "--expect-ng", EXPECT_NG])
-    return rc
+         "--cell", b.cell_name, "--expect-ng", EXPECT_NG])
+
+
+def main():
+    which = sys.argv[1] if len(sys.argv) > 1 else "plain"
+    prove = not os.environ.get("SKIP_PROVE")
+    table = {"plain": B, "ra": Bra, "db": Bdb}
+    if which == "all":
+        rc = 0
+        for key in ("plain", "ra", "db"):
+            rc = build_one(table[key], prove) or rc
+        return rc
+    if which not in table:
+        raise SystemExit(f"usage: build_pll_rr_ota.py [plain|ra|db|all]")
+    return build_one(table[which], prove)
 
 
 if __name__ == "__main__":

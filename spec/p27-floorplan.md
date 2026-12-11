@@ -357,7 +357,7 @@ before tops/P2.7.4d.
 **P2.7.5a matched-VHF die re-total (2026-12-11) [GDS/HAND]:** VHF top after
 true-phase C match **1.14511 mm²** [GDS] (was 1.07900). Divider row
 **0.33465 + 1.14511 = 1.47976**. Detail:
-`analog/pll/layout/p275a/out/summary_p275a_die_retotal.txt`.
+`analog/pll/layout/p275a/out/summary_p275a_die_retotal.txt` (superseded below).
 
 | Block | Area (mm²) | Tag |
 |---|---:|---|
@@ -374,4 +374,25 @@ true-phase C match **1.14511 mm²** [GDS] (was 1.07900). Divider row
 | **Total** | **≈ 5.41** | |
 | vs 2.5×2.5 = 6.25 | fill **≈ 86.5 %**, margin **≈ 13.5 %** | **TIGHT** (< 15 %) |
 
-Die-size decision still open (waive margin / grow die / further pack).
+**P2.7.5 compact + Miller re-total (2026-12-11) [GDS/HAND]:** `pll_cp`
+**0.1309** + `pll_pfd` **0.0098** = **0.1407** [GDS]; remaining PLL
+(bias/hold/window/monitor + LF ≈ 0.062) **≈ 0.13** [HAND] → PLL+LF
+**≈ 0.27**. Detail: same `summary_p275a_die_retotal.txt`.
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
+| PLL + LF | **≈ 0.27** | [GDS]+[HAND] |
+| RX | **0.90** | [HAND] |
+| TX | **0.65** | [HAND] |
+| VR_LO | **0.1778** | [GDS] |
+| phase1l | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] |
+| **Sum** | **≈ 4.83** | |
+| Routing / spacing (~15 %) | **≈ 0.72** | [HAND] |
+| **Total** | **≈ 5.55** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 88.8 %**, margin **≈ 11.2 %** | **TIGHT** |
+
+Margin ≈ 11.2 % still above the ≈ 10 % trigger (divider reserve first).
+Further PLL blocks keep LEAF_GAP **2 µm** and shared rings.

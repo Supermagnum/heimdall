@@ -1,6 +1,7 @@
-* pll_cp full: mir+sw+ref + pll_cp_drv + pll_rr_ota ra + pll_rr_ota db [SCH]
-* bias: four ports (ra 2 uA, db 10 uA). ccm/cdm omitted. dummy b=1 leaf.
-* db out shorted to vdm (vdmo).
+* pll_cp full: mir+sw+ref + pll_cp_drv + pll_rr_ota_ra + pll_rr_ota_db [SCH]
+* bias: four ports (ra 2 uA, db 10 uA). dummy b=1 leaf, out shorted to vdm.
+* Cccm 5 pF Miller pg–vr (replica out–inp). Ccdm 10 pF vdm–gnd.
+* w/l are the drawn MIM (layer 36), which LVS extracts.
 .subckt pll_cp up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db
 Mmnb nb nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
 Mmn1 nz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
@@ -71,4 +72,6 @@ Mdb_mnb2 db_b2 db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
 Mdb_mnb2o db_d2 db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
 Mdb_mpd2 db_d2 db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
 Mdb_mpd2o vdm db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Cccm pg vr cap_cmim w=57.67u l=57.67u m=1
+Ccdm vdm gnd cap_cmim w=81.65u l=81.65u m=1
 .ends

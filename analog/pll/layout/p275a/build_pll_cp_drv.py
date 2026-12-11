@@ -28,12 +28,15 @@ EXPECT_NG = ",".join(["1"] * 16)
 
 # Floorplan (pcell origin = Activ SW). Pitch leaves a private M2 spine
 # beside each column; L=0.13 devices are only 0.81 um wide.
-X_BUS_W = 24.0
-X_BU = 50.0       # bu1 / bu2 / su
-X_TG = 102.0      # sut
-X_DT = 166.0      # sdt
-X_BD = 218.0      # bd1 / bd2 / sd
-X_BUS_E = 258.0
+# Columns are ~1 um devices. 22 um pitch keeps the private M2 spines
+# (offset 8-18) from the next column. Was 50/52 um of empty pitch.
+# UP and DN chains stay 36 um apart so the +14/-14 spines do not meet.
+X_BUS_W = 8.0
+X_BU = 20.0       # bu1 / bu2 / su
+X_TG = 42.0       # sut
+X_DT = 78.0       # sdt
+X_BD = 110.0      # bd1 / bd2 / sd; SP_DN = X_BD-18 clears the DT vdd pad
+X_BUS_E = 126.0
 SP_UP = X_BU + 18.0     # 68, chain spine (x_up1 / upq)
 SP_UPB = X_BU + 9.0     # 59, upb exit
 SP_UPD = X_TG - 8.0     # 94, upd exit (west of sut, clear of upq at sx)
@@ -43,8 +46,8 @@ SP_DND = X_DT + 8.0     # 174, dnd exit (east of sdt)
 SP_TG_E = X_TG + 14.0   # upq riser to sut pmos source
 SP_DT_W = X_DT - 14.0   # dnq riser to sdt pmos source
 
-GAP_NP = 14.0
-GAP_ST = 18.0
+GAP_NP = 8.0
+GAP_ST = 10.0
 
 
 def _ys(y_n, w_n, w_p):
@@ -150,7 +153,8 @@ class B(LeafBase):
                 f"{tag} jog collapsed {a:.2f}..{b:.2f}")
         return q(0.5 * (lo + hi))
 
-    def build(self):
+    def build(self, ring=True):
+        self.ring = ring
         c = self.ly.create_cell(CELL)
         self._c = c
         vs12 = self.pcell("via_stack", {
@@ -474,13 +478,12 @@ class B(LeafBase):
         core_r = q(max(xs) + 4.0)
         core_b = q(self._gnd_drop_y - 2.0)
         core_t = q(self._y_upd + 4.0)
-        ox0, oy0, ox1, oy1, ix0, iy0, ix1, iy1 = self._ptap_ring_m1(
-            c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
-        # Ring M1 is gnd. Record the four bars so the checker sees them.
-        for rect in (
-            (ox0, oy0, ox1, iy0), (ox0, iy1, ox1, oy1),
-            (ox0, iy0, ix0, iy1), (ix1, iy0, ox1, iy1),
-        ):
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=self.ring)
+        ox0, oy0 = fr["ox0"], fr["oy0"]
+        iy0 = fr["iy0"]
+        pin_w, pin_e = fr["pin_w"], fr["pin_e"]
+        pin_n, pin_s = fr["pin_n"], fr["pin_s"]
+        for rect in fr["gnd_rects"]:
             self.m1r.add("gnd", *rect)
 
         # Collectors already end at _gnd_drop_y; extend into the bottom bar.
@@ -488,11 +491,6 @@ class B(LeafBase):
         self.m1_v("gnd", self._gnd_x_e, oy0 + 0.35, self._gnd_drop_y + 0.3, hw=0.16)
         self.m1_v("gnd", dev["sutp"]["gx"], oy0 + 0.35, self._gnd_drop_y + 0.3, hw=0.16)
         self.m1_v("gnd", dev["sdtp"]["gx"], oy0 + 0.35, self._gnd_drop_y + 0.3, hw=0.16)
-
-        pin_w = q(ox0 - 2.0)
-        pin_e = q(ox1 + 2.0)
-        pin_n = q(oy1 + 2.0)
-        pin_s = q(oy0 - 2.0)
 
         # Signal horizontals to the face. UP west, DN east.
         rt.h("up", pin_w, dev["bu1n"]["gx"], dev["bu1n"]["gy"])
@@ -517,7 +515,7 @@ class B(LeafBase):
 
         # gnd pin: Via12 just outside the bottom bar, M1 into the bar.
         gnd_x = q(self._gnd_x_w)
-        gnd_via_y = q(oy0 - 0.75)
+        gnd_via_y = q(oy0 - 0.75) if self.ring else pin_s
         self._via12(c, self._vs12, gnd_x, gnd_via_y)
         self.m1_v("gnd", gnd_x, pin_s, iy0 - 0.05, hw=0.22)
         self.m1r.add("gnd", gnd_x - 0.34, gnd_via_y - 0.34,
@@ -544,7 +542,9 @@ class B(LeafBase):
             "gnd": (gnd_x, pin_s),
         }
         self.say(f"faces={self.faces}")
-        self.say(f"ring outer=({ox0:.2f},{oy0:.2f})-({ox1:.2f},{oy1:.2f})")
+        self.say(
+            f"frame=({fr['ox0']:.2f},{fr['oy0']:.2f})-"
+            f"({fr['ox1']:.2f},{fr['oy1']:.2f}) ring={self.ring}")
 
 
 def main():

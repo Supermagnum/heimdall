@@ -1454,18 +1454,22 @@ ring, Via12 inside): all **PASS** DRC / both LVS / fingers —
 (parent Via12 = 0). Area **0.0945 mm²** [GDS]. Accepted
 (`decisions.md` "pll_cp core accepted").
 
-**Full charge pump:** core + drv + 2× `pll_rr_ota` (replica + dummy). Area
-**0.2577 mm²** [GDS] (69 MOS; rectangular hull above the ≈0.19 mm² leaf-sum
-watch). Top ports `up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db`. DRC /
-both LVS / fingers PASS. Miller `ccm`/`cdm` omitted (transistor-only LVS);
-dummy OTA is b=1 leaf (step-2 sim used b=3).
+**Full charge pump:** core + drv + 2× OTA (replica + dummy). Compacted
+**0.2577 → 0.1309 mm²** [GDS] (LEAF_GAP **2.0 µm**, shared p+ rings,
+ring=False leaves). Miller caps in LVS: `Cccm` 5 pF (`cap_cmim` 57.67 µm,
+pg–vr in `pll_rr_ota_ra`); `Ccdm` 10 pF (`cap_cmim` 81.65 µm, vdm–gnd in
+`pll_rr_ota_db`). Top ports `up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db`.
+DRC / both LVS / fingers PASS.
 
-**PFD `pll_pfd`:** leaf method (inv/nand/nor/tg → buf/rst/dff → top). Area
-**0.1794 mm²** [GDS], 68 MOS, LEAF_GAP **10 µm**, parent Via12 = 0. Ports
-`ref0 div0 porb up dn vdd gnd`. DRC / both LVS / fingers PASS vs step-2
-netlist. Detail: `summary_prove_pll_cp.txt`, `summary_prove_pll_pfd.txt`,
-`summary_stop_p275a.txt`.
-**P2.7.5 CP+PFD PASS.** Next: bias / hold / window / monitor / LF.
+**PFD `pll_pfd`:** compacted **0.1794 → 0.0098 mm²** [GDS], 68 MOS,
+LEAF_GAP **2.0 µm**, shared rings, parent Via12 = 0. Ports
+`ref0 div0 porb up dn vdd gnd`. DRC / both LVS / fingers PASS.
+
+**Die re-total:** CP+PFD **0.1407** [GDS] + remaining PLL ≈ **0.13** [HAND]
+→ PLL+LF ≈ **0.27**; whole-die margin ≈ **11.2 %** (trigger ≈ 10 %).
+Detail: `summary_p275a_die_retotal.txt`, `summary_stop_p275a.txt`.
+**P2.7.5 compact PASS.** Next: bias / hold / window / monitor / LF with the
+same compact method.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  

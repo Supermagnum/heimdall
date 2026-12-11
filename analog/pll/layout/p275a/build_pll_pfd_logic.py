@@ -21,7 +21,36 @@ sys.path.insert(0, SCH)
 import pfd_netlist as nl  # noqa: E402
 from pfd_dig import GAP_NP, Dig, q  # noqa: E402
 
-NOR_P = 28.0
+# Column pitch. A west gate M1 pad ends 2.80 um left of the device
+# origin; an east gate pad ends 3.60 um right. 0.50 um between those
+# pads is above M1.e (0.22). Series pairs keep a 6 um channel so the
+# mid strap (M2 0.56 wide) clears both S/D via pads.
+NOR_P = 6.0
+WEST_REACH = 2.80
+EAST_SRC = 1.05
+EAST_GATE = 3.60
+COL_GAP = 0.50
+
+
+class _Cur:
+    def __init__(self):
+        self.right = 0.0
+
+    def inv(self):
+        x = q(self.right + COL_GAP + WEST_REACH)
+        self.right = q(x + EAST_SRC)
+        return x
+
+    def tg(self):
+        x = q(self.right + COL_GAP + WEST_REACH)
+        self.right = q(x + EAST_GATE)
+        return x
+
+    def pair(self):
+        x = q(self.right + COL_GAP + WEST_REACH)
+        x2 = q(x + NOR_P)
+        self.right = q(x2 + EAST_GATE)
+        return x, x2
 
 
 def _check(cell, dig):
@@ -117,7 +146,7 @@ def place_tg(d, n, x, y_n, a, b, cn, cp):
     hn, hp = d.dev[f"{n}n"], d.dev[f"{n}p"]
     y_m = _tie_drains(d, f"{n}n", f"{n}p")
     chan = q(0.5 * (hn["sx"] + hp["gx"]))
-    top = q(hp["sy"] + 1.8)
+    top = q(hp["sy"] + 1.0)
     d.m2h(b, hn["sx"], chan, hn["sy"])
     d.m2v(b, chan, hn["sy"], top)
     d.m2h(b, chan, hp["sx"], top)
@@ -189,7 +218,7 @@ def place_nor(d, n, x, y_n, a, b, ynet):
     for nm in (f"{n}na", f"{n}nb", f"{n}pb"):
         d.via_sd(nm, "D")
     slot = q(pa["gx"] + 1.20)
-    top = q(pb["sy"] + 1.8)
+    top = q(pb["sy"] + 1.0)
     d.m2h(mid, pa["dx"], slot, pa["dy"])
     d.m2v(mid, slot, pa["dy"], top)
     d.m2h(mid, slot, pb["sx"], top)
@@ -229,15 +258,16 @@ def _emit(cell, dig):
     return area
 
 
-def build_buf():
+def build_buf(ring=True):
     cell = "pll_pfd_buf"
-    d = Dig()
+    d = Dig(ring=ring)
     d.start(cell, ["ref0", "div0", "ref", "div", "vdd", "gnd"])
-    y_n = 80.0
-    rb1 = place_inv(d, "rb1", 1.0, 2.0, 90, y_n, "ref0", "ref1")
-    rb2 = place_inv(d, "rb2", 2.0, 4.0, 150, y_n, "ref1", "ref")
-    db1 = place_inv(d, "db1", 1.0, 2.0, 230, y_n, "div0", "div1")
-    db2 = place_inv(d, "db2", 2.0, 4.0, 300, y_n, "div1", "div")
+    y_n = 20.0
+    cur = _Cur()
+    rb1 = place_inv(d, "rb1", 1.0, 2.0, cur.inv(), y_n, "ref0", "ref1")
+    rb2 = place_inv(d, "rb2", 2.0, 4.0, cur.inv(), y_n, "ref1", "ref")
+    db1 = place_inv(d, "db1", 1.0, 2.0, cur.inv(), y_n, "div0", "div1")
+    db2 = place_inv(d, "db2", 2.0, 4.0, cur.inv(), y_n, "div1", "div")
     link_mid_to_gate(d, "rb1n", rb1["y"], "rb2n", "ref1")
     link_mid_to_gate(d, "db1n", db1["y"], "db2n", "div1")
     d.rails()
@@ -253,21 +283,24 @@ def build_buf():
     return d
 
 
-def build_rst():
+def build_rst(ring=True):
     cell = "pll_pfd_rst"
-    d = Dig()
+    d = Dig(ring=ring)
     d.start(cell, ["up", "dn", "porb", "rst", "vdd", "gnd"])
-    y_n = 90.0
-    ra = place_nand(d, "ra", 90, y_n, "up", "dn", "x_r0")
-    rd0 = place_inv(d, "rd0", 0.5, 1.0, 180, y_n, "x_r0", "x_r1")
-    rd1 = place_inv(d, "rd1", 0.5, 1.0, 240, y_n, "x_r1", "x_r2")
-    rd2 = place_nand(d, "rd2", 300, y_n, "x_r2", "porb", "rst")
+    y_n = 20.0
+    cur = _Cur()
+    xa, _xb = cur.pair()
+    ra = place_nand(d, "ra", xa, y_n, "up", "dn", "x_r0")
+    rd0 = place_inv(d, "rd0", 0.5, 1.0, cur.inv(), y_n, "x_r0", "x_r1")
+    rd1 = place_inv(d, "rd1", 0.5, 1.0, cur.inv(), y_n, "x_r1", "x_r2")
+    x2, _x2b = cur.pair()
+    rd2 = place_nand(d, "rd2", x2, y_n, "x_r2", "porb", "rst")
     link_mid_to_gate(d, "rd0n", rd0["y"], "rd1n", "x_r1")
     link_mid_to_gate(d, "rd1n", rd1["y"], "rd2na", "x_r2")
     d.rails()
     # NAND output cannot cross its own east gate in the gap. Drop in
     # the west slot (parallel to the up gate) onto a track under the rail.
-    tr = q(d._y_gnd - 2.6)
+    tr = q(d._y_gnd - 1.6)
     bus = Bus(d, "x_r0", tr)
     bus.tap(d.dev["rana"]["dx"], d.dev["rana"]["dy"], ra["slot"])
     bus.tap(d.dev["rd0n"]["gx"], d.dev["rd0n"]["gy"], d.dev["rd0n"]["gx"])
@@ -276,7 +309,7 @@ def build_rst():
     # pin leaves from the drain X at the PMOS-drain Y (stops before the gate
     # is not required: the gate is east of the drain, and the pin is further
     # east — route above the gate instead).
-    hop = q(d.dev["rd2pa"]["sy"] + 1.8)
+    hop = q(d.dev["rd2pa"]["sy"] + 1.0)
     d.m2v("rst", rd2["chan"], rd2["y"], hop)
     d.exit("rst", rd2["chan"], hop, "E")
     d.exit("up", d.dev["rana"]["gx"], d.dev["rana"]["gy"], "W")
@@ -301,21 +334,24 @@ def _join_tg_sources(d, net, tgs, gate_n, gate_gy):
     d.m2v(net, gx, y, gate_gy)
 
 
-def build_dff():
+def build_dff(ring=True):
     cell = "pll_pfd_dff"
-    d = Dig()
+    d = Dig(ring=ring)
     d.start(cell, ["ck", "r", "q", "vdd", "gnd"])
-    y_n = 110.0
-    c1 = place_inv(d, "uc1", 0.5, 1.0, 90, y_n, "ck", "x_ucb")
-    c2 = place_inv(d, "uc2", 0.5, 1.0, 150, y_n, "x_ucb", "x_uc")
-    t1 = place_tg(d, "ut1", 210, y_n, "vdd", "x_ux", "x_ucb", "x_uc")
-    t2 = place_tg(d, "ut2", 270, y_n, "x_uv", "x_ux", "x_uc", "x_ucb")
-    i1 = place_inv(d, "ui1", 0.5, 1.0, 340, y_n, "x_ux", "x_uxb")
-    n1 = place_nor(d, "un1", 400, y_n, "x_uxb", "r", "x_uv")
-    t3 = place_tg(d, "ut3", 490, y_n, "x_uv", "x_uy", "x_uc", "x_ucb")
-    t4 = place_tg(d, "ut4", 550, y_n, "q", "x_uy", "x_ucb", "x_uc")
-    i2 = place_inv(d, "ui2", 0.5, 1.0, 620, y_n, "x_uy", "x_uyb")
-    n2 = place_nor(d, "un2", 680, y_n, "x_uyb", "r", "q")
+    y_n = 30.0
+    cur = _Cur()
+    c1 = place_inv(d, "uc1", 0.5, 1.0, cur.inv(), y_n, "ck", "x_ucb")
+    c2 = place_inv(d, "uc2", 0.5, 1.0, cur.inv(), y_n, "x_ucb", "x_uc")
+    t1 = place_tg(d, "ut1", cur.tg(), y_n, "vdd", "x_ux", "x_ucb", "x_uc")
+    t2 = place_tg(d, "ut2", cur.tg(), y_n, "x_uv", "x_ux", "x_uc", "x_ucb")
+    i1 = place_inv(d, "ui1", 0.5, 1.0, cur.inv(), y_n, "x_ux", "x_uxb")
+    nx, _nxb = cur.pair()
+    n1 = place_nor(d, "un1", nx, y_n, "x_uxb", "r", "x_uv")
+    t3 = place_tg(d, "ut3", cur.tg(), y_n, "x_uv", "x_uy", "x_uc", "x_ucb")
+    t4 = place_tg(d, "ut4", cur.tg(), y_n, "q", "x_uy", "x_ucb", "x_uc")
+    i2 = place_inv(d, "ui2", 0.5, 1.0, cur.inv(), y_n, "x_uy", "x_uyb")
+    n2x, _n2b = cur.pair()
+    n2 = place_nor(d, "un2", n2x, y_n, "x_uyb", "r", "q")
 
     link_mid_to_gate(d, "uc1n", c1["y"], "uc2n", "x_ucb")
     link_mid_to_gate(d, "ui1n", i1["y"], "un1na", "x_uxb")
@@ -331,8 +367,9 @@ def build_dff():
     d.m2h("vdd", t1["slot"], d._tap_x, d._y_vdd)
 
     yb = d._y_gnd
-    tr_cb, tr_c = q(yb - 2.6), q(yb - 4.8)
-    tr_v, tr_q, tr_r = q(yb - 7.0), q(yb - 9.2), q(yb - 11.4)
+    # Track pitch 1.0 um: M2 drawn 0.56, Mn.e parallel space 0.24.
+    tr_cb, tr_c = q(yb - 1.6), q(yb - 2.6)
+    tr_v, tr_q, tr_r = q(yb - 3.6), q(yb - 4.6), q(yb - 5.6)
 
     cb = Bus(d, "x_ucb", tr_cb)
     cb.tap(d.dev["uc2n"]["gx"], d.dev["uc2n"]["gy"], d.dev["uc2n"]["gx"])
@@ -368,11 +405,16 @@ def build_dff():
 
     # q's east M2 must start clear of the reset gate, which drops through
     # tr_q on its way to the lower r track. The run past that gate is M3.
-    xq_pin = q(d.dev["un2nb"]["gx"] + 5.0)
+    xq_pin = q(d.dev["un2nb"]["gx"] + 1.6)
     d.m3h("q", xq, xq_pin, tr_q)
     d.via23("q", xq_pin, tr_q)
+    # r crosses the cell on M3. The gnd pin drops on M2 through these
+    # tracks, so the west M2 stub starts only once r is clear of that drop.
+    x_rw = q(d.dev["uc1n"]["gx"] - 2.2)
+    d.m3h("r", xr0, x_rw, tr_r)
+    d.via23("r", x_rw, tr_r)
     d.exit("ck", d.dev["uc1n"]["gx"], d.dev["uc1n"]["gy"], "W")
-    d.exit("r", xr0, tr_r, "W")
+    d.exit("r", x_rw, tr_r, "W")
     d.exit("q", xq_pin, tr_q, "E")
     _check(cell, d)
     d.seal(d._tap_x, d.dev["uc1n"]["sx"])

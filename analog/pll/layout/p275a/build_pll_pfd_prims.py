@@ -21,9 +21,9 @@ sys.path.insert(0, SCH)
 import pfd_netlist as nl  # noqa: E402
 from pfd_dig import Dig, row_ys, q  # noqa: E402
 
-X_A = 72.0
-Y_N = 52.0
-PITCH = 28.0
+X_A = 8.0
+Y_N = 16.0
+PITCH = 6.0
 
 PRIM = (
     "pll_pfd_inv05",
@@ -204,8 +204,9 @@ def _tg():
     d.exit("a", slot, y_a, "N")
     d.exit("b", chan, hn["sy"], "S")
     d.rails()
-    # No device source is a supply. Park gnd on the east end of the rail.
-    gnd_x = q(d._gnd_span[1] - 1.5)
+    # No device source is a supply. Park gnd on the west end of the rail,
+    # clear of the south b pin (pins must be 1.2 um apart).
+    gnd_x = q(d._gnd_span[0] + 1.2)
     d.seal(d._tap_x, gnd_x)
     _check(cell, d)
     return d

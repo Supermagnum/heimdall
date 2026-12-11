@@ -1,25 +1,45 @@
-# P2.7.5a die re-total with matched VHF top [GDS/HAND]
+# P2.7.5 die re-total after CP/PFD compaction + Miller caps [GDS/HAND]
 
-Source: `summary_build_lo_uhf_top.txt` area **0.33465**;
-`summary_build_lo_vhf_top.txt` / `summary_johnson_vhf_phase_match.txt` area
-**1.14511**; VCO island **0.4624**; VR_LO **0.1778** [GDS]. Prior row used
-VHF **1.07900** (pre-match); matched top is **+0.06611 mm²**.
+Prior matched-VHF row (2026-12-11): total ≈ 5.41 mm², margin ≈ 13.5 %,
+PLL+LF line **≈ 0.14** [HAND].
 
+## Compacted GDS (this run)
+| Block | Before mm² | After mm² | Tag |
+|---|---:|---:|---|
+| pll_cp full (69 MOS + ccm/cdm) | 0.2577 | **0.1309** | [GDS] |
+| pll_pfd (68 MOS) | 0.1794 | **0.0098** | [GDS] |
+| **CP + PFD** | 0.4371 | **0.1407** | [GDS] |
+
+LEAF_GAP **2.0 µm** (Mn space 0.21 µm); shared p+ rings; Miller
+`Cccm` 5 pF / `Ccdm` 10 pF in OTA leaves and LVS.
+
+## Remaining PLL estimate [HAND]
+| Piece | Area mm² | Note |
+|---|---:|---|
+| LF C2+C1 thin MOS | **≈ 0.062** | D19 / inventory |
+| bias generator | **≈ 0.03** | ~108 MOS, leaf method |
+| hold TG + window delay | **≈ 0.01** | small |
+| V_tune monitor | **≈ 0.01** | ~18 MOS |
+| routing inside PLL | **≈ 0.02** | apron / joins |
+| **Remaining subtotal** | **≈ 0.13** | |
+| **PLL + LF total** | **≈ 0.27** | 0.1407 + 0.13 |
+
+## Whole-die tally
 | Block | Area (mm²) | Tag |
 |---|---:|---|
 | VCO island | **0.4624** | [GDS] |
-| lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] 0.33465 + 1.14511 |
-| PLL + LF (MOS C2 465 pF ≈0.062 with C1; + PFD/CP/bias/hold) | **≈ 0.14** | [HAND] D19 |
+| lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
+| PLL + LF | **≈ 0.27** | [GDS]+[HAND] (was ≈ 0.14) |
 | RX | **0.90** | [HAND] |
 | TX | **0.65** | [HAND] |
 | VR_LO | **0.1778** | [GDS] |
 | phase1l | **0.340** | [SCH] |
 | Pad ring / ESD | **0.55** | [HAND] |
-| **Sum** | **≈ 4.700** | |
-| Routing / spacing (~15 %) | **≈ 0.705** | [HAND] |
-| **Total** | **≈ 5.41** | |
-| Chip-art TM2-free keep-out | **0.90** (0.9×1.0) | [GDS] overlay |
-| vs 2.5×2.5 = 6.25 | fill **≈ 86.5 %**, margin **≈ 13.5 %** | **TIGHT** (< 15 %) |
+| **Sum** | **≈ 4.83** | |
+| Routing / spacing (~15 %) | **≈ 0.72** | [HAND] |
+| **Total** | **≈ 5.55** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 88.8 %**, margin **≈ 11.2 %** | **TIGHT** |
 
-Prior VR_LO re-total margin was **14.7 %** TIGHT. Matched VHF top worsens
-margin by ≈ 1.2 pp. Die-size decision still open (waive / grow die / pack).
+Margin ≈ 11.2 % is still above the ≈ 10 % trigger (divider reserve first).
+Further PLL blocks must keep the compact leaf method (gap 2 µm, shared rings)
+or the trigger trips.

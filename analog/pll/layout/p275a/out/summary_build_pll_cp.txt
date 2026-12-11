@@ -1,19 +1,18 @@
 gds=/foss/designs/analog/pll/layout/p275a/out/pll_cp.gds
-area_mm2=0.2577
-bbox=(-35.45,-102.43;772.94,216.36)
-LEAF_GAP_UM=10.0
+area_mm2=0.1309
+bbox=(-24.45,-34.14;376.37,292.39)
+LEAF_GAP_UM=2.0
 joined=gnd+vdd+nb+pg+nz+pz+vt+vdm+faces+drv+ota_ra+ota_db
 full=True
 guard_ok=True
 parent_via12=0
-parent_m1=0
-mos=69
-area_vs_watch=0.2577 vs ~0.19 (drv east of core, both OTAs north; rectangular hull)
 top_ports=['dn', 'gnd', 'ibn_db', 'ibn_ra', 'ibp_db', 'ibp_ra', 'up', 'vdd', 'vt']
-faces={'gnd': (495.77, -101.98), 'vdd': (147.98, 76.11), 'nb': (-6.0, -88.95), 'pg': (267.54, 42.35), 'vt': (-3.0, 14.26), 'vdm': (-9.0, 84.11), 'vr': (272.54, -57.025), 'upb': (274.34, 51.83), 'dnd': (274.34, 25.34), 'upd': (322.89, 51.83), 'dnb': (322.89, 25.34), 'up': (502.27, -23.77), 'dn': (763.99, -23.77), 'ibn_ra': (-4.0, 193.41), 'ibp_ra': (-8.5, 195.16), 'ibn_db': (393.41, 193.41), 'ibp_db': (389.91, 195.16)}
+faces={'gnd': (-4.0, -30.09), 'vdd': (-6.0, 291.94), 'vt': (-10.0, 65.59), 'up': (226.4, -14.35), 'dn': (373.92, -14.35), 'ibn_db': (-18.0, 167.78), 'ibp_db': (-20.0, 169.53), 'ibn_ra': (-22.0, 266.07), 'ibp_ra': (-24.0, 267.82)}
 fingers_expect=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 4, 4, 5, 5, 5, 8, 40, 40, 40, 80, 80]
 bias=four ports ibn_ra ibp_ra ibn_db ibp_db (ra 2 uA, db 10 uA; no shared bias leaf)
-caps=ccm and cdm omitted (transistor-only LVS)
+caps=Cccm pg-vr cap_cmim 57.67u (5 pF, in pll_rr_ota_ra); Ccdm vdm-gnd cap_cmim 81.65u (10 pF, in pll_rr_ota_db)
+LEAF_GAP note: Mn space 0.21 um; gap 2.0 um (one 0.56 um wire, 0.72 um pin clearance); drv sits 3.6 um east of mir (two via columns); OTA track band is 20 um at 1.8 um pitch
+shared_ring=pll_cp_ptap Activ+psd+Cont+M1 on facing sides across the 2.0 um gaps; parent M1 stays 0
 dummy_ota=b=1 leaf; step-2 gain b=3 is not a separate leaf; vdmo shorted to vdm
 named_merges=[]
 drc_ok=True

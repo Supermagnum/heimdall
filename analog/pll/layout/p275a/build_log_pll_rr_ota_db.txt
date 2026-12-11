@@ -1,0 +1,29 @@
+  mbn    ibn   ibn   gnd  dx=58.15 dy=49.40 sx=59.53 sy=45.00 gx=55.50 gy=48.48
+  mbp    ibp   ibp   vdd  dx=58.15 dy=69.00 sx=59.53 sy=75.40 gx=62.11 gy=74.48
+  mtn    tn    ibn   gnd  dx=92.15 dy=49.40 sx=93.53 sy=45.00 gx=89.50 gy=48.48
+  mtp    tp    ibp   vdd  dx=92.15 dy=69.00 sx=93.53 sy=75.40 gx=96.11 gy=74.48
+  mn1    a1    inp   tn   dx=126.15 dy=51.40 sx=127.03 sy=45.00 gx=123.50 gy=50.48
+  mpa1   a1    a1    vdd  dx=126.15 dy=69.00 sx=127.53 sy=73.40 gx=130.11 gy=72.48
+  mn2    a2    inn   tn   dx=160.15 dy=51.40 sx=161.03 sy=45.00 gx=157.50 gy=50.48
+  mpa2   a2    a2    vdd  dx=160.15 dy=69.00 sx=161.53 sy=73.40 gx=164.11 gy=72.48
+  mnc2   c2    c2    gnd  dx=194.15 dy=48.40 sx=195.53 sy=45.00 gx=191.50 gy=47.48
+  mpa2o  c2    a2    vdd  dx=194.15 dy=69.00 sx=195.53 sy=73.40 gx=198.11 gy=72.48
+  mnc2o  out   c2    gnd  dx=228.15 dy=48.40 sx=229.53 sy=45.00 gx=225.50 gy=47.48
+  mpa1o  out   a1    vdd  dx=228.15 dy=69.00 sx=229.53 sy=73.40 gx=232.11 gy=72.48
+  mnb1   b1    b1    gnd  dx=262.15 dy=48.40 sx=263.53 sy=45.00 gx=259.50 gy=47.48
+  mp1    b1    inp   tp   dx=262.15 dy=69.00 sx=263.03 sy=79.40 gx=265.61 gy=78.48
+  mnb1o  out   b1    gnd  dx=296.15 dy=48.40 sx=297.53 sy=45.00 gx=293.50 gy=47.48
+  mpd2o  out   d2    vdd  dx=296.15 dy=69.00 sx=297.53 sy=73.40 gx=300.11 gy=72.48
+  mnb2   b2    b2    gnd  dx=330.15 dy=48.40 sx=331.53 sy=45.00 gx=327.50 gy=47.48
+  mp2    b2    inn   tp   dx=330.15 dy=69.00 sx=331.03 sy=79.40 gx=333.61 gy=78.48
+  mnb2o  d2    b2    gnd  dx=364.15 dy=48.40 sx=365.53 sy=45.00 gx=361.50 gy=47.48
+  mpd2   d2    d2    vdd  dx=364.15 dy=69.00 sx=365.53 sy=73.40 gx=368.11 gy=72.48
+  gnd bar y=42.60 tap=(369.50,73.00)
+  tracks 82.80..103.80 rail=107.00
+  miller Ccdm out-gnd 10 pF side=81.650 draw=81.650x81.650 calc=C
+  miller Ccdm out-gnd 10 pF request=81.650 param=81.650 draw=81.650x81.650
+  miller box m5=(396.00,50.60)-(478.85,133.45) drop=(482.85,103.80)
+faces={'ibn': (18.0, 96.8), 'ibp': (18.0, 98.55), 'inp': (18.0, 100.3), 'inn': (18.0, 102.05), 'out': (18.0, 103.8), 'vdd': (214.515, 140.45), 'gnd': (59.53, 34.6)}
+ring outer=(20.00,36.60)-(488.85,138.45)
+bbox=(17.64,34.3;488.9,140.75)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_rr_ota_db.gds bbox=(17.64,34.3;488.9,140.75) area=0.0502 mm2

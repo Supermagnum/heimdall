@@ -1,13 +1,13 @@
-  nna    nmos D=y      G=a      S=gnd    dx=72.15 sx=72.66 dy=53.90 sy=51.00
-  nnb    nmos D=y      G=b      S=gnd    dx=100.15 sx=100.66 dy=53.90 sy=51.00
-  npa    pmos D=x_nm   G=a      S=vdd    dx=72.15 sx=72.66 dy=65.50 sy=69.90
-  npb    pmos D=y      G=b      S=x_nm   dx=100.15 sx=100.66 dy=65.50 sy=69.90
-  gate nna    west  (69.50,52.98) a
-  gate npa    west  (69.50,68.98) a
-  gate nnb    east  (103.24,52.98) b
-  gate npb    east  (103.24,68.98) b
-  nwell (62.30,65.90)-(101.54,74.30)
-  rails vdd_y=72.90 gnd_y=48.00 tap_x=63.50
-faces={'vdd': (63.5, 80.9), 'gnd': (72.66, 40.0), 'a': (53.0, 52.98), 'b': (117.74, 52.98), 'y': (86.37, 40.0)}
-ring outer=(55.00,42.00)-(115.74,78.90)
-wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_nor2.gds bbox=(52.7,39.7;118.04,81.2) area=0.0027 mm2
+  nna    nmos D=y      G=a      S=gnd    dx=8.15 sx=8.66 dy=17.90 sy=15.00
+  nnb    nmos D=y      G=b      S=gnd    dx=14.15 sx=14.66 dy=17.90 sy=15.00
+  npa    pmos D=x_nm   G=a      S=vdd    dx=8.15 sx=8.66 dy=21.50 sy=25.90
+  npb    pmos D=y      G=b      S=x_nm   dx=14.15 sx=14.66 dy=21.50 sy=25.90
+  gate nna    west  (5.50,16.98) a
+  gate npa    west  (5.50,24.98) a
+  gate nnb    east  (17.24,16.98) b
+  gate npb    east  (17.24,24.98) b
+  nwell (3.50,22.05)-(15.20,28.20)
+  rails vdd_y=27.50 gnd_y=13.40 tap_x=4.70
+ring outer=(0.00,10.20)-(21.74,30.70) gap=1.0
+faces={'vdd': (4.7, 31.9), 'gnd': (8.66, 9.0), 'a': (-1.2, 16.98), 'b': (22.94, 16.98), 'y': (11.37, 9.0)}
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_nor2.gds bbox=(-1.5,8.7;23.24,32.2) area=0.0006 mm2

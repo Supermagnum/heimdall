@@ -1,0 +1,24 @@
+* P2.7.5a pll_rr_ota LVS [SCH]
+.subckt pll_rr_ota_ra inp inn out ibn ibp vdd gnd
+Mmbn ibn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mmtn tn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mmn1 a1 inp tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mmn2 a2 inn tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mmpa1 a1 a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpa1o out a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpa2 a2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpa2o c2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmnc2 c2 c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnc2o out c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmbp ibp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mmtp tp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mmp1 b1 inp tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mmp2 b2 inn tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mmnb1 b1 b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnb1o out b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnb2 b2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnb2o d2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmpd2 d2 d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpd2o out d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Cccm out inp cap_cmim w=57.67u l=57.67u m=1
+.ends

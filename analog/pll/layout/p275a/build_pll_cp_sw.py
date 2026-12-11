@@ -36,15 +36,16 @@ class B(LeafBase):
         loc = self.ly.cell(cid).bbox().to_dtype(self.ly.dbu)
         return self._place(cell, cid, cx - 0.5 * loc.width(), y_bot)
 
-    def build(self):
+    def build(self, ring=True):
+        self.ring = ring
         c = self.ly.create_cell(CELL)
         vs12 = self.pcell("via_stack", {
             "b_layer": "Metal1", "t_layer": "Metal2",
             "vn_columns": 1, "vn_rows": 1,
         })
         nog = {"guardRingType": "none"}
-        col_gap = 18.0
-        row_gap = 20.0
+        col_gap = 6.0
+        row_gap = 12.0
 
         mn2 = self.pcell("nmos", {"w": "8.0u", "l": "0.13u", "ng": 5, "m": 1, **nog})
         mn3 = self.pcell("nmos", {"w": "8.0u", "l": "0.13u", "ng": 5, "m": 1, **nog})
@@ -156,12 +157,11 @@ class B(LeafBase):
         core_r = q(max([bb.right for bb in bbs] + gate_xs + [tx]) + 2.0)
         core_b = q(y_nz - 1.5)
         core_t = q(y_vdd + 2.5)
-        ox0, oy0, ox1, oy1, ix0, iy0, ix1, iy1 = self._ptap_ring_m1(
-            c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
-        pin_w = q(ox0 - 2.0)
-        pin_e = q(ox1 + 2.0)
-        pin_n = q(oy1 + 2.0)
-        pin_s = q(oy0 - 2.0)
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=self.ring)
+        ox0, oy0, ox1, oy1 = fr["ox0"], fr["oy0"], fr["ox1"], fr["oy1"]
+        ix0, iy0 = fr["ix0"], fr["iy0"]
+        pin_w, pin_e = fr["pin_w"], fr["pin_e"]
+        pin_n, pin_s = fr["pin_n"], fr["pin_s"]
 
         rt = Route()
         rt.via("vt", h2["dx"], h2["dy"])
@@ -210,7 +210,7 @@ class B(LeafBase):
         rt.v("vdd", tx, y_vdd, pin_n)
 
         gnd_x = q(ox0 + 6.0)
-        gnd_via_y = q(oy0 - 0.75)
+        gnd_via_y = q(oy0 - 0.75) if self.ring else pin_s
         rt.v("gnd", gnd_x, gnd_via_y, pin_s)
         rt.via("gnd", gnd_x, gnd_via_y)
         self._via12(c, vs12, gnd_x, gnd_via_y)

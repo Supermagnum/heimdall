@@ -1,9 +1,9 @@
-  in     nmos D=y      G=a      S=gnd    dx=72.15 sx=72.66 dy=53.90 sy=51.00
-  ip     pmos D=y      G=a      S=vdd    dx=72.15 sx=72.66 dy=65.50 sy=68.90
-  gate in     west  (69.50,52.98) a
-  gate ip     west  (69.50,67.98) a
-  nwell (62.30,65.90)-(73.54,73.30)
-  rails vdd_y=71.90 gnd_y=48.00 tap_x=63.50
-faces={'vdd': (63.5, 79.9), 'gnd': (72.66, 40.0), 'a': (53.0, 52.98), 'y': (89.74, 59.7)}
-ring outer=(55.00,42.00)-(87.74,77.90)
-wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_inv05.gds bbox=(52.7,39.7;90.04,80.2) area=0.0015 mm2
+  in     nmos D=y      G=a      S=gnd    dx=8.15 sx=8.66 dy=17.90 sy=15.00
+  ip     pmos D=y      G=a      S=vdd    dx=8.15 sx=8.66 dy=21.50 sy=24.90
+  gate in     west  (5.50,16.98) a
+  gate ip     west  (5.50,23.98) a
+  nwell (3.50,22.05)-(9.20,27.20)
+  rails vdd_y=26.50 gnd_y=13.40 tap_x=4.70
+ring outer=(0.00,10.20)-(13.20,29.70) gap=1.0
+faces={'vdd': (4.7, 30.9), 'gnd': (8.66, 9.0), 'a': (-1.2, 16.98), 'y': (14.4, 19.7)}
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_pfd_inv05.gds bbox=(-1.5,8.7;14.7,31.2) area=0.0004 mm2

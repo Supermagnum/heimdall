@@ -143,15 +143,18 @@ class B(LeafBase):
         loc = self.ly.cell(cid).bbox().to_dtype(self.ly.dbu)
         return self.place(cell, cid, x_left - loc.left, y_bot - loc.bottom)
 
-    def build(self):
+    def build(self, ring=True):
+        self.ring = ring
         c = self.ly.create_cell(CELL)
         vs12 = self.pcell("via_stack", {
             "b_layer": "Metal1", "t_layer": "Metal2",
             "vn_columns": 1, "vn_rows": 1,
         })
         nog = {"guardRingType": "none"}
-        dev_gap = 24.0
-        row_gap = 40.0
+        dev_gap = 8.0
+        # Three M2 tracks on each side of the bay need ~18 um between
+        # the NMOS drain stubs and the PMOS drain stubs.
+        row_gap = 22.0
 
         mof = self.pcell("nmos", {"w": "6.0u", "l": "2.0u", "ng": 4, "m": 1, **nog})
         mnb = self.pcell("nmos", {"w": "60.0u", "l": "2.0u", "ng": 40, "m": 1, **nog})
@@ -245,12 +248,11 @@ class B(LeafBase):
         core_r = q(max([bb.right for bb in bbs] + gate_xs) + 2.0)
         core_b = q(sy_n - 2.0)
         core_t = q(y_vdd + 3.0)
-        ox0, oy0, ox1, oy1, ix0, iy0, ix1, iy1 = self._ptap_ring_m1(
-            c, core_l, core_b, core_r, core_t, ring=1.0, gap=3.0)
-        pin_w = q(ox0 - 2.0)
-        pin_e = q(ox1 + 2.0)
-        pin_n = q(oy1 + 2.0)
-        pin_s = q(oy0 - 2.0)
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=self.ring)
+        ox0, oy0, ox1, oy1 = fr["ox0"], fr["oy0"], fr["ox1"], fr["oy1"]
+        ix0, iy0, ix1, iy1 = fr["ix0"], fr["iy0"], fr["ix1"], fr["iy1"]
+        pin_w, pin_e = fr["pin_w"], fr["pin_e"]
+        pin_n, pin_s = fr["pin_n"], fr["pin_s"]
 
         rt = Route()
         # Existing Via12 pads. Even-ng source pads are gnd/vdd islands on M2
@@ -303,7 +305,7 @@ class B(LeafBase):
         rt.h("vdd", min(h_mofp["sx"], tx), max(h_mp1["sx"], tx), y_vdd)
 
         gnd_x = q(ox0 + 6.0)
-        gnd_via_y = q(oy0 - 0.75)
+        gnd_via_y = q(oy0 - 0.75) if self.ring else pin_s
         rt.v("gnd", gnd_x, gnd_via_y, pin_s)
         rt.via("gnd", gnd_x, gnd_via_y, connect=True)
         self._via12(c, vs12, gnd_x, gnd_via_y)
