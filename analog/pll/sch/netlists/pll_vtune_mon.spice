@@ -1,0 +1,30 @@
+* P2.7.5a pll_vtune_mon LVS [SCH]
+.subckt pll_vtune_mon vin vlo vhi vlo_out vhi_out tlo thi vdd gnd
+Mlo1 loa losoft tlo vdd sg13_lv_pmos w=8u l=0.5u ng=2
+Mlo2 lob vin tlo vdd sg13_lv_pmos w=8u l=0.5u ng=2
+Mlon1 loa loa gnd gnd sg13_lv_nmos w=1u l=2u ng=1
+Mlon2 lob loa gnd gnd sg13_lv_nmos w=1u l=2u ng=1
+Mloip lox lob vdd vdd sg13_lv_pmos w=0.5u l=0.13u ng=1
+Mloin lox lob gnd gnd sg13_lv_nmos w=1.5u l=0.13u ng=1
+Mlobp vlo_out lox vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mlobn vlo_out lox gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mhi1 hia hivin thi gnd sg13_lv_nmos w=4u l=0.5u ng=2
+Mhi2 hib hithd thi gnd sg13_lv_nmos w=4u l=0.5u ng=2
+Mhip1 hia hia vdd vdd sg13_lv_pmos w=2u l=2u ng=1
+Mhip2 hib hia vdd vdd sg13_lv_pmos w=2u l=2u ng=1
+Mhiip hix hib vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mhiin hix hib gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mhibp vhi_out hix vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mhibn vhi_out hix gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Mhifbp hifb vhi_out vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1
+Mhifbn hifb vhi_out gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1
+Rlos losoft vlo gnd rhigh w=0.5u l=28.19u ps=0u b=0 m=1
+Rlof losoft vlo_out gnd rhigh w=0.5u l=21.945u ps=0.18u b=32 m=1
+Rhiv1 vin hivin gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Rhiv2 hivin gnd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Rhit1 vhi hithd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Rhit2 hithd gnd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+Rhif hithd hifb gnd rhigh w=0.5u l=36.61u ps=0.18u b=48 m=1
+Clox lox gnd cap_cmim w=3.59u l=3.59u m=1
+Chout vhi_out gnd cap_cmim w=3.59u l=3.59u m=1
+.ends

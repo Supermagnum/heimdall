@@ -1,0 +1,57 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+NETGEN pll_lf
+Reading netlist file /foss/designs/analog/pll/layout/p275a/out/pll_lf_netgen.spice for /foss/designs/analog/pll/layout/p275a/out/pll_lf_netgen.spice pll_lf
+Call to undefined subcircuit sg13_moscap_n
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_moscap_p
+Creating placeholder cell definition.
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Reading netlist file /foss/designs/analog/pll/layout/p275a/out/pll_lf_extracted_netgen.cir for /foss/designs/analog/pll/layout/p275a/out/pll_lf_extracted_netgen.cir pll_lf
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_moscap_n
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_moscap_p
+Creating placeholder cell definition.
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+No property area found for device cap_cmim
+No property area found for device cap_cmim
+Model rhigh pin 1 == 2
+Model rhigh pin 1 == 2
+No property ic found for device cap_cmim
+No property ic found for device cap_cmim
+Comparison output logged to file /foss/designs/analog/pll/layout/p275a/out/netgen_pll_lf.json
+Logging to file "/foss/designs/analog/pll/layout/p275a/out/netgen_pll_lf.json" enabled
+Circuit sg13_moscap_n contains no devices.
+Circuit sg13_moscap_p contains no devices.
+Circuit rhigh contains no devices.
+
+Contents of circuit 1:  Circuit: 'pll_lf'
+Circuit pll_lf contains 75 device instances.
+  Class: sg13_moscap_n         instances:  36
+  Class: sg13_moscap_p         instances:  36
+  Class: rhigh                 instances:   2
+  Class: cap_cmim              instances:   1
+Circuit contains 5 nets.
+Contents of circuit 2:  Circuit: 'pll_lf'
+Circuit pll_lf contains 75 device instances.
+  Class: sg13_moscap_n         instances:  36
+  Class: sg13_moscap_p         instances:  36
+  Class: rhigh                 instances:   2
+  Class: cap_cmim              instances:   1
+Circuit contains 5 nets.
+
+Circuit 1 contains 75 devices, Circuit 2 contains 75 devices.
+Circuit 1 contains 5 nets,    Circuit 2 contains 5 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/foss/designs/analog/pll/layout/p275a/out/netgen_pll_lf.json" disabled
+LVS Done.

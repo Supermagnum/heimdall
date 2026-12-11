@@ -1,0 +1,40 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_vtune_mon.sch
+**.subckt pll_vtune_mon vin vlo vhi vlo_out vhi_out tlo thi vdd gnd
+*.iopin vin
+*.iopin vlo
+*.iopin vhi
+*.iopin vlo_out
+*.iopin vhi_out
+*.iopin tlo
+*.iopin thi
+*.iopin vdd
+*.iopin gnd
+Xlo1 loa losoft tlo vdd sg13_lv_pmos w=8u l=0.5u ng=2 m=1 mm_ok=1
+Xlo2 lob vin tlo vdd sg13_lv_pmos w=8u l=0.5u ng=2 m=1 mm_ok=1
+Xlon1 loa loa gnd gnd sg13_lv_nmos w=1u l=2u ng=1 m=1 mm_ok=1
+Xlon2 lob loa gnd gnd sg13_lv_nmos w=1u l=2u ng=1 m=1 mm_ok=1
+Xloip lox lob vdd vdd sg13_lv_pmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xloin lox lob gnd gnd sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1 mm_ok=1
+Xlobp vlo_out lox vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xlobn vlo_out lox gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xhi1 hia hivin thi gnd sg13_lv_nmos w=4u l=0.5u ng=2 m=1 mm_ok=1
+Xhi2 hib hithd thi gnd sg13_lv_nmos w=4u l=0.5u ng=2 m=1 mm_ok=1
+Xhip1 hia hia vdd vdd sg13_lv_pmos w=2u l=2u ng=1 m=1 mm_ok=1
+Xhip2 hib hia vdd vdd sg13_lv_pmos w=2u l=2u ng=1 m=1 mm_ok=1
+Xhiip hix hib vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xhiin hix hib gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xhibp vhi_out hix vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xhibn vhi_out hix gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xhifbp hifb vhi_out vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xhifbn hifb vhi_out gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xlos losoft vlo gnd rhigh w=5.000000e-07 l=2.819000e-05 m=1 b=0 mm_ok=1
+Xlof losoft vlo_out gnd rhigh w=5.000000e-07 l=2.194500e-05 m=1 b=32 mm_ok=1
+Xhiv1 vin hivin gnd rhigh w=5.000000e-07 l=7.066000e-05 m=1 b=0 mm_ok=1
+Xhiv2 hivin gnd gnd rhigh w=5.000000e-07 l=7.066000e-05 m=1 b=0 mm_ok=1
+Xhit1 vhi hithd gnd rhigh w=5.000000e-07 l=7.066000e-05 m=1 b=0 mm_ok=1
+Xhit2 hithd gnd gnd rhigh w=5.000000e-07 l=7.066000e-05 m=1 b=0 mm_ok=1
+Xhif hithd hifb gnd rhigh w=5.000000e-07 l=3.661000e-05 m=1 b=48 mm_ok=1
+Xlox lox gnd cap_cmim w=3.590000e-06 l=3.590000e-06 m=1 mm_ok=1
+Xhout vhi_out gnd cap_cmim w=3.590000e-06 l=3.590000e-06 m=1 mm_ok=1
+**.ends
+.end

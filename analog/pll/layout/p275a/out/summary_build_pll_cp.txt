@@ -13,7 +13,7 @@ bias=four ports ibn_ra ibp_ra ibn_db ibp_db (ra 2 uA, db 10 uA; no shared bias l
 caps=Cccm pg-vr cap_cmim 57.67u (5 pF, in pll_rr_ota_ra); Ccdm vdm-gnd cap_cmim 81.65u (10 pF, in pll_rr_ota_db)
 LEAF_GAP note: Mn space 0.21 um; gap 2.0 um (one 0.56 um wire, 0.72 um pin clearance); drv sits 3.6 um east of mir (two via columns); OTA track band is 20 um at 1.8 um pitch
 shared_ring=pll_cp_ptap Activ+psd+Cont+M1 on facing sides across the 2.0 um gaps; parent M1 stays 0
-dummy_ota=b=1 leaf; step-2 gain b=3 is not a separate leaf; vdmo shorted to vdm
+dummy_ota=b=3; layout matched step-2 b=3; vdmo shorted to vdm
 named_merges=[]
 drc_ok=True
 klayout_ok=True

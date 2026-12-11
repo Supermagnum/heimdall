@@ -1,0 +1,13 @@
+* pll_hold [SCH]
+.subckt pll_hold n1 n2 hold vdd gnd
+Mhin holdb hold gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1
+Mhip holdb hold vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mh1n n1 hold vmid gnd sg13_lv_nmos w=10u l=0.13u ng=1
+Mh1p n1 holdb vmid vdd sg13_lv_pmos w=19.98u l=0.13u ng=3
+Mh2n n2 hold vmid gnd sg13_lv_nmos w=10u l=0.13u ng=1
+Mh2p n2 holdb vmid vdd sg13_lv_pmos w=19.98u l=0.13u ng=3
+Mmdt xdt holdb vdd vdd sg13_lv_pmos w=10u l=0.13u ng=1
+Mmdb xdb hold gnd gnd sg13_lv_nmos w=5u l=0.13u ng=1
+Rrd1 xdt vmid gnd rhigh w=6.8u l=5.080u ps=0u b=0 m=1
+Rrd2 vmid xdb gnd rhigh w=6.8u l=5.080u ps=0u b=0 m=1
+.ends

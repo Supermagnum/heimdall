@@ -1412,12 +1412,16 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   shared gnd rings between neighbouring leaves; CP and PFD compacted; die re-totalled.
 - OTA Miller capacitors (ccm, cdm) are drawn and checked in LVS, not omitted.
 
+## 2026-12-11 — Dummy OTA layout matched step-2 b=3
+- Dummy OTA output mirrors match step-2 `rr_ota("db", ..., b=3)`: mpa1o w=6, mnc2o w=3, mnb1o w=3, mpd2o w=6 (l unchanged, ng=1). Replica stays b=1. Layout matched step-2 b=3.
+- `pll_rr_ota_db` and full `pll_cp` re-proved: DRC, KLayout LVS, netgen, fingers pass. CP area stays 0.1309 mm² [GDS].
+- Hold leaf proved (0.0067 mm²). Wide TG PMOS is ng=3, W=19.98 µm (pcell max finger 10 µm, grid snap). Start-up pull-up l=20 µm is two series l=10 µm devices (pcell max L). Bias leaf proved at 0.0785 mm² (37 MOS, DAC included).
+
 ## 2026-12-11 — PLL compacted
 - pll_cp 0.1309 mm² (incl. Miller caps Cccm 5 pF, Ccdm 10 pF, both in LVS) and pll_pfd 0.0098 mm² after compaction (leaf gap
   2 µm, shared p+ rings): DRC, KLayout LVS, netgen, fingers pass [GDS / TOOL]. Die ≈ 5.55 mm², margin ≈ 11.2 % [GDS / HAND].
 - Remaining PLL blocks use the compact method from the start.
-- Dummy OTA: schematic, layout and the step-2 simulation agree on b (layout to b = 3, or schematic to b = 1 with the affected
-  charge-pump check re-run).
+- Dummy OTA resolved: layout matched step-2 b=3 (see the entry above).
 
 ## 2026-12-10 — Divider supply star; P2.7.4d before parent LVS
 - Divider supply star from VR_LO: IR worst 16.5 mV (VHF vdv), domain minimum 1.2312 V at ss / 125 °C (V_LO 1.2415 V, TM2

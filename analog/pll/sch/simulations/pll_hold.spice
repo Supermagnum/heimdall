@@ -1,0 +1,19 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_hold.sch
+**.subckt pll_hold n1 n2 hold vdd gnd
+*.iopin n1
+*.iopin n2
+*.iopin hold
+*.iopin vdd
+*.iopin gnd
+Xhin holdb hold gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xhip holdb hold vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xh1n n1 hold vmid gnd sg13_lv_nmos w=10u l=0.13u ng=1 m=1 mm_ok=1
+Xh1p n1 holdb vmid vdd sg13_lv_pmos w=19.98u l=0.13u ng=3 m=1 mm_ok=1
+Xh2n n2 hold vmid gnd sg13_lv_nmos w=10u l=0.13u ng=1 m=1 mm_ok=1
+Xh2p n2 holdb vmid vdd sg13_lv_pmos w=19.98u l=0.13u ng=3 m=1 mm_ok=1
+Xmdt xdt holdb vdd vdd sg13_lv_pmos w=10u l=0.13u ng=1 m=1 mm_ok=1
+Xmdb xdb hold gnd gnd sg13_lv_nmos w=5u l=0.13u ng=1 m=1 mm_ok=1
+Xrd1 xdt vmid gnd rhigh w=6.800000e-06 l=5.080000e-06 m=1 b=0 mm_ok=1
+Xrd2 vmid xdb gnd rhigh w=6.800000e-06 l=5.080000e-06 m=1 b=0 mm_ok=1
+**.ends
+.end

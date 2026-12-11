@@ -1,0 +1,16 @@
+  hin      nmos ng=1   D=holdb    G=hold     S=gnd      dx=20.15 sx=20.66 gx=17.50
+  h1n      nmos ng=1   D=n1       G=hold     S=vmid     dx=28.96 sx=29.47 gx=26.31
+  h2n      nmos ng=1   D=n2       G=hold     S=vmid     dx=37.77 sx=38.28 gx=35.12
+  mdb      nmos ng=1   D=xdb      G=hold     S=gnd      dx=46.58 sx=47.09 gx=43.93
+  hip      pmos ng=1   D=holdb    G=hold     S=vdd      dx=61.70 sx=62.21 gx=64.79
+  h1p      pmos ng=3   D=n1       G=holdb    S=vmid     dx=71.64 sx=72.15 gx=75.24
+  h2p      pmos ng=3   D=n2       G=holdb    S=vmid     dx=82.09 sx=82.60 gx=85.69
+  mdt      pmos ng=1   D=xdt      G=holdb    S=vdd      dx=92.03 sx=92.54 gx=95.12
+  rails gnd_y=20.58 tap=(96.62, 29.31)
+  tracks 7 from 39.71
+  Rrd1 xdt-vmid 1000 Ohm l=5.000u
+  Rrd2 vmid-xdb 1000 Ohm l=5.000u
+ring outer=(0.00,14.58)-(133.40,59.01)
+faces={'n1': (-2.0, 39.71), 'n2': (-2.0, 41.71), 'hold': (-2.0, 43.71), 'vdd': (79.415, 61.01), 'gnd': (20.66, 12.58)}
+bbox=(-2.3,12.28;133.45,61.31)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_hold.gds bbox=(-2.3,12.28;133.45,61.31) area=0.0067 mm2

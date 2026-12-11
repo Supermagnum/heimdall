@@ -374,25 +374,26 @@ true-phase C match **1.14511 mm²** [GDS] (was 1.07900). Divider row
 | **Total** | **≈ 5.41** | |
 | vs 2.5×2.5 = 6.25 | fill **≈ 86.5 %**, margin **≈ 13.5 %** | **TIGHT** (< 15 %) |
 
-**P2.7.5 compact + Miller re-total (2026-12-11) [GDS/HAND]:** `pll_cp`
-**0.1309** + `pll_pfd` **0.0098** = **0.1407** [GDS]; remaining PLL
-(bias/hold/window/monitor + LF ≈ 0.062) **≈ 0.13** [HAND] → PLL+LF
-**≈ 0.27**. Detail: same `summary_p275a_die_retotal.txt`.
+**P2.7.5 compact + Miller re-total (2026-12-11) [GDS/HAND]:** superseded below
+after bias/hold/window/monitor/LF GDS.
+
+**P2.7.5 full analog re-total (2026-12-11) [GDS]:** PLL sum **0.4070 mm²**
+(CP 0.1309 + PFD 0.0098 + hold 0.0067 + bias 0.0785 + window 0.0289 +
+monitor 0.0326 + LF 0.1196). Detail: `summary_p275a_die_retotal.txt`.
 
 | Block | Area (mm²) | Tag |
 |---|---:|---|
 | VCO island | **0.4624** | [GDS] |
 | lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
-| PLL + LF | **≈ 0.27** | [GDS]+[HAND] |
+| PLL + LF | **0.407** | [GDS] |
 | RX | **0.90** | [HAND] |
 | TX | **0.65** | [HAND] |
 | VR_LO | **0.1778** | [GDS] |
 | phase1l | **0.340** | [SCH] |
 | Pad ring / ESD | **0.55** | [HAND] |
-| **Sum** | **≈ 4.83** | |
-| Routing / spacing (~15 %) | **≈ 0.72** | [HAND] |
-| **Total** | **≈ 5.55** | |
-| vs 2.5×2.5 = 6.25 | fill **≈ 88.8 %**, margin **≈ 11.2 %** | **TIGHT** |
+| **Sum** | **≈ 4.967** | |
+| Routing / spacing (~15 %) | **≈ 0.745** | [HAND] |
+| **Total** | **≈ 5.712** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 91.4 %**, margin **≈ 8.6 %** | **UNDER ≈ 10 % trigger** |
 
-Margin ≈ 11.2 % still above the ≈ 10 % trigger (divider reserve first).
-Further PLL blocks keep LEAF_GAP **2 µm** and shared rings.
+First spend: divider compaction reserve (≈ 0.6 mm²).

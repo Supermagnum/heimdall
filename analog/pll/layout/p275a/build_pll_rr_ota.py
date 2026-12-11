@@ -9,8 +9,11 @@ Face pins are M2.
 Ports: inp inn out ibn ibp vdd gnd.
 
 Variants (Miller, decisions 2026-12-11):
-  pll_rr_ota_ra  Cccm 5 pF series, out–inp (M5=inp, TM1=out)
-  pll_rr_ota_db  Ccdm 10 pF, out–gnd (M5=gnd, TM1=out)
+  pll_rr_ota_ra  Cccm 5 pF series, out–inp (M5=inp, TM1=out), b=1
+  pll_rr_ota_db  Ccdm 10 pF, out–gnd (M5=gnd, TM1=out), b=3
+
+Dummy output mirrors match step-2 rr_ota("db", ..., b=3): only mpa1o,
+mnc2o, mnb1o and mpd2o scale (w ×3, l and ng unchanged). Replica stays b=1.
 
 cmim density 1.5 fF/µm². Side = sqrt(C_fF/1.5): 5 pF → 57.735 µm,
 10 pF → 81.650 µm. PDK Cmax on one cmim is 8 pF; the 10 pF device is
@@ -27,8 +30,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
-SCH = os.path.abspath(os.path.join(
-    HERE, "..", "..", "sch", "netlists", "pll_rr_ota.spice"))
 sys.path.insert(0, HERE)
 from build_pll_cp_mir import Route, metal_gap, q  # noqa: E402
 from pll_leaf_common import LeafBase, pya  # noqa: E402
@@ -56,6 +57,25 @@ COLS = [
     ("mnb2", 1, 1.0, "b2", "b2", "gnd", "mp2", 8, 0.5, "b2", "inn", "tp"),
     ("mnb2o", 1, 1.0, "d2", "b2", "gnd", "mpd2", 2, 1.0, "d2", "d2", "vdd"),
 ]
+# Step-2 ninth run: dummy mirror gain b=3 on the four output devices only.
+DB_OUT_W = {"mpa1o": 6.0, "mnc2o": 3.0, "mnb1o": 3.0, "mpd2o": 6.0}
+
+
+def cols_scaled(scale):
+    """Copy COLS, replacing widths named in scale. l and ng stay put."""
+    if not scale:
+        return list(COLS)
+    out = []
+    for spec in COLS:
+        spec = list(spec)
+        if spec[0] in scale:
+            spec[1] = scale[spec[0]]
+        if spec[6] in scale:
+            spec[7] = scale[spec[6]]
+        out.append(tuple(spec))
+    return out
+
+
 SIGS = ["tn", "tp", "a1", "a2", "b1", "b2", "c2", "d2",
         "ibn", "ibp", "inp", "inn", "out"]
 
@@ -117,11 +137,14 @@ def _mim_draw(ly, cid, trans):
 
 
 class B(LeafBase):
-    """Transistor OTA. Subclasses set cell_name and miller."""
+    """Transistor OTA. Subclasses set cell_name, miller, and cols."""
 
     cell_name = CELL
+    sch_leaf = CELL
+    b_out = 1
     # ("series", fF) out–inp, or ("gnd", fF) out–gnd. None = transistors only.
     miller = None
+    cols = COLS
 
     def __init__(self):
         super().__init__()
@@ -248,7 +271,7 @@ class B(LeafBase):
             "vn_columns": 2, "vn_rows": 2,
         })
         dev = {}
-        for i, spec in enumerate(COLS):
+        for i, spec in enumerate(self.cols):
             x = q(X0 + i * PITCH)
             nn, nw, nl, nd, ng, ns, pn, pw, pl, pd, pg, ps = spec
             dev[nn] = self._place(
@@ -305,7 +328,7 @@ class B(LeafBase):
                  f"rail={self._y_rail:.2f}")
 
         pairs = []
-        for spec in COLS:
+        for spec in self.cols:
             pairs.append((dev[spec[0]], dev[spec[6]]))
         for n, p in pairs:
             self._column(n, p)
@@ -535,7 +558,7 @@ class B(LeafBase):
         x_vdd = q(0.5 * (min(xs) + max(xs)))
 
         core_l = q(min(X_EDGE - 2.0, X0 - 6.0))
-        core_r = q(X0 + (len(COLS) - 1) * PITCH + 8.0)
+        core_r = q(X0 + (len(self.cols) - 1) * PITCH + 8.0)
         core_b = q(self._y_gnd - 2.0)
         core_t = q(self._y_rail + 2.0)
         core_l, core_b, core_r, core_t = self._miller_cap(
@@ -584,25 +607,34 @@ class Bra(B):
 
 
 class Bdb(B):
-    """Dummy OTA: 10 pF from out to gnd."""
+    """Dummy OTA: b=3 output mirrors, 10 pF from out to gnd.
+
+    Layout matched step-2 b=3 (mpa1o/mpd2o w=6, mnc2o/mnb1o w=3).
+    """
 
     cell_name = "pll_rr_ota_db"
+    sch_leaf = "pll_rr_ota_db"
+    b_out = 3
     miller = ("gnd", CDM_FF)
+    cols = cols_scaled(DB_OUT_W)
+
+
+def _sch_path(b):
+    return os.path.abspath(os.path.join(
+        HERE, "..", "..", "sch", "netlists", f"{b.sch_leaf}.spice"))
 
 
 def _write_spice(b):
     name = b.cell_name
-    body = open(SCH).read()
+    sch = _sch_path(b)
+    body = open(sch).read()
     if ".ends" not in body:
-        raise RuntimeError(f"no .ends in {SCH}")
+        raise RuntimeError(f"no .ends in {sch}")
+    if f".subckt {name} " not in body:
+        body = body.replace(
+            f".subckt {CELL} ", f".subckt {name} ", 1)
     if b.cap_spice:
-        # Rename the subckt so the variant LVS top matches the GDS cell.
-        body = body.replace(
-            f".subckt {CELL} ", f".subckt {name} ", 1)
         body = body.replace(".ends", b.cap_spice + ".ends", 1)
-    elif name != CELL:
-        body = body.replace(
-            f".subckt {CELL} ", f".subckt {name} ", 1)
     path = os.path.join(OUT, f"{name}.spice")
     open(path, "w").write(body)
     return path
@@ -615,7 +647,9 @@ def build_one(cls, prove):
     gds, area, bb = b.write_cell(b.cell_name, cid)
     open(os.path.join(OUT, f"summary_build_{b.cell_name}.txt"), "w").write(
         f"gds={gds}\narea_mm2={area:.4f}\nbbox={bb}\nfaces={b.faces}\n"
-        f"cap={b.cap_spice.strip()}\n")
+        f"cap={b.cap_spice.strip()}\n"
+        f"b_out={b.b_out}\n"
+        f"layout_matched_step2_b={b.b_out}\n")
     open(os.path.join(HERE, f"build_log_{b.cell_name}.txt"), "w").write(
         "\n".join(b.log) + "\n")
     if not prove:

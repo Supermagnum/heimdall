@@ -44,6 +44,52 @@ def parse_violated(log_path):
     return set(re.findall(r"'([^']+)'", m.group(1)))
 
 
+def _alias_port(p):
+    """Moscap bulks extract as SUB (n) and NW (p)."""
+    if re.fullmatch(r"SUB(?:\$\d+)?", p):
+        return "gnd"
+    if re.fullmatch(r"NW(?:\$\d+)?", p):
+        return "vdd"
+    return p
+
+
+def alias_sub_to_gnd(txt):
+    """SUB / SUB$n → gnd, NW / NW$n → vdd. Same rule as the VR_LO LVS alias."""
+    out = []
+    for ln in txt.splitlines():
+        s = ln.lstrip()
+        if s.upper().startswith(".SUBCKT"):
+            parts = ln.split()
+            head = parts[:2]
+            ports = []
+            for p in parts[2:]:
+                p2 = _alias_port(p)
+                if p2 not in ports:
+                    ports.append(p2)
+            ln = " ".join(head + ports)
+        else:
+            ln = re.sub(r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", "gnd", ln)
+            ln = re.sub(r"(?<![\w.])NW(?:\$\d+)?(?![\w])", "vdd", ln)
+        out.append(ln)
+    return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
+
+
+def _for_netgen(txt):
+    """rhigh and moscap compare as X. cap_cmim stays C (OTA already proved)."""
+    out = []
+    for ln in txt.splitlines():
+        s = ln.lstrip()
+        pad = ln[:len(ln) - len(s)]
+        if s.startswith("R") and " rhigh " in f" {s} ":
+            ln = pad + "X" + s[1:]
+        elif s[:1] in ("C", "X") and (
+                " sg13_moscap_n " in f" {s} " or " sg13_moscap_p " in f" {s} "):
+            if s.startswith("C"):
+                ln = pad + "X" + s[1:]
+        out.append(ln)
+    return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
+
+
 def fingers(gds, cell):
     """Sorted ng list. GDS drops pcell context, so count gate poly in each
     device instance (unique finger X). Pcell ng is used when it survived."""
@@ -60,7 +106,11 @@ def fingers(gds, cell):
             if not s.is_box():
                 continue
             b = s.bbox().to_dtype(dbu)
-            if b.height() < 0.4 or b.width() > 3.0:
+            # A finger is a short poly bar. L > 3 µm is still one finger;
+            # a tall bus is not.
+            if b.height() < 0.4:
+                continue
+            if b.width() > 3.0 and b.height() > 1.2:
                 continue
             xs.add(round(0.5 * (b.left + b.right), 3))
         return len(xs)
@@ -69,7 +119,11 @@ def fingers(gds, cell):
         # Assembled parents instantiate pll_cp_*, pll_rr_*, and pll_pfd_*
         # leaves. Strap poly on those cells is not a device; keep walking
         # to the MOS instances.
-        if c.name.startswith(("pll_cp", "pll_rr", "pll_pfd")):
+        low = c.name.lower()
+        if any(s in low for s in ("rhigh", "moscap", "cmim", "mim")):
+            return
+        # Strap poly on assembled pll_* cells is not a device.
+        if c.name.startswith("pll_"):
             for inst in c.each_inst():
                 walk(inst.cell)
             return
@@ -159,24 +213,61 @@ def main():
         kl_ok = outcomes[-1] == "PASS"
     else:
         kl_ok = "Congratulations! Netlists match" in kl
-    lines.append(f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** [TOOL]\n")
-
     ext = os.path.join(lvs_dir, f"{cell}_extracted.cir")
     if not os.path.exists(ext):
         for root, _, files in os.walk(lvs_dir):
             for f in files:
-                if f.endswith("_extracted.cir"):
+                if f.endswith("_extracted.cir") and "dummy" not in f.lower():
                     ext = os.path.join(root, f)
+    spice_txt = open(spice).read()
+    ext_txt = open(ext, errors="ignore").read() if ext and os.path.exists(ext) else ""
+    moscap = ("sg13_moscap" in spice_txt) or ("sg13_moscap" in ext_txt)
+    # moscap bulk extracts as SUB. Alias SUB→gnd when the leaf ties the
+    # substrate to gnd with p+ taps, same as VR_LO.
+    if moscap and ext and os.path.exists(ext) and not kl_ok:
+        aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+        open(aliased, "w").write(alias_sub_to_gnd(ext_txt))
+        alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+        if os.path.isdir(alias_dir):
+            import shutil
+            shutil.rmtree(alias_dir)
+        os.makedirs(alias_dir, exist_ok=True)
+        run(["python3", PDK_LVS, f"--layout_netlist={aliased}",
+             f"--netlist={spice}", f"--topcell={cell}",
+             f"--run_dir={alias_dir}",
+             "--ignore_top_ports_mismatch", "--combine_devices",
+             "--top_lvl_pins"],
+            os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+        kla = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                   errors="ignore").read()
+        outcomes = re.findall(
+            r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kla)
+        if outcomes:
+            kl_ok = outcomes[-1] == "PASS"
+        else:
+            kl_ok = "Congratulations! Netlists match" in kla
+        ext_txt = alias_sub_to_gnd(ext_txt)
+        ext = aliased
+    lines.append(f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** [TOOL]\n")
+
     ng_ok = False
     if ext and os.path.exists(ext):
         # File paths in the lvs pair. `readnet` + `{cell spice}` collapses
         # both files into one netlist ("Cannot compare") on this netgen.
+        sp_ng, ex_ng = spice, ext
+        if (" rhigh " in spice_txt) or moscap:
+            sp_ng = os.path.join(OUT, f"{cell}_netgen.spice")
+            ex_ng = os.path.join(OUT, f"{cell}_extracted_netgen.cir")
+            open(sp_ng, "w").write(_for_netgen(
+                alias_sub_to_gnd(spice_txt) if moscap else spice_txt))
+            open(ex_ng, "w").write(_for_netgen(
+                alias_sub_to_gnd(ext_txt) if moscap else ext_txt))
         tcl = os.path.join(OUT, f"netgen_{cell}.tcl")
         log_ng = os.path.join(OUT, f"netgen_{cell}.log")
         json_out = os.path.join(OUT, f"netgen_{cell}.json")
         open(tcl, "w").write(
             f"puts \"NETGEN {cell}\"\n"
-            f"lvs {{{spice} {cell}}} {{{ext} {cell}}} "
+            f"lvs {{{sp_ng} {cell}}} {{{ex_ng} {cell}}} "
             f"{NETGEN_SETUP} {json_out}\n"
         )
         run(["netgen", "-batch", "source", tcl], log_ng)

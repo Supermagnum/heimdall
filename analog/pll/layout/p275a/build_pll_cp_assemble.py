@@ -19,8 +19,8 @@ pll_cp_drv and two pll_rr_ota instances (replica ra, dummy db) into the
 same top cell. Bias is four top ports (ibn_ra ibp_ra ibn_db ibp_db): the
 step-2 tails differ (ra 2 uA, db 10 uA) and there is no shared bias leaf.
 Miller ccm (5 pF, pg–vr) is the replica OTA's out–inp cap. cdm (10 pF,
-vdm–gnd) is the dummy OTA's out–gnd cap. The dummy is the b=1 leaf
-(step-2 gain b=3 is not a separate leaf); its out pin is tied to vdm.
+vdm–gnd) is the dummy OTA's out–gnd cap. The dummy leaf is b=3
+(layout matched step-2); its out pin is tied to vdm. Replica stays b=1.
 
 Floorplan, nz Y-aligned so the mir/sw nz faces meet across the gap::
 
@@ -693,7 +693,9 @@ def _full_spice():
 
     Bias ports are separate (ibn_ra/ibp_ra and ibn_db/ibp_db). Step-2 tails
     differ (ra 2 uA, db 10 uA) and there is no shared bias leaf yet.
-    Dummy out is tied to vdm (vdmo short). Both OTAs are the b=1 leaf.
+    Dummy out is tied to vdm (vdmo short). Replica is b=1. Dummy output
+    mirrors are b=3 (layout matched step-2): mpa1o/mpd2o w=6u,
+    mnc2o/mnb1o w=3u, l and ng unchanged.
     Cccm is the replica Miller (out–inp, drawn MIM 57.67 µm, 5 pF).
     Ccdm is the dummy load (out–gnd, drawn MIM 81.65 µm, 10 pF).
     KLayout measures the MIM draw (layer 36), not the pcell w parameter.
@@ -713,7 +715,7 @@ def _full_spice():
                      drv_map, "drv_")
     ra = _remap_mos(_mos_lines(os.path.join(SCH_DIR, "pll_rr_ota.spice")),
                     ra_map, "ra_")
-    db = _remap_mos(_mos_lines(os.path.join(SCH_DIR, "pll_rr_ota.spice")),
+    db = _remap_mos(_mos_lines(os.path.join(SCH_DIR, "pll_rr_ota_db.spice")),
                     db_map, "db_")
     body = core + drv + ra + db
     if len(body) != 69:
@@ -723,7 +725,8 @@ def _full_spice():
         raise RuntimeError(f"spice ng {ngs} != {FULL_NG}")
     text = (
         "* pll_cp full: mir+sw+ref + pll_cp_drv + pll_rr_ota_ra + pll_rr_ota_db [SCH]\n"
-        "* bias: four ports (ra 2 uA, db 10 uA). dummy b=1 leaf, out shorted to vdm.\n"
+        "* bias: four ports (ra 2 uA, db 10 uA). dummy b=3, out shorted to vdm.\n"
+        "* layout matched step-2 b=3 (mpa1o/mpd2o w=6u, mnc2o/mnb1o w=3u).\n"
         "* Cccm 5 pF Miller pg–vr (replica out–inp). Ccdm 10 pF vdm–gnd.\n"
         "* w/l are the drawn MIM (layer 36), which LVS extracts.\n"
         ".subckt pll_cp up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db\n"
@@ -818,8 +821,7 @@ def main():
         f"OTA track band is 20 um at 1.8 um pitch\n"
         f"shared_ring=pll_cp_ptap Activ+psd+Cont+M1 on facing sides "
         f"across the {LEAF_GAP_UM} um gaps; parent M1 stays 0\n"
-        f"dummy_ota=b=1 leaf; step-2 gain b=3 is not a separate leaf; "
-        f"vdmo shorted to vdm\n"
+        f"dummy_ota=b=3; layout matched step-2 b=3; vdmo shorted to vdm\n"
         f"named_merges={merges}\n"
         f"drc_ok={drc_ok}\nklayout_ok={kl_ok}\nnetgen_ok={ng_ok}\n"
         f"fingers_ok={f_ok}\n"

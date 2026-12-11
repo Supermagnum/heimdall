@@ -53,6 +53,35 @@ def write_leaf(name, ports, devices, title):
     return name, len(devices), len(ports)
 
 
+def ota_devices(b_out):
+    """Step-2 rr_ota. b_out scales only mpa1o, mnc2o, mnb1o, mpd2o."""
+    def bw(w):
+        return w * b_out
+
+    return [
+        ("mbn", "nmos", "ibn", "ibn", "gnd", "gnd", 2.0, 1.0, 1),
+        ("mtn", "nmos", "tn", "ibn", "gnd", "gnd", 2.0, 1.0, 1),
+        ("mn1", "nmos", "a1", "inp", "tn", "gnd", 4.0, 0.5, 1),
+        ("mn2", "nmos", "a2", "inn", "tn", "gnd", 4.0, 0.5, 1),
+        ("mpa1", "pmos", "a1", "a1", "vdd", "vdd", 2.0, 1.0, 1),
+        ("mpa1o", "pmos", "out", "a1", "vdd", "vdd", bw(2.0), 1.0, 1),
+        ("mpa2", "pmos", "a2", "a2", "vdd", "vdd", 2.0, 1.0, 1),
+        ("mpa2o", "pmos", "c2", "a2", "vdd", "vdd", 2.0, 1.0, 1),
+        ("mnc2", "nmos", "c2", "c2", "gnd", "gnd", 1.0, 1.0, 1),
+        ("mnc2o", "nmos", "out", "c2", "gnd", "gnd", bw(1.0), 1.0, 1),
+        ("mbp", "pmos", "ibp", "ibp", "vdd", "vdd", 4.0, 1.0, 1),
+        ("mtp", "pmos", "tp", "ibp", "vdd", "vdd", 4.0, 1.0, 1),
+        ("mp1", "pmos", "b1", "inp", "tp", "vdd", 8.0, 0.5, 1),
+        ("mp2", "pmos", "b2", "inn", "tp", "vdd", 8.0, 0.5, 1),
+        ("mnb1", "nmos", "b1", "b1", "gnd", "gnd", 1.0, 1.0, 1),
+        ("mnb1o", "nmos", "out", "b1", "gnd", "gnd", bw(1.0), 1.0, 1),
+        ("mnb2", "nmos", "b2", "b2", "gnd", "gnd", 1.0, 1.0, 1),
+        ("mnb2o", "nmos", "d2", "b2", "gnd", "gnd", 1.0, 1.0, 1),
+        ("mpd2", "pmos", "d2", "d2", "vdd", "vdd", 2.0, 1.0, 1),
+        ("mpd2o", "pmos", "out", "d2", "vdd", "vdd", bw(2.0), 1.0, 1),
+    ]
+
+
 def main():
     u = 100e-6 / 25e-6  # 4.0 at I_cp=100 µA
     wn, wp = 15 * u, 120 * u          # 60, 480
@@ -145,34 +174,16 @@ def main():
         "P2.7.5a CP UP/DN complementary drivers",
     ))
 
-    # 5) pll_rr_ota — one rail-to-rail OTA (20 MOS); ideal tails as ports ibn/ibp
-    # Simplified: include diode bias FETs; omit ideal isource (bias leaf later)
+    # 5) pll_rr_ota — rail-to-rail OTA (20 MOS). b=1 is the replica.
+    # Dummy (pll_rr_ota_db) uses step-2 b=3 on the four output devices only.
+    ports_ota = ["inp", "inn", "out", "ibn", "ibp", "vdd", "gnd"]
     leaves.append(write_leaf(
-        "pll_rr_ota",
-        ["inp", "inn", "out", "ibn", "ibp", "vdd", "gnd"],
-        [
-            ("mbn", "nmos", "ibn", "ibn", "gnd", "gnd", 2.0, 1.0, 1),
-            ("mtn", "nmos", "tn", "ibn", "gnd", "gnd", 2.0, 1.0, 1),
-            ("mn1", "nmos", "a1", "inp", "tn", "gnd", 4.0, 0.5, 1),
-            ("mn2", "nmos", "a2", "inn", "tn", "gnd", 4.0, 0.5, 1),
-            ("mpa1", "pmos", "a1", "a1", "vdd", "vdd", 2.0, 1.0, 1),
-            ("mpa1o", "pmos", "out", "a1", "vdd", "vdd", 2.0, 1.0, 1),
-            ("mpa2", "pmos", "a2", "a2", "vdd", "vdd", 2.0, 1.0, 1),
-            ("mpa2o", "pmos", "c2", "a2", "vdd", "vdd", 2.0, 1.0, 1),
-            ("mnc2", "nmos", "c2", "c2", "gnd", "gnd", 1.0, 1.0, 1),
-            ("mnc2o", "nmos", "out", "c2", "gnd", "gnd", 1.0, 1.0, 1),
-            ("mbp", "pmos", "ibp", "ibp", "vdd", "vdd", 4.0, 1.0, 1),
-            ("mtp", "pmos", "tp", "ibp", "vdd", "vdd", 4.0, 1.0, 1),
-            ("mp1", "pmos", "b1", "inp", "tp", "vdd", 8.0, 0.5, 1),
-            ("mp2", "pmos", "b2", "inn", "tp", "vdd", 8.0, 0.5, 1),
-            ("mnb1", "nmos", "b1", "b1", "gnd", "gnd", 1.0, 1.0, 1),
-            ("mnb1o", "nmos", "out", "b1", "gnd", "gnd", 1.0, 1.0, 1),
-            ("mnb2", "nmos", "b2", "b2", "gnd", "gnd", 1.0, 1.0, 1),
-            ("mnb2o", "nmos", "d2", "b2", "gnd", "gnd", 1.0, 1.0, 1),
-            ("mpd2", "pmos", "d2", "d2", "vdd", "vdd", 2.0, 1.0, 1),
-            ("mpd2o", "pmos", "out", "d2", "vdd", "vdd", 2.0, 1.0, 1),
-        ],
-        "P2.7.5a rail-to-rail OTA (replica/dummy)",
+        "pll_rr_ota", ports_ota, ota_devices(1),
+        "P2.7.5a rail-to-rail OTA (replica b=1)",
+    ))
+    leaves.append(write_leaf(
+        "pll_rr_ota_db", ports_ota, ota_devices(3),
+        "P2.7.5a rail-to-rail OTA dummy b=3 (layout matched step-2)",
     ))
 
     lines = ["# P2.7.5a pll_cp xschem leaves\n\n"]

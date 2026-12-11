@@ -1,0 +1,56 @@
+
+Circuit 1 cell rhigh and Circuit 2 cell rhigh are black boxes.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: rhigh                           |Circuit 2: rhigh                           
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rhigh and rhigh are equivalent.
+
+Subcircuit summary:
+Circuit 1: pll_vtune_mon                   |Circuit 2: pll_vtune_mon                   
+-------------------------------------------|-------------------------------------------
+sg13_lv_pmos (9)                           |sg13_lv_pmos (9)                           
+sg13_lv_nmos (9)                           |sg13_lv_nmos (9)                           
+rhigh (7)                                  |rhigh (7)                                  
+cap_cmim (2)                               |cap_cmim (2)                               
+Number of devices: 27                      |Number of devices: 27                      
+Number of nets: 19                         |Number of nets: 19                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+cap_cmim:lox vs. cap_cmim:$30:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:lox vs. cap_cmim:$30:
+Property A in circuit2 has no matching property in circuit1
+cap_cmim:hout vs. cap_cmim:$31:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:hout vs. cap_cmim:$31:
+Property A in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: pll_vtune_mon                   |Circuit 2: pll_vtune_mon                   
+-------------------------------------------|-------------------------------------------
+vlo                                        |vlo                                        
+vhi                                        |vhi                                        
+vhi_out                                    |vhi_out                                    
+gnd                                        |gnd                                        
+vdd                                        |vdd                                        
+thi                                        |thi                                        
+tlo                                        |tlo                                        
+vin                                        |vin                                        
+vlo_out                                    |vlo_out                                    
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pll_vtune_mon and pll_vtune_mon are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ pll_vtune_mon

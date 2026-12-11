@@ -1,0 +1,33 @@
+  lon1     nmos ng=1   D=loa      G=loa      S=gnd      dx=20.15 sx=22.53 gx=17.50
+  lon2     nmos ng=1   D=lob      G=loa      S=gnd      dx=30.83 sx=33.21 gx=28.18
+  loin     nmos ng=1   D=lox      G=lob      S=gnd      dx=41.51 sx=42.02 gx=38.86
+  lobn     nmos ng=1   D=vlo_out  G=lox      S=gnd      dx=50.32 sx=50.83 gx=47.67
+  hi1      nmos ng=2   D=hia      G=hivin    S=thi      dx=60.01 sx=60.01 gx=56.48
+  hi2      nmos ng=2   D=hib      G=hithd    S=thi      dx=70.07 sx=70.07 gx=66.54
+  hiin     nmos ng=1   D=hix      G=hib      S=gnd      dx=79.25 sx=79.76 gx=76.60
+  hibn     nmos ng=1   D=vhi_out  G=hix      S=gnd      dx=88.06 sx=88.57 gx=85.41
+  hifbn    nmos ng=1   D=hifb     G=vhi_out  S=gnd      dx=96.87 sx=97.38 gx=94.22
+  lo1      pmos ng=2   D=loa      G=losoft   S=tlo      dx=112.87 sx=112.87 gx=116.33
+  lo2      pmos ng=2   D=lob      G=vin      S=tlo      dx=123.55 sx=123.55 gx=127.01
+  loip     pmos ng=1   D=lox      G=lob      S=vdd      dx=133.35 sx=133.86 gx=136.44
+  lobp     pmos ng=1   D=vlo_out  G=lox      S=vdd      dx=142.78 sx=143.29 gx=145.87
+  hip1     pmos ng=1   D=hia      G=hia      S=vdd      dx=152.21 sx=154.59 gx=157.17
+  hip2     pmos ng=1   D=hib      G=hia      S=vdd      dx=163.51 sx=165.89 gx=168.47
+  hiip     pmos ng=1   D=hix      G=hib      S=vdd      dx=174.81 sx=175.32 gx=177.90
+  hibp     pmos ng=1   D=vhi_out  G=hix      S=vdd      dx=184.24 sx=184.75 gx=187.33
+  hifbp    pmos ng=1   D=hifb     G=vhi_out  S=vdd      dx=193.67 sx=194.18 gx=196.76
+  rails gnd_y=20.58 tap=(198.26, 26.31)
+  tracks 17 from 33.71
+  Rlos losoft-vlo 8e+04 Ohm l=29.412u
+  Rlof losoft-vlo_out 2e+06 Ohm l=21.583u
+  Rhiv1 vin-hivin 2e+05 Ohm l=73.529u
+  Rhiv2 hivin-gnd 2e+05 Ohm l=73.529u
+  Rhit1 vhi-hithd 2e+05 Ohm l=73.529u
+  Rhit2 hithd-gnd 2e+05 Ohm l=73.529u
+  Rhif hithd-hifb 5e+06 Ohm l=36.809u
+  Clox lox-gnd 20.000 fF draw=3.59
+  Chout vhi_out-gnd 20.000 fF draw=3.59
+ring outer=(0.00,14.58)-(350.92,102.18)
+faces={'vin': (-2.0, 33.71), 'vlo': (-2.0, 35.71), 'vhi': (-2.0, 37.71), 'vlo_out': (-2.0, 39.71), 'vhi_out': (-2.0, 41.71), 'tlo': (-2.0, 43.71), 'thi': (-2.0, 45.71), 'vdd': (166.06, 104.18), 'gnd': (22.53, 12.58)}
+bbox=(-2.3,12.28;350.97,104.48)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_vtune_mon.gds bbox=(-2.3,12.28;350.97,104.48) area=0.0326 mm2

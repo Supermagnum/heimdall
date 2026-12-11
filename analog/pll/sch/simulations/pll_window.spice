@@ -1,0 +1,50 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_window.sch
+**.subckt pll_window inp strobe pbias vdd gnd
+*.iopin inp
+*.iopin strobe
+*.iopin pbias
+*.iopin vdd
+*.iopin gnd
+Xb1n i1 inp gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xb1p i1 inp vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xb2n ib i1 gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xb2p ib i1 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
+Xfc1n x_fcb ib gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xfc1p x_fcb ib vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xfc2n x_fc x_fcb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xfc2p x_fc x_fcb vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xft1n vdd x_fcb x_fx gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xft1p vdd x_fc x_fx vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xft2n x_fv x_fc x_fx gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xft2p x_fv x_fcb x_fx vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xfi1n x_fxb x_fx gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xfi1p x_fxb x_fx vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xfn1pa x_fn1m x_fxb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xfn1pb x_fv rs x_fn1m vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xfn1na x_fv x_fxb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xfn1nb x_fv rs gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xft3n x_fv x_fc x_fy gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xft3p x_fv x_fcb x_fy vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xft4n q x_fcb x_fy gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xft4p q x_fc x_fy vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xfi2n x_fyb x_fy gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xfi2p x_fyb x_fy vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xfn2pa x_fn2m x_fyb vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xfn2pb q rs x_fn2m vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xfn2na q x_fyb gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xfn2nb q rs gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xqin qb q gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xqip qb q vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xrsn rp qb gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xch rp pbias vdd vdd sg13_lv_pmos w=8u l=2u ng=4 m=1 mm_ok=1
+Xc1n c1n rp gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xc1p c1n rp vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xc2n strobe c1n gnd gnd sg13_lv_nmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xc2p strobe c1n vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xd1n d1n strobe gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xd1p d1n strobe vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xd2n rs d1n gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xd2p rs d1n vdd vdd sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xcr rp gnd cap_cmim w=4.640000e-06 l=4.640000e-06 m=1 mm_ok=1
+**.ends
+.end

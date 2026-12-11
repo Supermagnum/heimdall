@@ -1,5 +1,6 @@
 * pll_cp full: mir+sw+ref + pll_cp_drv + pll_rr_ota_ra + pll_rr_ota_db [SCH]
-* bias: four ports (ra 2 uA, db 10 uA). dummy b=1 leaf, out shorted to vdm.
+* bias: four ports (ra 2 uA, db 10 uA). dummy b=3, out shorted to vdm.
+* layout matched step-2 b=3 (mpa1o/mpd2o w=6u, mnc2o/mnb1o w=3u).
 * Cccm 5 pF Miller pg–vr (replica out–inp). Ccdm 10 pF vdm–gnd.
 * w/l are the drawn MIM (layer 36), which LVS extracts.
 .subckt pll_cp up dn vt vdd gnd ibn_ra ibp_ra ibn_db ibp_db
@@ -57,21 +58,21 @@ Mdb_mtn db_tn ibn_db gnd gnd sg13_lv_nmos w=2u l=1u ng=1
 Mdb_mn1 db_a1 vt db_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
 Mdb_mn2 db_a2 vdm db_tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
 Mdb_mpa1 db_a1 db_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
-Mdb_mpa1o vdm db_a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mpa1o vdm db_a1 vdd vdd sg13_lv_pmos w=6u l=1u ng=1
 Mdb_mpa2 db_a2 db_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
 Mdb_mpa2o db_c2 db_a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
 Mdb_mnc2 db_c2 db_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
-Mdb_mnc2o vdm db_c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mnc2o vdm db_c2 gnd gnd sg13_lv_nmos w=3u l=1u ng=1
 Mdb_mbp ibp_db ibp_db vdd vdd sg13_lv_pmos w=4u l=1u ng=1
 Mdb_mtp db_tp ibp_db vdd vdd sg13_lv_pmos w=4u l=1u ng=1
 Mdb_mp1 db_b1 vt db_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
 Mdb_mp2 db_b2 vdm db_tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
 Mdb_mnb1 db_b1 db_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
-Mdb_mnb1o vdm db_b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mdb_mnb1o vdm db_b1 gnd gnd sg13_lv_nmos w=3u l=1u ng=1
 Mdb_mnb2 db_b2 db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
 Mdb_mnb2o db_d2 db_b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
 Mdb_mpd2 db_d2 db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
-Mdb_mpd2o vdm db_d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mdb_mpd2o vdm db_d2 vdd vdd sg13_lv_pmos w=6u l=1u ng=1
 Cccm pg vr cap_cmim w=57.67u l=57.67u m=1
 Ccdm vdm gnd cap_cmim w=81.65u l=81.65u m=1
 .ends

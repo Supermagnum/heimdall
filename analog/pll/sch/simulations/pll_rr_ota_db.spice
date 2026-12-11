@@ -1,0 +1,31 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_rr_ota_db.sch
+**.subckt pll_rr_ota_db inp inn out ibn ibp vdd gnd
+*.iopin inp
+*.iopin inn
+*.iopin out
+*.iopin ibn
+*.iopin ibp
+*.iopin vdd
+*.iopin gnd
+Xmbn ibn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmtn tn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmn1 a1 inp tn gnd sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=1
+Xmn2 a2 inn tn gnd sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=1
+Xmpa1 a1 a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpa1o out a1 vdd vdd sg13_lv_pmos w=6u l=1u ng=1 m=1 mm_ok=1
+Xmpa2 a2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpa2o c2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmnc2 c2 c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnc2o out c2 gnd gnd sg13_lv_nmos w=3u l=1u ng=1 m=1 mm_ok=1
+Xmbp ibp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmtp tp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmp1 b1 inp tp vdd sg13_lv_pmos w=8u l=0.5u ng=1 m=1 mm_ok=1
+Xmp2 b2 inn tp vdd sg13_lv_pmos w=8u l=0.5u ng=1 m=1 mm_ok=1
+Xmnb1 b1 b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnb1o out b1 gnd gnd sg13_lv_nmos w=3u l=1u ng=1 m=1 mm_ok=1
+Xmnb2 b2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnb2o d2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmpd2 d2 d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpd2o out d2 vdd vdd sg13_lv_pmos w=6u l=1u ng=1 m=1 mm_ok=1
+**.ends
+.end

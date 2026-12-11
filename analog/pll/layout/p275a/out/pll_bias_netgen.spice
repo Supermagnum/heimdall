@@ -1,0 +1,41 @@
+* pll_bias [SCH]
+.subckt pll_bias vref pbias nbias iout sw1 sw2 sw3 vdd gnd
+Mmbn ibn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mmtn tn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1
+Mmn1 a1 vx tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mmn2 a2 vref tn gnd sg13_lv_nmos w=4u l=0.5u ng=1
+Mmpa1 a1 a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpa1o pbias a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpa2 a2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpa2o c2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmnc2 c2 c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnc2o pbias c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmbp ibp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mmtp tp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1
+Mmp1 b1 vx tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mmp2 b2 vref tp vdd sg13_lv_pmos w=8u l=0.5u ng=1
+Mmnb1 b1 b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnb1o pbias b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnb2 b2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmnb2o d2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1
+Mmpd2 d2 d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmpd2o pbias d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1
+Mmb0 vx pbias vdd vdd sg13_lv_pmos w=20u l=2u ng=10
+Mmnf nbias pbias vdd vdd sg13_lv_pmos w=20u l=2u ng=10
+Mmnd nbias nbias gnd gnd sg13_lv_nmos w=10u l=2u ng=10
+Mmsu1a xsun gnd xsuna vdd sg13_lv_pmos w=0.15u l=10u ng=1
+Mmsu1b xsuna gnd vdd vdd sg13_lv_pmos w=0.15u l=10u ng=1
+Mmsu2 xsun nbias gnd gnd sg13_lv_nmos w=4u l=1u ng=1
+Mmsu3 pbias xsun gnd gnd sg13_lv_nmos w=1u l=0.5u ng=1
+Mmtbn ibn pbias vdd vdd sg13_lv_pmos w=4u l=2u ng=2
+Mmtbp ibp nbias gnd gnd sg13_lv_nmos w=2u l=2u ng=2
+Mmdac0 xd0 pbias vdd vdd sg13_lv_pmos w=50u l=2u ng=25
+Mmsw0 iout gnd xd0 vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mmdac1 xd1 pbias vdd vdd sg13_lv_pmos w=50u l=2u ng=25
+Mmsw1 iout sw1 xd1 vdd sg13_lv_pmos w=2u l=0.13u ng=1
+Mmdac2 xd2 pbias vdd vdd sg13_lv_pmos w=100u l=2u ng=50
+Mmsw2 iout sw2 xd2 vdd sg13_lv_pmos w=4u l=0.13u ng=1
+Mmdac3 xd3 pbias vdd vdd sg13_lv_pmos w=200u l=2u ng=100
+Mmsw3 iout sw3 xd3 vdd sg13_lv_pmos w=8u l=0.13u ng=1
+Xrb vx gnd gnd rhigh w=0.5u l=14.04u ps=0u b=0 m=1
+.ends

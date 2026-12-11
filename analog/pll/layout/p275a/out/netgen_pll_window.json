@@ -1,0 +1,33 @@
+
+Subcircuit summary:
+Circuit 1: pll_window                      |Circuit 2: pll_window                      
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (20)                          |sg13_lv_nmos (20)                          
+sg13_lv_pmos (20)                          |sg13_lv_pmos (20)                          
+cap_cmim (1)                               |cap_cmim (1)                               
+Number of devices: 41                      |Number of devices: 41                      
+Number of nets: 22                         |Number of nets: 22                         
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+cap_cmim:cr vs. cap_cmim:$44:
+Property P in circuit2 has no matching property in circuit1
+cap_cmim:cr vs. cap_cmim:$44:
+Property A in circuit2 has no matching property in circuit1
+
+Subcircuit pins:
+Circuit 1: pll_window                      |Circuit 2: pll_window                      
+-------------------------------------------|-------------------------------------------
+pbias                                      |pbias                                      
+vdd                                        |vdd                                        
+gnd                                        |gnd                                        
+inp                                        |inp                                        
+strobe                                     |strobe                                     
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pll_window and pll_window are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ pll_window

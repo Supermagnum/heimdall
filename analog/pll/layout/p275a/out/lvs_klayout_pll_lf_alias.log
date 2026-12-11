@@ -1,0 +1,64 @@
+11-Dec-2026 13:33:15 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+11-Dec-2026 13:33:15 | INFO    | No layout was provided. Generated temporary empty layout for netlist flow at: /foss/designs/analog/pll/layout/p275a/out/lvs_pll_lf_alias/__layout_netlist_dummy__.gds
+11-Dec-2026 13:33:15 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/pll/layout/p275a/out/lvs_pll_lf_alias/__layout_netlist_dummy__.gds on cell pll_lf
+2026-12-11 13:33:17 +0100: Memory Usage (453548K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/pll/layout/p275a/out/lvs_pll_lf_alias/__layout_netlist_dummy__.gds
+2026-12-11 13:33:17 +0100: Memory Usage (453548K) : Ruby Version for klayout: 3.2.3
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Loading database to memory is complete.
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/pll/layout/p275a/out/lvs_pll_lf_alias/__layout_netlist_dummy__.lvsdb
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Evaluate switches.
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Extracted netlist with net names: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Extracted netlist with comments in details: false
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected NET_ONLY option: false
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected LAYOUT_NETLIST option: /foss/designs/analog/pll/layout/p275a/out/pll_lf_extracted_sub_as_gnd.cir
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected IMPLICIT_NETS option: (none)
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected TOP_LVL_PINS option: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected COMBINE DEVICES option: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected PURGE option: false
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected PURGE_NETS option: false
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected SIMPLIFY option: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected SERIES_RES option: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected PARALLEL_RES option: true
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-11 13:33:17 +0100: Memory Usage (453768K) : flat  mode is enabled.
+2026-12-11 13:33:17 +0100: Memory Usage (454896K) : Netlist file: /foss/designs/analog/pll/layout/p275a/out/pll_lf.spice
+2026-12-11 13:33:17 +0100: Memory Usage (454896K) : LVS extracted netlist at: /foss/designs/analog/pll/layout/p275a/out/lvs_pll_lf_alias/__layout_netlist_dummy___extracted.cir
+2026-12-11 13:33:17 +0100: Memory Usage (454896K) : Applying SRAM integration support.
+2026-12-11 13:33:17 +0100: Memory Usage (454896K) : Starting SG13G2 LVS runset
+2026-12-11 13:33:17 +0100: Memory Usage (454896K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-11 13:33:17 +0100: Memory Usage (455544K) : Layout-side netlist file: /foss/designs/analog/pll/layout/p275a/out/pll_lf_extracted_sub_as_gnd.cir
+2026-12-11 13:33:17 +0100: Memory Usage (455544K) : Starting SG13G2 LVS Options Preparations
+2026-12-11 13:33:17 +0100: Memory Usage (455544K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-11 13:33:17 +0100: Memory Usage (455544K) : Starting SG13G2 LVS Alignment
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : Starting SG13G2 LVS Simplification
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [layout_netlist] simplify: ENABLED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [layout_netlist] combine_devices: ENABLED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [layout_netlist] purge: SKIPPED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [schematic_netlist] simplify: ENABLED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [schematic_netlist] purge: SKIPPED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-11 13:33:17 +0100: Memory Usage (455784K) : Starting SG13G2 LVS Comparison
+2026-12-11 13:33:17 +0100: Memory Usage (456024K) : ==========================================
+2026-12-11 13:33:17 +0100: Memory Usage (456024K) : INFO : Congratulations! Netlists match.
+2026-12-11 13:33:17 +0100: Memory Usage (456024K) : ==========================================
+2026-12-11 13:33:17 +0100: Memory Usage (456024K) : LVS Total Run time 0.016110 seconds
+11-Dec-2026 13:33:17 | INFO    | ==============================================================================
+11-Dec-2026 13:33:17 | INFO    | Important Summary
+11-Dec-2026 13:33:17 | INFO    | +------------------+--------------------------------------------------------------+
+11-Dec-2026 13:33:17 | INFO    | | Status           | PASS                                                         |
+11-Dec-2026 13:33:17 | INFO    | | Mode             | COMPARE                                                      |
+11-Dec-2026 13:33:17 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                      |
+11-Dec-2026 13:33:17 | INFO    | | Layout           | __layout_netlist_dummy__.gds                                 |
+11-Dec-2026 13:33:17 | INFO    | | Top Cell         | pll_lf                                                       |
+11-Dec-2026 13:33:17 | INFO    | | Results Dir      | /foss/designs/analog/pll/layout/p275a/out/lvs_pll_lf_alias   |
+11-Dec-2026 13:33:17 | INFO    | | Warnings         | 0                                                            |
+11-Dec-2026 13:33:17 | INFO    | | Errors           | 0                                                            |
+11-Dec-2026 13:33:17 | INFO    | | Run Time (s)     | 2.005                                                        |
+11-Dec-2026 13:33:17 | INFO    | +------------------+--------------------------------------------------------------+
+11-Dec-2026 13:33:17 | INFO    | ==============================================================================

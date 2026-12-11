@@ -1,0 +1,49 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 11/12/2026 13:26
+
+.SUBCKT pll_vtune_mon gnd thi tlo vdd vhi vhi_out vin vlo vlo_out
+M$1 vlo_out \$2 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$2 \$6 \$5 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$3 vhi_out \$6 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$4 \$11 vhi_out gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$5 \$7 \$7 gnd gnd sg13_lv_nmos L=2u W=1u AS=0.34p AD=0.34p PS=2.68u PD=2.68u
++ rfmode=0
+M$6 \$9 \$7 gnd gnd sg13_lv_nmos L=2u W=1u AS=0.34p AD=0.34p PS=2.68u PD=2.68u
++ rfmode=0
+M$7 \$2 \$9 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$8 \$3 \$31 thi gnd sg13_lv_nmos L=0.5u W=4u AS=1.06p AD=1.06p PS=7.06u
++ PD=7.06u rfmode=0
+M$10 \$5 \$32 thi gnd sg13_lv_nmos L=0.5u W=4u AS=1.06p AD=1.06p PS=7.06u
++ PD=7.06u rfmode=0
+M$12 \$2 \$9 vdd vdd sg13_lv_pmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$13 vlo_out \$2 vdd vdd sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$14 \$6 \$5 vdd vdd sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$15 vhi_out \$6 vdd vdd sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$16 \$11 vhi_out vdd vdd sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$17 \$3 \$3 vdd vdd sg13_lv_pmos L=2u W=2u AS=0.68p AD=0.68p PS=4.68u PD=4.68u
++ rfmode=0
+M$18 \$5 \$3 vdd vdd sg13_lv_pmos L=2u W=2u AS=0.68p AD=0.68p PS=4.68u PD=4.68u
++ rfmode=0
+M$19 \$7 \$33 tlo vdd sg13_lv_pmos L=0.5u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+M$21 \$9 vin tlo vdd sg13_lv_pmos L=0.5u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+R$23 \$33 vlo gnd rhigh w=0.5u l=28.19u ps=0u b=0 m=1
+R$24 \$33 vlo_out gnd rhigh w=0.5u l=21.945u ps=0.18u b=32 m=1
+R$25 vin \$31 gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+R$26 \$31 gnd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+R$27 vhi \$32 gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+R$28 \$32 gnd gnd rhigh w=0.5u l=70.66u ps=0u b=0 m=1
+R$29 \$32 \$11 gnd rhigh w=0.5u l=36.61u ps=0.18u b=48 m=1
+C$30 \$2 gnd cap_cmim w=3.59u l=3.59u A=12.8881p P=14.36u m=1
+C$31 vhi_out gnd cap_cmim w=3.59u l=3.59u A=12.8881p P=14.36u m=1
+.ENDS pll_vtune_mon

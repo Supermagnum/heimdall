@@ -1,0 +1,51 @@
+** sch_path: /foss/designs/analog/pll/sch/pll_bias.sch
+**.subckt pll_bias vref pbias nbias iout sw1 sw2 sw3 vdd gnd
+*.iopin vref
+*.iopin pbias
+*.iopin nbias
+*.iopin iout
+*.iopin sw1
+*.iopin sw2
+*.iopin sw3
+*.iopin vdd
+*.iopin gnd
+Xmbn ibn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmtn tn ibn gnd gnd sg13_lv_nmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmn1 a1 vx tn gnd sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=1
+Xmn2 a2 vref tn gnd sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=1
+Xmpa1 a1 a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpa1o pbias a1 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpa2 a2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpa2o c2 a2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmnc2 c2 c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnc2o pbias c2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmbp ibp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmtp tp ibp vdd vdd sg13_lv_pmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmp1 b1 vx tp vdd sg13_lv_pmos w=8u l=0.5u ng=1 m=1 mm_ok=1
+Xmp2 b2 vref tp vdd sg13_lv_pmos w=8u l=0.5u ng=1 m=1 mm_ok=1
+Xmnb1 b1 b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnb1o pbias b1 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnb2 b2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmnb2o d2 b2 gnd gnd sg13_lv_nmos w=1u l=1u ng=1 m=1 mm_ok=1
+Xmpd2 d2 d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmpd2o pbias d2 vdd vdd sg13_lv_pmos w=2u l=1u ng=1 m=1 mm_ok=1
+Xmb0 vx pbias vdd vdd sg13_lv_pmos w=20u l=2u ng=10 m=1 mm_ok=1
+Xmnf nbias pbias vdd vdd sg13_lv_pmos w=20u l=2u ng=10 m=1 mm_ok=1
+Xmnd nbias nbias gnd gnd sg13_lv_nmos w=10u l=2u ng=10 m=1 mm_ok=1
+Xmsu1a xsun gnd xsuna vdd sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+Xmsu1b xsuna gnd vdd vdd sg13_lv_pmos w=0.15u l=10u ng=1 m=1 mm_ok=1
+Xmsu2 xsun nbias gnd gnd sg13_lv_nmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmsu3 pbias xsun gnd gnd sg13_lv_nmos w=1u l=0.5u ng=1 m=1 mm_ok=1
+Xmtbn ibn pbias vdd vdd sg13_lv_pmos w=4u l=2u ng=2 m=1 mm_ok=1
+Xmtbp ibp nbias gnd gnd sg13_lv_nmos w=2u l=2u ng=2 m=1 mm_ok=1
+Xmdac0 xd0 pbias vdd vdd sg13_lv_pmos w=50u l=2u ng=25 m=1 mm_ok=1
+Xmsw0 iout gnd xd0 vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xmdac1 xd1 pbias vdd vdd sg13_lv_pmos w=50u l=2u ng=25 m=1 mm_ok=1
+Xmsw1 iout sw1 xd1 vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xmdac2 xd2 pbias vdd vdd sg13_lv_pmos w=100u l=2u ng=50 m=1 mm_ok=1
+Xmsw2 iout sw2 xd2 vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
+Xmdac3 xd3 pbias vdd vdd sg13_lv_pmos w=200u l=2u ng=100 m=1 mm_ok=1
+Xmsw3 iout sw3 xd3 vdd sg13_lv_pmos w=8u l=0.13u ng=1 m=1 mm_ok=1
+Xrb vx gnd gnd rhigh w=5.000000e-07 l=1.478600e-05 m=1 b=0 mm_ok=1
+**.ends
+.end

@@ -1,0 +1,44 @@
+  mbn      nmos ng=1   D=ibn      G=ibn      S=gnd      dx=20.15 sx=21.53 gx=17.50
+  mtn      nmos ng=1   D=tn       G=ibn      S=gnd      dx=29.83 sx=31.21 gx=27.18
+  mn1      nmos ng=1   D=a1       G=vx       S=tn       dx=39.51 sx=40.39 gx=36.86
+  mn2      nmos ng=1   D=a2       G=vref     S=tn       dx=48.69 sx=49.57 gx=46.04
+  mnc2     nmos ng=1   D=c2       G=c2       S=gnd      dx=57.87 sx=59.25 gx=55.22
+  mnc2o    nmos ng=1   D=pbias    G=c2       S=gnd      dx=67.55 sx=68.93 gx=64.90
+  mnb1     nmos ng=1   D=b1       G=b1       S=gnd      dx=77.23 sx=78.61 gx=74.58
+  mnb1o    nmos ng=1   D=pbias    G=b1       S=gnd      dx=86.91 sx=88.29 gx=84.26
+  mnb2     nmos ng=1   D=b2       G=b2       S=gnd      dx=96.59 sx=97.97 gx=93.94
+  mnb2o    nmos ng=1   D=d2       G=b2       S=gnd      dx=106.27 sx=107.65 gx=103.62
+  mnd      nmos ng=10  D=nbias    G=nbias    S=gnd      dx=127.85 sx=127.85 gx=113.30
+  msu2     nmos ng=1   D=xsun     G=nbias    S=gnd      dx=148.05 sx=149.43 gx=145.40
+  msu3     nmos ng=1   D=pbias    G=xsun     S=gnd      dx=157.73 sx=158.61 gx=155.08
+  mtbp     nmos ng=2   D=ibp      G=nbias    S=gnd      dx=169.29 sx=169.29 gx=164.26
+  mpa1     pmos ng=1   D=a1       G=a1       S=vdd      dx=186.28 sx=187.66 gx=190.24
+  mpa1o    pmos ng=1   D=pbias    G=a1       S=vdd      dx=196.58 sx=197.96 gx=200.54
+  mpa2     pmos ng=1   D=a2       G=a2       S=vdd      dx=206.88 sx=208.26 gx=210.84
+  mpa2o    pmos ng=1   D=c2       G=a2       S=vdd      dx=217.18 sx=218.56 gx=221.14
+  mbp      pmos ng=1   D=ibp      G=ibp      S=vdd      dx=227.48 sx=228.86 gx=231.44
+  mtp      pmos ng=1   D=tp       G=ibp      S=vdd      dx=237.78 sx=239.16 gx=241.74
+  mp1      pmos ng=1   D=b1       G=vx       S=tp       dx=248.08 sx=248.96 gx=251.54
+  mp2      pmos ng=1   D=b2       G=vref     S=tp       dx=257.88 sx=258.76 gx=261.34
+  mpd2     pmos ng=1   D=d2       G=d2       S=vdd      dx=267.68 sx=269.06 gx=271.64
+  mpd2o    pmos ng=1   D=pbias    G=d2       S=vdd      dx=277.98 sx=279.36 gx=281.94
+  mb0      pmos ng=10  D=vx       G=pbias    S=vdd      dx=300.18 sx=300.18 gx=314.66
+  mnf      pmos ng=10  D=nbias    G=pbias    S=vdd      dx=332.90 sx=332.90 gx=347.38
+  msu1a    pmos ng=1   D=xsun     G=gnd      S=xsuna    dx=353.72 sx=364.16 gx=366.74
+  msu1b    pmos ng=1   D=xsuna    G=gnd      S=vdd      dx=373.08 sx=383.52 gx=386.10
+  mtbn     pmos ng=2   D=ibn      G=pbias    S=vdd      dx=394.82 sx=394.82 gx=399.78
+  mdac0    pmos ng=25  D=xd0      G=pbias    S=vdd      dx=434.68 sx=437.06 gx=468.20
+  msw0     pmos ng=1   D=iout     G=gnd      S=xd0      dx=474.54 sx=475.05 gx=477.63
+  mdac1    pmos ng=25  D=xd1      G=pbias    S=vdd      dx=512.53 sx=514.91 gx=546.05
+  msw1     pmos ng=1   D=iout     G=sw1      S=xd1      dx=552.39 sx=552.90 gx=555.48
+  mdac2    pmos ng=50  D=xd2      G=pbias    S=vdd      dx=621.32 sx=621.32 gx=683.40
+  msw2     pmos ng=1   D=iout     G=sw2      S=xd2      dx=689.74 sx=690.25 gx=692.83
+  mdac3    pmos ng=100 D=xd3      G=pbias    S=vdd      dx=818.17 sx=818.17 gx=939.75
+  msw3     pmos ng=1   D=iout     G=sw3      S=xd3      dx=946.09 sx=946.60 gx=949.18
+  rails gnd_y=20.58 tap=(950.68, 28.31)
+  tracks 24 from 37.71
+  Rrb vx-gnd 4e+04 Ohm l=14.706u
+ring outer=(0.00,14.58)-(965.96,91.01)
+faces={'vref': (-2.0, 37.71), 'pbias': (-2.0, 39.71), 'nbias': (-2.0, 41.71), 'iout': (-2.0, 43.71), 'sw1': (-2.0, 45.71), 'sw2': (-2.0, 47.71), 'sw3': (-2.0, 49.71), 'vdd': (569.17, 93.01), 'gnd': (21.53, 12.58)}
+bbox=(-2.3,12.28;966.01,93.31)
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_bias.gds bbox=(-2.3,12.28;966.01,93.31) area=0.0785 mm2

@@ -12,7 +12,7 @@ C {devices/iopin.sym} -200 -200 0 0 {name=ibp lab=ibp}
 C {devices/iopin.sym} -200 -240 0 0 {name=vdd lab=vdd}
 C {devices/iopin.sym} -200 -280 0 0 {name=gnd lab=gnd}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.5a rail-to-rail OTA (replica/dummy)}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.5a rail-to-rail OTA (replica b=1)}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 0 0 0 {name=mbn
 w=2u
 l=1u

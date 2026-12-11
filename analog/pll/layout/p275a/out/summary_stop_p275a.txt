@@ -1,36 +1,38 @@
-# P2.7.5 STOP — compact CP/PFD + Miller caps in LVS [GDS/TOOL]
+# P2.7.5 STOP — remaining PLL analog blocks [GDS/TOOL/SCH]
 
 ## Results
-- decisions.md "PLL area; Miller caps in LVS" recorded.
-- Miller: `Cccm` 5 pF (pg–vr) and `Ccdm` 10 pF (vdm–gnd) as `cap_cmim` inside
-  OTA leaves; both in flat spice and LVS (KLayout + netgen) **PASS**.
-- Compaction: LEAF_GAP **10 → 2.0 µm** (Mn space 0.21 µm); shared p+ rings;
-  leaves rebuilt ring=False where needed.
+- Compaction pushed (1d403ec). decisions.md "PLL compacted" + dummy OTA b=3 note.
+- Dummy OTA: **layout matched step-2 b=3** (mpa1o/mpd2o w=6, mnc2o/mnb1o w=3).
+  pll_cp re-proved 0.1309 mm² PASS.
+- Remaining blocks (compact: gap 2 µm, shared rings) all PASS:
 
-| Block | Before | After | Prove |
-|---|---:|---:|---|
-| pll_cp | 0.2577 | **0.1309** | DRC / both LVS / fingers PASS |
-| pll_pfd | 0.1794 | **0.0098** | DRC / both LVS / fingers PASS |
-| CP + PFD | 0.4371 | **0.1407** | |
+| Block | Area mm² | Prove |
+|---|---:|---|
+| pll_cp | 0.1309 | PASS |
+| pll_pfd | 0.0098 | PASS |
+| pll_hold | 0.0067 | PASS |
+| pll_bias | 0.0785 | PASS |
+| pll_window | 0.0289 | PASS |
+| pll_vtune_mon | 0.0326 | PASS |
+| pll_lf | 0.1196 (caps 0.0620) | PASS |
+| **Sum** | **0.4070** | |
 
-- Die re-total: PLL+LF ≈ **0.27** [GDS+HAND] (CP+PFD 0.1407 + remaining
-  ≈ 0.13 incl. LF 0.062). Whole die ≈ **5.55 mm²**, margin ≈ **11.2 %**
-  vs 2.5×2.5 (still above ≈ 10 % trigger). See `summary_p275a_die_retotal.txt`.
+- Die re-total: total ≈ **5.712 mm²**, margin ≈ **8.6 %** — **under ≈ 10 % trigger**.
+  First spend: divider compaction reserve.
 
 ## Failures
-- None on prove. CP hull floor ≈ 0.13 mm² set by 80-finger PMOS rows + 10 pF
-  MIM; further cut needs device overlap or smaller cdm.
+- None open on prove. LF bbox 0.1196 > device 0.062 (moscap array + gap floor).
 
 ## Decisions needed
-- None to continue. If remaining blocks push margin under ≈ 10 %, spend
-  divider compaction reserve first (already agreed).
+- Apply divider compaction reserve (≈ 0.6 mm²) now that margin < 10 %, or accept
+  and re-check after digital LEF abutment / packing.
 
 ## Found, not done
-- Bias, hold, window, monitor, LF (compact method).
-- Optional: shrink cdm (10 pF MIM is large) if a smaller load is acceptable.
-- Dummy OTA still b=1 (step-2 sim b=3).
-- Join CP+PFD parent (optional).
+- Assemble pll_analog_top (CP+PFD+bias+hold+window+monitor+LF).
+- LibreLane digital (MMD, Σ-Δ, lockdet, bandcal).
+- Divider compaction to recover margin.
+- Optional: further pack pll_lf toward 0.062.
 
 ## Next run
-P2.7.5 continue — bias leaf (compact: gap 2 µm, shared rings), then hold /
-window / monitor / LF.
+Divider compaction reserve (P2.7.4 pack) or assemble pll_analog_top, then
+digital LEF / P2.7.6 LO route EM.

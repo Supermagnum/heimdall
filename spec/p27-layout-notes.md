@@ -1465,11 +1465,14 @@ DRC / both LVS / fingers PASS.
 LEAF_GAP **2.0 µm**, shared rings, parent Via12 = 0. Ports
 `ref0 div0 porb up dn vdd gnd`. DRC / both LVS / fingers PASS.
 
-**Die re-total:** CP+PFD **0.1407** [GDS] + remaining PLL ≈ **0.13** [HAND]
-→ PLL+LF ≈ **0.27**; whole-die margin ≈ **11.2 %** (trigger ≈ 10 %).
+**Remaining blocks (compact):** hold **0.0067**, bias **0.0785**, window
+**0.0289**, V_tune mon **0.0326**, LF **0.1196** (device caps 0.0620) [GDS].
+All DRC / both LVS / fingers PASS. Dummy OTA layout matched step-2 **b=3**.
+
+**Die re-total:** PLL analog **0.407 mm²** [GDS]; whole die ≈ **5.712 mm²**,
+margin ≈ **8.6 %** — under ≈ 10 % trigger → divider reserve first.
 Detail: `summary_p275a_die_retotal.txt`, `summary_stop_p275a.txt`.
-**P2.7.5 compact PASS.** Next: bias / hold / window / monitor / LF with the
-same compact method.
+**P2.7.5 analog PASS.** Next: divider compaction or `pll_analog_top` assemble.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  
