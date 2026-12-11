@@ -6,6 +6,12 @@ LEAF_GAP is 2.0 µm. Facing p+ rings are shared (child cell, same rule
 as pll_cp). pll_lf has a gnd M1 lip instead of its own ring; a child
 ptap overlaps that lip.
 
+Floorplan: the bias row sets the width. pll_lf is placed R270 so its
+long side lies on that row (the old stack was bias-width by LF-height).
+PFD, hold, the V_tune monitor and the window sit in a column above the
+filter; the charge pump sits to their east. The PFD–hold gap is 2.8 µm
+so two routes fit and the rings still share (bridge limit is 3 µm).
+
 --until= walks the net groups in order and stops after the named one.
 
 Connectivity:
@@ -40,14 +46,10 @@ import pya  # noqa: E402
 
 CELL = "pll_analog_top"
 LEAF_GAP = 2.0
-CHAN = 8.0
 # Matches the leaf M2 pin pad (±0.30). A narrower wire leaves a notch.
 HW = 0.30
 VIA_E = 0.30
 VIA_CLEAR = 0.80
-# Half a wire plus the 0.21 µm Mn.b space, so a stub in a 2 µm gap
-# stays off the neighbour and off the other supply in that same gap.
-ESC = 0.55
 
 LEAVES = (
     "pll_cp", "pll_pfd", "pll_bias", "pll_hold",
@@ -307,21 +309,35 @@ class B(LeafBase):
                 continue
             self._strip_labels(ch, seen)
 
-    def _put(self, name, cell, origin, faces, x_left, y_bot):
+    def _put(self, name, cell, origin, faces, x_left, y_bot, rot=0):
         x0, y0, x1, y1 = origin
-        dx = x_left - x0
-        dy = y_bot - y0
-        bb, _tr = self.place(self.top, cell.cell_index(), dx, dy)
-        pins = {k: (q(dx + x), q(dy + y)) for k, (x, y) in faces.items()}
+        if rot == 0:
+            dx = x_left - x0
+            dy = y_bot - y0
+            bb, _tr = self.place(self.top, cell.cell_index(), dx, dy)
+            pins = {k: (q(dx + x), q(dy + y)) for k, (x, y) in faces.items()}
+        elif rot == 270:
+            # R270 then translate: (x, y) -> (y + dx, -x + dy).
+            # The long side of pll_lf (old Y) becomes the width.
+            dx = x_left - y0
+            dy = y_bot + x1
+            dbu = self.ly.dbu
+            tr = pya.Trans(
+                pya.Trans.R270, int(round(dx / dbu)), int(round(dy / dbu)))
+            self.top.insert(pya.CellInstArray(cell.cell_index(), tr))
+            bb = cell.bbox().transformed(tr).to_dtype(dbu)
+            pins = {
+                k: (q(py + dx), q(-px + dy)) for k, (px, py) in faces.items()
+            }
+        else:
+            raise RuntimeError(f"rotation {rot} is not used")
         self.placed[name] = {
-            "cell": cell, "bb": bb, "pins": pins, "dx": dx, "dy": dy,
+            "cell": cell, "bb": bb, "pins": pins,
+            "dx": dx, "dy": dy, "rot": rot,
         }
-        self.say(f"  place {name} ({x_left:.1f},{y_bot:.1f}) bb={bb}")
+        self.say(
+            f"  place {name} ({x_left:.1f},{y_bot:.1f}) rot={rot} bb={bb}")
         return bb
-
-    def cover_pin(self, net, x, y, layer):
-        """No-op. The wire width matches the pin pad, so a extra pad notches."""
-        del net, x, y, layer
 
     def wire(self, net, layer, x0, y0, x1, y1):
         x0, y0, x1, y1 = q(x0), q(y0), q(x1), q(y1)
@@ -336,10 +352,6 @@ class B(LeafBase):
             self.box_m3(self.top, *box)
         else:
             raise RuntimeError(layer)
-
-    def route(self, net, layer, pts):
-        for a, b in zip(pts, pts[1:]):
-            self.wire(net, layer, a[0], a[1], b[0], b[1])
 
     def via(self, net, x, y, allow_inside=None):
         x, y = q(x), q(y)
@@ -384,88 +396,8 @@ class B(LeafBase):
                 return pname
         raise KeyError((leaf, net))
 
-    def _column_clear(self, x, y0, y1, skip):
-        """Vertical wire at x, from y0 to y1, misses every leaf but skip."""
-        return not self._seg_hits(x, y0, x, y1, skip, margin=HW + 0.05)
-
     def bb(self, leaf):
         return self.placed[leaf]["bb"]
-
-    def _seg_hits(self, x0, y0, x1, y1, skip_name, margin=0.15):
-        a0, a1 = min(x0, x1) - margin, max(x0, x1) + margin
-        b0, b1 = min(y0, y1) - margin, max(y0, y1) + margin
-        hit = []
-        for name, info in self.placed.items():
-            if name == skip_name:
-                continue
-            bb = info["bb"]
-            if a1 > bb.left and bb.right > a0 and b1 > bb.bottom and bb.top > b0:
-                hit.append(name)
-        return hit
-
-    def _clear(self, x0, y0, x1, y1, skip):
-        return not self._seg_hits(x0, y0, x1, y1, skip, margin=0.05)
-
-    def _corner(self, net, h_layer, v_layer, x, y):
-        if h_layer != v_layer:
-            self.via(net, x, y)
-
-    def spur_to_channel(self, net, h_layer, v_layer, leaf, pname, x_ch):
-        """West pin into the left channel.
-
-        Horizontal metal is h_layer so it can cross a supply drop drawn
-        on the other layer. Vertical metal in the west gap is v_layer.
-        """
-        x, y = self.pin(leaf, pname)
-        bb = self.bb(leaf)
-        self.cover_pin(net, x, y, h_layer)
-        # Drop X is per leaf and per net. Leaves that share a west
-        # edge (the right column) must not stack their rises.
-        leaf_dx = {
-            "pll_window": 0.60, "pll_vtune_mon": 1.70, "pll_hold": 2.80,
-            "pll_lf": 0.60,
-        }.get(leaf, 0.60)
-        if leaf == "pll_lf":
-            net_dx = {"vt": 0.0, "n2": 1.15, "vtune": 2.30}.get(net, 0.0)
-        elif leaf == "pll_hold":
-            net_dx = {"n2": 1.15}.get(net, 0.0)
-        else:
-            net_dx = 0.0
-        x_out = q(bb.left - leaf_dx - net_dx)
-        self.route(net, h_layer, [(x, y), (x_out, y)])
-        if self._clear(x_out, y, x_ch, y, leaf):
-            self.route(net, h_layer, [(x_out, y), (x_ch, y)])
-            self._corner(net, h_layer, v_layer, x_ch, y)
-            return y
-        y_top = max(info["bb"].top for info in self.placed.values())
-        candidates = []
-        if net in getattr(self, "track_y", {}):
-            candidates.append(self.track_y[net])
-        candidates.append(q(bb.bottom - 1.0))
-        ys = []
-        for info in self.placed.values():
-            ys.append(info["bb"].bottom)
-            ys.append(info["bb"].top)
-        for edge in sorted(set(round(v, 2) for v in ys)):
-            candidates.append(q(edge - 1.0))
-            candidates.append(q(edge + 1.0))
-        seen = set()
-        for y2 in candidates:
-            if y2 in seen or abs(y2 - y) < 0.5 or y2 > y_top - 1.0:
-                continue
-            seen.add(y2)
-            if self._seg_hits(x_out, y, x_out, y2, leaf, margin=0.05):
-                continue
-            if self._seg_hits(x_out, y2, x_ch, y2, None, margin=0.05):
-                continue
-            self.route(net, v_layer, [(x_out, y), (x_out, y2)])
-            self._corner(net, h_layer, v_layer, x_out, y)
-            self.route(net, h_layer, [(x_out, y2), (x_ch, y2)])
-            self._corner(net, h_layer, v_layer, x_out, y2)
-            self._corner(net, h_layer, v_layer, x_ch, y2)
-            return y2
-        raise RuntimeError(
-            f"{net} cannot reach the west channel from {leaf}.{pname}")
 
     def check_routes(self):
         bad = []
@@ -501,116 +433,105 @@ class B(LeafBase):
         for name in LEAVES:
             loaded[name] = self._import(name)
 
-        g = LEAF_GAP
-        # bias is the wide short leaf and sets the width. LF is the tall
-        # one and sits on the left so vt / n2 / vtune face the west channel.
-        # PFD sits under CP so up/dn cross one gap. The right column holds
-        # window, the monitor and hold.
-        _bc, origin_b, _bf = loaded["pll_bias"]
-        bw = origin_b[2] - origin_b[0]
-        bh = origin_b[3] - origin_b[1]
-        _lc, origin_l, _lf = loaded["pll_lf"]
-        lw = origin_l[2] - origin_l[0]
-        lh = origin_l[3] - origin_l[1]
-        _cc, origin_c, _cf = loaded["pll_cp"]
-        cw = origin_c[2] - origin_c[0]
-        ch = origin_c[3] - origin_c[1]
-        _pc, origin_p, _pf = loaded["pll_pfd"]
-        pw = origin_p[2] - origin_p[0]
-        ph = origin_p[3] - origin_p[1]
-        _wc, origin_w, _wf = loaded["pll_window"]
-        ww = origin_w[2] - origin_w[0]
-        wh = origin_w[3] - origin_w[1]
-        _mc, origin_m, _mf = loaded["pll_vtune_mon"]
-        mw = origin_m[2] - origin_m[0]
-        mh = origin_m[3] - origin_m[1]
-        _hc, origin_h, _hf = loaded["pll_hold"]
-        hw_ = origin_h[2] - origin_h[0]
-        hh = origin_h[3] - origin_h[1]
+        # Bias sets the width. LF is rotated so that width is not also
+        # multiplied by the filter height. The row above the filter holds
+        # PFD/hold/monitor/window on the west and the charge pump on the
+        # east. 2.8 µm between PFD and hold fits two routes and still
+        # shares the rings (bridge limit is LEAF_GAP+1). 12 µm under the
+        # row is the signal channel. 8 µm beside the window is the
+        # north-south channel; the bias row is wider than that pair.
+        pfd_hold = 2.8
+        row_ch = 12.0
+        col_gap = 8.0
+        origin_l = loaded["pll_lf"][1]
 
-        x_lf = CHAN
-        y_bias = 0.0
-        y_pfd = bh + g
-        # 10 µm so the up/dn jog and four M2 tracks all fit.
-        y_up = y_pfd + ph + 10.0
-        x_cp = x_lf + lw + g
-        # 6 µm so four west-gap rises (window, monitor, hold vt, hold n2)
-        # stay off the CP edge.
-        x_col = x_cp + cw + 6.0
-        # Shift PFD so its up pin is near CP's up pin. The dn jog stays
-        # in the same gap, on the other layer.
-        cp_up_dx = loaded["pll_cp"][2]["up"][0] - origin_c[0]
-        pfd_up_dx = loaded["pll_pfd"][2]["up"][0] - origin_p[0]
-        x_pfd = x_cp + cp_up_dx - pfd_up_dx
-
-        self._put("pll_bias", loaded["pll_bias"][0], origin_b,
-                  loaded["pll_bias"][2], 0.0, y_bias)
+        self._put("pll_bias", loaded["pll_bias"][0], loaded["pll_bias"][1],
+                  loaded["pll_bias"][2], 0.0, 0.0)
+        y_lf = q(self.bb("pll_bias").top + LEAF_GAP)
         self._put("pll_lf", loaded["pll_lf"][0], origin_l,
-                  loaded["pll_lf"][2], x_lf, y_up)
-        self._put("pll_cp", loaded["pll_cp"][0], origin_c,
-                  loaded["pll_cp"][2], x_cp, y_up)
-        self._put("pll_pfd", loaded["pll_pfd"][0], origin_p,
-                  loaded["pll_pfd"][2], x_pfd, y_pfd)
-        self._put("pll_window", loaded["pll_window"][0], origin_w,
-                  loaded["pll_window"][2], x_col, y_up)
-        self._put("pll_vtune_mon", loaded["pll_vtune_mon"][0], origin_m,
-                  loaded["pll_vtune_mon"][2], x_col, y_up + wh + g)
-        self._put("pll_hold", loaded["pll_hold"][0], origin_h,
-                  loaded["pll_hold"][2], x_col, y_up + wh + g + mh + g)
+                  loaded["pll_lf"][2], 0.0, y_lf, rot=270)
+        lf = self.bb("pll_lf")
+        exp_w = origin_l[3] - origin_l[1]
+        exp_h = origin_l[2] - origin_l[0]
+        if abs(lf.width() - exp_w) > 0.3 or abs(lf.height() - exp_h) > 0.3:
+            raise RuntimeError(
+                f"pll_lf R270 bbox {lf.width():.2f}x{lf.height():.2f} "
+                f"expected {exp_w:.2f}x{exp_h:.2f}")
 
-        # Leaves must stay LEAF_GAP apart.
+        y_row = q(lf.top + row_ch)
+        self._put("pll_pfd", loaded["pll_pfd"][0], loaded["pll_pfd"][1],
+                  loaded["pll_pfd"][2], 0.0, y_row)
+        y_hold = q(self.bb("pll_pfd").top + pfd_hold)
+        self._put("pll_hold", loaded["pll_hold"][0], loaded["pll_hold"][1],
+                  loaded["pll_hold"][2], 0.0, y_hold)
+        y_mon = q(self.bb("pll_hold").top + LEAF_GAP)
+        self._put("pll_vtune_mon", loaded["pll_vtune_mon"][0],
+                  loaded["pll_vtune_mon"][1], loaded["pll_vtune_mon"][2],
+                  0.0, y_mon)
+        y_win = q(self.bb("pll_vtune_mon").top + LEAF_GAP)
+        self._put("pll_window", loaded["pll_window"][0],
+                  loaded["pll_window"][1], loaded["pll_window"][2],
+                  0.0, y_win)
+        x_cp = q(self.bb("pll_window").right + col_gap)
+        self._put("pll_cp", loaded["pll_cp"][0], loaded["pll_cp"][1],
+                  loaded["pll_cp"][2], x_cp, y_row)
+
         names = list(self.placed)
         for i, na in enumerate(names):
             for nb in names[i + 1:]:
-                ba, bb_ = self.bb(na), self.bb(nb)
-                sep = _sep(ba, bb_)
+                sep = _sep(self.bb(na), self.bb(nb))
                 if sep < LEAF_GAP - 0.05:
                     raise RuntimeError(
                         f"leaf gap {na}/{nb} = {sep:.2f} < {LEAF_GAP}")
+        if self.bb("pll_cp").right > self.bb("pll_bias").right - 4.0:
+            raise RuntimeError("charge pump extends past the bias row")
 
-        x_ch = q(min(self.bb(n).left for n in self.placed) - 4.0)
-        y_lo = self.bb("pll_pfd").top
-        self.track_y = {
-            "up": q(y_lo + 0.50),
-            "dn": q(y_lo + 1.45),
-            "vt": q(y_lo + 2.6),
-            "vtune": q(y_lo + 4.2),
-            "pbias": q(y_lo + 5.8),
-            "n2": q(y_lo + 7.4),
+        t_lf = lf.top
+        self.y_lf_exit = q(t_lf + 0.80)
+        self.y_tr = {
+            "n2": q(t_lf + 2.80),
+            "vt": q(t_lf + 4.00),
+            "vtune": q(t_lf + 5.20),
+            "cpvt": q(t_lf + 6.40),
+            "gnd": q(t_lf + 7.70),
+            "up": q(t_lf + 9.00),
+            "dn": q(t_lf + 10.20),
+            "pfdg": q(t_lf + 11.20),
         }
+        self.y_pu = q(self.bb("pll_pfd").top + 0.70)
+        self.y_hg = q(self.bb("pll_hold").bottom - 0.70)
+        self.y_hm = q(0.5 * (
+            self.bb("pll_hold").top + self.bb("pll_vtune_mon").bottom))
+        self.y_mw = q(0.5 * (
+            self.bb("pll_vtune_mon").top + self.bb("pll_window").bottom))
+        if self.y_hg - self.y_pu < 1.0:
+            raise RuntimeError("PFD-hold route tracks overlap")
+        gl = self.bb("pll_window").right
+        self.x_vd = q(gl + 1.6)
+        self.x_up = q(gl + 3.2)
+        self.x_vt_drop = q(gl + 4.8)
+        self.x_dn = q(gl + 6.4)
+        # West trunks, 1.6 µm apart. vdd is the furthest west so the
+        # vtune port can sit beyond it.
+        self.x_vdd = -13.0
+        self.x_gnd = -11.2
+        self.x_pbias = -9.4
+        self.x_n2 = -7.6
+        self.x_vtune = -5.8
+        self.x_vt = -4.0
 
         if self.has("gnd"):
-            self._gnd(x_ch)
+            self._gnd()
         if self.has("vdd"):
-            self._vdd(x_ch)
+            self._vdd()
+        if self.has("n2") or self.has("vt") or self.has("vtune") or self.has("pbias"):
+            self._signals()
         if self.has("up"):
-            self._pair("up", "m2")
+            self._updn("up")
         if self.has("dn"):
-            self._pair("dn", "m3")
-        # East-west on M2, north-south on M3. Each net has its own
-        # track Y and its own trunk X.
-        if self.has("vt"):
-            self._west("vt", "m2", "m3", (
-                ("pll_cp", "vt"), ("pll_hold", "n1"), ("pll_lf", "n1"),
-            ), x_ch)
-        if self.has("vtune"):
-            self._west("vtune", "m2", "m3", (
-                ("pll_lf", "n3"), ("pll_vtune_mon", "vin"),
-            ), q(x_ch - 1.6))
-            # Port sits west of every trunk, on the LF pin's own Y.
-            px, py = self.pin("pll_lf", "n3")
-            self.wire("vtune", "m2", px, py, x_ch - 6.0, py)
-            self.mark("vtune", x_ch - 6.0, py)
-        if self.has("n2"):
-            self._west("n2", "m2", "m3", (
-                ("pll_hold", "n2"), ("pll_lf", "n2"),
-            ), q(x_ch - 3.2))
-        if self.has("pbias"):
-            self._west("pbias", "m2", "m3", (
-                ("pll_bias", "pbias"), ("pll_window", "pbias"),
-            ), q(x_ch - 4.8))
+            self._updn("dn")
         if self.has("pins"):
-            self._export_rest(x_ch)
+            self._export_rest()
 
         if not os.environ.get("SKIP_RINGS"):
             self._rings()
@@ -628,10 +549,11 @@ class B(LeafBase):
         dbu = self.ly.dbu
         layers = {"m2": self.ly.layer(10, 0), "m3": self.ly.layer(30, 0)}
         leaf_metal = {}
+        rot_code = {0: pya.Trans.R0, 270: pya.Trans.R270}
         for name, info in self.placed.items():
             dx = int(round(info["dx"] / dbu))
             dy = int(round(info["dy"] / dbu))
-            tr = pya.Trans(pya.Trans.R0, dx, dy)
+            tr = pya.Trans(rot_code[info.get("rot", 0)], dx, dy)
             for layer, li in layers.items():
                 reg = pya.Region(info["cell"].begin_shapes_rec(li))
                 reg.transform(tr)
@@ -680,161 +602,207 @@ class B(LeafBase):
             raise RuntimeError("parent metal hits a leaf\n" + "\n".join(bad))
         self.say("intrusion_check ok")
 
-    def _gnd(self, x_ch):
-        """South stub into the gap under each leaf, M2 west, one M3 trunk.
+    def _seg(self, net, layer, x0, y0, x1, y1):
+        if abs(x0 - x1) < 1e-4 and abs(y0 - y1) < 1e-4:
+            return
+        self.wire(net, layer, x0, y0, x1, y1)
 
-        The trunk sits west of the signal trunks so it does not share an
-        X with vt / vtune / n2 / pbias. A full-height drop at the pin X
-        cuts through every leaf below it.
-        """
-        x_trunk = q(x_ch - 6.4)
-        x_east = q(max(self.bb(n).right for n in self.placed) + 1.0)
-        y_bus = q(min(
-            self.bb(n).bottom for n in ("pll_lf", "pll_cp", "pll_window")
-        ) - 1.20)
-        by_y = {}
-        east_hi = None
-        for name in self.placed:
-            x, y = self.pin(name, "gnd")
-            bb = self.bb(name)
-            on_bus = abs(bb.bottom - (y_bus + 1.20)) < 0.3
-            if name == "pll_pfd":
-                # 0.56 µm off the cell, above the bias vdd jog.
-                y_out = q(bb.bottom - 0.56)
-            elif on_bus:
-                y_out = y_bus
-            else:
-                y_out = q(bb.bottom - ESC)
-            self.cover_pin("gnd", x, y, "m2")
-            # CP's south lip is an M2 rail, so that stub is M3.
-            stub = "m3" if name == "pll_cp" else "m2"
-            self.wire("gnd", stub, x, y, x, y_out)
-            if stub == "m3":
-                self.via("gnd", x, y, allow_inside=name)
-                self.via("gnd", x, y_out)
-            if not self._seg_hits(
-                    x, y_out, x_trunk, y_out, None, margin=HW + 0.05):
-                by_y.setdefault(y_out, []).append(x)
-                continue
-            # Gap faces a taller leaf. Run east and drop to the bus.
-            self.wire("gnd", "m2", x, y_out, x_east, y_out)
-            self.via("gnd", x_east, y_out)
-            east_hi = y_out if east_hi is None else max(east_hi, y_out)
-            by_y.setdefault(y_bus, []).append(x_east)
-        if east_hi is not None:
-            self.wire("gnd", "m3", x_east, east_hi, x_east, y_bus)
-            self.via("gnd", x_east, y_bus)
-        for y_out, xs in by_y.items():
-            x0 = min([x_trunk] + xs)
-            x1 = max([x_trunk] + xs)
-            self.wire("gnd", "m2", x0, y_out, x1, y_out)
-            self.via("gnd", x_trunk, y_out)
-        ys = list(by_y)
-        self.wire("gnd", "m3", x_trunk, min(ys), x_trunk, max(ys))
-        y_pin = q(min(ys) - 1.6)
-        self.wire("gnd", "m2", x_trunk, min(ys), x_trunk, y_pin)
-        self.mark("gnd", x_trunk, y_pin)
+    def _tap(self, net, x, y, allow_inside=None):
+        self.via(net, x, y, allow_inside=allow_inside)
 
-    def _vdd(self, x_ch):
-        """North stub, then a clear column, the west trunk, or the gutter.
+    def _to_trunk(self, net, x, y, x_trunk, layer="m2"):
+        """Horizontal on `layer` from a pin or jog out to the west trunk."""
+        self._seg(net, layer, x, y, x_trunk, y)
+        self._tap(net, x_trunk, y)
+        return y
 
-        The gutter is the free X between CP and the right-column drops.
-        """
-        x_west = q(x_ch - 8.0)
-        x_gutter = q(self.bb("pll_cp").right + 0.90)
-        yt = q(max(self.bb(n).top for n in self.placed) + 3.0)
-        direct = []
-        west_ys = []
-        gutter_ys = []
-        for name in self.placed:
-            x, y = self.pin(name, "vdd")
-            bb = self.bb(name)
-            y_out = q(bb.top + ESC)
-            self.cover_pin("vdd", x, y, "m2")
-            self.wire("vdd", "m2", x, y, x, y_out)
-            if self._column_clear(x, y_out, yt, name):
-                self.via("vdd", x, y_out)
-                self.wire("vdd", "m3", x, y_out, x, yt)
-                direct.append(x)
-            elif not self._seg_hits(
-                    x, y_out, x_west, y_out, None, margin=HW + 0.05):
-                # Below the track band an M2 jog crosses the M3 trunks.
-                # Inside the band, M3 stops east of the trunks and M2
-                # finishes the crossing, so neither layer hits a trunk.
-                if y_out < self.track_y["up"] - 0.4:
-                    self.wire("vdd", "m2", x, y_out, x_west, y_out)
-                    self.via("vdd", x_west, y_out)
-                else:
-                    x_stop = q(x_ch + 2.0)
-                    self.via("vdd", x, y_out)
-                    self.wire("vdd", "m3", x, y_out, x_stop, y_out)
-                    self.via("vdd", x_stop, y_out)
-                    self.wire("vdd", "m2", x_stop, y_out, x_west, y_out)
-                    self.via("vdd", x_west, y_out)
-                west_ys.append(y_out)
-            else:
-                self.wire("vdd", "m2", x, y_out, x_gutter, y_out)
-                self.via("vdd", x_gutter, y_out)
-                gutter_ys.append(y_out)
-        if west_ys:
-            self.wire("vdd", "m3", x_west, min(west_ys), x_west, yt)
-            direct.append(x_west)
-        if gutter_ys:
-            self.wire("vdd", "m3", x_gutter, min(gutter_ys), x_gutter, yt)
-            direct.append(x_gutter)
-        x0, x1 = min(direct), max(direct)
-        self.wire("vdd", "m3", x0, yt, x1, yt)
-        x_pin = q(x0)
-        self.via("vdd", x_pin, yt)
-        self.wire("vdd", "m2", x_pin, yt, x_pin, yt + 1.6)
-        self.mark("vdd", x_pin, q(yt + 1.6))
-
-    def _pair(self, net, layer):
-        """PFD north pin to CP south pin.
-
-        Horizontal jog is M2 on this net's track. The rise through the
-        other tracks is M3.
-        """
-        del layer
-        a = self.pin("pll_pfd", net)
-        b = self.pin("pll_cp", net)
-        y = self.track_y[net]
-        # Above the gnd bus, which sits 1.20 µm under the upper row.
-        yv = q(self.bb("pll_cp").bottom - 0.30)
-        self.cover_pin(net, a[0], a[1], "m2")
-        self.cover_pin(net, b[0], b[1], "m2")
-        # Leaf Via23 at the PFD north pin sticks 0.20 µm out and is 0.73 wide.
-        # The pad must be 0.21 past that tip and 0.21 past each side, or
-        # the step is an M3.b notch.
-        pad = (
-            q(a[0] - 0.58), q(self.bb("pll_pfd").top - 0.10),
-            q(a[0] + 0.58), q(self.bb("pll_pfd").top + 0.45),
-        )
-        self.box_m3(self.top, *pad)
-        self._rects.append((net, "m3", pad))
-        self.route(net, "m2", [a, (a[0], y), (b[0], y)])
-        self.via(net, b[0], y)
-        if net == "up":
-            # CP up sits above the gnd M2 rail. M3 crosses that rail;
-            # M2 would short gnd.
-            self.route(net, "m3", [(b[0], y), b])
-            self.via(net, b[0], b[1], allow_inside="pll_cp")
-        else:
-            self.route(net, "m3", [(b[0], y), (b[0], yv)])
-            self.via(net, b[0], yv)
-            self.route(net, "m2", [(b[0], yv), b])
-
-    def _west(self, net, h_layer, v_layer, endpoints, x_ch):
+    def _gnd(self):
+        """One west M3 trunk. Each leaf leaves on M2 except the CP south
+        exit, which is M3 so it can cross that leaf's M2 rail."""
+        xt = self.x_gnd
         ys = []
-        for leaf, pname in endpoints:
-            ys.append(self.spur_to_channel(
-                net, h_layer, v_layer, leaf, pname, x_ch))
-        self.wire(net, v_layer, x_ch, min(ys), x_ch, max(ys))
 
-    def _export_rest(self, x_ch):
-        """Short stub on the pin's own face. Stays inside the leaf gap
-        and off the vdd north bus."""
-        del x_ch
+        x, y = self.pin("pll_bias", "gnd")
+        y_s = q(self.bb("pll_bias").bottom - 1.20)
+        self._seg("gnd", "m2", x, y, x, y_s)
+        ys.append(self._to_trunk("gnd", x, y_s, xt))
+
+        x, y = self.pin("pll_lf", "gnd")
+        ys.append(self._to_trunk("gnd", x, y, xt))
+
+        # CP and PFD meet one M2 track in the channel under the row.
+        # CP's south lip is an M2 rail, so that drop is M3.
+        yg = self.y_tr["gnd"]
+        x, y = self.pin("pll_cp", "gnd")
+        self._seg("gnd", "m3", x, y, x, yg)
+        self._tap("gnd", x, y, allow_inside="pll_cp")
+        self._tap("gnd", x, yg)
+        xp, yp = self.pin("pll_pfd", "gnd")
+        # Stop on the top channel track. A drop through the lower tracks
+        # would cross vt / n2 on M2.
+        y_pg = self.y_tr["pfdg"]
+        self._seg("gnd", "m2", xp, yp, xp, y_pg)
+        self._seg("gnd", "m2", xt, yg, max(x, xp), yg)
+        self._tap("gnd", xt, yg)
+        ys.append(yg)
+        ys.append(self._to_trunk("gnd", xp, y_pg, xt))
+
+        x, y = self.pin("pll_hold", "gnd")
+        self._seg("gnd", "m2", x, y, x, self.y_hg)
+        ys.append(self._to_trunk("gnd", x, self.y_hg, xt))
+
+        # Monitor gnd takes the west half of the hold gap. Hold vdd
+        # takes the east half of the same Y, so the two runs do not meet.
+        x, y = self.pin("pll_vtune_mon", "gnd")
+        self._seg("gnd", "m2", x, y, x, self.y_hm)
+        ys.append(self._to_trunk("gnd", x, self.y_hm, xt))
+
+        x, y = self.pin("pll_window", "gnd")
+        self._seg("gnd", "m2", x, y, x, self.y_mw)
+        ys.append(self._to_trunk("gnd", x, self.y_mw, xt))
+
+        self._seg("gnd", "m3", xt, min(ys), xt, max(ys))
+        y_pin = q(min(ys) - 1.50)
+        self._seg("gnd", "m2", xt, min(ys), xt, y_pin)
+        self.mark("gnd", xt, y_pin)
+
+    def _vdd(self):
+        """North bus above the tallest leaf. Bias and the PFD go west.
+        The filter goes east into the bay beside it. Hold and the
+        monitor share one riser in the column gap."""
+        xt = self.x_vdd
+        yb = q(max(self.bb(n).top for n in self.placed) + 2.20)
+        xs = [xt]
+
+        x, y = self.pin("pll_bias", "vdd")
+        y_out = q(self.bb("pll_bias").top + 0.70)
+        self._seg("vdd", "m2", x, y, x, y_out)
+        self._to_trunk("vdd", x, y_out, xt)
+        self._seg("vdd", "m3", xt, y_out, xt, yb)
+        self._tap("vdd", xt, yb)
+
+        x, y = self.pin("pll_lf", "vdd")
+        xr = q(max(self.bb("pll_lf").right, self.bb("pll_cp").right) + 3.0)
+        self._seg("vdd", "m2", x, y, xr, y)
+        self._tap("vdd", xr, y)
+        self._seg("vdd", "m3", xr, y, xr, yb)
+        self._tap("vdd", xr, yb)
+        xs.append(xr)
+
+        for leaf in ("pll_cp", "pll_window"):
+            x, y = self.pin(leaf, "vdd")
+            y_out = q(self.bb(leaf).top + 0.55)
+            self._seg("vdd", "m2", x, y, x, y_out)
+            self._tap("vdd", x, y_out)
+            self._seg("vdd", "m3", x, y_out, x, yb)
+            self._tap("vdd", x, yb)
+            xs.append(x)
+
+        x, y = self.pin("pll_pfd", "vdd")
+        self._seg("vdd", "m2", x, y, x, self.y_pu)
+        self._to_trunk("vdd", x, self.y_pu, xt)
+
+        xv = self.x_vd
+        x, y = self.pin("pll_hold", "vdd")
+        self._seg("vdd", "m2", x, y, x, self.y_hm)
+        self._seg("vdd", "m2", x, self.y_hm, xv, self.y_hm)
+        self._tap("vdd", xv, self.y_hm)
+        x, y = self.pin("pll_vtune_mon", "vdd")
+        self._seg("vdd", "m2", x, y, x, self.y_mw)
+        self._seg("vdd", "m2", x, self.y_mw, xv, self.y_mw)
+        self._tap("vdd", xv, self.y_mw)
+        self._seg("vdd", "m3", xv, self.y_hm, xv, yb)
+        self._tap("vdd", xv, yb)
+        xs.append(xv)
+
+        self._seg("vdd", "m3", min(xs), yb, max(xs), yb)
+        y_pin = q(yb + 1.50)
+        self._seg("vdd", "m2", xt, yb, xt, y_pin)
+        self.mark("vdd", xt, y_pin)
+
+    def _lf_escape(self, net, pname, y_track, x_trunk):
+        """North pin of the rotated filter, out on M2, up on M3, west on M2.
+
+        The rise is M3 so it can cross the other filter nets' M2 tracks.
+        """
+        x, y = self.pin("pll_lf", pname)
+        yx = self.y_lf_exit
+        self._seg(net, "m2", x, y, x, yx)
+        self._tap(net, x, yx)
+        self._seg(net, "m3", x, yx, x, y_track)
+        self._tap(net, x, y_track)
+        self._to_trunk(net, x, y_track, x_trunk)
+
+    def _signals(self):
+        if self.has("n2"):
+            self._lf_escape("n2", "n2", self.y_tr["n2"], self.x_n2)
+            y = self._to_trunk("n2", *self.pin("pll_hold", "n2"), self.x_n2)
+            self._seg("n2", "m3", self.x_n2, self.y_tr["n2"], self.x_n2, y)
+        if self.has("vt"):
+            self._lf_escape("vt", "n1", self.y_tr["vt"], self.x_vt)
+            y_h = self._to_trunk("vt", *self.pin("pll_hold", "n1"), self.x_vt)
+            x, y = self.pin("pll_cp", "vt")
+            xd = self.x_vt_drop
+            self._seg("vt", "m2", x, y, xd, y)
+            self._tap("vt", xd, y)
+            self._seg("vt", "m3", xd, y, xd, self.y_tr["cpvt"])
+            self._tap("vt", xd, self.y_tr["cpvt"])
+            self._to_trunk("vt", xd, self.y_tr["cpvt"], self.x_vt)
+            ys = (self.y_tr["vt"], self.y_tr["cpvt"], y_h)
+            self._seg("vt", "m3", self.x_vt, min(ys), self.x_vt, max(ys))
+        if self.has("vtune"):
+            self._lf_escape("vtune", "n3", self.y_tr["vtune"], self.x_vtune)
+            y = self._to_trunk(
+                "vtune", *self.pin("pll_vtune_mon", "vin"), self.x_vtune)
+            lo = min(self.y_tr["vtune"], y)
+            hi = max(self.y_tr["vtune"], y)
+            self._seg("vtune", "m3", self.x_vtune, lo, self.x_vtune, hi)
+            x_port = q(self.x_vdd - 2.0)
+            self._seg(
+                "vtune", "m2", self.x_vtune, self.y_tr["vtune"],
+                x_port, self.y_tr["vtune"])
+            self.mark("vtune", x_port, self.y_tr["vtune"])
+        if self.has("pbias"):
+            y_b = self._to_trunk(
+                "pbias", *self.pin("pll_bias", "pbias"), self.x_pbias)
+            y_w = self._to_trunk(
+                "pbias", *self.pin("pll_window", "pbias"), self.x_pbias)
+            self._seg(
+                "pbias", "m3", self.x_pbias, min(y_b, y_w),
+                self.x_pbias, max(y_b, y_w))
+
+    def _updn(self, net):
+        """PFD north to CP south. East-west is M2. The column drop and
+        the entry into the charge pump are M3 (the pump's south rail is M2)."""
+        if net == "up":
+            ax, ay = self.pin("pll_pfd", "up")
+            yu = self.y_pu
+            xu = self.x_up
+            self._seg(net, "m2", ax, ay, ax, yu)
+            self._seg(net, "m2", ax, yu, xu, yu)
+            self._tap(net, xu, yu)
+            y_drop = yu
+            x_drop = xu
+        else:
+            dx, dy = self.pin("pll_pfd", "dn")
+            x_drop = self.x_dn
+            # Stay on M2 across the column. The up and vt drops are M3
+            # and occupy this same Y.
+            self._seg(net, "m2", dx, dy, x_drop, dy)
+            self._tap(net, x_drop, dy)
+            y_drop = dy
+        bx, by = self.pin("pll_cp", net)
+        yt = self.y_tr[net]
+        self._seg(net, "m3", x_drop, y_drop, x_drop, yt)
+        self._tap(net, x_drop, yt)
+        self._seg(net, "m2", x_drop, yt, bx, yt)
+        self._tap(net, bx, yt)
+        self._seg(net, "m3", bx, yt, bx, by)
+        self._tap(net, bx, by, allow_inside="pll_cp")
+
+    def _export_rest(self):
+        """Short stub on the pin's own face. South labels stay on the pin:
+        the channel under the row is already full of tracks."""
         done = set(self.faces)
         for leaf, info in self.placed.items():
             pmap = PORT_MAP[leaf]
@@ -847,36 +815,34 @@ class B(LeafBase):
                 bb = info["bb"]
                 face = _face_of((x, y), bb)
                 if face == "W":
-                    xe, ye = q(bb.left - 0.7), y
+                    xe, ye = q(bb.left - 0.70), y
                 elif face == "E":
-                    xe, ye = q(bb.right + 0.7), y
-                elif face == "S":
-                    # The 2 µm gap under PFD holds both supply runs.
-                    # The label stays on the pin; a stub would land on gnd.
-                    xe, ye = x, y
+                    xe, ye = q(bb.right + 0.70), y
+                elif face == "N":
+                    xe, ye = x, q(bb.top + 0.70)
                 else:
-                    xe, ye = x, q(min(bb.top + 0.7, self.bb("pll_lf").top - 1.0))
-                self.cover_pin(top, x, y, "m2")
-                self.wire(top, "m2", x, y, xe, ye)
+                    xe, ye = x, y
+                self._seg(top, "m2", x, y, xe, ye)
                 self.mark(top, xe, ye)
                 done.add(top)
 
     def _rings(self):
         arg = []
         for name, info in self.placed.items():
-            if name == "pll_lf":
+            if info.get("rot"):
                 continue
             arg.append((name, info["cell"], info["dx"], info["dy"], info["bb"]))
         self.share_neighbour_rings(self.top, arg, max_sep=LEAF_GAP + 1.0)
         ring = self.ly.create_cell("pll_analog_ptap")
         bb = self.bb("pll_lf")
-        # South and west lips are gnd. The east lip meets the vdd spine
-        # and the north lip meets the vdd pin, so those sides stay bare.
-        self.ptap_bar(ring, bb.left, bb.bottom - 0.15, bb.right, bb.bottom + 0.70)
+        # R270 moves the gnd lips: old south -> west, old west -> north.
+        # Old north held the vdd pin (now east) and old east held the vdd
+        # spine (now south), so those two sides stay bare.
         self.ptap_bar(ring, bb.left - 0.15, bb.bottom, bb.left + 0.70, bb.top)
+        self.ptap_bar(ring, bb.left, bb.top - 0.70, bb.right, bb.top + 0.15)
         self.top.insert(pya.CellInstArray(
             ring.cell_index(), pya.Trans(pya.Trans.R0, 0, 0)))
-        self.say("shared rings + pll_lf south/west lip ptap")
+        self.say("shared rings + pll_lf west/north lip ptap")
 
 
 def _sep(a, b) -> float:
@@ -958,6 +924,8 @@ def main():
     ok = guard_ok and drc_ok and kl_ok and ng_ok and f_ok
     summary = (
         f"gds={gds}\narea_mm2={area:.4f}\nbbox={bb}\n"
+        f"floorplan=bias row, pll_lf R270 on that row, "
+        f"PFD/hold/mon/window column, CP to the east\n"
         f"LEAF_GAP_UM={LEAF_GAP}\n"
         f"joined={'+'.join(joined)}\nfull={full}\n"
         f"guard_ok={guard_ok}\nparent_via12={b._parent_via12}\n"

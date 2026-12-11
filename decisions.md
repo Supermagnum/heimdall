@@ -1412,6 +1412,18 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   shared gnd rings between neighbouring leaves; CP and PFD compacted; die re-totalled.
 - OTA Miller capacitors (ccm, cdm) are drawn and checked in LVS, not omitted.
 
+## 2026-12-11 — Die size 2.6 × 2.6 mm (provisional until package check)
+- Die target changed from 2.5 × 2.5 to 2.6 × 2.6 mm (6.76 mm²). With the PLL at its placed bbox (pll_analog_top 0.5303 mm²
+  after repack, 1.40 × leaf sum), the tally is ≈ 5.919 mm²: margin ≈ 12.4 % on 2.6 × 2.6 (≈ 5.3 % on 2.5 × 2.5) [GDS / HAND].
+- Chosen over divider compaction: verified divider gates (UHF floor, VHF phase) stay untouched; RX / TX areas are still
+  [HAND] and likely to grow.
+- Provisional until the owner confirms the 2.6 mm die fits the SX1255-compatible package (MLPQ-W 5 × 5 mm, 32 leads,
+  exposed pad) from the package datasheet / assembly house. If it does not, divider compaction is the fallback.
+- Die area is counted at placed footprints (not leaf sums) for every block.
+- PLL digital split: the MMD 2/3 cells (up to 2.2 GHz), the band-calibration measurement counter on f_VCO / P, and any
+  counter that fails static timing at ss in standard cells are custom cells (TSPC / CML). LibreLane keeps Σ-Δ, lock detector,
+  band-calibration SAR and the slow counters.
+
 ## 2026-12-11 — Dummy OTA layout matched step-2 b=3
 - Dummy OTA output mirrors match step-2 `rr_ota("db", ..., b=3)`: mpa1o w=6, mnc2o w=3, mnb1o w=3, mpd2o w=6 (l unchanged, ng=1). Replica stays b=1. Layout matched step-2 b=3.
 

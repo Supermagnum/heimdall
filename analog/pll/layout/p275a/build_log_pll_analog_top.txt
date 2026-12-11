@@ -5,21 +5,20 @@ import pll_hold gds_bb=(-2.3,12.28;133.45,61.31) summary=(-2.30,12.28)-(133.45,6
 import pll_window gds_bb=(-2.3,12.28;415.7,81.31) summary=(-2.30,12.28)-(415.70,81.31)
 import pll_vtune_mon gds_bb=(-2.3,12.28;350.97,104.48) summary=(-2.30,12.28)-(350.97,104.48)
 import pll_lf gds_bb=(4.3,3.8;114.84,826.08) summary=(4.30,3.80)-(114.84,826.08)
-  place pll_bias (0.0,0.0) bb=(0,0;968.31,81.03)
-  place pll_lf (8.0,155.4) bb=(8,155.38;118.54,977.66)
-  place pll_cp (120.5,155.4) bb=(120.54,155.38;521.36,481.91)
-  place pll_pfd (260.3,83.0) bb=(260.3,83.03;417.58,145.38)
-  place pll_window (527.4,155.4) bb=(527.36,155.38;945.36,224.41)
-  place pll_vtune_mon (527.4,226.4) bb=(527.36,226.41;880.63,318.61)
-  place pll_hold (527.4,320.6) bb=(527.36,320.61;663.11,369.64)
-  via23 vt bridged at (-4.0,147.98)
+  place pll_bias (0.0,0.0) rot=0 bb=(0,0;968.31,81.03)
+  place pll_lf (0.0,83.0) rot=270 bb=(0,83.03;822.28,193.57)
+  place pll_pfd (0.0,205.6) rot=0 bb=(0,205.57;157.28,267.92)
+  place pll_hold (0.0,270.7) rot=0 bb=(0,270.72;135.75,319.75)
+  place pll_vtune_mon (0.0,321.8) rot=0 bb=(0,321.75;353.27,413.95)
+  place pll_window (0.0,415.9) rot=0 bb=(0,415.95;418,484.98)
+  place pll_cp (426.0,205.6) rot=0 bb=(426,205.57;826.82,532.1)
   ring pll_cp: no frame
-  share pll_bias.N / pll_pfd.S overlap=157.3
-  share pll_window.N / pll_vtune_mon.S overlap=353.3
-  share pll_vtune_mon.N / pll_hold.S overlap=135.8
+  share pll_pfd.N / pll_hold.S overlap=135.8
+  share pll_hold.N / pll_vtune_mon.S overlap=135.8
+  share pll_vtune_mon.N / pll_window.S overlap=353.3
   shared rings: 3 bridge(s) on pll_cp_ptap
-shared rings + pll_lf south/west lip ptap
+shared rings + pll_lf west/north lip ptap
 intrusion_check ok
-route_check rects=159 vias=40
-parent_via12=0 faces={'gnd': (-10.4, -2.15), 'vdd': (-12.0, 982.26), 'vtune': (-10.0, 159.58), 'vref': (-0.7, 25.43), 'nbias': (-0.7, 29.43), 'iout': (-0.7, 31.43), 'sw1': (-0.7, 33.43), 'sw2': (-0.7, 35.43), 'sw3': (-0.7, 37.43), 'ibn_db': (119.84, 357.3), 'ibp_db': (119.84, 359.05), 'ibn_ra': (119.84, 455.59), 'ibp_ra': (119.84, 457.34), 'ref0': (259.6, 97.19), 'div0': (278.2, 83.33), 'porb': (410.63, 83.33), 'inp': (526.66, 176.81), 'strobe': (526.66, 178.81), 'vlo': (526.66, 249.84), 'vhi': (526.66, 251.84), 'vlo_out': (526.66, 253.84), 'vhi_out': (526.66, 255.84), 'tlo': (526.66, 257.84), 'thi': (526.66, 259.84), 'hold': (526.66, 352.04)}
-wrote /foss/designs/analog/pll/layout/p275a/out/pll_analog_top.gds bbox=(-12.3,-2.45;969.61,982.56) area=0.9672 mm2
+route_check rects=155 vias=46
+parent_via12=0 faces={'gnd': (-11.2, -2.7), 'vdd': (-13.0, 535.8), 'vtune': (-15.0, 198.77), 'vref': (-0.7, 25.43), 'nbias': (-0.7, 29.43), 'iout': (-0.7, 31.43), 'sw1': (-0.7, 33.43), 'sw2': (-0.7, 35.43), 'sw3': (-0.7, 37.43), 'ref0': (-0.7, 219.73), 'div0': (17.9, 205.87), 'porb': (150.33, 205.87), 'hold': (-0.7, 302.15), 'vlo': (-0.7, 345.18), 'vhi': (-0.7, 347.18), 'vlo_out': (-0.7, 349.18), 'vhi_out': (-0.7, 351.18), 'tlo': (-0.7, 353.18), 'thi': (-0.7, 355.18), 'inp': (-0.7, 437.38), 'strobe': (-0.7, 439.38), 'ibn_db': (425.3, 407.49), 'ibp_db': (425.3, 409.24), 'ibn_ra': (425.3, 505.78), 'ibp_ra': (425.3, 507.53)}
+wrote /foss/designs/analog/pll/layout/p275a/out/pll_analog_top.gds bbox=(-15.3,-3;968.31,536.1) area=0.5303 mm2

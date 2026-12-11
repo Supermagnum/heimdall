@@ -1470,19 +1470,24 @@ LEAF_GAP **2.0 µm**, shared rings, parent Via12 = 0. Ports
 (device caps 0.0620) [GDS]. All DRC / both LVS / fingers PASS. Dummy OTA
 layout matched step-2 **b=3**.
 
-**pll_analog_top:** assembled LEAF_GAP 2 µm, shared rings, parent M2/M3;
-DRC / both LVS / fingers PASS; placed bbox **0.9672 mm²**; leaf sum
-**0.3783 mm²** [GDS]. Die row uses leaf sum until bias×LF whitespace is
-repacked.
+**pll_analog_top:** repacked **0.9672 → 0.5303 mm²** [GDS] (leaf sum
+**0.3783**, 1.40×). `pll_lf` placed R270 on the bias row; PFD / hold /
+monitor / window in one column; CP to the east. LEAF_GAP 2 µm, shared
+rings, parent M2/M3. DRC non-density / KLayout LVS (moscap SUB alias) /
+netgen unique / fingers PASS. Die row is this bbox.
 
 **Digital:** LibreLane Classic through CTS — core **0.0568 mm²**, DEF
 **0.0674 mm²** [TOOL] (MMD/Σ-Δ/lockdet/bandcal; no afe_seq; not 2.2 GHz).
+Clocks above ~200 MHz that need TSPC instead of that run:
+`summary_p275a_digital_custom_cells.txt`.
 
-**Die re-total:** ≈ **5.744 mm²**, margin ≈ **8.1 %** — still under ≈ 10 %
-trigger. Package cavity for 2.6×2.6 not sized in-repo (info only).
+**Die re-total:** fixed **4.55996** + PLL bbox **0.5303** + AFE digital
+**0.0568** = **5.1471**, plus ~15 % routing → **5.9191**. Margin ≈ **5.3 %**
+vs 2.5×2.5 (under ≈ 10 %) and ≈ **12.4 %** vs 2.6×2.6. Package cavity for
+2.6×2.6 not sized in-repo (info only).
 Detail: `summary_p275a_die_retotal.txt`, `summary_p275a_digital_area.txt`,
 `summary_stop_p275a.txt`.
-**P2.7.5 top PASS.** Next: **owner** — divider compaction vs larger die.
+**P2.7.5 top PASS.** Next: **owner** — divider compaction vs 2.6×2.6 die.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  
