@@ -1,0 +1,16 @@
+* pll_cp LVS — CP core I_cp=100uA, OTA ports [SCH]
+.subckt pll_cp upb upd dnb dnd nb pg vr vt vdm vdd gnd
+Mmnb nb nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmn1 nz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmn2 vt dnd nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmn3 vdm dnb nz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmp1 pz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mmp2 vt upb pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmp3 vdm upd pz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmrn1 rnz nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
+Mmrn2 vr vdd rnz gnd sg13_lv_nmos w=8u l=0.13u ng=5
+Mmrp1 rpz pg vdd vdd sg13_lv_pmos w=480u l=2u ng=80
+Mmrp2 vr gnd rpz vdd sg13_lv_pmos w=24u l=0.13u ng=4
+Mmof vt nb gnd gnd sg13_lv_nmos w=6u l=2u ng=4
+Mmofp vdm pg vdd vdd sg13_lv_pmos w=48u l=2u ng=8
+.ends
