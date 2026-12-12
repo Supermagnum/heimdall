@@ -18,12 +18,18 @@ DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j"
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
 # Parent star includes VR_LO moscap SUB bars → gnd [decisions 2026-12-10]
 SUB_ALIAS_CELLS = {"lo_div_supply_star", "synth_island", "synth_top"}
+# synth_top: also gnd_dig → gnd for LVS (substrate taps; no DNW)
+# [decisions 2026-12-12 ground domains]. Metal-only check must pass.
+GND_DIG_ALIAS_CELLS = {"synth_top"}
 # Flat extract for synth_top — dig is flattened to devices in the LVS
 # reference via IHP stdcell spice [decisions 2026-12-12 top LVS method].
 DEEP_LVS_CELLS: set[str] = set()
 sys.path.insert(0, os.path.abspath(os.path.join(
     HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo")))
-from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402
+from lvs_sub_alias import (  # noqa: E402
+    alias_sub_to_gnd,
+    alias_sub_and_gnd_dig_to_gnd,
+)
 
 
 def run(cmd, log, timeout=1800):
@@ -114,10 +120,22 @@ def prove(cell: str) -> dict:
                 break
     res["extracted"] = ext
 
+    def lvs_alias(txt: str) -> str:
+        if cell in GND_DIG_ALIAS_CELLS:
+            return alias_sub_and_gnd_dig_to_gnd(txt)
+        if cell in SUB_ALIAS_CELLS:
+            return alias_sub_to_gnd(txt)
+        return txt
+
     res["klayout_sub_alias"] = False
     if ext and cell in SUB_ALIAS_CELLS:
         aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
-        open(aliased, "w").write(alias_sub_to_gnd(open(ext).read()))
+        open(aliased, "w").write(lvs_alias(open(ext).read()))
+        # Schematic LVS copy: same substrate equate (gnd_dig → gnd on top).
+        spice_alias = spice
+        if cell in GND_DIG_ALIAS_CELLS:
+            spice_alias = os.path.join(OUT, f"{cell}_spice_sub_as_gnd.spice")
+            open(spice_alias, "w").write(lvs_alias(open(spice).read()))
         if not res["klayout_pass"]:
             alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
             if os.path.isdir(alias_dir):
@@ -127,7 +145,7 @@ def prove(cell: str) -> dict:
             open(alias_log, "w").close()
             alias_cmd = [
                 "python3", PDK_LVS, f"--layout_netlist={aliased}",
-                f"--netlist={spice}", f"--topcell={cell}",
+                f"--netlist={spice_alias}", f"--topcell={cell}",
                 f"--run_dir={alias_dir}",
                 "--ignore_top_ports_mismatch", "--combine_devices",
                 "--top_lvl_pins",
@@ -150,7 +168,7 @@ def prove(cell: str) -> dict:
         def for_netgen(txt: str) -> str:
             txt = txt.replace(" rfcmim ", " cap_rfcmim ")
             if cell in SUB_ALIAS_CELLS:
-                txt = alias_sub_to_gnd(txt)
+                txt = lvs_alias(txt)
             out = []
             for ln in txt.splitlines():
                 s = ln.lstrip()
@@ -195,9 +213,10 @@ def prove(cell: str) -> dict:
 def main():
     cell = sys.argv[1] if len(sys.argv) > 1 else "cml_latch_uhf"
     r = prove(cell)
+    dens = "deferred to Phase 5 fill"
     lines = [
         f"# P2.7.4b DRC/LVS — {cell}\n",
-        f"- DRC clean (density waived): **{'PASS' if r['drc_clean'] else 'FAIL'}** "
+        f"- DRC clean ({dens}): **{'PASS' if r['drc_clean'] else 'FAIL'}** "
         f"non-density={r['drc_non_density']}",
         f"- KLayout LVS: **{'PASS' if r['klayout_pass'] else 'FAIL'}**",
         f"- netgen unique: **{'PASS' if r['netgen_pass'] else 'FAIL'}**",

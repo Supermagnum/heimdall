@@ -301,8 +301,8 @@ def route_dig_pll(top, ly, dig_bb, dig_pins, dig_ox, dig_oy, pll_faces,
         ])
         via2(top, ly, pll_west_out, pd[1])
         route_orth(top, ly, "Metal2", [(pll_west_out, pd[1]), pd])
+        # Sch maps dig.div_out → div0; one label avoids div0|div_out pipe.
         labels.append(("div0", pd[0], pd[1], "Metal2"))
-        labels.append(("div_out", land[0], land[1], "Metal3"))
 
     return labels
 

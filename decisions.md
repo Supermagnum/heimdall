@@ -2,6 +2,17 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — synth_top LVS equates
+- Metal-only gnd ↔ gnd_dig check passes (0 µm²); gnd_dig → gnd substrate equate accepted [GDS / TOOL].
+- NW → vdd not accepted as a global alias: each moscap_p nwell must have a real n+ tap on vdd metal and bulk on vdd in the schematic.
+- div0 / div_out made one net by schematic naming, not an LVS equate.
+- Each of the 14 named fragments is classified before strapping: flattening name collisions are fixed in the LVS reference (instance-path names); only true single nets get parent straps.
+
+## 2026-12-12 — synth_top ground domains
+- Dig ↔ PLL re-routed with no parent metal inside pll_dig_slow; dig supplies on VR_DIG / gnd_dig; supply short cleared; devices 21306 = 21306 [GDS / TOOL].
+- No deep nwell for pll_dig_slow. gnd and gnd_dig are joined in LVS only through the substrate (real taps), kept as separate metal nets and pins; a metal-only connectivity check must show no gnd ↔ gnd_dig metal path. Dig ↔ VCO guard ring kept.
+- Remaining net delta (10785 vs 10800) to be fully explained before unique LVS passes. Density deferred to Phase 5 fill.
+
 ## 2026-12-12 — synth_top dig landing and supply
 - pll_dig_slow: LibreLane unique LVS passes; flattened into the top LVS reference via IHP stdcell spice. Parent Via1 removed (V1.a cleared).
 - Parent metal does not enter the pll_dig_slow footprint; dig ↔ PLL routes land on the dig boundary pins from outside, on each pin's own layer.

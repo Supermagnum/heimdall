@@ -1,0 +1,24 @@
+# P2.7.8j synth_top net delta [TOOL]
+
+After merge: devices **21306 = 21306**. Nets **10784 (sch) vs 10798 (layout)** — delta **14**.
+
+## Equates applied (LVS only)
+
+| equate | reason |
+|---|---|
+| SUB → gnd | existing tap alias |
+| gnd_dig → gnd | substrate taps; metal-only check PASS (0 µm²) [ground domains] |
+| NW → vdd | moscap_p bulk / nwell taps (same class as SUB→gnd) |
+| div0\|div_out → div0 | sch maps dig.div_out → div0; one net |
+
+## Remaining layout-only nets (14)
+
+Disconnected same-name pin fragments (sch ties each name to one net; layout has no parent strap yet):
+
+`clr$1`, `fin$1`, `fo$1`, `gate$1`, `hold$1`, `modin$1`, `modout$1`, `nbias$1`, `p$1`, `vdd$1`, `vdd$2`, `vdd$3`, `vdd$4`, `vref$1`
+
+Sources: island / pll / dig / mmd×2 / rip pin texts on separate metal islands (e.g. four `vdd` islands → `vdd` + `vdd$1`…`$4`).
+
+## Fix required (next run)
+
+Parent straps so sch-shared nets are one metal net: at least **vdd** across island+pll+mmd0+mmd1+rip, plus the colliding IO (`gate`, `hold`, `nbias`, `vref`, mmd/rip `clr`/`fin`/`fo`/`modin`/`modout`/`p`).
