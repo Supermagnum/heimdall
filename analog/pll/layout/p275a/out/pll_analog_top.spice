@@ -1,6 +1,6 @@
 * pll_analog_top flat from proven leaves [SCH]
 * CP ibn_*/ibp_* stay ports: bias leaf tails feed its own OTA.
-.subckt pll_analog_top div0 gnd hold ibn_db ibn_ra ibp_db ibp_ra inp iout nbias porb ref0 strobe sw1 sw2 sw3 thi tlo vdd vhi vhi_out vlo vlo_out vref vtune
+.subckt pll_analog_top div0 dn gnd hold ibn_db ibn_ra ibp_db ibp_ra inp iout nbias porb ref0 strobe sw1 sw2 sw3 thi tlo up vdd vhi vhi_out vlo vlo_out vref vtune
 Mcp_mnb cp_nb cp_nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
 Mcp_mn1 cp_nz cp_nb gnd gnd sg13_lv_nmos w=60u l=2u ng=40
 Mcp_mn2 vt cp_dnd cp_nz gnd sg13_lv_nmos w=8u l=0.13u ng=5

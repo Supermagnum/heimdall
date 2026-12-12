@@ -90,8 +90,11 @@ PORT_MAP = {
 }
 
 # Always a top port, joined or not.
+# up/dn stay ports even when PFD→CP is joined: dig lockdet samples them
+# on the parent (P2.7.8c dig↔PLL routing) [SCH/intent].
 ALWAYS = (
     "vdd", "gnd", "ref0", "div0", "porb", "vtune", "hold",
+    "up", "dn",
     "vref", "nbias", "iout", "sw1", "sw2", "sw3",
     "ibn_ra", "ibp_ra", "ibn_db", "ibp_db",
     "inp", "strobe", "vlo", "vhi", "vlo_out", "vhi_out", "tlo", "thi",
@@ -532,6 +535,7 @@ class B(LeafBase):
             self._updn("dn")
         if self.has("pins"):
             self._export_rest()
+            self._hold_east_escape()
 
         if not os.environ.get("SKIP_RINGS"):
             self._rings()
@@ -773,7 +777,12 @@ class B(LeafBase):
 
     def _updn(self, net):
         """PFD north to CP south. East-west is M2. The column drop and
-        the entry into the charge pump are M3 (the pump's south rail is M2)."""
+        the entry into the charge pump are M3 (the pump's south rail is M2).
+
+        After the CP join, extend the trunk east past the CP so dig
+        lockdet can sample up/dn on the parent without crossing the
+        pump interior [P2.7.8c].
+        """
         if net == "up":
             ax, ay = self.pin("pll_pfd", "up")
             yu = self.y_pu
@@ -799,6 +808,10 @@ class B(LeafBase):
         self._tap(net, bx, yt)
         self._seg(net, "m3", bx, yt, bx, by)
         self._tap(net, bx, by, allow_inside="pll_cp")
+        # East escape for dig (past CP right edge).
+        x_e = q(self.bb("pll_cp").right + 0.70)
+        self._seg(net, "m2", bx, yt, x_e, yt)
+        self.mark(net, x_e, yt)
 
     def _export_rest(self):
         """Short stub on the pin's own face. South labels stay on the pin:
@@ -825,6 +838,23 @@ class B(LeafBase):
                 self._seg(top, "m2", x, y, xe, ye)
                 self.mark(top, xe, ye)
                 done.add(top)
+
+    def _hold_east_escape(self):
+        """Bring hold to the east face for dig↔PLL parent routing [intent].
+
+        Path stays west of the leaf column, then north of the CP (the
+        LF–CP channel is already full of gnd/dn trunks).
+        """
+        if "hold" not in self.keep:
+            return
+        hx, hy = self.pin("pll_hold", "hold")
+        x_w = q(self.x_vdd - 2.0)
+        y_trk = q(self.bb("pll_cp").top + 1.40)
+        x_e = q(self.bb("pll_cp").right + 0.70)
+        self._seg("hold", "m2", hx, hy, x_w, hy)
+        self._seg("hold", "m2", x_w, hy, x_w, y_trk)
+        self._seg("hold", "m2", x_w, y_trk, x_e, y_trk)
+        self.mark("hold", x_e, y_trk)
 
     def _rings(self):
         arg = []

@@ -1,0 +1,18 @@
+# pll_dig_slow ss STA close — p275a_pll_dig_slow_sta [TOOL]
+
+| metric | value |
+|---|---|
+| setup WNS (ss) | 0 ns |
+| setup WS (ss) | 0.1539 ns |
+| setup vio count (ss) | 0 |
+| hold vio count (ss) | 0 |
+| GDS | analog/pll/layout/p275a/out/pll_dig_slow.gds.gz |
+
+Fix: f2 setup uncertainty 50 ps (LibreLane default ~250 ps is sized for 36 MHz); FP_CORE_UTIL 50 / PL dens 55; RUN_POST_GRT_RESIZER_TIMING.
+
+## 50 ps uncertainty basis [TOOL]
+
+Post-CTS / post-route STA with **propagated** clocks:
+- `set_propagated_clock [get_clocks {f2}]` in `final/sdc/pll_dig_slow.sdc` (and CTS onward).
+- Path reports expand the f2 tree (`clkbuf_0_f2` … leaf); not ideal latency.
+- `unpropagated.rpt` empty at nom_slow. Worst setup skew metric **0.321 ns** is computed separately from the 50 ps uncertainty, so the 50 ps covers jitter / margin only.

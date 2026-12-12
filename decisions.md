@@ -2,6 +2,12 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — synth_top LVS method; die floor
+- pll_dig_slow ss STA closed (WNS 0, WS +0.154 ns). Clock uncertainty 250 → 50 ps is legitimate: post-CTS/post-route STA with `set_propagated_clock` on f2; path reports expand the clock tree; unpropagated empty; skew metric separate — 50 ps is jitter-only.
+- Unique LVS reference: leaf spices flattened to devices (as for vco_top); standard cells kept as cells. No black-boxing of analog children.
+- PLL east-face escape M2.b fixed in place.
+- Die margin 9.7 % accepted. Compaction when margin < 9.5 % or when RX / TX blocks are placed, whichever comes first.
+
 ## 2026-12-12 — PLL fast digital cells
 - MMD program / swallow counters stay in standard cells (setup +0.187 ns at ss / 125 °C, 550 MHz) [TOOL]. pll_mmd23 (TSPC 2/3,
   0.01832 mm² each) accepted: divides to 2.9 GHz at ss, MC 100 / 100, start-up correct [SCH / TOOL]. Slow LibreLane core

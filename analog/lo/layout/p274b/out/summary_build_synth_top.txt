@@ -1,4 +1,4 @@
-# P2.7.8 synth_top placement [GDS/TOOL/HAND]
+# P2.7.8c synth_top placement + dig↔PLL routes [GDS/TOOL/HAND]
 
 Cell `synth_top` bbox (184.70,378.71)–(2731.64,2836.10) **6.2588 mm²** [GDS].
 
@@ -8,12 +8,16 @@ Cell `synth_top` bbox (184.70,378.71)–(2731.64,2836.10) **6.2588 mm²** [GDS].
 |---|---|
 | synth_island | (0, 0) nested |
 | pll_analog_top | **(200.0, 2156.33)** |
-| pll_dig_slow | (1188.310, 2153.330) 242.50×261.23 µm — LibreLane full-PnR GDS (p275a_pll_dig_slow_gds) |
+| pll_dig_slow | (1188.310, 2153.330) 253.78×272.50 µm — LibreLane STA-clean GDS (p275a_pll_dig_slow_sta) |
 | custom TSPC | y=2712.430 east of dig |
 
 ## CP → L2n0 keep-out
 
 | gap | **538.64 µm** Euclidean | gate ≥ 250 | PASS |
+
+## Dig ↔ PLL parent routing
+
+Nets routed: **div0, div_out, dn, hold, up** (south channel y=2145.0). Pin texts promoted: 113 (+ 5 route labels).
 
 ## Die tally (leaf-sum §8)
 
@@ -23,10 +27,10 @@ Cell `synth_top` bbox (184.70,378.71)–(2731.64,2836.10) **6.2588 mm²** [GDS].
 | lo_uhf+lo_vhf | 1.47976 |
 | VR_LO | 0.1778 |
 | pll_analog_top | 0.5303 |
-| AFE dig (slow+custom) | 0.21306 |
+| AFE dig (slow+custom) | 0.21886 |
 | RX+TX+phase1l+pads | 2.4400 |
-| sum | 5.30332 |
-| +15 % routing | 6.0988 |
-| margin vs 2.6×2.6 | **9.8 %** |
+| sum | 5.30912 |
+| +15 % routing | 6.1055 |
+| margin vs 2.6×2.6 | **9.7 %** |
 
 Placed `synth_top` bbox (whitespace incl.) 6.2588 mm² — not used for the die row.

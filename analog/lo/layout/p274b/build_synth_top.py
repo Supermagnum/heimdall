@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""P2.7.8 — synthesizer top: synth_island + pll_analog_top + AFE dig abutment.
+"""P2.7.8c — synthesizer top: island + PLL + dig, parent routing, pin promote.
 
-PLL origin (200.000, 1860.460) keeps CP–L2n0 ≥ 250 µm Euclidean [decisions
-2026-12-12]. AFE: custom TSPC GDS (pll_mmd23 ×2, pll_bandcal_rip) plus a
-slow-core abstract from the LibreLane DEF outline (no GDS in the run).
+PLL origin (200.000, 2156.330) sits north of VHF (flat DRC). Dig is the
+STA-clean LibreLane GDS. Parent M2/M3 routes dig↔PLL (hold, up, dn,
+div_out→div0). Child pin texts are promoted to synth_top for LVS.
 
     python3 build_synth_top.py
 """
@@ -48,6 +48,8 @@ PLL_LOCAL_BOTTOM = -3.0
 DIG_GAP = 20.0
 CUSTOM_GAP = 20.0
 PLL_ORIGIN = (200.000, VHF_TOP_UM + DIG_GAP - PLL_LOCAL_BOTTOM)  # (200, 2156.330)
+ROUTE_HW = 0.30  # M2/M3 half-width (matches pll_analog_top parent)
+SOUTH_Y = 2145.0  # channel south of PLL+dig for dig↔PLL trunks
 
 
 def um(x):
@@ -109,6 +111,169 @@ def shift(bb, ox, oy):
     return (bb[0] + ox, bb[1] + oy, bb[2] + ox, bb[3] + oy)
 
 
+def parse_def_pins(path):
+    """Return {name: (x_um, y_um, layer)} from a LibreLane DEF."""
+    txt = open(path, errors="ignore").read()
+    m = re.search(r"PINS\s+(\d+)\s*;(.*?)END PINS", txt, re.S)
+    if not m:
+        return {}
+    pins = {}
+    for block in re.finditer(
+            r"-\s+(\S+)\s+\+ NET\s+\S+.*?\+ LAYER\s+(\S+)\s+"
+            r"\(\s*([-\d]+)\s+([-\d]+)\s*\)\s*\(\s*([-\d]+)\s+([-\d]+)\s*\)"
+            r".*?\+ (?:PLACED|FIXED)\s+\(\s*([-\d]+)\s+([-\d]+)\s*\)",
+            m.group(2), re.S):
+        name = block.group(1)
+        layer = block.group(2)
+        x = int(block.group(7)) / 1000.0
+        y = int(block.group(8)) / 1000.0
+        pins[name] = (x, y, layer)
+    return pins
+
+
+def pll_face_pins(ly, pll_cid):
+    """Top-level Metal2 pin texts on pll_analog_top → {name: (x,y)} local."""
+    cell = ly.cell(pll_cid)
+    out = {}
+    for li in ly.layer_indices():
+        info = ly.get_info(li)
+        if info.datatype != 25:
+            continue
+        for sh in cell.shapes(li).each():
+            if sh.is_text():
+                t = sh.text
+                out[t.string] = (t.trans.disp.x * ly.dbu,
+                                 t.trans.disp.y * ly.dbu)
+    return out
+
+
+def box_metal(top, ly, layer_name, x0, y0, x1, y1, hw=ROUTE_HW):
+    layers = {
+        "Metal2": ly.layer(10, 0),
+        "Metal3": ly.layer(30, 0),
+        "Via2": ly.layer(19, 0),
+    }
+    li = layers[layer_name]
+    xa, xb = min(x0, x1), max(x0, x1)
+    ya, yb = min(y0, y1), max(y0, y1)
+    top.shapes(li).insert(pya.DBox(xa - hw, ya - hw, xb + hw, yb + hw))
+
+
+def via2(top, ly, x, y, hw=0.19):
+    li = ly.layer(19, 0)
+    top.shapes(li).insert(pya.DBox(x - hw, y - hw, x + hw, y + hw))
+
+
+def label_pin(top, ly, net, x, y, metal="Metal2"):
+    """Promote a top-level pin text on metal datatype 25."""
+    lnum = 10 if metal == "Metal2" else 30 if metal == "Metal3" else 8
+    li = ly.layer(lnum, 25)
+    top.shapes(li).insert(pya.DText(net, pya.DTrans(x, y)))
+
+
+def route_orth(top, ly, metal, pts):
+    """Draw an orthogonal polyline on one metal."""
+    for a, b in zip(pts, pts[1:]):
+        box_metal(top, ly, metal, a[0], a[1], b[0], b[1])
+
+
+def route_dig_pll(top, ly, dig_ox, dig_oy, dig_pins, pll_faces):
+    """Draw dig↔PLL parent routes and return list of (net, x, y, metal)."""
+    labels = []
+    ox, oy = PLL_ORIGIN
+
+    def abs_pll(name):
+        x, y = pll_faces[name]
+        return (ox + x, oy + y)
+
+    def abs_dig(name):
+        x, y, _ = dig_pins[name]
+        return (dig_ox + x, dig_oy + y)
+
+    # ---- hold: dig M3 west ↔ PLL east hold (M2, north of CP) ----
+    if "hold" in dig_pins and "hold" in pll_faces:
+        dh = abs_dig("hold")
+        ph = abs_pll("hold")
+        # dig west into the dig–PLL gap, via to M2, north to hold Y, west to face.
+        gap_x = (dh[0] + ph[0]) * 0.5
+        route_orth(top, ly, "Metal3", [dh, (gap_x, dh[1])])
+        via2(top, ly, gap_x, dh[1])
+        box_metal(top, ly, "Metal2", gap_x, dh[1], gap_x, dh[1])
+        route_orth(top, ly, "Metal2", [
+            (gap_x, dh[1]), (gap_x, ph[1]), ph,
+        ])
+        labels.append(("hold", ph[0], ph[1], "Metal2"))
+
+    # ---- up / dn: dig M2 south ↔ PLL east escapes ----
+    for net in ("up", "dn"):
+        if net not in dig_pins or net not in pll_faces:
+            continue
+        dd = abs_dig(net)
+        pp = abs_pll(net)
+        route_orth(top, ly, "Metal2", [
+            dd, (dd[0], SOUTH_Y), (pp[0], SOUTH_Y), pp,
+        ])
+        labels.append((net, pp[0], pp[1], "Metal2"))
+
+    # ---- div_out (dig M3 east) → div0 (PLL) via south channel ----
+    if "div_out" in dig_pins and "div0" in pll_faces:
+        dd = abs_dig("div_out")
+        pd = abs_pll("div0")
+        # dig east pin → south → west under both → up to div0; M3 then via.
+        route_orth(top, ly, "Metal3", [
+            dd, (dd[0] + 6.0, dd[1]), (dd[0] + 6.0, SOUTH_Y),
+            (pd[0], SOUTH_Y),
+        ])
+        via2(top, ly, pd[0], SOUTH_Y)
+        box_metal(top, ly, "Metal2", pd[0], SOUTH_Y, pd[0], SOUTH_Y)
+        route_orth(top, ly, "Metal2", [(pd[0], SOUTH_Y), pd])
+        labels.append(("div0", pd[0], pd[1], "Metal2"))
+        labels.append(("div_out", dd[0], dd[1], "Metal3"))
+
+    return labels
+
+
+def promote_child_pins(top, ly, keep_names):
+    """Copy named pin texts from direct children onto synth_top.
+
+    Skips nets already labelled by parent routing. keep_names is the set
+    of top ports to promote; others stay hierarchical only.
+    """
+    already = set()
+    for li in ly.layer_indices():
+        info = ly.get_info(li)
+        if info.datatype != 25:
+            continue
+        for sh in top.shapes(li).each():
+            if sh.is_text():
+                already.add(sh.text.string)
+
+    promoted = []
+    for inst in top.each_inst():
+        dx = inst.trans.disp.x * ly.dbu
+        dy = inst.trans.disp.y * ly.dbu
+        # Flattened text walk one level (child top shapes only).
+        for li in ly.layer_indices():
+            info = ly.get_info(li)
+            if info.datatype != 25:
+                continue
+            for sh in inst.cell.shapes(li).each():
+                if not sh.is_text():
+                    continue
+                name = sh.text.string
+                if name not in keep_names or name in already:
+                    continue
+                x = dx + sh.text.trans.disp.x * ly.dbu
+                y = dy + sh.text.trans.disp.y * ly.dbu
+                metal = ("Metal2" if info.layer == 10
+                         else "Metal3" if info.layer == 30
+                         else "Metal1")
+                label_pin(top, ly, name, x, y, metal)
+                already.add(name)
+                promoted.append((name, x, y, metal, inst.cell.name))
+    return promoted
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     geom = json.load(open(GEOM)) if os.path.exists(GEOM) else {}
@@ -150,6 +315,7 @@ def main():
     dig_oy = pll_bb[1]
     dig_note = "LibreLane DEF abstract (no GDS)"
     places = []
+    dig_pins = parse_def_pins(dig_def) if os.path.exists(dig_def) else {}
 
     def place_by_ll(cid, bb0, x_ll, y_ll, name):
         ox = x_ll - bb0.left
@@ -164,7 +330,7 @@ def main():
         place_by_ll(dig, dig_bb0, dig_ox, dig_oy, "pll_dig_slow")
         dig_bb = (dig_ox, dig_oy, dig_ox + dig_bb0.width(), dig_oy + dig_bb0.height())
         dig_w, dig_h = dig_bb0.width(), dig_bb0.height()
-        dig_note = "LibreLane full-PnR GDS (p275a_pll_dig_slow_gds)"
+        dig_note = "LibreLane STA-clean GDS (p275a_pll_dig_slow_sta)"
     else:
         dig_bb = (dig_ox, dig_oy, dig_ox + dig_w, dig_oy + dig_h)
         txt = ly.layer(8, 25)
@@ -187,6 +353,25 @@ def main():
     x_left = place_by_ll(mmd, mmd_bb0, x_left + CUSTOM_GAP, custom_bot, "pll_mmd23")
     place_by_ll(rip, rip_bb0, x_left + CUSTOM_GAP, custom_bot, "pll_bandcal_rip")
     custom_y = custom_bot
+
+    # ---- P2.7.8c dig↔PLL parent routing + pin promotion ----
+    pll_faces = pll_face_pins(ly, pll)
+    route_labels = []
+    if dig_pins and pll_faces:
+        route_labels = route_dig_pll(
+            top, ly, dig_ox, dig_oy, dig_pins, pll_faces)
+        for net, x, y, metal in route_labels:
+            label_pin(top, ly, net, x, y, metal)
+
+    # Promote remaining external pins from PLL / island / dig / customs.
+    keep = set(pll_faces) | {
+        "tp", "tn", "vdd", "gnd", "VPWR", "VGND", "lock", "mc",
+        "div_out", "div_clk", "f2", "rst_n", "porb", "ref0", "vtune",
+        "hold", "up", "dn", "div0",
+    }
+    # Dig bus / control ports that stay top-level for LVS pin match.
+    keep |= set(dig_pins)
+    promoted = promote_child_pins(top, ly, keep)
 
     bb = top.bbox().to_dtype(ly.dbu)
     area = bb.width() * bb.height() * 1e-6
@@ -225,6 +410,9 @@ def main():
         "dig_slow_note": dig_note,
         "custom_places": places,
         "island_area_mm2": island_area,
+        "parent_routes": [list(r) for r in route_labels],
+        "pins_promoted": len(promoted),
+        "pll_face_pins": sorted(pll_faces),
         "die_tally": {
             "synth_top_cluster_mm2": round(cluster, 4),
             "other_mm2": other,
@@ -237,8 +425,9 @@ def main():
         json.dumps(summary, indent=2) + "\n")
 
     ok = "PASS" if d_cp_l2 >= 250 else "FAIL"
+    route_nets = ", ".join(sorted({r[0] for r in route_labels})) or "(none)"
     open(os.path.join(OUT, "summary_build_synth_top.txt"), "w").write(
-        "# P2.7.8 synth_top placement [GDS/TOOL/HAND]\n\n"
+        "# P2.7.8c synth_top placement + dig↔PLL routes [GDS/TOOL/HAND]\n\n"
         f"Cell `{CELL}` bbox ({bb.left:.2f},{bb.bottom:.2f})–"
         f"({bb.right:.2f},{bb.top:.2f}) **{area:.4f} mm²** [GDS].\n\n"
         "## Origins\n\n"
@@ -250,6 +439,10 @@ def main():
         f"| custom TSPC | y={custom_y:.3f} east of dig |\n\n"
         "## CP → L2n0 keep-out\n\n"
         f"| gap | **{d_cp_l2:.2f} µm** Euclidean | gate ≥ 250 | {ok} |\n\n"
+        "## Dig ↔ PLL parent routing\n\n"
+        f"Nets routed: **{route_nets}** (south channel y={SOUTH_Y:.1f}). "
+        f"Pin texts promoted: {len(promoted)} "
+        f"(+ {len(route_labels)} route labels).\n\n"
         "## Die tally (leaf-sum §8)\n\n"
         "| row | mm² |\n|---|---:|\n"
         f"| VCO island | {vco_a:.4f} |\n"
@@ -265,7 +458,8 @@ def main():
         f"not used for the die row.\n"
     )
     print(open(os.path.join(OUT, "summary_build_synth_top.txt")).read())
-    print(f"wrote {gds}.gz d_cp_l2={d_cp_l2:.2f} {ok}", flush=True)
+    print(f"wrote {gds}.gz d_cp_l2={d_cp_l2:.2f} {ok} "
+          f"routes={route_nets} promoted={len(promoted)}", flush=True)
     return 0 if d_cp_l2 >= 250 else 1
 
 

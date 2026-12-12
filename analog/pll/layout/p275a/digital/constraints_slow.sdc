@@ -67,6 +67,11 @@ set cap_load [expr $::env(OUTPUT_CAP_LOAD) / 1000.0]
 set_load $cap_load [all_outputs]
 set_clock_uncertainty -setup $::env(CLOCK_UNCERTAINTY_CONSTRAINT) [all_clocks]
 set_clock_uncertainty -hold 0.05 [all_clocks]
+# f2 is 550 MHz (1.818 ns). The LibreLane default setup uncertainty (~0.25 ns)
+# is sized for the 36 MHz reference clocks and leaves only ~1.55 ns for logic;
+# post-route WNS was −4.5 ps. Cap f2 uncertainty at 50 ps setup / 20 ps hold.
+set_clock_uncertainty -setup 0.050 [get_clocks f2]
+set_clock_uncertainty -hold 0.020 [get_clocks f2]
 set_clock_transition $::env(CLOCK_TRANSITION_CONSTRAINT) [all_clocks]
 set_timing_derate -early [expr 1-[expr $::env(TIME_DERATING_CONSTRAINT) / 100.0]]
 set_timing_derate -late [expr 1+[expr $::env(TIME_DERATING_CONSTRAINT) / 100.0]]

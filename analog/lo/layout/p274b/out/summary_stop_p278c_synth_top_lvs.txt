@@ -1,0 +1,51 @@
+# P2.7.8c STOP — synth_top unique LVS [TOOL/SCH/GDS]
+
+## Item
+P2.7.8c after owner decisions on die margin / STA-before-LVS / intent island sch.
+P2.7.9 remains held.
+
+## Done
+
+| check | result | tag |
+|---|---|---|
+| P2.7.8b commit | `d8862a6` (prior turn) | git |
+| Dig ss setup STA | **PASS** — WNS 0, WS **+0.154 ns** @ nom_slow; 0 setup/hold vio | [TOOL] |
+| Dig GDS re-stream | `p275a_pll_dig_slow_sta` → `pll_dig_slow.gds.gz` | [GDS] |
+| f2 uncertainty fix | 50 ps setup / 20 ps hold (was ~250 ps LibreLane default) | [SCH] |
+| PLL up/dn/hold east escapes | ports exposed for dig; KLayout+netgen LVS **PASS** on `pll_analog_top` | [GDS/TOOL] |
+| Dig↔PLL parent routes | **hold, up, dn, div_out→div0** drawn (M2/M3 + Via2) | [GDS] |
+| Pin promotion | synth_top 118 top texts; synth_island 43 | [GDS] |
+| `synth_island` sch (intent) | `analog/lo/sch/synth_island.sch` — vco+vhf+uhf+vr_lo; tp/tn shared; domain rails open until star | [SCH] |
+| `synth_top` sch | island + pll + dig + customs; hold/up/dn by name; div_out→div0 | [SCH] |
+| CP→L2n0 | **538.64 µm** | [GDS] |
+| Die margin | **9.7 %** (dig STA re-stream slightly larger) | [HAND] |
+
+## Failures
+
+| item | detail |
+|---|---|
+| Unique LVS `synth_island` | KLayout **FAIL** (netlists don't match). Sch hierarchical X-count vs flat extract (sch ~182 MOS / ext ~569). Deduped LO_BIAS redefinition. |
+| Unique LVS `synth_top` | KLayout **FAIL** (same class + dig stdcell flat extract ~21k MOS). |
+| netgen unique | not run (gated on KLayout PASS). |
+| Full PEX re-run | **not run** — GDS/sch still LVS-open. |
+| PLL DRC after escapes | non-density **M2.b** (east hold/up/dn trunks); density fillers as before. |
+| PLL finger expect | prove expect=240 vs got distribution — **FAIL** in prove script (LVS still PASS). |
+
+## Decisions needed
+
+1. Accept PLL **M2.b** from dig east escapes as a short spacing fix in P2.7.8d, or pull escapes back and route only on the parent?
+2. Island LVS strategy: flatten leaf spices to devices for the island reference, or compare hierarchical layout vs hierarchical sch (black-box children)?
+3. Die margin **9.7 %** after STA dig — still under the 10 % warning line; compact now or wait for next block growth?
+
+## Found, not done
+
+- `lo_div_supply_star` join into `synth_island` GDS (sch leaves domain rails open on purpose).
+- netgen unique cross-check.
+- xschem SVG/PDF of island/top sch.
+- Full Magic PEX re-run after LVS.
+- PLL M2.b cleanup on east escapes.
+- Rebuild `synth_top` GDS after island pin-promote (nested island copy may predate promote).
+
+## Next run
+
+**Not P2.7.9.** Next is **P2.7.8d**: close unique LVS — flatten or black-box island reference to match extract; fix PLL M2.b on dig escapes; rebuild synth_top with promoted island; then netgen + PEX.

@@ -1,0 +1,13 @@
+# P2.7.8c synth_island schematic — design intent [SCH]
+
+Wrote `analog/lo/sch/synth_island.sch`, `synth_island.sym`, `analog/lo/sch/netlists/synth_island.spice`.
+
+| child | ports | intent ties |
+|---|---:|---|
+| vco_top | 31 | tp/tn/vdd/gnd |
+| lo_vhf_top | 19 | tp/tn/vdd/gnd; domain rails open |
+| lo_uhf_top | 14 | tp/tn/vdd/gnd; domain rails open |
+| vr_lo | 6 | vout open until star join |
+| synth_island | 55 | |
+
+Layout must match this net map; disagreements fix the GDS. Supply-star join is the next layout fix when unique LVS is gated on it.

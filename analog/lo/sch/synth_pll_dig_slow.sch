@@ -100,5 +100,5 @@ C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
 C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=pll_dig_slow}
 C {devices/code.sym} 0 0 0 0 {name=inc
 only_toplevel=false
-value="* device body from layout/leaf spice — see netlists/synth_pll_dig_slow_body.spice"
+value="* device body from leaf spice — see netlists/synth_pll_dig_slow_body.spice"
 }

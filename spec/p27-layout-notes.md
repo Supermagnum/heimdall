@@ -1601,6 +1601,15 @@ Detail: `analog/lo/layout/p274b/out/summary_stop_p276e_lo_cleanup.txt`.
 Detail: `analog/lo/layout/p274b/out/summary_stop_p278b_synth_top.txt`.  
 **Next:** P2.7.8c unique LVS (P2.7.9 held).
 
+### P2.7.8c — Dig STA; dig↔PLL routes; intent island sch; unique LVS — **STOP** (2026-12-12)
+**Dig STA:** ss setup **PASS** (WNS 0, WS +0.154 ns); GDS re-streamed `p275a_pll_dig_slow_sta`.  
+**PLL:** up/dn kept as top ports + east escapes for dig; hold east escape north of CP. KLayout+netgen LVS **PASS**; new non-density **M2.b** on escapes.  
+**Parent routes:** hold / up / dn / div_out→div0 on `synth_top`; pin promotion (top 118 texts; island 43).  
+**Sch:** `synth_island.sch` from design intent (vco+vhf+uhf+vr_lo; tp/tn shared; domain rails open until star); `synth_top.sch` joins island+pll+dig+customs.  
+**Unique LVS:** island and top both **FAIL** (sch hierarchical vs flat extract; dig ~21k MOS). netgen/PEX not re-run. Die margin **9.7 %**.  
+Detail: `analog/lo/layout/p274b/out/summary_stop_p278c_synth_top_lvs.txt`.  
+**Next:** P2.7.8d unique LVS close-out (P2.7.9 held).
+
 ### P2.7.9 — Post-layout system checks
 **Inputs:** top PEX / behavioural wrappers.  
 **Outputs:** `out/summary_pex_pll_smoke.txt`, `summary_pex_uhf_floor.txt`, `summary_pex_duplex_pn.txt`.  
