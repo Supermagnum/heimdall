@@ -138,27 +138,44 @@ def main() -> int:
     rip_p = subckt_ports(RIP_SP, "pll_bandcal_rip")
     dig_p = subckt_ports(DIG_SP, "pll_dig_slow")
 
-    def netmap(ports):
+    def netmap_analog(ports):
+        """Island / PLL / customs: analogue vdd/gnd domain."""
         m = {}
         for p in ports:
             if p in ("vdd", "VPWR"):
                 m[p] = "vdd"
             elif p in ("gnd", "VGND", "0"):
                 m[p] = "gnd"
+            else:
+                m[p] = p
+        return m
+
+    def netmap_dig(ports):
+        """Dig on VR_DIG / gnd_dig — not island vdd/gnd [decisions 2026-12-12]."""
+        m = {}
+        for p in ports:
+            if p in ("VPWR", "VDD"):
+                m[p] = "VR_DIG"
+            elif p in ("VGND", "VSS", "0"):
+                m[p] = "gnd_dig"
             elif p == "div_out":
-                # Dig feedback drives PFD div0 [intent].
+                # Dig feedback drives PFD div0; signal crosses domains [§2].
                 m[p] = "div0"
             else:
                 m[p] = p
         return m
 
     top_ports = []
-    for ports in (isl_p, pll_p, dig_p, mmd_p, rip_p):
+    for ports, nmap in (
+        (isl_p, netmap_analog), (pll_p, netmap_analog),
+        (dig_p, netmap_dig), (mmd_p, netmap_analog), (rip_p, netmap_analog),
+    ):
         for p in ports:
-            n = netmap(ports)[p]
-            if n not in top_ports and n not in ("gnd", "vdd"):
+            n = nmap(ports)[p]
+            if n not in top_ports and n not in (
+                    "gnd", "vdd", "VR_DIG", "gnd_dig"):
                 top_ports.append(n)
-    top_ports = ["vdd", "gnd"] + top_ports
+    top_ports = ["vdd", "gnd", "VR_DIG", "gnd_dig"] + top_ports
 
     if not os.path.exists(os.path.join(HERE, "synth_island.sym")):
         write_sym(os.path.join(HERE, "synth_island.sym"),
@@ -174,27 +191,31 @@ def main() -> int:
     sch = Sch("synth_top", os.path.join(HERE, "synth_top.sch"))
     for p in top_ports:
         sch.iopin(p)
-    sch.title("P2.7.8c synth_top (island intent + dig↔PLL)")
-    sch.subckt_inst("synth_island.sym", "xisland", netmap(isl_p),
+    sch.title("P2.7.8i synth_top (island + dig on VR_DIG)")
+    sch.subckt_inst("synth_island.sym", "xisland", netmap_analog(isl_p),
                     x=-600, y=0)
-    sch.subckt_inst("synth_pll_analog_top.sym", "xpll", netmap(pll_p),
+    sch.subckt_inst("synth_pll_analog_top.sym", "xpll", netmap_analog(pll_p),
                     x=200, y=0)
-    sch.subckt_inst("synth_pll_dig_slow.sym", "xdig", netmap(dig_p),
+    sch.subckt_inst("synth_pll_dig_slow.sym", "xdig", netmap_dig(dig_p),
                     x=600, y=0)
-    sch.subckt_inst("pll_mmd23.sym", "xmmd0", netmap(mmd_p), x=200, y=400)
-    sch.subckt_inst("pll_mmd23.sym", "xmmd1", netmap(mmd_p), x=400, y=400)
-    sch.subckt_inst("pll_bandcal_rip.sym", "xrip", netmap(rip_p),
+    sch.subckt_inst("pll_mmd23.sym", "xmmd0", netmap_analog(mmd_p),
+                    x=200, y=400)
+    sch.subckt_inst("pll_mmd23.sym", "xmmd1", netmap_analog(mmd_p),
+                    x=400, y=400)
+    sch.subckt_inst("pll_bandcal_rip.sym", "xrip", netmap_analog(rip_p),
                     x=600, y=400)
     sch.code_block(
         "ties",
-        "* dig↔PLL: hold/up/dn by name; dig.div_out → pll.div0")
+        "* dig↔PLL signals: hold/up/dn by name; dig.div_out → pll.div0\n"
+        "* dig VPWR/VGND → VR_DIG / gnd_dig (not island vdd/gnd)")
     sch.write()
     write_sym(os.path.join(HERE, "synth_top.sym"), "synth_top", top_ports)
 
     lines = [
-        "* P2.7.8c synth_top LVS reference [SCH]\n",
+        "* P2.7.8i synth_top LVS reference [SCH]\n",
         "* Inlined: synth_island, pll_analog_top, pll_dig_slow,\n",
         "* pll_mmd23×2, pll_bandcal_rip (deduped .subckt names).\n",
+        "* Dig supply: VPWR→VR_DIG, VGND→gnd_dig [decisions 2026-12-12].\n",
     ]
     seen_sub = set()
 
@@ -239,12 +260,12 @@ def main() -> int:
     def xline(inst, cell, ports, nmap):
         return f"X{inst} {' '.join(nmap[p] for p in ports)} {cell}\n"
 
-    lines.append(xline("island", "synth_island", isl_p, netmap(isl_p)))
-    lines.append(xline("pll", "pll_analog_top", pll_p, netmap(pll_p)))
-    lines.append(xline("dig", "pll_dig_slow", dig_p, netmap(dig_p)))
-    lines.append(xline("mmd0", "pll_mmd23", mmd_p, netmap(mmd_p)))
-    lines.append(xline("mmd1", "pll_mmd23", mmd_p, netmap(mmd_p)))
-    lines.append(xline("rip", "pll_bandcal_rip", rip_p, netmap(rip_p)))
+    lines.append(xline("island", "synth_island", isl_p, netmap_analog(isl_p)))
+    lines.append(xline("pll", "pll_analog_top", pll_p, netmap_analog(pll_p)))
+    lines.append(xline("dig", "pll_dig_slow", dig_p, netmap_dig(dig_p)))
+    lines.append(xline("mmd0", "pll_mmd23", mmd_p, netmap_analog(mmd_p)))
+    lines.append(xline("mmd1", "pll_mmd23", mmd_p, netmap_analog(mmd_p)))
+    lines.append(xline("rip", "pll_bandcal_rip", rip_p, netmap_analog(rip_p)))
     lines.append(".ends\n")
 
     sp = os.path.join(OUT, "synth_top.spice")
@@ -252,7 +273,7 @@ def main() -> int:
     shutil.copy2(sp, os.path.join(LO_OUT, "synth_top.spice"))
 
     summary = (
-        "# P2.7.8c synth_top schematic [SCH]\n\n"
+        "# P2.7.8i synth_top schematic [SCH]\n\n"
         f"Wrote `{os.path.relpath(sch.path, REPO)}`, "
         f"`synth_top.sym`, `{os.path.relpath(sp, REPO)}`.\n\n"
         f"| child | ports |\n|---|---:|\n"
@@ -263,6 +284,7 @@ def main() -> int:
         f"| pll_bandcal_rip | {len(rip_p)} |\n"
         f"| synth_top | {len(top_ports)} |\n\n"
         "Ties: hold/up/dn shared; dig.div_out → div0.\n"
+        "Dig supply: VPWR→VR_DIG, VGND→gnd_dig (not island vdd/gnd).\n"
         "Dig LVS ref: flattened through IHP sg13g2_stdcell.spice "
         "[decisions 2026-12-12].\n"
     )

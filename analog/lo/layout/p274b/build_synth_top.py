@@ -179,7 +179,10 @@ def via2(top, ly, x, y, hw=0.095):
 
 def label_pin(top, ly, net, x, y, metal="Metal2"):
     """Promote a top-level pin text on metal datatype 25."""
-    lnum = 10 if metal == "Metal2" else 30 if metal == "Metal3" else 8
+    lnum = {
+        "Metal1": 8, "Metal2": 10, "Metal3": 30,
+        "TopMetal1": 126, "TopMetal2": 134,
+    }.get(metal, 8)
     li = ly.layer(lnum, 25)
     top.shapes(li).insert(pya.DText(net, pya.DTrans(x, y)))
 
@@ -190,11 +193,45 @@ def route_orth(top, ly, metal, pts):
         box_metal(top, ly, metal, a[0], a[1], b[0], b[1])
 
 
-def route_dig_pll(top, ly, dig_ox, dig_oy, dig_pins, pll_faces,
-                  pll_origin, south_y_up, south_y_dn, south_y_div):
-    """Draw dig↔PLL parent routes and return list of (net, x, y, metal)."""
+def dig_land(dig_bb, side, pin_xy, clearance=None):
+    """Landing centre so parent metal touches the dig edge from outside.
+
+    With half-width ROUTE_HW, clearance=ROUTE_HW puts the inner metal edge
+    on the dig bbox — no interior entry [decisions 2026-12-12].
+    """
+    if clearance is None:
+        clearance = ROUTE_HW
+    x0, y0, x1, y1 = dig_bb
+    px, py = pin_xy
+    if side == "west":
+        return (x0 - clearance, py)
+    if side == "east":
+        return (x1 + clearance, py)
+    if side == "south":
+        return (px, y0 - clearance)
+    if side == "north":
+        return (px, y1 + clearance)
+    raise ValueError(side)
+
+
+def route_dig_pll(top, ly, dig_bb, dig_pins, dig_ox, dig_oy, pll_faces,
+                  pll_origin, pll_bb, south_y_up, south_y_dn, south_y_div):
+    """Dig↔PLL parent routes — outside dig; no long runs through PLL [P2.7.8i].
+
+    PLL up/dn/hold pin metal ends ~140 µm west of the PLL east face and does
+    not reach the outer bbox. Approach from the dig–PLL gap at the pin Y and
+    enter only with a short horizontal stub to the pin tip. Verticals stay
+    outside the PLL footprint (same failure mode as parent-in-dig).
+    """
     labels = []
     ox, oy = pll_origin
+    # Shared gap column: up stays on M2; dn uses M3 for the long run so
+    # the two nets can occupy the same corridor without shorting [P2.7.8i].
+    pll_east_out = pll_bb[2] + ROUTE_HW
+    pll_west_out = pll_bb[0] - ROUTE_HW
+    gap_col = pll_bb[2] + 4.0
+    hold_col = pll_bb[2] + 10.0
+    dig_stub_hw = 0.20
 
     def abs_pll(name):
         x, y = pll_faces[name]
@@ -204,44 +241,108 @@ def route_dig_pll(top, ly, dig_ox, dig_oy, dig_pins, pll_faces,
         x, y, _ = dig_pins[name]
         return (dig_ox + x, dig_oy + y)
 
-    # ---- hold: dig M3 west ↔ PLL east hold (M2, north of CP) ----
+    def box_hw(metal, x0, y0, x1, y1, hw):
+        box_metal(top, ly, metal, x0, y0, x1, y1, hw=hw)
+
+    # ---- hold: dig west M3 → gap Via2 → M2 along pin Y into PLL tip ----
     if "hold" in dig_pins and "hold" in pll_faces:
         dh = abs_dig("hold")
         ph = abs_pll("hold")
-        # dig west into the dig–PLL gap, via to M2, north to hold Y, west to face.
-        gap_x = (dh[0] + ph[0]) * 0.5
-        route_orth(top, ly, "Metal3", [dh, (gap_x, dh[1])])
-        via2(top, ly, gap_x, dh[1])
+        land = dig_land(dig_bb, "west", dh)
+        gap_x = 0.5 * (land[0] + hold_col)
+        route_orth(top, ly, "Metal3", [land, (gap_x, land[1])])
+        via2(top, ly, gap_x, land[1])
         route_orth(top, ly, "Metal2", [
-            (gap_x, dh[1]), (gap_x, ph[1]), ph,
+            (gap_x, land[1]), (gap_x, ph[1]),
+            (hold_col, ph[1]), ph,
         ])
         labels.append(("hold", ph[0], ph[1], "Metal2"))
 
-    # ---- up / dn: dig M2 south ↔ PLL east escapes (separate tracks) ----
-    for net, sy in (("up", south_y_up), ("dn", south_y_dn)):
-        if net not in dig_pins or net not in pll_faces:
-            continue
-        dd = abs_dig(net)
-        pp = abs_pll(net)
+    # ---- up: M2 south of dig → gap column → north → stub into PLL ----
+    if "up" in dig_pins and "up" in pll_faces:
+        dd = abs_dig("up")
+        pp = abs_pll("up")
+        land = dig_land(dig_bb, "south", dd, clearance=dig_stub_hw)
+        box_hw("Metal2", land[0], land[1], land[0], south_y_up, dig_stub_hw)
         route_orth(top, ly, "Metal2", [
-            dd, (dd[0], sy), (pp[0], sy), pp,
+            (land[0], south_y_up), (gap_col, south_y_up),
+            (gap_col, pp[1]), pp,
         ])
-        labels.append((net, pp[0], pp[1], "Metal2"))
+        labels.append(("up", pp[0], pp[1], "Metal2"))
 
-    # ---- div_out (dig M3 east) → div0 (PLL) on its own south track ----
+    # ---- dn: M2 dig land → Via2 → M3 corridor (outside PLL) → Via2 → M2 stub ----
+    if "dn" in dig_pins and "dn" in pll_faces:
+        dd = abs_dig("dn")
+        pp = abs_pll("dn")
+        land = dig_land(dig_bb, "south", dd, clearance=dig_stub_hw)
+        # Drop via 1 µm south so the Via2 M2 pad does not touch the up stub.
+        via_y = dig_bb[1] - 1.0
+        box_hw("Metal2", land[0], land[1], land[0], via_y, dig_stub_hw)
+        via2(top, ly, land[0], via_y)
+        # Stay on M3 only outside the PLL; drop to M2 at the east face.
+        route_orth(top, ly, "Metal3", [
+            (land[0], via_y), (land[0], south_y_dn), (gap_col, south_y_dn),
+            (gap_col, pp[1]), (pll_east_out, pp[1]),
+        ])
+        via2(top, ly, pll_east_out, pp[1])
+        route_orth(top, ly, "Metal2", [(pll_east_out, pp[1]), pp])
+        labels.append(("dn", pp[0], pp[1], "Metal2"))
+
+    # ---- div_out: jog east of dig → south → west of PLL → stub to div0 ----
     if "div_out" in dig_pins and "div0" in pll_faces:
         dd = abs_dig("div_out")
         pd = abs_pll("div0")
+        land = dig_land(dig_bb, "east", dd)
+        jog_x = land[0] + 6.0
         sy = south_y_div
-        # dig east → jog → south track → west to div0 column; Via2 → M2 north.
         route_orth(top, ly, "Metal3", [
-            dd, (dd[0] + 6.0, dd[1]), (dd[0] + 6.0, sy), (pd[0], sy),
+            land, (jog_x, land[1]), (jog_x, sy), (pll_west_out, sy),
+            (pll_west_out, pd[1]),
         ])
-        via2(top, ly, pd[0], sy)
-        route_orth(top, ly, "Metal2", [(pd[0], sy), pd])
+        via2(top, ly, pll_west_out, pd[1])
+        route_orth(top, ly, "Metal2", [(pll_west_out, pd[1]), pd])
         labels.append(("div0", pd[0], pd[1], "Metal2"))
-        labels.append(("div_out", dd[0], dd[1], "Metal3"))
+        labels.append(("div_out", land[0], land[1], "Metal3"))
 
+    return labels
+
+
+def rename_dig_supply_texts(ly, dig_cid):
+    """Rename dig VPWR/VGND pin texts to VR_DIG/gnd_dig on the cell copy."""
+    cell = ly.cell(dig_cid)
+    mapping = {"VPWR": "VR_DIG", "VGND": "gnd_dig"}
+    n = 0
+    for li in ly.layer_indices():
+        info = ly.get_info(li)
+        if info.datatype != 25:
+            continue
+        for sh in cell.shapes(li).each():
+            if not sh.is_text():
+                continue
+            new = mapping.get(sh.text.string)
+            if new is None:
+                continue
+            t = sh.text
+            t.string = new
+            sh.text = t
+            n += 1
+    return n
+
+
+def label_dig_supplies(top, ly, dig_bb, dig_pins, dig_ox, dig_oy):
+    """Top pin texts VR_DIG / gnd_dig on dig TM2 pin coordinates.
+
+    Texts only (no parent TM2 into the dig). Soft-merge with dig supply
+    metal; schematic maps dig VPWR/VGND → these names.
+    """
+    labels = []
+    for dig_name, top_name in (("VPWR", "VR_DIG"), ("VGND", "gnd_dig")):
+        if dig_name not in dig_pins:
+            continue
+        px = dig_ox + dig_pins[dig_name][0]
+        py = dig_oy + dig_pins[dig_name][1]
+        label_pin(top, ly, top_name, px, py, "TopMetal2")
+        labels.append((top_name, px, py, "TopMetal2"))
     return labels
 
 
@@ -350,6 +451,7 @@ def main():
         places.append((name, x_ll, y_ll, x_ll + bb0.width(), y_ll + bb0.height()))
         return x_ll + bb0.width()
 
+    dig = None
     if os.path.exists(DIG_GDS):
         dig = load_gz(ly, DIG_GDS, "pll_dig_slow")
         dig_bb0 = ly.cell(dig).bbox().to_dtype(ly.dbu)
@@ -357,6 +459,7 @@ def main():
         dig_bb = (dig_ox, dig_oy, dig_ox + dig_bb0.width(), dig_oy + dig_bb0.height())
         dig_w, dig_h = dig_bb0.width(), dig_bb0.height()
         dig_note = "LibreLane STA-clean GDS (p275a_pll_dig_slow_sta)"
+        rename_dig_supply_texts(ly, dig)
     else:
         dig_bb = (dig_ox, dig_oy, dig_ox + dig_w, dig_oy + dig_h)
         txt = ly.layer(8, 25)
@@ -380,28 +483,55 @@ def main():
     place_by_ll(rip, rip_bb0, x_left + CUSTOM_GAP, custom_bot, "pll_bandcal_rip")
     custom_y = custom_bot
 
-    # ---- P2.7.8c dig↔PLL parent routing + pin promotion ----
+    # ---- P2.7.8i dig↔PLL parent routing (outside dig only) ----
     pll_faces = pll_face_pins(ly, pll)
     route_labels = []
+    supply_labels = []
     if dig_pins and pll_faces:
         route_labels = route_dig_pll(
-            top, ly, dig_ox, dig_oy, dig_pins, pll_faces,
-            pll_origin, south_y_up, south_y_dn, south_y_div)
+            top, ly, dig_bb, dig_pins, dig_ox, dig_oy, pll_faces,
+            pll_origin, pll_bb, south_y_up, south_y_dn, south_y_div)
         for net, x, y, metal in route_labels:
             label_pin(top, ly, net, x, y, metal)
+        supply_labels = label_dig_supplies(
+            top, ly, dig_bb, dig_pins, dig_ox, dig_oy)
+        # Gate: no parent M2/M3/Via2 may enter dig interior.
+        dig_inner = pya.DBox(
+            dig_bb[0] + 0.01, dig_bb[1] + 0.01,
+            dig_bb[2] - 0.01, dig_bb[3] - 0.01)
+        # Gate: parent metal inside PLL only as short east/west pin stubs
+        # (≤ 150 µm from east face, or ≤ 20 µm from west face).
+        pll_inner = pya.DBox(
+            pll_bb[0] + 0.01, pll_bb[1] + 0.01,
+            pll_bb[2] - 0.01, pll_bb[3] - 0.01)
+        for L, name in ((10, "M2"), (30, "M3"), (29, "Via2")):
+            for sh in top.shapes(ly.layer(L, 0)).each():
+                if not sh.is_box():
+                    continue
+                if sh.dbox.overlaps(dig_inner):
+                    raise SystemExit(
+                        f"parent {name} enters dig footprint: {sh.dbox}")
+                if sh.dbox.overlaps(pll_inner):
+                    b = sh.dbox
+                    near_east = b.left >= pll_bb[2] - 150.0
+                    # div0 pin tip is ~33 µm inside the west face.
+                    near_west = b.right <= pll_bb[0] + 40.0
+                    if not (near_east or near_west):
+                        raise SystemExit(
+                            f"parent {name} deep in PLL: {b}")
 
     # Promote remaining external pins from PLL / island / dig / customs.
-    # Do NOT promote dig VPWR/VGND as top texts — L8 labels on the dig
-    # power mesh were merging VPWR↔VGND↔gnd in flat extract [P2.7.8h].
-    # Sch already maps dig VPWR→vdd / VGND→gnd; island/PLL vdd/gnd texts
-    # remain the top power pins.
+    # Dig VPWR/VGND → VR_DIG / gnd_dig via label_dig_supplies (not island
+    # vdd/gnd) [decisions 2026-12-12 dig landing and supply].
+    # Promote island/PLL/customs only. Dig pin texts stay inside pll_dig_slow
+    # (promoting them onto parent metals next to dig was joining dig nets to
+    # analog gnd/vdd in flat extract) [P2.7.8i].
     keep = set(pll_faces) | {
         "tp", "tn", "vdd", "gnd", "lock", "mc",
-        "div_out", "div_clk", "f2", "rst_n", "porb", "ref0", "vtune",
-        "hold", "up", "dn", "div0",
+        "div_clk", "f2", "rst_n", "porb", "ref0", "vtune",
+        "hold", "up", "dn", "div0", "VR_DIG", "gnd_dig",
     }
-    # Dig bus / control ports that stay top-level for LVS pin match.
-    keep |= {p for p in dig_pins if p not in ("VPWR", "VGND", "VDD", "VSS")}
+    # Customs / island extras already in pll_faces or listed above.
     promoted = promote_child_pins(top, ly, keep)
 
     bb = top.bbox().to_dtype(ly.dbu)
@@ -445,6 +575,7 @@ def main():
         "custom_places": places,
         "island_area_mm2": island_area,
         "parent_routes": [list(r) for r in route_labels],
+        "dig_supply_labels": [list(r) for r in supply_labels],
         "pins_promoted": len(promoted),
         "pll_face_pins": sorted(pll_faces),
         "die_tally": {

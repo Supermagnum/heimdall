@@ -1,4 +1,4 @@
-# P2.7.8c synth_top schematic [SCH]
+# P2.7.8i synth_top schematic [SCH]
 
 Wrote `analog/lo/sch/synth_top.sch`, `synth_top.sym`, `analog/lo/sch/netlists/synth_top.spice`.
 
@@ -9,7 +9,8 @@ Wrote `analog/lo/sch/synth_top.sch`, `synth_top.sym`, `analog/lo/sch/netlists/sy
 | pll_dig_slow (flat devices) | 92 |
 | pll_mmd23 | 7 |
 | pll_bandcal_rip | 9 |
-| synth_top | 169 |
+| synth_top | 171 |
 
 Ties: hold/up/dn shared; dig.div_out → div0.
+Dig supply: VPWR→VR_DIG, VGND→gnd_dig (not island vdd/gnd).
 Dig LVS ref: flattened through IHP sg13g2_stdcell.spice [decisions 2026-12-12].
