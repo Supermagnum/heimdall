@@ -2,6 +2,11 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — synth_island LVS short
+- 50 ps clock uncertainty accepted: post-route STA with propagated f2 clock, skew counted separately; jitter only [TOOL].
+- PLL east-escape M2.b fixed; supply star joined into the island on TM2; flat device LVS reference (714 devices) in place. Die margin 9.7 %.
+- Island unique LVS fails on a real parent short ct | tn | tp (tank nodes and centre tap joined); to be located geometrically and fixed before top LVS and PEX.
+
 ## 2026-12-12 — synth_top LVS method; die floor
 - pll_dig_slow ss STA closed (WNS 0, WS +0.154 ns). Clock uncertainty 250 → 50 ps is legitimate: post-CTS/post-route STA with `set_propagated_clock` on f2; path reports expand the clock tree; unpropagated empty; skew metric separate — 50 ps is jitter-only.
 - Unique LVS reference: leaf spices flattened to devices (as for vco_top); standard cells kept as cells. No black-boxing of analog children.

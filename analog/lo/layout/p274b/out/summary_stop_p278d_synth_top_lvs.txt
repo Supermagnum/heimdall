@@ -1,0 +1,46 @@
+# P2.7.8d STOP — synth_top unique LVS close [TOOL/SCH/GDS]
+
+## Item
+P2.7.8d after owner decisions (2026-12-12 — synth_top LVS method; die floor).
+P2.7.9 remains held.
+
+## Done
+
+| check | result | tag |
+|---|---|---|
+| P2.7.8c commit | `ae13bc3` | git |
+| 50 ps STA basis | **Confirmed** — post-CTS/post-route with `set_propagated_clock` on f2; path reports expand `clkbuf_*`; `unpropagated.rpt` empty; skew metric separate (0.321 ns). 50 ps = jitter-only. | [TOOL] |
+| decisions.md | LVS method + die floor recorded | owner |
+| PLL east-escape M2.b | **Fixed in place** — hold track `cp.top+1.40 → +1.37` (0.20 µm → ≥0.21 µm under vdd north-bus via pads). Prove: DRC non-density **none**, KLayout+netgen LVS **PASS**, fingers **PASS**. | [GDS/TOOL] |
+| Star → island join | `build_join_star_island.py` — TM2 spines at island pin coords; domains → vout; VHF M2 stubs; GUARD PASS. Island bbox **4.266 mm²** (was 3.755; star apron). | [GDS] |
+| Flat device LVS ref | `gen_synth_island.py` expands leaf spices to devices (714 devices, 0 hierarchical X). LO domains mapped to `vout`. Stdcells N/A on island. | [SCH] |
+| synth_top rebuild | New PLL + joined island + STA dig; dig↔PLL routes; die margin **9.7 %**; CP–L2n0 **538.64 µm**. | [GDS/HAND] |
+
+## Failures
+
+| item | detail |
+|---|---|
+| Unique LVS `synth_island` | KLayout **FAIL**; netgen **FAIL** (697 vs 693 devices after merge; 389 vs 388 nets). |
+| Extract short | Layout extract names tank net **`ct\|tn\|tp`** — ct, tn, and tp are one geometric net at island level [TOOL]. Parent metal or pin-label path shorts the differential tank. Blocks unique match. |
+| DRC non-density | **M1.b** remains (svaricap class at vco_top; same waiver family as prior). Density fillers as before. |
+| netgen unique | Pin match fail; follows the short / device delta. |
+| Unique LVS `synth_top` | **not run** — gated on island unique PASS. |
+| Full PEX | **not run** — LVS open. |
+
+## Decisions needed
+
+None new. Prior three answered and recorded. Owner call only if the `ct|tn|tp` short is accepted as a known extract artifact (unlikely — looks geometric).
+
+## Found, not done
+
+- Diagnose and fix island `ct|tn|tp` short (tank feed vs star M4 land vs pin texts).
+- Island unique LVS + netgen after the short is cleared.
+- Flatten synth_top LVS ref (island devices + dig standard cells as cells).
+- Unique LVS synth_top (KLayout + netgen).
+- Full Magic PEX re-run after LVS.
+- xschem SVG/PDF of island/top sch.
+- Die compact held until margin < 9.5 % or RX/TX placed.
+
+## Next run
+
+**Not P2.7.9.** Next is **P2.7.8e**: clear the island `ct|tn|tp` extract short, re-prove unique LVS island, then top (flat devices + stdcells as cells) and PEX.

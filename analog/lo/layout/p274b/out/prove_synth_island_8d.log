@@ -1,0 +1,16 @@
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py --path=/work/analog/lo/layout/p274b/out/synth_island.gds --topcell=synth_island --minimum_drc --run_dir=/work/analog/lo/layout/p274b/out/drc_synth_island --mp=2
+  exit 1; log /work/analog/lo/layout/p274b/out/drc_synth_island.log
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py --layout=/work/analog/lo/layout/p274b/out/synth_island.gds --netlist=/work/analog/lo/layout/p274b/out/synth_island.spice --topcell=synth_island --run_dir=/work/analog/lo/layout/p274b/out/lvs_synth_island --disable_tap_extraction --ignore_top_ports_mismatch --combine_devices --top_lvl_pins --implicit_nets=SUB*
+  exit 0; log /work/analog/lo/layout/p274b/out/lvs_klayout_synth_island.log
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py --layout_netlist=/work/analog/lo/layout/p274b/out/synth_island_extracted_sub_as_gnd.cir --netlist=/work/analog/lo/layout/p274b/out/synth_island.spice --topcell=synth_island --run_dir=/work/analog/lo/layout/p274b/out/lvs_synth_island_alias --ignore_top_ports_mismatch --combine_devices --top_lvl_pins
+  exit 0; log /work/analog/lo/layout/p274b/out/lvs_klayout_synth_island_alias.log
++ netgen -batch source /work/analog/lo/layout/p274b/out/netgen_synth_island.tcl
+  exit 0; log /work/analog/lo/layout/p274b/out/netgen_synth_island.log
+# P2.7.4b DRC/LVS — synth_island
+
+- DRC clean (density waived): **FAIL** non-density=['M1.b']
+- KLayout LVS: **FAIL**
+- netgen unique: **FAIL**
+- extracted: `/work/analog/lo/layout/p274b/out/lvs_synth_island/synth_island_extracted.cir`
+
+WROTE /work/analog/lo/layout/p274b/out/summary_drc_lvs_synth_island.txt

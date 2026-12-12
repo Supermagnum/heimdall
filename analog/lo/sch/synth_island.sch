@@ -46,21 +46,17 @@ C {devices/iopin.sym} -200 -1560 0 0 {name=x_r1b lab=x_r1b}
 C {devices/iopin.sym} -200 -1600 0 0 {name=x_r2b lab=x_r2b}
 C {devices/iopin.sym} -200 -1640 0 0 {name=x_r3b lab=x_r3b}
 C {devices/iopin.sym} -200 -1680 0 0 {name=x_r4b lab=x_r4b}
-C {devices/iopin.sym} -200 -1720 0 0 {name=vbuf lab=vbuf}
-C {devices/iopin.sym} -200 -1760 0 0 {name=vdv lab=vdv}
-C {devices/iopin.sym} -200 -1800 0 0 {name=vcv lab=vcv}
-C {devices/iopin.sym} -200 -1840 0 0 {name=vdg lab=vdg}
-C {devices/iopin.sym} -200 -1880 0 0 {name=x_p0 lab=x_p0}
-C {devices/iopin.sym} -200 -1920 0 0 {name=x_p1 lab=x_p1}
-C {devices/iopin.sym} -200 -1960 0 0 {name=x_p2 lab=x_p2}
-C {devices/iopin.sym} -200 -2000 0 0 {name=x_p3 lab=x_p3}
-C {devices/iopin.sym} -200 -2040 0 0 {name=vin lab=vin}
-C {devices/iopin.sym} -200 -2080 0 0 {name=vout lab=vout}
-C {devices/iopin.sym} -200 -2120 0 0 {name=nref0 lab=nref0}
-C {devices/iopin.sym} -200 -2160 0 0 {name=en_bp lab=en_bp}
-C {devices/iopin.sym} -200 -2200 0 0 {name=en_bpb lab=en_bpb}
+C {devices/iopin.sym} -200 -1720 0 0 {name=vout lab=vout}
+C {devices/iopin.sym} -200 -1760 0 0 {name=x_p0 lab=x_p0}
+C {devices/iopin.sym} -200 -1800 0 0 {name=x_p1 lab=x_p1}
+C {devices/iopin.sym} -200 -1840 0 0 {name=x_p2 lab=x_p2}
+C {devices/iopin.sym} -200 -1880 0 0 {name=x_p3 lab=x_p3}
+C {devices/iopin.sym} -200 -1920 0 0 {name=vin lab=vin}
+C {devices/iopin.sym} -200 -1960 0 0 {name=nref0 lab=nref0}
+C {devices/iopin.sym} -200 -2000 0 0 {name=en_bp lab=en_bp}
+C {devices/iopin.sym} -200 -2040 0 0 {name=en_bpb lab=en_bpb}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.8c synth_island design intent}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.8d synth_island — star domains at vout}
 C {synth_island_vco.sym} -600 0 0 0 {name=xvco
 tp=tp
 tn=tn
@@ -170,11 +166,11 @@ x_r1b=x_r1b
 x_r2b=x_r2b
 x_r3b=x_r3b
 x_r4b=x_r4b
-vbuf=vbuf
-vdv=vdv
-vcv=vcv
-vdg=vdg
-vdd=vdd
+vbuf=vout
+vdv=vout
+vcv=vout
+vdg=vout
+vdd=vout
 gnd=gnd
 }
 N -200 -72 -180 -72 {}
@@ -204,15 +200,15 @@ C {devices/lab_pin.sym} -200 16 0 0 {name=l_xvhf_x_r3b lab=x_r3b}
 N -200 24 -180 24 {}
 C {devices/lab_pin.sym} -200 24 0 0 {name=l_xvhf_x_r4b lab=x_r4b}
 N -200 32 -180 32 {}
-C {devices/lab_pin.sym} -200 32 0 0 {name=l_xvhf_vbuf lab=vbuf}
+C {devices/lab_pin.sym} -200 32 0 0 {name=l_xvhf_vbuf lab=vout}
 N -200 40 -180 40 {}
-C {devices/lab_pin.sym} -200 40 0 0 {name=l_xvhf_vdv lab=vdv}
+C {devices/lab_pin.sym} -200 40 0 0 {name=l_xvhf_vdv lab=vout}
 N -200 48 -180 48 {}
-C {devices/lab_pin.sym} -200 48 0 0 {name=l_xvhf_vcv lab=vcv}
+C {devices/lab_pin.sym} -200 48 0 0 {name=l_xvhf_vcv lab=vout}
 N -200 56 -180 56 {}
-C {devices/lab_pin.sym} -200 56 0 0 {name=l_xvhf_vdg lab=vdg}
+C {devices/lab_pin.sym} -200 56 0 0 {name=l_xvhf_vdg lab=vout}
 N -200 64 -180 64 {}
-C {devices/lab_pin.sym} -200 64 0 0 {name=l_xvhf_vdd lab=vdd}
+C {devices/lab_pin.sym} -200 64 0 0 {name=l_xvhf_vdd lab=vout}
 N -200 72 -180 72 {}
 C {devices/lab_pin.sym} -200 72 0 0 {name=l_xvhf_gnd lab=gnd}
 C {synth_island_uhf.sym} 300 0 0 0 {name=xuhf
@@ -224,11 +220,11 @@ x_p0=x_p0
 x_p1=x_p1
 x_p2=x_p2
 x_p3=x_p3
-vbuf=vbuf
-vdv=vdv
-vcv=vcv
-vdg=vdg
-vdd=vdd
+vbuf=vout
+vdv=vout
+vcv=vout
+vdg=vout
+vdd=vout
 gnd=gnd
 }
 N 200 -52 220 -52 {}
@@ -248,15 +244,15 @@ C {devices/lab_pin.sym} 200 -4 0 0 {name=l_xuhf_x_p2 lab=x_p2}
 N 200 4 220 4 {}
 C {devices/lab_pin.sym} 200 4 0 0 {name=l_xuhf_x_p3 lab=x_p3}
 N 200 12 220 12 {}
-C {devices/lab_pin.sym} 200 12 0 0 {name=l_xuhf_vbuf lab=vbuf}
+C {devices/lab_pin.sym} 200 12 0 0 {name=l_xuhf_vbuf lab=vout}
 N 200 20 220 20 {}
-C {devices/lab_pin.sym} 200 20 0 0 {name=l_xuhf_vdv lab=vdv}
+C {devices/lab_pin.sym} 200 20 0 0 {name=l_xuhf_vdv lab=vout}
 N 200 28 220 28 {}
-C {devices/lab_pin.sym} 200 28 0 0 {name=l_xuhf_vcv lab=vcv}
+C {devices/lab_pin.sym} 200 28 0 0 {name=l_xuhf_vcv lab=vout}
 N 200 36 220 36 {}
-C {devices/lab_pin.sym} 200 36 0 0 {name=l_xuhf_vdg lab=vdg}
+C {devices/lab_pin.sym} 200 36 0 0 {name=l_xuhf_vdg lab=vout}
 N 200 44 220 44 {}
-C {devices/lab_pin.sym} 200 44 0 0 {name=l_xuhf_vdd lab=vdd}
+C {devices/lab_pin.sym} 200 44 0 0 {name=l_xuhf_vdd lab=vout}
 N 200 52 220 52 {}
 C {devices/lab_pin.sym} 200 52 0 0 {name=l_xuhf_gnd lab=gnd}
 C {synth_island_vr.sym} -600 400 0 0 {name=xvr
@@ -281,5 +277,5 @@ N -700 420 -680 420 {}
 C {devices/lab_pin.sym} -700 420 0 0 {name=l_xvr_gnd lab=gnd}
 C {devices/code.sym} 0 0 0 0 {name=intent
 only_toplevel=false
-value="* tp/tn shared (tank feed). LO domain rails and vr_lo.vout stay separate until lo_div_supply_star joins them in the GDS."
+value="* tp/tn shared (tank feed). LO domains + LO vdd = vout after star."
 }

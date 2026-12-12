@@ -17,7 +17,7 @@ DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j"
            "M1Fil.h", "M2Fil.h", "M3Fil.h", "M4Fil.h", "M5Fil.h",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
 # Parent star includes VR_LO moscap SUB bars → gnd [decisions 2026-12-10]
-SUB_ALIAS_CELLS = {"lo_div_supply_star"}
+SUB_ALIAS_CELLS = {"lo_div_supply_star", "synth_island", "synth_top"}
 sys.path.insert(0, os.path.abspath(os.path.join(
     HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo")))
 from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402

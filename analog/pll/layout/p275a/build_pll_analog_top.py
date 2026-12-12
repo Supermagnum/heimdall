@@ -849,7 +849,10 @@ class B(LeafBase):
             return
         hx, hy = self.pin("pll_hold", "hold")
         x_w = q(self.x_vdd - 2.0)
-        y_trk = q(self.bb("pll_cp").top + 1.40)
+        # Between CP vdd stub (top+0.55±VIA_E) and north-bus via pads
+        # (max(top)+2.20±VIA_E). 1.40 left a 0.20 µm M2.b under the pads;
+        # 1.37 keeps ≥0.21 µm to both [DRC M2.b].
+        y_trk = q(self.bb("pll_cp").top + 1.37)
         x_e = q(self.bb("pll_cp").right + 0.70)
         self._seg("hold", "m2", hx, hy, x_w, hy)
         self._seg("hold", "m2", x_w, hy, x_w, y_trk)

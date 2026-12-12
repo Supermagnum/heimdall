@@ -46,137 +46,133 @@ C {devices/iopin.sym} -200 -1560 0 0 {name=x_r1b lab=x_r1b}
 C {devices/iopin.sym} -200 -1600 0 0 {name=x_r2b lab=x_r2b}
 C {devices/iopin.sym} -200 -1640 0 0 {name=x_r3b lab=x_r3b}
 C {devices/iopin.sym} -200 -1680 0 0 {name=x_r4b lab=x_r4b}
-C {devices/iopin.sym} -200 -1720 0 0 {name=vbuf lab=vbuf}
-C {devices/iopin.sym} -200 -1760 0 0 {name=vdv lab=vdv}
-C {devices/iopin.sym} -200 -1800 0 0 {name=vcv lab=vcv}
-C {devices/iopin.sym} -200 -1840 0 0 {name=vdg lab=vdg}
-C {devices/iopin.sym} -200 -1880 0 0 {name=x_p0 lab=x_p0}
-C {devices/iopin.sym} -200 -1920 0 0 {name=x_p1 lab=x_p1}
-C {devices/iopin.sym} -200 -1960 0 0 {name=x_p2 lab=x_p2}
-C {devices/iopin.sym} -200 -2000 0 0 {name=x_p3 lab=x_p3}
-C {devices/iopin.sym} -200 -2040 0 0 {name=vin lab=vin}
-C {devices/iopin.sym} -200 -2080 0 0 {name=vout lab=vout}
-C {devices/iopin.sym} -200 -2120 0 0 {name=nref0 lab=nref0}
-C {devices/iopin.sym} -200 -2160 0 0 {name=en_bp lab=en_bp}
-C {devices/iopin.sym} -200 -2200 0 0 {name=en_bpb lab=en_bpb}
-C {devices/iopin.sym} -200 -2240 0 0 {name=div0 lab=div0}
-C {devices/iopin.sym} -200 -2280 0 0 {name=dn lab=dn}
-C {devices/iopin.sym} -200 -2320 0 0 {name=ibn_db lab=ibn_db}
-C {devices/iopin.sym} -200 -2360 0 0 {name=ibn_ra lab=ibn_ra}
-C {devices/iopin.sym} -200 -2400 0 0 {name=ibp_db lab=ibp_db}
-C {devices/iopin.sym} -200 -2440 0 0 {name=ibp_ra lab=ibp_ra}
-C {devices/iopin.sym} -200 -2480 0 0 {name=inp lab=inp}
-C {devices/iopin.sym} -200 -2520 0 0 {name=iout lab=iout}
-C {devices/iopin.sym} -200 -2560 0 0 {name=porb lab=porb}
-C {devices/iopin.sym} -200 -2600 0 0 {name=ref0 lab=ref0}
-C {devices/iopin.sym} -200 -2640 0 0 {name=strobe lab=strobe}
-C {devices/iopin.sym} -200 -2680 0 0 {name=sw1 lab=sw1}
-C {devices/iopin.sym} -200 -2720 0 0 {name=sw2 lab=sw2}
-C {devices/iopin.sym} -200 -2760 0 0 {name=sw3 lab=sw3}
-C {devices/iopin.sym} -200 -2800 0 0 {name=thi lab=thi}
-C {devices/iopin.sym} -200 -2840 0 0 {name=tlo lab=tlo}
-C {devices/iopin.sym} -200 -2880 0 0 {name=up lab=up}
-C {devices/iopin.sym} -200 -2920 0 0 {name=vhi lab=vhi}
-C {devices/iopin.sym} -200 -2960 0 0 {name=vhi_out lab=vhi_out}
-C {devices/iopin.sym} -200 -3000 0 0 {name=vlo lab=vlo}
-C {devices/iopin.sym} -200 -3040 0 0 {name=vlo_out lab=vlo_out}
-C {devices/iopin.sym} -200 -3080 0 0 {name=vtune lab=vtune}
-C {devices/iopin.sym} -200 -3120 0 0 {name=amp_high lab=amp_high}
-C {devices/iopin.sym} -200 -3160 0 0 {name=amp_manual lab=amp_manual}
-C {devices/iopin.sym} -200 -3200 0 0 {name=band[0] lab=band[0]}
-C {devices/iopin.sym} -200 -3240 0 0 {name=band[1] lab=band[1]}
-C {devices/iopin.sym} -200 -3280 0 0 {name=band[2] lab=band[2]}
-C {devices/iopin.sym} -200 -3320 0 0 {name=band[3] lab=band[3]}
-C {devices/iopin.sym} -200 -3360 0 0 {name=band[4] lab=band[4]}
-C {devices/iopin.sym} -200 -3400 0 0 {name=band[5] lab=band[5]}
-C {devices/iopin.sym} -200 -3440 0 0 {name=band[6] lab=band[6]}
-C {devices/iopin.sym} -200 -3480 0 0 {name=band[7] lab=band[7]}
-C {devices/iopin.sym} -200 -3520 0 0 {name=cal_busy lab=cal_busy}
-C {devices/iopin.sym} -200 -3560 0 0 {name=clk_cal lab=clk_cal}
-C {devices/iopin.sym} -200 -3600 0 0 {name=clk_sd lab=clk_sd}
-C {devices/iopin.sym} -200 -3640 0 0 {name=clk_su lab=clk_su}
-C {devices/iopin.sym} -200 -3680 0 0 {name=clr lab=clr}
-C {devices/iopin.sym} -200 -3720 0 0 {name=cnt[0] lab=cnt[0]}
-C {devices/iopin.sym} -200 -3760 0 0 {name=cnt[10] lab=cnt[10]}
-C {devices/iopin.sym} -200 -3800 0 0 {name=cnt[11] lab=cnt[11]}
-C {devices/iopin.sym} -200 -3840 0 0 {name=cnt[12] lab=cnt[12]}
-C {devices/iopin.sym} -200 -3880 0 0 {name=cnt[13] lab=cnt[13]}
-C {devices/iopin.sym} -200 -3920 0 0 {name=cnt[14] lab=cnt[14]}
-C {devices/iopin.sym} -200 -3960 0 0 {name=cnt[15] lab=cnt[15]}
-C {devices/iopin.sym} -200 -4000 0 0 {name=cnt[1] lab=cnt[1]}
-C {devices/iopin.sym} -200 -4040 0 0 {name=cnt[2] lab=cnt[2]}
-C {devices/iopin.sym} -200 -4080 0 0 {name=cnt[3] lab=cnt[3]}
-C {devices/iopin.sym} -200 -4120 0 0 {name=cnt[4] lab=cnt[4]}
-C {devices/iopin.sym} -200 -4160 0 0 {name=cnt[5] lab=cnt[5]}
-C {devices/iopin.sym} -200 -4200 0 0 {name=cnt[6] lab=cnt[6]}
-C {devices/iopin.sym} -200 -4240 0 0 {name=cnt[7] lab=cnt[7]}
-C {devices/iopin.sym} -200 -4280 0 0 {name=cnt[8] lab=cnt[8]}
-C {devices/iopin.sym} -200 -4320 0 0 {name=cnt[9] lab=cnt[9]}
-C {devices/iopin.sym} -200 -4360 0 0 {name=div_clk lab=div_clk}
-C {devices/iopin.sym} -200 -4400 0 0 {name=done lab=done}
-C {devices/iopin.sym} -200 -4440 0 0 {name=en_dither lab=en_dither}
-C {devices/iopin.sym} -200 -4480 0 0 {name=en_lock lab=en_lock}
-C {devices/iopin.sym} -200 -4520 0 0 {name=en_mash lab=en_mash}
-C {devices/iopin.sym} -200 -4560 0 0 {name=f2 lab=f2}
-C {devices/iopin.sym} -200 -4600 0 0 {name=fail lab=fail}
-C {devices/iopin.sym} -200 -4640 0 0 {name=gate lab=gate}
-C {devices/iopin.sym} -200 -4680 0 0 {name=load lab=load}
-C {devices/iopin.sym} -200 -4720 0 0 {name=lock lab=lock}
-C {devices/iopin.sym} -200 -4760 0 0 {name=lodiv_ramp_done lab=lodiv_ramp_done}
-C {devices/iopin.sym} -200 -4800 0 0 {name=mc lab=mc}
-C {devices/iopin.sym} -200 -4840 0 0 {name=n_frac[0] lab=n_frac[0]}
-C {devices/iopin.sym} -200 -4880 0 0 {name=n_frac[10] lab=n_frac[10]}
-C {devices/iopin.sym} -200 -4920 0 0 {name=n_frac[11] lab=n_frac[11]}
-C {devices/iopin.sym} -200 -4960 0 0 {name=n_frac[12] lab=n_frac[12]}
-C {devices/iopin.sym} -200 -5000 0 0 {name=n_frac[13] lab=n_frac[13]}
-C {devices/iopin.sym} -200 -5040 0 0 {name=n_frac[14] lab=n_frac[14]}
-C {devices/iopin.sym} -200 -5080 0 0 {name=n_frac[15] lab=n_frac[15]}
-C {devices/iopin.sym} -200 -5120 0 0 {name=n_frac[16] lab=n_frac[16]}
-C {devices/iopin.sym} -200 -5160 0 0 {name=n_frac[17] lab=n_frac[17]}
-C {devices/iopin.sym} -200 -5200 0 0 {name=n_frac[18] lab=n_frac[18]}
-C {devices/iopin.sym} -200 -5240 0 0 {name=n_frac[19] lab=n_frac[19]}
-C {devices/iopin.sym} -200 -5280 0 0 {name=n_frac[1] lab=n_frac[1]}
-C {devices/iopin.sym} -200 -5320 0 0 {name=n_frac[20] lab=n_frac[20]}
-C {devices/iopin.sym} -200 -5360 0 0 {name=n_frac[21] lab=n_frac[21]}
-C {devices/iopin.sym} -200 -5400 0 0 {name=n_frac[22] lab=n_frac[22]}
-C {devices/iopin.sym} -200 -5440 0 0 {name=n_frac[23] lab=n_frac[23]}
-C {devices/iopin.sym} -200 -5480 0 0 {name=n_frac[2] lab=n_frac[2]}
-C {devices/iopin.sym} -200 -5520 0 0 {name=n_frac[3] lab=n_frac[3]}
-C {devices/iopin.sym} -200 -5560 0 0 {name=n_frac[4] lab=n_frac[4]}
-C {devices/iopin.sym} -200 -5600 0 0 {name=n_frac[5] lab=n_frac[5]}
-C {devices/iopin.sym} -200 -5640 0 0 {name=n_frac[6] lab=n_frac[6]}
-C {devices/iopin.sym} -200 -5680 0 0 {name=n_frac[7] lab=n_frac[7]}
-C {devices/iopin.sym} -200 -5720 0 0 {name=n_frac[8] lab=n_frac[8]}
-C {devices/iopin.sym} -200 -5760 0 0 {name=n_frac[9] lab=n_frac[9]}
-C {devices/iopin.sym} -200 -5800 0 0 {name=n_int[0] lab=n_int[0]}
-C {devices/iopin.sym} -200 -5840 0 0 {name=n_int[1] lab=n_int[1]}
-C {devices/iopin.sym} -200 -5880 0 0 {name=n_int[2] lab=n_int[2]}
-C {devices/iopin.sym} -200 -5920 0 0 {name=n_int[3] lab=n_int[3]}
-C {devices/iopin.sym} -200 -5960 0 0 {name=n_int[4] lab=n_int[4]}
-C {devices/iopin.sym} -200 -6000 0 0 {name=n_int[5] lab=n_int[5]}
-C {devices/iopin.sym} -200 -6040 0 0 {name=n_int[6] lab=n_int[6]}
-C {devices/iopin.sym} -200 -6080 0 0 {name=n_int[7] lab=n_int[7]}
-C {devices/iopin.sym} -200 -6120 0 0 {name=p3 lab=p3}
-C {devices/iopin.sym} -200 -6160 0 0 {name=rst_n lab=rst_n}
-C {devices/iopin.sym} -200 -6200 0 0 {name=run lab=run}
-C {devices/iopin.sym} -200 -6240 0 0 {name=sdm_busy lab=sdm_busy}
-C {devices/iopin.sym} -200 -6280 0 0 {name=start lab=start}
-C {devices/iopin.sym} -200 -6320 0 0 {name=target_nr lab=target_nr}
-C {devices/iopin.sym} -200 -6360 0 0 {name=vco_bias[0] lab=vco_bias[0]}
-C {devices/iopin.sym} -200 -6400 0 0 {name=vco_bias[1] lab=vco_bias[1]}
-C {devices/iopin.sym} -200 -6440 0 0 {name=vco_bias[2] lab=vco_bias[2]}
-C {devices/iopin.sym} -200 -6480 0 0 {name=vco_bias[3] lab=vco_bias[3]}
-C {devices/iopin.sym} -200 -6520 0 0 {name=vco_bias[4] lab=vco_bias[4]}
-C {devices/iopin.sym} -200 -6560 0 0 {name=fin lab=fin}
-C {devices/iopin.sym} -200 -6600 0 0 {name=modin lab=modin}
-C {devices/iopin.sym} -200 -6640 0 0 {name=p lab=p}
-C {devices/iopin.sym} -200 -6680 0 0 {name=fo lab=fo}
-C {devices/iopin.sym} -200 -6720 0 0 {name=modout lab=modout}
-C {devices/iopin.sym} -200 -6760 0 0 {name=f1 lab=f1}
-C {devices/iopin.sym} -200 -6800 0 0 {name=q0 lab=q0}
-C {devices/iopin.sym} -200 -6840 0 0 {name=q1 lab=q1}
-C {devices/iopin.sym} -200 -6880 0 0 {name=q2 lab=q2}
-C {devices/iopin.sym} -200 -6920 0 0 {name=div8 lab=div8}
+C {devices/iopin.sym} -200 -1720 0 0 {name=vout lab=vout}
+C {devices/iopin.sym} -200 -1760 0 0 {name=x_p0 lab=x_p0}
+C {devices/iopin.sym} -200 -1800 0 0 {name=x_p1 lab=x_p1}
+C {devices/iopin.sym} -200 -1840 0 0 {name=x_p2 lab=x_p2}
+C {devices/iopin.sym} -200 -1880 0 0 {name=x_p3 lab=x_p3}
+C {devices/iopin.sym} -200 -1920 0 0 {name=vin lab=vin}
+C {devices/iopin.sym} -200 -1960 0 0 {name=nref0 lab=nref0}
+C {devices/iopin.sym} -200 -2000 0 0 {name=en_bp lab=en_bp}
+C {devices/iopin.sym} -200 -2040 0 0 {name=en_bpb lab=en_bpb}
+C {devices/iopin.sym} -200 -2080 0 0 {name=div0 lab=div0}
+C {devices/iopin.sym} -200 -2120 0 0 {name=dn lab=dn}
+C {devices/iopin.sym} -200 -2160 0 0 {name=ibn_db lab=ibn_db}
+C {devices/iopin.sym} -200 -2200 0 0 {name=ibn_ra lab=ibn_ra}
+C {devices/iopin.sym} -200 -2240 0 0 {name=ibp_db lab=ibp_db}
+C {devices/iopin.sym} -200 -2280 0 0 {name=ibp_ra lab=ibp_ra}
+C {devices/iopin.sym} -200 -2320 0 0 {name=inp lab=inp}
+C {devices/iopin.sym} -200 -2360 0 0 {name=iout lab=iout}
+C {devices/iopin.sym} -200 -2400 0 0 {name=porb lab=porb}
+C {devices/iopin.sym} -200 -2440 0 0 {name=ref0 lab=ref0}
+C {devices/iopin.sym} -200 -2480 0 0 {name=strobe lab=strobe}
+C {devices/iopin.sym} -200 -2520 0 0 {name=sw1 lab=sw1}
+C {devices/iopin.sym} -200 -2560 0 0 {name=sw2 lab=sw2}
+C {devices/iopin.sym} -200 -2600 0 0 {name=sw3 lab=sw3}
+C {devices/iopin.sym} -200 -2640 0 0 {name=thi lab=thi}
+C {devices/iopin.sym} -200 -2680 0 0 {name=tlo lab=tlo}
+C {devices/iopin.sym} -200 -2720 0 0 {name=up lab=up}
+C {devices/iopin.sym} -200 -2760 0 0 {name=vhi lab=vhi}
+C {devices/iopin.sym} -200 -2800 0 0 {name=vhi_out lab=vhi_out}
+C {devices/iopin.sym} -200 -2840 0 0 {name=vlo lab=vlo}
+C {devices/iopin.sym} -200 -2880 0 0 {name=vlo_out lab=vlo_out}
+C {devices/iopin.sym} -200 -2920 0 0 {name=vtune lab=vtune}
+C {devices/iopin.sym} -200 -2960 0 0 {name=amp_high lab=amp_high}
+C {devices/iopin.sym} -200 -3000 0 0 {name=amp_manual lab=amp_manual}
+C {devices/iopin.sym} -200 -3040 0 0 {name=band[0] lab=band[0]}
+C {devices/iopin.sym} -200 -3080 0 0 {name=band[1] lab=band[1]}
+C {devices/iopin.sym} -200 -3120 0 0 {name=band[2] lab=band[2]}
+C {devices/iopin.sym} -200 -3160 0 0 {name=band[3] lab=band[3]}
+C {devices/iopin.sym} -200 -3200 0 0 {name=band[4] lab=band[4]}
+C {devices/iopin.sym} -200 -3240 0 0 {name=band[5] lab=band[5]}
+C {devices/iopin.sym} -200 -3280 0 0 {name=band[6] lab=band[6]}
+C {devices/iopin.sym} -200 -3320 0 0 {name=band[7] lab=band[7]}
+C {devices/iopin.sym} -200 -3360 0 0 {name=cal_busy lab=cal_busy}
+C {devices/iopin.sym} -200 -3400 0 0 {name=clk_cal lab=clk_cal}
+C {devices/iopin.sym} -200 -3440 0 0 {name=clk_sd lab=clk_sd}
+C {devices/iopin.sym} -200 -3480 0 0 {name=clk_su lab=clk_su}
+C {devices/iopin.sym} -200 -3520 0 0 {name=clr lab=clr}
+C {devices/iopin.sym} -200 -3560 0 0 {name=cnt[0] lab=cnt[0]}
+C {devices/iopin.sym} -200 -3600 0 0 {name=cnt[10] lab=cnt[10]}
+C {devices/iopin.sym} -200 -3640 0 0 {name=cnt[11] lab=cnt[11]}
+C {devices/iopin.sym} -200 -3680 0 0 {name=cnt[12] lab=cnt[12]}
+C {devices/iopin.sym} -200 -3720 0 0 {name=cnt[13] lab=cnt[13]}
+C {devices/iopin.sym} -200 -3760 0 0 {name=cnt[14] lab=cnt[14]}
+C {devices/iopin.sym} -200 -3800 0 0 {name=cnt[15] lab=cnt[15]}
+C {devices/iopin.sym} -200 -3840 0 0 {name=cnt[1] lab=cnt[1]}
+C {devices/iopin.sym} -200 -3880 0 0 {name=cnt[2] lab=cnt[2]}
+C {devices/iopin.sym} -200 -3920 0 0 {name=cnt[3] lab=cnt[3]}
+C {devices/iopin.sym} -200 -3960 0 0 {name=cnt[4] lab=cnt[4]}
+C {devices/iopin.sym} -200 -4000 0 0 {name=cnt[5] lab=cnt[5]}
+C {devices/iopin.sym} -200 -4040 0 0 {name=cnt[6] lab=cnt[6]}
+C {devices/iopin.sym} -200 -4080 0 0 {name=cnt[7] lab=cnt[7]}
+C {devices/iopin.sym} -200 -4120 0 0 {name=cnt[8] lab=cnt[8]}
+C {devices/iopin.sym} -200 -4160 0 0 {name=cnt[9] lab=cnt[9]}
+C {devices/iopin.sym} -200 -4200 0 0 {name=div_clk lab=div_clk}
+C {devices/iopin.sym} -200 -4240 0 0 {name=done lab=done}
+C {devices/iopin.sym} -200 -4280 0 0 {name=en_dither lab=en_dither}
+C {devices/iopin.sym} -200 -4320 0 0 {name=en_lock lab=en_lock}
+C {devices/iopin.sym} -200 -4360 0 0 {name=en_mash lab=en_mash}
+C {devices/iopin.sym} -200 -4400 0 0 {name=f2 lab=f2}
+C {devices/iopin.sym} -200 -4440 0 0 {name=fail lab=fail}
+C {devices/iopin.sym} -200 -4480 0 0 {name=gate lab=gate}
+C {devices/iopin.sym} -200 -4520 0 0 {name=load lab=load}
+C {devices/iopin.sym} -200 -4560 0 0 {name=lock lab=lock}
+C {devices/iopin.sym} -200 -4600 0 0 {name=lodiv_ramp_done lab=lodiv_ramp_done}
+C {devices/iopin.sym} -200 -4640 0 0 {name=mc lab=mc}
+C {devices/iopin.sym} -200 -4680 0 0 {name=n_frac[0] lab=n_frac[0]}
+C {devices/iopin.sym} -200 -4720 0 0 {name=n_frac[10] lab=n_frac[10]}
+C {devices/iopin.sym} -200 -4760 0 0 {name=n_frac[11] lab=n_frac[11]}
+C {devices/iopin.sym} -200 -4800 0 0 {name=n_frac[12] lab=n_frac[12]}
+C {devices/iopin.sym} -200 -4840 0 0 {name=n_frac[13] lab=n_frac[13]}
+C {devices/iopin.sym} -200 -4880 0 0 {name=n_frac[14] lab=n_frac[14]}
+C {devices/iopin.sym} -200 -4920 0 0 {name=n_frac[15] lab=n_frac[15]}
+C {devices/iopin.sym} -200 -4960 0 0 {name=n_frac[16] lab=n_frac[16]}
+C {devices/iopin.sym} -200 -5000 0 0 {name=n_frac[17] lab=n_frac[17]}
+C {devices/iopin.sym} -200 -5040 0 0 {name=n_frac[18] lab=n_frac[18]}
+C {devices/iopin.sym} -200 -5080 0 0 {name=n_frac[19] lab=n_frac[19]}
+C {devices/iopin.sym} -200 -5120 0 0 {name=n_frac[1] lab=n_frac[1]}
+C {devices/iopin.sym} -200 -5160 0 0 {name=n_frac[20] lab=n_frac[20]}
+C {devices/iopin.sym} -200 -5200 0 0 {name=n_frac[21] lab=n_frac[21]}
+C {devices/iopin.sym} -200 -5240 0 0 {name=n_frac[22] lab=n_frac[22]}
+C {devices/iopin.sym} -200 -5280 0 0 {name=n_frac[23] lab=n_frac[23]}
+C {devices/iopin.sym} -200 -5320 0 0 {name=n_frac[2] lab=n_frac[2]}
+C {devices/iopin.sym} -200 -5360 0 0 {name=n_frac[3] lab=n_frac[3]}
+C {devices/iopin.sym} -200 -5400 0 0 {name=n_frac[4] lab=n_frac[4]}
+C {devices/iopin.sym} -200 -5440 0 0 {name=n_frac[5] lab=n_frac[5]}
+C {devices/iopin.sym} -200 -5480 0 0 {name=n_frac[6] lab=n_frac[6]}
+C {devices/iopin.sym} -200 -5520 0 0 {name=n_frac[7] lab=n_frac[7]}
+C {devices/iopin.sym} -200 -5560 0 0 {name=n_frac[8] lab=n_frac[8]}
+C {devices/iopin.sym} -200 -5600 0 0 {name=n_frac[9] lab=n_frac[9]}
+C {devices/iopin.sym} -200 -5640 0 0 {name=n_int[0] lab=n_int[0]}
+C {devices/iopin.sym} -200 -5680 0 0 {name=n_int[1] lab=n_int[1]}
+C {devices/iopin.sym} -200 -5720 0 0 {name=n_int[2] lab=n_int[2]}
+C {devices/iopin.sym} -200 -5760 0 0 {name=n_int[3] lab=n_int[3]}
+C {devices/iopin.sym} -200 -5800 0 0 {name=n_int[4] lab=n_int[4]}
+C {devices/iopin.sym} -200 -5840 0 0 {name=n_int[5] lab=n_int[5]}
+C {devices/iopin.sym} -200 -5880 0 0 {name=n_int[6] lab=n_int[6]}
+C {devices/iopin.sym} -200 -5920 0 0 {name=n_int[7] lab=n_int[7]}
+C {devices/iopin.sym} -200 -5960 0 0 {name=p3 lab=p3}
+C {devices/iopin.sym} -200 -6000 0 0 {name=rst_n lab=rst_n}
+C {devices/iopin.sym} -200 -6040 0 0 {name=run lab=run}
+C {devices/iopin.sym} -200 -6080 0 0 {name=sdm_busy lab=sdm_busy}
+C {devices/iopin.sym} -200 -6120 0 0 {name=start lab=start}
+C {devices/iopin.sym} -200 -6160 0 0 {name=target_nr lab=target_nr}
+C {devices/iopin.sym} -200 -6200 0 0 {name=vco_bias[0] lab=vco_bias[0]}
+C {devices/iopin.sym} -200 -6240 0 0 {name=vco_bias[1] lab=vco_bias[1]}
+C {devices/iopin.sym} -200 -6280 0 0 {name=vco_bias[2] lab=vco_bias[2]}
+C {devices/iopin.sym} -200 -6320 0 0 {name=vco_bias[3] lab=vco_bias[3]}
+C {devices/iopin.sym} -200 -6360 0 0 {name=vco_bias[4] lab=vco_bias[4]}
+C {devices/iopin.sym} -200 -6400 0 0 {name=fin lab=fin}
+C {devices/iopin.sym} -200 -6440 0 0 {name=modin lab=modin}
+C {devices/iopin.sym} -200 -6480 0 0 {name=p lab=p}
+C {devices/iopin.sym} -200 -6520 0 0 {name=fo lab=fo}
+C {devices/iopin.sym} -200 -6560 0 0 {name=modout lab=modout}
+C {devices/iopin.sym} -200 -6600 0 0 {name=f1 lab=f1}
+C {devices/iopin.sym} -200 -6640 0 0 {name=q0 lab=q0}
+C {devices/iopin.sym} -200 -6680 0 0 {name=q1 lab=q1}
+C {devices/iopin.sym} -200 -6720 0 0 {name=q2 lab=q2}
+C {devices/iopin.sym} -200 -6760 0 0 {name=div8 lab=div8}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
 C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.8c synth_top (island intent + dig↔PLL)}
 C {synth_island.sym} -600 0 0 0 {name=xisland
@@ -222,130 +218,118 @@ x_r1b=x_r1b
 x_r2b=x_r2b
 x_r3b=x_r3b
 x_r4b=x_r4b
-vbuf=vbuf
-vdv=vdv
-vcv=vcv
-vdg=vdg
+vout=vout
 x_p0=x_p0
 x_p1=x_p1
 x_p2=x_p2
 x_p3=x_p3
 vin=vin
-vout=vout
 nref0=nref0
 en_bp=en_bp
 en_bpb=en_bpb
 }
-N -700 -216 -680 -216 {}
-C {devices/lab_pin.sym} -700 -216 0 0 {name=l_xisland_vdd lab=vdd}
-N -700 -208 -680 -208 {}
-C {devices/lab_pin.sym} -700 -208 0 0 {name=l_xisland_gnd lab=gnd}
 N -700 -200 -680 -200 {}
-C {devices/lab_pin.sym} -700 -200 0 0 {name=l_xisland_tp lab=tp}
+C {devices/lab_pin.sym} -700 -200 0 0 {name=l_xisland_vdd lab=vdd}
 N -700 -192 -680 -192 {}
-C {devices/lab_pin.sym} -700 -192 0 0 {name=l_xisland_tn lab=tn}
+C {devices/lab_pin.sym} -700 -192 0 0 {name=l_xisland_gnd lab=gnd}
 N -700 -184 -680 -184 {}
-C {devices/lab_pin.sym} -700 -184 0 0 {name=l_xisland_ct lab=ct}
+C {devices/lab_pin.sym} -700 -184 0 0 {name=l_xisland_tp lab=tp}
 N -700 -176 -680 -176 {}
-C {devices/lab_pin.sym} -700 -176 0 0 {name=l_xisland_vt lab=vt}
+C {devices/lab_pin.sym} -700 -176 0 0 {name=l_xisland_tn lab=tn}
 N -700 -168 -680 -168 {}
-C {devices/lab_pin.sym} -700 -168 0 0 {name=l_xisland_vbp lab=vbp}
+C {devices/lab_pin.sym} -700 -168 0 0 {name=l_xisland_ct lab=ct}
 N -700 -160 -680 -160 {}
-C {devices/lab_pin.sym} -700 -160 0 0 {name=l_xisland_vbp_tail lab=vbp_tail}
+C {devices/lab_pin.sym} -700 -160 0 0 {name=l_xisland_vt lab=vt}
 N -700 -152 -680 -152 {}
-C {devices/lab_pin.sym} -700 -152 0 0 {name=l_xisland_cmp lab=cmp}
+C {devices/lab_pin.sym} -700 -152 0 0 {name=l_xisland_vbp lab=vbp}
 N -700 -144 -680 -144 {}
-C {devices/lab_pin.sym} -700 -144 0 0 {name=l_xisland_tail lab=tail}
+C {devices/lab_pin.sym} -700 -144 0 0 {name=l_xisland_vbp_tail lab=vbp_tail}
 N -700 -136 -680 -136 {}
-C {devices/lab_pin.sym} -700 -136 0 0 {name=l_xisland_hold lab=hold}
+C {devices/lab_pin.sym} -700 -136 0 0 {name=l_xisland_cmp lab=cmp}
 N -700 -128 -680 -128 {}
-C {devices/lab_pin.sym} -700 -128 0 0 {name=l_xisland_rep lab=rep}
+C {devices/lab_pin.sym} -700 -128 0 0 {name=l_xisland_tail lab=tail}
 N -700 -120 -680 -120 {}
-C {devices/lab_pin.sym} -700 -120 0 0 {name=l_xisland_en lab=en}
+C {devices/lab_pin.sym} -700 -120 0 0 {name=l_xisland_hold lab=hold}
 N -700 -112 -680 -112 {}
-C {devices/lab_pin.sym} -700 -112 0 0 {name=l_xisland_vthn lab=vthn}
+C {devices/lab_pin.sym} -700 -112 0 0 {name=l_xisland_rep lab=rep}
 N -700 -104 -680 -104 {}
-C {devices/lab_pin.sym} -700 -104 0 0 {name=l_xisland_g0 lab=g0}
+C {devices/lab_pin.sym} -700 -104 0 0 {name=l_xisland_en lab=en}
 N -700 -96 -680 -96 {}
-C {devices/lab_pin.sym} -700 -96 0 0 {name=l_xisland_g1 lab=g1}
+C {devices/lab_pin.sym} -700 -96 0 0 {name=l_xisland_vthn lab=vthn}
 N -700 -88 -680 -88 {}
-C {devices/lab_pin.sym} -700 -88 0 0 {name=l_xisland_g2 lab=g2}
+C {devices/lab_pin.sym} -700 -88 0 0 {name=l_xisland_g0 lab=g0}
 N -700 -80 -680 -80 {}
-C {devices/lab_pin.sym} -700 -80 0 0 {name=l_xisland_g3 lab=g3}
+C {devices/lab_pin.sym} -700 -80 0 0 {name=l_xisland_g1 lab=g1}
 N -700 -72 -680 -72 {}
-C {devices/lab_pin.sym} -700 -72 0 0 {name=l_xisland_g4 lab=g4}
+C {devices/lab_pin.sym} -700 -72 0 0 {name=l_xisland_g2 lab=g2}
 N -700 -64 -680 -64 {}
-C {devices/lab_pin.sym} -700 -64 0 0 {name=l_xisland_g5 lab=g5}
+C {devices/lab_pin.sym} -700 -64 0 0 {name=l_xisland_g3 lab=g3}
 N -700 -56 -680 -56 {}
-C {devices/lab_pin.sym} -700 -56 0 0 {name=l_xisland_g6 lab=g6}
+C {devices/lab_pin.sym} -700 -56 0 0 {name=l_xisland_g4 lab=g4}
 N -700 -48 -680 -48 {}
-C {devices/lab_pin.sym} -700 -48 0 0 {name=l_xisland_g7 lab=g7}
+C {devices/lab_pin.sym} -700 -48 0 0 {name=l_xisland_g5 lab=g5}
 N -700 -40 -680 -40 {}
-C {devices/lab_pin.sym} -700 -40 0 0 {name=l_xisland_g8 lab=g8}
+C {devices/lab_pin.sym} -700 -40 0 0 {name=l_xisland_g6 lab=g6}
 N -700 -32 -680 -32 {}
-C {devices/lab_pin.sym} -700 -32 0 0 {name=l_xisland_g9 lab=g9}
+C {devices/lab_pin.sym} -700 -32 0 0 {name=l_xisland_g7 lab=g7}
 N -700 -24 -680 -24 {}
-C {devices/lab_pin.sym} -700 -24 0 0 {name=l_xisland_g10 lab=g10}
+C {devices/lab_pin.sym} -700 -24 0 0 {name=l_xisland_g8 lab=g8}
 N -700 -16 -680 -16 {}
-C {devices/lab_pin.sym} -700 -16 0 0 {name=l_xisland_g11 lab=g11}
+C {devices/lab_pin.sym} -700 -16 0 0 {name=l_xisland_g9 lab=g9}
 N -700 -8 -680 -8 {}
-C {devices/lab_pin.sym} -700 -8 0 0 {name=l_xisland_code0 lab=code0}
+C {devices/lab_pin.sym} -700 -8 0 0 {name=l_xisland_g10 lab=g10}
 N -700 0 -680 0 {}
-C {devices/lab_pin.sym} -700 0 0 0 {name=l_xisland_code1 lab=code1}
+C {devices/lab_pin.sym} -700 0 0 0 {name=l_xisland_g11 lab=g11}
 N -700 8 -680 8 {}
-C {devices/lab_pin.sym} -700 8 0 0 {name=l_xisland_code2 lab=code2}
+C {devices/lab_pin.sym} -700 8 0 0 {name=l_xisland_code0 lab=code0}
 N -700 16 -680 16 {}
-C {devices/lab_pin.sym} -700 16 0 0 {name=l_xisland_code3 lab=code3}
+C {devices/lab_pin.sym} -700 16 0 0 {name=l_xisland_code1 lab=code1}
 N -700 24 -680 24 {}
-C {devices/lab_pin.sym} -700 24 0 0 {name=l_xisland_code4 lab=code4}
+C {devices/lab_pin.sym} -700 24 0 0 {name=l_xisland_code2 lab=code2}
 N -700 32 -680 32 {}
-C {devices/lab_pin.sym} -700 32 0 0 {name=l_xisland_nbias lab=nbias}
+C {devices/lab_pin.sym} -700 32 0 0 {name=l_xisland_code3 lab=code3}
 N -700 40 -680 40 {}
-C {devices/lab_pin.sym} -700 40 0 0 {name=l_xisland_en_lodiv lab=en_lodiv}
+C {devices/lab_pin.sym} -700 40 0 0 {name=l_xisland_code4 lab=code4}
 N -700 48 -680 48 {}
-C {devices/lab_pin.sym} -700 48 0 0 {name=l_xisland_vref lab=vref}
+C {devices/lab_pin.sym} -700 48 0 0 {name=l_xisland_nbias lab=nbias}
 N -700 56 -680 56 {}
-C {devices/lab_pin.sym} -700 56 0 0 {name=l_xisland_x_r1 lab=x_r1}
+C {devices/lab_pin.sym} -700 56 0 0 {name=l_xisland_en_lodiv lab=en_lodiv}
 N -700 64 -680 64 {}
-C {devices/lab_pin.sym} -700 64 0 0 {name=l_xisland_x_r2 lab=x_r2}
+C {devices/lab_pin.sym} -700 64 0 0 {name=l_xisland_vref lab=vref}
 N -700 72 -680 72 {}
-C {devices/lab_pin.sym} -700 72 0 0 {name=l_xisland_x_r3 lab=x_r3}
+C {devices/lab_pin.sym} -700 72 0 0 {name=l_xisland_x_r1 lab=x_r1}
 N -700 80 -680 80 {}
-C {devices/lab_pin.sym} -700 80 0 0 {name=l_xisland_x_r4 lab=x_r4}
+C {devices/lab_pin.sym} -700 80 0 0 {name=l_xisland_x_r2 lab=x_r2}
 N -700 88 -680 88 {}
-C {devices/lab_pin.sym} -700 88 0 0 {name=l_xisland_x_r1b lab=x_r1b}
+C {devices/lab_pin.sym} -700 88 0 0 {name=l_xisland_x_r3 lab=x_r3}
 N -700 96 -680 96 {}
-C {devices/lab_pin.sym} -700 96 0 0 {name=l_xisland_x_r2b lab=x_r2b}
+C {devices/lab_pin.sym} -700 96 0 0 {name=l_xisland_x_r4 lab=x_r4}
 N -700 104 -680 104 {}
-C {devices/lab_pin.sym} -700 104 0 0 {name=l_xisland_x_r3b lab=x_r3b}
+C {devices/lab_pin.sym} -700 104 0 0 {name=l_xisland_x_r1b lab=x_r1b}
 N -700 112 -680 112 {}
-C {devices/lab_pin.sym} -700 112 0 0 {name=l_xisland_x_r4b lab=x_r4b}
+C {devices/lab_pin.sym} -700 112 0 0 {name=l_xisland_x_r2b lab=x_r2b}
 N -700 120 -680 120 {}
-C {devices/lab_pin.sym} -700 120 0 0 {name=l_xisland_vbuf lab=vbuf}
+C {devices/lab_pin.sym} -700 120 0 0 {name=l_xisland_x_r3b lab=x_r3b}
 N -700 128 -680 128 {}
-C {devices/lab_pin.sym} -700 128 0 0 {name=l_xisland_vdv lab=vdv}
+C {devices/lab_pin.sym} -700 128 0 0 {name=l_xisland_x_r4b lab=x_r4b}
 N -700 136 -680 136 {}
-C {devices/lab_pin.sym} -700 136 0 0 {name=l_xisland_vcv lab=vcv}
+C {devices/lab_pin.sym} -700 136 0 0 {name=l_xisland_vout lab=vout}
 N -700 144 -680 144 {}
-C {devices/lab_pin.sym} -700 144 0 0 {name=l_xisland_vdg lab=vdg}
+C {devices/lab_pin.sym} -700 144 0 0 {name=l_xisland_x_p0 lab=x_p0}
 N -700 152 -680 152 {}
-C {devices/lab_pin.sym} -700 152 0 0 {name=l_xisland_x_p0 lab=x_p0}
+C {devices/lab_pin.sym} -700 152 0 0 {name=l_xisland_x_p1 lab=x_p1}
 N -700 160 -680 160 {}
-C {devices/lab_pin.sym} -700 160 0 0 {name=l_xisland_x_p1 lab=x_p1}
+C {devices/lab_pin.sym} -700 160 0 0 {name=l_xisland_x_p2 lab=x_p2}
 N -700 168 -680 168 {}
-C {devices/lab_pin.sym} -700 168 0 0 {name=l_xisland_x_p2 lab=x_p2}
+C {devices/lab_pin.sym} -700 168 0 0 {name=l_xisland_x_p3 lab=x_p3}
 N -700 176 -680 176 {}
-C {devices/lab_pin.sym} -700 176 0 0 {name=l_xisland_x_p3 lab=x_p3}
+C {devices/lab_pin.sym} -700 176 0 0 {name=l_xisland_vin lab=vin}
 N -700 184 -680 184 {}
-C {devices/lab_pin.sym} -700 184 0 0 {name=l_xisland_vin lab=vin}
+C {devices/lab_pin.sym} -700 184 0 0 {name=l_xisland_nref0 lab=nref0}
 N -700 192 -680 192 {}
-C {devices/lab_pin.sym} -700 192 0 0 {name=l_xisland_vout lab=vout}
+C {devices/lab_pin.sym} -700 192 0 0 {name=l_xisland_en_bp lab=en_bp}
 N -700 200 -680 200 {}
-C {devices/lab_pin.sym} -700 200 0 0 {name=l_xisland_nref0 lab=nref0}
-N -700 208 -680 208 {}
-C {devices/lab_pin.sym} -700 208 0 0 {name=l_xisland_en_bp lab=en_bp}
-N -700 216 -680 216 {}
-C {devices/lab_pin.sym} -700 216 0 0 {name=l_xisland_en_bpb lab=en_bpb}
+C {devices/lab_pin.sym} -700 200 0 0 {name=l_xisland_en_bpb lab=en_bpb}
 C {synth_pll_analog_top.sym} 200 0 0 0 {name=xpll
 div0=div0
 dn=dn

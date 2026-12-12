@@ -23,10 +23,13 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 PLL_OUT = os.path.join(REPO, "analog", "pll", "layout", "p275a", "out")
 DIG_DEF = os.path.join(
     REPO, "analog", "pll", "layout", "p275a", "digital", "runs",
-    "p275a_pll_dig_slow_gds", "final", "def", "pll_dig_slow.def")
+    "p275a_pll_dig_slow_sta", "final", "def", "pll_dig_slow.def")
 DIG_GDS = os.path.join(PLL_OUT, "pll_dig_slow.gds.gz")
-# Fall back to the CTS-only DEF if the GDS run is absent.
+# Fallbacks if the STA run tree is absent.
 DIG_DEF_CTS = os.path.join(
+    REPO, "analog", "pll", "layout", "p275a", "digital", "runs",
+    "p275a_pll_dig_slow_gds", "final", "def", "pll_dig_slow.def")
+DIG_DEF_OLD = os.path.join(
     REPO, "analog", "pll", "layout", "p275a", "digital", "runs",
     "p275a_pll_dig_slow", "final", "def", "pll_dig_slow.def")
 GEOM = os.path.join(REPO, "sim", "em", "lo_routes", "out", "tank_feed_geom.json")
@@ -307,7 +310,12 @@ def main():
     d_cp_l2 = edge_gap(cp_bb, l2_bb)
 
     # AFE dig east of PLL — real LibreLane GDS when present [GDS].
-    dig_def = DIG_DEF if os.path.exists(DIG_DEF) else DIG_DEF_CTS
+    if os.path.exists(DIG_DEF):
+        dig_def = DIG_DEF
+    elif os.path.exists(DIG_DEF_CTS):
+        dig_def = DIG_DEF_CTS
+    else:
+        dig_def = DIG_DEF_OLD
     dig_die = def_die_um(dig_def)
     dig_w = dig_die[2] - dig_die[0]
     dig_h = dig_die[3] - dig_die[1]

@@ -1603,7 +1603,9 @@ Detail: `analog/lo/layout/p274b/out/summary_stop_p278b_synth_top.txt`.
 
 ### P2.7.8c — Dig STA; dig↔PLL routes; intent island sch; unique LVS — **STOP** (2026-12-12)
 **Dig STA:** ss setup **PASS** (WNS 0, WS +0.154 ns); GDS re-streamed `p275a_pll_dig_slow_sta`.  
-**PLL:** up/dn kept as top ports + east escapes for dig; hold east escape north of CP. KLayout+netgen LVS **PASS**; new non-density **M2.b** on escapes.  
+**PLL:** up/dn kept as top ports + east escapes for dig; hold east escape north of CP. M2.b fixed (`cp.top+1.37`); prove DRC/LVS/fingers **PASS** [P2.7.8d].
+
+**Island LVS (8d):** star TM2 joined; leaf spices flattened to devices. Unique LVS still **FAIL** — extract shows tank net `ct|tn|tp` (parent short). Next 8e.  
 **Parent routes:** hold / up / dn / div_out→div0 on `synth_top`; pin promotion (top 118 texts; island 43).  
 **Sch:** `synth_island.sch` from design intent (vco+vhf+uhf+vr_lo; tp/tn shared; domain rails open until star); `synth_top.sch` joins island+pll+dig+customs.  
 **Unique LVS:** island and top both **FAIL** (sch hierarchical vs flat extract; dig ~21k MOS). netgen/PEX not re-run. Die margin **9.7 %**.  
