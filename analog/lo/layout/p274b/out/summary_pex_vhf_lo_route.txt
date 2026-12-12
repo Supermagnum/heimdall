@@ -1,0 +1,28 @@
+# VHF LO parent stub wiring C — substrate + coupling [PEX-RC]
+
+- **Wiring C** = substrate/node C + coupling to other nets (wire-to-substrate + coupling). Device gate/junction C stays in PDK MOSFET models and is excluded [PEX-RC / decisions 2026-11-20].
+- If Magic declares a port as `substrate` (typical for gnd+ptap), that port's node C is 0 by definition; its wiring C is recovered as the sum of other interest nets' substrate terms (C to that ref) [PEX-RC].
+- Units: Magic `.ext` aF / 1000 = fF. `extresist` not run unless noted [TOOL].
+
+| net | parent C | leaf C | combined | unit | tag |
+|---|---:|---:|---:|---|---|
+| v_x_r1 | **0.251** | 48.210 | **48.461** | fF | [PEX-RC] |
+| v_x_r2 | **0.251** | 49.680 | **49.931** | fF | [PEX-RC] |
+| v_x_r3 | **0.251** | 51.937 | **52.188** | fF | [PEX-RC] |
+| v_x_r4 | **0.251** | 57.225 | **57.476** | fF | [PEX-RC] |
+| v_x_r1b | **0.251** | 56.133 | **56.384** | fF | [PEX-RC] |
+| v_x_r2b | **0.251** | 56.139 | **56.390** | fF | [PEX-RC] |
+| v_x_r3b | **0.251** | 56.076 | **56.327** | fF | [PEX-RC] |
+| v_x_r4b | **0.251** | 55.931 | **56.182** | fF | [PEX-RC] |
+
+- Parent C_nom = **0.251 fF**/phase [PEX-RC]
+- Combined C_nom = **54.167 fF**, |ΔC|_max = **9.015 fF** (|ΔC|/C = **16.64 %**) [PEX-RC]
+- Estimated Δφ = 180° × (ΔC/C_nom) × (t_edge/T_lo) with t_edge=**50 ps**, f_LO=**175 MHz** → **0.262°** [HAND] vs 8-ph ≤ **1.0°** → **PASS**
+- Budget vs MC 0.51°: linear = **0.772°**; RSS = **0.573°** [HAND]. Prior P2.7.4d mean+3σ **0.983°** (parent equal-L, ΔC from leaf).
+- Phase gate (mean+3σ ≤ ≈1°): **PASS**
+
+## D7 current [HAND]
+
+- Rejected wrap: 590 fF → +1.2 mA [HAND]. Stub C_nom 0.251 fF → I_extra = **0.511 µA** (scale 1.2 mA × C/590 fF).
+- D7 VHF = prior **10.83 mA** + I_extra = **10.8305 mA** vs ≤ **11.5 mA** → **PASS** [SCH+HAND]
+- Headroom **0.67 mA** (was 0.67 mA with wrap).

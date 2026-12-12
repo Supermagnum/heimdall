@@ -218,15 +218,16 @@ class Asm:
                 "vn_columns": 2, "vn_rows": 2,
             })
             y_mim = min(y_tp, y_tn) - (mloc.top - mloc.bottom) - 14.0
-            # origin so PLUS feed (local x≈−5.6) / MINUS (local x≈19.6) clear of CT
+            # origin so PLUS feed (local x=−4.6) / MINUS (local x=17.6 at 13.0u)
+            # clear of CT. Pin dump of rfcmim 13.0u/wfeed 5.0u [PDK].
             x_mim_l = x_tp - 25.0 - mloc.right
             x_mim_r = x_tn + 25.0 - mloc.left
             bb_xf1, _ = self.place(top, mim, x_mim_l, y_mim)
             bb_xf2, _ = self.place(top, mim, x_mim_r, y_mim)
             self.say(f"MIM L {bb_xf1}; MIM R {bb_xf2}")
             self.say("rfcmim M1 shield = TIE; fx on M2, M1 drop outside shield [PDK]")
-            # PLUS = TM1 left feed (local ≈ (−4.6, 8) from origin) → tank
-            y_plus = y_mim + 8.0
+            # PLUS = TM1 left feed (local (−4.6, 6.5)) → tank
+            y_plus = y_mim + 6.5
             for bb, x_orig, x_tank in (
                 (bb_xf1, x_mim_l, x_tp),
                 (bb_xf2, x_mim_r, x_tn),
@@ -238,11 +239,11 @@ class Asm:
                          max(x_plus, x_tank) + w_tank / 2, y_plus + 0.85)
                 self.box(top, self.tm1, x_tank - w_tank / 2, y_plus,
                          x_tank + w_tank / 2, y_via)
-            # MINUS = M5 right feed (local ≈ (20.6, 8)) → M2 → fx (never M1 on shield)
-            y_m2 = y_mim + 8.0
+            # MINUS = M5 right feed (local (17.6, 6.5)) → M2 → fx (never M1 on shield)
+            y_m2 = y_mim + 6.5
             minus_pts = []
             for x_orig in (x_mim_l, x_mim_r):
-                x_minus = x_orig + 20.6
+                x_minus = x_orig + 17.6
                 self.box(top, self.m5, x_minus - 1.0, y_m2 - 1.0,
                          x_minus + 1.0, y_m2 + 1.0)
                 self.place(top, vs52, x_minus - 0.05, y_m2 - 0.05)

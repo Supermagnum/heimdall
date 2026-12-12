@@ -1,0 +1,10 @@
+# P2.7.6d — VHF 8-phase after short LO stub [PEX-RC + HAND + SCH]
+
+Parent route: equal-L M1 west stubs **2.00 µm**, C_nom **0.251 fF**/phase [PEX-RC]
+(`summary_pex_vhf_lo_route.txt`). Leaf C from `summary_wiring_c_lo_vhf_top.txt`.
+
+Combined C_nom **54.167 fF**, |ΔC|_max **9.015 fF** (leaf; parent ΔC = 0).
+HAND Δφ = 180° × (ΔC/C) × (50 ps / T_175MHz) = **0.262°**.
+
+P2.7.4d MC mean+3σ **0.983°** (100/100). Parent is equal-L, so that figure
+holds. Gate ≤ ≈ **1°** → **PASS**.

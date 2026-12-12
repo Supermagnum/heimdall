@@ -1546,6 +1546,18 @@ pins wrap equal-L **3934 µm** to a south row east of UHF (mixer edge);
 HAND C ≈ 590 fF/phase. Die row unchanged **6.0871**, margin **10.0 %**.
 P2.7.6b PSS used clock **16.1 fF**/side (`summary_p276b_tank_feed.txt`).
 Detail: `analog/lo/layout/p274b/out/summary_stop_p276c_floorplan.txt`.
+**Next:** P2.7.6d short VHF LO path (3934 µm wrap rejected).
+
+**P2.7.6d short VHF LO (2026-12-12) [GDS/PEX-RC/TOOL/HAND/SCH]:** the 3934 µm
+wrap is rejected in `decisions.md`. Keep VHF **R180** and the 676.61 µm tank
+feed. Mixer-edge next to the divider: 8× **2.00 µm** M1 west stubs, Magic
+C **0.251 fF**/phase. Phase mean+3σ **0.983°** PASS; D7 **10.83 mA** PASS.
+Star DRC/LVS/netgen/IR PASS; star area **4.269 mm²** (was 4.602). VCO core
+rebuilt at cfix **13.0 µm** (MINUS tap to PCell 17.6, 6.5); extract
+`rfcmim w=13u`; core unique LVS PASS. `vco_top` DRC M1.b waived; unique LVS
+still FAIL (pre-existing pin-match class). Die row **6.0871**, margin
+**10.0 %**. SVaricap M1.b / TM1.a Found-not-done unchanged.
+Detail: `analog/lo/layout/p274b/out/summary_stop_p276d_vhf_lo.txt`.
 **Next:** P2.7.7 integer-boundary coupling.
 
 ### P2.7.7 — Integer-boundary coupling check

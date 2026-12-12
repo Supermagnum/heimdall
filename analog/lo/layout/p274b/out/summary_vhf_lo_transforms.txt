@@ -1,0 +1,47 @@
+# P2.7.6d — lo_vhf_top transform score [GDS]
+
+Native `lo_vhf_top` bbox (-772.97,-562.21)–(719.73,204.93).
+Place: VHF left = VCO right + 20 µm (x=848.68); tp Y = tank track − 4 µm (y=1409.20). UHF stays R0, 12 µm south of VHF, same left edge.
+Tank-feed ceiling **676.61 µm** (as drawn). Mixer-south pocket at x≥1211.7, y≤1364.2 (P2.7.6c wrap dest, east of UHF).
+
+Native pin sample:
+
+| pin | native x | native y |
+|---|---:|---:|
+| tp | 655.050 | 161.920 |
+| tn | 605.050 | 161.920 |
+| x_r1 | 719.480 | -95.810 |
+| x_r2 | 719.480 | -83.810 |
+| x_r3 | 719.480 | -71.810 |
+| x_r4 | 719.480 | -59.810 |
+| x_r1b | 719.480 | -244.500 |
+| x_r2b | 719.480 | -326.880 |
+| x_r3b | 719.480 | -409.260 |
+| x_r4b | 719.480 | -491.640 |
+
+| T | tp face | ph face | tp west? | ph south? | L_mix µm | VHF∩UHF | VHF∩VCO | keep feed? |
+|---|---|---|---|---|---:|---|---|---|
+| R0 | N (43.0) | E | no | no | 1616 | ok | ok | no |
+| R90 | W (43.0) | N | no | no | 1786 | ok | ok | no |
+| R180 | S (43.0) | W | no | no | 1131 | ok | ok | no |
+| R270 | E (43.0) | S | no | yes | 365 | ok | ok | no |
+| MX | S (43.0) | E | no | no | 1786 | ok | ok | no |
+| MY | N (43.0) | W | no | no | 897 | ok | ok | no |
+| MX90 | E (43.0) | N | no | no | 1857 | ok | ok | no |
+| MY90 | W (43.0) | S | no | yes | 294 | ok | ok | no |
+
+## Reading
+
+A rigid transform cannot put tank pins on the west and phase pins on the south at once: native `tp`/`tn` and `x_r*` all sit on the **east** face of `lo_vhf_top`. They rotate together.
+
+R180 is the only transform that maps the native-east buffer onto the VCO east face **and** keeps VHF north of UHF so the drawn 676.61 µm tank feed is unchanged. After R180 the phase pins are on the west (VCO) face, not south.
+
+MY (mirror Y) also puts the buffer on the west, but Y is not flipped, so aligning `tp` with the tank tracks drops VHF over UHF (or lengthens the UHF branch of the feed).
+
+**Pick:** keep **R180** at the P2.7.6b origin; mixer-edge placement next to the divider (west face after R180); parent LO route = short west stub, not a 4 mm wrap.
+
+## Tank feed (as drawn, not rebuilt)
+
+- tp unique **676.61 µm**, tn unique **676.61 µm** [GDS `tank_feed_geom.json`]
+- Ceiling **676.61 µm** → **KEEP**
+- VHF origin [1568.41, 1571.12] rot=180; UHF origin [938.215, 1128.186] rot=0

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""P2.7.6c — star divider domains at the tank-feed LO origins [HAND].
+"""P2.7.6d — star divider domains at the tank-feed LO origins [HAND].
 
 Places vr_lo + lo_uhf_top + lo_vhf_top (VHF R180) at the P2.7.6b chip
 origins. TopMetal2 private spines from the vout hub to each band apron:
-UHF still west, VHF east after R180. VHF 8-phase pins wrap around the
-cell to the south face (mixer / RF south), east of UHF. Domains meet
-only at the hub. gnd is not starred from vout.
+UHF still west, VHF east after R180. VHF 8-phase pins stay on the west
+face (mixer-edge next to the divider); parent metal is a short GAP stub,
+not a 4 mm wrap. Domains meet only at the hub. gnd is not starred from
+vout.
 """
 from __future__ import annotations
 
@@ -66,10 +67,10 @@ TM_PITCH = 14.0  # center-center ≥ W + 4 µm
 GAP = 2.0  # parent M1 gap stub ≤ 2.5 µm [assembly_guard]
 # RSTM2 typ 11 mΩ/sq [DS]; ×1.35 @125 °C [HAND prior]
 RSTM2_125 = 0.011 * 1.35
-# M2/M3 phase wrap [PDK M2/M3 w=0.40, space 0.21]
+# Parent M1 stub width (same 0.40 µm as prior M2 wrap [PDK M1 min 0.16])
 MW = 0.40
 HW = 0.5 * MW
-# HAND C' for M2/M3 over substrate, used only for the wrap report.
+# HAND C' (M1 over substrate). PEX-RC is the sign-off number.
 C_PRIME_F_PER_UM = 0.15e-15
 
 
@@ -380,66 +381,35 @@ def build():
         print(f"  route {net}/vhf L={L_v:.1f} µm "
               f"R={L_v / TM_W * RSTM2_125:.3f} Ω", flush=True)
 
-    # VHF 8-phase wrap: west face (after R180) around north/east to the
-    # south face, east of UHF, so the mixer sees the pins on RF south.
+    # VHF 8-phase: short west-face stubs (mixer-edge next to the divider).
+    # After R180 the leaf x_r* pins sit on the west. A 4 mm wrap to a
+    # south row is rejected (P2.7.6c / decisions 2026-12-12).
     if len(vhf_phase_child) != len(VHF_PHASES):
         raise RuntimeError(
             f"missing VHF phase pins {sorted(VHF_PHASES)} "
             f"got {sorted(vhf_phase_child)}")
     wrap = []
-    x_w0 = vhf_bb.left - 3.0
-    y_n0 = vhf_bb.top + 8.0
-    x_e0 = vhf_bb.right + 3.0
-    y_s0 = vhf_bb.bottom - 2.0
-    x_out0 = uhf_bb.right + 20.0
-    drafts = []
-    for i, name in enumerate(VHF_PHASES):
+    for name in VHF_PHASES:
         px, py = vhf_phase_child[name]
-        x_w = x_w0 - i * 1.0
-        y_n = y_n0 + i * 2.0
-        x_e = x_e0 + i * 2.0
-        y_s = y_s0 - i * 2.0
-        x_o = x_out0 + i * 8.0
-        pts = [(px, py), (x_w, py), (x_w, y_n), (x_e, y_n),
-               (x_e, y_s), (x_o, y_s)]
-        drafts.append(
-            (name, i, px, py, x_w, y_n, x_e, y_s, x_o, manh(pts)))
-    l_max = max(row[-1] for row in drafts)
-    for name, i, px, py, x_w, y_n, x_e, y_s, x_o, L0 in drafts:
-        # Raising y_n adds 2 µm per µm. South M2 stays on a private Y
-        # so the eight phases cannot share a track [LVS].
-        extra = l_max - L0
-        y_n = y_n + 0.5 * extra
-        pts = [(px, py), (x_w, py), (x_w, y_n), (x_e, y_n),
-               (x_e, y_s), (x_o, y_s)]
-        x_gap = px - GAP
-        box(m1, x_gap, py - HW, px, py + HW, f"{name}_m1", "M1")
-        via(vs12, x_gap, py, f"{name}_v12a")
-        m2_h(x_gap, py, x_w, f"{name}_w")
-        via(vs23, x_w, py, f"{name}_v23a")
-        m3_v(x_w, py, y_n, f"{name}_n")
-        via(vs23, x_w, y_n, f"{name}_v23b")
-        m2_h(x_w, y_n, x_e, f"{name}_nth")
-        via(vs23, x_e, y_n, f"{name}_v23c")
-        m3_v(x_e, y_n, y_s, f"{name}_e")
-        via(vs23, x_e, y_s, f"{name}_v23d")
-        m2_h(x_e, y_s, x_o, f"{name}_s")
-        via(vs12, x_o, y_s, f"{name}_v12b")
-        box(m1, x_o - 0.25, y_s - 0.25, x_o + 0.25, y_s + 0.25,
+        x_o = px - GAP
+        pts = [(px, py), (x_o, py)]
+        box(m1, x_o, py - HW, px, py + HW, f"{name}_m1", "M1")
+        box(m1, x_o - 0.25, py - 0.25, x_o + 0.25, py + 0.25,
             f"{name}_m1p", "M1")
         pname = VHF_FACE[name]
-        parent_pins.append((pname, x_o, y_s))
+        parent_pins.append((pname, x_o, py))
         L = manh(pts)
         wrap.append({
             "name": name, "parent": pname, "L_um": round(L, 2),
             "child": [round(px, 3), round(py, 3)],
-            "pin": [round(x_o, 3), round(y_s, 3)],
+            "pin": [round(x_o, 3), round(py, 3)],
             "C_fF_hand": round(L * C_PRIME_F_PER_UM * 1e15, 2),
         })
-        print(f"  wrap {name} L={L:.1f} µm pin=({x_o:.1f},{y_s:.1f})",
+        print(f"  stub {name} L={L:.1f} µm pin=({x_o:.1f},{py:.1f})",
               flush=True)
+    l_max = max(w["L_um"] for w in wrap)
     c_max = max(w["C_fF_hand"] for w in wrap)
-    print(f"  VHF phase wrap equal-L {l_max:.1f} µm, "
+    print(f"  VHF phase stub equal-L {l_max:.1f} µm, "
           f"HAND C ≈ {c_max:.1f} fF/phase", flush=True)
 
     for name, x, y in parent_pins:
@@ -459,6 +429,26 @@ def build():
     with open(gds, "rb") as f, gzip.open(gds + ".gz", "wb") as z:
         shutil.copyfileobj(f, z)
     print(f"{CELL} bbox {bb}; area {area:.5f} mm² [GDS]", flush=True)
+
+    # Route-only GDS for Magic PEX of the eight VHF LO stubs (no leaf cells).
+    rly = pya.Layout()
+    rly.dbu = DBU
+    rtop = rly.create_cell("vhf_lo_route")
+    rm1 = rly.layer(8, 0)
+    rm1pin = rly.layer(8, 2)
+    rm1txt = rly.layer(8, 25)
+    for w in wrap:
+        px, py = w["child"]
+        xo, yo = w["pin"]
+        rtop.shapes(rm1).insert(pya.DBox(xo, py - HW, px, py + HW))
+        rtop.shapes(rm1).insert(
+            pya.DBox(xo - 0.25, py - 0.25, xo + 0.25, py + 0.25))
+        rtop.shapes(rm1txt).insert(pya.DText(w["parent"], pya.DTrans(xo, yo)))
+        rtop.shapes(rm1pin).insert(
+            pya.DBox(xo - 0.2, yo - 0.2, xo + 0.2, yo + 0.2))
+    rgds = os.path.join(OUT, "vhf_lo_route.gds")
+    rly.write(rgds)
+    print(f"wrote {rgds} stubs={len(wrap)}", flush=True)
 
     def merge_spice(texts):
         blocks = []

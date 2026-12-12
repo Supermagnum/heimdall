@@ -433,7 +433,13 @@ origin **(200.000, 713.100)** (bbox (200, 783)–(799, 1080)), south of the
 VCO, west of UHF, 20 µm gap — no VCO overlap. LO origins unchanged from
 6b. `lo_div_supply_star` re-placed (VHF R180, east apron; UHF west);
 IR Vmin **1.2191 V** PASS. VHF `x_r*` parent pins wrapped to the south
-face east of UHF (mixer / RF south). Star parent bbox **4.602 mm²**
-(spines). Block rows unchanged; die total stays **6.0871**, margin
-**10.0 %** of 2.6 × 2.6. Detail:
+face east of UHF (mixer / RF south) — wrap **rejected** in P2.7.6d.
+Star parent bbox was **4.602 mm²** (spines). Block rows unchanged; die
+total stays **6.0871**, margin **10.0 %** of 2.6 × 2.6. Detail:
 `analog/lo/layout/p274b/out/summary_stop_p276c_floorplan.txt`.
+
+**P2.7.6d short VHF LO (2026-12-12) [GDS/PEX-RC]:** keep R180 and the
+676.61 µm tank feed. Mixer-edge west stubs **2.00 µm**, Magic C
+**0.251 fF**/phase. Star bbox **4.269 mm²**. Die total stays **6.0871**,
+margin **10.0 %**. Detail:
+`analog/lo/layout/p274b/out/summary_stop_p276d_vhf_lo.txt`.

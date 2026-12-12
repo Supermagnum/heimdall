@@ -1,0 +1,119 @@
+# P2.7.6d STOP — short VHF LO path [GDS/PEX-RC/TOOL/HAND/SCH]
+
+## Chosen transform / placement
+
+Keep **R180** at the P2.7.6b origin **(1568.410, 1571.120)**. Native `tp`/`tn`
+and `x_r*` all sit on the east face of `lo_vhf_top`; they rotate together, so
+no rigid transform (R0/R90/R180/R270, MX/MY, MX90/MY90) puts tank pins west
+and phase pins south at once while keeping the drawn 676.61 µm tank feed.
+
+MY90 is the shortest mixer-south Manhattan (~294 µm) with phases on the south
+face, but aligning `tp` to the tank Y would move the buffer off the drawn
+feed (or overlay UHF). Rejected to keep tank feed ≤ 676.61 µm.
+
+**Mixer-edge next to the divider** (allowed): after R180 the `x_r*` pins stay
+on the west face at x=848.93. Parent metal is an M1 GAP stub (2.00 µm west),
+not a 4 mm wrap. Mixer landing is west-north of VHF / north of VCO, not
+RF-south.
+
+`synth_island` / tank-feed origins unchanged. Wrap lived on
+`lo_div_supply_star` only.
+
+Detail: `summary_vhf_lo_transforms.txt`.
+
+## Tank feed
+
+As drawn in `build_tank_feed.py` / `tank_feed_geom.json`: tp unique
+**676.61 µm**, tn unique **676.61 µm**, TM1 w=2 µm, pitch=4 µm. Ceiling
+**676.61 µm** → **KEEP**. Not rebuilt, not lengthened.
+
+## LO route lengths / C
+
+| phase | L µm [GDS] | C fF HAND | C fF [PEX-RC] | parent pin |
+|---|---:|---:|---:|---|
+| v_x_r1 | 2.00 | 0.30 | **0.251** | (846.93, 1666.93) |
+| v_x_r2 | 2.00 | 0.30 | **0.251** | (846.93, 1654.93) |
+| v_x_r3 | 2.00 | 0.30 | **0.251** | (846.93, 1642.93) |
+| v_x_r4 | 2.00 | 0.30 | **0.251** | (846.93, 1630.93) |
+| v_x_r1b | 2.00 | 0.30 | **0.251** | (846.93, 1815.62) |
+| v_x_r2b | 2.00 | 0.30 | **0.251** | (846.93, 1898.00) |
+| v_x_r3b | 2.00 | 0.30 | **0.251** | (846.93, 1980.38) |
+| v_x_r4b | 2.00 | 0.30 | **0.251** | (846.93, 2062.76) |
+
+Equal-L **2.00 µm**. Parent C_nom **0.251 fF**/phase [PEX-RC]
+(`vhf_lo_route.gds`, Magic extract). Rejected wrap was 3934 µm / ~590 fF.
+
+## Star prove
+
+`lo_div_supply_star` bbox (114, 374)–(2427, 2219) **4.269 mm²** [GDS]
+(was 4.602 with the wrap). Origins unchanged (VHF R180, UHF R0, vr_lo
+(200.000, 713.100)).
+
+| Check | Result |
+|---|---|
+| DRC non-density | **PASS** (density only: AFil/GFil/M*.j/M*Fil/TM*.c) |
+| KLayout LVS (SUB→gnd alias) | **PASS** |
+| netgen unique | **PASS** (458 devices, 252 nets; Circuits match uniquely) |
+| IR Vmin | **1.2191 V** (vhf/vdv) ≥ 1.181 **PASS** |
+
+## VHF phase + D7
+
+- Combined C_nom **54.167 fF**, |ΔC| **9.015 fF** (leaf). HAND Δφ **0.262°**.
+- P2.7.4d mean+3σ **0.983°** vs ≤ ≈1° → **PASS** (parent equal-L).
+- D7 VHF **10.8305 mA** vs ≤ 11.5 → **PASS**. I_extra **0.51 µA**. Headroom
+  **0.67 mA**.
+
+## VCO cfix 13.0 µm rebuild
+
+`p272b/build_assemble.py --stage d` (not `build_core_tank.py` as GDS
+producer). PCell already 13.0u; MINUS tap was still at local +20.6 / +8.0
+(16u pad). Dump of rfcmim 13.0u/wfeed 5.0u: PLUS (−4.6, 6.5), MINUS
+(17.6, 6.5). Taps moved; both plates now share fx.
+
+Core extract: `C$20`/`C$21` `rfcmim w=13u l=13u A=169p` on the same TIE as
+rhigh. Core DRC hard **PASS**. KLayout inner compare **Congratulations**.
+netgen **Circuits match uniquely** (property warnings on black-box
+cap_rfcmim/rhigh).
+
+Flattened xschem `vco_top_sch_flat.spice`: `Ccore_xf1/2` **1.300000e-05**.
+`vco_core.spice` re-exported to 13.0. `analog/vco/sch/out/range.json` is
+stale (190 fF); the trim lives in `analog/vco/step2/out/range.json`
+(cfix 126.8).
+
+`vco_top` DRC: density + SVaricap **M1.b** waived (pre-existing). Extract
+`C$1279`/`C$1284` `w=13u` on shared `$298`. rfcmim count 24=24. SVaricap
+fingers **PASS** (w=3.74, l=0.3, Nx=10 ×2).
+
+`vco_top` unique LVS **FAIL** (KLayout compare; netgen 144 vs 143 nets, pin
+matching gnd/bank_b2). Same class of top unique-LVS issue as P2.7.2c; not
+introduced by the 2 µm LO stub. MIM size itself matches.
+
+## Die
+
+Block rows unchanged (VCO 0.4624, divider tops 1.47976, VR_LO 0.1778, PLL
+0.5303, AFE digital 0.20291, …). Sum **5.29317** + 15 % routing
+**6.0871 mm²**. Margin **10.0 %** of 2.6 × 2.6. Star metal shrank; still
+inside the routing line. No die re-total.
+
+## Failures
+
+- `vco_top` unique LVS / netgen pin matching FAIL (144 vs 143 nets). Core
+  unique PASS; MIM 13.0 extracted. Pre-existing top unique-LVS class.
+- Device-param compare FAIL on MOS `ng` (sch has ng, extract omits after
+  combine) and cap_cmim m vs parallel; rfcmim 24=24.
+- xschem batch netlist_rc=10 (undriven-node warnings); flatten still took
+  the 13.0 `vco_top.spice`.
+
+## Found, not done
+
+- SVaricap **M1.b** waived at `vco_top` / `synth_island` (bare PCell).
+- **TM1.a** at P2.7.6b tank-feed via landings on `synth_island` (not
+  touched this step).
+- Mixer not placed; west-face stubs are the parent LO ports.
+- Full synth parent LVS (VCO + star + feed) not run.
+- `analog/vco/sch/out/range.json` not rewritten (step2 file already 126.8).
+
+## Gate
+
+LO path + phase + D7 **PASS**. Tank feed kept. VCO core 13.0 MIM extracted
+and uniquely matched. Next: **P2.7.7**.

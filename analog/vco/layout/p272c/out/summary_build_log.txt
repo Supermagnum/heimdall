@@ -6,84 +6,84 @@ stripped 1 hierarchical tail pin texts in vco_core_tank [TOOL]
 stripped 0 hierarchical tail pin texts in tail_block [TOOL]
 fixed 3 SVaricap terminal texts (G1/G2 drop, W→vt) [TOOL]
 stripped 0 hierarchical vbp pin texts in vco_var [TOOL]
-tail-next pack LL bank=(-208.78, 0.0) core=(0.0, 282.77) tail=(144.78, 282.77) var=(47.115, 474.875) det=(-143.285, 494.875) east_gap=8.0 [HAND]
-place vco_bank bb=(-208.78,0;342.3,274.77)
-  pin g0 @ (-174.46,212.94)
-  pin g1 @ (-95.08,212.84)
-  pin g10 @ (94.42,125.45)
-  pin g11 @ (228.89,125.45)
-  pin g2 @ (-13.66,212.81)
-  pin g3 @ (71.78,212.86)
-  pin g4 @ (164.81,212.85)
-  pin g5 @ (-174.52,34.66)
-  pin g6 @ (-40.05,34.66)
-  pin g7 @ (94.42,34.66)
-  pin g8 @ (-174.52,125.45)
-  pin g9 @ (-40.05,125.45)
-  pin gnd @ (341.95,0.25)
-  pin tn @ (74.01,273.77)
-  pin tp @ (54.01,273.77)
-  pin vbp @ (-207.78,86.29)
-place vco_core_tank bb=(0,282.77;136.78,438.26)
-  pin ct @ (68.39,385.65)
-  pin gnd @ (68.39,348.27)
-  pin tail @ (78.19,369.77)
-  pin tn @ (82.77,380.65)
-  pin tp @ (54.01,380.65)
-place tail_block bb=(144.78,282.77;404.4,657.06)
-  pin code0 @ (263.77,378.04)
-  pin code1 @ (263.77,378.94)
-  pin code2 @ (263.77,379.84)
-  pin code3 @ (263.77,380.74)
-  pin code4 @ (263.77,381.64)
-  pin gnd @ (150.78,287.02)
-  pin tail @ (146.78,392.23)
-  pin vbp_tail @ (309.56,310.38)
-  pin vdd @ (393.90,387.38)
-place vco_var bb=(47.115,474.875;92.915,635.345)
-  pin W @ (49.12,475.12)
-  pin gnd @ (92.67,510.18)
-  pin tn @ (88.67,528.45)
-  pin tp @ (48.12,491.90)
-  pin vbp @ (61.66,633.00)
-place ampcal_det bb=(-143.285,494.875;9.115,618.3)
-  pin cmp @ (-57.36,556.85)
-  pin ct @ (-117.95,558.46)
-  pin en @ (8.80,524.88)
-  pin gnd @ (-133.13,541.10)
-  pin hold @ (-126.74,547.10)
-  pin rep @ (-112.96,544.10)
-  pin tn @ (-142.98,564.86)
-  pin tp @ (-141.98,535.10)
-  pin vdd @ (-118.21,554.36)
-  pin vthn @ (-55.79,539.29)
-outline bbox=(-208.78,0;404.4,657.06) area=0.4029 mm2 [GDS]
-power spines y_vdd=667.06 y_gnd=-4.00 x=[-216.8,406.4] w=4.0 [HAND]
+tail-next pack LL bank=(-210.28, 0.0) core=(0.0, 282.77) tail=(141.78, 282.77) var=(45.615, 474.875) det=(-144.785, 494.875) east_gap=8.0 [HAND]
+place vco_bank bb=(-210.28,0;340.8,274.77)
+  pin g0 @ (-175.96,212.94)
+  pin g1 @ (-96.58,212.84)
+  pin g10 @ (92.92,125.45)
+  pin g11 @ (227.39,125.45)
+  pin g2 @ (-15.16,212.81)
+  pin g3 @ (70.28,212.86)
+  pin g4 @ (163.31,212.85)
+  pin g5 @ (-176.02,34.66)
+  pin g6 @ (-41.55,34.66)
+  pin g7 @ (92.92,34.66)
+  pin g8 @ (-176.02,125.45)
+  pin g9 @ (-41.55,125.45)
+  pin gnd @ (340.45,0.25)
+  pin tn @ (72.51,273.77)
+  pin tp @ (52.51,273.77)
+  pin vbp @ (-209.28,86.29)
+place vco_core_tank bb=(0,282.77;133.78,436.76)
+  pin ct @ (66.89,384.15)
+  pin gnd @ (66.89,346.77)
+  pin tail @ (76.69,368.27)
+  pin tn @ (81.27,379.15)
+  pin tp @ (52.51,379.15)
+place tail_block bb=(141.78,282.77;401.4,657.06)
+  pin code0 @ (260.77,378.04)
+  pin code1 @ (260.77,378.94)
+  pin code2 @ (260.77,379.84)
+  pin code3 @ (260.77,380.74)
+  pin code4 @ (260.77,381.64)
+  pin gnd @ (147.78,287.02)
+  pin tail @ (143.78,392.23)
+  pin vbp_tail @ (306.56,310.38)
+  pin vdd @ (390.90,387.38)
+place vco_var bb=(45.615,474.875;91.415,635.345)
+  pin W @ (47.62,475.12)
+  pin gnd @ (91.17,510.18)
+  pin tn @ (87.17,528.45)
+  pin tp @ (46.62,491.90)
+  pin vbp @ (60.16,633.00)
+place ampcal_det bb=(-144.785,494.875;7.615,618.3)
+  pin cmp @ (-58.86,556.85)
+  pin ct @ (-119.45,558.46)
+  pin en @ (7.30,524.88)
+  pin gnd @ (-134.63,541.10)
+  pin hold @ (-128.25,547.10)
+  pin rep @ (-114.46,544.10)
+  pin tn @ (-144.48,564.86)
+  pin tp @ (-143.48,535.10)
+  pin vdd @ (-119.71,554.36)
+  pin vthn @ (-57.29,539.29)
+outline bbox=(-210.28,0;401.4,657.06) area=0.4019 mm2 [GDS]
+power spines y_vdd=667.06 y_gnd=-4.00 x=[-218.3,403.4] w=4.0 [HAND]
 power drop filter=all
-power tail_block.vdd col x=407.4
-power ampcal_det.vdd col x=-110.2
+power tail_block.vdd col x=404.4
+power ampcal_det.vdd col x=-111.7
 power vco_core_tank.gnd col x=-10.0
-power vco_bank.gnd col x=345.3
-power tail_block.gnd col x=140.8
-power vco_var.gnd col x=95.9
-power ampcal_det.gnd col x=-214.8
+power vco_bank.gnd col x=343.8
+power tail_block.gnd col x=137.8
+power vco_var.gnd col x=94.4
+power ampcal_det.gnd col x=-216.3
 power M2.b notch fills applied [TOOL]
-ct TM2 west-of-spiral x_west=-147.3 y_ct=719.3 → det.ct (-118.0,558.5) [TOOL/GDS]
-ct TM2/TM1 port y=719.26 → (-147.3,719.3)
-tail short M3 x_lift=139.8 y_via=365.77 y_bus=365.77 (tn_y=380.65) w=5.0 µm L=99.0 µm R25=1.74 Ω R125=2.35 Ω J=0.80 mA/µm C≈9.9 fF pins=(78.2,369.8)→(146.8,392.2) [HAND/PDK/GDS]
-tn TM1 stub to var L_stub=168.5 y_ring=471.0 x_face=96.1 →(88.7,528.5) [HAND/GDS]
-tn det M2 tap w=0.2 L_tap=321.6 x_col=-143.0 →(-143.0,564.9) [HAND/GDS]
+ct TM2 west-of-spiral x_west=-148.8 y_ct=719.3 → det.ct (-119.5,558.5) [TOOL/GDS]
+ct TM2/TM1 port y=719.26 → (-148.8,719.3)
+tail short M3 x_lift=136.8 y_via=364.27 y_bus=364.27 (tn_y=379.15) w=5.0 µm L=99.0 µm R25=1.74 Ω R125=2.35 Ω J=0.80 mA/µm C≈9.9 fF pins=(76.7,368.3)→(143.8,392.2) [HAND/PDK/GDS]
+tn TM1 stub to var L_stub=170.0 y_ring=471.0 x_face=94.6 →(87.2,528.5) [HAND/GDS]
+tn det M2 tap w=0.2 L_tap=321.6 x_col=-144.5 →(-144.5,564.9) [HAND/GDS]
 tn wide L=292.1 µm C≈29.2 fF; tap L=321.6 µm C≈6.4 fF; total C≈35.6 fF [HAND/GDS]
-tp TM1 stub to var L_stub=134.4 y_ring=471.0 x_face=44.0 →(48.1,491.9) [HAND/GDS]
-tp det M2 tap w=0.2 L_tap=260.1 x_col=-142.0 →(-142.0,535.1) [HAND/GDS]
+tp TM1 stub to var L_stub=135.9 y_ring=471.0 x_face=42.5 →(46.6,491.9) [HAND/GDS]
+tp det M2 tap w=0.2 L_tap=260.1 x_col=-143.5 →(-143.5,535.1) [HAND/GDS]
 tp wide L=241.3 µm C≈24.1 fF; tap L=260.1 µm C≈5.2 fF; total C≈29.3 fF [HAND/GDS]
-tp stub equalize spur +34.1 µm → L_stub=168.5 (match 168.5) [HAND]
-stub L tn/tp=168.5/168.5 µm [HAND]
+tp stub equalize spur +34.1 µm → L_stub=170.0 (match 170.0) [HAND]
+stub L tn/tp=170.0/170.0 µm [HAND]
 tp tap equalize spur EAST +61.5 µm → L_tap=321.6 [HAND]
 tp island C pad +1.68 fF (TM1 spur 16.8 µm) [HAND]
 tn/tp island C≈35.6/35.6 fF mismatch≈0.00 fF (wide TM1 C'=0.10, M2 tap C'=0.020) [HAND]
-vt shielded escape y=-12.00 (gnd_spine=-4.00) x_col=41.1
-controls: vbp bank↔var bridge→bus y=89.49 west_col=-218.8 var_y=633.0 [TOOL]
+vt shielded escape y=-12.00 (gnd_spine=-4.00) x_col=39.6
+controls: vbp bank↔var bridge→bus y=89.49 west_col=-220.3 var_y=633.0 [TOOL]
 controls: gate/code pins exported; AFE buses at synthesizer top
 wrote /foss/designs/analog/vco/layout/p272c/out/pin_map.json [TOOL]
 wrote /foss/designs/analog/vco/layout/p272c/out/vco_top_lvs.gds (pin-only inductor) [TOOL]

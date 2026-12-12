@@ -1,0 +1,25 @@
+18-Nov-2026 04:17:13 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+18-Nov-2026 04:17:13 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/vco/layout/p272c/out/vco_top_lvs.gds on cell vco_top
+18-Nov-2026 04:17:15 | ERROR   | KLayout run failed with exit code 1.
+18-Nov-2026 04:17:15 | ERROR   | KLayout stderr: ERROR: In /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs: Not a known element type: 'B' in /foss/designs/analog/vco/layout/p272c/out/vco_top_sch_flat.spice, line 13 in Netlist::read
+18-Nov-2026 04:17:15 | ERROR   | KLayout stderr: ERROR: RuntimeError: Not a known element type: 'B' in /foss/designs/analog/vco/layout/p272c/out/vco_top_sch_flat.spice, line 13 in Netlist::read in Executable::execute
+18-Nov-2026 04:17:15 | INFO    | ==============================================================================
+18-Nov-2026 04:17:15 | INFO    | Important Summary
+18-Nov-2026 04:17:15 | INFO    | +------------------+--------------------------------------------------------------+
+18-Nov-2026 04:17:15 | INFO    | | Status           | FAIL                                                         |
+18-Nov-2026 04:17:15 | INFO    | | Mode             | COMPARE                                                      |
+18-Nov-2026 04:17:15 | INFO    | | Outcome          | Comparison mode: FAIL (netlists do not match).               |
+18-Nov-2026 04:17:15 | INFO    | | Layout           | vco_top_lvs.gds                                              |
+18-Nov-2026 04:17:15 | INFO    | | Top Cell         | vco_top                                                      |
+18-Nov-2026 04:17:15 | INFO    | | Results Dir      | /foss/designs/analog/vco/layout/p272c/out/lvs_vco_top        |
+18-Nov-2026 04:17:15 | INFO    | | Warnings         | 0                                                            |
+18-Nov-2026 04:17:15 | INFO    | | Errors           | 8                                                            |
+18-Nov-2026 04:17:15 | INFO    | | Run Time (s)     | 2.157                                                        |
+18-Nov-2026 04:17:15 | INFO    | +------------------+--------------------------------------------------------------+
+18-Nov-2026 04:17:15 | ERROR   | Key errors:
+18-Nov-2026 04:17:15 | ERROR   |   - KLayout run failed with exit code 1.
+18-Nov-2026 04:17:15 | ERROR   |   - KLayout stderr: ERROR: In /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs: Not a known element type: 'B' in /foss/designs/analog/vco/layout/p272c/out/vco_top_sch_flat.spice, line 13 in Netlist::read
+18-Nov-2026 04:17:15 | ERROR   |   - KLayout stderr: ERROR: RuntimeError: Not a known element type: 'B' in /foss/designs/analog/vco/layout/p272c/out/vco_top_sch_flat.spice, line 13 in Netlist::read in Executable::execute
+18-Nov-2026 04:17:15 | ERROR   |   - 2026-11-17 09:41:35 +0100: Memory Usage (519948K) : ERROR : Netlists don't match
+18-Nov-2026 04:17:15 | ERROR   |   - 2026-11-17 09:43:46 +0100: Memory Usage (518020K) : ERROR : Netlists don't match
+18-Nov-2026 04:17:15 | INFO    | ==============================================================================

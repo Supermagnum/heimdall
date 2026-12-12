@@ -406,8 +406,8 @@ class B:
 .subckt vco_core_tank tp tn tail ct vdd gnd
 Xm1 tp tn tail gnd sg13_lv_nmos w=32u l=0.13u ng=8 m=1
 Xm2 tn tp tail gnd sg13_lv_nmos w=32u l=0.13u ng=8 m=1
-Xxf1 tp fx gnd cap_rfcmim w=1.450000e-05 l=1.450000e-05 wfeed=5.0e-6 m=1
-Xxf2 tn fx gnd cap_rfcmim w=1.450000e-05 l=1.450000e-05 wfeed=5.0e-6 m=1
+Xxf1 tp fx gnd cap_rfcmim w=1.300000e-05 l=1.300000e-05 wfeed=5.0e-6 m=1
+Xxf2 tn fx gnd cap_rfcmim w=1.300000e-05 l=1.300000e-05 wfeed=5.0e-6 m=1
 rfx fx gnd 200000.0
 xl tp tn ct l2n0
 * ct ≡ vdd (centre-tap supply)
