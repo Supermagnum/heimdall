@@ -1,0 +1,200 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=synth_pll_dig_slow.sch
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -80 -374 80 -374 {}
+L 4 -80 374 80 374 {}
+L 4 -80 -374 -80 374 {}
+L 4 80 -374 80 374 {}
+T {synth_pll_dig_slow} -60 -10 0 0 0.3 0.3 {}
+T {@name} 40 -30 0 0 0.2 0.2 {}
+B 5 -82.5 -366.5 -77.5 -361.5 {name=VGND dir=inout}
+T {VGND} -75 -364 0 0 0.15 0.15 {}
+B 5 -82.5 -358.5 -77.5 -353.5 {name=VPWR dir=inout}
+T {VPWR} -75 -356 0 0 0.15 0.15 {}
+B 5 -82.5 -350.5 -77.5 -345.5 {name=amp_high dir=inout}
+T {amp_high} -75 -348 0 0 0.15 0.15 {}
+B 5 -82.5 -342.5 -77.5 -337.5 {name=amp_manual dir=inout}
+T {amp_manual} -75 -340 0 0 0.15 0.15 {}
+B 5 -82.5 -334.5 -77.5 -329.5 {name=band[0] dir=inout}
+T {band[0]} -75 -332 0 0 0.15 0.15 {}
+B 5 -82.5 -326.5 -77.5 -321.5 {name=band[1] dir=inout}
+T {band[1]} -75 -324 0 0 0.15 0.15 {}
+B 5 -82.5 -318.5 -77.5 -313.5 {name=band[2] dir=inout}
+T {band[2]} -75 -316 0 0 0.15 0.15 {}
+B 5 -82.5 -310.5 -77.5 -305.5 {name=band[3] dir=inout}
+T {band[3]} -75 -308 0 0 0.15 0.15 {}
+B 5 -82.5 -302.5 -77.5 -297.5 {name=band[4] dir=inout}
+T {band[4]} -75 -300 0 0 0.15 0.15 {}
+B 5 -82.5 -294.5 -77.5 -289.5 {name=band[5] dir=inout}
+T {band[5]} -75 -292 0 0 0.15 0.15 {}
+B 5 -82.5 -286.5 -77.5 -281.5 {name=band[6] dir=inout}
+T {band[6]} -75 -284 0 0 0.15 0.15 {}
+B 5 -82.5 -278.5 -77.5 -273.5 {name=band[7] dir=inout}
+T {band[7]} -75 -276 0 0 0.15 0.15 {}
+B 5 -82.5 -270.5 -77.5 -265.5 {name=cal_busy dir=inout}
+T {cal_busy} -75 -268 0 0 0.15 0.15 {}
+B 5 -82.5 -262.5 -77.5 -257.5 {name=clk_cal dir=inout}
+T {clk_cal} -75 -260 0 0 0.15 0.15 {}
+B 5 -82.5 -254.5 -77.5 -249.5 {name=clk_sd dir=inout}
+T {clk_sd} -75 -252 0 0 0.15 0.15 {}
+B 5 -82.5 -246.5 -77.5 -241.5 {name=clk_su dir=inout}
+T {clk_su} -75 -244 0 0 0.15 0.15 {}
+B 5 -82.5 -238.5 -77.5 -233.5 {name=clr dir=inout}
+T {clr} -75 -236 0 0 0.15 0.15 {}
+B 5 -82.5 -230.5 -77.5 -225.5 {name=cnt[0] dir=inout}
+T {cnt[0]} -75 -228 0 0 0.15 0.15 {}
+B 5 -82.5 -222.5 -77.5 -217.5 {name=cnt[10] dir=inout}
+T {cnt[10]} -75 -220 0 0 0.15 0.15 {}
+B 5 -82.5 -214.5 -77.5 -209.5 {name=cnt[11] dir=inout}
+T {cnt[11]} -75 -212 0 0 0.15 0.15 {}
+B 5 -82.5 -206.5 -77.5 -201.5 {name=cnt[12] dir=inout}
+T {cnt[12]} -75 -204 0 0 0.15 0.15 {}
+B 5 -82.5 -198.5 -77.5 -193.5 {name=cnt[13] dir=inout}
+T {cnt[13]} -75 -196 0 0 0.15 0.15 {}
+B 5 -82.5 -190.5 -77.5 -185.5 {name=cnt[14] dir=inout}
+T {cnt[14]} -75 -188 0 0 0.15 0.15 {}
+B 5 -82.5 -182.5 -77.5 -177.5 {name=cnt[15] dir=inout}
+T {cnt[15]} -75 -180 0 0 0.15 0.15 {}
+B 5 -82.5 -174.5 -77.5 -169.5 {name=cnt[1] dir=inout}
+T {cnt[1]} -75 -172 0 0 0.15 0.15 {}
+B 5 -82.5 -166.5 -77.5 -161.5 {name=cnt[2] dir=inout}
+T {cnt[2]} -75 -164 0 0 0.15 0.15 {}
+B 5 -82.5 -158.5 -77.5 -153.5 {name=cnt[3] dir=inout}
+T {cnt[3]} -75 -156 0 0 0.15 0.15 {}
+B 5 -82.5 -150.5 -77.5 -145.5 {name=cnt[4] dir=inout}
+T {cnt[4]} -75 -148 0 0 0.15 0.15 {}
+B 5 -82.5 -142.5 -77.5 -137.5 {name=cnt[5] dir=inout}
+T {cnt[5]} -75 -140 0 0 0.15 0.15 {}
+B 5 -82.5 -134.5 -77.5 -129.5 {name=cnt[6] dir=inout}
+T {cnt[6]} -75 -132 0 0 0.15 0.15 {}
+B 5 -82.5 -126.5 -77.5 -121.5 {name=cnt[7] dir=inout}
+T {cnt[7]} -75 -124 0 0 0.15 0.15 {}
+B 5 -82.5 -118.5 -77.5 -113.5 {name=cnt[8] dir=inout}
+T {cnt[8]} -75 -116 0 0 0.15 0.15 {}
+B 5 -82.5 -110.5 -77.5 -105.5 {name=cnt[9] dir=inout}
+T {cnt[9]} -75 -108 0 0 0.15 0.15 {}
+B 5 -82.5 -102.5 -77.5 -97.5 {name=div_clk dir=inout}
+T {div_clk} -75 -100 0 0 0.15 0.15 {}
+B 5 -82.5 -94.5 -77.5 -89.5 {name=div_out dir=inout}
+T {div_out} -75 -92 0 0 0.15 0.15 {}
+B 5 -82.5 -86.5 -77.5 -81.5 {name=dn dir=inout}
+T {dn} -75 -84 0 0 0.15 0.15 {}
+B 5 -82.5 -78.5 -77.5 -73.5 {name=done dir=inout}
+T {done} -75 -76 0 0 0.15 0.15 {}
+B 5 -82.5 -70.5 -77.5 -65.5 {name=en_dither dir=inout}
+T {en_dither} -75 -68 0 0 0.15 0.15 {}
+B 5 -82.5 -62.5 -77.5 -57.5 {name=en_lock dir=inout}
+T {en_lock} -75 -60 0 0 0.15 0.15 {}
+B 5 -82.5 -54.5 -77.5 -49.5 {name=en_mash dir=inout}
+T {en_mash} -75 -52 0 0 0.15 0.15 {}
+B 5 -82.5 -46.5 -77.5 -41.5 {name=f2 dir=inout}
+T {f2} -75 -44 0 0 0.15 0.15 {}
+B 5 -82.5 -38.5 -77.5 -33.5 {name=fail dir=inout}
+T {fail} -75 -36 0 0 0.15 0.15 {}
+B 5 -82.5 -30.5 -77.5 -25.5 {name=gate dir=inout}
+T {gate} -75 -28 0 0 0.15 0.15 {}
+B 5 -82.5 -22.5 -77.5 -17.5 {name=hold dir=inout}
+T {hold} -75 -20 0 0 0.15 0.15 {}
+B 5 -82.5 -14.5 -77.5 -9.5 {name=load dir=inout}
+T {load} -75 -12 0 0 0.15 0.15 {}
+B 5 -82.5 -6.5 -77.5 -1.5 {name=lock dir=inout}
+T {lock} -75 -4 0 0 0.15 0.15 {}
+B 5 -82.5 1.5 -77.5 6.5 {name=lodiv_ramp_done dir=inout}
+T {lodiv_ramp_done} -75 4 0 0 0.15 0.15 {}
+B 5 -82.5 9.5 -77.5 14.5 {name=mc dir=inout}
+T {mc} -75 12 0 0 0.15 0.15 {}
+B 5 -82.5 17.5 -77.5 22.5 {name=n_frac[0] dir=inout}
+T {n_frac[0]} -75 20 0 0 0.15 0.15 {}
+B 5 -82.5 25.5 -77.5 30.5 {name=n_frac[10] dir=inout}
+T {n_frac[10]} -75 28 0 0 0.15 0.15 {}
+B 5 -82.5 33.5 -77.5 38.5 {name=n_frac[11] dir=inout}
+T {n_frac[11]} -75 36 0 0 0.15 0.15 {}
+B 5 -82.5 41.5 -77.5 46.5 {name=n_frac[12] dir=inout}
+T {n_frac[12]} -75 44 0 0 0.15 0.15 {}
+B 5 -82.5 49.5 -77.5 54.5 {name=n_frac[13] dir=inout}
+T {n_frac[13]} -75 52 0 0 0.15 0.15 {}
+B 5 -82.5 57.5 -77.5 62.5 {name=n_frac[14] dir=inout}
+T {n_frac[14]} -75 60 0 0 0.15 0.15 {}
+B 5 -82.5 65.5 -77.5 70.5 {name=n_frac[15] dir=inout}
+T {n_frac[15]} -75 68 0 0 0.15 0.15 {}
+B 5 -82.5 73.5 -77.5 78.5 {name=n_frac[16] dir=inout}
+T {n_frac[16]} -75 76 0 0 0.15 0.15 {}
+B 5 -82.5 81.5 -77.5 86.5 {name=n_frac[17] dir=inout}
+T {n_frac[17]} -75 84 0 0 0.15 0.15 {}
+B 5 -82.5 89.5 -77.5 94.5 {name=n_frac[18] dir=inout}
+T {n_frac[18]} -75 92 0 0 0.15 0.15 {}
+B 5 -82.5 97.5 -77.5 102.5 {name=n_frac[19] dir=inout}
+T {n_frac[19]} -75 100 0 0 0.15 0.15 {}
+B 5 -82.5 105.5 -77.5 110.5 {name=n_frac[1] dir=inout}
+T {n_frac[1]} -75 108 0 0 0.15 0.15 {}
+B 5 -82.5 113.5 -77.5 118.5 {name=n_frac[20] dir=inout}
+T {n_frac[20]} -75 116 0 0 0.15 0.15 {}
+B 5 -82.5 121.5 -77.5 126.5 {name=n_frac[21] dir=inout}
+T {n_frac[21]} -75 124 0 0 0.15 0.15 {}
+B 5 -82.5 129.5 -77.5 134.5 {name=n_frac[22] dir=inout}
+T {n_frac[22]} -75 132 0 0 0.15 0.15 {}
+B 5 -82.5 137.5 -77.5 142.5 {name=n_frac[23] dir=inout}
+T {n_frac[23]} -75 140 0 0 0.15 0.15 {}
+B 5 -82.5 145.5 -77.5 150.5 {name=n_frac[2] dir=inout}
+T {n_frac[2]} -75 148 0 0 0.15 0.15 {}
+B 5 -82.5 153.5 -77.5 158.5 {name=n_frac[3] dir=inout}
+T {n_frac[3]} -75 156 0 0 0.15 0.15 {}
+B 5 -82.5 161.5 -77.5 166.5 {name=n_frac[4] dir=inout}
+T {n_frac[4]} -75 164 0 0 0.15 0.15 {}
+B 5 -82.5 169.5 -77.5 174.5 {name=n_frac[5] dir=inout}
+T {n_frac[5]} -75 172 0 0 0.15 0.15 {}
+B 5 -82.5 177.5 -77.5 182.5 {name=n_frac[6] dir=inout}
+T {n_frac[6]} -75 180 0 0 0.15 0.15 {}
+B 5 -82.5 185.5 -77.5 190.5 {name=n_frac[7] dir=inout}
+T {n_frac[7]} -75 188 0 0 0.15 0.15 {}
+B 5 -82.5 193.5 -77.5 198.5 {name=n_frac[8] dir=inout}
+T {n_frac[8]} -75 196 0 0 0.15 0.15 {}
+B 5 -82.5 201.5 -77.5 206.5 {name=n_frac[9] dir=inout}
+T {n_frac[9]} -75 204 0 0 0.15 0.15 {}
+B 5 -82.5 209.5 -77.5 214.5 {name=n_int[0] dir=inout}
+T {n_int[0]} -75 212 0 0 0.15 0.15 {}
+B 5 -82.5 217.5 -77.5 222.5 {name=n_int[1] dir=inout}
+T {n_int[1]} -75 220 0 0 0.15 0.15 {}
+B 5 -82.5 225.5 -77.5 230.5 {name=n_int[2] dir=inout}
+T {n_int[2]} -75 228 0 0 0.15 0.15 {}
+B 5 -82.5 233.5 -77.5 238.5 {name=n_int[3] dir=inout}
+T {n_int[3]} -75 236 0 0 0.15 0.15 {}
+B 5 -82.5 241.5 -77.5 246.5 {name=n_int[4] dir=inout}
+T {n_int[4]} -75 244 0 0 0.15 0.15 {}
+B 5 -82.5 249.5 -77.5 254.5 {name=n_int[5] dir=inout}
+T {n_int[5]} -75 252 0 0 0.15 0.15 {}
+B 5 -82.5 257.5 -77.5 262.5 {name=n_int[6] dir=inout}
+T {n_int[6]} -75 260 0 0 0.15 0.15 {}
+B 5 -82.5 265.5 -77.5 270.5 {name=n_int[7] dir=inout}
+T {n_int[7]} -75 268 0 0 0.15 0.15 {}
+B 5 -82.5 273.5 -77.5 278.5 {name=p3 dir=inout}
+T {p3} -75 276 0 0 0.15 0.15 {}
+B 5 -82.5 281.5 -77.5 286.5 {name=rst_n dir=inout}
+T {rst_n} -75 284 0 0 0.15 0.15 {}
+B 5 -82.5 289.5 -77.5 294.5 {name=run dir=inout}
+T {run} -75 292 0 0 0.15 0.15 {}
+B 5 -82.5 297.5 -77.5 302.5 {name=sdm_busy dir=inout}
+T {sdm_busy} -75 300 0 0 0.15 0.15 {}
+B 5 -82.5 305.5 -77.5 310.5 {name=start dir=inout}
+T {start} -75 308 0 0 0.15 0.15 {}
+B 5 -82.5 313.5 -77.5 318.5 {name=target_nr dir=inout}
+T {target_nr} -75 316 0 0 0.15 0.15 {}
+B 5 -82.5 321.5 -77.5 326.5 {name=up dir=inout}
+T {up} -75 324 0 0 0.15 0.15 {}
+B 5 -82.5 329.5 -77.5 334.5 {name=vco_bias[0] dir=inout}
+T {vco_bias[0]} -75 332 0 0 0.15 0.15 {}
+B 5 -82.5 337.5 -77.5 342.5 {name=vco_bias[1] dir=inout}
+T {vco_bias[1]} -75 340 0 0 0.15 0.15 {}
+B 5 -82.5 345.5 -77.5 350.5 {name=vco_bias[2] dir=inout}
+T {vco_bias[2]} -75 348 0 0 0.15 0.15 {}
+B 5 -82.5 353.5 -77.5 358.5 {name=vco_bias[3] dir=inout}
+T {vco_bias[3]} -75 356 0 0 0.15 0.15 {}
+B 5 -82.5 361.5 -77.5 366.5 {name=vco_bias[4] dir=inout}
+T {vco_bias[4]} -75 364 0 0 0.15 0.15 {}

@@ -1,0 +1,46 @@
+# P2.7.8b STOP — synth_top close-out [GDS/TOOL/PEX-RC/SCH/MODEL]
+
+## Item
+P2.7.8b after the partial-assembly decision. P2.7.9 remains held.
+
+## Done
+
+| check | result | tag |
+|---|---|---|
+| P2.7.8 commit | `a9eee13` | git |
+| Flat DRC (before dig GDS) | Cnt.b/M1.b on PLL↔VHF overlap were **real**; PLL moved north of VHF to **(200.000, 2156.330)** | [GDS/TOOL] |
+| Flat DRC (after move + dig GDS) | non-density **M1.b ×2 only** (SVaricap); Cnt.b gone | [TOOL] |
+| Density | deferred to Phase 5 fill (not waived) | decision |
+| SVaricap M1.b | waived (PDK pcell) | decision |
+| Real `pll_dig_slow` GDS | LibreLane full classic → `p275a/out/pll_dig_slow.gds.gz`; placed in `synth_top` | [GDS] |
+| CP → L2n0 | **538.64 µm** ≥ 250 | [GDS] |
+| IB re-check | worst raw **−84.1 dBc**; couple@RF **−144 / −164**; PASS | [MODEL/PEX-RC] |
+| `synth_top` schematic | `analog/lo/sch/synth_top.sch` + `.sym` + inlined LVS spice (178 ports) | [SCH] |
+| Full Magic flatten PEX | `out/pex_synth_top/synth_top.pex.spice` (~16 MB) wrote; 5274 Magic warnings | [PEX-RC] |
+
+## Failures
+
+| item | detail |
+|---|---|
+| Unique LVS | **FAIL** — KLayout “Netlists don't match”. Sch joins vco_top + star + pll + dig + customs; layout island pin texts are only `tp`/`tn`; dig Magick spice is stdcell-heavy; port/pin promotion and star↔island equivalence still open. |
+| LibreLane dig STA | Flow streamed GDS then quit: setup violations at `nom_slow_1p08V_125C`. |
+| Die margin | leaf-sum with dig GDS bbox **9.8 %** (was 10.0 %); dig core 0.06335 mm² vs prior 0.0532. |
+
+## Decisions needed
+
+1. Accept die margin **9.8 %** after real dig GDS, or compact dig / custom before close?
+2. Accept dig GDS with open ss setup STA, or hold until LibreLane timing is clean?
+3. LVS path: promote all child pin texts to `synth_top`, rewrite island sch to match GDS (not star-only), then re-run unique LVS — confirm that as the next lettered fix before P2.7.9.
+
+## Found, not done
+
+- Unique LVS of `synth_top` (gate still open).
+- netgen unique cross-check.
+- xschem SVG/PDF export of `synth_top.sch` (sch/sym present; plot not committed).
+- Dig STA cleanup at ss.
+- Parent routing between dig ↔ PLL ↔ customs (abutment only).
+- Supply-split / local GHz-cap audit on the assembled top.
+
+## Next run
+
+**Not P2.7.9.** Next is **P2.7.8c** (or continue 8b): unique LVS close-out (pin promotion + island sch vs GDS), then dig STA if required. P2.7.9 stays held until unique LVS and owner calls on die/STA.

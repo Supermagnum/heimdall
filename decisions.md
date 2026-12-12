@@ -42,6 +42,11 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
 - cfix 13.0 µm / 126.8 fF written to range.json and vco_core.sch. vr_lo placed at (200.000, 713.100), no VCO overlap. Supply star re-placed; DRC, KLayout LVS, netgen and IR (Vmin 1.219 V) pass [GDS / TOOL].
 - VHF LO wrap (3934 µm / phase, ≈ 590 fF / phase [HAND]) not accepted: est. ≈ 1.2 mA extra against ≈ 0.67 mA D7 headroom and the 0.017° VHF phase margin. Shortest VHF LO path that keeps the 676.61 µm tank feed to be found (orientation / mirror or mixer-edge placement), then PEX'd.
 
+## 2026-12-12 — synth_top flat DRC; dig GDS; die margin
+- Flat DRC found a real PLL ↔ VHF overlap; PLL moved to (200.000, 2156.330). Remaining non-density errors: SVaricap M1.b ×2 only. CP → L2n0 538.64 µm. Coupling re-check passes (worst raw −84.1 dBc).
+- Real LibreLane pll_dig_slow GDS placed. Die margin 9.8 % accepted; no compaction now — the next block growth triggers a compaction pass.
+- Before unique LVS: ss setup STA closed on pll_dig_slow (GDS re-streamed if changed); dig ↔ PLL parent routing drawn; synth_island schematic written from design intent, layout fixed where they differ.
+
 ## 2026-12-12 — Synthesizer top assembly (partial)
 - synth_top assembled: PLL origin (200.000, 1862.460) in synth_island; TM1.a fixed; CP → L2n0 251.53 µm; die ≈ 6.087 mm², margin ≈ 10.0 % [GDS].
 - Assembled coupling re-check passes: raw −83.2 dBc, Σ-Δ −123 / −126 dBc, after loop at RF −143 / −163 dBc.

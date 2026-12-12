@@ -23,6 +23,11 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 PLL_OUT = os.path.join(REPO, "analog", "pll", "layout", "p275a", "out")
 DIG_DEF = os.path.join(
     REPO, "analog", "pll", "layout", "p275a", "digital", "runs",
+    "p275a_pll_dig_slow_gds", "final", "def", "pll_dig_slow.def")
+DIG_GDS = os.path.join(PLL_OUT, "pll_dig_slow.gds.gz")
+# Fall back to the CTS-only DEF if the GDS run is absent.
+DIG_DEF_CTS = os.path.join(
+    REPO, "analog", "pll", "layout", "p275a", "digital", "runs",
     "p275a_pll_dig_slow", "final", "def", "pll_dig_slow.def")
 GEOM = os.path.join(REPO, "sim", "em", "lo_routes", "out", "tank_feed_geom.json")
 
@@ -35,12 +40,14 @@ import pya  # noqa: E402
 
 DBU = 0.001
 CELL = "synth_top"
-# P2.7.7 keep-out was (200, 1860.460). After the 13.0 µm / gnd-column
-# vco_top rebuild the L2 pocket shifted +1.5 µm east with the origin, so
-# nudge PLL +2 µm north to keep CP–L2n0 ≥ 250 µm Euclidean [GDS].
-PLL_ORIGIN = (200.000, 1862.460)
+# VHF R180 bbox tops out at y≈2133.3; a PLL NE place at y=1862 overlapped
+# VHF M1/Cnt (flat DRC Cnt.b/M1.b). Sit PLL north of VHF with DIG_GAP clear
+# of the VHF top edge. CP–L2n0 keep-out stays well above 250 µm [GDS].
+VHF_TOP_UM = 2133.330
+PLL_LOCAL_BOTTOM = -3.0
 DIG_GAP = 20.0
 CUSTOM_GAP = 20.0
+PLL_ORIGIN = (200.000, VHF_TOP_UM + DIG_GAP - PLL_LOCAL_BOTTOM)  # (200, 2156.330)
 
 
 def um(x):
@@ -134,37 +141,15 @@ def main():
     l2_bb = shift(l2_local, vco_ox, vco_oy)
     d_cp_l2 = edge_gap(cp_bb, l2_bb)
 
-    # AFE dig east of PLL.
-    dig_die = def_die_um(DIG_DEF)
+    # AFE dig east of PLL — real LibreLane GDS when present [GDS].
+    dig_def = DIG_DEF if os.path.exists(DIG_DEF) else DIG_DEF_CTS
+    dig_die = def_die_um(dig_def)
     dig_w = dig_die[2] - dig_die[0]
     dig_h = dig_die[3] - dig_die[1]
     dig_ox = pll_bb[2] + DIG_GAP
     dig_oy = pll_bb[1]
-    dig_bb = (dig_ox, dig_oy, dig_ox + dig_w, dig_oy + dig_h)
-
-    # Slow-core abstract: text-only footprint (no drawn Metal1 fill — a solid
-    # DEF-sized M1 box trips spacing/via DRC against the PLL apron) [TOOL].
-    txt = ly.layer(8, 25)
-    top.shapes(txt).insert(pya.DText(
-        "pll_dig_slow_abs",
-        pya.DTrans(0.5 * (dig_bb[0] + dig_bb[2]),
-                   0.5 * (dig_bb[1] + dig_bb[3]))))
-    top.shapes(txt).insert(pya.DText(
-        f"abs_{dig_w:.0f}x{dig_h:.0f}um",
-        pya.DTrans(dig_bb[0], dig_bb[1])))
-
-    # Custom TSPC cells north of dig abstract. Cell origins are not at the
-    # bbox LL (negative local Y on mmd/rip) — place so real bboxes abut with
-    # CUSTOM_GAP and stay clear of the PLL top [GDS].
-    mmd = load_gz(ly, os.path.join(PLL_OUT, "pll_mmd23.gds.gz"), "pll_mmd23")
-    rip = load_gz(ly, os.path.join(PLL_OUT, "pll_bandcal_rip.gds.gz"),
-                  "pll_bandcal_rip")
-    mmd_bb0 = ly.cell(mmd).bbox().to_dtype(ly.dbu)
-    rip_bb0 = ly.cell(rip).bbox().to_dtype(ly.dbu)
-    # Bottom of custom row = dig top + gap; origin = bottom - local.bottom.
-    custom_bot = max(dig_bb[3], pll_bb[3]) + CUSTOM_GAP
+    dig_note = "LibreLane DEF abstract (no GDS)"
     places = []
-    x_left = dig_ox
 
     def place_by_ll(cid, bb0, x_ll, y_ll, name):
         ox = x_ll - bb0.left
@@ -173,6 +158,31 @@ def main():
         places.append((name, x_ll, y_ll, x_ll + bb0.width(), y_ll + bb0.height()))
         return x_ll + bb0.width()
 
+    if os.path.exists(DIG_GDS):
+        dig = load_gz(ly, DIG_GDS, "pll_dig_slow")
+        dig_bb0 = ly.cell(dig).bbox().to_dtype(ly.dbu)
+        place_by_ll(dig, dig_bb0, dig_ox, dig_oy, "pll_dig_slow")
+        dig_bb = (dig_ox, dig_oy, dig_ox + dig_bb0.width(), dig_oy + dig_bb0.height())
+        dig_w, dig_h = dig_bb0.width(), dig_bb0.height()
+        dig_note = "LibreLane full-PnR GDS (p275a_pll_dig_slow_gds)"
+    else:
+        dig_bb = (dig_ox, dig_oy, dig_ox + dig_w, dig_oy + dig_h)
+        txt = ly.layer(8, 25)
+        top.shapes(txt).insert(pya.DText(
+            "pll_dig_slow_abs",
+            pya.DTrans(0.5 * (dig_bb[0] + dig_bb[2]),
+                       0.5 * (dig_bb[1] + dig_bb[3]))))
+
+    # Custom TSPC cells north of dig. Cell origins are not at the bbox LL
+    # (negative local Y on mmd/rip) — place so real bboxes abut with
+    # CUSTOM_GAP and stay clear of the PLL top [GDS].
+    mmd = load_gz(ly, os.path.join(PLL_OUT, "pll_mmd23.gds.gz"), "pll_mmd23")
+    rip = load_gz(ly, os.path.join(PLL_OUT, "pll_bandcal_rip.gds.gz"),
+                  "pll_bandcal_rip")
+    mmd_bb0 = ly.cell(mmd).bbox().to_dtype(ly.dbu)
+    rip_bb0 = ly.cell(rip).bbox().to_dtype(ly.dbu)
+    custom_bot = max(dig_bb[3], pll_bb[3]) + CUSTOM_GAP
+    x_left = dig_ox
     x_left = place_by_ll(mmd, mmd_bb0, x_left, custom_bot, "pll_mmd23")
     x_left = place_by_ll(mmd, mmd_bb0, x_left + CUSTOM_GAP, custom_bot, "pll_mmd23")
     place_by_ll(rip, rip_bb0, x_left + CUSTOM_GAP, custom_bot, "pll_bandcal_rip")
@@ -190,7 +200,8 @@ def main():
     lo_a = 1.47976
     vr_a = 0.1778
     pll_a = 0.5303
-    dig_a = 0.0532 + 0.14971
+    dig_core_a = round(dig_w * dig_h * 1e-6, 5)
+    dig_a = dig_core_a + 0.14971
     other = 0.90 + 0.65 + 0.340 + 0.55  # RX TX phase1l pads
     leaf_sum = vco_a + lo_a + vr_a + pll_a + dig_a + other
     with_route = leaf_sum * 1.15
@@ -210,8 +221,8 @@ def main():
         "d_cp_l2_um": round(d_cp_l2, 2),
         "d_cp_l2_gate_um": 250.0,
         "d_cp_l2_pass": d_cp_l2 >= 250.0 - 1e-6,
-        "dig_slow_abs_bbox_um": list(dig_bb),
-        "dig_slow_abs_note": "LibreLane DEF outline, no stdcell GDS in run",
+        "dig_slow_bbox_um": list(dig_bb),
+        "dig_slow_note": dig_note,
         "custom_places": places,
         "island_area_mm2": island_area,
         "die_tally": {
@@ -234,8 +245,8 @@ def main():
         "| block | origin / note |\n|---|---|\n"
         "| synth_island | (0, 0) nested |\n"
         f"| pll_analog_top | **{PLL_ORIGIN}** |\n"
-        f"| pll_dig_slow abstract | ({dig_ox:.3f}, {dig_oy:.3f}) "
-        f"{dig_w:.2f}×{dig_h:.2f} µm [TOOL DEF] |\n"
+        f"| pll_dig_slow | ({dig_ox:.3f}, {dig_oy:.3f}) "
+        f"{dig_w:.2f}×{dig_h:.2f} µm — {dig_note} |\n"
         f"| custom TSPC | y={custom_y:.3f} east of dig |\n\n"
         "## CP → L2n0 keep-out\n\n"
         f"| gap | **{d_cp_l2:.2f} µm** Euclidean | gate ≥ 250 | {ok} |\n\n"
