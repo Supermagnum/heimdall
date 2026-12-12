@@ -134,6 +134,12 @@ def box_of(ly, cid):
 
 
 def stroke(cell, layer, pts, w, dbu_layout):
+    """Orthogonal centerline stroke with W×W caps at every vertex.
+
+    Bare segment boxes leave an empty SW/NE quadrant at L-corners, which
+    DRC flags as TM1.a (min width 1.64 µm). A square cap on each vertex
+    fills the corner [TOOL].
+    """
     hw = 0.5 * w
     for a, b in zip(pts, pts[1:]):
         x0, y0 = a
@@ -145,6 +151,8 @@ def stroke(cell, layer, pts, w, dbu_layout):
             x = x0
             box = pya.DBox(x - hw, min(y0, y1), x + hw, max(y0, y1))
         cell.shapes(layer).insert(box)
+    for x, y in pts:
+        cell.shapes(layer).insert(pya.DBox(x - hw, y - hw, x + hw, y + hw))
 
 
 def region_of_shapes(cell, layer):
@@ -389,8 +397,16 @@ def main():
         "uhf_tn": uhf_tn,
     }
     # Bridge vias are TM1–TM2. Buffer vias are M1–TM1, on the pin.
+    # via_stack TopMetal1 pad is exactly TM1.a min (1.64 µm) and DRC flags
+    # those landings when they stick past the 2 µm feed end [TOOL]. Cover
+    # every via with a parent TM1 pad ≥ 2.0 µm (use 2.2 for margin).
+    TM1_VIA_PAD = 1.1  # half-side → 2.2 µm square
     for key in ("tp_bridge_w", "tp_bridge_e"):
-        place_via(vs_tm, *via_sites[key])
+        x, y = via_sites[key]
+        place_via(vs_tm, x, y)
+        top.shapes(tm1).insert(pya.DBox(
+            x - TM1_VIA_PAD, y - TM1_VIA_PAD,
+            x + TM1_VIA_PAD, y + TM1_VIA_PAD))
     m1_pads = []
     for key in ("vhf_tp", "vhf_tn", "uhf_tp", "uhf_tn"):
         x, y = via_sites[key]
@@ -399,6 +415,9 @@ def main():
         pad = 0.6
         top.shapes(m1).insert(pya.DBox(x - pad, y - pad, x + pad, y + pad))
         m1_pads.append((x, y, pad))
+        top.shapes(tm1).insert(pya.DBox(
+            x - TM1_VIA_PAD, y - TM1_VIA_PAD,
+            x + TM1_VIA_PAD, y + TM1_VIA_PAD))
 
     # Labels at the tank end (the strap) for extract.
     top.shapes(tm1txt).insert(pya.DText("tp", pya.DTrans(*tp_strap)))

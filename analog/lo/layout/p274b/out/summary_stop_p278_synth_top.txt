@@ -1,0 +1,61 @@
+# P2.7.8 STOP — synthesizer top assembly [GDS/TOOL/PEX-RC/HAND/MODEL]
+
+## Item
+P2.7.8 is the first open lettered layout step after P2.7.7 IB PASS and the
+recorded decision “2026-12-12 — Integer-boundary coupling; SVaricap M1.b”.
+
+## Done
+
+| check | result | tag |
+|---|---|---|
+| TM1.a on tank-feed vias / L-corners | **PASS** on `synth_island` (vertex W×W stroke caps + 2.2 µm via pads) | [GDS/TOOL] |
+| `synth_top` abutment | island + `pll_analog_top` @ **(200.000, 1862.460)** + dig DEF abstract + custom TSPC (mmd×2, bandcal_rip) north | [GDS] |
+| CP → L2n0 keep-out | **251.53 µm** ≥ 250 | [GDS] PASS |
+| Die tally (leaf-sum §8) | **6.0871 mm²**, margin **10.0 %** vs 2.6×2.6 | [HAND] |
+| Density DRC | deferred to Phase 5 fill (not waived) | [DS] |
+| SVaricap M1.b | waived (PDK pcell) | [DS/GDS] decision |
+| IB re-check on assembled place | worst raw **−83.2 dBc**; Σ-Δ **−123 / −126**; couple@RF **−143 / −163**; CP–L2 **251.5 µm** | PASS — `analog/pll/layout/p275a/out/summary_ib_coupling.txt` |
+| Renders | `out/synth_top.png`, `out/synth_top.svg` | [TOOL] |
+
+## DRC (non-density)
+
+Top hierarchical `--minimum_drc`: **Cnt.b ×4**, **M1.b ×10** (plus density).
+
+| source cell | hits | note |
+|---|---|---|
+| `sv_pair_j` / `SVaricap$1` | M1.b | waived PDK pcell |
+| `lo_johnson_vhf` | Cnt.b×2, M1.b×5 | leaf re-extract from same GDS: **non_dens clean** |
+| `pll_bias` | Cnt.b×2, M1.b×2 | leaf re-extract: **non_dens clean** |
+
+`synth_island`, `pll_analog_top`, and standalone `lo_johnson_vhf` logs are non_density clean.
+Hierarchical-only johnson/bias flags need an owner call (accept as context artifact vs chase abutment).
+
+## LVS / PEX
+
+| item | status |
+|---|---|
+| Unique LVS `synth_top` | **not run** — no top schematic |
+| Full flattened Magic PEX of `synth_top` | **not run** (too large for this step) |
+| IB east-gap strip + CP→LF Magic plates | **done** [PEX-RC-bound] |
+
+## Failures
+
+None on the IB / CP keep-out / die-tally gates. Top DRC is not fully clean pending the hierarchical johnson/bias decision.
+
+## Decisions needed
+
+1. Accept hierarchical-only **Cnt.b / M1.b** on `lo_johnson_vhf` and `pll_bias` (leaf re-extract clean), or require a fix before closing P2.7.8?
+2. Proceed to P2.7.9 without unique LVS of `synth_top` until a top sch exists?
+
+## Found, not done
+
+- Unique LVS of `synth_top` (no top schematic).
+- Full flattened Magic PEX of `synth_top`.
+- LibreLane `pll_dig_slow` GDS abutment (DEF text abstract only).
+- SVaricap M1.b Phase 5 PDK/foundry close-out.
+- Mixer placement for west-face VHF LO.
+- Supply-split / local GHz cap audit on the assembled top (P2.7.8 pass line in the notes).
+
+## Next run
+
+**P2.7.9** — post-layout system checks (PLL smoke, UHF LO floor, duplex PN), unless the owner holds P2.7.8 open for the hierarchical DRC decision or top LVS.

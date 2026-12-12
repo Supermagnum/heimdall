@@ -42,6 +42,18 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
 - cfix 13.0 µm / 126.8 fF written to range.json and vco_core.sch. vr_lo placed at (200.000, 713.100), no VCO overlap. Supply star re-placed; DRC, KLayout LVS, netgen and IR (Vmin 1.219 V) pass [GDS / TOOL].
 - VHF LO wrap (3934 µm / phase, ≈ 590 fF / phase [HAND]) not accepted: est. ≈ 1.2 mA extra against ≈ 0.67 mA D7 headroom and the 0.017° VHF phase margin. Shortest VHF LO path that keeps the 676.61 µm tank feed to be found (orientation / mirror or mixer-edge placement), then PEX'd.
 
+## 2026-12-12 — Synthesizer top assembly (partial)
+- synth_top assembled: PLL origin (200.000, 1862.460) in synth_island; TM1.a fixed; CP → L2n0 251.53 µm; die ≈ 6.087 mm², margin ≈ 10.0 % [GDS].
+- Assembled coupling re-check passes: raw −83.2 dBc, Σ-Δ −123 / −126 dBc, after loop at RF −143 / −163 dBc.
+- Not yet closed: flat DRC (hierarchical-only Cnt.b / M1.b on lo_johnson_vhf, pll_bias), synth_top schematic + unique LVS, full flattened PEX, real pll_dig_slow GDS. P2.7.9 waits for these.
+- Density deferred to the Phase 5 fill step (not waived). SVaricap M1.b as recorded.
+
+## 2026-12-12 — Integer-boundary coupling; SVaricap M1.b
+- P2.7.7 passes: worst raw coupling at VCO −83.2 dBc (gate ≤ −35 / −15) [HAND]; LO → tank feed ≤ −100.5 dBc [PEX-RC]; Σ-Δ fractional spurs on hit channels −123.0 / −126.0 dBc (≤ −95) [MODEL]; coupling after loop at RF −143 / −163 dBc. Hit channels: VHF 144.0125 / 144.0250; UHF 431.750 / 431.875 / 432.125 / 432.250 / 436.250 MHz.
+- CP → L2n0 spacing 250.1 µm (rule ≥ 250 µm) is a keep-out for assembly.
+- SVaricap M1.b accepted as a PDK pcell issue (drawing vs filler inside sg13_hv_svaricap, not project routing) [DS / GDS]; tape-out close-out in Phase 5 by PDK fix or foundry waiver.
+- Coupling to be re-checked on the P2.7.8 assembled extraction (substrate and UP/DN ↔ V_tune).
+
 ## 2026-12-12 — LO clean-up; vco_top LVS
 - VHF LO stubs redrawn on M2, 2.00 µm equal-L, 0.209 fF / phase [PEX-RC]; no parent M1, assembly guard passes.
 - vco_top unique LVS passes (144 = 144): a core-gnd M3 line through bank_cell_b2 shorted bank_a2 to gnd after the 13.0 µm MIM repack; the column moved to x = −216.3 [GDS / TOOL].

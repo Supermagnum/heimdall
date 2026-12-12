@@ -1,0 +1,32 @@
+# P2.7.6b tank-feed placement [GDS]
+
+Parent `synth_island` bbox (199.99,378.71)–(2339.88,2133.33) area 3.7547 mm².
+Prior placement union (P2.7.6 polyline) 3.8260 mm². This parent is the abutment bbox, not a new die row.
+
+## Origins (cell origin, µm)
+
+| cell | origin | rot |
+|---|---|---:|
+| vco_top | (420.780, 1115.200) | 0 |
+| lo_vhf_top | (1566.910, 1571.120) | 180 |
+| lo_uhf_top | (936.715, 1128.186) | 0 |
+| vr_lo | (200.000, 713.100) | 0 |
+
+## Bboxes (chip µm)
+
+- vco (200.00,1100.00)–(827.18,1835.46)
+- vhf (847.18,1366.19)–(2339.88,2133.33)
+- uhf (847.18,378.71)–(1190.25,1354.19)
+- vr_lo (199.99,783.12)–(798.91,1080.00)
+
+## Feed centerline (TM1 w=2 µm, pitch=4 µm)
+
+| side | trunk | VHF branch | UHF branch | unique |
+|---|---:|---:|---:|---:|
+| tp | 479.81 | 4.00 | 191.30 | 675.11 |
+| tn | 459.81 | 8.00 | 207.30 | 675.11 |
+
+Ceiling 700 µm/side. Equalize loops on tp add 41.24 µm (south of the track, after the bridge).
+tp TM2 bridge local x 66–100 at y=298, across the tn strap.
+vr_lo at (200.0, 713.1) overlaps: none.
+TM1 short check 0.000 µm², TM2 0.000 µm² (strap joins allowed).

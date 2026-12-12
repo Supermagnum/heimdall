@@ -1,9 +1,9 @@
-# P2.7.7 STOP — integer-boundary coupling [GDS/PEX-RC/HAND/MODEL/SCH]
+# P2.7.8 — IB coupling on assembled synth_top [GDS/PEX-RC/HAND/MODEL/SCH]
 
 ## Item
-P2.7.7 is the first open lettered layout check after P2.7.6e.
+Re-check of P2.7.7 gates on the P2.7.8 `synth_top` abutment (PLL origin from `synth_top_place.json`; CP→LF Magic plate).
 
-## SVaricap M1.b waiver basis (for the 6e commit)
+## SVaricap M1.b waiver basis
 
 - **Rule:** M1.b — min. Metal1 (drawing + filler) space or notch **0.18 µm** (`5_16_metal1.drc`, PDK `a49358cc`) [DS].
 - **Location:** bare `sg13_hv_svaricap` PCell inside `sv_pair` / `vco_var` / `vco_top` only; not on parent routing [GDS/TOOL].
@@ -14,20 +14,20 @@ P2.7.7 is the first open lettered layout check after P2.7.6e.
 | block | chip bbox (µm) | note |
 |---|---|---|
 | VCO | (200.0,1100.0)–(828.7,1835.5) | synth_island |
-| L2n0 pocket (approx) | (359.2,1615.2)–(546.3,1829.0) | core-tank north [GDS/HAND] |
+| L2n0 pocket (approx) | (360.7,1615.2)–(547.8,1829.0) | core-tank north [GDS/HAND] |
 | lo_vhf_top | (848.7,1366.2)–(2341.4,2133.3) | R180 |
 | lo_uhf_top | (848.7,378.7)–(1191.8,1354.2) | |
-| pll_analog_top (provisional NE) | (184.7,1857.5)–(1168.3,2396.6) | origin (200.0, 1860.46), +25 µm north of VCO |
-| pll_cp | (626.0,2066.1)–(1026.8,2392.6) | east of PFD |
-| AFE dig (est.) | (1188.3,1857.5)–(1438.6,2126.5) | east of PLL |
+| pll_analog_top | (184.7,1859.5)–(1168.3,2398.6) | origin (200.0, 1862.46), assembled synth_top |
+| pll_cp | (626.0,2068.1)–(1026.8,2394.6) | east of PFD |
+| AFE dig | (1188.3,1859.5)–(1430.8,2120.7) | DEF abstract + custom TSPC north |
 
 ## Distances [GDS]
 
 | aggressor → victim | gap (µm) | gate |
 |---|---:|---|
-| CP → L2n0 pocket | **250.1** | ≥ 250 PASS |
-| LF → L2n0 pocket | 114.5 | — |
-| AFE dig → L2n0 pocket | 642.7 | — |
+| CP → L2n0 pocket | **251.5** | ≥ 250 PASS |
+| LF → L2n0 pocket | 116.5 | — |
+| AFE dig → L2n0 pocket | 641.3 | — |
 | VHF west face → VCO east | 20.0 | tank-feed channel |
 | UHF → VCO | 20.0 | |
 
@@ -35,18 +35,20 @@ P2.7.7 is the first open lettered layout check after P2.7.6e.
 
 East-gap Magic strip: L=400 µm, gap=20 µm — no coupling line in `.ext` / spice (cthresh 0); upper bound Cc≤**0.0100 fF** [PEX-RC-bound]; scaled to 480 µm trunk. Tank spur uses voltage injection, not resonator ΔC.
 
+CP→LF Magic plate: L=100 µm, gap=12.00 µm — no coupling line (cthresh 0); upper bound Cc≤**0.0500 fF** [PEX-RC-bound] + substrate HAND.
+
 | band | path | Cc (fF) | raw S0 (dBc) | tag |
 |---|---|---:|---:|---|
 | VHF | LO CMOS (VHF east face) → tank feed | 0.0120 | -100.5 | [PEX-RC-bound] |
 | VHF | LO CMOS (UHF) → tank | 0.0050 | -108.1 | [PEX-RC-bound] |
-| VHF | CP UP/DN → V_tune (substrate) | 0.0885 | -102.9 | [HAND] |
-| VHF | CP → LF node (in-cell) | 0.7390 | -84.5 | [HAND] |
-| VHF | AFE dig clocks → tank | 0.0882 | -83.2 | [HAND] |
+| VHF | CP UP/DN → V_tune (substrate) | 0.0880 | -103.0 | [HAND] |
+| VHF | CP → LF node (in-cell) | 0.7140 | -84.8 | [PEX-RC-bound+HAND] |
+| VHF | AFE dig clocks → tank | 0.0884 | -83.2 | [HAND] |
 | UHF | LO CMOS (VHF east face) → tank feed | 0.0120 | -100.5 | [PEX-RC-bound] |
 | UHF | LO CMOS (UHF) → tank | 0.0050 | -108.1 | [PEX-RC-bound] |
-| UHF | CP UP/DN → V_tune (substrate) | 0.0885 | -113.4 | [HAND] |
-| UHF | CP → LF node (in-cell) | 0.7390 | -95.0 | [HAND] |
-| UHF | AFE dig clocks → tank | 0.0882 | -83.2 | [HAND] |
+| UHF | CP UP/DN → V_tune (substrate) | 0.0880 | -113.4 | [HAND] |
+| UHF | CP → LF node (in-cell) | 0.7140 | -95.3 | [PEX-RC-bound+HAND] |
+| UHF | AFE dig clocks → tank | 0.0884 | -83.2 | [HAND] |
 
 SCH divider kick-back bound at VCO: **-107 dBc** [SCH] (`spec/vco-topology.md`) — coherent f0/2, f0/3; not the IB fractional tone, but an upper bound on LO→tank coupling.
 
@@ -63,7 +65,7 @@ Hit list (`spec/derived-limits.md` §9), both refs: VHF 144.0125 / 144.0250; UHF
 
 | band | Σ-Δ fractional (INL 3.9 ps) at RF | raw couple S0 | loop att | couple at RF | RF limit | couple result |
 |---|---:|---:|---:|---:|---:|---|
-| VHF | -123.0 dBc [MODEL] | -83.2 | -60.1 | -143.3 | -95 | PASS |
+| VHF | -123.0 dBc [MODEL] | -83.2 | -60.1 | -143.2 | -95 | PASS |
 | UHF | -126.0 dBc [MODEL] | -83.2 | -79.6 | -162.8 | -95 | PASS |
 
 ## Gates (`spec/pll-topology.md` §13 step 4)
@@ -73,21 +75,22 @@ Hit list (`spec/derived-limits.md` §9), both refs: VHF 144.0125 / 144.0250; UHF
 | Raw IB coupling at VCO | ≤ −35 dBc VHF / −15 dBc UHF | PASS |
 | Fractional Σ-Δ at duplex (RF) | ≤ −95 dBc | PASS (−123.0 / −126.0) [MODEL] |
 | Coupling after loop (RF) | ≤ −95 dBc | see table (att ≈ -60 / -80 dB) |
-| CP–inductor spacing | ≥ 250 µm | PASS (250 µm) |
+| CP–inductor spacing | ≥ 250 µm | PASS (252 µm) |
 
 ## Failures
 
-None on the P2.7.7 gates with this provisional PLL NE place.
+None on the IB gates with the assembled `synth_top` place.
 
-Uncertainties: PLL origin is provisional (not yet in `synth_island`); full-parent Magic extract of UP/DN↔vtune is P2.7.8. Substrate Cc is HAND. East-gap strip uses M1↔M1; real feed is TM1.
+Uncertainties: dig slow-core is DEF outline only (no stdcell GDS); substrate Cc is HAND; CP UP/DN↔vtune uses Magic M1 plates at the in-cell CP→LF gap (UP/DN not exported as top pins). East-gap strip uses M1↔M1; real feed is TM1.
 
 ## Found, not done
 
-- Full synth top abutment with PLL + digital (P2.7.8).
-- TM1.a at tank-feed via landings on synth_island.
+- Unique LVS of `synth_top` (no top schematic yet).
+- Full flattened Magic PEX of `synth_top` (clip/plates only).
+- LibreLane `pll_dig_slow` GDS abutment (abstract only).
 - SVaricap M1.b owner/foundry close-out (Phase 5).
 - Mixer placement for west-face VHF LO.
 
 ## Next run
 
-**P2.7.8** — top assembly: synthesizer + AFE abutment; DRC/LVS/PEX.
+**P2.7.9** — post-layout system checks (PLL smoke, UHF floor, duplex PN).

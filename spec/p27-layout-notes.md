@@ -1586,12 +1586,26 @@ Detail: `analog/lo/layout/p274b/out/summary_stop_p276e_lo_cleanup.txt`.
 | Σ-Δ fractional at RF | **−123.0 / −126.0 dBc** ≤ −95 [MODEL] |
 | Couple after loop at RF | **−143 / −163 dBc** ≤ −95 [MODEL] |
 
-**PLL origin for P2.7.8:** (200.000, 1860.460) µm. Full UP/DN↔vtune parent extract stays with top abutment.
+**PLL origin for P2.7.8:** (200.000, 1860.460) µm provisional; assembled origin **(200.000, 1862.460)** after the 13.0 µm cfix pack (+2 µm north so CP–L2n0 ≥ 250).
 
-### P2.7.8 — Top assembly: synthesizer + AFE abutment; DRC/LVS/PEX
-**Inputs:** all block GDS; AFE digital LEF/GDS from D3 place (or abstract).  
-**Outputs:** `synth_top.gds.gz`; top DRC/LVS; PEX; renders.  
-**Pass:** top DRC/LVS (with documented waivers); supply splits per D21; local GHz caps present.
+### P2.7.8 — Top assembly: synthesizer + AFE abutment — **STOP** (2026-12-12)
+**Inputs:** `synth_island` + `pll_analog_top` + dig DEF abstract + custom TSPC GDS.  
+**Outputs:** `analog/lo/layout/p274b/out/synth_top.gds.gz`, `summary_build_synth_top.txt`, `summary_stop_p278_synth_top.txt`, PNG/SVG; IB re-check `analog/pll/layout/p275a/out/summary_ib_coupling.txt`.  
+**Pass line:** top DRC/LVS (with documented waivers); supply splits per D21; local GHz caps present.
+
+| check | result |
+|---|---|
+| TM1.a tank-feed | **PASS** on island (stroke caps + via pads) [GDS] |
+| CP → L2n0 | **251.53 µm** ≥ 250 PASS [GDS] |
+| Die tally | **6.0871 mm²**, margin **10.0 %** |
+| Density | deferred to Phase 5 fill (not waived) |
+| SVaricap M1.b | waived (PDK pcell) |
+| Hierarchical Cnt.b/M1.b on johnson/bias | open — leaf re-extract clean; owner decision |
+| Unique LVS / full top PEX | **not done** (no top sch; plates only) |
+| IB assembled re-check | **PASS** worst raw **−83.2 dBc**; CP–L2 **251.5 µm**; couple@RF **−143 / −163** |
+
+Detail: `analog/lo/layout/p274b/out/summary_stop_p278_synth_top.txt`.  
+**Next:** P2.7.9 (or hold if hierarchical DRC must be fixed).
 
 ### P2.7.9 — Post-layout system checks
 **Inputs:** top PEX / behavioural wrappers.  
