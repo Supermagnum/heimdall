@@ -41,10 +41,13 @@ VHF_PHASES = (
     "x_r1", "x_r2", "x_r3", "x_r4",
     "x_r1b", "x_r2b", "x_r3b", "x_r4b",
 )
+# Parent stub labels must match sch / child pin names (x_r*), not the
+# old star-hierarchy v_x_r* aliases — those produced extract pipes
+# v_x_r*|x_r* on the same M2 stub [P2.7.8f / TOOL].
 VHF_FACE = {
-    "x_r1": "v_x_r1", "x_r2": "v_x_r2", "x_r3": "v_x_r3", "x_r4": "v_x_r4",
-    "x_r1b": "v_x_r1b", "x_r2b": "v_x_r2b", "x_r3b": "v_x_r3b",
-    "x_r4b": "v_x_r4b",
+    "x_r1": "x_r1", "x_r2": "x_r2", "x_r3": "x_r3", "x_r4": "x_r4",
+    "x_r1b": "x_r1b", "x_r2b": "x_r2b", "x_r3b": "x_r3b",
+    "x_r4b": "x_r4b",
 }
 TM_W = 10.0
 TM_PITCH = 14.0
@@ -191,10 +194,14 @@ def build():
     vs_tm2_m4 = pcell("via_stack", {
         "b_layer": "Metal4", "t_layer": "TopMetal2",
         "vn_columns": 1, "vn_rows": 1})
+    vs_m2_m3 = pcell("via_stack", {
+        "b_layer": "Metal2", "t_layer": "Metal3",
+        "vn_columns": 1, "vn_rows": 1})
 
     m2 = ly.layer(10, 0)
     m2pin = ly.layer(10, 2)
     m2txt = ly.layer(10, 25)
+    m3 = ly.layer(30, 0)
     m4 = ly.layer(50, 0)
     tm2 = ly.layer(134, 0)
 
@@ -336,10 +343,81 @@ def build():
         print(f"  stub {name} M2 L={GAP:.1f} µm pin=({x_o:.1f},{py:.1f})",
               flush=True)
 
+    # Tie VHF↔UHF en_lodiv and nbias (sch shares one net each). Child
+    # west-face stubs stop short of each other (~26 µm). Corridor must
+    # sit west of the LO *cell* left edges (aprons land there); pin_x-8
+    # still crossed the M2 apron H and shorted en|nb via the apron
+    # [P2.7.8f / GDS].
+    def m2_seg(x0, y0, x1, y1, tag):
+        hw = HW_M2
+        if abs(x1 - x0) >= abs(y1 - y0):
+            box(m2, min(x0, x1) - hw, y0 - hw, max(x0, x1) + hw, y0 + hw,
+                tag, "M2")
+        else:
+            box(m2, x0 - hw, min(y0, y1) - hw, x0 + hw, max(y0, y1) + hw,
+                tag, "M2")
+
+    uhf_en = pin_xy("lo_uhf_top", "en_lodiv")
+    vhf_en = pin_xy("lo_vhf_top", "en_lodiv")
+    uhf_nb = pin_xy("lo_uhf_top", "nbias")
+    vhf_nb = pin_xy("lo_vhf_top", "nbias")
+    lo_left = min(
+        inst.dbbox().left
+        for inst in top.each_inst()
+        if inst.cell.name in ("lo_uhf_top", "lo_vhf_top")
+    )
+    x_en_west = lo_left - 4.0
+    x_nb_west = x_en_west - 2.0
+    x_bridge_e = x_en_west + 1.50
+    y_nb_jog = uhf_en[1] + 1.20
+    # en: west, north, east onto VHF stub (M2)
+    m2_seg(uhf_en[0], uhf_en[1], x_en_west, uhf_en[1], "en_lodiv_w")
+    m2_seg(x_en_west, uhf_en[1], x_en_west, vhf_en[1], "en_lodiv_n")
+    m2_seg(x_en_west, vhf_en[1], vhf_en[0], vhf_en[1], "en_lodiv_e")
+    # nbias: jog above UHF en stub, M2 to bridge_e, M3 over en spine
+    # (UHF/VHF pin order swaps → nets cross) [P2.7.8f / GDS].
+    def m3_seg(x0, y0, x1, y1, tag):
+        hw = HW_M2
+        if abs(x1 - x0) >= abs(y1 - y0):
+            box(m3, min(x0, x1) - hw, y0 - hw, max(x0, x1) + hw, y0 + hw,
+                tag, "M3")
+        else:
+            box(m3, x0 - hw, min(y0, y1) - hw, x0 + hw, max(y0, y1) + hw,
+                tag, "M3")
+
+    def via23(x, y, tag):
+        tr = pya.Trans(pya.Trans.R0, um(x), um(y))
+        top.insert(pya.CellInstArray(vs_m2_m3, tr))
+        bb = ly.cell(vs_m2_m3).bbox().transformed(tr).to_dtype(ly.dbu)
+        guard.add_parent_inst(tag, bb, allow_face=True)
+        box(m2, x - HW_M2, y - HW_M2, x + HW_M2, y + HW_M2,
+            f"{tag}_m2p", "M2")
+        box(m3, x - HW_M2, y - HW_M2, x + HW_M2, y + HW_M2,
+            f"{tag}_m3p", "M3")
+
+    m2_seg(uhf_nb[0], uhf_nb[1], uhf_nb[0], y_nb_jog, "nbias_jog")
+    m2_seg(uhf_nb[0], y_nb_jog, x_bridge_e, y_nb_jog, "nbias_w")
+    via23(x_bridge_e, y_nb_jog, "nbias_v23e")
+    m3_seg(x_bridge_e, y_nb_jog, x_nb_west, y_nb_jog, "nbias_m3")
+    via23(x_nb_west, y_nb_jog, "nbias_v23w")
+    m2_seg(x_nb_west, y_nb_jog, x_nb_west, vhf_nb[1], "nbias_n")
+    m2_seg(x_nb_west, vhf_nb[1], vhf_nb[0], vhf_nb[1], "nbias_e")
+    print(
+        f"  tie en_lodiv UHF({uhf_en[0]:.2f},{uhf_en[1]:.2f})->"
+        f"VHF({vhf_en[0]:.2f},{vhf_en[1]:.2f}) via x={x_en_west:.2f} "
+        f"(lo_left={lo_left:.2f})",
+        flush=True)
+    print(
+        f"  tie nbias UHF({uhf_nb[0]:.2f},{uhf_nb[1]:.2f})->"
+        f"VHF({vhf_nb[0]:.2f},{vhf_nb[1]:.2f}) via x={x_nb_west:.2f} "
+        f"jog_y={y_nb_jog:.2f} M3 {x_bridge_e:.2f}->{x_nb_west:.2f}",
+        flush=True)
+
     n_del = delete_domain_texts(ly, top)
     print(f"  deleted domain texts: {n_del}", flush=True)
 
-    guard.check_top_shapes(top, [(tm2, "TM2"), (m2, "M2"), (m4, "M4")])
+    guard.check_top_shapes(
+        top, [(tm2, "TM2"), (m2, "M2"), (m3, "M3"), (m4, "M4")])
     print(f"GUARD PASS children={len(guard.children)}", flush=True)
 
     bb = top.bbox().to_dtype(ly.dbu)

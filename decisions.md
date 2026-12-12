@@ -2,9 +2,19 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — synth_island LVS deltas cleared
+- Fab vs LVS island GDS XOR outside l2n0_em: 0 µm². x_r* merges, en_lodiv / nbias opens fixed; nets 389 = 389, devices 697 = 697; KLayout LVS passes [GDS / TOOL].
+- netgen unique LVS remains a gate before top LVS and PEX (no KLayout-only acceptance).
+- Island M1.b is covered by the SVaricap M1.b decision only where every hit is inside sg13_hv_svaricap instances.
+
 ## 2026-12-12 — synth_island LVS: inductor handling
 - The ct | tn | tp join was the l2n0_em spiral itself (a geometric flood through the coil), not a parent short. The island LVS uses a pin-only synth_island_lvs.gds for the inductor, as vco_top does; fab GDS is kept for DRC and PEX. The LVS GDS must XOR-match the fab GDS outside the inductor footprint.
 - Remaining island deltas (merged x_r* nets, split en_lodiv / nbias, 389 vs 391 nets) are treated as possible layout shorts / opens until shown to be text errors.
+
+## 2026-12-12 — synth_island LVS: pin/net deltas (8f)
+- `v_x_r*|x_r*` pipes were misplaced parent stub texts (`v_x_r*` vs sch `x_r*`); renamed only those texts [GDS].
+- `en_lodiv$1` / `nbias$1` were real opens (VHF↔UHF). Fixed with parent M2 west of LO cell left edges; nbias crosses the en spine on M3 because UHF/VHF pin order swaps [GDS]. Corridor must not use pin_x−8 (that landed on the LO M2 apron and shorted en|nb).
+- After 8f: XOR outside l2n0_em PASS; KLayout+SUB-alias PASS; nets 389=389; netgen still fails pin matching (prove-prep / naming — not the closed deltas).
 
 ## 2026-12-12 — synth_island LVS short
 - 50 ps clock uncertainty accepted: post-route STA with propagated f2 clock, skew counted separately; jitter only [TOOL].

@@ -1,0 +1,47 @@
+# P2.7.8f STOP — synth_island pin/net deltas [TOOL/GDS]
+
+## Item
+Clear remaining island unique-LVS pin/net deltas; XOR fab vs LVS outside
+l2n0_em; then unique LVS island → top → PEX.
+
+## Done this run
+
+| Step | Result | Tag |
+|------|--------|-----|
+| Commit P2.7.8e | `d67e9c1` already on main (ahead of origin) | [TOOL] |
+| decisions.md inductor handling | recorded (pin-only LVS GDS; XOR guard) | [HAND] |
+| XOR fab vs LVS outside l2n0_em | **PASS** — 0 um² outside mask | [GDS/TOOL] |
+| `v_x_r*` → `x_r*` parent texts | 8 renames; extract pipes **0** | [GDS] |
+| `en_lodiv` / `nbias` opens | M2 corridors west of LO cell left (`x=843.18` / `841.18`); nbias M3 bridge over en spine (UHF/VHF pin order swaps) | [GDS] |
+| Extract after fix | no `v_x_r*\|x_r*` pipes; no `en_lodiv$1` / `nbias$1`; nets **389 = 389** | [TOOL] |
+| SUB→gnd alias | multi-line `.SUBCKT` dedupe (was duplicate `gnd` pin → netgen) | [TOOL] |
+
+## Unique LVS after delta clear
+
+| Check | Result |
+|-------|--------|
+| DRC (fab, density waived) | **FAIL** non-density `M1.b` (SVaricap class; same as 8e / vco_top) |
+| XOR outside inductor | **PASS** |
+| KLayout LVS (pin-only + SUB alias) | **PASS** |
+| netgen unique | **FAIL** — pin matching; devices 697=697, nets 389=389, pin **sets** identical |
+
+## Failures / open
+
+- netgen: "Top level cell failed pin matching" despite equal net/device/pin-set counts. Extract still names the VCO `vco_vgn` net as `$1472`; netgen also lists `gnd` as a device class (89). Same pin-match class as 8e, with nets now balanced.
+- Top LVS and full PEX **not run** (island netgen not unique).
+
+## Decisions needed
+
+1. Accept KLayout+alias **PASS** as island unique for 8f, and treat netgen pin-match as a prove-prep / naming issue for 8g? Or require netgen unique before top/PEX (project default: both must agree).
+2. Waive island `M1.b` with vco_top SVaricap class, or fix in child.
+
+## Found, not done
+
+- netgen pin-match root cause (`$1472`↔`vco_vgn`, `gnd` device class, prove prep).
+- Unique LVS `synth_top` (dig as cells); rebuild top LVS GDS with nested pin-only island.
+- Full PEX after unique PASS.
+- Ask before commit / push of 8f artifacts.
+
+## Next run
+
+**P2.7.8g** — clear island netgen pin matching (or owner decision on KLayout-only), then unique LVS top (dig as cells), then full PEX.
