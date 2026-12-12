@@ -2,6 +2,10 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — synth_island LVS: inductor handling
+- The ct | tn | tp join was the l2n0_em spiral itself (a geometric flood through the coil), not a parent short. The island LVS uses a pin-only synth_island_lvs.gds for the inductor, as vco_top does; fab GDS is kept for DRC and PEX. The LVS GDS must XOR-match the fab GDS outside the inductor footprint.
+- Remaining island deltas (merged x_r* nets, split en_lodiv / nbias, 389 vs 391 nets) are treated as possible layout shorts / opens until shown to be text errors.
+
 ## 2026-12-12 — synth_island LVS short
 - 50 ps clock uncertainty accepted: post-route STA with propagated f2 clock, skew counted separately; jitter only [TOOL].
 - PLL east-escape M2.b fixed; supply star joined into the island on TM2; flat device LVS reference (714 devices) in place. Die margin 9.7 %.

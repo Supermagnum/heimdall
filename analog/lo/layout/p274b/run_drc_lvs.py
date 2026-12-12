@@ -41,9 +41,13 @@ def parse_violated(log_path):
 
 
 def prove(cell: str) -> dict:
-    gds = os.path.join(OUT, f"{cell}.gds")
+    gds = os.path.join(OUT, f"{cell}.gds")  # fab (spiral) — DRC
+    # Pin-only inductor LVS GDS when present (synth_island / same as vco_top)
+    gds_lvs = os.path.join(OUT, f"{cell}_lvs.gds")
+    if not os.path.exists(gds_lvs):
+        gds_lvs = gds
     spice = os.path.join(OUT, f"{cell}.spice")
-    res = {"cell": cell}
+    res = {"cell": cell, "gds_lvs": gds_lvs}
     drc_dir = os.path.join(OUT, f"drc_{cell}")
     os.makedirs(drc_dir, exist_ok=True)
     res["drc"] = run([
@@ -56,8 +60,22 @@ def prove(cell: str) -> dict:
 
     lvs_dir = os.path.join(OUT, f"lvs_{cell}")
     os.makedirs(lvs_dir, exist_ok=True)
+    # PDK run_lvs names extract from layout basename (synth_island_lvs.gds
+    # → synth_island_lvs_extracted.cir). Prefer that over a stale
+    # {cell}_extracted.cir from a prior fab-GDS run [TOOL].
+    gds_stem = os.path.splitext(os.path.basename(gds_lvs))[0]
+    stale_ext = os.path.join(lvs_dir, f"{cell}_extracted.cir")
+    if gds_stem != cell and os.path.isfile(stale_ext):
+        os.remove(stale_ext)
+    for stale_log in (
+            os.path.join(lvs_dir, f"{gds_stem}.log"),
+            os.path.join(lvs_dir, f"{cell}.log"),
+            os.path.join(lvs_dir, "__layout_netlist_dummy__.log"),
+    ):
+        if os.path.exists(stale_log):
+            open(stale_log, "w").close()
     lvs_cmd = [
-        "python3", PDK_LVS, f"--layout={gds}", f"--netlist={spice}",
+        "python3", PDK_LVS, f"--layout={gds_lvs}", f"--netlist={spice}",
         f"--topcell={cell}", f"--run_dir={lvs_dir}",
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
@@ -76,13 +94,19 @@ def prove(cell: str) -> dict:
     else:
         res["klayout_pass"] = "Congratulations! Netlists match" in kl
 
-    ext = os.path.join(lvs_dir, f"{cell}_extracted.cir")
-    if not os.path.exists(ext):
-        ext = None
+    ext_candidates = [
+        os.path.join(lvs_dir, f"{gds_stem}_extracted.cir"),
+        os.path.join(lvs_dir, f"{cell}_extracted.cir"),
+    ]
+    ext = next((p for p in ext_candidates if os.path.isfile(p)), None)
+    if ext is None:
         for root, _, files in os.walk(lvs_dir):
             for f in files:
                 if f.endswith("_extracted.cir") and "dummy" not in f.lower():
                     ext = os.path.join(root, f)
+                    break
+            if ext:
+                break
     res["extracted"] = ext
 
     res["klayout_sub_alias"] = False

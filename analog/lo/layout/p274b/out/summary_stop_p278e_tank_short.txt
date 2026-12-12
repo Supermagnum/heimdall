@@ -1,0 +1,51 @@
+# P2.7.8e STOP — synth_island ct|tn|tp short [TOOL/GDS]
+
+## Item
+Locate and fix the island unique-LVS `ct|tn|tp` extract short; then unique LVS island → top → PEX.
+
+## Short — found and cleared (tank nodes)
+
+| Step | Result | Tag |
+|------|--------|-----|
+| Geometric flood on fab island | `tp`/`tn`/`ct` labels share one TM1+TM2 component through the EM spiral (`l2n0_em`) | [GDS] |
+| Fab vs LVS VCO | `vco_top.gds` embeds spiral; `vco_top_lvs.gds` is pin-only (same method as vco_top unique LVS) | [TOOL] |
+| Island build | `build_tank_feed.py` instantiated fab `vco_top.gds` → spiral short promoted to island extract | [GDS] |
+| Fix | `build_synth_island_lvs.py` swaps `vco_top` body for pin-only tree → `synth_island_lvs.gds`; fab kept as `synth_island.gds` / `_fab` | [TOOL] |
+| Prove path bug | `run_drc_lvs.py` preferred stale `synth_island_extracted.cir` (fab) over `synth_island_lvs_extracted.cir`; fixed to prefer layout-basename extract | [TOOL] |
+| Extract after fix | Ports **`ct`, `tn`, `tp` separate**; cross-couple `M tp tn` / `M tn tp` at 32 µ each | [TOOL] |
+
+Star TM2 spines were **not** the tank short (parent TM2 ∩ vco TM2 = 0; parent TM2 ∩ vco TopVia2 = 0). The intentional tp TM2 feed bridge is tp-only on metal flood.
+
+## Unique LVS after short clear
+
+| Check | Result |
+|-------|--------|
+| DRC (fab GDS, density waived) | **FAIL** non-density `M1.b` (SVaricap class; same as vco_top) |
+| KLayout LVS (pin-only GDS) | **FAIL** — not the tank short |
+| netgen unique | **FAIL** — pin match; 389 vs 391 nets after merge |
+| Extract tank | **PASS** (separate ct/tn/tp) |
+
+Pin / net deltas still open (block unique match):
+
+- Extract top pins `v_x_r1\|x_r1` … `v_x_r4b\|x_r4b` vs sch `x_r1`…`x_r4b` (LO resistor node soft-connect).
+- Extra extract pins `en_lodiv$1`, `nbias$1` (duplicate texts).
+- `SUB` / duplicate `gnd` after alias.
+- Device counts merge to 697 both sides; netgen still fails pin matching.
+
+## Not done this run
+
+- Unique LVS **PASS** island (remaining pin/net deltas).
+- Unique LVS `synth_top` (dig as cells).
+- Full PEX.
+
+## Found, not done
+
+- Port island prove to vco_top-style `--layout_netlist` compare + netgen X-prefix / MIM grid snap (case and multi-terminal prep).
+- Strip or rename duplicate `en_lodiv` / `nbias` pin texts; resolve `x_r*` pipe names for unique match.
+- Waive or fix island `M1.b` (SVaricap) consistently with vco_top.
+- Rebuild `synth_top_lvs.gds` (nested island must use pin-only VCO) before top LVS.
+- Full PEX after unique PASS.
+
+## Next run
+
+**P2.7.8f** — clear remaining island unique-LVS pin/net deltas (duplicate texts + `x_r*` pipes + prove prep), then unique LVS top (dig as cells), then full PEX.

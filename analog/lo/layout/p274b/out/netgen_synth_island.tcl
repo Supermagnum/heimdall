@@ -1,0 +1,1 @@
+lvs {/foss/designs/analog/lo/layout/p274b/out/synth_island_netgen.spice synth_island} {/foss/designs/analog/lo/layout/p274b/out/synth_island_extracted_netgen.cir synth_island} /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl /foss/designs/analog/lo/layout/p274b/out/netgen_synth_island.json

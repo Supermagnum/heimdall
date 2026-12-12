@@ -1,0 +1,7 @@
+# P2.7.8e synth_island LVS GDS — pin-only inductor [GDS/TOOL]
+
+Replaced `vco_top` cell body with pin-only `vco_top_lvs` tree.
+Wrote `analog/lo/layout/p274b/out/synth_island_lvs.gds` for unique LVS.
+Fab spiral remains `synth_island.gds.gz` / `synth_island_fab.gds.gz` (DRC/PEX).
+l2n0_em instances under LVS island: 0 (must be 0).
+ct|tn|tp DC short through spiral is expected on fab; LVS view matches vco_top unique method.

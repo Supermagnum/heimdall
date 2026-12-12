@@ -1,8 +1,8 @@
 Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
 Warning: netgen command 'format' use fully-qualified name '::netgen::format'
 Warning: netgen command 'global' use fully-qualified name '::netgen::global'
-Reading netlist file /work/analog/lo/layout/p274b/out/synth_island_netgen.spice for /work/analog/lo/layout/p274b/out/synth_island_netgen.spice synth_island
-Reading netlist file /work/analog/lo/layout/p274b/out/synth_island_extracted_netgen.cir for /work/analog/lo/layout/p274b/out/synth_island_extracted_netgen.cir synth_island
+Reading netlist file /foss/designs/analog/lo/layout/p274b/out/synth_island_netgen.spice for /foss/designs/analog/lo/layout/p274b/out/synth_island_netgen.spice synth_island
+Reading netlist file /foss/designs/analog/lo/layout/p274b/out/synth_island_extracted_netgen.cir for /foss/designs/analog/lo/layout/p274b/out/synth_island_extracted_netgen.cir synth_island
 
 Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
 
@@ -71,8 +71,8 @@ No property wmin found for device sg13_lv_pmos
 No property pre_layout found for device sg13_lv_pmos
 No property ic found for device cap_cmim
 No property ic found for device cap_cmim
-Comparison output logged to file /work/analog/lo/layout/p274b/out/netgen_synth_island.json
-Logging to file "/work/analog/lo/layout/p274b/out/netgen_synth_island.json" enabled
+Comparison output logged to file /foss/designs/analog/lo/layout/p274b/out/netgen_synth_island.json
+Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_synth_island.json" enabled
 Duplicate pin gnd in cell synth_island (1)
 
 Contents of circuit 1:  Circuit: 'synth_island'
@@ -85,14 +85,14 @@ Circuit synth_island contains 714 device instances.
   Class: gnd                   instances:  89
 Circuit contains 389 nets.
 Contents of circuit 2:  Circuit: 'synth_island'
-Circuit synth_island contains 696 device instances.
+Circuit synth_island contains 699 device instances.
   Class: sg13_moscap_n         instances:  10
   Class: sg13_lv_pmos          instances: 274
-  Class: sg13_lv_nmos          instances: 295
+  Class: sg13_lv_nmos          instances: 297
   Class: cap_cmim              instances:  27
-  Class: gnd                   instances:  88
+  Class: gnd                   instances:  89
   Class: \$1474                instances:   2
-Circuit contains 389 nets.
+Circuit contains 391 nets.
 
 Circuit was modified by parallel/series device merging.
 New circuit summary:
@@ -107,21 +107,21 @@ Circuit synth_island contains 697 device instances.
   Class: gnd                   instances:  89
 Circuit contains 389 nets.
 Contents of circuit 2:  Circuit: 'synth_island'
-Circuit synth_island contains 693 device instances.
+Circuit synth_island contains 697 device instances.
   Class: sg13_moscap_n         instances:  10
   Class: sg13_lv_pmos          instances: 274
-  Class: sg13_lv_nmos          instances: 293
+  Class: sg13_lv_nmos          instances: 295
   Class: cap_cmim              instances:  27
-  Class: gnd                   instances:  87
+  Class: gnd                   instances:  89
   Class: \$1474                instances:   2
-Circuit contains 388 nets.
+Circuit contains 391 nets.
 
-Circuit 1 contains 697 devices, Circuit 2 contains 693 devices. *** MISMATCH ***
-Circuit 1 contains 389 nets,    Circuit 2 contains 388 nets. *** MISMATCH ***
+Circuit 1 contains 697 devices, Circuit 2 contains 697 devices.
+Circuit 1 contains 389 nets,    Circuit 2 contains 391 nets. *** MISMATCH ***
 
 
 Final result: 
 Top level cell failed pin matching.
 
-Logging to file "/work/analog/lo/layout/p274b/out/netgen_synth_island.json" disabled
+Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_synth_island.json" disabled
 LVS Done.
