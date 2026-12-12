@@ -7,6 +7,15 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
 - netgen unique LVS remains a gate before top LVS and PEX (no KLayout-only acceptance).
 - Island M1.b is covered by the SVaricap M1.b decision only where every hit is inside sg13_hv_svaricap instances.
 
+## 2026-12-12 — synth_island unique LVS; top LVS method
+- synth_island unique LVS passes on KLayout and netgen (X-prefix / cap_rfcmim prep; vco_vgn is internal). Island M1.b 3 / 3 inside SVaricap: covered by the SVaricap decision.
+- synth_top LVS reference: pll_dig_slow flattened to devices through the IHP standard-cell spice, to match the flat extract.
+- Parent V1.a ×4 fixed by removing Via1 from the parent (M2 / M3 only, per p27-layout-notes); not waived.
+
+## 2026-12-12 — synth_island netgen unique (8g)
+- Island netgen unique PASS after vco_top-style X-prefix / rfcmim→cap_rfcmim prep. Bare multi-terminal C/R were misread so gnd / vco_vgn looked like device classes; vco_vgn is an internal flat net, not a missing island pin [TOOL].
+- All island M1.b markers sit in sv_pair_j / SVaricap$1 (SVaricap class) [GDS/TOOL].
+
 ## 2026-12-12 — synth_island LVS: inductor handling
 - The ct | tn | tp join was the l2n0_em spiral itself (a geometric flood through the coil), not a parent short. The island LVS uses a pin-only synth_island_lvs.gds for the inductor, as vco_top does; fab GDS is kept for DRC and PEX. The LVS GDS must XOR-match the fab GDS outside the inductor footprint.
 - Remaining island deltas (merged x_r* nets, split en_lodiv / nbias, 389 vs 391 nets) are treated as possible layout shorts / opens until shown to be text errors.

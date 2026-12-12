@@ -18,6 +18,9 @@ DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j"
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
 # Parent star includes VR_LO moscap SUB bars → gnd [decisions 2026-12-10]
 SUB_ALIAS_CELLS = {"lo_div_supply_star", "synth_island", "synth_top"}
+# Dig-as-cells unique LVS: deep extract keeps sg13g2_* hierarchy
+# [decisions 2026-12-12 synth_top LVS method]
+DEEP_LVS_CELLS = {"synth_top"}
 sys.path.insert(0, os.path.abspath(os.path.join(
     HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo")))
 from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402
@@ -80,6 +83,8 @@ def prove(cell: str) -> dict:
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ]
+    if cell in DEEP_LVS_CELLS:
+        lvs_cmd.append("--run_mode=deep")
     if cell in SUB_ALIAS_CELLS:
         lvs_cmd.append("--implicit_nets=SUB*")
     res["klayout_lvs"] = run(
@@ -139,21 +144,36 @@ def prove(cell: str) -> dict:
             res["klayout_sub_alias"] = True
 
     if ext and os.path.exists(NETGEN_SETUP):
+        # Same prep as vco_top / vr_lo: multi-terminal C/R need X-prefix
+        # or netgen treats the 3rd node as the model name (gnd / vco_vgn
+        # showed up as device classes) [P2.7.8g / TOOL].
         def for_netgen(txt: str) -> str:
+            txt = txt.replace(" rfcmim ", " cap_rfcmim ")
             if cell in SUB_ALIAS_CELLS:
                 txt = alias_sub_to_gnd(txt)
-            return txt
+            out = []
+            for ln in txt.splitlines():
+                s = ln.lstrip()
+                if ((s.startswith("C") and (
+                        " cap_cmim " in f" {s} " or
+                        " cap_rfcmim " in f" {s} " or
+                        " sg13_hv_svaricap " in f" {s} " or
+                        " sg13_moscap_n " in f" {s} ")) or
+                        (s.startswith("R") and " rhigh " in f" {s} ")):
+                    i = len(ln) - len(s)
+                    ln = ln[:i] + "X" + s[1:]
+                out.append(ln)
+            return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
 
-        spice_ng = spice
-        ext_ng = ext
+        spice_ng = os.path.join(OUT, f"{cell}_netgen.spice")
+        ext_ng = os.path.join(OUT, f"{cell}_extracted_netgen.cir")
+        open(spice_ng, "w").write(for_netgen(open(spice).read()))
+        src = ext
         if cell in SUB_ALIAS_CELLS:
-            spice_ng = os.path.join(OUT, f"{cell}_netgen.spice")
-            ext_ng = os.path.join(OUT, f"{cell}_extracted_netgen.cir")
-            open(spice_ng, "w").write(for_netgen(open(spice).read()))
-            src = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
-            if not os.path.exists(src):
-                src = ext
-            open(ext_ng, "w").write(for_netgen(open(src).read()))
+            aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+            if os.path.exists(aliased):
+                src = aliased
+        open(ext_ng, "w").write(for_netgen(open(src).read()))
         tcl = os.path.join(OUT, f"netgen_{cell}.tcl")
         json_out = os.path.join(OUT, f"netgen_{cell}.json")
         open(tcl, "w").write(

@@ -1,994 +1,283 @@
 
-Class synth_island (0):  Merged 17 parallel devices.
-Class synth_island (1):  Merged 2 parallel devices.
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
+
+Circuit 1 cell rhigh and Circuit 2 cell rhigh are black boxes.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: rhigh                           |Circuit 2: rhigh                           
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rhigh and rhigh are equivalent.
+
+Circuit 1 cell cap_cmim and Circuit 2 cell cap_cmim are black boxes.
+Warning: Equate pins:  cell cap_cmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_cmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_cmim                        |Circuit 2: cap_cmim                        
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_cmim and cap_cmim are equivalent.
+
+Circuit 1 cell sg13_hv_svaricap and Circuit 2 cell sg13_hv_svaricap are black boxes.
+Warning: Equate pins:  cell sg13_hv_svaricap is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sg13_hv_svaricap is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_hv_svaricap                |Circuit 2: sg13_hv_svaricap                
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_hv_svaricap and sg13_hv_svaricap are equivalent.
+
+Circuit 1 cell sg13_moscap_n and Circuit 2 cell sg13_moscap_n are black boxes.
+Warning: Equate pins:  cell sg13_moscap_n is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sg13_moscap_n is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_moscap_n                   |Circuit 2: sg13_moscap_n                   
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_moscap_n and sg13_moscap_n are equivalent.
+
+Class synth_island (0):  Merged 18 parallel devices.
+Class synth_island (1):  Merged 3 parallel devices.
 Subcircuit summary:
 Circuit 1: synth_island                    |Circuit 2: synth_island                    
 -------------------------------------------|-------------------------------------------
 sg13_lv_nmos (317->295)                    |sg13_lv_nmos (297->295)                    
-gnd (89)                                   |gnd (89)                                   
+cap_rfcmim (24)                            |cap_rfcmim (24)                            
+rhigh (51)                                 |rhigh (51)                                 
 cap_cmim (33->27)                          |cap_cmim (33->27)                          
-vco_vgn (2)                                |(no matching element)                      
+sg13_hv_svaricap (2->1)                    |sg13_hv_svaricap (2->1)                    
 sg13_lv_pmos (279->274)                    |sg13_lv_pmos (274)                         
+gnd (14)                                   |gnd (14)                                   
 sg13_moscap_n (10)                         |sg13_moscap_n (10)                         
-(no matching element)                      |\$1472 (2)                                 
-Number of devices: 697                     |Number of devices: 697                     
+Number of devices: 696                     |Number of devices: 696                     
 Number of nets: 389                        |Number of nets: 389                        
 ---------------------------------------------------------------------------------------
-NET mismatches: Class fragments follow (with fanout counts):
-Circuit 1: synth_island                    |Circuit 2: synth_island                    
-
----------------------------------------------------------------------------------------
-Net: vout                                  |Net: vout                                  
-  sg13_lv_pmos/(drain|source) = 144        |  sg13_lv_pmos/(drain|source) = 144        
-  sg13_lv_pmos/bulk = 163                  |  sg13_lv_pmos/bulk = 163                  
-  gnd/top = 15                             |  gnd/(end_a|end_b) = 15                   
-  cap_cmim/top = 1                         |  cap_cmim/top = 1                         
-  sg13_moscap_n/top = 10                   |  sg13_moscap_n/top = 10                   
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: uhf_qp                                |Net: \$1155                                
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 3                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |                                           
-                                           |                                           
-Net: uhf_qn                                |Net: \$1202                                
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vhf_q2p                               |Net: \$505                                 
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vhf_div_q1p                           |Net: \$504                                 
-  sg13_lv_nmos/gate = 3                    |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-                                           |  cap_cmim/bottom = 1                      
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: vr_vref                               |Net: \$1660                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/bulk = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: uhf_conv_x_o2n                        |Net: \$360                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_nmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_conv_x_o2n                        |Net: \$1436                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 5                    
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vco_d_nbias                           |Net: \$307                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/gate = 5                    |  sg13_lv_pmos/(drain|source) = 1          
-                                           |  sg13_lv_pmos/bulk = 1                    
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |  gnd/(end_a|end_b) = 1                    
-                                           |  cap_cmim/top = 1                         
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: uhf_conv_x_o2p                        |Net: \$1659                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/(drain|source) = 2          
-  sg13_lv_nmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vhf_conv_x_o2p                        |Net: \$359                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_nmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: uhf_buf_x_bon                         |Net: \$996                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
-  cap_cmim/bottom = 1                      |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: uhf_buf_x_bop                         |Net: \$997                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
-  cap_cmim/bottom = 1                      |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vhf_buf_x_bon                         |Net: \$729                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
-  cap_cmim/bottom = 1                      |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vhf_buf_x_bop                         |Net: \$619                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 2          
-  cap_cmim/bottom = 1                      |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/bottom = 1                      
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: vdd                                   |Net: vdd                                   
-  sg13_lv_nmos/(drain|source) = 3          |  sg13_lv_nmos/(drain|source) = 3          
-  sg13_lv_pmos/(drain|source) = 55         |  sg13_lv_pmos/(drain|source) = 55         
-  sg13_lv_pmos/bulk = 106                  |  sg13_lv_pmos/bulk = 106                  
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 3                    
-  gnd/bottom = 2                           |                                           
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: vt                                    |Net: vt                                    
-  vco_vgn/bottom = 2                       |  \$1472/bottom = 2                        
-                                           |                                           
-Net: vr_ncg                                |Net: \$246                                 
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/top = 1                         |  cap_cmim/top = 1                         
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: uhf_conv_x_cy                         |Net: \$1705                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_conv_x_cy                         |Net: \$338                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_nmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: uhf_div_mid_p                         |Net: \$1404                                
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 2                    |  gnd/(end_a|end_b) = 2                    
-  gnd/bottom = 1                           |  \$1472/top = 2                           
-                                           |                                           
-Net: uhf_div_mid_n                         |Net: \$1207                                
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_div_d2_mid_n                      |Net: \$1166                                
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_div_q1n                           |Net: \$1156                                
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: uhf_buf_x_bmn                         |Net: \$1165                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 1          |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: uhf_buf_x_bmp                         |Net: \$503                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/(drain|source) = 1          |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vhf_q2n                               |Net: \$502                                 
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/gate = 2                    
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |                                           
-                                           |                                           
-Net: vhf_div_d2_mid_p                      |Net: \$732                                 
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
-  gnd/bottom = 1                           |  sg13_lv_pmos/(drain|source) = 1          
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_div_d1_mid_p                      |Net: \$620                                 
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
-  gnd/bottom = 1                           |  sg13_lv_pmos/(drain|source) = 1          
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_div_d1_mid_n                      |Net: \$1204                                
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vhf_buf_x_bmn                         |Net: \$1153                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 1          |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_pmos/gate = 1                    |  cap_cmim/bottom = 1                      
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vhf_buf_x_bmp                         |Net: \$1172                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  sg13_lv_pmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vco_vgp                               |Net: \$1171                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_nmos/(drain|source) = 1          
-  vco_vgn/top = 2                          |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
-                                           |  gnd/(end_a|end_b) = 1                    
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: vr_vg                                 |Net: \$1807                                
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/gate = 1                    
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_pmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vr_mid                                |Net: \$1743                                
-  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/gate = 1                    
-  gnd/bottom = 1                           |  sg13_lv_pmos/gate = 1                    
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-  cap_cmim/bottom = 1                      |  cap_cmim/top = 1                         
-                                           |                                           
-Net: uhf_conv_x_cbi                        |Net: \$748                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: uhf_buf_x_min                         |Net: \$1144                                
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: uhf_buf_x_mip                         |Net: \$1143                                
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vhf_conv_x_cbi                        |Net: \$640                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vhf_buf_x_min                         |Net: \$339                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vhf_buf_x_mip                         |Net: \$1680                                
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: uhf_conv_x_cin                        |Net: \$379                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: uhf_conv_x_cip                        |Net: \$1655                                
-  cap_cmim/top = 1                         |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 2                    
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vhf_conv_x_cip                        |Net: \$1164                                
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: uhf_buf_x_bin                         |Net: \$736                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: uhf_buf_x_bip                         |Net: \$900                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vhf_buf_x_bin                         |Net: \$899                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vhf_buf_x_bip                         |Net: \$633                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vhf_conv_x_cin                        |Net: \$890                                 
-  cap_cmim/top = 1                         |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/top = 1                              |  sg13_lv_pmos/(drain|source) = 1          
-  sg13_lv_pmos/gate = 1                    |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vhf_div_orn                           |Net: \$792                                 
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 2                    
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vco_nb                                |Net: \$797                                 
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 1          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_nbf                               |Net: \$791                                 
-  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/(drain|source) = 2          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 2                    
-  sg13_lv_nmos/(drain|source) = 1          |                                           
-  cap_cmim/top = 1                         |                                           
-                                           |                                           
-Net: vco_v_vvb                             |Net: \$796                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_b_bdum                            |Net: \$632                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_adum                            |Net: \$639                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_bb11                              |Net: \$631                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb10                              |Net: \$638                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb9                               |Net: \$630                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb8                               |Net: \$637                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb7                               |Net: \$629                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb6                               |Net: \$636                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb5                               |Net: \$471                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb4                               |Net: \$486                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb3                               |Net: \$470                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb2                               |Net: \$484                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb1                               |Net: \$469                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_bb0                               |Net: \$482                                 
-  gnd/bottom = 2                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-                                           |                                           
-Net: vco_b_b11                             |Net: \$777                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a11                             |Net: \$776                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b10                             |Net: \$775                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a10                             |Net: \$774                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b9                              |Net: \$773                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a9                              |Net: \$618                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b8                              |Net: \$617                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a8                              |Net: \$616                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b7                              |Net: \$615                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a7                              |Net: \$457                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b6                              |Net: \$456                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a6                              |Net: \$455                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b5                              |Net: \$1208                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_nmos/(drain|source) = 1          
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-                                           |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vco_b_a5                              |Net: \$790                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vco_b_b4                              |Net: \$795                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vco_b_a4                              |Net: \$789                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vco_b_b3                              |Net: \$794                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vco_b_a3                              |Net: \$788                                 
-  gnd/bottom = 1                           |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vco_b_b2                              |Net: \$793                                 
-  cap_cmim/bottom = 1                      |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 1                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
-                                           |                                           
-Net: vco_b_a2                              |Net: \$481                                 
-  cap_cmim/bottom = 1                      |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_b1                              |Net: \$488                                 
-  cap_cmim/bottom = 1                      |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vco_b_a1                              |Net: \$378                                 
-  cap_cmim/bottom = 1                      |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/gate = 1                    
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-                                           |  cap_cmim/top = 1                         
-                                           |                                           
-Net: vco_b_b0                              |Net: \$311                                 
-  cap_cmim/bottom = 1                      |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/(drain|source) = 2          |  sg13_lv_pmos/(drain|source) = 1          
-  gnd/top = 1                              |  sg13_lv_pmos/gate = 1                    
-                                           |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vco_b_a0                              |Net: \$317                                 
-  cap_cmim/bottom = 1                      |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/(drain|source) = 2          |  gnd/(end_a|end_b) = 2                    
-  gnd/top = 1                              |  cap_cmim/bottom = 1                      
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: gnd                                   |Net: gnd                                   
-  sg13_lv_nmos/(drain|source) = 162        |  sg13_lv_nmos/(drain|source) = 162        
-  sg13_lv_nmos/bulk = 295                  |  sg13_lv_nmos/bulk = 295                  
-  sg13_lv_nmos/gate = 4                    |  sg13_lv_nmos/gate = 4                    
-  gnd/bottom = 4                           |  gnd/(end_a|end_b) = 6                    
-  cap_cmim/bottom = 6                      |  cap_cmim/bottom = 6                      
-  sg13_moscap_n/bottom = 10                |  sg13_moscap_n/bottom = 10                
-  gnd/top = 2                              |                                           
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: vco_c_fx                              |Net: \$931                                 
-  gnd/bottom = 2                           |  gnd/(end_a|end_b) = 3                    
-  gnd/top = 1                              |                                           
-                                           |                                           
-Net: vhf_div_orp                           |Net: \$1472                                
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  gnd/bottom = 1                           |  gnd/(end_a|end_b) = 2                    
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: vco_d_co2                             |Net: \$1435                                
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/(drain|source) = 1          
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vco_d_co                              |Net: \$1434                                
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 1                    |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: vco_vgn                               |Net: \$1159                                
-  gnd/bottom = 1                           |  sg13_lv_nmos/gate = 1                    
-  gnd/top = 1                              |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/(drain|source) = 1          |  gnd/(end_a|end_b) = 1                    
-                                           |                                           
-Net: nref0                                 |Net: nref0                                 
-  gnd/top = 1                              |  gnd/(end_a|end_b) = 1                    
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Net: tn                                    |Net: tn                                    
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 2                    
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  gnd/top = 11                             |  gnd/(end_a|end_b) = 11                   
-  cap_cmim/top = 3                         |  cap_cmim/top = 3                         
-  cap_cmim/bottom = 2                      |  cap_cmim/bottom = 2                      
-                                           |                                           
-Net: tp                                    |Net: tp                                    
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 2                    
-  gnd/top = 11                             |  gnd/(end_a|end_b) = 11                   
-  cap_cmim/top = 3                         |  cap_cmim/top = 3                         
-  cap_cmim/bottom = 2                      |  cap_cmim/bottom = 2                      
----------------------------------------------------------------------------------------
-DEVICE mismatches: Class fragments follow (with node fanout counts):
-Circuit 1: synth_island                    |Circuit 2: synth_island                    
-
----------------------------------------------------------------------------------------
-Instance: vco_vgn:vco_v_xv1                |Instance: \$1472:$2216                     
-  top = 5                                  |  top = 5                                  
-  bottom = 2                               |  bottom = 2                               
-                                           |                                           
-Instance: vco_vgn:vco_v_xv2                |Instance: \$1472:$2217                     
-  top = 5                                  |  top = 5                                  
-  bottom = 2                               |  bottom = 2                               
----------------------------------------------------------------------------------------
-
----------------------------------------------------------------------------------------
-Instance: gnd:vr_rf2                       |Instance: gnd:$2215                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 483                             |                                           
-                                           |                                           
-Instance: gnd:vco_b_bbdum                  |Instance: gnd:$2214                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 483                             |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbadum                 |Instance: gnd:$2212                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 483                             |                                           
-                                           |                                           
-Instance: gnd:vr_rf1                       |Instance: gnd:$2211                        
-  top = 333                                |  (end_a,end_b) = (19,4)                   
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_nor_rn               |Instance: gnd:$2207                        
-  top = 333                                |  (end_a,end_b) = (19,4)                   
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vr_rz                        |Instance: gnd:$2206                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 2                               |                                           
-                                           |                                           
-Instance: gnd:vr_rref                      |Instance: gnd:$2205                        
-  top = 3                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 7                               |                                           
-                                           |                                           
-Instance: gnd:uhf_conv_rcb                 |Instance: gnd:$2204                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:uhf_buf_rfmn                 |Instance: gnd:$2203                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:uhf_buf_rfmp                 |Instance: gnd:$2202                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_conv_rcb                 |Instance: gnd:$2201                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_buf_rfmn                 |Instance: gnd:$2200                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_buf_rfmp                 |Instance: gnd:$2197                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:uhf_conv_rcan                |Instance: gnd:$2196                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 7                               |                                           
-                                           |                                           
-Instance: gnd:vhf_conv_rcan                |Instance: gnd:$2195                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 7                               |                                           
-                                           |                                           
-Instance: gnd:uhf_conv_rcap                |Instance: gnd:$2194                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 8                               |                                           
-                                           |                                           
-Instance: gnd:uhf_buf_rfn                  |Instance: gnd:$2193                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 8                               |                                           
-                                           |                                           
-Instance: gnd:uhf_buf_rfp                  |Instance: gnd:$2192                        
-  top = 4                                  |  (end_a,end_b) = (19,4)                   
-  bottom = 8                               |                                           
-                                           |                                           
-Instance: gnd:vhf_conv_rcap                |Instance: gnd:$2213                        
-  top = 4                                  |  (end_a,end_b) = (19,3)                   
-  bottom = 8                               |                                           
-                                           |                                           
-Instance: gnd:vhf_buf_rfn                  |Instance: gnd:$2210                        
-  top = 4                                  |  (end_a,end_b) = (19,3)                   
-  bottom = 8                               |                                           
-                                           |                                           
-Instance: gnd:vhf_buf_rfp                  |Instance: gnd:$2208                        
-  top = 4                                  |  (end_a,end_b) = (19,3)                   
-  bottom = 8                               |                                           
-                                           |                                           
-Instance: gnd:uhf_div_s_rln                |Instance: gnd:$2209                        
-  top = 333                                |  (end_a,end_b) = (19,5)                   
-  bottom = 6                               |                                           
-                                           |                                           
-Instance: gnd:uhf_div_s_rlp                |Instance: gnd:$2199                        
-  top = 333                                |  (end_a,end_b) = (483,4)                  
-  bottom = 6                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d2_s_rln             |Instance: gnd:$2198                        
-  top = 333                                |  (end_a,end_b) = (483,4)                  
-  bottom = 6                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d1_s_rln             |Instance: gnd:$2122                        
-  top = 333                                |  (end_a,end_b) = (483,4)                  
-  bottom = 6                               |                                           
-                                           |                                           
-Instance: gnd:uhf_div_m_rln                |Instance: gnd:$2121                        
-  top = 333                                |  (end_a,end_b) = (483,4)                  
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:uhf_div_m_rlp                |Instance: gnd:$2111                        
-  top = 333                                |  (end_a,end_b) = (483,4)                  
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d2_s_rlp             |Instance: gnd:$2158                        
-  top = 333                                |  (end_a,end_b) = (7,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d2_m_rln             |Instance: gnd:$2118                        
-  top = 333                                |  (end_a,end_b) = (7,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d2_m_rlp             |Instance: gnd:$2157                        
-  top = 333                                |  (end_a,end_b) = (5,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d1_s_rlp             |Instance: gnd:$2154                        
-  top = 333                                |  (end_a,end_b) = (5,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d1_m_rln             |Instance: gnd:$2149                        
-  top = 333                                |  (end_a,end_b) = (5,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_d1_m_rlp             |Instance: gnd:$2147                        
-  top = 333                                |  (end_a,end_b) = (5,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vhf_div_nor_rp               |Instance: gnd:$2144                        
-  top = 333                                |  (end_a,end_b) = (5,4)                    
-  bottom = 3                               |                                           
-                                           |                                           
-Instance: gnd:vco_d_rc2                    |Instance: gnd:$2124                        
-  top = 3                                  |  (end_a,end_b) = (5,4)                    
-  bottom = 167                             |                                           
-                                           |                                           
-Instance: gnd:vco_d_rc1                    |Instance: gnd:$2119                        
-  top = 3                                  |  (end_a,end_b) = (5,4)                    
-  bottom = 167                             |                                           
-                                           |                                           
-Instance: gnd:vco_d_rbias                  |Instance: gnd:$2156                        
-  top = 167                                |  (end_a,end_b) = (8,4)                    
-  bottom = 7                               |                                           
-                                           |                                           
-Instance: gnd:vco_t_d9_rbf                 |Instance: gnd:$2150                        
-  top = 4                                  |  (end_a,end_b) = (8,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb11                  |Instance: gnd:$2148                        
-  top = 4                                  |  (end_a,end_b) = (8,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba11                  |Instance: gnd:$2143                        
-  top = 4                                  |  (end_a,end_b) = (8,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb10                  |Instance: gnd:$2123                        
-  top = 4                                  |  (end_a,end_b) = (8,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba10                  |Instance: gnd:$2120                        
-  top = 4                                  |  (end_a,end_b) = (8,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb9                   |Instance: gnd:$2155                        
-  top = 4                                  |  (end_a,end_b) = (4,3)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba9                   |Instance: gnd:$2153                        
-  top = 4                                  |  (end_a,end_b) = (167,7)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb8                   |Instance: gnd:$2152                        
-  top = 4                                  |  (end_a,end_b) = (167,3)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba8                   |Instance: gnd:$2151                        
-  top = 4                                  |  (end_a,end_b) = (167,3)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb7                   |Instance: gnd:$2146                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba7                   |Instance: gnd:$2142                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb6                   |Instance: gnd:$2141                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba6                   |Instance: gnd:$2140                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb5                   |Instance: gnd:$2139                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba5                   |Instance: gnd:$2138                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb4                   |Instance: gnd:$2137                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba4                   |Instance: gnd:$2136                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb3                   |Instance: gnd:$2135                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba3                   |Instance: gnd:$2134                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb2                   |Instance: gnd:$2133                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba2                   |Instance: gnd:$2132                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb1                   |Instance: gnd:$2131                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba1                   |Instance: gnd:$2130                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rbb0                   |Instance: gnd:$2129                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_rba0                   |Instance: gnd:$2128                        
-  top = 4                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_v_rvn                    |Instance: gnd:$2127                        
-  top = 3                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_v_rvp                    |Instance: gnd:$2126                        
-  top = 5                                  |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_v_xcn                    |Instance: gnd:$2125                        
-  top = 19                                 |  (end_a,end_b) = (4,4)                    
-  bottom = 3                               |                                           
-                                           |                                           
-Instance: gnd:vco_c_xf2                    |Instance: gnd:$2117                        
-  top = 19                                 |  (end_a,end_b) = (4,4)                    
-  bottom = 3                               |                                           
-                                           |                                           
-Instance: gnd:vco_c_xf1                    |Instance: gnd:$2116                        
-  top = 19                                 |  (end_a,end_b) = (4,4)                    
-  bottom = 3                               |                                           
-                                           |                                           
-Instance: gnd:vco_v_xcp                    |Instance: gnd:$2115                        
-  top = 19                                 |  (end_a,end_b) = (4,4)                    
-  bottom = 5                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xbdumn                 |Instance: gnd:$2114                        
-  top = 483                                |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xbdump                 |Instance: gnd:$2113                        
-  top = 483                                |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb11n                  |Instance: gnd:$2112                        
-  top = 19                                 |  (end_a,end_b) = (4,4)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb11p                  |Instance: gnd:$2145                        
-  top = 19                                 |  (end_a,end_b) = (483,3)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb10n                  |Instance: gnd:$2110                        
-  top = 19                                 |  (end_a,end_b) = (333,4)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb10p                  |Instance: gnd:$2106                        
-  top = 19                                 |  (end_a,end_b) = (333,4)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb9n                   |Instance: gnd:$2109                        
-  top = 19                                 |  (end_a,end_b) = (4,2)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb9p                   |Instance: gnd:$2108                        
-  top = 19                                 |  (end_a,end_b) = (7,3)                    
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb8n                   |Instance: gnd:$2107                        
-  top = 19                                 |  (end_a,end_b) = (333,3)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb8p                   |Instance: gnd:$2105                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb7n                   |Instance: gnd:$2104                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb7p                   |Instance: gnd:$2103                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb6n                   |Instance: gnd:$2101                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb6p                   |Instance: gnd:$2100                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb5n                   |Instance: gnd:$2099                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb5p                   |Instance: gnd:$2095                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb4n                   |Instance: gnd:$2094                        
-  top = 19                                 |  (end_a,end_b) = (333,5)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb4p                   |Instance: gnd:$2102                        
-  top = 19                                 |  (end_a,end_b) = (333,6)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb3n                   |Instance: gnd:$2098                        
-  top = 19                                 |  (end_a,end_b) = (333,6)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_b_xb3p                   |Instance: gnd:$2097                        
-  top = 19                                 |  (end_a,end_b) = (333,6)                  
-  bottom = 4                               |                                           
-                                           |                                           
-Instance: gnd:vco_c_rfx                    |Instance: gnd:$2096                        
-  top = 3                                  |  (end_a,end_b) = (333,6)                  
-  bottom = 483                             |                                           
----------------------------------------------------------------------------------------
-Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Resolving symmetries by net name.
+Netlists match with 20 symmetries with property errors.
+rhigh:vco_b_bbdum vs. rhigh:$2122:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbadum vs. rhigh:$2121:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_c_rfx vs. rhigh:$2145:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba11 vs. rhigh:$2131:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba10 vs. rhigh:$2129:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba9 vs. rhigh:$2127:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba8 vs. rhigh:$2125:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba7 vs. rhigh:$2116:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba6 vs. rhigh:$2114:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba5 vs. rhigh:$2112:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba4 vs. rhigh:$2141:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba3 vs. rhigh:$2139:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb11 vs. rhigh:$2132:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb10 vs. rhigh:$2130:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb9 vs. rhigh:$2128:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb8 vs. rhigh:$2126:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb7 vs. rhigh:$2117:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb6 vs. rhigh:$2115:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb5 vs. rhigh:$2113:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb4 vs. rhigh:$2142:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb3 vs. rhigh:$2140:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba2 vs. rhigh:$2137:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba1 vs. rhigh:$2135:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rba0 vs. rhigh:$2133:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb2 vs. rhigh:$2138:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb1 vs. rhigh:$2136:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vco_b_rbb0 vs. rhigh:$2134:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_conv_rcap vs. rhigh:$2120:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_conv_rcap vs. rhigh:$2156:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_buf_rfn vs. rhigh:$2143:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_buf_rfp vs. rhigh:$2123:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_buf_rfn vs. rhigh:$2148:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_buf_rfp vs. rhigh:$2150:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_buf_rfmn vs. rhigh:$2144:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_buf_rfmp vs. rhigh:$2124:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_conv_rcb vs. rhigh:$2119:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_conv_rcb vs. rhigh:$2157:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_buf_rfmn vs. rhigh:$2147:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_buf_rfmp vs. rhigh:$2149:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:uhf_conv_rcan vs. rhigh:$2118:
+Property ps in circuit2 has no matching property in circuit1
+rhigh:vhf_conv_rcan vs. rhigh:$2158:
+Property ps in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xbdumn vs. cap_rfcmim:$2199:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xbdumn vs. cap_rfcmim:$2199:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xbdump vs. cap_rfcmim:$2198:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xbdump vs. cap_rfcmim:$2198:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_c_xf2 vs. cap_rfcmim:$2213:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_c_xf2 vs. cap_rfcmim:$2213:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_c_xf1 vs. cap_rfcmim:$2208:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_c_xf1 vs. cap_rfcmim:$2208:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_v_xcn vs. cap_rfcmim:$2210:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_v_xcn vs. cap_rfcmim:$2210:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_v_xcp vs. cap_rfcmim:$2209:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_v_xcp vs. cap_rfcmim:$2209:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb11n vs. cap_rfcmim:$2207:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb11n vs. cap_rfcmim:$2207:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb10n vs. cap_rfcmim:$2205:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb10n vs. cap_rfcmim:$2205:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb9n vs. cap_rfcmim:$2203:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb9n vs. cap_rfcmim:$2203:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb8n vs. cap_rfcmim:$2201:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb8n vs. cap_rfcmim:$2201:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb7n vs. cap_rfcmim:$2197:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb7n vs. cap_rfcmim:$2197:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb6n vs. cap_rfcmim:$2195:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb6n vs. cap_rfcmim:$2195:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb5n vs. cap_rfcmim:$2193:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb5n vs. cap_rfcmim:$2193:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb4n vs. cap_rfcmim:$2215:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb4n vs. cap_rfcmim:$2215:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb3n vs. cap_rfcmim:$2212:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb3n vs. cap_rfcmim:$2212:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb11p vs. cap_rfcmim:$2206:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb11p vs. cap_rfcmim:$2206:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb10p vs. cap_rfcmim:$2204:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb10p vs. cap_rfcmim:$2204:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb9p vs. cap_rfcmim:$2202:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb9p vs. cap_rfcmim:$2202:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb8p vs. cap_rfcmim:$2200:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb8p vs. cap_rfcmim:$2200:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb7p vs. cap_rfcmim:$2196:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb7p vs. cap_rfcmim:$2196:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb6p vs. cap_rfcmim:$2194:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb6p vs. cap_rfcmim:$2194:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb5p vs. cap_rfcmim:$2192:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb5p vs. cap_rfcmim:$2192:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb4p vs. cap_rfcmim:$2214:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb4p vs. cap_rfcmim:$2214:
+Property A in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb3p vs. cap_rfcmim:$2211:
+Property P in circuit2 has no matching property in circuit1
+cap_rfcmim:vco_b_xb3p vs. cap_rfcmim:$2211:
+Property A in circuit2 has no matching property in circuit1
 
 Subcircuit pins:
 Circuit 1: synth_island                    |Circuit 2: synth_island                    
 -------------------------------------------|-------------------------------------------
 vout                                       |vout                                       
 en_lodiv                                   |en_lodiv                                   
+hold                                       |hold                                       
+en                                         |en                                         
 vin                                        |vin                                        
 code3                                      |code3                                      
 code4                                      |code4                                      
 vdd                                        |vdd                                        
-vt                                         |(no pin, node is \$246)                    
 x_p2                                       |x_p2                                       
 x_p1                                       |x_p1                                       
 x_p3                                       |x_p3                                       
@@ -1002,41 +291,42 @@ x_r3                                       |x_r3
 x_r1                                       |x_r1                                       
 x_r4                                       |x_r4                                       
 code1                                      |code1                                      
-hold                                       |hold                                       
-en                                         |en                                         
 vbp                                        |vbp                                        
 en_bp                                      |en_bp                                      
 vbp_tail                                   |vbp_tail                                   
-g11                                        |g4 **Mismatch**                            
-g10                                        |g3 **Mismatch**                            
-g9                                         |g2 **Mismatch**                            
-g8                                         |g1 **Mismatch**                            
-g7                                         |g0 **Mismatch**                            
-g6                                         |g11 **Mismatch**                           
-g5                                         |g10 **Mismatch**                           
-g4                                         |g9 **Mismatch**                            
-g3                                         |g8 **Mismatch**                            
-g2                                         |g7 **Mismatch**                            
-g1                                         |g6 **Mismatch**                            
-g0                                         |g5 **Mismatch**                            
+g11                                        |g11                                        
+g10                                        |g10                                        
+g9                                         |g9                                         
+g8                                         |g8                                         
+g7                                         |g7                                         
+g6                                         |g6                                         
+g5                                         |g5                                         
+g3                                         |g3                                         
+g4                                         |g4                                         
+g0                                         |g0                                         
+g1                                         |g1                                         
+g2                                         |g2                                         
 vref                                       |vref                                       
 ct                                         |ct                                         
 vthn                                       |vthn                                       
 en_bpb                                     |en_bpb                                     
 code0                                      |code0                                      
+vt                                         |vt                                         
 nbias                                      |nbias                                      
 code2                                      |code2                                      
 gnd                                        |gnd                                        
-nref0                                      |(no pin, node is \$931)                    
+nref0                                      |nref0                                      
 tail                                       |tail                                       
 rep                                        |rep                                        
 cmp                                        |cmp                                        
-tn                                         |tn                                         
 tp                                         |tp                                         
-(no pin, node is vco_c_fx)                 |nref0                                      
-(no pin, node is vt)                       |vt                                         
+tn                                         |tn                                         
 ---------------------------------------------------------------------------------------
-Cell pin lists for synth_island and synth_island altered to match.
+Cell pin lists are equivalent.
 Device classes synth_island and synth_island are equivalent.
 
-Final result: Top level cell failed pin matching.
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ synth_island

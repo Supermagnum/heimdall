@@ -1,0 +1,47 @@
+# P2.7.8g STOP — netgen pin match + top gate [TOOL/GDS]
+
+## Item
+Commit 8f; confirm M1.b in SVaricap; fix island netgen pin matching;
+unique LVS island then synth_top (dig as cells); full PEX.
+
+## Done this run
+
+| Step | Result | Tag |
+|------|--------|-----|
+| Commit P2.7.8f | `55b7536` | git |
+| decisions.md deltas cleared | recorded; netgen remains a gate | [HAND] |
+| Island M1.b | **3/3** hits in `sv_pair_j` / `SVaricap$1` — SVaricap class covers | [GDS/TOOL] |
+| netgen prep | Ported vco_top/vr_lo X-prefix + `rfcmim→cap_rfcmim` into island `for_netgen` | [TOOL] |
+| Island KLayout+alias | **PASS** | [TOOL] |
+| Island netgen unique | **PASS** (`Circuits match uniquely`) | [TOOL] |
+| Nested pin-only top GDS | `build_synth_top_lvs.py` → `synth_top_lvs.gds` (`l2n0_em`=0) | [GDS] |
+| Rebuild top from 8f island | `build_synth_top.py` + `gen_synth_top.py` (dig as cells in spice) | [GDS/SCH] |
+
+### Why netgen failed before
+Bare `C… sg13_hv_svaricap` / `R… rhigh` lines are 3+ terminal. Netgen’s 2-pin C/R parser took the next token as the **model** → `gnd` and `vco_vgn`/`$1472` appeared as device classes. `vco_vgn` is an **internal** flattened island net (not a missing island pin text).
+
+## Failures
+
+| Check | Result |
+|-------|--------|
+| Island DRC non-density | **FAIL** `M1.b` only (SVaricap — covered) |
+| Top DRC non-density | **FAIL** `M1.b` (SVaricap) + **`V1.a` ×4** on parent `synth_top` (coords ~217.7/2144.8 and ~1107.8/2311.5) |
+| Top KLayout LVS | **FAIL** — flat extract ~21k devices vs hierarchical spice (dig blackboxes); `--run_mode=deep` extract errors / pipe-joined child pins |
+| Top netgen unique | **FAIL** — follows extract/spice structure mismatch |
+| Full PEX | **not run** (top unique LVS open) |
+
+## Decisions needed
+
+1. Top dig-as-cells LVS method: deep extract + stdcell abstracts, or flatten dig devices in the LVS reference to match flat extract?
+2. Fix or waive the four parent `V1.a` hits (dig↔PLL route vias?).
+
+## Found, not done
+
+- Top unique LVS (KLayout + netgen) with a consistent dig-as-cells extract/spice pair.
+- Parent `V1.a` fix.
+- Full Magic PEX of fab `synth_top` after unique PASS.
+- Ask before commit/push of 8g.
+
+## Next run
+
+**P2.7.8h** — close synth_top unique LVS (dig-as-cells extract strategy + `V1.a`), then full PEX.
