@@ -520,7 +520,11 @@ class Asm:
                 ("ampcal_det", "vdd"): (
                     dp["vdd"][0] + 8.0 if "vdd" in dp else det_bb.left - 8.0),
                 ("ampcal_det", "gnd"): x_det_gnd_col,
-                ("vco_core_tank", "gnd"): core_bb.left - 10.0,
+                # West of the bank — a column at core.left−10 ran through
+                # bank_cell_b2 Via3 after the 13.0 µm pack shifted the bank
+                # 1.5 µm west (g2 −13.66 → −15.16) and merged bank_a2|gnd
+                # (unique 144 vs 143, pin match gnd/bank_b2) [TOOL LVS].
+                ("vco_core_tank", "gnd"): x_det_gnd_col,
                 ("vco_bank", "gnd"): bank_bb.right + 3.0,
                 ("vco_var", "gnd"): var_bb.right + 3.0,
             }
@@ -577,6 +581,18 @@ class Asm:
                             vs12, pya.DTrans(pya.DVector(px, py))))
                         c.insert(pya.DCellInstArray(
                             vs12, pya.DTrans(pya.DVector(xc, py))))
+                    elif (block, net) == ("vco_core_tank", "gnd"):
+                        # M2 H at pin Y (above the bank) to the west-of-bank
+                        # column. No parent M1 span; no M3 through the bank.
+                        c.shapes(self.m1).insert(
+                            pya.DBox(px - 0.8, py - 0.8, px + 0.8, py + 0.8))
+                        c.shapes(self.m2).insert(
+                            pya.DBox(px - 1.0, py - 1.0, px + 1.0, py + 1.0))
+                        c.shapes(self.m2).insert(
+                            pya.DBox(min(px, xc) - 1.0, py - 1.0,
+                                     max(px, xc) + 1.0, py + 1.0))
+                        c.insert(pya.DCellInstArray(
+                            vs12, pya.DTrans(pya.DVector(px, py))))
                     else:
                         c.shapes(self.m2).insert(
                             pya.DBox(min(px, xc) - 2.0, py - pad,
@@ -584,7 +600,10 @@ class Asm:
                         c.shapes(self.m2).insert(
                             pya.DBox(px - 3.0, py - pad, px + 3.0, py + pad))
                     if (block, net) not in m2_ready and (
-                            block, net) != ("ampcal_det", "gnd"):
+                            block, net) not in {
+                                ("ampcal_det", "gnd"),
+                                ("vco_core_tank", "gnd"),
+                            }:
                         c.shapes(self.m1).insert(
                             pya.DBox(min(px, xc) - 0.2, py - 0.8,
                                      max(px, xc) + 0.2, py + 0.8))

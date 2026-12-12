@@ -1558,6 +1558,18 @@ rebuilt at cfix **13.0 µm** (MINUS tap to PCell 17.6, 6.5); extract
 still FAIL (pre-existing pin-match class). Die row **6.0871**, margin
 **10.0 %**. SVaricap M1.b / TM1.a Found-not-done unchanged.
 Detail: `analog/lo/layout/p274b/out/summary_stop_p276d_vhf_lo.txt`.
+**Next:** was P2.7.6e (below).
+
+**P2.7.6e LO clean-up (2026-12-12) [GDS/PEX-RC/TOOL/SCH]:** VHF mixer-edge
+stubs redrawn on **M2** (no parent M1; leaf Via12 already in `lo_vhf_top`).
+Equal-L **2.00 µm**, Magic C **0.209 fF**/phase [PEX-RC]. Star GATE=PASS
+(KLayout `Congratulations! Netlists match.`; netgen `Circuits match uniquely`
+458 / 252). `vco_top` unique LVS **PASS**: core-gnd M3 moved west of bank
+(`x_det_gnd_col` −216.3) after the 13.0 µm pack shorted bank_a2|gnd at x=−10
+(144 vs 143, pin match gnd/bank_b2). KLayout unique + netgen unique
+**144=144**, 239 devices. `analog/vco/sch/out/range.json` cfix **126.8** fF
+(13.0 µm trim). SVaricap M1.b / TM1.a Found-not-done unchanged.
+Detail: `analog/lo/layout/p274b/out/summary_stop_p276e_lo_cleanup.txt`.
 **Next:** P2.7.7 integer-boundary coupling.
 
 ### P2.7.7 — Integer-boundary coupling check

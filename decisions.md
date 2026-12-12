@@ -42,6 +42,11 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
 - cfix 13.0 µm / 126.8 fF written to range.json and vco_core.sch. vr_lo placed at (200.000, 713.100), no VCO overlap. Supply star re-placed; DRC, KLayout LVS, netgen and IR (Vmin 1.219 V) pass [GDS / TOOL].
 - VHF LO wrap (3934 µm / phase, ≈ 590 fF / phase [HAND]) not accepted: est. ≈ 1.2 mA extra against ≈ 0.67 mA D7 headroom and the 0.017° VHF phase margin. Shortest VHF LO path that keeps the 676.61 µm tank feed to be found (orientation / mirror or mixer-edge placement), then PEX'd.
 
+## 2026-12-12 — LO clean-up; vco_top LVS
+- VHF LO stubs redrawn on M2, 2.00 µm equal-L, 0.209 fF / phase [PEX-RC]; no parent M1, assembly guard passes.
+- vco_top unique LVS passes (144 = 144): a core-gnd M3 line through bank_cell_b2 shorted bank_a2 to gnd after the 13.0 µm MIM repack; the column moved to x = −216.3 [GDS / TOOL].
+- sch/out/range.json cfix 126.8 fF. The SVaricap M1.b waiver is pending the owner's review of its basis.
+
 ## 2026-12-12 — VHF LO path; mixer edge
 - VHF divider stays R180 with the 676.61 µm tank feed. VHF mixer abuts the west / north face of the VHF divider; RF-south rejected (would need a tank-feed redraw).
 - VHF LO stubs 2.00 µm, 0.251 fF / phase [PEX-RC]; VHF phase 0.983° ≤ 1°, D7 VHF 10.83 mA ≤ 11.5 mA [SCH / PEX-RC].

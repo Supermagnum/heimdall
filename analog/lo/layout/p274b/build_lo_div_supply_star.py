@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""P2.7.6d — star divider domains at the tank-feed LO origins [HAND].
+"""P2.7.6e — star divider domains at the tank-feed LO origins [HAND].
 
 Places vr_lo + lo_uhf_top + lo_vhf_top (VHF R180) at the P2.7.6b chip
 origins. TopMetal2 private spines from the vout hub to each band apron:
 UHF still west, VHF east after R180. VHF 8-phase pins stay on the west
-face (mixer-edge next to the divider); parent metal is a short GAP stub,
-not a 4 mm wrap. Domains meet only at the hub. gnd is not starred from
-vout.
+face (mixer-edge next to the divider); parent metal is a short M2 GAP
+stub (no parent M1; leaf already has Via12 at the face). Domains meet
+only at the hub. gnd is not starred from vout.
 """
 from __future__ import annotations
 
@@ -64,13 +64,13 @@ VCO_BB = (200.0, 1100.0, 828.68, 1835.46)
 VR_GAP = 20.0
 TM_W = 10.0  # TopMetal2 width µm [HAND]
 TM_PITCH = 14.0  # center-center ≥ W + 4 µm
-GAP = 2.0  # parent M1 gap stub ≤ 2.5 µm [assembly_guard]
+GAP = 2.0  # parent M2 gap stub; no parent M1 [leaf method]
 # RSTM2 typ 11 mΩ/sq [DS]; ×1.35 @125 °C [HAND prior]
 RSTM2_125 = 0.011 * 1.35
-# Parent M1 stub width (same 0.40 µm as prior M2 wrap [PDK M1 min 0.16])
+# Parent M2 stub width (PDK M2 min 0.20; same 0.40 as prior wrap)
 MW = 0.40
 HW = 0.5 * MW
-# HAND C' (M1 over substrate). PEX-RC is the sign-off number.
+# HAND C' (M2 over substrate). PEX-RC is the sign-off number.
 C_PRIME_F_PER_UM = 0.15e-15
 
 
@@ -183,6 +183,8 @@ def build():
     m1pin = ly.layer(8, 2)
     m1txt = ly.layer(8, 25)
     m2 = ly.layer(10, 0)
+    m2pin = ly.layer(10, 2)
+    m2txt = ly.layer(10, 25)
     m3 = ly.layer(30, 0)
     m4 = ly.layer(50, 0)
     tm2 = ly.layer(134, 0)
@@ -381,42 +383,50 @@ def build():
         print(f"  route {net}/vhf L={L_v:.1f} µm "
               f"R={L_v / TM_W * RSTM2_125:.3f} Ω", flush=True)
 
-    # VHF 8-phase: short west-face stubs (mixer-edge next to the divider).
-    # After R180 the leaf x_r* pins sit on the west. A 4 mm wrap to a
-    # south row is rejected (P2.7.6c / decisions 2026-12-12).
+    # VHF 8-phase: short west-face M2 stubs (mixer-edge next to the divider).
+    # After R180 the leaf x_r* pins sit on the west with Via12 + M2 already
+    # in the leaf. Parent metal is M2 only (no parent M1) [leaf method].
+    # A 4 mm wrap to a south row is rejected (P2.7.6c / decisions 2026-12-12).
     if len(vhf_phase_child) != len(VHF_PHASES):
         raise RuntimeError(
             f"missing VHF phase pins {sorted(VHF_PHASES)} "
             f"got {sorted(vhf_phase_child)}")
     wrap = []
+    wrap_pins = []
     for name in VHF_PHASES:
         px, py = vhf_phase_child[name]
         x_o = px - GAP
         pts = [(px, py), (x_o, py)]
-        box(m1, x_o, py - HW, px, py + HW, f"{name}_m1", "M1")
-        box(m1, x_o - 0.25, py - 0.25, x_o + 0.25, py + 0.25,
-            f"{name}_m1p", "M1")
+        m2_h(px, py, x_o, f"{name}_m2")
+        box(m2, x_o - 0.25, py - 0.25, x_o + 0.25, py + 0.25,
+            f"{name}_m2p", "M2")
         pname = VHF_FACE[name]
-        parent_pins.append((pname, x_o, py))
+        wrap_pins.append((pname, x_o, py))
         L = manh(pts)
         wrap.append({
             "name": name, "parent": pname, "L_um": round(L, 2),
+            "layer": "M2",
             "child": [round(px, 3), round(py, 3)],
             "pin": [round(x_o, 3), round(py, 3)],
             "C_fF_hand": round(L * C_PRIME_F_PER_UM * 1e15, 2),
         })
-        print(f"  stub {name} L={L:.1f} µm pin=({x_o:.1f},{py:.1f})",
+        print(f"  stub {name} M2 L={L:.1f} µm pin=({x_o:.1f},{py:.1f})",
               flush=True)
     l_max = max(w["L_um"] for w in wrap)
     c_max = max(w["C_fF_hand"] for w in wrap)
-    print(f"  VHF phase stub equal-L {l_max:.1f} µm, "
+    print(f"  VHF phase stub equal-L {l_max:.1f} µm M2, "
           f"HAND C ≈ {c_max:.1f} fF/phase", flush=True)
 
     for name, x, y in parent_pins:
         top.shapes(m1txt).insert(pya.DText(name, pya.DTrans(x, y)))
         top.shapes(m1pin).insert(
             pya.DBox(x - 0.2, y - 0.2, x + 0.2, y + 0.2))
-    print(f"  parent face pins placed: {len(parent_pins)}", flush=True)
+    for name, x, y in wrap_pins:
+        top.shapes(m2txt).insert(pya.DText(name, pya.DTrans(x, y)))
+        top.shapes(m2pin).insert(
+            pya.DBox(x - 0.2, y - 0.2, x + 0.2, y + 0.2))
+    print(f"  parent face pins placed: {len(parent_pins) + len(wrap_pins)} "
+          f"(M2 phases={len(wrap_pins)})", flush=True)
 
     guard.check_top_shapes(top, [(tm2, "TM2"), (m2, "M2"), (m3, "M3")])
     print(f"GUARD PASS children={len(guard.children)} "
@@ -434,17 +444,17 @@ def build():
     rly = pya.Layout()
     rly.dbu = DBU
     rtop = rly.create_cell("vhf_lo_route")
-    rm1 = rly.layer(8, 0)
-    rm1pin = rly.layer(8, 2)
-    rm1txt = rly.layer(8, 25)
+    rm2 = rly.layer(10, 0)
+    rm2pin = rly.layer(10, 2)
+    rm2txt = rly.layer(10, 25)
     for w in wrap:
         px, py = w["child"]
         xo, yo = w["pin"]
-        rtop.shapes(rm1).insert(pya.DBox(xo, py - HW, px, py + HW))
-        rtop.shapes(rm1).insert(
+        rtop.shapes(rm2).insert(pya.DBox(xo, py - HW, px, py + HW))
+        rtop.shapes(rm2).insert(
             pya.DBox(xo - 0.25, py - 0.25, xo + 0.25, py + 0.25))
-        rtop.shapes(rm1txt).insert(pya.DText(w["parent"], pya.DTrans(xo, yo)))
-        rtop.shapes(rm1pin).insert(
+        rtop.shapes(rm2txt).insert(pya.DText(w["parent"], pya.DTrans(xo, yo)))
+        rtop.shapes(rm2pin).insert(
             pya.DBox(xo - 0.2, yo - 0.2, xo + 0.2, yo + 0.2))
     rgds = os.path.join(OUT, "vhf_lo_route.gds")
     rly.write(rgds)

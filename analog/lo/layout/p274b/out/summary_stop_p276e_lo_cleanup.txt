@@ -1,0 +1,94 @@
+# P2.7.6e STOP — LO clean-up (M2 stubs; vco_top unique LVS) [GDS/PEX-RC/TOOL/HAND/SCH]
+
+## VHF LO stubs on M2 (no parent M1)
+
+Leaf method: parent metal is M2/M3 only (`spec/p27-layout-notes.md`).
+`lo_vhf_top` already lands `lo_out` on M2 to x_eq with Via12 + M1 pin.
+Parent `lo_div_supply_star` now draws the GAP stub on **Metal2** from those
+faces. No new leaf Via12. No parent M1 on the phase stubs.
+`assembly_guard` **PASS** (M1_STUB_MAX 2.5 µm).
+
+Keep **R180** at (1568.410, 1571.120). Mixer-edge west of the divider.
+
+| phase | L µm [GDS] | C fF HAND | C fF [PEX-RC] | parent pin |
+|---|---:|---:|---:|---|
+| v_x_r1 | 2.00 | 0.30 | **0.209** | (846.93, 1666.93) |
+| v_x_r2 | 2.00 | 0.30 | **0.209** | (846.93, 1654.93) |
+| v_x_r3 | 2.00 | 0.30 | **0.209** | (846.93, 1642.93) |
+| v_x_r4 | 2.00 | 0.30 | **0.209** | (846.93, 1630.93) |
+| v_x_r1b | 2.00 | 0.30 | **0.209** | (846.93, 1815.62) |
+| v_x_r2b | 2.00 | 0.30 | **0.209** | (846.93, 1898.00) |
+| v_x_r3b | 2.00 | 0.30 | **0.209** | (846.93, 1980.38) |
+| v_x_r4b | 2.00 | 0.30 | **0.209** | (846.93, 2062.76) |
+
+Equal-L **2.00 µm** M2. Parent C_nom **0.209 fF**/phase (0.2087) [PEX-RC]
+(`vhf_lo_route.gds`, Magic extract). Still tiny vs the rejected wrap
+(3934 µm / ~590 fF) and vs 6d M1 **0.251 fF**. Combined C_nom **54.125 fF**,
+|ΔC| **9.015 fF** (leaf). HAND Δφ **0.262°**. P2.7.4d mean+3σ **0.983°**
+PASS. D7 VHF **10.8304 mA** vs ≤ 11.5 PASS. I_extra **0.42 µA**.
+
+## Star prove
+
+`lo_div_supply_star` bbox (114, 374)–(2427, 2219) **4.269 mm²** [GDS].
+Origins unchanged.
+
+| Check | Result |
+|---|---|
+| DRC non-density | **PASS** (`[]`; density only: AFil/GFil/M*.j/M*Fil/TM*.c) |
+| KLayout LVS (SUB→gnd alias) | **PASS** (`Congratulations! Netlists match.`) |
+| netgen unique | **PASS** (458 devices, 252 nets; `Circuits match uniquely.`) |
+| IR Vmin | **1.2191 V** (vhf/vdv) ≥ 1.181 **PASS** (not re-routed) |
+
+GATE=PASS.
+
+## vco_top unique LVS (144 vs 143)
+
+Root cause: after the 13.0 µm cfix pack, bank LL moved 1.5 µm west
+(g2 −13.66 → −15.16). Parent core-gnd M3 at `core.left−10` = x=−10 ran
+through `bank_cell_b2` (bbox x −44.6…38.9). Via/M2 on **bank_a2** sat on
+that column → layout short bank_a2|gnd. Sch still had `Cbank_xb2p tp bank_a2`;
+extract had the MIM on gnd. Net count 144 sch vs 143 lay. Netgen pin-match
+named the absorbed net **gnd/bank_b2** (same class as P2.7.2c). Leaf
+`vco_bank` was clean.
+
+Fix (`p272c/build_assemble.py`): core gnd column to `x_det_gnd_col`
+(bank.left−6 = **−216.3**, same as ampcal_det.gnd). Drop is M2 H at pin Y
+(y≈347, above the bank); no parent M1 span through the bank; no M3 through
+the bank.
+
+Prove `run_drc_lvs.py --cell vco_top`:
+
+| Check | Result |
+|---|---|
+| DRC clean (density waived) | **True**; non-density=`['M1.b']`; `svaricap_M1.b=True` |
+| KLayout unique | **PASS** (`Congratulations! Netlists match.`; Status PASS) |
+| netgen unique | **PASS** (`Circuits match uniquely.`; 239=239 devices, **144=144** nets) |
+
+Property errors remain (mm_ok / combine `ng` / cap_cmim m vs parallel) —
+same class as 6d; unique connectivity is closed.
+
+## range.json
+
+`analog/vco/sch/out/range.json`: **cfix 126.8** fF; note
+`trimmed 2026-12-12 short tank feed: 13.0um rfcmim [SCH/EM]`.
+Matches `analog/vco/step2/out/range.json`.
+
+## Failures
+
+None on the 6e gates. Unique LVS 144 vs 143 is closed.
+
+- netgen property errors on unique match (mm_ok, MOS `ng`, cap_cmim m).
+- Device-param compare still FAIL on those properties; rfcmim 24=24.
+
+## Found, not done
+
+- SVaricap **M1.b** waived at `vco_top` (bare PCell).
+- **TM1.a** at P2.7.6b tank-feed via landings on `synth_island` (not
+  touched this step; not in `vco_top` DRC this run).
+- Mixer not placed; west-face M2 stubs are the parent LO ports.
+- Full synth parent LVS (VCO + star + feed) not run.
+
+## Gate
+
+M2 stubs + PEX C tiny + equal-L **PASS**. `vco_top` KLayout unique +
+netgen unique **PASS**. range.json 126.8. Next: **P2.7.7**.

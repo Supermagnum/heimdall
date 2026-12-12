@@ -1,0 +1,23 @@
+10-Dec-2026 15:40:38 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+10-Dec-2026 15:40:38 | INFO    | Running SG13G2 LVS checks on design /work/analog/lo/layout/p274b/out/lo_div_supply_star.gds on cell lo_div_supply_star
+10-Dec-2026 15:40:40 | ERROR   | KLayout run failed with exit code 1.
+10-Dec-2026 15:40:40 | ERROR   | KLayout stderr: ERROR: In /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs: Redefinition of circuit TSPC_DFF in /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice, line 189 in Netlist::read
+10-Dec-2026 15:40:40 | ERROR   | KLayout stderr: ERROR: RuntimeError: Redefinition of circuit TSPC_DFF in /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice, line 189 in Netlist::read in Executable::execute
+10-Dec-2026 15:40:40 | INFO    | ==============================================================================
+10-Dec-2026 15:40:40 | INFO    | Important Summary
+10-Dec-2026 15:40:40 | INFO    | +------------------+---------------------------------------------------------------------+
+10-Dec-2026 15:40:40 | INFO    | | Status           | PASS                                                                |
+10-Dec-2026 15:40:40 | INFO    | | Mode             | COMPARE                                                             |
+10-Dec-2026 15:40:40 | INFO    | | Outcome          | Comparison mode: completed (no explicit PASS/FAIL signature found). |
+10-Dec-2026 15:40:40 | INFO    | | Layout           | lo_div_supply_star.gds                                              |
+10-Dec-2026 15:40:40 | INFO    | | Top Cell         | lo_div_supply_star                                                  |
+10-Dec-2026 15:40:40 | INFO    | | Results Dir      | /work/analog/lo/layout/p274b/out/lvs_lo_div_supply_star             |
+10-Dec-2026 15:40:40 | INFO    | | Warnings         | 0                                                                   |
+10-Dec-2026 15:40:40 | INFO    | | Errors           | 3                                                                   |
+10-Dec-2026 15:40:40 | INFO    | | Run Time (s)     | 1.945                                                               |
+10-Dec-2026 15:40:40 | INFO    | +------------------+---------------------------------------------------------------------+
+10-Dec-2026 15:40:40 | ERROR   | Key errors:
+10-Dec-2026 15:40:40 | ERROR   |   - KLayout run failed with exit code 1.
+10-Dec-2026 15:40:40 | ERROR   |   - KLayout stderr: ERROR: In /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/sg13g2.lvs: Redefinition of circuit TSPC_DFF in /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice, line 189 in Netlist::read
+10-Dec-2026 15:40:40 | ERROR   |   - KLayout stderr: ERROR: RuntimeError: Redefinition of circuit TSPC_DFF in /work/analog/lo/layout/p274b/out/lo_div_supply_star.spice, line 189 in Netlist::read in Executable::execute
+10-Dec-2026 15:40:40 | INFO    | ==============================================================================
