@@ -38,6 +38,10 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
 - cfix trimmed 14.5 → 13.0 µm (157.7 → 126.8 fF): band margin top 100.9 MHz, bottom 98.8 MHz; VCO PN ss / 85 °C −118.2 dBc/Hz @ 1 MHz (gate ≤ −116) [SCH / EM].
 - Die ≈ 6.087 mm², margin ≈ 10.0 % unchanged.
 
+## 2026-12-12 — Floorplan clean-up after tank-feed shorten
+- cfix 13.0 µm / 126.8 fF written to range.json and vco_core.sch. vr_lo placed at (200.000, 713.100), no VCO overlap. Supply star re-placed; DRC, KLayout LVS, netgen and IR (Vmin 1.219 V) pass [GDS / TOOL].
+- VHF LO wrap (3934 µm / phase, ≈ 590 fF / phase [HAND]) not accepted: est. ≈ 1.2 mA extra against ≈ 0.67 mA D7 headroom and the 0.017° VHF phase margin. Shortest VHF LO path that keeps the 676.61 µm tank feed to be found (orientation / mirror or mixer-edge placement), then PEX'd.
+
 ## 2026-10-17 — Phase 0 review
 
 Approved:

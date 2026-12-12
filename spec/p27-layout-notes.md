@@ -1534,8 +1534,19 @@ margin +2.2 dB vs ≤ −116. Parent bbox 3.757 mm² vs the old placement union
 3.826 mm². Die row stays **6.0871**, margin **10.0 %**. Schematic MIM is
 still 157.7 fF. Detail: `summary_tank_feed_short.txt`,
 `summary_stop_p276b_tank_feed.txt`.
-**Next:** P2.7.7, after the 13.0 µm MIM is accepted. Supply star and the
-VHF LO-pin direction (now facing the VCO) before top assembly.
+**Next:** P2.7.6c floorplan clean-up (supply star, VHF pin facing, vr_lo).
+
+**P2.7.6c floorplan clean-up (2026-12-12) [GDS/TOOL/HAND]:** `vr_lo` at
+**(200.000, 713.100)** south of VCO, west of UHF, 20 µm gap; no overlap.
+`lo_div_supply_star` uses the 6b LO origins (VHF R180, UHF R0). UHF
+apron from the west; VHF apron from the east. IR Vmin **1.2191 V**
+(vhf/vdv) ≥ 1.181 PASS (was 1.2316). DRC non-density PASS; KLayout LVS
+(SUB alias) PASS; netgen uniquely PASS (458 / 252). VHF 8-phase parent
+pins wrap equal-L **3934 µm** to a south row east of UHF (mixer edge);
+HAND C ≈ 590 fF/phase. Die row unchanged **6.0871**, margin **10.0 %**.
+P2.7.6b PSS used clock **16.1 fF**/side (`summary_p276b_tank_feed.txt`).
+Detail: `analog/lo/layout/p274b/out/summary_stop_p276c_floorplan.txt`.
+**Next:** P2.7.7 integer-boundary coupling.
 
 ### P2.7.7 — Integer-boundary coupling check
 **Inputs:** full synth metals; CP and digital aggressors.  

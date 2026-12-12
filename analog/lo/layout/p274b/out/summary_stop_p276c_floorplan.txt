@@ -1,0 +1,85 @@
+# P2.7.6c STOP — floorplan clean-up [GDS/TOOL/HAND]
+
+## Origins (chip µm)
+
+| Cell | Origin | Rot | Bbox |
+|---|---|---:|---|
+| `vco_top` | (419.280, 1115.200) | 0 | (200.00, 1100.00)–(828.68, 1835.46) |
+| `lo_vhf_top` | (1568.410, 1571.120) | 180 | (848.68, 1366.19)–(2341.38, 2133.33) |
+| `lo_uhf_top` | (938.215, 1128.186) | 0 | (848.68, 378.71)–(1191.75, 1354.19) |
+| `vr_lo` | (200.000, 713.100) | 0 | (199.99, 783.12)–(798.91, 1080.00) |
+
+`vr_lo` sits in the pocket south of the VCO, west of UHF, 20 µm gap to
+the VCO bottom. It does not overlap VCO / VHF / UHF.
+
+`synth_island` abutment (200, 379)–(2341, 2133) **3.757 mm²** [GDS]
+(vr_lo is inside that box). `lo_div_supply_star` with west/north/east
+TM2 spines: (114, 374)–(2427, 2363) **4.602 mm²** [GDS] (was 3.594).
+
+## Supply star
+
+UHF west apron still approached from the west. VHF west apron is on the
+east after R180; spines run west of VCO, north of VHF, then down the
+east face. IR Vmin **1.2191 V** (vhf/vdv) vs ≥ 1.181 → **PASS** (was
+1.2316 V). Worst IR_max **36.0 mV**.
+
+| Check | Result |
+|---|---|
+| DRC non-density | **PASS** (density only: AFil/GFil/M*.j/M*Fil/TM*.c) |
+| KLayout LVS (SUB→gnd alias) | **PASS** (Congratulations! Netlists match) |
+| netgen unique | **PASS** (458 devices, 252 nets; Circuits match uniquely) |
+
+## VHF LO phase facing
+
+After R180 the leaf `x_r*` pins sit on the west face at x=848.93 (VCO
+side). Parent equal-L M2/M3 wrap around north then east to a south row
+east of UHF (mixer / RF south):
+
+v_x_r* at x=1211.7…1267.7, y=1364.2…1350.2 (VHF bottom is 1366.19).
+Equal-L **3934.1 µm**, HAND C ≈ **590 fF**/phase (C'=0.15 fF/µm).
+UHF `x_p*` already face south; unchanged.
+
+## Die
+
+Block rows unchanged (VCO 0.4624, divider tops 1.47976, VR_LO 0.1778,
+PLL 0.5303, AFE digital 0.20291, …). Sum **5.29317** + 15 % routing
+**6.0871 mm²**. Margin **10.0 %** of 2.6 × 2.6. Star metal is inside
+the routing line. Cluster with spines 2.31 × 1.99 mm still inside the
+die. No die re-total of block areas.
+
+## P2.7.6b PSS — 16.1 fF/side CML clock load
+
+Quote from `analog/vco/step3/out/summary_p276b_tank_feed.txt`:
+
+> PN ss / 85 °C / code 21 / Vt mid, clock 16.1 fF/side, bank omitted:
+> f = 4.169 GHz, L@1 MHz **−118.8** dBc/Hz, with bank-switch **−118.2**,
+> margin **+2.2 dB** vs ≤ −116.
+
+Same load in `sim/em/lo_routes/out/summary_tank_feed_short.txt`:
+
+> ss / 85 °C / code 21 / Vt mid, tail+var bypass on, bank omitted, clock
+> load 16.1 fF/side.
+
+## Failures
+
+None on the 6c gates (place, overlap, IR, star DRC/LVS/netgen).
+
+`synth_island` DRC (not a unique-LVS cell): density + VCO SVaricap **M1.b**
+(existing waiver) + **TM1.a** at the P2.7.6b tank-feed via landings
+(~913, 1271 / 1412 µm). Not introduced by the vr_lo move.
+
+## Found, not done
+
+- VHF phase wrap HAND C ≈ 590 fF/phase is new mixer-side load; equal-L
+  so ΔC from the wrap is ~0. Mixer not placed. Not Magic-PEX'd.
+- Full synth parent LVS (VCO + star + feed) not run.
+- cfix 13.0 µm / 126.8 fF is written in `range.json` and `vco_core.sch`
+  (commit 5133d2d); VCO layout GDS not yet rebuilt for the MIM.
+
+## Decisions needed
+None for 6c. Flag the 590 fF/phase HAND wrap if P2.7.7 / mixer place
+needs a shorter equal-L path.
+
+## Next
+
+**P2.7.7** integer-boundary coupling check.

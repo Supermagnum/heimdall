@@ -427,3 +427,13 @@ is about 0.0027 mm² and is inside the 15 % routing line. Die total stays
 **6.0871**, margin **10.0 %** of 2.6 × 2.6. The cluster is wider (2.14 mm)
 and shorter (1.75 mm) than the old stack. Detail:
 `sim/em/lo_routes/out/summary_tank_feed_short.txt`.
+
+**P2.7.6c floorplan clean-up (2026-12-12) [GDS/TOOL]:** `vr_lo` moved to
+origin **(200.000, 713.100)** (bbox (200, 783)–(799, 1080)), south of the
+VCO, west of UHF, 20 µm gap — no VCO overlap. LO origins unchanged from
+6b. `lo_div_supply_star` re-placed (VHF R180, east apron; UHF west);
+IR Vmin **1.2191 V** PASS. VHF `x_r*` parent pins wrapped to the south
+face east of UHF (mixer / RF south). Star parent bbox **4.602 mm²**
+(spines). Block rows unchanged; die total stays **6.0871**, margin
+**10.0 %** of 2.6 × 2.6. Detail:
+`analog/lo/layout/p274b/out/summary_stop_p276c_floorplan.txt`.

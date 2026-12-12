@@ -427,20 +427,22 @@ def main():
                   f"({b.right:.2f},{b.top:.2f})")
         raise SystemExit("feed metal shorts child TM1/TM2")
 
-    # vr_lo at the supply-star origin, overlap check only (not placed).
-    vr = pya.Layout()
-    vr.read(VR_GDS)
-    vr_cell = vr.cell("vr_lo") or vr.top_cell()
-    vr_bb0 = vr_cell.bbox().to_dtype(vr.dbu)
-    vr_ox, vr_oy = 50.0, 990.0
-    vr_bb = pya.DBox(vr_ox + vr_bb0.left, vr_oy + vr_bb0.bottom,
-                     vr_ox + vr_bb0.right, vr_oy + vr_bb0.top)
+    # vr_lo in the pocket south of VCO, west of UHF, 20 µm gap [P2.7.6c].
+    vr_id = load_cell(ly, VR_GDS, "vr_lo")
+    vr_bb0 = box_of(ly, vr_id)
+    vr_ox = VCO_LL[0]
+    vr_oy = VCO_LL[1] - 20.0 - vr_bb0.top
+    top.insert(pya.CellInstArray(vr_id, pya.Trans(um(vr_ox), um(vr_oy))))
+    vr_bb = inst_bb(vr_id, pya.Trans(um(vr_ox), um(vr_oy)))
     vr_hits = []
     for name, bb in (("vco", bb_vco), ("vhf", bb_vhf), ("uhf", bb_uhf)):
         if overlaps(vr_bb, bb):
             vr_hits.append(name)
-    print(f"vr_lo bbox ({vr_bb.left:.2f},{vr_bb.bottom:.2f});"
+    print(f"vr_lo origin=({vr_ox:.3f},{vr_oy:.3f}) "
+          f"bbox ({vr_bb.left:.2f},{vr_bb.bottom:.2f});"
           f"({vr_bb.right:.2f},{vr_bb.top:.2f}) overlaps {vr_hits or 'none'}")
+    if vr_hits:
+        raise SystemExit(f"vr_lo overlaps {vr_hits}")
 
     bb = top.bbox().to_dtype(ly.dbu)
     area = bb.width() * bb.height() * 1e-6
@@ -556,11 +558,14 @@ def main():
         "pitch_um": PITCH,
         "bridge_local_x": list(TP_BRIDGE),
         "tracks_local_y": {"tp": TP_Y, "tn": TN_Y},
+        "vr_lo_origin_um": [round(vr_ox, 3), round(vr_oy, 3)],
+        "vr_lo_bbox_um": [vr_bb.left, vr_bb.bottom, vr_bb.right, vr_bb.top],
         "vr_lo_overlaps": vr_hits,
         "ceiling_um": 700.0,
     }
     # JSON-safe bboxes
-    for k in ("vco_bbox_um", "vhf_bbox_um", "uhf_bbox_um", "parent_bbox_um"):
+    for k in ("vco_bbox_um", "vhf_bbox_um", "uhf_bbox_um", "parent_bbox_um",
+              "vr_lo_bbox_um"):
         report[k] = [round(float(v), 3) for v in report[k]]
     for side in ("tp_um", "tn_um"):
         report[side] = {kk: round(vv, 3) for kk, vv in report[side].items()}
@@ -580,14 +585,17 @@ def main():
         f"| cell | origin | rot |\n|---|---|---:|\n",
         f"| vco_top | ({vco_ox:.3f}, {vco_oy:.3f}) | 0 |\n",
         f"| lo_vhf_top | ({vhf_ox:.3f}, {vhf_oy:.3f}) | 180 |\n",
-        f"| lo_uhf_top | ({uhf_ox:.3f}, {uhf_oy:.3f}) | 0 |\n\n",
+        f"| lo_uhf_top | ({uhf_ox:.3f}, {uhf_oy:.3f}) | 0 |\n",
+        f"| vr_lo | ({vr_ox:.3f}, {vr_oy:.3f}) | 0 |\n\n",
         "## Bboxes (chip µm)\n\n",
         f"- vco ({bb_vco.left:.2f},{bb_vco.bottom:.2f})–"
         f"({bb_vco.right:.2f},{bb_vco.top:.2f})\n",
         f"- vhf ({bb_vhf.left:.2f},{bb_vhf.bottom:.2f})–"
         f"({bb_vhf.right:.2f},{bb_vhf.top:.2f})\n",
         f"- uhf ({bb_uhf.left:.2f},{bb_uhf.bottom:.2f})–"
-        f"({bb_uhf.right:.2f},{bb_uhf.top:.2f})\n\n",
+        f"({bb_uhf.right:.2f},{bb_uhf.top:.2f})\n",
+        f"- vr_lo ({vr_bb.left:.2f},{vr_bb.bottom:.2f})–"
+        f"({vr_bb.right:.2f},{vr_bb.top:.2f})\n\n",
         "## Feed centerline (TM1 w=2 µm, pitch=4 µm)\n\n",
         f"| side | trunk | VHF branch | UHF branch | unique |\n",
         f"|---|---:|---:|---:|---:|\n",
@@ -599,7 +607,7 @@ def main():
         f"(south of the track, after the bridge).\n",
         f"tp TM2 bridge local x {TP_BRIDGE[0]:.0f}–{TP_BRIDGE[1]:.0f} "
         f"at y={TP_Y:.0f}, across the tn strap.\n",
-        f"vr_lo at (50, 990) overlaps: {vr_hits or 'none'}.\n",
+        f"vr_lo at ({vr_ox:.1f}, {vr_oy:.1f}) overlaps: {vr_hits or 'none'}.\n",
         f"TM1 short check {a1:.3f} µm², TM2 {a2:.3f} µm² "
         f"(strap joins allowed).\n",
     ]
