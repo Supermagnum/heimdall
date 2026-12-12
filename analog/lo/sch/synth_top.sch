@@ -165,18 +165,23 @@ C {devices/iopin.sym} -200 -6320 0 0 {name=vco_bias[1] lab=vco_bias[1]}
 C {devices/iopin.sym} -200 -6360 0 0 {name=vco_bias[2] lab=vco_bias[2]}
 C {devices/iopin.sym} -200 -6400 0 0 {name=vco_bias[3] lab=vco_bias[3]}
 C {devices/iopin.sym} -200 -6440 0 0 {name=vco_bias[4] lab=vco_bias[4]}
-C {devices/iopin.sym} -200 -6480 0 0 {name=fin lab=fin}
-C {devices/iopin.sym} -200 -6520 0 0 {name=modin lab=modin}
-C {devices/iopin.sym} -200 -6560 0 0 {name=p lab=p}
-C {devices/iopin.sym} -200 -6600 0 0 {name=fo lab=fo}
-C {devices/iopin.sym} -200 -6640 0 0 {name=modout lab=modout}
-C {devices/iopin.sym} -200 -6680 0 0 {name=f1 lab=f1}
-C {devices/iopin.sym} -200 -6720 0 0 {name=q0 lab=q0}
-C {devices/iopin.sym} -200 -6760 0 0 {name=q1 lab=q1}
-C {devices/iopin.sym} -200 -6800 0 0 {name=q2 lab=q2}
-C {devices/iopin.sym} -200 -6840 0 0 {name=div8 lab=div8}
+C {devices/iopin.sym} -200 -6480 0 0 {name=mmd0_fin lab=mmd0_fin}
+C {devices/iopin.sym} -200 -6520 0 0 {name=mmd0_modin lab=mmd0_modin}
+C {devices/iopin.sym} -200 -6560 0 0 {name=mmd0_p lab=mmd0_p}
+C {devices/iopin.sym} -200 -6600 0 0 {name=mmd0_fo lab=mmd0_fo}
+C {devices/iopin.sym} -200 -6640 0 0 {name=mmd0_modout lab=mmd0_modout}
+C {devices/iopin.sym} -200 -6680 0 0 {name=mmd1_fin lab=mmd1_fin}
+C {devices/iopin.sym} -200 -6720 0 0 {name=mmd1_modin lab=mmd1_modin}
+C {devices/iopin.sym} -200 -6760 0 0 {name=mmd1_p lab=mmd1_p}
+C {devices/iopin.sym} -200 -6800 0 0 {name=mmd1_fo lab=mmd1_fo}
+C {devices/iopin.sym} -200 -6840 0 0 {name=mmd1_modout lab=mmd1_modout}
+C {devices/iopin.sym} -200 -6880 0 0 {name=f1 lab=f1}
+C {devices/iopin.sym} -200 -6920 0 0 {name=q0 lab=q0}
+C {devices/iopin.sym} -200 -6960 0 0 {name=q1 lab=q1}
+C {devices/iopin.sym} -200 -7000 0 0 {name=q2 lab=q2}
+C {devices/iopin.sym} -200 -7040 0 0 {name=div8 lab=div8}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.8i synth_top (island + dig on VR_DIG)}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=P2.7.8k synth_top (MMD path names; dig on VR_DIG)}
 C {synth_island.sym} -600 0 0 0 {name=xisland
 vdd=vdd
 gnd=gnd
@@ -694,47 +699,47 @@ C {devices/lab_pin.sym} 500 356 0 0 {name=l_xdig_vco_bias[3] lab=vco_bias[3]}
 N 500 364 520 364 {}
 C {devices/lab_pin.sym} 500 364 0 0 {name=l_xdig_vco_bias[4] lab=vco_bias[4]}
 C {pll_mmd23.sym} 200 400 0 0 {name=xmmd0
-fin=fin
-modin=modin
-p=p
-fo=fo
-modout=modout
+fin=mmd0_fin
+modin=mmd0_modin
+p=mmd0_p
+fo=mmd0_fo
+modout=mmd0_modout
 vdd=vdd
 gnd=gnd
 }
 N 100 376 120 376 {}
-C {devices/lab_pin.sym} 100 376 0 0 {name=l_xmmd0_fin lab=fin}
+C {devices/lab_pin.sym} 100 376 0 0 {name=l_xmmd0_fin lab=mmd0_fin}
 N 100 384 120 384 {}
-C {devices/lab_pin.sym} 100 384 0 0 {name=l_xmmd0_modin lab=modin}
+C {devices/lab_pin.sym} 100 384 0 0 {name=l_xmmd0_modin lab=mmd0_modin}
 N 100 392 120 392 {}
-C {devices/lab_pin.sym} 100 392 0 0 {name=l_xmmd0_p lab=p}
+C {devices/lab_pin.sym} 100 392 0 0 {name=l_xmmd0_p lab=mmd0_p}
 N 100 400 120 400 {}
-C {devices/lab_pin.sym} 100 400 0 0 {name=l_xmmd0_fo lab=fo}
+C {devices/lab_pin.sym} 100 400 0 0 {name=l_xmmd0_fo lab=mmd0_fo}
 N 100 408 120 408 {}
-C {devices/lab_pin.sym} 100 408 0 0 {name=l_xmmd0_modout lab=modout}
+C {devices/lab_pin.sym} 100 408 0 0 {name=l_xmmd0_modout lab=mmd0_modout}
 N 100 416 120 416 {}
 C {devices/lab_pin.sym} 100 416 0 0 {name=l_xmmd0_vdd lab=vdd}
 N 100 424 120 424 {}
 C {devices/lab_pin.sym} 100 424 0 0 {name=l_xmmd0_gnd lab=gnd}
 C {pll_mmd23.sym} 400 400 0 0 {name=xmmd1
-fin=fin
-modin=modin
-p=p
-fo=fo
-modout=modout
+fin=mmd1_fin
+modin=mmd1_modin
+p=mmd1_p
+fo=mmd1_fo
+modout=mmd1_modout
 vdd=vdd
 gnd=gnd
 }
 N 300 376 320 376 {}
-C {devices/lab_pin.sym} 300 376 0 0 {name=l_xmmd1_fin lab=fin}
+C {devices/lab_pin.sym} 300 376 0 0 {name=l_xmmd1_fin lab=mmd1_fin}
 N 300 384 320 384 {}
-C {devices/lab_pin.sym} 300 384 0 0 {name=l_xmmd1_modin lab=modin}
+C {devices/lab_pin.sym} 300 384 0 0 {name=l_xmmd1_modin lab=mmd1_modin}
 N 300 392 320 392 {}
-C {devices/lab_pin.sym} 300 392 0 0 {name=l_xmmd1_p lab=p}
+C {devices/lab_pin.sym} 300 392 0 0 {name=l_xmmd1_p lab=mmd1_p}
 N 300 400 320 400 {}
-C {devices/lab_pin.sym} 300 400 0 0 {name=l_xmmd1_fo lab=fo}
+C {devices/lab_pin.sym} 300 400 0 0 {name=l_xmmd1_fo lab=mmd1_fo}
 N 300 408 320 408 {}
-C {devices/lab_pin.sym} 300 408 0 0 {name=l_xmmd1_modout lab=modout}
+C {devices/lab_pin.sym} 300 408 0 0 {name=l_xmmd1_modout lab=mmd1_modout}
 N 300 416 320 416 {}
 C {devices/lab_pin.sym} 300 416 0 0 {name=l_xmmd1_vdd lab=vdd}
 N 300 424 320 424 {}
@@ -770,6 +775,7 @@ N 500 432 520 432 {}
 C {devices/lab_pin.sym} 500 432 0 0 {name=l_xrip_gnd lab=gnd}
 C {devices/code.sym} 0 0 0 0 {name=ties
 only_toplevel=false
-value="* dig↔PLL signals: hold/up/dn by name; dig.div_out → pll.div0
+value="* dig↔PLL: hold/up/dn by name; dig.div_out → div0 (sch naming)
+* MMD locals: mmd0_* / mmd1_* instance paths (no flat name collide)
 * dig VPWR/VGND → VR_DIG / gnd_dig (not island vdd/gnd)"
 }

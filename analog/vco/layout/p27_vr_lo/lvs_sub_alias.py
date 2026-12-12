@@ -17,28 +17,20 @@ from __future__ import annotations
 import re
 
 
-def _alias_tok(p: str, *, dig_gnd: bool = False, nw_vdd: bool = False) -> str:
+def _alias_tok(p: str, *, dig_gnd: bool = False) -> str:
     # Pipe names from extract soft-connect (gnd|gnd_dig|SUB$1 → gnd).
     if "|" in p:
         parts = p.split("|")
-        mapped = [_alias_tok(x, dig_gnd=dig_gnd, nw_vdd=nw_vdd) for x in parts]
+        mapped = [_alias_tok(x, dig_gnd=dig_gnd) for x in parts]
         if len(set(mapped)) == 1:
             return mapped[0]
         if "gnd" in mapped:
             return "gnd"
-        if "vdd" in mapped:
-            return "vdd"
-        # dig.div_out and pll.div0 are one net in the sch [P2.7.8i].
-        if set(mapped) <= {"div0", "div_out"}:
-            return "div0"
         return "|".join(dict.fromkeys(mapped))
     if re.fullmatch(r"SUB(?:\$\d+)?", p):
         return "gnd"
     if dig_gnd and p == "gnd_dig":
         return "gnd"
-    # moscap_p bulk extracts as NW; nwell taps tie it to vdd [TOOL].
-    if nw_vdd and p == "NW":
-        return "vdd"
     return p
 
 
@@ -111,10 +103,10 @@ def alias_sub_to_gnd(txt: str) -> str:
 
 
 def alias_sub_and_gnd_dig_to_gnd(txt: str) -> str:
-    """SUB → gnd, gnd_dig → gnd, NW → vdd, div0|div_out → div0.
+    """SUB → gnd and gnd_dig → gnd (substrate equate) [ground domains].
 
-    Substrate / nwell tap equates for synth_top [ground domains]. Metal
-    nets stay separate in GDS; metal-only gnd↔gnd_dig check must pass.
+    NW → vdd is NOT applied globally (each nwell is its own island)
+    [decisions 2026-12-12 LVS equates]. div0/div_out is one sch net, not
+    an equate. Metal-only gnd↔gnd_dig check must pass.
     """
-    return _rewrite_subckts(
-        txt, lambda p: _alias_tok(p, dig_gnd=True, nw_vdd=True))
+    return _rewrite_subckts(txt, lambda p: _alias_tok(p, dig_gnd=True))

@@ -3,7 +3,10 @@
 
 Instances: synth_island (design intent) + pll_analog_top + pll_dig_slow +
 pll_mmd23×2 + pll_bandcal_rip.
-Dig↔PLL ties: hold, up, dn shared by name; dig.div_out → pll.div0.
+Dig↔PLL ties: hold, up, dn shared by name; dig.div_out → pll.div0
+(one net by sch naming, not an LVS equate) [decisions 2026-12-12 LVS equates].
+MMD×2 local pins use instance-path names (mmd0_fin …) so flat LVS does not
+collide leaf nets [decisions 2026-12-12 LVS equates].
 
 pll_dig_slow is flattened to devices via IHP sg13g2_stdcell.spice so the
 reference matches a flat layout extract [decisions 2026-12-12 top LVS method].
@@ -165,13 +168,28 @@ def main() -> int:
                 m[p] = p
         return m
 
-    top_ports = []
-    for ports, nmap in (
-        (isl_p, netmap_analog), (pll_p, netmap_analog),
-        (dig_p, netmap_dig), (mmd_p, netmap_analog), (rip_p, netmap_analog),
-    ):
+    def netmap_mmd(ports, prefix: str):
+        """Instance-path names for MMD locals; vdd/gnd stay shared."""
+        m = {}
         for p in ports:
-            n = nmap(ports)[p]
+            if p in ("vdd", "VPWR"):
+                m[p] = "vdd"
+            elif p in ("gnd", "VGND", "0"):
+                m[p] = "gnd"
+            else:
+                m[p] = f"{prefix}_{p}"
+        return m
+
+    mmd0_map = netmap_mmd(mmd_p, "mmd0")
+    mmd1_map = netmap_mmd(mmd_p, "mmd1")
+    isl_map = netmap_analog(isl_p)
+    pll_map = netmap_analog(pll_p)
+    dig_map = netmap_dig(dig_p)
+    rip_map = netmap_analog(rip_p)
+
+    top_ports = []
+    for nmap in (isl_map, pll_map, dig_map, mmd0_map, mmd1_map, rip_map):
+        for n in nmap.values():
             if n not in top_ports and n not in (
                     "gnd", "vdd", "VR_DIG", "gnd_dig"):
                 top_ports.append(n)
@@ -191,31 +209,27 @@ def main() -> int:
     sch = Sch("synth_top", os.path.join(HERE, "synth_top.sch"))
     for p in top_ports:
         sch.iopin(p)
-    sch.title("P2.7.8i synth_top (island + dig on VR_DIG)")
-    sch.subckt_inst("synth_island.sym", "xisland", netmap_analog(isl_p),
-                    x=-600, y=0)
-    sch.subckt_inst("synth_pll_analog_top.sym", "xpll", netmap_analog(pll_p),
-                    x=200, y=0)
-    sch.subckt_inst("synth_pll_dig_slow.sym", "xdig", netmap_dig(dig_p),
-                    x=600, y=0)
-    sch.subckt_inst("pll_mmd23.sym", "xmmd0", netmap_analog(mmd_p),
-                    x=200, y=400)
-    sch.subckt_inst("pll_mmd23.sym", "xmmd1", netmap_analog(mmd_p),
-                    x=400, y=400)
-    sch.subckt_inst("pll_bandcal_rip.sym", "xrip", netmap_analog(rip_p),
-                    x=600, y=400)
+    sch.title("P2.7.8k synth_top (MMD path names; dig on VR_DIG)")
+    sch.subckt_inst("synth_island.sym", "xisland", isl_map, x=-600, y=0)
+    sch.subckt_inst("synth_pll_analog_top.sym", "xpll", pll_map, x=200, y=0)
+    sch.subckt_inst("synth_pll_dig_slow.sym", "xdig", dig_map, x=600, y=0)
+    sch.subckt_inst("pll_mmd23.sym", "xmmd0", mmd0_map, x=200, y=400)
+    sch.subckt_inst("pll_mmd23.sym", "xmmd1", mmd1_map, x=400, y=400)
+    sch.subckt_inst("pll_bandcal_rip.sym", "xrip", rip_map, x=600, y=400)
     sch.code_block(
         "ties",
-        "* dig↔PLL signals: hold/up/dn by name; dig.div_out → pll.div0\n"
+        "* dig↔PLL: hold/up/dn by name; dig.div_out → div0 (sch naming)\n"
+        "* MMD locals: mmd0_* / mmd1_* instance paths (no flat name collide)\n"
         "* dig VPWR/VGND → VR_DIG / gnd_dig (not island vdd/gnd)")
     sch.write()
     write_sym(os.path.join(HERE, "synth_top.sym"), "synth_top", top_ports)
 
     lines = [
-        "* P2.7.8i synth_top LVS reference [SCH]\n",
+        "* P2.7.8k synth_top LVS reference [SCH]\n",
         "* Inlined: synth_island, pll_analog_top, pll_dig_slow,\n",
         "* pll_mmd23×2, pll_bandcal_rip (deduped .subckt names).\n",
         "* Dig supply: VPWR→VR_DIG, VGND→gnd_dig [decisions 2026-12-12].\n",
+        "* MMD locals: instance-path nets [decisions 2026-12-12 LVS equates].\n",
     ]
     seen_sub = set()
 
@@ -260,12 +274,12 @@ def main() -> int:
     def xline(inst, cell, ports, nmap):
         return f"X{inst} {' '.join(nmap[p] for p in ports)} {cell}\n"
 
-    lines.append(xline("island", "synth_island", isl_p, netmap_analog(isl_p)))
-    lines.append(xline("pll", "pll_analog_top", pll_p, netmap_analog(pll_p)))
-    lines.append(xline("dig", "pll_dig_slow", dig_p, netmap_dig(dig_p)))
-    lines.append(xline("mmd0", "pll_mmd23", mmd_p, netmap_analog(mmd_p)))
-    lines.append(xline("mmd1", "pll_mmd23", mmd_p, netmap_analog(mmd_p)))
-    lines.append(xline("rip", "pll_bandcal_rip", rip_p, netmap_analog(rip_p)))
+    lines.append(xline("island", "synth_island", isl_p, isl_map))
+    lines.append(xline("pll", "pll_analog_top", pll_p, pll_map))
+    lines.append(xline("dig", "pll_dig_slow", dig_p, dig_map))
+    lines.append(xline("mmd0", "pll_mmd23", mmd_p, mmd0_map))
+    lines.append(xline("mmd1", "pll_mmd23", mmd_p, mmd1_map))
+    lines.append(xline("rip", "pll_bandcal_rip", rip_p, rip_map))
     lines.append(".ends\n")
 
     sp = os.path.join(OUT, "synth_top.spice")
@@ -273,17 +287,18 @@ def main() -> int:
     shutil.copy2(sp, os.path.join(LO_OUT, "synth_top.spice"))
 
     summary = (
-        "# P2.7.8i synth_top schematic [SCH]\n\n"
+        "# P2.7.8k synth_top schematic [SCH]\n\n"
         f"Wrote `{os.path.relpath(sch.path, REPO)}`, "
         f"`synth_top.sym`, `{os.path.relpath(sp, REPO)}`.\n\n"
         f"| child | ports |\n|---|---:|\n"
         f"| synth_island | {len(isl_p)} |\n"
         f"| pll_analog_top | {len(pll_p)} |\n"
         f"| pll_dig_slow (flat devices) | {len(dig_p)} |\n"
-        f"| pll_mmd23 | {len(mmd_p)} |\n"
+        f"| pll_mmd23 ×2 (path-named locals) | {len(mmd_p)} |\n"
         f"| pll_bandcal_rip | {len(rip_p)} |\n"
         f"| synth_top | {len(top_ports)} |\n\n"
-        "Ties: hold/up/dn shared; dig.div_out → div0.\n"
+        "Ties: hold/up/dn shared; dig.div_out → div0 (sch naming).\n"
+        "MMD locals: mmd0_* / mmd1_* (no flat name collision).\n"
         "Dig supply: VPWR→VR_DIG, VGND→gnd_dig (not island vdd/gnd).\n"
         "Dig LVS ref: flattened through IHP sg13g2_stdcell.spice "
         "[decisions 2026-12-12].\n"

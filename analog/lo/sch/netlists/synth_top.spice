@@ -1,7 +1,8 @@
-* P2.7.8i synth_top LVS reference [SCH]
+* P2.7.8k synth_top LVS reference [SCH]
 * Inlined: synth_island, pll_analog_top, pll_dig_slow,
 * pll_mmd23×2, pll_bandcal_rip (deduped .subckt names).
 * Dig supply: VPWR→VR_DIG, VGND→gnd_dig [decisions 2026-12-12].
+* MMD locals: instance-path nets [decisions 2026-12-12 LVS equates].
 
 * ---- begin synth_island from synth_island.spice ----
 * P2.7.8d synth_island LVS reference — flat devices [SCH]
@@ -25118,11 +25119,11 @@ Xd__3224__N0 d__3236_/B d__3309_/Q d__3224__net2 VGND sg13_lv_nmos w=740.00n l=1
 .ends
 * ---- end pll_dig_slow ----
 
-.subckt synth_top vdd gnd VR_DIG gnd_dig tp tn ct vt vbp vbp_tail cmp tail hold rep en vthn g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 code0 code1 code2 code3 code4 nbias en_lodiv vref x_r1 x_r2 x_r3 x_r4 x_r1b x_r2b x_r3b x_r4b vout x_p0 x_p1 x_p2 x_p3 vin nref0 en_bp en_bpb div0 dn ibn_db ibn_ra ibp_db ibp_ra inp iout porb ref0 strobe sw1 sw2 sw3 thi tlo up vhi vhi_out vlo vlo_out vtune amp_high amp_manual band[0] band[1] band[2] band[3] band[4] band[5] band[6] band[7] cal_busy clk_cal clk_sd clk_su clr cnt[0] cnt[10] cnt[11] cnt[12] cnt[13] cnt[14] cnt[15] cnt[1] cnt[2] cnt[3] cnt[4] cnt[5] cnt[6] cnt[7] cnt[8] cnt[9] div_clk done en_dither en_lock en_mash f2 fail gate load lock lodiv_ramp_done mc n_frac[0] n_frac[10] n_frac[11] n_frac[12] n_frac[13] n_frac[14] n_frac[15] n_frac[16] n_frac[17] n_frac[18] n_frac[19] n_frac[1] n_frac[20] n_frac[21] n_frac[22] n_frac[23] n_frac[2] n_frac[3] n_frac[4] n_frac[5] n_frac[6] n_frac[7] n_frac[8] n_frac[9] n_int[0] n_int[1] n_int[2] n_int[3] n_int[4] n_int[5] n_int[6] n_int[7] p3 rst_n run sdm_busy start target_nr vco_bias[0] vco_bias[1] vco_bias[2] vco_bias[3] vco_bias[4] fin modin p fo modout f1 q0 q1 q2 div8
+.subckt synth_top vdd gnd VR_DIG gnd_dig tp tn ct vt vbp vbp_tail cmp tail hold rep en vthn g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 code0 code1 code2 code3 code4 nbias en_lodiv vref x_r1 x_r2 x_r3 x_r4 x_r1b x_r2b x_r3b x_r4b vout x_p0 x_p1 x_p2 x_p3 vin nref0 en_bp en_bpb div0 dn ibn_db ibn_ra ibp_db ibp_ra inp iout porb ref0 strobe sw1 sw2 sw3 thi tlo up vhi vhi_out vlo vlo_out vtune amp_high amp_manual band[0] band[1] band[2] band[3] band[4] band[5] band[6] band[7] cal_busy clk_cal clk_sd clk_su clr cnt[0] cnt[10] cnt[11] cnt[12] cnt[13] cnt[14] cnt[15] cnt[1] cnt[2] cnt[3] cnt[4] cnt[5] cnt[6] cnt[7] cnt[8] cnt[9] div_clk done en_dither en_lock en_mash f2 fail gate load lock lodiv_ramp_done mc n_frac[0] n_frac[10] n_frac[11] n_frac[12] n_frac[13] n_frac[14] n_frac[15] n_frac[16] n_frac[17] n_frac[18] n_frac[19] n_frac[1] n_frac[20] n_frac[21] n_frac[22] n_frac[23] n_frac[2] n_frac[3] n_frac[4] n_frac[5] n_frac[6] n_frac[7] n_frac[8] n_frac[9] n_int[0] n_int[1] n_int[2] n_int[3] n_int[4] n_int[5] n_int[6] n_int[7] p3 rst_n run sdm_busy start target_nr vco_bias[0] vco_bias[1] vco_bias[2] vco_bias[3] vco_bias[4] mmd0_fin mmd0_modin mmd0_p mmd0_fo mmd0_modout mmd1_fin mmd1_modin mmd1_p mmd1_fo mmd1_modout f1 q0 q1 q2 div8
 Xisland vdd gnd tp tn ct vt vbp vbp_tail cmp tail hold rep en vthn g0 g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 code0 code1 code2 code3 code4 nbias en_lodiv vref x_r1 x_r2 x_r3 x_r4 x_r1b x_r2b x_r3b x_r4b vout x_p0 x_p1 x_p2 x_p3 vin nref0 en_bp en_bpb synth_island
 Xpll div0 dn gnd hold ibn_db ibn_ra ibp_db ibp_ra inp iout nbias porb ref0 strobe sw1 sw2 sw3 thi tlo up vdd vhi vhi_out vlo vlo_out vref vtune pll_analog_top
 Xdig gnd_dig VR_DIG amp_high amp_manual band[0] band[1] band[2] band[3] band[4] band[5] band[6] band[7] cal_busy clk_cal clk_sd clk_su clr cnt[0] cnt[10] cnt[11] cnt[12] cnt[13] cnt[14] cnt[15] cnt[1] cnt[2] cnt[3] cnt[4] cnt[5] cnt[6] cnt[7] cnt[8] cnt[9] div_clk div0 dn done en_dither en_lock en_mash f2 fail gate hold load lock lodiv_ramp_done mc n_frac[0] n_frac[10] n_frac[11] n_frac[12] n_frac[13] n_frac[14] n_frac[15] n_frac[16] n_frac[17] n_frac[18] n_frac[19] n_frac[1] n_frac[20] n_frac[21] n_frac[22] n_frac[23] n_frac[2] n_frac[3] n_frac[4] n_frac[5] n_frac[6] n_frac[7] n_frac[8] n_frac[9] n_int[0] n_int[1] n_int[2] n_int[3] n_int[4] n_int[5] n_int[6] n_int[7] p3 rst_n run sdm_busy start target_nr up vco_bias[0] vco_bias[1] vco_bias[2] vco_bias[3] vco_bias[4] pll_dig_slow
-Xmmd0 fin modin p fo modout vdd gnd pll_mmd23
-Xmmd1 fin modin p fo modout vdd gnd pll_mmd23
+Xmmd0 mmd0_fin mmd0_modin mmd0_p mmd0_fo mmd0_modout vdd gnd pll_mmd23
+Xmmd1 mmd1_fin mmd1_modin mmd1_p mmd1_fo mmd1_modout vdd gnd pll_mmd23
 Xrip f1 gate clr q0 q1 q2 div8 vdd gnd pll_bandcal_rip
 .ends

@@ -2,6 +2,11 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — moscap_p well taps; island face pins
+- moscap_p nwells had no n+ → vdd tap; earlier pll_lf / pll_analog_top LVS passes relied on a text label on the nwell layer (NW TEXT-63). Real vdd taps to be added in the leaf; pll_lf and pll_analog_top re-proven without text aliases.
+- All leaves audited for net-naming text on well / substrate layers; each found is replaced by real taps.
+- MMD flattening collisions fixed (mmd0_* / mmd1_*). Remaining true nets (vdd, hold, nbias, vref, …) reach the parent through island face-pin escapes; no parent metal over children.
+
 ## 2026-12-12 — synth_top LVS equates
 - Metal-only gnd ↔ gnd_dig check passes (0 µm²); gnd_dig → gnd substrate equate accepted [GDS / TOOL].
 - NW → vdd not accepted as a global alias: each moscap_p nwell must have a real n+ tap on vdd metal and bulk on vdd in the schematic.

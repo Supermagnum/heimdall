@@ -1,0 +1,43 @@
+# P2.7.8k STOP — synth_top fragments / LVS equates [TOOL/GDS]
+
+## Done
+- P2.7.8j committed (`7a00549`); decisions.md "2026-12-12 — synth_top LVS equates" recorded.
+- NW → vdd global alias removed from `lvs_sub_alias.py` (not reintroduced).
+- div0 / div_out: one net by sch naming (`gen_synth_top` maps dig.div_out → div0); dig pin text renamed div_out → div0 in layout; no LVS equate.
+- Metal-only gnd ↔ gnd_dig still **PASS** (0 µm²).
+- MMD×2 collisions fixed: instance-path nets `mmd0_*` / `mmd1_*` in sch + parent pin texts; shared-cell `fin/modin/p/fo/modout` texts cleared.
+
+## Fragment classification (was 14 `$` ports)
+
+| fragment | class | action this run |
+|---|---|---|
+| fin$1, fo$1, modin$1, modout$1, p$1 | collision (mmd0 vs mmd1 locals) | fixed — path names |
+| vdd$1…$4 | true single net | strap deferred |
+| hold$1 | true (island ↔ pll/dig) | strap deferred |
+| gate$1, clr$1 | true (dig → rip) | strap deferred |
+| nbias$1, vref$1 | true (island ↔ pll) | strap deferred |
+
+## moscap_p / NW
+- Sch bulk on vdd: yes (36×).
+- Real n+ tap on vdd metal: **no**. Stripping NW TEXT-63 leaves bulk floating (`$NNNN`); prior top extract "bulk=vdd" was from a stale NW→vdd text alias, not geometry.
+- NW texts kept until leaf taps are drawn in `pll_lf` / moscap_p.
+
+## LVS / PEX
+- Devices: **21306 = 21306** [TOOL]
+- Nets: **10789 vs 10799** (Δ10 = NW + 9 `$` fragments) [TOOL]
+- Extract ports still carrying `$` / NW: `NW, clr$1, gate$1, hold$1, nbias$1, vdd$1…$4, vref$1`
+- KLayout LVS: **FAIL**; netgen unique: **FAIL** (pin matching)
+- Full PEX: **not run** (unique LVS gate)
+
+## Strap attempt (reverted)
+- Parent M2 through island shorts child M2/M3/TM — island↔pll needs face-pin escapes inside synth_island.
+- Dig→rip gate/clr first corridors shorted (`clr|gate`) and dropped ~80 devices; straps disabled for this stop.
+
+## Found, not done
+- Add real nwell→vdd taps on every moscap_p; drop NW TEXT-63; re-prove pll_lf / pll_analog_top.
+- Island north-face pins + internal escapes for vdd / hold / nbias / vref.
+- Short-free parent straps: vdd (pll↔mmd↔rip↔island), hold, gate, clr, nbias, vref.
+- Unique LVS then full PEX.
+
+## Next run
+**P2.7.8l** — moscap_p real vdd taps (leaf); island face-pin escapes; short-free parent straps for the 9 remaining true nets; unique LVS synth_top + full PEX.

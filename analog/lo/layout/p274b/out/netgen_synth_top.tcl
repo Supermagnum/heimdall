@@ -1,0 +1,1 @@
+lvs {/foss/designs/analog/lo/layout/p274b/out/synth_top_netgen.spice synth_top} {/foss/designs/analog/lo/layout/p274b/out/synth_top_extracted_netgen.cir synth_top} /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl /foss/designs/analog/lo/layout/p274b/out/netgen_synth_top.json

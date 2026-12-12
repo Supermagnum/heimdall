@@ -1,4 +1,4 @@
-# P2.7.8i synth_top schematic [SCH]
+# P2.7.8k synth_top schematic [SCH]
 
 Wrote `analog/lo/sch/synth_top.sch`, `synth_top.sym`, `analog/lo/sch/netlists/synth_top.spice`.
 
@@ -7,10 +7,11 @@ Wrote `analog/lo/sch/synth_top.sch`, `synth_top.sym`, `analog/lo/sch/netlists/sy
 | synth_island | 51 |
 | pll_analog_top | 27 |
 | pll_dig_slow (flat devices) | 92 |
-| pll_mmd23 | 7 |
+| pll_mmd23 ×2 (path-named locals) | 7 |
 | pll_bandcal_rip | 9 |
-| synth_top | 171 |
+| synth_top | 176 |
 
-Ties: hold/up/dn shared; dig.div_out → div0.
+Ties: hold/up/dn shared; dig.div_out → div0 (sch naming).
+MMD locals: mmd0_* / mmd1_* (no flat name collision).
 Dig supply: VPWR→VR_DIG, VGND→gnd_dig (not island vdd/gnd).
 Dig LVS ref: flattened through IHP sg13g2_stdcell.spice [decisions 2026-12-12].

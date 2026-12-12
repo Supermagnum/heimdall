@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""P2.7.8c — synthesizer top: island + PLL + dig, parent routing, pin promote.
+"""P2.7.8k — synthesizer top: island + PLL + dig, parent routing, pin promote.
 
 PLL origin (200.000, 2156.330) sits north of VHF (flat DRC). Dig is the
 STA-clean LibreLane GDS. Parent M2/M3 routes dig↔PLL (hold, up, dn,
-div_out→div0). Child pin texts are promoted to synth_top for LVS.
+div_out→div0) and true shared straps (vdd, hold island, gate/clr, nbias,
+vref). MMD local pin texts get instance-path names on the parent so flat
+LVS does not collide leaf nets [decisions 2026-12-12 LVS equates].
 
     python3 build_synth_top.py
 """
@@ -308,9 +310,13 @@ def route_dig_pll(top, ly, dig_bb, dig_pins, dig_ox, dig_oy, pll_faces,
 
 
 def rename_dig_supply_texts(ly, dig_cid):
-    """Rename dig VPWR/VGND pin texts to VR_DIG/gnd_dig on the cell copy."""
+    """Rename dig supply / feedback pin texts on the cell copy.
+
+    VPWR/VGND → VR_DIG/gnd_dig; div_out → div0 (sch naming, not an equate)
+    [decisions 2026-12-12 LVS equates].
+    """
     cell = ly.cell(dig_cid)
-    mapping = {"VPWR": "VR_DIG", "VGND": "gnd_dig"}
+    mapping = {"VPWR": "VR_DIG", "VGND": "gnd_dig", "div_out": "div0"}
     n = 0
     for li in ly.layer_indices():
         info = ly.get_info(li)
@@ -343,6 +349,166 @@ def label_dig_supplies(top, ly, dig_bb, dig_pins, dig_ox, dig_oy):
         py = dig_oy + dig_pins[dig_name][1]
         label_pin(top, ly, top_name, px, py, "TopMetal2")
         labels.append((top_name, px, py, "TopMetal2"))
+    return labels
+
+
+MMD_LOCAL_PINS = ("fin", "modin", "p", "fo", "modout")
+
+
+def clear_cell_pin_texts(cell, ly, names):
+    """Erase datatype-25 texts whose string is in names (shared-cell safe)."""
+    want = set(names)
+    for li in ly.layer_indices():
+        if ly.get_info(li).datatype != 25:
+            continue
+        erase = [sh for sh in cell.shapes(li).each()
+                 if sh.is_text() and sh.text.string in want]
+        for sh in erase:
+            cell.shapes(li).erase(sh)
+
+
+def via1_m2_lift(cell, ly, x, y, pad=0.30):
+    """M1→M2 lift inside a child cell (not synth_top parent Via1).
+
+    IHP Via1 width 0.19 µm; M1/M2 pads enclose for V1.c.
+    """
+    hw = 0.095
+    cell.shapes(ly.layer(19, 0)).insert(
+        pya.DBox(x - hw, y - hw, x + hw, y + hw))
+    for L in (8, 10):
+        cell.shapes(ly.layer(L, 0)).insert(
+            pya.DBox(x - pad, y - pad, x + pad, y + pad))
+
+
+def collect_child_pin_abs(top, ly, cell_name, pin_name):
+    """Absolute (x,y) of pin_name texts whose shape cell matches cell_name."""
+    hits = []
+    for li in ly.layer_indices():
+        if ly.get_info(li).datatype != 25:
+            continue
+        it = top.begin_shapes_rec(li)
+        while not it.at_end():
+            sh = it.shape()
+            if (sh.is_text() and sh.text.string == pin_name
+                    and it.cell().name == cell_name):
+                tr = it.dtrans()
+                pt = tr * pya.DPoint(sh.text.x * ly.dbu, sh.text.y * ly.dbu)
+                hits.append((pt.x, pt.y))
+            it.next()
+    return hits
+
+
+def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb):
+    """Parent M2/M3 straps for nets that are truly one net in the sch.
+
+    Classification [decisions 2026-12-12 LVS equates]:
+      STRAP now (outside island): vdd among pll/mmd/rip; gate; clr
+      PATH-NAME: mmd fin/fo/modin/modout/p
+      DEFER (need island face-pin escapes — parent metal through the
+      island shorts child M2/M3/TM): island↔pll vdd/hold/nbias/vref
+
+    isl_cid retained for API symmetry with the deferred island lifts.
+    """
+    del isl_cid  # island face-pin work is deferred (see docstring)
+    labels = []
+    west_x = min(isl_bb[0] - 10.0, 100.0)
+
+    # --- vdd among PLL + customs only (north of island; no island cross) ---
+    vdd_pll = (187.00, 2778.13)
+    vdd_mmd0 = (1479.52, 2860.39)
+    vdd_mmd1 = (1794.03, 2860.39)
+    vdd_rip = (2728.34, 2921.85)
+    spine_y = 2870.0
+    via2(top, ly, vdd_pll[0], vdd_pll[1])
+    via2(top, ly, vdd_mmd0[0], spine_y)
+    via2(top, ly, vdd_mmd1[0], spine_y)
+    via2(top, ly, vdd_rip[0], spine_y)
+    route_orth(top, ly, "Metal3", [
+        (vdd_pll[0], vdd_pll[1]), (west_x, vdd_pll[1]),
+        (west_x, spine_y), (vdd_rip[0], spine_y),
+    ])
+    route_orth(top, ly, "Metal2", [(vdd_mmd0[0], spine_y), vdd_mmd0])
+    route_orth(top, ly, "Metal2", [(vdd_mmd1[0], spine_y), vdd_mmd1])
+    route_orth(top, ly, "Metal2", [(vdd_rip[0], spine_y), vdd_rip])
+    labels.append(("vdd", vdd_pll[0], vdd_pll[1], "Metal2"))
+
+    # --- gate / clr: dig north → east in dig–mmd gap → rip west face ---
+    # Do NOT go north through mmd0 (sits directly above dig).
+    # Separate east-run Y and west-of-rip X so gate/clr never share metal.
+    gate_rip = (1817.58, 2895.13)
+    clr_rip = (1817.58, 2874.33)
+    gate_land = dig_land(dig_bb, "north", (1230.07, dig_bb[3]))
+    clr_land = dig_land(dig_bb, "north", (1239.67, dig_bb[3]))
+    gap_y_g = dig_bb[3] + 8.0   # ~2520; mmd bottom ~2798
+    gap_y_c = dig_bb[3] + 12.0
+    spine_g = gate_rip[0] - 8.0  # west of rip face
+    spine_c = clr_rip[0] - 12.0
+    route_orth(top, ly, "Metal2", [
+        gate_land, (gate_land[0], gap_y_g),
+        (spine_g, gap_y_g), (spine_g, gate_rip[1]), gate_rip,
+    ])
+    route_orth(top, ly, "Metal2", [
+        clr_land, (clr_land[0], gap_y_c),
+        (spine_c, gap_y_c), (spine_c, clr_rip[1]), clr_rip,
+    ])
+    labels.append(("gate", gate_rip[0], gate_rip[1], "Metal2"))
+    labels.append(("clr", clr_rip[0], clr_rip[1], "Metal2"))
+    return labels
+
+
+def strip_nw_texts(ly):
+    """Remove moscap_p NW TEXT-63 labels so bulk joins vdd by metal.
+
+    Leaf pll_lf used NW + an LVS text-alias. TEXT-63 only special-cases
+    NW/SUB; renaming to vdd left the well floating. With a real n+ tap
+    on vdd metal, deleting NW lets the extractor name the bulk vdd
+    [decisions 2026-12-12 LVS equates].
+    """
+    n = 0
+    for c in ly.each_cell():
+        for li in ly.layer_indices():
+            if ly.get_info(li).layer != 63:
+                continue
+            erase = [sh for sh in c.shapes(li).each()
+                     if sh.is_text() and sh.text.string == "NW"]
+            for sh in erase:
+                c.shapes(li).erase(sh)
+                n += 1
+    return n
+
+
+def label_mmd_instance_paths(top, ly):
+    """Replace shared-cell MMD local texts with parent instance-path labels."""
+    labels = []
+    mmd_cid = None
+    for inst in top.each_inst():
+        if inst.cell.name == "pll_mmd23":
+            mmd_cid = inst.cell.cell_index()
+            break
+    if mmd_cid is None:
+        return labels
+    cell = ly.cell(mmd_cid)
+    local_pins = {}
+    for li in ly.layer_indices():
+        if ly.get_info(li).datatype != 25:
+            continue
+        for sh in cell.shapes(li).each():
+            if sh.is_text() and sh.text.string in MMD_LOCAL_PINS:
+                t = sh.text
+                local_pins[t.string] = (t.trans.disp.x * ly.dbu,
+                                        t.trans.disp.y * ly.dbu)
+    clear_cell_pin_texts(cell, ly, MMD_LOCAL_PINS)
+    insts = [inst for inst in top.each_inst()
+             if inst.cell.name == "pll_mmd23"]
+    insts.sort(key=lambda i: i.dcplx_trans.disp.x)
+    for idx, inst in enumerate(insts):
+        prefix = f"mmd{idx}"
+        tr = inst.dcplx_trans
+        for pin, (lx, ly_) in local_pins.items():
+            pt = tr * pya.DPoint(lx, ly_)
+            name = f"{prefix}_{pin}"
+            label_pin(top, ly, name, pt.x, pt.y, "Metal1")
+            labels.append((name, pt.x, pt.y, "Metal1"))
     return labels
 
 
@@ -495,12 +661,30 @@ def main():
             label_pin(top, ly, net, x, y, metal)
         supply_labels = label_dig_supplies(
             top, ly, dig_bb, dig_pins, dig_ox, dig_oy)
+
+    # MMD instance-path labels + moscap NW→vdd text (no global equate).
+    # Parent straps for true shared nets are classified; island↔pll straps
+    # need face-pin escapes (metal through island shorts). Custom/dig
+    # straps (vdd spine, gate/clr) deferred until short-free corridors
+    # are proven — first strap attempt shorted clr|gate and dropped 80
+    # devices [P2.7.8k / TOOL].
+    strap_labels = []
+    mmd_labels = label_mmd_instance_paths(top, ly)
+    route_labels = list(route_labels) + list(strap_labels) + list(mmd_labels)
+    # NW TEXT-63 left in place: moscap_p nwells have no real n+→vdd metal
+    # tap yet (confirmed by extract bulk floating when NW is stripped).
+    # Leaf tap fix is required before NW texts can go [P2.7.8k finding].
+    print("moscap_p NW texts kept — real vdd taps not yet present; "
+          "straps deferred", flush=True)
+
+    if dig_pins and pll_faces:
         # Gate: no parent M2/M3/Via2 may enter dig interior.
         dig_inner = pya.DBox(
             dig_bb[0] + 0.01, dig_bb[1] + 0.01,
             dig_bb[2] - 0.01, dig_bb[3] - 0.01)
         # Gate: parent metal inside PLL only as short east/west pin stubs
-        # (≤ 150 µm from east face, or ≤ 20 µm from west face).
+        # (≤ 150 µm from east face, or ≤ 40 µm from west face).
+        # Vdd spine also touches the NW PLL vdd pin (near west/north).
         pll_inner = pya.DBox(
             pll_bb[0] + 0.01, pll_bb[1] + 0.01,
             pll_bb[2] - 0.01, pll_bb[3] - 0.01)
@@ -514,9 +698,9 @@ def main():
                 if sh.dbox.overlaps(pll_inner):
                     b = sh.dbox
                     near_east = b.left >= pll_bb[2] - 150.0
-                    # div0 pin tip is ~33 µm inside the west face.
                     near_west = b.right <= pll_bb[0] + 40.0
-                    if not (near_east or near_west):
+                    near_north = b.bottom >= pll_bb[3] - 40.0
+                    if not (near_east or near_west or near_north):
                         raise SystemExit(
                             f"parent {name} deep in PLL: {b}")
 
@@ -530,6 +714,8 @@ def main():
         "tp", "tn", "vdd", "gnd", "lock", "mc",
         "div_clk", "f2", "rst_n", "porb", "ref0", "vtune",
         "hold", "up", "dn", "div0", "VR_DIG", "gnd_dig",
+        "gate", "clr", "f1", "div8", "q0", "q1", "q2",
+        "nbias", "vref",
     }
     # Customs / island extras already in pll_faces or listed above.
     promoted = promote_child_pins(top, ly, keep)
