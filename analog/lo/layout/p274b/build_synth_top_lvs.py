@@ -47,21 +47,22 @@ def main():
             raise SystemExit(
                 f"missing {ISLAND_LVS} — run build_synth_island_lvs.py")
 
-    # Snapshot fab once
+    # Always refresh fab snap from the current build (stale snap would
+    # re-introduce old parent Via1 after a Via2 fix) [P2.7.8h].
     fab_snap_gz = os.path.join(OUT, f"{CELL}_fab.gds.gz")
     fab_snap = os.path.join(OUT, f"{CELL}_fab.gds")
-    if not os.path.isfile(fab_snap_gz):
-        if os.path.isfile(fab_gz):
-            shutil.copy2(fab_gz, fab_snap_gz)
-        else:
-            with open(fab_gds, "rb") as f, gzip.open(fab_snap_gz, "wb") as z:
-                shutil.copyfileobj(f, z)
-    if not os.path.isfile(fab_snap):
-        if os.path.isfile(fab_gds):
-            shutil.copy2(fab_gds, fab_snap)
-        else:
-            with gzip.open(fab_snap_gz, "rb") as z, open(fab_snap, "wb") as f:
-                shutil.copyfileobj(z, f)
+    if os.path.isfile(fab_gz):
+        shutil.copy2(fab_gz, fab_snap_gz)
+    elif os.path.isfile(fab_gds):
+        with open(fab_gds, "rb") as f, gzip.open(fab_snap_gz, "wb") as z:
+            shutil.copyfileobj(f, z)
+    else:
+        raise SystemExit(f"missing {CELL}.gds(.gz)")
+    if os.path.isfile(fab_gds):
+        shutil.copy2(fab_gds, fab_snap)
+    else:
+        with gzip.open(fab_snap_gz, "rb") as z, open(fab_snap, "wb") as f:
+            shutil.copyfileobj(z, f)
 
     ly = pya.Layout()
     ly.dbu = 0.001
@@ -96,6 +97,25 @@ def main():
     for inst in tmp.each_inst():
         isl.insert(pya.CellInstArray(inst.cell_index, inst.trans))
     ly.delete_cell(tmp_cid)
+
+    # Flat extract joins every stdcell pin text that sits on a connected
+    # shape into A|A0|Q|… nets. Strip pin texts inside sg13g2_* cells;
+    # keep texts on pll_dig_slow and other non-stdcell cells [P2.7.8h].
+    n_strip = 0
+    for c in ly.each_cell():
+        if not c.name.startswith("sg13g2_"):
+            continue
+        for li in ly.layer_indexes():
+            info = ly.get_info(li)
+            if info.datatype != 25:
+                continue
+            shapes = c.shapes(li)
+            to_del = [sh for sh in shapes.each() if sh.is_text()]
+            for sh in to_del:
+                shapes.erase(sh)
+                n_strip += 1
+    print(f"stripped {n_strip} stdcell pin texts for flat LVS extract",
+          flush=True)
 
     gds = os.path.join(OUT, f"{CELL}_lvs.gds")
     ly.write(gds)

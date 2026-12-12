@@ -18,9 +18,9 @@ DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j"
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
 # Parent star includes VR_LO moscap SUB bars → gnd [decisions 2026-12-10]
 SUB_ALIAS_CELLS = {"lo_div_supply_star", "synth_island", "synth_top"}
-# Dig-as-cells unique LVS: deep extract keeps sg13g2_* hierarchy
-# [decisions 2026-12-12 synth_top LVS method]
-DEEP_LVS_CELLS = {"synth_top"}
+# Flat extract for synth_top — dig is flattened to devices in the LVS
+# reference via IHP stdcell spice [decisions 2026-12-12 top LVS method].
+DEEP_LVS_CELLS: set[str] = set()
 sys.path.insert(0, os.path.abspath(os.path.join(
     HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo")))
 from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402

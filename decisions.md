@@ -2,6 +2,12 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — synth_top dig landing and supply
+- pll_dig_slow: LibreLane unique LVS passes; flattened into the top LVS reference via IHP stdcell spice. Parent Via1 removed (V1.a cleared).
+- Parent metal does not enter the pll_dig_slow footprint; dig ↔ PLL routes land on the dig boundary pins from outside, on each pin's own layer.
+- pll_dig_slow VPWR / VGND go to VR_DIG and the digital ground return (spec/analog-digital-interface.md §2), not to island vdd / gnd.
+- Top M1.b ×3 covered by the SVaricap decision. The P2.7.8h full PEX is void (LVS not passing); it is re-run after unique LVS passes.
+
 ## 2026-12-12 — synth_island LVS deltas cleared
 - Fab vs LVS island GDS XOR outside l2n0_em: 0 µm². x_r* merges, en_lodiv / nbias opens fixed; nets 389 = 389, devices 697 = 697; KLayout LVS passes [GDS / TOOL].
 - netgen unique LVS remains a gate before top LVS and PEX (no KLayout-only acceptance).

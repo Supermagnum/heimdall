@@ -115,25 +115,31 @@ def expand_devices(path: str, cell: str, port_map: dict[str, str],
             head = parts[0]
             # X instance: recurse
             if head[0] in "xX" and len(parts) >= 3:
-                # Xname n1 n2 ... cell
+                # Xname n1 n2 ... cell [params...]
                 # Find cell name: last token without '='
-                cell_tok = None
                 net_toks = []
+                params: list[str] = []
                 for t in parts[1:]:
                     if "=" in t:
-                        break
-                    cell_tok = t
+                        params.append(t)
+                        continue
+                    if params:
+                        # non-param after params — treat as more params text
+                        params.append(t)
+                        continue
                     net_toks.append(t)
                 if not net_toks:
                     continue
                 child_cell = net_toks[-1]
                 child_nets = net_toks[:-1]
                 if child_cell.upper() not in blocks:
-                    # treat as black-box / unknown — keep as X with mapped nets
+                    # Device model (e.g. sg13_lv_nmos) or unknown cell —
+                    # keep as X with mapped nets and size params.
                     mapped = [mapn(n, pmap, pref) for n in child_nets]
+                    tail = f" {' '.join(params)}" if params else ""
                     out.append(
                         f"{head[0]}{pref}{head[1:]} "
-                        f"{' '.join(mapped)} {child_cell}")
+                        f"{' '.join(mapped)} {child_cell}{tail}")
                     continue
                 child_ports, _ = blocks[child_cell.upper()]
                 if len(child_nets) != len(child_ports):

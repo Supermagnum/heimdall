@@ -43,16 +43,14 @@ import pya  # noqa: E402
 
 DBU = 0.001
 CELL = "synth_top"
-# VHF R180 bbox tops out at y≈2133.3; a PLL NE place at y=1862 overlapped
-# VHF M1/Cnt (flat DRC Cnt.b/M1.b). Sit PLL north of VHF with DIG_GAP clear
-# of the VHF top edge. CP–L2n0 keep-out stays well above 250 µm [GDS].
-VHF_TOP_UM = 2133.330
+# PLL/dig must sit north of the full synth_island bbox (not only VHF).
+# Island top ≈ 2219 µm; placing at VHF_TOP (2133) overlapped island metal
+# and shorted dig↔PLL↔power in flat LVS [P2.7.8h].
 PLL_LOCAL_BOTTOM = -3.0
 DIG_GAP = 20.0
 CUSTOM_GAP = 20.0
-PLL_ORIGIN = (200.000, VHF_TOP_UM + DIG_GAP - PLL_LOCAL_BOTTOM)  # (200, 2156.330)
+PLL_ORIGIN_X = 200.000
 ROUTE_HW = 0.30  # M2/M3 half-width (matches pll_analog_top parent)
-SOUTH_Y = 2145.0  # channel south of PLL+dig for dig↔PLL trunks
 
 
 def um(x):
@@ -151,10 +149,12 @@ def pll_face_pins(ly, pll_cid):
 
 
 def box_metal(top, ly, layer_name, x0, y0, x1, y1, hw=ROUTE_HW):
+    # IHP: M2=10/0, Via2=29/0 (M2↔M3), M3=30/0. Via1=19/0 is
+    # forbidden on the parent (M2/M3 only) [P2.7.8h / GDS].
     layers = {
         "Metal2": ly.layer(10, 0),
         "Metal3": ly.layer(30, 0),
-        "Via2": ly.layer(19, 0),
+        "Via2": ly.layer(29, 0),
     }
     li = layers[layer_name]
     xa, xb = min(x0, x1), max(x0, x1)
@@ -162,9 +162,19 @@ def box_metal(top, ly, layer_name, x0, y0, x1, y1, hw=ROUTE_HW):
     top.shapes(li).insert(pya.DBox(xa - hw, ya - hw, xb + hw, yb + hw))
 
 
-def via2(top, ly, x, y, hw=0.19):
-    li = ly.layer(19, 0)
+def via2(top, ly, x, y, hw=0.095):
+    """Via2 (layer 29) between Metal2 and Metal3 — not Via1 (19).
+
+    IHP V2.a: Via2 width is min=max=0.19 µm → half-width 0.095.
+    """
+    li = ly.layer(29, 0)
     top.shapes(li).insert(pya.DBox(x - hw, y - hw, x + hw, y + hw))
+    # Landing pads so M2 and M3 enclose the via (Vn.c is tiny; keep
+    # ≥ ROUTE_HW metal for manufacturable enclosure).
+    pad = max(ROUTE_HW, hw + 0.05)
+    for L in (10, 30):
+        top.shapes(ly.layer(L, 0)).insert(
+            pya.DBox(x - pad, y - pad, x + pad, y + pad))
 
 
 def label_pin(top, ly, net, x, y, metal="Metal2"):
@@ -180,10 +190,11 @@ def route_orth(top, ly, metal, pts):
         box_metal(top, ly, metal, a[0], a[1], b[0], b[1])
 
 
-def route_dig_pll(top, ly, dig_ox, dig_oy, dig_pins, pll_faces):
+def route_dig_pll(top, ly, dig_ox, dig_oy, dig_pins, pll_faces,
+                  pll_origin, south_y_up, south_y_dn, south_y_div):
     """Draw dig↔PLL parent routes and return list of (net, x, y, metal)."""
     labels = []
-    ox, oy = PLL_ORIGIN
+    ox, oy = pll_origin
 
     def abs_pll(name):
         x, y = pll_faces[name]
@@ -201,35 +212,33 @@ def route_dig_pll(top, ly, dig_ox, dig_oy, dig_pins, pll_faces):
         gap_x = (dh[0] + ph[0]) * 0.5
         route_orth(top, ly, "Metal3", [dh, (gap_x, dh[1])])
         via2(top, ly, gap_x, dh[1])
-        box_metal(top, ly, "Metal2", gap_x, dh[1], gap_x, dh[1])
         route_orth(top, ly, "Metal2", [
             (gap_x, dh[1]), (gap_x, ph[1]), ph,
         ])
         labels.append(("hold", ph[0], ph[1], "Metal2"))
 
-    # ---- up / dn: dig M2 south ↔ PLL east escapes ----
-    for net in ("up", "dn"):
+    # ---- up / dn: dig M2 south ↔ PLL east escapes (separate tracks) ----
+    for net, sy in (("up", south_y_up), ("dn", south_y_dn)):
         if net not in dig_pins or net not in pll_faces:
             continue
         dd = abs_dig(net)
         pp = abs_pll(net)
         route_orth(top, ly, "Metal2", [
-            dd, (dd[0], SOUTH_Y), (pp[0], SOUTH_Y), pp,
+            dd, (dd[0], sy), (pp[0], sy), pp,
         ])
         labels.append((net, pp[0], pp[1], "Metal2"))
 
-    # ---- div_out (dig M3 east) → div0 (PLL) via south channel ----
+    # ---- div_out (dig M3 east) → div0 (PLL) on its own south track ----
     if "div_out" in dig_pins and "div0" in pll_faces:
         dd = abs_dig("div_out")
         pd = abs_pll("div0")
-        # dig east pin → south → west under both → up to div0; M3 then via.
+        sy = south_y_div
+        # dig east → jog → south track → west to div0 column; Via2 → M2 north.
         route_orth(top, ly, "Metal3", [
-            dd, (dd[0] + 6.0, dd[1]), (dd[0] + 6.0, SOUTH_Y),
-            (pd[0], SOUTH_Y),
+            dd, (dd[0] + 6.0, dd[1]), (dd[0] + 6.0, sy), (pd[0], sy),
         ])
-        via2(top, ly, pd[0], SOUTH_Y)
-        box_metal(top, ly, "Metal2", pd[0], SOUTH_Y, pd[0], SOUTH_Y)
-        route_orth(top, ly, "Metal2", [(pd[0], SOUTH_Y), pd])
+        via2(top, ly, pd[0], sy)
+        route_orth(top, ly, "Metal2", [(pd[0], sy), pd])
         labels.append(("div0", pd[0], pd[1], "Metal2"))
         labels.append(("div_out", dd[0], dd[1], "Metal3"))
 
@@ -289,20 +298,29 @@ def main():
 
     island = load_gz(ly, os.path.join(OUT, "synth_island.gds.gz"), "synth_island")
     top.insert(pya.CellInstArray(island, pya.Trans(0, 0)))
+    isl_bb0 = ly.cell(island).bbox().to_dtype(ly.dbu)
+    # Sit PLL/dig north of the full island (clear DIG_GAP).
+    pll_origin_y = isl_bb0.top + DIG_GAP - PLL_LOCAL_BOTTOM
+    pll_origin = (PLL_ORIGIN_X, pll_origin_y)
+    # South-channel tracks just under the PLL/dig bottom edge.
+    south_base = isl_bb0.top + DIG_GAP - 8.0
+    south_y_up = south_base
+    south_y_dn = south_base - 2.0
+    south_y_div = south_base - 4.0
 
     pll = load_gz(ly, os.path.join(PLL_OUT, "pll_analog_top.gds.gz"),
                   "pll_analog_top")
     pll_bb0 = ly.cell(pll).bbox().to_dtype(ly.dbu)
     # Origin is cell (0,0) place; pll local bbox starts at -15.3.
     top.insert(pya.CellInstArray(
-        pll, pya.Trans(um(PLL_ORIGIN[0]), um(PLL_ORIGIN[1]))))
+        pll, pya.Trans(um(pll_origin[0]), um(pll_origin[1]))))
     pll_bb = (
-        PLL_ORIGIN[0] + pll_bb0.left, PLL_ORIGIN[1] + pll_bb0.bottom,
-        PLL_ORIGIN[0] + pll_bb0.right, PLL_ORIGIN[1] + pll_bb0.top,
+        pll_origin[0] + pll_bb0.left, pll_origin[1] + pll_bb0.bottom,
+        pll_origin[0] + pll_bb0.right, pll_origin[1] + pll_bb0.top,
     )
     # CP local from inventory / prior measure.
     cp_local = (426.0, 205.6, 826.8, 532.1)
-    cp_bb = shift(cp_local, *PLL_ORIGIN)
+    cp_bb = shift(cp_local, *pll_origin)
 
     # L2n0 pocket (core-tank north) [GDS/HAND].
     l2_local = (-60.1, 500.0, 127.0, 713.8)
@@ -367,18 +385,23 @@ def main():
     route_labels = []
     if dig_pins and pll_faces:
         route_labels = route_dig_pll(
-            top, ly, dig_ox, dig_oy, dig_pins, pll_faces)
+            top, ly, dig_ox, dig_oy, dig_pins, pll_faces,
+            pll_origin, south_y_up, south_y_dn, south_y_div)
         for net, x, y, metal in route_labels:
             label_pin(top, ly, net, x, y, metal)
 
     # Promote remaining external pins from PLL / island / dig / customs.
+    # Do NOT promote dig VPWR/VGND as top texts — L8 labels on the dig
+    # power mesh were merging VPWR↔VGND↔gnd in flat extract [P2.7.8h].
+    # Sch already maps dig VPWR→vdd / VGND→gnd; island/PLL vdd/gnd texts
+    # remain the top power pins.
     keep = set(pll_faces) | {
-        "tp", "tn", "vdd", "gnd", "VPWR", "VGND", "lock", "mc",
+        "tp", "tn", "vdd", "gnd", "lock", "mc",
         "div_out", "div_clk", "f2", "rst_n", "porb", "ref0", "vtune",
         "hold", "up", "dn", "div0",
     }
     # Dig bus / control ports that stay top-level for LVS pin match.
-    keep |= set(dig_pins)
+    keep |= {p for p in dig_pins if p not in ("VPWR", "VGND", "VDD", "VSS")}
     promoted = promote_child_pins(top, ly, keep)
 
     bb = top.bbox().to_dtype(ly.dbu)
@@ -407,7 +430,10 @@ def main():
         "cell": CELL,
         "bbox_um": [bb.left, bb.bottom, bb.right, bb.top],
         "area_mm2": round(area, 4),
-        "pll_origin_um": list(PLL_ORIGIN),
+        "pll_origin_um": list(pll_origin),
+        "island_bbox_um": [isl_bb0.left, isl_bb0.bottom, isl_bb0.right,
+                           isl_bb0.top],
+        "south_y_um": [south_y_up, south_y_dn, south_y_div],
         "pll_bbox_um": list(pll_bb),
         "cp_bbox_um": list(cp_bb),
         "l2_bbox_um": list(l2_bb),
@@ -441,14 +467,16 @@ def main():
         "## Origins\n\n"
         "| block | origin / note |\n|---|---|\n"
         "| synth_island | (0, 0) nested |\n"
-        f"| pll_analog_top | **{PLL_ORIGIN}** |\n"
+        f"| pll_analog_top | **{pll_origin}** "
+        f"(north of island top {isl_bb0.top:.2f}) |\n"
         f"| pll_dig_slow | ({dig_ox:.3f}, {dig_oy:.3f}) "
         f"{dig_w:.2f}×{dig_h:.2f} µm — {dig_note} |\n"
         f"| custom TSPC | y={custom_y:.3f} east of dig |\n\n"
         "## CP → L2n0 keep-out\n\n"
         f"| gap | **{d_cp_l2:.2f} µm** Euclidean | gate ≥ 250 | {ok} |\n\n"
         "## Dig ↔ PLL parent routing\n\n"
-        f"Nets routed: **{route_nets}** (south channel y={SOUTH_Y:.1f}). "
+        f"Nets routed: **{route_nets}** "
+        f"(south y up/dn/div={south_y_up:.1f}/{south_y_dn:.1f}/{south_y_div:.1f}). "
         f"Pin texts promoted: {len(promoted)} "
         f"(+ {len(route_labels)} route labels).\n\n"
         "## Die tally (leaf-sum §8)\n\n"

@@ -1,23 +1,23 @@
 # P2.7.8c synth_top placement + dig↔PLL routes [GDS/TOOL/HAND]
 
-Cell `synth_top` bbox (113.99,373.96)–(2731.64,2836.10) **6.4450 mm²** [GDS].
+Cell `synth_top` bbox (113.99,373.96)–(2731.64,2922.10) **6.6701 mm²** [GDS].
 
 ## Origins
 
 | block | origin / note |
 |---|---|
 | synth_island | (0, 0) nested |
-| pll_analog_top | **(200.0, 2156.33)** |
-| pll_dig_slow | (1188.310, 2153.330) 253.78×272.50 µm — LibreLane STA-clean GDS (p275a_pll_dig_slow_sta) |
-| custom TSPC | y=2712.430 east of dig |
+| pll_analog_top | **(200.0, 2242.33)** (north of island top 2219.33) |
+| pll_dig_slow | (1188.310, 2239.330) 253.78×272.50 µm — LibreLane STA-clean GDS (p275a_pll_dig_slow_sta) |
+| custom TSPC | y=2798.430 east of dig |
 
 ## CP → L2n0 keep-out
 
-| gap | **538.64 µm** Euclidean | gate ≥ 250 | PASS |
+| gap | **623.85 µm** Euclidean | gate ≥ 250 | PASS |
 
 ## Dig ↔ PLL parent routing
 
-Nets routed: **div0, div_out, dn, hold, up** (south channel y=2145.0). Pin texts promoted: 113 (+ 5 route labels).
+Nets routed: **div0, div_out, dn, hold, up** (south y up/dn/div=2231.3/2229.3/2227.3). Pin texts promoted: 111 (+ 5 route labels).
 
 ## Die tally (leaf-sum §8)
 
@@ -33,4 +33,4 @@ Nets routed: **div0, div_out, dn, hold, up** (south channel y=2145.0). Pin texts
 | +15 % routing | 6.1055 |
 | margin vs 2.6×2.6 | **9.7 %** |
 
-Placed `synth_top` bbox (whitespace incl.) 6.4450 mm² — not used for the die row.
+Placed `synth_top` bbox (whitespace incl.) 6.6701 mm² — not used for the die row.

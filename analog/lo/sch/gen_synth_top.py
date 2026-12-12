@@ -5,6 +5,9 @@ Instances: synth_island (design intent) + pll_analog_top + pll_dig_slow +
 pll_mmd23×2 + pll_bandcal_rip.
 Dig↔PLL ties: hold, up, dn shared by name; dig.div_out → pll.div0.
 
+pll_dig_slow is flattened to devices via IHP sg13g2_stdcell.spice so the
+reference matches a flat layout extract [decisions 2026-12-12 top LVS method].
+
     python3 gen_synth_top.py
 """
 from __future__ import annotations
@@ -13,12 +16,15 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(HERE, "netlists")
 sys.path.insert(0, os.path.join(REPO, "analog", "vco", "sch"))
 from xsch_lib import Sch, write_sym  # noqa: E402
+sys.path.insert(0, HERE)
+from gen_synth_island import expand_devices  # noqa: E402
 
 PLL_OUT = os.path.join(REPO, "analog", "pll", "layout", "p275a", "out")
 LO_OUT = os.path.join(REPO, "analog", "lo", "layout", "p274b", "out")
@@ -27,8 +33,67 @@ PLL_SP = os.path.join(PLL_OUT, "pll_analog_top.spice")
 DIG_SP = os.path.join(
     REPO, "analog", "pll", "layout", "p275a", "digital", "runs",
     "p275a_pll_dig_slow_gds", "final", "spice", "pll_dig_slow.spice")
+# Prefer PDK path inside the container; fall back to a local copy if present.
+STDCELL_SP = os.environ.get(
+    "IHP_STDCELL_SPICE",
+    "/foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice")
 MMD_SP = os.path.join(PLL_OUT, "pll_mmd23.spice")
 RIP_SP = os.path.join(PLL_OUT, "pll_bandcal_rip.spice")
+
+
+def extract_subckt_block(txt: str, name: str) -> str:
+    """Return one .subckt … .ends block (last match) including delimiters."""
+    parts = re.split(r"(?i)(?=\.subckt\s+)", txt)
+    found = None
+    for part in parts:
+        m = re.match(rf"(?i)\.subckt\s+{re.escape(name)}\b", part)
+        if not m:
+            continue
+        lines = []
+        for ln in part.splitlines():
+            lines.append(ln)
+            if ln.strip().lower().startswith(".ends"):
+                break
+        found = "\n".join(lines) + "\n"
+    if found is None:
+        raise SystemExit(f"no .subckt {name} in dig spice")
+    return found
+
+
+def flatten_dig_subckt(dig_path: str, stdcell_path: str,
+                       ports: list[str]) -> str:
+    """Expand pll_dig_slow through IHP stdcell spice to device lines."""
+    if not os.path.exists(stdcell_path):
+        raise SystemExit(f"missing IHP stdcell spice: {stdcell_path}")
+    dig_txt = open(dig_path, errors="ignore").read()
+    dig_body = extract_subckt_block(dig_txt, "pll_dig_slow")
+    std_txt = open(stdcell_path, errors="ignore").read()
+    # Stdcell bodies overwrite empty LibreLane black-box stubs when merged
+    # after dig — expand_devices keeps the last .subckt of each name.
+    with tempfile.NamedTemporaryFile(
+            mode="w", suffix="_dig_flat.spice", delete=False) as tf:
+        tf.write("* merged dig + IHP stdcell for flatten\n")
+        tf.write(dig_body)
+        tf.write("\n")
+        tf.write(std_txt if std_txt.endswith("\n") else std_txt + "\n")
+        merged = tf.name
+    try:
+        port_map = {p: p for p in ports}
+        # VPWR/VGND stay as dig ports; expand keeps port names.
+        devices = expand_devices(merged, "pll_dig_slow", port_map, "d_")
+    finally:
+        try:
+            os.remove(merged)
+        except OSError:
+            pass
+    lines = [
+        f"* pll_dig_slow flattened via {os.path.basename(stdcell_path)}\n",
+        f".subckt pll_dig_slow {' '.join(ports)}\n",
+    ]
+    for ln in devices:
+        lines.append(ln + "\n")
+    lines.append(".ends\n")
+    return "".join(lines)
 
 
 def subckt_ports(path: str, name: str) -> list[str]:
@@ -150,8 +215,7 @@ def main() -> int:
 
     for path, label in (
         (ISLAND_SP, "synth_island"), (PLL_SP, "pll_analog_top"),
-        (DIG_SP, "pll_dig_slow"), (MMD_SP, "pll_mmd23"),
-        (RIP_SP, "pll_bandcal_rip"),
+        (MMD_SP, "pll_mmd23"), (RIP_SP, "pll_bandcal_rip"),
     ):
         lines.append(
             f"\n* ---- begin {label} from {os.path.basename(path)} ----\n")
@@ -161,6 +225,14 @@ def main() -> int:
         body = dedupe_subckts(body)
         lines.append(body if body.endswith("\n") else body + "\n")
         lines.append(f"* ---- end {label} ----\n")
+
+    # Dig: device-level flatten (not LibreLane black-box cells).
+    lines.append(
+        "\n* ---- begin pll_dig_slow flattened (IHP stdcell spice) ----\n")
+    dig_flat = flatten_dig_subckt(DIG_SP, STDCELL_SP, dig_p)
+    seen_sub.add("PLL_DIG_SLOW")
+    lines.append(dig_flat)
+    lines.append("* ---- end pll_dig_slow ----\n")
 
     lines.append(f"\n.subckt synth_top {' '.join(top_ports)}\n")
 
@@ -186,11 +258,13 @@ def main() -> int:
         f"| child | ports |\n|---|---:|\n"
         f"| synth_island | {len(isl_p)} |\n"
         f"| pll_analog_top | {len(pll_p)} |\n"
-        f"| pll_dig_slow | {len(dig_p)} |\n"
+        f"| pll_dig_slow (flat devices) | {len(dig_p)} |\n"
         f"| pll_mmd23 | {len(mmd_p)} |\n"
         f"| pll_bandcal_rip | {len(rip_p)} |\n"
         f"| synth_top | {len(top_ports)} |\n\n"
         "Ties: hold/up/dn shared; dig.div_out → div0.\n"
+        "Dig LVS ref: flattened through IHP sg13g2_stdcell.spice "
+        "[decisions 2026-12-12].\n"
     )
     os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
     open(os.path.join(HERE, "out", "summary_gen_synth_top.txt"),

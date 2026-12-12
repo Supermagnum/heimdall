@@ -1612,6 +1612,15 @@ Detail: `analog/lo/layout/p274b/out/summary_stop_p278b_synth_top.txt`.
 Detail: `analog/lo/layout/p274b/out/summary_stop_p278c_synth_top_lvs.txt`.  
 **Next:** P2.7.8d unique LVS close-out (P2.7.9 held).
 
+### P2.7.8h — Dig flatten; Via1 fix; top unique LVS; PEX — **STOP** (2026-12-12)
+**8g** committed (`d8ea42c`). Dig ref flattened via IHP stdcell spice; flat extract.  
+**Via1:** parent Via2 layer 29, width 0.19 µm — V1.a gone.  
+**Place:** PLL/dig north of island top (no bbox overlap). Dig LibreLane LVS unique **PASS**.  
+**DRC:** M1.b ×3 (SVaricap) only. **PEX:** `out/pex_synth_top/synth_top.pex.spice` (~15 MB) [PEX-RC].  
+**Unique LVS:** still **FAIL** — extract port `VGND|div0|div_out|dn|gnd|up|vdd` from dig↔PLL parent routes.  
+Detail: `analog/lo/layout/p274b/out/summary_stop_p278h_synth_top_lvs.txt`.  
+**Next:** P2.7.8i clear route short → unique LVS (P2.7.9 held).
+
 ### P2.7.9 — Post-layout system checks
 **Inputs:** top PEX / behavioural wrappers.  
 **Outputs:** `out/summary_pex_pll_smoke.txt`, `summary_pex_uhf_floor.txt`, `summary_pex_duplex_pn.txt`.  

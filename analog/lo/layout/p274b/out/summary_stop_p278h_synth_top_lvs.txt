@@ -1,0 +1,40 @@
+# P2.7.8h STOP — synth_top unique LVS + PEX [GDS/TOOL/PEX-RC/SCH]
+
+## Done this run
+1. **P2.7.8g committed** (`d8ea42c`). Decision text recorded.
+2. **Parent V1.a cleared** — routes use Via2 layer **29** (not Via1/19); via width **0.19 µm** (V2.a min=max). Stale `synth_top_fab` snap no longer re-introduces Via1.
+3. **Dig LVS reference flattened** through IHP `sg13g2_stdcell.spice` (~24k X-FETs in `pll_dig_slow`). Flat extract (no `--run_mode=deep`).
+4. **LibreLane dig block LVS** (`p275a_pll_dig_slow_gds` netgen): **Circuits match uniquely** [TOOL].
+5. **Placement:** PLL/dig moved north of full island top (y≈2242; was overlapping island → mega-short). Separate south tracks for up/dn/div. Stdcell pin texts stripped for flat extract.
+6. **Full Magic flatten PEX** wrote `out/pex_synth_top/synth_top.pex.spice` (~15 MB); Magic exit 0 [PEX-RC].
+
+## Results
+| check | result | tag |
+|---|---|---|
+| Parent Via1 (V1.a) | **0** (Via2×2 @ 0.19 µm) | [GDS] |
+| DRC non-density | **FAIL** — M1.b ×3 only (SVaricap; covered) | [TOOL] |
+| Dig LibreLane LVS | **PASS unique** | [TOOL] |
+| KLayout synth_top LVS | **FAIL** | [TOOL] |
+| netgen synth_top unique | **FAIL** (pin match; ~21306 vs 21304 after merge) | [TOOL] |
+| Full PEX | **wrote** (~15 MB spice) | [PEX-RC] |
+| CP–L2n0 | **623.85 µm** PASS | [GDS] |
+| Die margin (leaf-sum) | **9.7 %** | [HAND] |
+
+## Unique LVS failure (open)
+Flat extract still reports one joined port
+`VGND|div0|div_out|dn|gnd|up|vdd` (hold and dig `VPWR` separate after power-text fix).
+Children alone (dig / PLL / island) have **no** port shorts; island∩dig metal overlap is **0** (20 µm gap). Parent dig↔PLL M2/M3 routes re-introduce the signal↔rail join. Netgen also still sees residual `gnd` as a fake device class on the sch side (14) and small device deltas (rhigh / cap_rfcmim / svaricap).
+
+## Decisions needed
+1. How to land dig↔PLL routes on dig face pins **without** bridging into dig power mesh (narrower approach, pin-only landing pads, or dig escape pins on a dedicated layer).
+2. Whether dig `VGND`/`VPWR` must be hard-tied to island `gnd`/`vdd` with explicit parent straps (and LVS name maps) before unique can pass.
+3. Accept M1.b ×3 as already covered by the SVaricap decision (yes for island; confirm for top DRC gate).
+
+## Found, not done
+- Unique LVS synth_top (KLayout + netgen) still FAIL.
+- Dig-alone flat device LVS vs flattened stdcell spice not closed (ports OK; full device match not proven this run).
+- `via_stack` cell-name collision between pll/island/mmd (pre-existing; not dig).
+- Spec/status prose beyond this stop file; no commit/push (ask first).
+
+## Next run
+**P2.7.8i** — clear the remaining `VGND|…|up|vdd` extract short on dig↔PLL parent routes (or owner routing method), then unique LVS synth_top; PEX already present. **P2.7.9 held.**
