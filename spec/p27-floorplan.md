@@ -419,3 +419,11 @@ Detail: `summary_p275a_die_retotal.txt`.
 Fixed non-PLL (VCO through pads, no PLL, no AFE digital) = **4.55996**.
 Die target is **2.6 × 2.6 mm** (`decisions.md` 2026-12-11). Exposed pad
 3.00–3.20 mm [DS] (SX1255 §7.1) allows that die; assembly-house confirm optional.
+
+**P2.7.6b tank-feed place (2026-12-12) [GDS]:** `synth_island` abutment
+bbox **3.757 mm²** ((200, 379)–(2341, 2133) µm), down from the P2.7.6
+placement union **3.826 mm²**. Block rows above are unchanged. Feed metal
+is about 0.0027 mm² and is inside the 15 % routing line. Die total stays
+**6.0871**, margin **10.0 %** of 2.6 × 2.6. The cluster is wider (2.14 mm)
+and shorter (1.75 mm) than the old stack. Detail:
+`sim/em/lo_routes/out/summary_tank_feed_short.txt`.

@@ -1517,7 +1517,25 @@ that is **≈ 550 MHz** at the top versus a **102 MHz** margin [HAND].
 UHF-around-VHF is about half the length. Die row unchanged.
 Detail: `sim/em/lo_routes/out/summary_lo_route_em.txt`,
 `summary_stop_p276_lo_route.txt`.
-**Next:** owner call on tank-feed length vs VCO top margin; then P2.7.7.
+
+**P2.7.6b short feed (2026-12-12) [GDS/PEX-RC/EM/SCH]:** the long feed is
+rejected in `decisions.md`. `synth_island` keeps `vco_top` at LL (200, 1100),
+puts `lo_vhf_top` R180 on the east side and `lo_uhf_top` unrotated under it,
+so both buffer `tn`/`tp` faces are next to the tank exit. Drawn TM1
+(w = 2 µm, pitch 4 µm; a short TM2 bridge where `tp` crosses the `tn`
+strap). Unique length **676.61 µm** both sides, under the ≈ 700 µm ceiling.
+Magic odd-mode C **72.3 / 73.0 fF**; Palace open-port Ceq **72.0 / 73.4 fF**
+at 3.12 GHz and **72.2 / 73.6 fF** at 4.20 GHz. Series R 6.09 Ω (25 °C) [DS],
+L 0.421 nH [EM]. At cfix 157.7 fF the feed cuts this deck's top margin from
+106.6 MHz to 16.2 MHz (recorded prior was 102 MHz). Re-trim **13.0 µm /
+cfix 126.8 fF**: top **100.9 MHz**, bot **98.8 MHz**. PN ss/85, code 21
+(f = 4.169 GHz): **−118.2 dBc/Hz** at 1 MHz with the bank-switch bound,
+margin +2.2 dB vs ≤ −116. Parent bbox 3.757 mm² vs the old placement union
+3.826 mm². Die row stays **6.0871**, margin **10.0 %**. Schematic MIM is
+still 157.7 fF. Detail: `summary_tank_feed_short.txt`,
+`summary_stop_p276b_tank_feed.txt`.
+**Next:** P2.7.7, after the 13.0 µm MIM is accepted. Supply star and the
+VHF LO-pin direction (now facing the VCO) before top assembly.
 
 ### P2.7.7 — Integer-boundary coupling check
 **Inputs:** full synth metals; CP and digital aggressors.  

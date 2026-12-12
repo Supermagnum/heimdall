@@ -207,7 +207,7 @@ class Asm:
             # PCell has solid M1 shield = TIE/gnd over full bbox (−5.6..21.6).
             # Any M5→M1 via on MINUS shorts fx to TIE. Route fx on M2, drop to
             # M1 only outside the shield [probe LVS PASS].
-            mim = self.pcell("rfcmim", {"w": "14.5u", "l": "14.5u", "wfeed": "5.0u"})
+            mim = self.pcell("rfcmim", {"w": "13.0u", "l": "13.0u", "wfeed": "5.0u"})
             mloc = self.ly.cell(mim).bbox().to_dtype(self.ly.dbu)
             vs52 = self.pcell("via_stack", {
                 "b_layer": "Metal2", "t_layer": "Metal5",
@@ -411,8 +411,8 @@ class Asm:
         if self.stage >= "b":
             # LVS device name is rfcmim (extract); sch lvs_model=rfcmim [SCH]
             lines += [
-                "Cxf1 tp fx gnd rfcmim w=14.5u l=14.5u wfeed=5u m=1",
-                "Cxf2 tn fx gnd rfcmim w=14.5u l=14.5u wfeed=5u m=1",
+                "Cxf1 tp fx gnd rfcmim w=13.0u l=13.0u wfeed=5u m=1",
+                "Cxf2 tn fx gnd rfcmim w=13.0u l=13.0u wfeed=5u m=1",
                 "Rrfx fx gnd gnd rhigh w=2u l=15.2u m=1",
             ]
         lines += [".ends", ".end", ""]

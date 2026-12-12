@@ -1,0 +1,171 @@
+# P2.7.6b — short VCO tank feed
+
+The long feed (3318 / 3401 µm, open-stub Ceq 398 / 412 fF) is replaced by a
+drawn pair. Both buffer `tn`/`tp` faces sit on the east side of `vco_top`.
+`lo_vhf_top` is rotated 180 so its buffer pins, which sit on the east edge
+of the unrotated cell, face the VCO. `lo_uhf_top` stays unrotated, south of
+that VHF, with its pins near the top. The pair does not go around VHF.
+
+Parent cell `synth_island`: `analog/lo/layout/p274b/out/synth_island.gds.gz`.
+Feed metal for extract: `sim/em/lo_routes/tank_feed.gds`,
+`tank_feed_em.gds`. Palace S: `tank_feed_portS.csv`.
+
+## Placement [GDS]
+
+VCO lower-left stays (200, 1100). Origins are the cell origins.
+
+| Cell | Origin (µm) | Rot | Chip bbox (µm) |
+|---|---|---:|---|
+| `vco_top` | (419.280, 1115.200) | 0 | (200.00, 1100.00)–(828.68, 1835.46) |
+| `lo_vhf_top` | (1568.410, 1571.120) | 180 | (848.68, 1366.19)–(2341.38, 2133.33) |
+| `lo_uhf_top` | (938.215, 1128.186) | 0 | (848.68, 378.71)–(1191.75, 1354.19) |
+
+East gap VCO-to-LO is 20 µm. VHF-to-UHF gap is 12 µm. The three cells do
+not overlap. `vr_lo` at (50, 990) still overlaps the VCO bbox only
+(pre-existing); it does not overlap the new LO placement.
+
+The feed leaves the existing tank straps in the open TM1 channel above the
+bank (local y = 298 / 302, pitch 4 µm). `tp` crosses the `tn` strap on a
+TopMetal2 bridge, local x = 66–100. Everywhere else the metal is TopMetal1,
+w = 2 µm. A parent-vs-child TM1/TM2 intersection outside those strap joins
+is 0. The two new nets do not touch, and the gap between them is at least
+the 1.64 µm TopMetal1 space.
+
+## Lengths [GDS]
+
+Centerline, unique metal per side (trunk once, then both branches).
+
+| Side | Trunk (µm) | VHF branch | UHF branch | Unique |
+|---|---:|---:|---:|---:|
+| tp | 481.31 | 4.00 | 191.30 | **676.61** |
+| tn | 461.31 | 8.00 | 207.30 | **676.61** |
+
+Prior unique metal was 3317.7 / 3400.9 µm. Ceiling from the P2.7.6 scale
+was ≤ ≈ 700 µm/side. Both sides are 676.61 µm (23 µm under that ceiling).
+A south loop on `tp` adds 41.24 µm so the two sides match.
+
+## Drawn-feed C, R, L
+
+Magic PEX-RC of `tank_feed.gds` (ihp-sg13g2 magicrc, coupling on) [PEX-RC]:
+
+| Term | tp | tn |
+|---|---:|---:|
+| C to substrate (fF) | 44.76 | 45.39 |
+| C between tp and tn (fF) | 13.79 | 13.79 |
+| Odd-mode C = Cg + 2 Cm (fF) | **72.34** | **72.96** |
+
+Palace on the same drawn pair, same stack as the L2n0 / P2.7.6 line
+(`SG13G2_200um.xml` sha `5d452943`, gds2palace v0.8.2, filled metals,
+cell 5 µm, order 2, 8 MPI) [EM]. Ports are on the tank end of each side.
+Input C with the other port open:
+
+| f (GHz) | Ceq tp (fF) | Ceq tn (fF) |
+|---:|---:|---:|
+| 3.12 | 71.96 | 73.35 |
+| 4.20 | 72.17 | 73.55 |
+
+That open-port Ceq matches Magic Cg+2Cm within 1 %. Ceq rises 0.3 % from
+3.12 to 4.20 GHz, so the stub is still a capacitor. Series L is not
+resolved by that slope. L uses the P2.7.6 de-embedded L' on this drawn
+length: 0.622 nH/mm × 0.67661 mm = **0.421 nH**/side [EM].
+
+Series R from RSTM1 typ 18 mΩ/sq at w = 2 µm is 0.009 Ω/µm × 676.61 µm =
+**6.09 Ω** at 25 °C, **8.35 Ω** at 125 °C (× 1.37) [DS]. Palace odd-mode
+input resistance is 3.4 Ω (tp) / 2.6 Ω (tn) at 3.12 GHz. That is the
+stub's input R, not the end-to-end sheet R.
+
+Differential load of the Magic split is Cm + Cg/2 =
+**36.3 fF**. The PSS deck uses that split (Cg to ground on each side, Cm
+between `tp` and `tn`), plus the 0.421 nH and 6.09 Ω in series with each Cg.
+
+## cfix and band [SCH]
+
+Deck is the P2.7.2c trim: ss, VR_ANA1 ss pad, top = wcs / −40 °C / code 0 /
+Vt = 1.0, bot = bcs / −40 °C / code max / Vt = 0.3. Island parasitics are
+core 23.66 + bank 36.87 + placed island **35.6** = 96.13 fF/side, R = 2 Ω.
+The recorded **102 MHz** top margin was this cfix at an island budget of
+37 fF, not 35.6.
+
+No feed, cfix 157.7 fF (14.5 µm), this deck: top margin **106.6 MHz**,
+bot **91.0 MHz**.
+
+With the feed, same cfix 157.7 fF: top margin **16.2 MHz** (bot 123.7).
+The feed consumes **90.4 MHz** of this deck's top margin (106.6 → 16.2).
+Against the recorded 102 MHz that is the same story: the untrimmed MIM
+does not hold a ≥ 40 MHz top margin. The 2.78 MHz per differential fF
+slope [SCH] times 36.3 fF is about 101 MHz; the simulated hit is 90 MHz.
+
+| side (µm) | cfix (fF) | top mar (MHz) | bot mar (MHz) | both ≥ 40 |
+|---:|---:|---:|---:|---|
+| 14.5 | 157.7 | 16.2 | 123.7 | no |
+| 14.0 | 147.0 | 44.9 | 115.0 | yes |
+| 13.5 | 136.7 | 73.3 | 107.0 | yes |
+| **13.0** | **126.8** | **100.9** | **98.8** | **yes** |
+| 12.5 | 117.2 | 128.0 | 91.2 | yes |
+| 12.0 | 108.0 | 154.5 | 83.7 | yes |
+| 11.5 | 99.2 | 180.7 | 76.3 | yes |
+| 11.0 | 90.8 | 206.1 | 69.3 | yes |
+
+**Pick: 13.0 µm, cfix 126.8 fF** (was 14.5 µm / 157.7 fF). Top margin
+100.9 MHz, bot 98.8 MHz, both ≥ 40. Gates are 4.20 and 3.12 GHz.
+`range.json` and `vco_top.sch` still hold 157.7 fF; this pick is the
+sim result, not yet written into those files.
+
+## PN [SCH]
+
+ss / 85 °C / code 21 / Vt mid, tail+var bypass on, bank omitted, clock
+load 16.1 fF/side. Same island parasitics and feed as the band deck.
+PSS frequency is **4.169 GHz** (code 21 is 31 MHz under the 4.20 GHz
+spot). Amp 1.254 V.
+
+| Offset | L (dBc/Hz) |
+|---:|---:|
+| 0.1 MHz | −89.1 |
+| 0.3 MHz | −102.2 |
+| 0.6 MHz | −112.1 |
+| 1 MHz | **−118.8** |
+| 2 MHz | −126.6 |
+| 10 MHz | −141.5 |
+
+Plus the bank-switch bound +0.59 dB: **−118.2 dBc/Hz** at 1 MHz. Versus
+≤ −116, margin **+2.2 dB**. Prior recorded PN without this feed was
+−117.5 dBc/Hz. Gate **PASS**.
+
+## Die
+
+Block rows are unchanged: VCO 0.4624, divider tops 1.47976, the rest of
+the P2.7.6 tally. Sum 5.29317, plus 15 % routing, **6.0871 mm²**. Margin
+**10.0 %** of 2.6 × 2.6 mm. The feed metal is about 0.0027 mm² and sits
+inside that routing allowance.
+
+Parent abutment bbox is 3.757 mm², (200, 379)–(2341, 2133) µm. The
+P2.7.6 placement union was 3.826 mm². The new outline is smaller in
+area. It is wider (2.14 mm vs 1.49 mm) and shorter (1.75 mm vs 2.56 mm).
+
+## Failures
+
+The band and the PN gate do not fail. An earlier polyline crossed `tp`
+into `tn` at the UHF approach; that metal was redrawn before the extract
+and is not in the GDS above. The PSS raw file was first written under
+`analog/lo/step2/out` because loading the LO buffer module retargeted the
+shared output directory. The numbers above are from that raw file, now
+under `analog/vco/step3/out/p276b_feed/`.
+
+## Blockers
+
+- `range.json` / the schematic MIM are still 14.5 µm. The 100.9 / 98.8 MHz
+  margins are the re-trim sim, not the netlist on disk.
+- `lo_div_supply_star` still uses the old origins. UHF's west supply apron
+  now faces the 20 µm gap beside the VCO.
+- VHF LO phase pins face west (the R180 that put the buffer face on the
+  VCO). The mixer is not placed.
+- `vr_lo` at (50, 990) still overlaps the VCO bbox.
+
+## Stop
+
+**Decision:** the short feed is placed and extracted. cfix 13.0 µm restores
+both band margins. Die row stays 6.0871 mm².
+
+**Next run:** P2.7.7 integer-boundary coupling, after the 13.0 µm MIM is
+written into the schematic if the owner accepts this trim. The supply star
+and the VHF LO-pin direction need a placement pass before top assembly.

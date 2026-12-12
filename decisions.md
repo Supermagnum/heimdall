@@ -33,6 +33,11 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
 - Tank feed tp / tn as drawn (≈ 3.3–3.4 mm, ≈ 400 fF / side [EM sample + HAND]) rejected: ≈ 550 MHz top-band shift vs 102 MHz trimmed margin; cannot be absorbed by cfix.
 - Tank feed to be shortened by floorplan (UHF-around-VHF path or closer placement; ≤ ≈ 700 µm / side budget), then re-extracted, cfix re-trimmed and VCO PSS re-run before the band margin is treated as real.
 
+## 2026-12-12 — VCO tank feed shortened; cfix re-trim
+- Tank feed tp / tn redrawn on TM1 at 676.61 µm / side (VHF divider R180 east of VCO, UHF south of VHF); Ceq ≈ 72–74 fF / side, Magic and Palace agree [EM / PEX-RC].
+- cfix trimmed 14.5 → 13.0 µm (157.7 → 126.8 fF): band margin top 100.9 MHz, bottom 98.8 MHz; VCO PN ss / 85 °C −118.2 dBc/Hz @ 1 MHz (gate ≤ −116) [SCH / EM].
+- Die ≈ 6.087 mm², margin ≈ 10.0 % unchanged.
+
 ## 2026-10-17 — Phase 0 review
 
 Approved:

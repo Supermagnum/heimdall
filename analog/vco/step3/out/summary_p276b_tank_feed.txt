@@ -1,0 +1,20 @@
+# P2.7.6b cfix re-trim and PSS [SCH/PEX-RC]
+
+Island per side: core 23.66 + bank 36.87 + placed island 35.6 = 96.13 fF,
+R = 2 Ω. Recorded 102 MHz used island 37 fF and cfix 157.7 fF.
+
+Feed: Cg 44.76 / 45.39 fF, Cm 13.79 fF [PEX-RC]. Series R 6.09 Ω [DS].
+Series L 0.421 nH [EM]. Drawn length 676.61 µm/side.
+
+No feed, cfix 157.7 fF, this deck: top margin 106.6 MHz, bot 91.0 MHz.
+With feed, cfix 157.7 fF: top 16.2 MHz, bot 123.7 MHz.
+The feed consumes 90.4 MHz of the top margin on this deck.
+
+Pick: **13.0 µm, cfix 126.8 fF**. Top **100.9 MHz**, bot **98.8 MHz**.
+Both ≥ 40 MHz vs 4.20 / 3.12 GHz.
+
+PN ss / 85 °C / code 21 / Vt mid, clock 16.1 fF/side, bank omitted:
+f = 4.169 GHz, L@1 MHz **−118.8** dBc/Hz, with bank-switch **−118.2**,
+margin **+2.2 dB** vs ≤ −116. Prior recorded PN without the feed: −117.5.
+
+`range.json` is unchanged (cfix 157.7 fF).

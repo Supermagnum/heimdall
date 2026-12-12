@@ -1,0 +1,31 @@
+# P2.7.6b STOP — short VCO tank feed [GDS/PEX-RC/EM/SCH]
+
+## Results
+- Floorplan: VHF R180 east of VCO; UHF south of that VHF. No
+  UHF-around-VHF. Drawn TM1 feed **676.61 µm**/side (was 3318/3401).
+- Extract: Magic odd-mode **72.3 / 73.0 fF**; Palace open-port Ceq
+  **72.2 / 73.6 fF** at 4.20 GHz. Diff load ≈ **36 fF**.
+- cfix re-trim **14.5 → 13.0 µm** (157.7 → 126.8 fF): top margin
+  **100.9 MHz**, bot **98.8 MHz** (≥ 40). Untrimmed with feed: top 16.2.
+- PN ss/85 code 21: **−118.2 dBc/Hz** at 1 MHz after bank-switch bound
+  (+2.2 dB vs ≤ −116).
+- Die total unchanged **6.087 mm²**, margin **10.0 %** on 2.6×2.6.
+
+Detail: `summary_tank_feed_short.txt`. Parent: `synth_island.gds.gz`.
+
+## Failures
+None on band / PN gates with the 13.0 µm trim.
+
+## Decisions needed
+Accept writing cfix **13.0 µm / 126.8 fF** into `vco_top.sch` / `range.json`
+(still 157.7 fF in those files).
+
+## Found, not done
+- Schematic / range.json cfix update.
+- Supply-star re-place for new LO origins; VHF LO phase pins face VCO
+  after R180; `vr_lo` overlap with VCO bbox.
+- Full synth parent LVS with the new abutment.
+- P2.7.7 integer-boundary coupling.
+
+## Next run
+Owner accepts the 13.0 µm MIM, then P2.7.7 (or supply-star / apron fix).

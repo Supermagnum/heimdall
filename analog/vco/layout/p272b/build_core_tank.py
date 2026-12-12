@@ -327,8 +327,8 @@ class B:
                  f"(limit {EM_TM1}); CT {w_ct} µm → J={j_ct:.2f} (limit {EM_TM1})")
 
         # --- fixed MIMs + rfx (outboard: TM1 plate must not touch CT) ---
-        # Trimmed 2026-11-17 for PEX+island parasitics: 14.5 µm → cfix≈157.7 fF [SCH]
-        mim = self.pcell("rfcmim", {"w": "14.5u", "l": "14.5u", "wfeed": "5.0u"})
+        # Trimmed 2026-11-17 for PEX+island parasitics: 13.0 µm → cfix≈126.8 fF [SCH]
+        mim = self.pcell("rfcmim", {"w": "13.0u", "l": "13.0u", "wfeed": "5.0u"})
         mloc = self.ly.cell(mim).bbox().to_dtype(self.ly.dbu)
         y_mim = y_port_ext - (mloc.top - mloc.bottom) - 8.0
         # place origin so plate right edge of left MIM ≤ -w_ct/2 - 2.0
