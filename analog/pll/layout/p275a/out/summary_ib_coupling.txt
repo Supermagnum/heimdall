@@ -1,0 +1,93 @@
+# P2.7.7 STOP — integer-boundary coupling [GDS/PEX-RC/HAND/MODEL/SCH]
+
+## Item
+P2.7.7 is the first open lettered layout check after P2.7.6e.
+
+## SVaricap M1.b waiver basis (for the 6e commit)
+
+- **Rule:** M1.b — min. Metal1 (drawing + filler) space or notch **0.18 µm** (`5_16_metal1.drc`, PDK `a49358cc`) [DS].
+- **Location:** bare `sg13_hv_svaricap` PCell inside `sv_pair` / `vco_var` / `vco_top` only; not on parent routing [GDS/TOOL].
+- **Why waived:** the violation is inside the IHP PCell geometry (drawing vs filler notch), not a project-drawn short or spacing error. Device extracts and LVS-matches; dims checked by script (`w=3.74u l=0.3u Nx=10`) [TOOL/SCH]. Same class as closed #639 (NW.e on this PCell). **Before tape-out:** PDK fix or foundry waiver — Phase 5 open item in `spec/p27-layout-notes.md`.
+
+## Placement used for coupling [GDS]
+
+| block | chip bbox (µm) | note |
+|---|---|---|
+| VCO | (200.0,1100.0)–(828.7,1835.5) | synth_island |
+| L2n0 pocket (approx) | (359.2,1615.2)–(546.3,1829.0) | core-tank north [GDS/HAND] |
+| lo_vhf_top | (848.7,1366.2)–(2341.4,2133.3) | R180 |
+| lo_uhf_top | (848.7,378.7)–(1191.8,1354.2) | |
+| pll_analog_top (provisional NE) | (184.7,1857.5)–(1168.3,2396.6) | origin (200.0, 1860.46), +25 µm north of VCO |
+| pll_cp | (626.0,2066.1)–(1026.8,2392.6) | east of PFD |
+| AFE dig (est.) | (1188.3,1857.5)–(1438.6,2126.5) | east of PLL |
+
+## Distances [GDS]
+
+| aggressor → victim | gap (µm) | gate |
+|---|---:|---|
+| CP → L2n0 pocket | **250.1** | ≥ 250 PASS |
+| LF → L2n0 pocket | 114.5 | — |
+| AFE dig → L2n0 pocket | 642.7 | — |
+| VHF west face → VCO east | 20.0 | tank-feed channel |
+| UHF → VCO | 20.0 | |
+
+## Extracted / estimated coupling → raw spur at VCO
+
+East-gap Magic strip: L=400 µm, gap=20 µm — no coupling line in `.ext` / spice (cthresh 0); upper bound Cc≤**0.0100 fF** [PEX-RC-bound]; scaled to 480 µm trunk. Tank spur uses voltage injection, not resonator ΔC.
+
+| band | path | Cc (fF) | raw S0 (dBc) | tag |
+|---|---|---:|---:|---|
+| VHF | LO CMOS (VHF east face) → tank feed | 0.0120 | -100.5 | [PEX-RC-bound] |
+| VHF | LO CMOS (UHF) → tank | 0.0050 | -108.1 | [PEX-RC-bound] |
+| VHF | CP UP/DN → V_tune (substrate) | 0.0885 | -102.9 | [HAND] |
+| VHF | CP → LF node (in-cell) | 0.7390 | -84.5 | [HAND] |
+| VHF | AFE dig clocks → tank | 0.0882 | -83.2 | [HAND] |
+| UHF | LO CMOS (VHF east face) → tank feed | 0.0120 | -100.5 | [PEX-RC-bound] |
+| UHF | LO CMOS (UHF) → tank | 0.0050 | -108.1 | [PEX-RC-bound] |
+| UHF | CP UP/DN → V_tune (substrate) | 0.0885 | -113.4 | [HAND] |
+| UHF | CP → LF node (in-cell) | 0.7390 | -95.0 | [HAND] |
+| UHF | AFE dig clocks → tank | 0.0882 | -83.2 | [HAND] |
+
+SCH divider kick-back bound at VCO: **-107 dBc** [SCH] (`spec/vco-topology.md`) — coherent f0/2, f0/3; not the IB fractional tone, but an upper bound on LO→tank coupling.
+
+## Worst raw coupling vs layout gate
+
+| band | worst path | S0 (dBc) | gate | margin | result |
+|---|---|---:|---:|---:|---|
+| VHF | AFE dig clocks → tank | -83.2 | -35 | +48.2 dB | PASS |
+| UHF | AFE dig clocks → tank | -83.2 | -15 | +68.2 dB | PASS |
+
+## Hit channels — Σ-Δ fractional spur + coupling after the loop
+
+Hit list (`spec/derived-limits.md` §9), both refs: VHF 144.0125 / 144.0250; UHF 431.750 / 431.875 / 432.125 / 432.250 / 436.250 MHz.
+
+| band | Σ-Δ fractional (INL 3.9 ps) at RF | raw couple S0 | loop att | couple at RF | RF limit | couple result |
+|---|---:|---:|---:|---:|---:|---|
+| VHF | -123.0 dBc [MODEL] | -83.2 | -60.1 | -143.3 | -95 | PASS |
+| UHF | -126.0 dBc [MODEL] | -83.2 | -79.6 | -162.8 | -95 | PASS |
+
+## Gates (`spec/pll-topology.md` §13 step 4)
+
+| check | limit | result |
+|---|---|---|
+| Raw IB coupling at VCO | ≤ −35 dBc VHF / −15 dBc UHF | PASS |
+| Fractional Σ-Δ at duplex (RF) | ≤ −95 dBc | PASS (−123.0 / −126.0) [MODEL] |
+| Coupling after loop (RF) | ≤ −95 dBc | see table (att ≈ -60 / -80 dB) |
+| CP–inductor spacing | ≥ 250 µm | PASS (250 µm) |
+
+## Failures
+
+None on the P2.7.7 gates with this provisional PLL NE place.
+
+Uncertainties: PLL origin is provisional (not yet in `synth_island`); full-parent Magic extract of UP/DN↔vtune is P2.7.8. Substrate Cc is HAND. East-gap strip uses M1↔M1; real feed is TM1.
+
+## Found, not done
+
+- Full synth top abutment with PLL + digital (P2.7.8).
+- TM1.a at tank-feed via landings on synth_island.
+- SVaricap M1.b owner/foundry close-out (Phase 5).
+- Mixer placement for west-face VHF LO.
+
+## Next run
+
+**P2.7.8** — top assembly: synthesizer + AFE abutment; DRC/LVS/PEX.

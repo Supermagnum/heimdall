@@ -1,0 +1,46 @@
+{
+  "pll_origin_um": [
+    200.0,
+    1860.46
+  ],
+  "d_cp_l2_um": 250.1054217724997,
+  "d_vhf_vco_um": 20.0,
+  "cal": {
+    "ok": true,
+    "cc_ff": null,
+    "cc_upper_ff": 0.01,
+    "L_um": 400.0,
+    "gap_um": 20.0,
+    "log": "/foss/designs/analog/pll/layout/p275a/out/pex_ib_east_gap/magic_pex.log",
+    "magic_exit": 0
+  },
+  "worst": {
+    "VHF": {
+      "band": "VHF",
+      "name": "AFE dig clocks \u2192 tank",
+      "cc_ff": 0.08817346292040984,
+      "s0_dbc": -83.17032148134697,
+      "kind": "tank",
+      "tag": "HAND",
+      "fm_mhz": 0.6
+    },
+    "UHF": {
+      "band": "UHF",
+      "name": "AFE dig clocks \u2192 tank",
+      "cc_ff": 0.08817346292040984,
+      "s0_dbc": -83.17032148134697,
+      "kind": "tank",
+      "tag": "HAND",
+      "fm_mhz": 2.0
+    }
+  },
+  "att_dbc": {
+    "VHF": -60.09571106338169,
+    "UHF": -79.60985351479123
+  },
+  "frac": {
+    "VHF": -122.98359715122854,
+    "UHF": -125.98197739627633
+  },
+  "gate_pass": true
+}

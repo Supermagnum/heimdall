@@ -443,3 +443,15 @@ total stays **6.0871**, margin **10.0 %** of 2.6 × 2.6. Detail:
 **0.251 fF**/phase. Star bbox **4.269 mm²**. Die total stays **6.0871**,
 margin **10.0 %**. Detail:
 `analog/lo/layout/p274b/out/summary_stop_p276d_vhf_lo.txt`.
+
+**P2.7.6e LO clean-up (2026-12-12) [GDS/PEX-RC]:** same 2.00 µm equal-L
+west stubs on **M2** (no parent M1), Magic C **0.209 fF**/phase. Star
+bbox **4.269 mm²**. `vco_top` unique LVS PASS. Die total stays **6.0871**,
+margin **10.0 %**. Detail:
+`analog/lo/layout/p274b/out/summary_stop_p276e_lo_cleanup.txt`.
+
+**P2.7.7 IB coupling (2026-12-12) [GDS/PEX-RC/HAND/MODEL]:** provisional
+`pll_analog_top` origin **(200.000, 1860.460)** (+25 µm north of VCO) so
+CP–L2n0 **250.1 µm** ≥ 250. Worst raw couple **−83.2 dBc** ≤ −35/−15;
+Σ-Δ hit channels **−123/−126 dBc** ≤ −95. Die row unchanged. Detail:
+`analog/pll/layout/p275a/out/summary_ib_coupling.txt`.

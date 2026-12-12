@@ -1572,11 +1572,21 @@ Equal-L **2.00 µm**, Magic C **0.209 fF**/phase [PEX-RC]. Star GATE=PASS
 Detail: `analog/lo/layout/p274b/out/summary_stop_p276e_lo_cleanup.txt`.
 **Next:** P2.7.7 integer-boundary coupling.
 
-### P2.7.7 — Integer-boundary coupling check
-**Inputs:** full synth metals; CP and digital aggressors.  
-**Outputs:** `out/summary_ib_coupling.txt` — method: EM or extracted capacitive/ inductive transfer from aggressor nets (CP UP/DN, div CMOS edges, AFE clocks) to tank / V_tune; convert to raw spur dBc at VCO `[HAND]`/`[EM]`.  
-**Pass:** raw ≤ **−35 dBc** (VHF) / **−15 dBc** (UHF) at VCO before the loop (`pll-topology` §13 step 4).  
-**If fail:** finding + spacing/shield proposal; stop for owner.
+### P2.7.7 — Integer-boundary coupling check — **PASS** (2026-12-12)
+**Inputs:** synth_island GDS + provisional NE place of `pll_analog_top` (+25 µm north of VCO so CP–L2n0 ≥ 250 µm).  
+**Outputs:** `analog/pll/layout/p275a/out/summary_ib_coupling.txt`, `ib_coupling.json`, `run_ib_coupling.py`.  
+**Method:** Magic east-gap strip (M1↔M1, 400 µm / 20 µm) — no coupling line at cthresh 0 → Cc upper bound ≤ 0.01 fF [PEX-RC-bound], scaled to the 480 µm tank-feed trunk; substrate/HAND for CP→V_tune and dig→tank; voltage-injection AM for tank (not resonator ΔC); D19 loop att + `pll_behav` Σ-Δ fractional (INL 3.9 ps) on the hit channels.  
+**Pass:** raw ≤ **−35 dBc** (VHF) / **−15 dBc** (UHF) at VCO before the loop (`pll-topology` §13 step 4).
+
+| check | result |
+|---|---|
+| Worst raw S0 | **−83.2 dBc** (AFE dig→tank [HAND]) — VHF margin +48 dB, UHF +68 dB |
+| LO east-face → tank feed | ≤ **−100.5 dBc** [PEX-RC-bound]; SCH kick-back −107 dBc [SCH] |
+| CP → L2n0 | **250.1 µm** ≥ 250 PASS [GDS] |
+| Σ-Δ fractional at RF | **−123.0 / −126.0 dBc** ≤ −95 [MODEL] |
+| Couple after loop at RF | **−143 / −163 dBc** ≤ −95 [MODEL] |
+
+**PLL origin for P2.7.8:** (200.000, 1860.460) µm. Full UP/DN↔vtune parent extract stays with top abutment.
 
 ### P2.7.8 — Top assembly: synthesizer + AFE abutment; DRC/LVS/PEX
 **Inputs:** all block GDS; AFE digital LEF/GDS from D3 place (or abstract).  
