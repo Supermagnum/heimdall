@@ -1,0 +1,36 @@
+# P2.7.6 STOP — LO route EM [EM/GDS/HAND/SCH]
+
+Die 2.6 × 2.6 mm is final (`decisions.md` 2026-12-12). Die area unchanged.
+
+## Results
+- Placed buffer→CML and LO phase stubs are short [GDS]. CML swing gate
+  **PASS** (≥ 0.5 V/side); prior 0.611 V at 4.20 GHz ss stands (feed is on
+  tank side of MIM, not on `ckp`/`ckn`).
+- Unplaced tank feed (VCO `tn`/`tp` → both buffer inputs): **3318 / 3401 µm**
+  TM1 polyline [GDS pins / HAND path]. Palace sample (same stack as L2n0):
+  C' ≈ **0.100 fF/µm** → open-stub Ceq ≈ **398 / 412 fF** per side at 4.20 GHz
+  [EM]. Scales to ≈ **550 MHz** top-band hit vs **102 MHz** trimmed margin
+  [HAND/SCH].
+- UHF floor (−151.1) and VHF phase (0.983°) not re-run: those nets unchanged.
+- VCO PN prior does not include this stub capacitance.
+
+Detail: `summary_lo_route_em.txt`.
+
+## Failures
+CML swing does not fail. Tank-feed capacitance vs VCO top margin is a
+**finding** (polyline not placed; Palace was a straight sample, scaled).
+
+## Decisions needed
+Shorten the tank feed (especially UHF-around-VHF branch; ~700 µm/side
+budget on this scale) and re-trim, **or** keep the long feed and run a new
+VCO PSS before treating the 102 MHz margin as real.
+
+## Found, not done
+- Full Palace/openEMS of the polyline + coil + `vt`.
+- Mixer-facing metal past LO apron pins (mixer not placed).
+- `vr_lo` origin overlaps the VCO bbox used in this floorplan.
+- Integer-boundary coupling (P2.7.7).
+
+## Next run
+Owner call on the tank feed. Then P2.7.7, or a shortened-feed place +
+re-trim / VCO PSS first.

@@ -20,6 +20,19 @@ Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a pers
   minimum pad. Assembly-house die-attach confirm still recommended; die target 2.6 × 2.6 mm is no longer blocked by
   the package outline drawing.
 
+## 2026-12-12 — Die size final; band-calibration counter
+- Die 2.6 × 2.6 mm final: SX1255 MLPQ-W exposed pad 3.00 / 3.10 / 3.20 mm [DS] takes the 2.6 mm die with ≥ 0.2 mm clearance at
+  the minimum pad. Assembly-house die-attach confirmation optional.
+- pll_bandcal_rip with ÷8 prefix and first stage sized like pll_mmd23 accepted (0.11307 mm²; exact counts tt / ss / ff to
+  2.2 GHz; MC 100 / 100 at ss / 2.2 GHz); synchronous incrementer at 275 MHz: setup +1.173 ns, hold +0.296 ns; D20 landing
+  passes with ±1 count quantization [SCH / TOOL / MODEL].
+- Die ≈ 6.087 mm², margin ≈ 10.0 %: every block growth from here gets a die re-total.
+
+## 2026-12-12 — LO route EM; VCO tank feed
+- Buffer → CML divider clock routes 5–15 µm [GDS]; CML swing ≥ 0.5 V / side at 4.20 GHz, ss, passes with EM loading. VHF LO stubs 135.96 µm already in PEX.
+- Tank feed tp / tn as drawn (≈ 3.3–3.4 mm, ≈ 400 fF / side [EM sample + HAND]) rejected: ≈ 550 MHz top-band shift vs 102 MHz trimmed margin; cannot be absorbed by cfix.
+- Tank feed to be shortened by floorplan (UHF-around-VHF path or closer placement; ≤ ≈ 700 µm / side budget), then re-extracted, cfix re-trimmed and VCO PSS re-run before the band margin is treated as real.
+
 ## 2026-10-17 — Phase 0 review
 
 Approved:

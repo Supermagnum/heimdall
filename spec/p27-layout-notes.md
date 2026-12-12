@@ -1494,14 +1494,30 @@ PASS. Digital die row = slow core + custom GDS = **0.20291 mm²**.
 (the recorded target, still provisional). Package cavity is not sized in-repo.
 Detail: `summary_p275a_die_retotal.txt`, `summary_p275a_mmd_sta.txt`,
 `summary_d20_land_count_quant.txt`, `summary_stop_p275a.txt`.
-SX1255 exposed pad D1/E1 = 3.00–3.20 mm [DS] — 2.6 mm die fits. **Next:**
-P2.7.6 LO route EM.
+SX1255 exposed pad D1/E1 = 3.00–3.20 mm [DS] — 2.6 mm die fits.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  
 **Outputs:** openEMS or Palace S-params (same stack pin as tapped L2n0); `out/summary_lo_route_em.txt`.  
 **Pass:** insertion / imbalance do not break CML ≥ 0.5 V/side at ss; document Δ vs schematic C load.  
 **Re-run:** LO corner smoke with EM-fitted parasitics if Δ material.
+
+**Results (2026-12-12) [EM/GDS/HAND]:** no synth parent. Placed
+buffer→CML runs are 5–15 µm; VHF phase stubs 135.96 µm, already in the
+PEX the 0.611 V / 0.983° / −151.1 dBc/Hz results used. Parent add on
+`ckp`/`ckn` ≤ 0.83 fF vs schematic 16.1 fF — not material, smoke not
+re-run. CML swing gate **PASS**.
+
+The unplaced tank feed (one TM1 pair, w = 2 µm, branched to both tops)
+is **3318 / 3401 µm**. Palace on a 200/400 µm TM1 sample, two-length
+de-embed, stack sha `5d452943`: **0.100 fF/µm**, 0.621 nH/mm, R' within
+6% of RSTM1 18 mΩ/sq [DS]. Open-stub Ceq at 4.20 GHz is **398 / 412 fF**
+per side. Scaled with the cfix sweep (2.78 MHz per differential fF [SCH])
+that is **≈ 550 MHz** at the top versus a **102 MHz** margin [HAND].
+UHF-around-VHF is about half the length. Die row unchanged.
+Detail: `sim/em/lo_routes/out/summary_lo_route_em.txt`,
+`summary_stop_p276_lo_route.txt`.
+**Next:** owner call on tank-feed length vs VCO top margin; then P2.7.7.
 
 ### P2.7.7 — Integer-boundary coupling check
 **Inputs:** full synth metals; CP and digital aggressors.  

@@ -1,0 +1,192 @@
+# P2.7.6 — LO route EM (VCO–buffer–divider)
+
+No parent synthesizer GDS exists. Placed metals are the band tops and
+`vco_top`. The tank feed below is a polyline on those pin coordinates,
+not metal in a GDS. Die area does not change. Die 2.6 × 2.6 mm stays
+final.
+
+## Tool pin
+
+| Item | Value | Tag |
+|---|---|---|
+| Container | `hpretl/iic-osic-tools:2026.10` | [TOOL] |
+| PDK | `a49358cc` | [TOOL] |
+| Stack | `SG13G2_200um.xml` sha256 `5d452943…faf03bdf` | [TOOL] |
+| gds2palace | v0.8.2 `ed063dc9` (image pip is 0.8.0 and was not used) | [TOOL] |
+| Palace | v0.18.1, 8 MPI, filled metals, cell 5 µm, margin 150 µm, order 2 | [EM] |
+| openEMS | not run | |
+
+Palace solved a straight TopMetal1 trace, w = 2.0 µm, over a layer-210
+SUBGND plane, at 3.12 and 4.20 GHz, for drawn lengths 200 µm and 400 µm.
+S-parameters: `line_200_portS.csv`, `line_400_portS.csv`. Per-length
+numbers are the two-length difference (`deembed_line.py`), so the port
+does not scale into R, L, or C. GDS: `lo_tm1_line_200.gds`,
+`lo_tm1_line_400.gds`.
+
+## Where the routes are
+
+Each band top already contains `lo_buffer`. Buffer `ckp`/`ckn` to the
+CML clock, and the LO phase stubs, are placed metal [GDS]. The wire
+that is not placed is VCO `tn`/`tp` to each top's buffer `tn`/`tp`
+(the tank side of the 100 fF MIM). Both bands tie to the same tank
+pins, so the feed is one pair that branches. One band powered does not
+disconnect the other branch.
+
+Placement used for the polyline:
+
+| Cell | Origin (µm) | Chip bbox (µm) | Tag |
+|---|---|---|---|
+| `vco_top` | (419.28, 1115.20) so bbox LL is (200, 1100) | (200, 1100)–(828.68, 1835.46) | [GDS/floorplan] |
+| `lo_vhf_top` | (900, 830) | (127.03, 267.79)–(1619.73, 1034.93) | [GDS] supply-star; 65.07 µm under the VCO |
+| `lo_uhf_top` | (900, 21.786) | (810.47, −727.69)–(1153.53, 247.79) | [HAND] y = 50 − 28.214 so the gap under VHF is 20 µm |
+
+`(900, 50)` for the current UHF bbox overlaps VHF by 8.2 µm. The
+supply-star `vr_lo` origin (50, 990) overlaps this VCO bbox; it was
+not treated as an obstacle.
+
+Tank pins, chip µm [GDS]: VCO `tp` (473.29, 1495.85), `tn` (502.05, 1495.85),
+TM1. VHF buffer `tp` (1555.05, 991.92), `tn` (1505.05, 991.92). UHF
+buffer `tp` (928.80, 165.15), `tn` (928.80, 115.15). `vt` (200.50, 1103.20).
+Coil `l2n0_em` in chip coordinates: (360.68, 1531.80)–(614.68, 1830.50).
+
+The bank blocks a south drop from the tank pins. The pair (TM1, w = 2 µm,
+pitch 4 µm, the island tn/tp rule) goes down to the core/bank gap
+(y = 1393.97), east through the pocket beside the bank (x ≈ 795), south
+to the VCO–VHF gap (y = 1067.47), then east. VHF branches down the alley
+east of its buffer. UHF continues east of VHF (the VHF bbox is 1.49 mm
+wide and sits between the VCO and UHF), then west in the 20 µm gap to
+the UHF pins. Lengths from `route_lengths.py`.
+
+## Lengths
+
+### Placed, inside the tops [GDS]
+
+M2/M3 centerline, w = 0.40 µm. Via coordinates in the GDS match the router.
+
+| Route | Length (µm) | Notes |
+|---|---:|---|
+| UHF `ckp` buffer→CML | 5.10 | |
+| UHF `ckn` buffer→CML | 12.10 | |
+| VHF `ckp` buffer→CML | 13.10 | |
+| VHF `ckn` buffer→CML | 15.10 | |
+| VHF `x_r1`…`x_r4b` | 135.96 each | equal; pins on the east edge |
+| UHF `x_p0`…`x_p3` | 9.55 each | equal; pins 15.25 µm above the south edge |
+
+There is no metal past those LO pins. The mixer is not placed.
+
+### Unplaced tank feed [GDS pins, HAND path]
+
+| Segment | `tp` (µm) | `tn` (µm) |
+|---|---:|---:|
+| Shared trunk (tank pin → VHF split) | 1560.2 | 1535.4 |
+| VHF branch | 125.6 | 179.6 |
+| UHF branch | 1631.9 | 1685.9 |
+| **Unique metal (trunk once)** | **3317.7** | **3400.9** |
+
+`tn` is 83.2 µm longer than `tp` (2.5%).
+
+## EM per-length, then scaled
+
+De-embedded TopMetal1, w = 2 µm [EM]:
+
+| f (GHz) | R' (Ω/µm) | L' (nH/mm) | C' (fF/µm) |
+|---:|---:|---:|---:|
+| 3.12 | 0.00873 | 0.6223 | 0.1001 |
+| 4.20 | 0.00850 | 0.6215 | 0.1002 |
+
+DS sheet RSTM1 typ = 18 mΩ/sq, so R' = 0.00900 Ω/µm at w = 2 µm [DS].
+The EM R' is 5.6% below that. The 200/400 µm difference does not resolve
+skin effect. At 125 °C, RSTM1 × 1.37 [HAND from DS TC1].
+
+A microstrip formula on the same stack (h = 6.43 µm, εr = 4.1) gave
+0.062 fF/µm [HAND]. The EM value is 0.100 fF/µm. The older island note
+used 0.10 fF/µm. Route C below uses the EM value.
+
+Z0 = 78.8 Ω, λ = 30.2 mm at 4.20 GHz [EM]. The feed is an open-ish stub
+(far end is the 100 fF MIM into the buffer gate, a light load). Input C
+is the open-stub `Z0 cot θ`, not `C'×L` alone, because θ is ~40°.
+
+| Side | L (µm) | C'×L (fF) | Open-stub Ceq (fF) | L series (nH) | R at 4.20 GHz (Ω) [EM] | R at 25 °C (Ω) [DS] | R at 125 °C (Ω) [DS/HAND] |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| tp | 3317.7 | 332.4 | 397.8 | 2.062 | 28.2 | 29.9 | 40.9 |
+| tn | 3400.9 | 340.8 | 412.1 | 2.114 | 28.9 | 30.6 | 41.9 |
+
+End-to-end R into the 100 fF MIM (Xc = 379 Ω at 4.20 GHz) would drop the
+far-end voltage by 0.024 dB if the whole R were lumped in series [HAND].
+The open-stub input resistance from the same R' and L' is 0.01 Ω [EM]:
+the stub is a capacitor, not a series attenuator. `|tn−tp|` on Ceq is
+14.3 fF (3.6%).
+
+### Coupling (not a floorplan-scale EM)
+
+| Partner | What was measured | Result |
+|---|---|---|
+| Tank | galvanic, this stub | Ceq above. Coil bbox is 138 µm north of the gap run [GDS]. Mutual L to the coil was not solved. |
+| `vt` | distance from the trunk polyline | **398.7 µm** [GDS/HAND]. A 1/distance bound using C' at a 4 µm pitch is **< 0.2 fF** [HAND]. |
+| Other band | same `tn`/`tp` nets | The imbalance is the 14 fF above, not a second aggressor. |
+
+## Re-check
+
+Schematic CML-clock load in the 0.611 V run is **16.1 fF/side** on
+`ckp`/`ckn` [PEX-RC]. The tank feed is on `tn`/`tp`, before the MIM.
+It does not add to that 16.1 fF.
+
+Parent buffer→CML metal, M2 microstrip C' = 0.055 fF/µm [HAND, stack
+h = 2.00 µm, εr = 4.1]: UHF 0.28 / 0.66 fF, VHF 0.72 / 0.83 fF. Largest
+add is **0.83 fF**, 5% of 16.1 fF. Not material. LO corner smoke was
+not re-run.
+
+| Check | Prior | This route | Gate |
+|---|---|---|---|
+| Buffer swing at 4.20 GHz, ss, V_min | **0.611 V**/side [SCH+PEX-RC] | feed is not on `ckp`; parent add ≤ 0.83 fF | **PASS** (≥ 0.5) |
+| UHF floor | **−151.1** vs ≤ −151 (0.1 dB) [SCH+PEX-RC] | not on `x_clk` | unchanged, not re-run |
+| VHF phase mean+3σ | **0.983°** of 1° [SCH+PEX-RC] | phase stubs already inside the 67 fF PEX | unchanged, not re-run |
+| VCO PN ss/85/4.20 | **−117.5** dBc/Hz, margin +1.5 dB, with 16.1 fF on the clock [SCH] | does **not** include this stub | not re-run |
+
+## Finding — tank C
+
+Open-stub Ceq is **398 fF (tp) / 412 fF (tn)** per side at 4.20 GHz [EM].
+The cfix sweep moves the top-band margin by **2.78 MHz per differential
+fF** (157.7 → 168.8 fF, margin 102.0 → 71.2 MHz) [SCH]. Taking Ceq/2 as
+the differential add (two caps to ground in series; pair mutual would
+add more) gives ~199 fF and **≈ 550 MHz** down at the top [HAND]. The
+trimmed top margin is **102 MHz** [SCH]. The drawn feed does not fit
+that margin.
+
+The UHF branch is about half the length (1630–1690 µm of ~3320 µm),
+because `lo_vhf_top` is 1.49 mm wide and lies between the VCO and UHF.
+At 0.100 fF/µm, 102 MHz allows roughly **70 fF/side** (~700 µm) before
+this scale uses up the margin [HAND]. That is a scale, not a new PSS.
+
+## Failures
+
+The CML swing gate does not fail. The first two Palace launches did:
+the port rectangle launched in the wrong axis (`|S21|` ≈ −70 dB) until
+the port was taller across the trace than along it and layer 210 was
+drawn. Those S-parameters were discarded.
+
+## Blockers
+
+- The tank feed is not placed metal. Lengths are the polyline above.
+- Palace was the uniform trace, then scaled. It is not an EM of the
+  polyline, the coil, or `vt`.
+- openEMS was not run.
+- `vr_lo` at (50, 990) overlaps the VCO floorplan placement.
+
+## Stop
+
+**Decision:** shorten the tank feed (the UHF-around-VHF branch) and
+re-trim, or keep it and accept a new VCO PSS before the 102 MHz margin
+is treated as real. CML ≥ 0.5 V/side is not the item that moves.
+
+**Next run:** P2.7.7 integer-boundary coupling after that call. A full
+Palace/openEMS of the polyline plus `l2n0_em` is the check if the
+scaled Ceq is disputed. Re-run `deembed_line.py` inside the container
+with `GDS2PALACE_WORKFLOW` pointed at gds2palace v0.8.2; the image pip
+copy is 0.8.0.
+
+## Found, not done
+
+- `lo_buffer` leaf `max(ckp,ckn)` is **18.676 fF** [PEX-RC] after the
+  S-face move; the 0.611 V sim still uses 16.1 fF. Not this route.
+- Supply-star `vr_lo` origin overlaps the VCO bbox used here.
