@@ -1479,20 +1479,23 @@ netgen unique / fingers PASS. Die row is this bbox.
 **Digital (superseded below):** LibreLane Classic through CTS — core **0.0568 mm²**,
 DEF **0.0674 mm²** [TOOL], every clock at 36 MHz.
 
-**P2.7.6 fast cells (2026-12-11) [GDS/TOOL/SCH]:** `mmd_cnt` passes 550 MHz
+**P2.7.6 fast cells (2026-12-12) [GDS/TOOL/SCH]:** `mmd_cnt` passes 550 MHz
 at ss after sizing (setup **+0.187 ns**). Slow island `pll_dig_slow` through
 CTS: core **0.0532 mm²**, DEF **0.0633 mm²**. Custom TSPC: `pll_mmd23`
 **0.01832 mm²** × 2 (÷3 still correct at 2.9 GHz ss, 1.32×) and
-`pll_bandcal_rip` **0.07457 mm²**. Both DRC / KLayout LVS / netgen / fingers
-PASS. The 14-bit bandcal incrementer does not close (setup **-0.149 ns**).
-Digital die row is slow core + custom GDS = **0.1644 mm²**.
+`pll_bandcal_rip` **0.11307 mm²** (÷8 prefix; first bit sz=6 pq=2). Both
+DRC / KLayout LVS / netgen / fingers PASS. `bandcal_hi` 13-bit on div8
+passes 275 MHz (setup **+1.173 ns**). Ripple count exact at tt/ss/ff up to
+2.2 GHz; MC 100/100 at ss / 2.2 GHz. D20 landing with ±1-count quantization
+PASS. Digital die row = slow core + custom GDS = **0.20291 mm²**.
 
-**Die re-total:** fixed **4.55996** + PLL bbox **0.5303** + digital **0.1644**
-= **5.2547**, plus ~15 % routing → **6.0429**. Margin ≈ **10.6 %** vs 2.6×2.6
+**Die re-total:** fixed **4.55996** + PLL bbox **0.5303** + digital **0.20291**
+= **5.29317**, plus ~15 % routing → **6.0871**. Margin ≈ **10.0 %** vs 2.6×2.6
 (the recorded target, still provisional). Package cavity is not sized in-repo.
 Detail: `summary_p275a_die_retotal.txt`, `summary_p275a_mmd_sta.txt`,
-`summary_p275a_digital_slow_area.txt`, `summary_stop_p275a.txt`.
-**Next:** owner package-cavity check, then the 14-bit count or P2.7.6 LO route EM.
+`summary_d20_land_count_quant.txt`, `summary_stop_p275a.txt`.
+SX1255 exposed pad D1/E1 = 3.00–3.20 mm [DS] — 2.6 mm die fits. **Next:**
+P2.7.6 LO route EM.
 
 ### P2.7.6 — EM: LO routing (VCO–buffer–divider)
 **Inputs:** placed metals from P2.7.2–4.  

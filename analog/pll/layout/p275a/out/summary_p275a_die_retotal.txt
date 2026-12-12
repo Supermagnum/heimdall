@@ -15,13 +15,13 @@ Leaf sum 0.3783. Not repeated here.
 | Slow island DEF outline | 0.0633 | [TOOL] |
 | Slow island cells (no filler) | 0.0337 | [TOOL] |
 | `pll_mmd23` × 2 | **0.03664** | [GDS] |
-| `pll_bandcal_rip` | **0.07457** | [GDS] |
-| Custom GDS sum | **0.1112** | [GDS] |
-| **Die row (slow core + custom)** | **0.1644** | [TOOL/GDS] |
+| `pll_bandcal_rip` (÷8 prefix) | **0.11307** | [GDS] |
+| Custom GDS sum | **0.14971** | [GDS] |
+| **Die row (slow core + custom)** | **0.20291** | [TOOL/GDS] |
 
-Was 0.0568 mm² [TOOL], every clock at 36 MHz, fast cones included as
-stdcells and not timed at 2.2 GHz. `bandcal_hi` (14-bit, setup -0.149 ns
-at ss) is in neither number.
+Was 0.0568 mm² [TOOL], every clock at 36 MHz. `bandcal_hi` (13-bit on
+div8, setup **+1.173 ns** at 275 MHz ss) stays stdcell and is not in the
+custom GDS row.
 
 ## Whole-die tally
 Fixed (non-PLL): VCO 0.4624 + dividers 1.47976 + RX 0.90 + TX 0.65
@@ -31,21 +31,21 @@ Fixed (non-PLL): VCO 0.4624 + dividers 1.47976 + RX 0.90 + TX 0.65
 |---|---:|---|
 | Fixed (above) | **4.55996** | |
 | PLL analog (placed bbox) | **0.5303** | [GDS] |
-| AFE digital (slow core + custom GDS) | **0.1644** | [TOOL/GDS] |
-| **Sum** | **5.2547** | |
-| Routing / spacing (~15 %) | **0.7882** | [HAND] |
-| **Total** | **6.0429** | |
-| vs 2.5×2.5 = 6.25 | fill **≈ 96.7 %**, margin **≈ 3.3 %** | |
-| vs 2.6×2.6 = 6.76 | fill **≈ 89.4 %**, margin **≈ 10.6 %** | [HAND] |
+| AFE digital (slow core + custom GDS) | **0.20291** | [TOOL/GDS] |
+| **Sum** | **5.29317** | |
+| Routing / spacing (~15 %) | **0.7940** | [HAND] |
+| **Total** | **6.0871** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 97.4 %**, margin **≈ 2.6 %** | |
+| vs 2.6×2.6 = 6.76 | fill **≈ 90.0 %**, margin **≈ 10.0 %** | [HAND] |
 
-5.254706 × 1.15 = 6.0429. The previous 5.919 / 12.4 % tally used digital
-0.0568 only. Custom GDS adds 0.1112 and the slow core is 0.0532, so the
-digital row is 0.1644 and the die total went up.
+5.29317 × 1.15 = 6.0871. Custom GDS grew with the third ripple bit and the
+sized first stage (0.07457 → 0.11307).
 
-Die target remains **2.6 × 2.6 mm** (`decisions.md` 2026-12-11), provisional
-until the package check. Margin at that outline is about 10.6 %.
+Die target remains **2.6 × 2.6 mm** (`decisions.md` 2026-12-11). Margin ≈ 10 %.
 
-## Package (information only)
-MLPQ-W 5 × 5 mm, 32 leads + exposed pad (`spec/rf-frontend.md` §1–2).
-Repo has no cavity opening, exposed-pad size, or max-die figure. No SX1255
-datasheet numbers are stated here.
+## Package [DS]
+SX1255 MLPQ-W 5 × 5 mm, 32 leads (Semtech Rev 3.0/3.1 §7.1): exposed pad
+D1/E1 = **3.00 mm min / 3.10 nom / 3.20 max**. A 2.6 × 2.6 mm die fits on
+that pad (≥ 0.2 mm clearance per side at the minimum). Datasheet does not
+state a separate “maximum die”; assembly-house die-attach confirm still
+recommended. Outline drawing no longer blocks 2.6 × 2.6.

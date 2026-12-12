@@ -7,18 +7,23 @@ rtl/afe/mmd.sv ports. fo is the step-1 q1; modout is q2. On the prescaler
 the second cell has p tied 0, where q2 is the RTL modout.
 
 pll_bandcal_rip: two TSPC synchronisers each for gate and clr (g1/g2, k1/k2)
-and a 2-bit TSPC ripple counter. Counting enable is g2 & ~k2, same polarity
-as the RTL after two inverting flops. div4 rises when q1 falls (every 4
-enabled f1 edges) and clocks bandcal_hi.
+and a 3-bit TSPC ripple counter (÷8 prefix). Counting enable is g2 & ~k2,
+same polarity as the RTL after two inverting flops. div8 rises when q2 falls
+(every 8 enabled f1 edges) and clocks bandcal_hi at ≈ f1/8. The first ripple
+bit (b0) is sized for full swing at ss / 2.2 GHz (mmd23-class TSPC drive
+under the TG + clear + next-clock load); later bits stay at sz=2.
 """
 from __future__ import annotations
 
 
-def _tspc(n, d, ck, q, sz=2.0):
-    """Inverting TSPC. q = NOT d after the rising edge. Size sz (NMOS 0.5*sz)."""
+def _tspc(n, d, ck, q, sz=2.0, pq=1.0):
+    """Inverting TSPC. q = NOT d after the rising edge. Size sz (NMOS 0.5*sz).
+    pq scales the Q pull-up (xp4), same as lo tspc_dff_r."""
     a, b = f"n{n}_a", f"n{n}_b"
     x1, x2, x3 = f"n{n}_x1", f"n{n}_x2", f"n{n}_x3"
-    wp, wn, wp4 = 1.0 * sz, 0.5 * sz, 1.0 * sz
+    wp, wn, wp4 = 1.0 * sz, 0.5 * sz, 1.0 * sz * pq
+    # Keep the Q pull-down pair as strong as the pull-up when pq > 1.
+    wn_q = 0.5 * sz * pq
     devs = [
         (f"x{n}p1", "pmos", wp, x1, d, "vdd", "vdd"),
         (f"x{n}p2", "pmos", wp, a, ck, x1, "vdd"),
@@ -27,8 +32,8 @@ def _tspc(n, d, ck, q, sz=2.0):
         (f"x{n}n2", "nmos", wn, b, a, x2, "gnd"),
         (f"x{n}n3", "nmos", wn, x2, ck, "gnd", "gnd"),
         (f"x{n}p4", "pmos", wp4, q, b, "vdd", "vdd"),
-        (f"x{n}n4", "nmos", wn, q, ck, x3, "gnd"),
-        (f"x{n}n5", "nmos", wn, x3, b, "gnd", "gnd"),
+        (f"x{n}n4", "nmos", wn_q, q, ck, x3, "gnd"),
+        (f"x{n}n5", "nmos", wn_q, x3, b, "gnd", "gnd"),
     ]
     return devs
 
@@ -90,42 +95,58 @@ def mmd23_devices():
 def bandcal_rip_devices():
     """Fast measure front-end. See module docstring."""
     d = []
-    # Local clock buffer. Second stage is wider than step 1: five TSPC clocks.
+    # Local clock buffer. Five TSPC clocks on ck (g1/g2/k1/k2/b0). Second
+    # stage is stronger than a pure mmd23 scale-up so the first ripple bit
+    # still sees a full-swing ck at ss / 2.2 GHz.
     d += [
-        ("xck1p", "pmos", 2.0, "ckb", "f1", "vdd", "vdd"),
-        ("xck1n", "nmos", 1.0, "ckb", "f1", "gnd", "gnd"),
-        ("xck2p", "pmos", 12.0, "ck", "ckb", "vdd", "vdd"),
-        ("xck2n", "nmos", 6.0, "ck", "ckb", "gnd", "gnd"),
+        ("xck1p", "pmos", 4.0, "ckb", "f1", "vdd", "vdd"),
+        ("xck1n", "nmos", 2.0, "ckb", "f1", "gnd", "gnd"),
+        ("xck2p", "pmos", 20.0, "ck", "ckb", "vdd", "vdd"),
+        ("xck2n", "nmos", 10.0, "ck", "ckb", "gnd", "gnd"),
     ]
     d += _tspc("g1", "gate", "ck", "g1", sz=2.0)
     d += _tspc("g2", "g1", "ck", "g2", sz=2.0)
     d += _tspc("k1", "clr", "ck", "k1", sz=2.0)
     d += _tspc("k2", "k1", "ck", "k2", sz=2.0)
-    d += _inv("ig", "g2", "g2n", wn=1.0, wp=2.0)
-    d += _inv("ik", "k2", "k2n", wn=1.0, wp=2.0)
+    # Select fanout is three TG pairs (bits 0..2). Size like a clocked
+    # mmd23-class driver so sel_t/sel_h still swing fully at ss / 2.2 GHz.
+    d += _inv("ig", "g2", "g2n", wn=2.0, wp=4.0)
+    d += _inv("ik", "k2", "k2n", wn=2.0, wp=4.0)
     # sel_t = g2 & ~k2 (toggle). sel_h = ~g2 & ~k2 (hold). Clear wins: D pulled high.
-    d += _nand2("st", "g2", "k2n", "sel_tn", wn=1.0, wp=2.0)
-    d += _inv("ist", "sel_tn", "sel_t", wn=1.0, wp=2.0)
-    d += _nand2("sh", "g2n", "k2n", "sel_hn", wn=1.0, wp=2.0)
-    d += _inv("ish", "sel_hn", "sel_h", wn=1.0, wp=2.0)
-    # Bit 0, clock ck (buffered f1).
-    d += _inv("q0n", "q0", "q0n", wn=1.0, wp=2.0)
-    d += _tg("t0", "q0", "d0", "sel_t", "sel_tn")
-    d += _tg("h0", "q0n", "d0", "sel_h", "sel_hn")
+    d += _nand2("st", "g2", "k2n", "sel_tn", wn=4.0, wp=8.0)
+    d += _inv("ist", "sel_tn", "sel_t", wn=4.0, wp=8.0)
+    d += _nand2("sh", "g2n", "k2n", "sel_hn", wn=4.0, wp=8.0)
+    d += _inv("ish", "sel_hn", "sel_h", wn=4.0, wp=8.0)
+    # Bit 0, clock ck (buffered f1). First stage: same TSPC topology as
+    # pll_mmd23, sized sz=6 (UHF-class drive). A two-inv restore after the
+    # TG gives a sharp D like mmd23's inverter-driven D, so every enabled
+    # edge toggles at ss/tt / 2.2 GHz. Clear devices stay modest.
+    d += _inv("q0n", "q0", "q0n", wn=3.0, wp=6.0)
+    d += _tg("t0", "q0", "d0x", "sel_t", "sel_tn", wn=2.0, wp=4.0)
+    d += _tg("h0", "q0n", "d0x", "sel_h", "sel_hn", wn=2.0, wp=4.0)
+    d += _inv("d0a", "d0x", "d0y", wn=2.0, wp=4.0)
+    d += _inv("d0b", "d0y", "d0", wn=2.0, wp=4.0)
     d += [("xclr0", "pmos", 2.0, "d0", "k2n", "vdd", "vdd")]
-    # Clear: turn the output PMOS off (b high) so the Q pulldown is unopposed.
     d += [("xrb0", "pmos", 2.0, "nb0_b", "k2n", "vdd", "vdd")]
     d += [("xrq0", "nmos", 4.0, "q0", "k2", "gnd", "gnd")]
-    d += _tspc("b0", "d0", "ck", "q0", sz=2.0)
+    d += _tspc("b0", "d0", "ck", "q0", sz=6.0, pq=2.0)
     # Bit 1, clock is q0 falling (q0n rising).
-    d += _inv("q1n", "q1", "div4", wn=1.0, wp=2.0)
+    d += _inv("q1n", "q1", "q1n", wn=1.0, wp=2.0)
     d += _tg("t1", "q1", "d1", "sel_t", "sel_tn")
-    d += _tg("h1", "div4", "d1", "sel_h", "sel_hn")
+    d += _tg("h1", "q1n", "d1", "sel_h", "sel_hn")
     d += [("xclr1", "pmos", 2.0, "d1", "k2n", "vdd", "vdd")]
     d += [("xrb1", "pmos", 2.0, "nb1_b", "k2n", "vdd", "vdd")]
     d += [("xrq1", "nmos", 4.0, "q1", "k2", "gnd", "gnd")]
     d += _tspc("b1", "d1", "q0n", "q1", sz=2.0)
-    ports = ["f1", "gate", "clr", "q0", "q1", "div4", "vdd", "gnd"]
+    # Bit 2, clock is q1 falling (q1n rising). div8 = NOT q2.
+    d += _inv("q2n", "q2", "div8", wn=1.0, wp=2.0)
+    d += _tg("t2", "q2", "d2", "sel_t", "sel_tn")
+    d += _tg("h2", "div8", "d2", "sel_h", "sel_hn")
+    d += [("xclr2", "pmos", 2.0, "d2", "k2n", "vdd", "vdd")]
+    d += [("xrb2", "pmos", 2.0, "nb2_b", "k2n", "vdd", "vdd")]
+    d += [("xrq2", "nmos", 4.0, "q2", "k2", "gnd", "gnd")]
+    d += _tspc("b2", "d2", "q1n", "q2", sz=2.0)
+    ports = ["f1", "gate", "clr", "q0", "q1", "q2", "div8", "vdd", "gnd"]
     return ports, d
 
 
@@ -182,7 +203,9 @@ def leak_nodes(cell, prefix="", port_map=None):
     seen = set()
     for _name, _k, _w, nd, ng, ns, nb in devs:
         for node in (nd, ng, ns, nb):
-            if node in skip or node in ("fin", "f1", "modin", "p", "gate", "clr"):
+            if node in skip or node in (
+                    "fin", "f1", "modin", "p", "gate", "clr",
+                    "q0", "q1", "q2", "div8", "fo", "modout"):
                 continue
             name = port_map.get(node, f"{prefix}{node}" if prefix else node)
             if name in seen or name in ("vdd", "gnd"):

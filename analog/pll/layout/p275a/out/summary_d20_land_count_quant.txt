@@ -1,0 +1,16 @@
+# D20 landing with ±1-count quantization [MODEL]
+
+Config: 8-bit bank, count f_VCO/P, nearest-code (D20).
+Count model: round(ideal) + e, e in {-1, 0, +1} — the residual
+after the custom ripple counts every edge [SCH].
+Windows (P2.7.2c compliance): tt 0.265–1.150, ss 0.202–1.050, ff 0.341–1.250 V.
+
+| count err | tt min–max, outside % | ss | ff |
+|---|---|---|---|
+| -1 | 0.382–0.717 V, 0.0 % | 0.338–0.665 V, 0.0 % | 0.439–0.767 V, 0.0 % |
+| +0 | 0.429–0.747 V, 0.0 % | 0.376–0.697 V, 0.0 % | 0.484–0.806 V, 0.0 % |
+| +1 | 0.453–0.797 V, 0.0 % | 0.405–0.742 V, 0.0 % | 0.517–0.860 V, 0.0 % |
+
+Prior model (floor(ideal + U[0,1)), seed 1): 0.419–0.758 V, 0.0 % | 0.362–0.712 V, 0.0 % | 0.484–0.821 V, 0.0 %
+
+Inside compliance for all e in {-1,0,+1}: **PASS** [MODEL]

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Static timing of the MMD program/swallow counter and the bandcal upper
-counter at 550 MHz, ihp-sg13g2 ss (slow_1p08V_125C = LibreLane nom_slow).
+counter, ihp-sg13g2 ss (slow_1p08V_125C = LibreLane nom_slow).
+
+mmd_cnt: 550 MHz (f2 = fin/4). bandcal_hi: 275 MHz (div8 = f1/8) after the
+÷8 TSPC ripple prefix.
 
 Yosys maps to sg13g2_stdcell, OpenSTA reports setup and hold. Pre-place:
 ideal clock, small wire RC. Not a routed sign-off.
@@ -17,11 +20,23 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 OUT = os.path.join(REPO, "analog", "pll", "layout", "p275a", "out")
 LIB = ("/foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/"
        "sg13g2_stdcell_slow_1p08V_125C.lib")
-# 1/550e6. Printed exactly so the report is reproducible.
-PERIOD = 1.0 / 550e6 * 1e9  # ns
-
 # Extra wire cap on every net (pF). OpenSTA 3.1 in this image has no set_wire_rc.
 NET_CAP = 0.003
+
+DESIGNS = {
+    "mmd_cnt": {
+        "sv": "mmd_cnt.sv",
+        "clk": "f2",
+        "freq": 550e6,
+        "abc_d": 700,
+    },
+    "bandcal_hi": {
+        "sv": "bandcal_hi.sv",
+        "clk": "div8",
+        "freq": 275e6,
+        "abc_d": 1400,
+    },
+}
 
 
 def run(cmd, cwd, log_path):
@@ -32,7 +47,7 @@ def run(cmd, cwd, log_path):
     return r.returncode
 
 
-def synth(top, sv, nl):
+def synth(top, sv, nl, abc_d):
     ys = os.path.join(OUT, f"sta_{top}.ys")
     open(ys, "w").write(f"""
 read_liberty -lib {LIB}
@@ -42,7 +57,7 @@ proc; opt; fsm; opt; memory; opt
 techmap; opt
 dfflibmap -liberty {LIB}
 opt
-abc -liberty {LIB} -D 700
+abc -liberty {LIB} -D {abc_d}
 opt_clean -purge
 write_verilog -noattr -noexpr -nohex {nl}
 stat
@@ -51,10 +66,10 @@ stat
                HERE, os.path.join(OUT, f"sta_{top}_yosys_console.log"))
 
 
-def sdc_for(top, clk):
+def sdc_for(top, clk, period_ns):
     """Per-design constraints. mc must be valid 0.9 ns after f2 (pll-topology §9)."""
     path = os.path.join(OUT, f"sta_{top}.sdc")
-    per = f"{PERIOD:.6f}"
+    per = f"{period_ns:.6f}"
     if top == "mmd_cnt":
         body = f"""
 create_clock -name {clk} -period {per} [get_ports {clk}]
@@ -124,52 +139,44 @@ def parse_wns(text):
     return setup, hold
 
 
-def one(top, sv, clk, ins, outs):
+def one(top):
+    cfg = DESIGNS[top]
     os.makedirs(OUT, exist_ok=True)
+    period_ns = 1.0 / cfg["freq"] * 1e9
     nl = os.path.join(OUT, f"sta_{top}_gl.v")
-    rc_y = synth(top, sv, nl)
-    sdc_path = sdc_for(top, clk)
+    sv = os.path.join(HERE, cfg["sv"])
+    rc_y = synth(top, sv, nl, cfg["abc_d"])
+    sdc_path = sdc_for(top, cfg["clk"], period_ns)
     rc_s, rpt = sta(top, nl, sdc_path)
     text = open(rpt).read() if os.path.exists(rpt) else ""
     log = open(os.path.join(OUT, f"sta_{top}_sta.log"), errors="ignore").read()
     setup, hold = parse_wns(log + "\n" + text)
     return {
         "top": top, "yosys": rc_y, "sta": rc_s,
-        "setup": setup, "hold": hold, "rpt": rpt, "log_tail": (log + text)[-2500:],
+        "setup": setup, "hold": hold, "rpt": rpt,
+        "freq": cfg["freq"], "period_ns": period_ns, "clk": cfg["clk"],
+        "log_tail": (log + text)[-2500:],
     }
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    results = []
-    results.append(one(
-        "mmd_cnt",
-        os.path.join(HERE, "mmd_cnt.sv"),
-        "f2",
-        ["run", "n"],
-        ["div_out"],
-    ))
-    results.append(one(
-        "bandcal_hi",
-        os.path.join(HERE, "bandcal_hi.sv"),
-        "div4",
-        ["clr"],
-        ["q"],
-    ))
+    only = sys.argv[1:] or list(DESIGNS)
+    results = [one(t) for t in only if t in DESIGNS]
     lines = []
-    lines.append("# MMD / bandcal-hi static timing at 550 MHz, ss 1.08 V 125 C [TOOL]\n")
-    lines.append(f"Period = 1/550e6 = {PERIOD:.6f} ns.\n")
-    lines.append("Liberty: sg13g2_stdcell_slow_1p08V_125C.lib "
-                 "(LibreLane corner name nom_slow_1p08V_125C).\n")
-    lines.append("Flow: yosys dfflibmap + abc -D 700 (timing-driven map), OpenSTA. Ideal clock, "
-                 f"{NET_CAP * 1e3:.1f} fF added on every net, "
-                 "setup uncertainty 50 ps, hold uncertainty 20 ps.\n")
-    lines.append("mmd_cnt exports mc/pc/sc so the swallow state is not swept. "
-                 "mc output delay leaves 0.900 ns after the edge "
-                 "(pll-topology §9). pc/sc output delay is 0 (kept for the "
-                 "reg-to-reg paths).\n")
-    lines.append("Input delay 0.30 ns max / 0 min. Output delay 0.20 ns max / 0 min. "
-                 "rst_n is a false path. Load 5 fF. Driver sg13g2_inv_2.\n\n")
+    lines.append(
+        "# MMD / bandcal-hi static timing, ss 1.08 V 125 C [TOOL]\n")
+    lines.append(
+        "Liberty: sg13g2_stdcell_slow_1p08V_125C.lib "
+        "(LibreLane corner name nom_slow_1p08V_125C).\n")
+    lines.append(
+        f"Flow: yosys dfflibmap + abc timing-driven map, OpenSTA. Ideal clock, "
+        f"{NET_CAP * 1e3:.1f} fF added on every net, "
+        "setup uncertainty 50 ps, hold uncertainty 20 ps.\n")
+    lines.append(
+        "mmd_cnt @ 550 MHz (f2). bandcal_hi @ 275 MHz (div8 = f1/8 after "
+        "the 3-bit TSPC ripple). Input delay 0.30 ns max / 0 min. "
+        "Output delay 0.20 ns max / 0 min. rst_n is a false path.\n\n")
     fail = False
     for r in results:
         su, ho = r["setup"], r["hold"]
@@ -177,7 +184,8 @@ def main():
         ho_ok = ho is not None and ho >= 0
         if not (su_ok and ho_ok and r["yosys"] == 0 and r["sta"] == 0):
             fail = True
-        lines.append(f"## {r['top']}\n")
+        lines.append(f"## {r['top']} ({r['clk']} @ {r['freq']/1e6:.0f} MHz, "
+                     f"T={r['period_ns']:.6f} ns)\n")
         lines.append(f"- yosys exit {r['yosys']}, sta exit {r['sta']}\n")
         lines.append(f"- setup WNS {su} ns → **{'PASS' if su_ok else 'FAIL'}**\n")
         lines.append(f"- hold WNS {ho} ns → **{'PASS' if ho_ok else 'FAIL'}**\n")
@@ -186,7 +194,6 @@ def main():
     path = os.path.join(OUT, "summary_p275a_mmd_sta.txt")
     open(path, "w").write("".join(lines))
     print("".join(lines), flush=True)
-    # Keep a copy of the parser input if slack was missing, for debug.
     if any(r["setup"] is None or r["hold"] is None for r in results):
         dbg = os.path.join(OUT, "sta_parse_debug.txt")
         open(dbg, "w").write("\n\n".join(r["log_tail"] for r in results))

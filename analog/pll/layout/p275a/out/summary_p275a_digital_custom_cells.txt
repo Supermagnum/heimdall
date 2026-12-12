@@ -1,43 +1,17 @@
-# PLL digital — clocks above ~200 MHz [RTL]
+# P2.7.6 custom TSPC + STA [GDS/TOOL/SCH]
 
-Built this run (detail in `summary_stop_p275a.txt`):
-`pll_mmd23` 0.01832 mm² × 2, prove PASS, ÷3 still correct at 2.9 GHz ss.
-`pll_bandcal_rip` 0.07457 mm², prove PASS. `mmd_cnt` passed 550 MHz STA
-and stayed in the slow island (core 0.0532 mm²). The 14-bit `bandcal_hi`
-incrementer did not (setup -0.149 ns at ss).
+`pll_mmd23` 0.01832 mm² × 2, prove PASS (prior). `pll_bandcal_rip`
+**0.11307 mm²**, ÷8 prefix, first ripple sz=6 pq=2, prove PASS.
+`mmd_cnt` passed 550 MHz STA (+0.187 ns setup). `bandcal_hi` 13-bit passed
+275 MHz STA (+1.173 ns setup). Slow LibreLane core 0.0532 mm².
 
-
-
-LibreLane (`summary_p275a_digital_area.txt`) placed `pll_dig` with every
-clock at 27.778 ns (36 MHz). That core area does not close the cones
-below. Parts above about 200 MHz need custom cells (TSPC, same family as
-the P2.5 step-1 2/3 cell; CML only if TSPC misses the slow corner).
-Source: `rtl/afe/mmd.sv`, `sdm.sv`, `lockdet.sv`, `bandcal.sv`,
-`analog/pll/layout/p275a/digital/pll_dig.sv`. Reference is 32 or 36 MHz
-(`spec/pll-topology.md` §1). D16 takes `fin` from the LO chain's first
-stage, not the VCO.
-
-## Custom (above ~200 MHz) — not LibreLane
-
-| Module | Clock | Rate | What is on that edge |
+## Clocks
+| Block | Clock | Rate | Notes |
 |---|---|---|---|
-| `mmd_cell u_c0` | `fin` | up to **2.2 GHz** (UHF, LO ÷2); up to **1.47 GHz** (VHF, LO ÷3) | First divide-by-2/3 cell of the 4/5 prescaler. `k`, `act`, `l3`, `fo`, `modout`. TSPC. |
-| `mmd_cell u_c1` | `f1` (`u_c0.fo`) | `fin`/2 or `fin`/3: up to **1.1 GHz** (UHF) / **0.73 GHz** (VHF) | Second 2/3 cell. `p` is tied 0, so this stage divides by 2. Same flops as `u_c0`. TSPC. |
-| `mmd` counters | `f2` (`u_c1.fo`, prescaler output) | `fin`/4 or `fin`/5: up to **550 MHz** | Program counter `pc[4:0]`, swallow counter `sc[1:0]`, modulus flop `mc`, `div_out`, run sync `r1`/`r2`. Step 2b called these standard cells at ≤550 MHz; 550 MHz is still above this ~200 MHz line, so they are TSPC, not the LibreLane run. |
-| `bandcal` measure | `f1` port | **f_VCO/P** (D20): up to **2.2 GHz** UHF / **1.47 GHz** VHF. This port is the LO first-stage clock, not `mmd`'s internal `f1`. | `posedge f1`: sync flops `g1`, `g2`, `k1`, `k2` and count `cnt[15:0]`. TSPC. `pll-topology.md` §12 puts two TSPC ripple bits on this clock; the RTL as written clocks the whole count on `f1`. |
+| `mmd` counters | `f2` | ≤ 550 MHz | stdcell, STA PASS |
+| `bandcal` measure | `f1` / ripple | ≤ 2.2 GHz | custom `pll_bandcal_rip` |
+| `bandcal_hi` | `div8` = f1/8 | ≤ 275 MHz | stdcell 13-bit, STA PASS |
+| SAR / sdm / lockdet | `clk_cal` | 36 MHz | LibreLane slow island |
 
-`u_c0` output period is 2 fin clocks, or 3 when `l3` is set (`modin & p`).
-`u_c1` with `p` fixed at 0 never stretches, so the prescaler is ÷4 or ÷5
-and `f2` stays ≤550 MHz at 2.2 GHz.
-
-## LibreLane (at or under the reference)
-
-| Module | Clock | Rate | Notes |
-|---|---|---|---|
-| `sdm` | `div_clk` | **32 or 36 MHz** (MMD output, one edge per reference cycle when locked) | MASH 1-1-1, the 32-cycle divide of `{n_int, n_frac}` by P, and `div_n`. All on `clk`. |
-| `lockdet` | `clk_su`, `clk_sd` | **32 or 36 MHz** | `clk_su` = reference + window; `clk_sd` = divider + window. `dq` is on `clk_sd`. `u1`/`u2`/`d1`/`d2`, `good`, `bad`, `lock` are on `clk_su`. |
-| `bandcal` sequencer | `clk` (`clk_cal`) | **36 MHz** | SAR state machine (`st`, `band`, `vco_bias`, `hold`, …). Header: ≤72.8 µs at 36 MHz. Not the `f1` counter. |
-
-`afe_seq` is not in `pll_dig`. The 0.0568 mm² figure is the old full-island
-estimate. The slow island is now 0.0532 mm² and the custom GDS is 0.1112 mm²
-(`summary_p275a_digital_slow_area.txt`).
+Source: `rtl/afe/mmd.sv`, `bandcal.sv`, `analog/pll/sch/run_pll_fast.py`,
+`digital/run_mmd_sta.py`.

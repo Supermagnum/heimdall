@@ -391,12 +391,12 @@ digital row. `pll_analog_top` bbox **0.5303** [GDS] is unchanged. The tally
 then used AFE digital **0.0568** and a die total **5.9191** (margin ≈ 12.4 %
 vs 2.6×2.6).
 
-**P2.7.6 fast digital (2026-12-11) [GDS/TOOL/HAND]:** slow LibreLane core
-**0.0532** plus custom TSPC GDS **0.1112** (`pll_mmd23` × 2 and
-`pll_bandcal_rip`). Digital die row **0.1644**. Fixed non-PLL **4.55996**
-+ PLL bbox **0.5303** + digital **0.1644** = **5.2547**, plus ~15 % routing
-→ **6.0429**. Margin ≈ **10.6 %** vs 2.6×2.6 (recorded target, package cavity
-still unchecked) and ≈ **3.3 %** vs 2.5×2.5.
+**P2.7.6 fast digital (2026-12-12) [GDS/TOOL/HAND]:** slow LibreLane core
+**0.0532** plus custom TSPC GDS **0.14971** (`pll_mmd23` × 2 and
+`pll_bandcal_rip` ÷8). Digital die row **0.20291**. Fixed non-PLL **4.55996**
++ PLL bbox **0.5303** + digital **0.20291** = **5.29317**, plus ~15 % routing
+→ **6.0871**. Margin ≈ **10.0 %** vs 2.6×2.6 (recorded target) and ≈ **2.6 %**
+vs 2.5×2.5. SX1255 exposed pad D1/E1 = 3.00–3.20 mm [DS] — 2.6 mm die fits.
 Detail: `summary_p275a_die_retotal.txt`.
 
 | Block | Area (mm²) | Tag |
@@ -404,18 +404,18 @@ Detail: `summary_p275a_die_retotal.txt`.
 | VCO island | **0.4624** | [GDS] |
 | lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
 | PLL (`pll_analog_top` placed bbox) | **0.5303** | [GDS] |
-| AFE digital (slow core + custom TSPC) | **0.1644** | [TOOL/GDS] |
+| AFE digital (slow core + custom TSPC) | **0.20291** | [TOOL/GDS] |
 | RX | **0.90** | [HAND] |
 | TX | **0.65** | [HAND] |
 | VR_LO | **0.1778** | [GDS] |
 | phase1l | **0.340** | [SCH] |
 | Pad ring / ESD | **0.55** | [HAND] |
-| **Sum** | **5.2547** | |
-| Routing / spacing (~15 %) | **0.7882** | [HAND] |
-| **Total** | **6.0429** | |
-| vs 2.5×2.5 = 6.25 | fill **≈ 96.7 %**, margin **≈ 3.3 %** | |
-| vs 2.6×2.6 = 6.76 | fill **≈ 89.4 %**, margin **≈ 10.6 %** | [HAND] |
+| **Sum** | **5.29317** | |
+| Routing / spacing (~15 %) | **0.7940** | [HAND] |
+| **Total** | **6.0871** | |
+| vs 2.5×2.5 = 6.25 | fill **≈ 97.4 %**, margin **≈ 2.6 %** | |
+| vs 2.6×2.6 = 6.76 | fill **≈ 90.0 %**, margin **≈ 10.0 %** | [HAND] |
 
 Fixed non-PLL (VCO through pads, no PLL, no AFE digital) = **4.55996**.
-Die target is **2.6 × 2.6 mm** (`decisions.md` 2026-12-11), provisional until
-the package cavity is checked. That check is not in the repo.
+Die target is **2.6 × 2.6 mm** (`decisions.md` 2026-12-11). Exposed pad
+3.00–3.20 mm [DS] (SX1255 §7.1) allows that die; assembly-house confirm optional.

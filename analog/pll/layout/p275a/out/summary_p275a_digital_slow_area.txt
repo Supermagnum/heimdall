@@ -3,8 +3,8 @@
 Top `pll_dig_slow` keeps sdm, lockdet, bandcal SAR (`bandcal_sar`), and
 `mmd_cnt` (the prescaler-output counters, STA PASS at 550 MHz).
 Excluded: `mmd_cell` 2/3 (custom `pll_mmd23`), the bandcal f1 measure
-front-end (custom `pll_bandcal_rip`), and `bandcal_hi` (14-bit incrementer,
-STA FAIL at 550 MHz). `cnt[15:0]` is a port. `afe_seq` is not in this run.
+front-end (custom `pll_bandcal_rip`), and `bandcal_hi` (13-bit on div8,
+STA PASS at 275 MHz). `cnt[15:0]` is a port. `afe_seq` is not in this run.
 
 ## Result
 
@@ -49,8 +49,8 @@ DEF: `final/def/pll_dig_slow.def` DIEAREA (0 0) (242505 261225) at 1000 DBU/µm.
 | Block | Why |
 |---|---|
 | `pll_mmd23` × 2 | Custom TSPC, up to 2.2 GHz. 0.01832 mm² each [GDS] |
-| `pll_bandcal_rip` | Custom TSPC ripple + sync. 0.07457 mm² [GDS] |
-| `bandcal_hi` | Stdcell 14-bit incrementer, setup **-0.149 ns** at ss after repair |
+| `pll_bandcal_rip` | Custom TSPC ÷8 ripple + sync. 0.11307 mm² [GDS] |
+| `bandcal_hi` | Stdcell 13-bit on div8, setup **+1.173 ns** at 275 MHz ss |
 
-Custom GDS sum **0.1112 mm²**. Slow core + custom = **0.1644 mm²**,
+Custom GDS sum **0.14971 mm²**. Slow core + custom = **0.20291 mm²**,
 which replaces the old 0.0568 mm² die row.

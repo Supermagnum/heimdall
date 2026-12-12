@@ -1,5 +1,5 @@
 // Slow part of rtl/afe/bandcal.sv. The f1 measurement flops are not in this
-// module: pll_bandcal_rip (and bandcal_hi, if it closes at 550 MHz) produce
+// module: pll_bandcal_rip (÷8 TSPC) and bandcal_hi (13-bit @ ~275 MHz) produce
 // cnt. gate and clr go back to the ripple cell. The behavioral RTL is unchanged.
 `timescale 1ns / 1ps
 

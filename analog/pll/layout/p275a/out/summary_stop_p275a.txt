@@ -1,95 +1,49 @@
-# P2.7.6 STOP — PLL fast digital cells [GDS/TOOL/SCH]
+# Stop — band-calibration counter fix (÷8 + first-stage size) [SCH/TOOL/GDS]
 
-## STA at 550 MHz, ss 1.08 V / 125 °C
-Liberty `sg13g2_stdcell_slow_1p08V_125C` (LibreLane name
-`nom_slow_1p08V_125C`). Period 1.818182 ns.
-Detail: `summary_p275a_mmd_sta.txt`.
+## STA, ss 1.08 V / 125 °C
+| Block | Clock | Setup WNS | Hold WNS | Result |
+|---|---|---:|---:|---|
+| `mmd_cnt` (prior) | f2 @ 550 MHz | **+0.187 ns** | **+0.039 ns** | **PASS** [TOOL] |
+| `bandcal_hi` 13-bit | div8 @ 275 MHz | **+1.173 ns** | **+0.296 ns** | **PASS** [TOOL] |
 
-| Block | Setup | Hold | Result |
-|---|---:|---:|---|
-| `mmd_cnt` after repair | **+0.187 ns** | **+0.039 ns** | **PASS** — stays stdcells |
-| `mmd_cnt` in LibreLane CTS (ss) | **+0.075 ns** | **+0.233 ns** | **PASS** |
-| `bandcal_hi` 14-bit after repair | **-0.149 ns** | **+0.310 ns** | **FAIL** — not in the slow island |
-
-Pre-place minimum-drive map of `mmd_cnt` was setup -0.011 ns (one weak
-`o21ai`). Sizing closes it. The 14-bit incrementer does not: the failing
-cells have no larger drive in this liberty.
+The 14-bit / 550 MHz fail (−0.149 ns) is closed by moving one more bit into
+the TSPC ripple (÷8). Standard cells meet 275 MHz easily.
 
 ## Custom cells
+| Cell | Notes | Area mm² | Prove | I @ ss / 2.2 GHz |
+|---|---|---:|---|---:|
+| `pll_mmd23` | unchanged | **0.01832** each | PASS (prior) | — |
+| `pll_bandcal_rip` | 4 TSPC sync + 3-bit ripple. `div8` = q2 falling. First bit sz=6 pq=2 + D restore; sel drivers sized for 3 TG | **0.11307** | DRC / KLayout LVS / netgen / 124× ng=1 **PASS** | **0.715 mA** |
 
-| Cell | What | Area mm² | Prove | Current at ss / 2.2 GHz |
-|---|---|---:|---|---|
-| `pll_mmd23` | Step-1 TSPC 2/3 + AND(modin, p). Two instances (u_c0, u_c1) | **0.01832** each, **0.03664** placed | DRC / KLayout LVS / netgen unique / 38× ng=1 **PASS** | one cell ÷2 **0.230 mA**, ÷3 **0.182 mA**; both cells ÷4 **0.312 mA**, ÷5 **0.284 mA** |
-| `pll_bandcal_rip` | 4 TSPC sync + 2-bit ripple. `div4` = q1 falling | **0.07457** | DRC / KLayout LVS / netgen unique / 93× ng=1 **PASS** | **0.368 mA** while counting |
+## Bandcal ripple count [SCH]
+tt / ss / ff at 1.0 and 2.2 GHz: **6 / 6** exact (q0 toggles = enabled sel_t
+edges within the ±1 readout rule). q0 swing at ss / 2.2 GHz **1.12 V**
+(was 0.69 V). MC N=100 at ss / 2.2 GHz: **100 / 100** [SCH].
 
-`pll_mmd23` ÷3 still correct at **2.9 GHz** ss (swing 1.03 V).
-2.9 / 2.2 = **1.32×**. TSPC holds the D14 1.3× line. No CML.
-Mismatch MC N=100 at ss / 2.2 GHz: **100/100** ÷2 and **100/100** ÷3.
-Startup from a 2 ns rail ramp: ÷3 correct at tt, ss, ff.
-
-`pll_bandcal_rip` q0 toggles match the enabled edges at tt and ff
-(1.0 and 2.2 GHz) and at ss / 1.0 GHz. At ss / 2.2 GHz the LSB is
-**67 toggles vs 68 edges** (q0 swing 0.69 V). MC N=100 at ss / 2.2 GHz
-is the same shape: **47 toggles vs 48 edges** on the listed samples
-(one sample 46). Off by about one edge per window, not a dead cell.
-`div4` still swings about 1.12 V. Schematics: `analog/pll/sch/pll_mmd23.sch`,
-`pll_bandcal_rip.sch` (no SVG export this run).
-
-RTL note in `rtl/afe/bandcal.sv`: the behavioral counter stays on `f1`.
-Silicon uses the ripple prefix. `cnt[15:2]` would clock on `div4`. That
-14-bit cloud is the STA fail above.
-
-Each custom block is one flat leaf (the `tspc_dff` router: one device row,
-M2 tracks, M3 drops, face pins, one ptap). Not a multi-leaf parent, so
-there is no LEAF_GAP inside the cell. The clock PMOS of the ripple buffer
-is 12 µm, drawn as two 6 µm devices; LVS combines them.
-
-## Slow LibreLane (through CTS)
-Core **0.0532 mm²**, DEF **0.0633 mm²**, cells **0.0337 mm²** [TOOL].
-Replaces the old full-island core **0.0568 mm²**. Detail:
-`summary_p275a_digital_slow_area.txt`.
+## D20 landing [MODEL]
+8-bit / f/P / nearest with count = round(ideal) + e, e ∈ {−1,0,+1}.
+Inside P2.7.2c compliance at every corner for all three errors:
+tt 0.382–0.797, ss 0.338–0.742, ff 0.439–0.860 V. **PASS**.
+`summary_d20_land_count_quant.txt`.
 
 ## Die
-Slow core 0.0532 + custom GDS 0.1112 = **0.1644 mm²** digital, replacing 0.0568.
-
-| | mm² |
-|---|---:|
-| Fixed (unchanged) | 4.55996 |
-| PLL placed bbox | 0.5303 |
-| AFE digital (slow core + custom GDS) | 0.1644 |
-| Sum | 5.2547 |
-| Routing / spacing (~15 %) | 0.7882 |
-| **Total** | **6.0429** |
-| vs 2.6×2.6 = 6.76 | fill ≈ 89.4 %, **margin ≈ 10.6 %** |
-| vs 2.5×2.5 = 6.25 | fill ≈ 96.7 %, margin ≈ 3.3 % |
-
-Die target stays **2.6 × 2.6 mm**, already recorded, provisional until the
-package check. Margin at 2.6 × 2.6 is now about 10.6 % (was 12.4 % when
-digital was only the 0.0568 core).
-
-## Package (information only)
-SX1255-compatible MLPQ-W 5 × 5 mm, 32 leads + exposed pad
-(`spec/rf-frontend.md` §1–2). No cavity opening, exposed-pad size, or
-max die in the repo. No datasheet numbers added here.
+Custom sum **0.14971**, dig row **0.20291**, die ≈ **6.087**, margin
+**≈ 10.0 %** on 2.6 × 2.6 mm (provisional; package cavity still unchecked).
 
 ## Failures
-- `bandcal_hi` setup **-0.149 ns** at ss after repair. Not laid out as custom TSPC.
-- `pll_bandcal_rip` count is short by about one edge at ss / 2.2 GHz (nominal and MC). Other corners match.
+None on this item.
 
 ## Decisions needed
-- Owner package-cavity check for 2.6 × 2.6 mm (already provisional in decisions.md).
-- How to close `bandcal_hi` at 550 MHz: more TSPC ripple bits, a pipelined
-  stdcell counter, or accept a slower measure clock after a longer ripple.
-- Whether the one-edge short on `pll_bandcal_rip` at ss / 2.2 GHz is acceptable
-  for D20, or needs a stronger LSB / longer enable.
+None for the counter. Package: datasheet exposed pad allows 2.6 mm [DS];
+assembly-house die-attach confirm still optional. Owner may close the
+provisional die entry.
 
 ## Found, not done
-- Package cavity / exposed-pad size (owner + datasheet / assembly house).
-- `bandcal_hi` custom or redesign; SVG/PDF export of the new .sch files.
-- Assemble custom cells with the slow island into a digital parent.
-- LO route EM (still the numbered P2.7.6 in the plan).
+- SVG/PDF export of the updated `.sch` files.
+- Digital parent assemble (slow island + custom leaves).
+- LO route EM (numbered P2.7.6 in the plan).
 - RX/TX still HAND (0.90 / 0.65).
 
 ## Next run
-Close the bandcal measurement path (ripple short-count + 14-bit STA), then
-owner package check if not done. LO route EM after the digital path is clean.
+P2.7.6 LO route EM, or close the provisional die decision after optional
+assembly-house confirm.

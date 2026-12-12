@@ -1,23 +1,15 @@
-# bandcal ripple recheck after clear fix [SCH]
+# bandcal ripple after ÷8 + first-stage size [SCH]
 
 ## bandcal ripple count
 
-5 / 6 passed
+6 / 6 passed
 
-- OK band_ff_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'div4_rises': 17, 'word': 68, 'q0_toggles': 68, 'q1_toggles': 34, 'swing_q0': 1.4007913751874264, 'swing_div4': 1.3676235508381216}  I=0.425 mA
-- OK band_ff_2.20_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'div4_rises': 17, 'word': 68, 'q0_toggles': 68, 'q1_toggles': 34, 'swing_q0': 1.364785538421664, 'swing_div4': 1.3685191952590463}  I=0.583 mA
-- OK band_ss_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'div4_rises': 17, 'word': 68, 'q0_toggles': 68, 'q1_toggles': 34, 'swing_q0': 1.1088918830995749, 'swing_div4': 1.1220949192838214}  I=0.203 mA
-- FAIL band_ss_2.20_48: {'enabled': 68, 'q0': 1, 'q1': 1, 'div4_rises': 16, 'word': 67, 'q0_toggles': 67, 'q1_toggles': 33, 'swing_q0': 0.6856584803403375, 'swing_div4': 1.1212156355332583}  I=0.368 mA
-- OK band_tt_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'div4_rises': 17, 'word': 68, 'q0_toggles': 68, 'q1_toggles': 34, 'swing_q0': 1.2706419853544648, 'swing_div4': 1.2463946116863487}  I=0.276 mA
-- OK band_tt_2.20_48: {'enabled': 68, 'q0': 0, 'q1': 1, 'div4_rises': 16, 'word': 66, 'q0_toggles': 68, 'q1_toggles': 33, 'swing_q0': 1.1168819421534262, 'swing_div4': 1.2482784300578529}  I=0.438 mA
+- OK band_ff_1.00_48: {'enabled': 68, 'q0': 1, 'q1': 0, 'q2': 1, 'div8_rises': 8, 'word': 68, 'word_bin': 69, 'q0_toggles': 68, 'q1_toggles': 34, 'q2_toggles': 17, 'swing_q0': 1.54298489463308, 'swing_div8': 1.367358838930888}  I=0.823 mA
+- OK band_ff_2.20_48: {'enabled': 68, 'q0': 1, 'q1': 0, 'q2': 1, 'div8_rises': 8, 'word': 68, 'word_bin': 69, 'q0_toggles': 68, 'q1_toggles': 34, 'q2_toggles': 17, 'swing_q0': 1.5448693732340062, 'swing_div8': 1.3688595018464533}  I=1.055 mA
+- OK band_ss_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'q2': 1, 'div8_rises': 8, 'word': 68, 'word_bin': 68, 'q0_toggles': 68, 'q1_toggles': 34, 'q2_toggles': 17, 'swing_q0': 1.252405653239812, 'swing_div8': 1.1235198469241057}  I=0.373 mA
+- OK band_ss_2.20_48: {'enabled': 66, 'q0': 0, 'q1': 0, 'q2': 0, 'div8_rises': 8, 'word': 66, 'word_bin': 64, 'q0_toggles': 66, 'q1_toggles': 32, 'q2_toggles': 16, 'swing_q0': 1.1171332356304045, 'swing_div8': 1.1234857356345387}  I=0.715 mA
+- OK band_tt_1.00_48: {'enabled': 68, 'q0': 0, 'q1': 0, 'q2': 1, 'div8_rises': 8, 'word': 68, 'word_bin': 68, 'q0_toggles': 68, 'q1_toggles': 34, 'q2_toggles': 17, 'swing_q0': 1.3984574723277783, 'swing_div8': 1.2456020184124126}  I=0.530 mA
+- OK band_tt_2.20_48: {'enabled': 67, 'q0': 1, 'q1': 1, 'q2': 0, 'div8_rises': 8, 'word': 67, 'word_bin': 67, 'q0_toggles': 67, 'q1_toggles': 33, 'q2_toggles': 16, 'swing_q0': 1.4004211781145421, 'swing_div8': 1.2481253207230967}  I=0.864 mA
 
-- bandcal ripple MC: 0 / 100
-  fail bandmc_001: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.7418274128924822, 'swing_div4': 1.1263617471420304}
-  fail bandmc_003: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.6928685057607358, 'swing_div4': 1.1199966208153698}
-  fail bandmc_000: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.7185494363918588, 'swing_div4': 1.120237089065617}
-  fail bandmc_002: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.6780198733912538, 'swing_div4': 1.1227455377300564}
-  fail bandmc_005: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.6375123787060161, 'swing_div4': 1.1183350279537518}
-  fail bandmc_004: {'enabled': 48, 'q0': 0, 'q1': 0, 'div4_rises': 11, 'word': 44, 'q0_toggles': 46, 'q1_toggles': 22, 'swing_q0': 0.6715944588152013, 'swing_div4': 1.1208138597189046}
-  fail bandmc_006: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.7303293202146981, 'swing_div4': 1.1216666686782009}
-  fail bandmc_007: {'enabled': 48, 'q0': 1, 'q1': 1, 'div4_rises': 11, 'word': 47, 'q0_toggles': 47, 'q1_toggles': 23, 'swing_q0': 0.6825554798782664, 'swing_div4': 1.1220589773473435}
-**FAIL**
+- bandcal ripple MC: 100 / 100
+**PASS**

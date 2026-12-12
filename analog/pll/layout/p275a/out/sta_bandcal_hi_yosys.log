@@ -6,13 +6,13 @@
  \----------------------------------------------------------------------------/
  Yosys 0.70 (git sha1 28ba3cb92, Release, GNU /usr/bin/c++ 13.3.0)
 
--- Executing script file `/foss/designs/analog/pll/layout/p275a/out/sta_bandcal_hi.ys' --
+-- Executing script file `/work/analog/pll/layout/p275a/out/sta_bandcal_hi.ys' --
 
 1. Executing Liberty frontend: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib
 Imported 84 cell types from liberty file.
 
-2. Executing Verilog-2005 frontend: /foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv
-Parsing SystemVerilog input from `/foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv' to AST representation.
+2. Executing Verilog-2005 frontend: /work/analog/pll/layout/p275a/digital/bandcal_hi.sv
+Parsing SystemVerilog input from `/work/analog/pll/layout/p275a/digital/bandcal_hi.sv' to AST representation.
 Generating RTLIL representation for module `\bandcal_hi'.
 Successfully finished Verilog frontend.
 
@@ -31,7 +31,7 @@ Removed 0 unused modules.
 Cleaned up 0 empty switches.
 
 4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 1 switch rules as full_case in process $proc$/foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3 in module bandcal_hi.
+Marked 1 switch rules as full_case in process $proc$/work/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3 in module bandcal_hi.
 Removed a total of 0 dead cases.
 
 4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
@@ -41,25 +41,25 @@ Promoted 0 assignments to connections.
 4.4. Executing PROC_INIT pass (extract init attributes).
 
 4.5. Executing PROC_ARST pass (detect async resets in processes).
-Found async reset \rst_b in `\bandcal_hi.$proc$/foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
+Found async reset \rst_b in `\bandcal_hi.$proc$/work/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
 
 4.6. Executing PROC_ROM pass (convert switches to ROMs).
 Converted 0 switches.
 
 4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\bandcal_hi.$proc$/foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
-     1/1: $0\q[13:0]
+Creating decoders for process `\bandcal_hi.$proc$/work/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
+     1/1: $0\q[12:0]
 
 4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
 
 4.9. Executing PROC_DFF pass (convert process syncs to FFs).
-Creating register for signal `\bandcal_hi.\q' using process `\bandcal_hi.$proc$/foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
+Creating register for signal `\bandcal_hi.\q' using process `\bandcal_hi.$proc$/work/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
   created $adff cell `$procdff$10' with positive edge clock and positive level reset.
 
 4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
 4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Removing empty process `bandcal_hi.$proc$/foss/designs/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
+Removing empty process `bandcal_hi.$proc$/work/analog/pll/layout/p275a/digital/bandcal_hi.sv:16$3'.
 Cleaned up 0 empty switches.
 
 4.12. Executing OPT_EXPR pass (perform const folding).
@@ -287,28 +287,28 @@ Successfully finished Verilog frontend.
 10.2. Continuing TECHMAP pass.
 Using extmapper simplemap for cells of type $not.
 Using extmapper simplemap for cells of type $and.
-Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=14:B_WIDTH=14:A_WIDTH=14:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
-Using template $extern:wrap:$add:Y_WIDTH=14:B_WIDTH=14:A_WIDTH=14:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=14:B_WIDTH=14:A_WIDTH=14:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$add:Y_WIDTH=13:B_WIDTH=13:A_WIDTH=13:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:Y_WIDTH=13:B_WIDTH=13:A_WIDTH=13:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:Y_WIDTH=13:B_WIDTH=13:A_WIDTH=13:B_SIGNED=0:A_SIGNED=0:394426c56d1a028ba8fdd5469b163e04011def47.
 Using extmapper simplemap for cells of type $adff.
-Using template $paramod$091610cd349a68bd5539cffd7126f0d76e9bca00\_90_alu for cells of type $alu.
+Using template $paramod$2780480d52179e2db572a6e5133edf36e733d32e\_90_alu for cells of type $alu.
 Using extmapper simplemap for cells of type $xor.
-Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001110 for cells of type $fa.
-Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001110 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000001101 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000001101 for cells of type $lcu.
 Using extmapper simplemap for cells of type $pos.
 Using extmapper simplemap for cells of type $mux.
 Using extmapper simplemap for cells of type $or.
 No more expansions possible.
-<suppressed ~283 debug messages>
+<suppressed ~277 debug messages>
 
 11. Executing OPT pass (performing simple optimizations).
 
 11.1. Executing OPT_EXPR pass (perform const folding).
 Optimizing module bandcal_hi.
-<suppressed ~131 debug messages>
+<suppressed ~121 debug messages>
 
 11.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\bandcal_hi'.
-Computing hashes of 51 cells of `\bandcal_hi'.
+Computing hashes of 47 cells of `\bandcal_hi'.
 Finding duplicate cells in `\bandcal_hi'.
 Removed a total of 0 cells.
 
@@ -324,7 +324,7 @@ Performed a total of 0 changes.
 
 11.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\bandcal_hi'.
-Computing hashes of 51 cells of `\bandcal_hi'.
+Computing hashes of 47 cells of `\bandcal_hi'.
 Finding duplicate cells in `\bandcal_hi'.
 Removed a total of 0 cells.
 
@@ -332,8 +332,8 @@ Removed a total of 0 cells.
 
 11.7. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \bandcal_hi..
-Removed 2 unused cells and 74 unused wires.
-<suppressed ~3 debug messages>
+Removed 1 unused cells and 70 unused wires.
+<suppressed ~2 debug messages>
 
 11.8. Executing OPT_EXPR pass (perform const folding).
 Optimizing module bandcal_hi.
@@ -352,7 +352,7 @@ Performed a total of 0 changes.
 
 11.12. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\bandcal_hi'.
-Computing hashes of 49 cells of `\bandcal_hi'.
+Computing hashes of 46 cells of `\bandcal_hi'.
 Finding duplicate cells in `\bandcal_hi'.
 Removed a total of 0 cells.
 
@@ -416,7 +416,7 @@ Optimizing module bandcal_hi.
 12.1. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by the target).
 <suppressed ~4 debug messages>
 Mapping DFF/DLATCH cells in module `\bandcal_hi':
-  mapped 14 $_DFF_PN0_ cells to \sg13g2_dfrbpq_1 cells.
+  mapped 13 $_DFF_PN0_ cells to \sg13g2_dfrbpq_1 cells.
 
 13. Executing OPT pass (performing simple optimizations).
 
@@ -425,7 +425,7 @@ Optimizing module bandcal_hi.
 
 13.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\bandcal_hi'.
-Computing hashes of 49 cells of `\bandcal_hi'.
+Computing hashes of 46 cells of `\bandcal_hi'.
 Finding duplicate cells in `\bandcal_hi'.
 Removed a total of 0 cells.
 
@@ -441,7 +441,7 @@ Performed a total of 0 changes.
 
 13.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\bandcal_hi'.
-Computing hashes of 49 cells of `\bandcal_hi'.
+Computing hashes of 46 cells of `\bandcal_hi'.
 Finding duplicate cells in `\bandcal_hi'.
 Removed a total of 0 cells.
 
@@ -458,14 +458,14 @@ Optimizing module bandcal_hi.
 14. Executing ABC pass (technology mapping using ABC).
 
 14.1. Summary of detected clock domains:
-  49 cells in clk={ }, en={ }, arst={ }, srst={ }
+  46 cells in clk={ }, en={ }, arst={ }, srst={ }
 
 14.2. Extracting gate netlist of module `\bandcal_hi' to `<abc-temp-dir>/input.blif'..
 ABC: using cached merged SCL: /tmp/yosys-liberty-scl-cache-1000/yosys_merged_e79f61be.scl (1 files)
 No matching clock domain found. Not extracting any FF cells.
 
 14.2.1. Executed ABC.
-Extracted 35 gates and 51 wires to a netlist network with 16 inputs and 15 outputs.
+Extracted 33 gates and 48 wires to a netlist network with 15 inputs and 14 outputs.
 Running ABC script: <abc-temp-dir>/abc.script
 ABC: UC Berkeley, ABC 1.01 (compiled Oct 15 2026 14:24:00)
 ABC: abc 01> empty
@@ -480,38 +480,38 @@ ABC: + scorr
 ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
 ABC: + dc2 
 ABC: + dretime 
-ABC: + retime -o -D 700 
+ABC: + retime -o -D 1400 
 ABC: + strash 
 ABC: + &get -n 
 ABC: + &dch -f 
-ABC: + &nf -D 700 
+ABC: + &nf -D 1400 
 ABC: + &put 
 ABC: + write_blif <abc-temp-dir>/output.blif 
 ABC: 
 ABC: YOSYS_ABC_DONE 
 
 14.2.2. Re-integrating ABC results.
-ABC RESULTS:     sg13g2_a21o_1 cells:        3
-ABC RESULTS:    sg13g2_a21oi_1 cells:        1
-ABC RESULTS:     sg13g2_and2_1 cells:        3
+ABC RESULTS:     sg13g2_a21o_1 cells:        2
+ABC RESULTS:     sg13g2_and2_1 cells:        2
 ABC RESULTS:     sg13g2_and4_1 cells:        1
-ABC RESULTS:      sg13g2_inv_1 cells:        4
+ABC RESULTS:      sg13g2_inv_1 cells:        3
+ABC RESULTS:    sg13g2_nand2_1 cells:        1
 ABC RESULTS:    sg13g2_nand3_1 cells:        3
 ABC RESULTS:    sg13g2_nand4_1 cells:        2
-ABC RESULTS:     sg13g2_nor2_1 cells:        2
-ABC RESULTS:    sg13g2_nor2b_1 cells:        1
-ABC RESULTS:     sg13g2_nor4_1 cells:        1
+ABC RESULTS:    sg13g2_nor2b_1 cells:        2
+ABC RESULTS:     sg13g2_nor3_1 cells:        1
+ABC RESULTS:    sg13g2_o21ai_1 cells:        1
 ABC RESULTS:    sg13g2_xnor2_1 cells:        6
 ABC RESULTS:     sg13g2_xor2_1 cells:        3
-ABC RESULTS:        internal signals:       20
-ABC RESULTS:           input signals:       16
-ABC RESULTS:          output signals:       15
+ABC RESULTS:        internal signals:       19
+ABC RESULTS:           input signals:       15
+ABC RESULTS:          output signals:       14
 Removing temp directory.
 Removing global temp directory.
 
 15. Executing OPT_CLEAN pass (remove unused cells and wires).
 Finding unused cells or wires in module \bandcal_hi..
-Removed 0 unused cells and 40 unused wires.
+Removed 0 unused cells and 38 unused wires.
 <suppressed ~1 debug messages>
 
 16. Executing Verilog backend.
@@ -523,27 +523,27 @@ Dumping module `\bandcal_hi'.
 
         +----------Local Count, excluding submodules.
         | 
-       22 wires
-       61 wire bits
+       20 wires
+       56 wire bits
         5 public wires
-       18 public wire bits
+       17 public wire bits
         4 ports
-       17 port bits
-       44 cells
-        3   sg13g2_a21o_1
-        1   sg13g2_a21oi_1
-        3   sg13g2_and2_1
+       16 port bits
+       40 cells
+        2   sg13g2_a21o_1
+        2   sg13g2_and2_1
         1   sg13g2_and4_1
-       14   sg13g2_dfrbpq_1
-        4   sg13g2_inv_1
+       13   sg13g2_dfrbpq_1
+        3   sg13g2_inv_1
+        1   sg13g2_nand2_1
         3   sg13g2_nand3_1
         2   sg13g2_nand4_1
-        2   sg13g2_nor2_1
-        1   sg13g2_nor2b_1
-        1   sg13g2_nor4_1
+        2   sg13g2_nor2b_1
+        1   sg13g2_nor3_1
+        1   sg13g2_o21ai_1
         6   sg13g2_xnor2_1
         3   sg13g2_xor2_1
 
-End of script. Logfile hash: 3b5974196b, time: 0.12s, user: 0.05s, system: 0.05s, MEM: 38.92 MB peak
+End of script. Logfile hash: 2e7d857bf5, time: 0.11s, user: 0.04s, system: 0.05s, MEM: 39.37 MB peak
 Yosys 0.70 (git sha1 28ba3cb92, Release, GNU /usr/bin/c++ 13.3.0)
-Time spent: 38% 1x abc (0 sec), 15% 12x opt_clean (0 sec), ...
+Time spent: 37% 1x abc (0 sec), 16% 12x opt_clean (0 sec), ...

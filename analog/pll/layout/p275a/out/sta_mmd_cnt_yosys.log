@@ -6,13 +6,13 @@
  \----------------------------------------------------------------------------/
  Yosys 0.70 (git sha1 28ba3cb92, Release, GNU /usr/bin/c++ 13.3.0)
 
--- Executing script file `/foss/designs/analog/pll/layout/p275a/out/sta_mmd_cnt.ys' --
+-- Executing script file `/work/analog/pll/layout/p275a/out/sta_mmd_cnt.ys' --
 
 1. Executing Liberty frontend: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_slow_1p08V_125C.lib
 Imported 84 cell types from liberty file.
 
-2. Executing Verilog-2005 frontend: /foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv
-Parsing SystemVerilog input from `/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv' to AST representation.
+2. Executing Verilog-2005 frontend: /work/analog/pll/layout/p275a/digital/mmd_cnt.sv
+Parsing SystemVerilog input from `/work/analog/pll/layout/p275a/digital/mmd_cnt.sv' to AST representation.
 Generating RTLIL representation for module `\mmd_cnt'.
 Successfully finished Verilog frontend.
 
@@ -31,7 +31,7 @@ Removed 0 unused modules.
 Cleaned up 0 empty switches.
 
 4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
-Marked 3 switch rules as full_case in process $proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1 in module mmd_cnt.
+Marked 3 switch rules as full_case in process $proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1 in module mmd_cnt.
 Removed a total of 0 dead cases.
 
 4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
@@ -41,14 +41,14 @@ Promoted 0 assignments to connections.
 4.4. Executing PROC_INIT pass (extract init attributes).
 
 4.5. Executing PROC_ARST pass (detect async resets in processes).
-Found async reset \rst_n in `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Found async reset \rst_n in `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
 
 4.6. Executing PROC_ROM pass (convert switches to ROMs).
 Converted 0 switches.
 <suppressed ~3 debug messages>
 
 4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
-Creating decoders for process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating decoders for process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
      1/6: $0\div_out[0:0]
      2/6: $0\mc[0:0]
      3/6: $0\pc[4:0]
@@ -59,24 +59,24 @@ Creating decoders for process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p2
 4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
 
 4.9. Executing PROC_DFF pass (convert process syncs to FFs).
-Creating register for signal `\mmd_cnt.\div_out' using process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating register for signal `\mmd_cnt.\div_out' using process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
   created $adff cell `$procdff$49' with positive edge clock and positive level reset.
-Creating register for signal `\mmd_cnt.\mc' using process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating register for signal `\mmd_cnt.\mc' using process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
   created $adff cell `$procdff$54' with positive edge clock and positive level reset.
-Creating register for signal `\mmd_cnt.\pc' using process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating register for signal `\mmd_cnt.\pc' using process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
   created $adff cell `$procdff$59' with positive edge clock and positive level reset.
-Creating register for signal `\mmd_cnt.\sc' using process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating register for signal `\mmd_cnt.\sc' using process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
   created $adff cell `$procdff$64' with positive edge clock and positive level reset.
-Creating register for signal `\mmd_cnt.\r1' using process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating register for signal `\mmd_cnt.\r1' using process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
   created $adff cell `$procdff$69' with positive edge clock and positive level reset.
-Creating register for signal `\mmd_cnt.\r2' using process `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Creating register for signal `\mmd_cnt.\r2' using process `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
   created $adff cell `$procdff$74' with positive edge clock and positive level reset.
 
 4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
 4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
-Found and cleaned up 3 empty switches in `\mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
-Removing empty process `mmd_cnt.$proc$/foss/designs/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Found and cleaned up 3 empty switches in `\mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
+Removing empty process `mmd_cnt.$proc$/work/analog/pll/layout/p275a/digital/mmd_cnt.sv:21$1'.
 Cleaned up 3 empty switches.
 
 4.12. Executing OPT_EXPR pass (perform const folding).
@@ -625,6 +625,6 @@ Dumping module `\mmd_cnt'.
         1   sg13g2_or4_1
         1   sg13g2_xor2_1
 
-End of script. Logfile hash: 755d9d1fd8, time: 0.22s, user: 0.05s, system: 0.08s, MEM: 38.20 MB peak
+End of script. Logfile hash: 59d576d589, time: 0.22s, user: 0.04s, system: 0.08s, MEM: 37.02 MB peak
 Yosys 0.70 (git sha1 28ba3cb92, Release, GNU /usr/bin/c++ 13.3.0)
-Time spent: 57% 1x abc (0 sec), 11% 14x opt_clean (0 sec), ...
+Time spent: 56% 1x abc (0 sec), 12% 14x opt_clean (0 sec), ...

@@ -40,7 +40,7 @@ FACES = {
     },
     "pll_bandcal_rip": {
         "W": ["f1", "gate", "clr"],
-        "E": ["q0", "q1", "div4"],
+        "E": ["q0", "q1", "q2", "div8"],
     },
 }
 

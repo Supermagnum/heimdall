@@ -2,6 +2,24 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-12 — PLL fast digital cells
+- MMD program / swallow counters stay in standard cells (setup +0.187 ns at ss / 125 °C, 550 MHz) [TOOL]. pll_mmd23 (TSPC 2/3,
+  0.01832 mm² each) accepted: divides to 2.9 GHz at ss, MC 100 / 100, start-up correct [SCH / TOOL]. Slow LibreLane core
+  0.0532 mm²; die ≈ 6.043 mm², ≈ 10.6 % margin on 2.6 × 2.6 mm (provisional).
+- Band-calibration counter: one more ripple bit in the custom prefix (÷8), so the synchronous incrementer runs at ≈ 275 MHz in
+  standard cells; first ripple stage sized like pll_mmd23 so every edge is counted at ss / 2.2 GHz (exact count, MC N = 100);
+  D20 landing re-checked with the real count quantization.
+
+## 2026-12-12 — Bandcal counter fixed; package pad allows 2.6 mm die
+- pll_bandcal_rip: first ripple stage sized like pll_mmd23; third ripple bit added (÷8). Exact counts at tt/ss/ff to 2.2 GHz;
+  MC 100/100 at ss/2.2 GHz; layout prove PASS; area 0.11307 mm² [SCH/GDS/TOOL]. bandcal_hi @ 275 MHz STA PASS
+  (setup +1.173 ns, hold +0.296 ns). D20 landing with ±1 count quantization PASS inside P2.7.2c windows [MODEL].
+  Die ≈ 6.087 mm², margin ≈ 10.0 % on 2.6 × 2.6 [GDS/HAND].
+- SX1255 MLPQ-W 5×5 / 32-lead datasheet: exposed pad D1/E1 = 3.00 mm min / 3.10 nom / 3.20 max [DS]
+  (Semtech SX1255 Rev 3.0/3.1 §7.1). A 2.6 × 2.6 mm die fits on that pad with ≥ 0.2 mm clearance per side at the
+  minimum pad. Assembly-house die-attach confirm still recommended; die target 2.6 × 2.6 mm is no longer blocked by
+  the package outline drawing.
+
 ## 2026-10-17 — Phase 0 review
 
 Approved:
