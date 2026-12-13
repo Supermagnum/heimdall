@@ -2,6 +2,12 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — RX-mode digital power; current limit; D7 basis (P3.0d)
+- RX-mode VCD power [TOOL]: phase1l 6.196 mA (SRAM 0.094; clock tree 1.60), pll_dig_slow 1.564 mA (clock tree 0.617) at 1.20 V.
+- D7 counts the LO, VCO and PLL analogue only (VR_ANA1 / VR_LO); pll_dig_slow is counted in the digital (VR_DIG) row. D7 VHF ≈ 11.2 mA ≤ 11.5 mA; PLL analogue ≈ 0.9 mA ≤ 1.8 mA. Corrects the P2.7.9 basis; no design change.
+- Whole-chip RX-mode limit raised from 25 mA [PROP] to ≤ 34 mA typ: fixed share ≈ 19.7 mA [TOOL / SCH / HAND] + RX analogue ≤ 13.5 mA (D26) + ≈ 0.8 mA reserve. Chip NF target ≤ 4 dB unchanged. Board check: LinHT supply to the chip footprint must deliver this.
+- Digital clock gating (idle bandcal / clk_cal, lockdet after lock, SPI in steady RX; ≈ 0.2–0.5 mA) deferred to the next digital revision.
+
 ## 2026-12-13 — Fixed currents measured (P3.0c)
 - Measured fixed RX-mode share: phase1l 3.61–7.33 mA (activity basis open; SRAM power not counted), pll_dig_slow 3.17 mA, LDO Iq 0.23 mA, bandgap / POR + I/O 0.45 mA [TOOL / SCH / HAND]. RX analogue remainder ≈ 2.5–6.2 mA vs a 13.5 mA chain estimate.
 - Correction to P2.7.9: the PLL current used the [HAND] 0.1–0.2 mA digital figure. With pll_dig_slow measured at 3.17 mA, the PLL share (≤ 1.8 mA) and D7 VHF (≤ 11.5 mA) are not met. D7 / pll-topology §1 reopened.

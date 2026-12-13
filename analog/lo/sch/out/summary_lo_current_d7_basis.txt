@@ -1,6 +1,13 @@
 # LO current vs D7 typical basis + VR_ANA1 LDO/pad [SCH + HAND + PEX-RC]
 
-decisions.md **2026-12-02 — VHF loads accepted; D7 basis**.
+decisions.md **2026-12-02 — VHF loads accepted; D7 basis**;
+**2026-12-13 — P3.0d** clarifies: D7 = LO + VCO + PLL **analogue** only
+(VR_ANA1 / VR_LO). `pll_dig_slow` is **not** in D7 (VR_DIG digital row).
+Analogue-only typ: VHF ≈ **11.2** mA / UHF ≈ **10.3** mA ≤ 11.5;
+PLL analogue ≈ **0.9** mA ≤ 1.8. Table below still shows the P2.7.9
+measured sums (11.31 / 10.41) that included a small dig [HAND] in the
+PLL 1.5 mA term — subtract that dig HAND for the P3.0d D7 figure.
+
 D7 ≤ **11.5 mA** is tt / 27 °C / nominal supply per mode [decisions].
 Worst-corner currents recorded vs VR_ANA1 LDO + pad [D21].
 

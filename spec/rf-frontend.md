@@ -135,7 +135,7 @@ LinHT path after the RFIC `[SCH]`: RF_OP → high-pass T match (33 p / 10 nH / 3
 | Supply | 2.7–3.6 V (3.9 V abs. max) | Same |
 | Sleep | 0.2 µA | ≤ 1 µA |
 | Standby (reference running) | 1.15 mA | ≤ 1.5 mA |
-| RX | 18 mA typ | ≤ 25 mA (the 3.1–4.2 GHz VCO costs more than the SX1255 LO) |
+| RX | 18 mA typ | ≤ **34 mA** typ (P3.0d; was 25 — VCO + measured digital; chip NF ≤ 4 dB unchanged) |
 | TX at −5 dBm | 60 mA typ | ≤ 60 mA |
 | Temperature | −40 to +85 °C | −40 to +85 °C ambient (the digital block is already signed off to 125 °C junction) |
 | ESD | — | ±2 kV HBM all pins; RF pins ≥ ±1 kV HBM |

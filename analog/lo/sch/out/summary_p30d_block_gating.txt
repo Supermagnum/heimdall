@@ -1,0 +1,74 @@
+# P3.0d — per-block share + clock-gating / power-cut candidates [TOOL/HAND]
+
+Full-chip VCD totals (typ): phase1l **6.196 mA**, pll_dig_slow **1.564 mA**.
+Leaf OpenSTA powers are standalone synth + HAND activity
+(`summary_p30d_block_power.txt`); they do **not** include CTS clock tree.
+Scale leaf → “VCD-aligned” by assigning the non-clock share of each chip
+in proportion to leaf sums.
+
+## dig_slow leaf → VCD-aligned
+
+VCD non-clock = 1.564 × (1 − 0.394) = **0.948 mA**; leaf sum = 0.862 mA;
+scale = 1.100. Clock tree (CTS) = **0.617 mA** (not in leafs).
+
+| Block | Leaf I (mA) | VCD-aligned (mA) | Tag | RX locked role |
+|---|---:|---:|---|---|
+| mmd_cnt | 0.341 | **0.375** | [TOOL]→scale | must run |
+| sdm | 0.370 | **0.407** | [TOOL]→scale | must run (frac) |
+| bandcal_sar | 0.126 | **0.139** | [TOOL]→scale | **idle** (start=0) |
+| lockdet | 0.025 | **0.028** | [TOOL]→scale | on for lock sticky |
+| **clock tree** | — | **0.617** | [TOOL] VCD | CTS |
+
+## phase1l leaf → VCD-aligned
+
+VCD: clock 1.60 + SRAM 0.094 + other non-clock 4.502 mA.
+Leaf pair (decim + tx) = 1.178 mA covers only two blocks; remainder is
+FIR/CIC/SPI/I2S/glue (not separately synth’d here).
+
+| Block | Leaf I (mA) | Note | Tag |
+|---|---:|---|---|
+| decim_iq | 0.162 | active in RX | [TOOL] |
+| tx_chain | 1.016 | **should be gated** (BLOCK_PD[4]=1 in VCD) | [TOOL] |
+| SRAM macro | — | **0.094** in VCD | [TOOL] |
+| clock tree | — | **1.60** in VCD | [TOOL] |
+| FIR / CIC / SPI / rest | — | ≈ 4.34 mA residual in VCD after clock+SRAM | [TOOL] |
+
+TX leaf ≈ 1.02 mA ≈ drop from P3.0c static 7.33 → VCD 6.20: consistent
+with TX PD already working in the RX VCD.
+
+## Clock-gating / power-cut candidates
+
+Design already has latch-based root gates (`rtl/digital/clk_gate.sv`;
+lib ICG `dont_use`) and `BLOCK_PD` / `CLK_GATE` registers.
+
+| Candidate | Est. save (mA) | Est. area | Tag | Risk |
+|---|---:|---|---|---|
+| **Gate `clk_cal` / bandcal_sar when !busy** | **0.10–0.15** | 1–2 ICG + enable ≈ **50–100 µm²** | [HAND] from leaf | Low; bandcal only at wake |
+| **Gate lockdet after sticky lock** (optional poll) | **0.02–0.03** | ≈ **30–50 µm²** | [HAND] | Medium; slower unlock detect |
+| **MMD counter partial clocking** (held bits when N stable) | **0.05–0.15** | logic + ICG ≈ **200–500 µm²** | [HAND] | Medium; must not glitch ratio |
+| **SPI / config clock gate in steady RX** | **0.05–0.20** | root ICG already present; enable tweak ≈ **0–50 µm²** | [HAND] | Low if SPI wake path kept |
+| **Deeper TX residual cut** (already BLOCK_PD[4]) | **≤ 0.1** residual | none if already gated | [HAND] | VCD already includes PD |
+| **Clock-tree buffering / hierarchical ICG** | **0.2–0.5** of clock share | CTS re-run; **+0.5–2 %** util risk | [HAND] | Needs new LibreLane pass |
+| **Sum plausible without CTS re-arch** | **≈ 0.2–0.5** | **≪ 0.01 mm²** | [HAND] | |
+
+Even **0.5 mA** digital save only lifts the RX remainder by the same
+amount — still far below the **13.5 mA** chain estimate. Digital gating
+alone does **not** close D26; it is a useful but secondary lever.
+
+## §2.1 tally with VCD (typ) — P3.0d accepted
+
+| Share | VHF (mA) | UHF (mA) | Tag |
+|---|---:|---:|---|
+| Limit | **34.0** | **34.0** | [PROP] P3.0d |
+| D7 LO+VCO+PLL **analogue** | **≈ 11.2** | **≈ 10.3** | [SCH] |
+| phase1l VCD | **6.196** | **6.196** | [TOOL] |
+| pll_dig_slow VCD (VR_DIG) | **1.564** | **1.564** | [TOOL] |
+| LDO Iq | 0.23 | 0.23 | [SCH]+[HAND] |
+| Bandgap / POR | 0.15 | 0.15 | [HAND] |
+| I / O | 0.30 | 0.30 | [HAND] |
+| **Fixed sum** | **≈ 19.6** | **≈ 18.7** | ≈ 19.7 headline |
+| **RX analogue (D26)** | **≤ 13.5** | **≤ 13.5** | [HAND] |
+| Reserve | **≈ 0.8** | | 34 − 19.7 − 13.5 |
+
+Gating candidates above are **deferred** to the next digital revision
+(P3.0d decision).

@@ -8,7 +8,9 @@ from test_backend import spi_xfer
 
 # One mode per run. The clock period matches the 36 MHz reference so a VCD
 # from this run can be read by OpenSTA against a 27.778 ns clock.
-CYCLES = 1280
+# P3.0d: longer steady RX window after SPI setup for SAIF/VCD power.
+CYCLES = 4096
+SETTLE = 256
 _clk_run = True
 
 
@@ -68,10 +70,10 @@ async def power_mode(dut):
         await spi_xfer(dut, 0x00, 0x01, write=True)
     elif mode == "rx":
         await spi_xfer(dut, 0x03, 4, write=True)
+        # BLOCK_PD[4]=1 powers TX chain down; CLK_GATE keeps RX/I2S.
+        await spi_xfer(dut, 0x08, 0x10, write=True)
         await spi_xfer(dut, 0x00, 0x02, write=True)
         dut.adc_valid.value = 1
-        dut.adc_bit_i.value = 1
-        dut.adc_bit_q.value = 1
     elif mode == "tx":
         await spi_xfer(dut, 0x03, 4, write=True)
         await spi_xfer(dut, 0x00, 0x03, write=True)
@@ -81,13 +83,19 @@ async def power_mode(dut):
         await spi_xfer(dut, 0x02, 9, write=True)
         await spi_xfer(dut, 0x00, 0x06, write=True)
         dut.adc_valid.value = 1
-        dut.adc_bit_i.value = 1
-        dut.adc_bit_q.value = 1
     else:
         raise AssertionError(mode)
+    # Discard SPI/settle edges before the steady window used for power.
+    for _ in range(SETTLE):
+        await RisingEdge(dut.clk)
     toggle = 0
     for _ in range(CYCLES):
         await RisingEdge(dut.clk)
+        if mode in ("rx", "duty10"):
+            # Pseudo-random 1-bit ADC stream (LFSR-ish).
+            toggle = (toggle * 1103515245 + 12345) & 0x7FFFFFFF
+            dut.adc_bit_i.value = (toggle >> 3) & 1
+            dut.adc_bit_q.value = (toggle >> 7) & 1
         if mode == "tx":
             dut.din.value = toggle & 1
             toggle += 1

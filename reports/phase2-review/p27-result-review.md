@@ -49,16 +49,17 @@ Earlier “abstract only” lines in IB / Found-not-done notes are stale.
 | Frac spur VHF/UHF | −123.0 / −126.0 dBc | −95 | ≥28 dB | [MODEL] | same |
 | IB raw couple | −84.1 dBc | −35 / −15 | +49 / +69 dB | [PEX-RC-bound/HAND] | `summary_ib_coupling.txt` |
 | Wake incl. bandcal | 128–149 µs | ≤ 150 | **1 µs** worst | [MODEL] | `wake_timing.py` |
-| D7 VHF typ | 11.31 mA | ≤ 11.5 | **0.19 mA** | [SCH] | `summary_lo_current_d7_basis.txt` |
-| D7 UHF typ | 10.41 mA | ≤ 11.5 | 1.09 mA | [SCH] | same |
-| PLL current | ≈ 1.0 mA | ≤ 1.8 | ~0.8 mA | [SCH/HAND] | `pll/step3/out/summary_cur.txt` |
+| D7 VHF typ (analogue only) | ≈ **11.2** mA | ≤ 11.5 | **≈ 0.3 mA** | [SCH] | P3.0d basis; was 11.31 with dig HAND |
+| D7 UHF typ (analogue only) | ≈ **10.3** mA | ≤ 11.5 | ≈ 1.2 mA | [SCH] | same (was 10.41) |
+| PLL **analogue** | ≈ **0.9** mA | ≤ 1.8 | ~0.9 mA | [SCH] | P3.0d; `pll_dig_slow` is VR_DIG |
 | UHF LO floor | −150.1 dBc/Hz | −150 | **0.1 dB** | [SCH] | p26 UHF floor |
 | VHF 8-phase | 0.017° class to ≈ 1° | ≈ 1° | **0.017°** | [SCH] | decisions / LO MC |
 | Die margin | ≈ 9.7 % on 2.6×2.6 | pad allows | — | [GDS] | decisions die floor |
 
 ## Thin-margin list (into Phase 3–5)
 
-1. **D7 VHF 0.19 mA** — nothing more on VHF LO current without a re-budget.
+1. **D7 VHF ≈ 0.3 mA spare** (P3.0d analogue-only ≈ 11.2 mA) — still thin;
+   `pll_dig_slow` is not in D7 (VR_DIG).
 2. **Wake 1 µs** — host `WAKE` must cover the full **150 µs**.
 3. **UHF floor 0.1 dB** — at the −150 gate.
 4. **VHF phase 0.017°** — to the ≈ 1° 8-phase budget.

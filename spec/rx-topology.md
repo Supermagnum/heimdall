@@ -1,13 +1,15 @@
-# RX-chain topology memo (P3.0 / P3.0b / P3.0c)
+# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d)
 
-Status: **D25–D31 accepted / amended 2026-12-13.** P3.0c measured fixed
-currents in §2.1 (`decisions.md` “RX budgets”). Memo only — no schematics.
-Numbers are hand estimates `[HAND]` unless marked. Inputs:
+Status: **D25–D31 accepted / amended 2026-12-13.** P3.0d accepted
+(`decisions.md`): VCD powers, D7 analogue-only basis, whole-chip RX
+**≤ 34 mA** typ, D26 = RX analogue **≤ 13.5 mA**. Next: **P3.1 LNA**
+(D30). Numbers are hand estimates `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
 `reports/phase2-review/p27-result-review.md`;
-`analog/lo/sch/out/summary_p30c_fixed_currents.txt`.
+`analog/lo/sch/out/summary_p30c_fixed_currents.txt`,
+`summary_p30d_*.txt`.
 
 ---
 
@@ -27,7 +29,7 @@ takes 1-bit Σ-Δ I/Q at the reference clock (`spec/analog-digital-interface.md`
 | Image | Same order as TX (≥ 40 dB after host I/Q cal) | §4 |
 | ADC | 1-bit CT Σ-Δ @ 32/36 MS/s; DR ≥ **101 dB** in 12.5 kHz (25 W baseline) / ≥ 94 dB (5 W); AA ≥ 40 dB @ ±8/9 MHz, ≥ 70 dB @ ±32/36 MHz | `[DER]` R7, §7.6 |
 | Own-TX blocker | Survive R1 (−43 / −36 dBm) without ADC overload (R6) | `[DER]` |
-| RX current (whole chip) | **≤ 25 mA** typ | §6 |
+| RX current (whole chip) | **≤ 34 mA** typ | §6; P3.0d (was 25 `[PROP]`) |
 | Supply | RX on **VR_ANA2** (D21); LO stays on VR_ANA1 / VR_LO | D21 |
 | LO interfaces | UHF: 4× 25 % duty I/Q; VHF: 8× 45° phases (HR) as built | D4, D13; P2.7.4 |
 
@@ -35,30 +37,30 @@ takes 1-bit Σ-Δ I/Q at the reference clock (`spec/analog-digital-interface.md`
 
 ## 2. Budgets left after Phase 2
 
-### 2.1 Whole-chip RX-mode current tally (D26) — P3.0c
+### 2.1 Whole-chip RX-mode current tally (D26) — P3.0d accepted
 
-Whole-chip RX limit **≤ 25 mA** typ (`rf-frontend.md` §6) — still
-`[PROP]`; owner reviews after this tally. **D26:** RX analogue gets the
-remainder. **No LO current may be borrowed.** Detail:
-`analog/lo/sch/out/summary_p30c_fixed_currents.txt`.
+Whole-chip RX limit **≤ 34 mA** typ (P3.0d; was 25 `[PROP]` in
+`rf-frontend.md` §6). **D26:** RX analogue **≤ 13.5 mA**. **D7** is
+LO + VCO + PLL **analogue only** (VR_ANA1 / VR_LO); `pll_dig_slow` sits
+in the digital (VR_DIG) row. **No LO current may be borrowed.** Detail:
+`summary_p30d_vcd_power.txt`, `summary_p30d_block_gating.txt`.
 
 | Share (RX mode, typ) | VHF (mA) | UHF (mA) | Tag | Note |
 |---|---:|---:|---|---|
-| Whole-chip RX limit | **25.0** | **25.0** | `[PROP]` | §6 |
-| LO + VCO + PLL (**D7**) | **11.31** | **10.41** | `[SCH]` | Phase 2 |
-| Digital back end (`phase1l`) | **7.33** | **7.33** | `[TOOL]` | OpenROAD RX-annot.; LibreLane default act. **3.61** cross-check |
-| AFE digital (`pll_dig_slow`) | **3.17** | **3.17** | `[TOOL]` | OpenROAD RX; LibreLane metrics 4.21 |
+| Whole-chip RX limit | **34.0** | **34.0** | `[PROP]` | P3.0d |
+| LO + VCO + PLL analogue (**D7**) | **≈ 11.2** | **≈ 10.3** | `[SCH]` | P3.0d basis; was 11.31 / 10.41 with dig HAND |
+| Digital back end (`phase1l`) | **6.196** | **6.196** | `[TOOL]` | RX VCD; SRAM **0.094** |
+| AFE digital (`pll_dig_slow`) | **1.564** | **1.564** | `[TOOL]` | locked VCD; **VR_DIG** |
 | LDO quiescents (5 rails) | **0.23** | **0.23** | `[SCH]`+`[HAND]` | §2.1.1 |
 | Bandgap / refs / POR | **0.15** | **0.15** | `[HAND]` | Phase 5 |
 | I / O | **0.30** | **0.30** | `[HAND]` | pads TBD |
-| **Fixed sum** | **≈ 22.49** | **≈ 21.59** | | using phase1l **7.33** |
-| **RX analogue remainder** | **≈ 2.51** | **≈ 3.41** | | **D26 envelope** |
-| Fixed sum if phase1l = 3.61 | ≈ 18.77 | ≈ 17.87 | | |
-| Remainder if phase1l = 3.61 | ≈ 6.23 | ≈ 7.13 | | |
+| **Fixed sum** | **≈ 19.6** | **≈ 18.7** | | ≈ **19.7** headline |
+| **RX analogue (D26)** | **≤ 13.5** | **≤ 13.5** | `[HAND]` | chain estimate |
+| Reserve | **≈ 0.8** | | | 34 − 19.7 − 13.5 |
 
-OpenROAD activity: no VCD — TX clock gates may still be counted in the
-7.33 mA figure (upper-bound risk). SRAM macro power reported 0 in the
-OpenROAD group table. Prefer a RX-mode SAIF/VCD before freezing D26.
+PLL analogue ≈ **0.9 mA** ≤ 1.8 mA [SCH]; D7 VHF ≈ 11.2 ≤ 11.5. Chip NF
+≤ 4 dB unchanged. Board: LinHT supply to the chip footprint must deliver
+34 mA RX (SDR-repeater).
 
 #### 2.1.1 LDO Iq [SCH]
 
@@ -69,19 +71,30 @@ OpenROAD group table. Prefer a RX-mode SAIF/VCD before freezing D26.
 | VR_ANA2 / VR_DIG / VR_PA (each) | ≈ **41** | `[HAND]` same class |
 | **Sum** | **≈ 227 µA** | |
 
-#### 2.1.2 What fits the remainder (D26 options)
+#### 2.1.2 D26 closed (P3.0d)
 
-P3.0 chain estimate ≈ **13.5 mA** does **not** fit either remainder.
+Proposed chain ≈ **13.5 mA** fits under **≤ 34 mA** with the measured
+fixed share. Digital gating (≈ 0.2–0.5 mA) is **deferred** to the next
+digital revision.
 
-| Option | When it is enough | Note |
-|---|---|---|
-| **Raise ≤ 25 mA `[PROP]`** | Needed for ≈ 2.5 mA remainder; also the clean path if phase1l stays near 7 mA | Battery cost on LinHT — owner call |
-| **Worse NF (cheaper LNA)** | Helps only if remainder ≥ ≈ 6 mA (LibreLane phase1l) and mixer/TIA/ADC are also cut | Conflicts with chip NF ≤ 4 dB unless board LNA |
-| **Cut ADC order** | Same — needed together with LNA cut to approach ≈ 6 mA | Hits DR / R7 |
+#### 2.1.3 Per-block + gating (P3.0d) — deferred
 
-Bottom-of-range LNA 4 + mix 2 + TIA 2 + ADC 2 = **10 mA** still exceeds
-both measured remainders. **P3.1 held** until the owner picks among the
-three options (and optionally a phase1l VCD).
+See `summary_p30d_block_gating.txt`. Headline [TOOL]:
+
+| Group | Block | I (mA) | Note |
+|---|---|---:|---|
+| dig_slow VCD-aligned | mmd_cnt | 0.375 | must run |
+| dig_slow | sdm | 0.407 | must run |
+| dig_slow | bandcal_sar | 0.139 | idle in RX — gate later |
+| dig_slow | lockdet | 0.028 | small |
+| dig_slow | clock tree | 0.617 | 39 % of dig_slow |
+| phase1l | SRAM | 0.094 | liberty + VCD |
+| phase1l | clock tree | 1.60 | 26 % of phase1l |
+| phase1l leaf | tx_chain | 1.016 | gated in RX VCD via BLOCK_PD[4] |
+| phase1l leaf | decim_iq | 0.162 | active |
+
+Deferred gates: idle bandcal / `clk_cal`, lockdet after lock, SPI in
+steady RX (≈ 0.2–0.5 mA [HAND]).
 
 ### 2.2 Die area (D27)
 
@@ -174,8 +187,8 @@ the first Phase 3 schematic/sim item after this memo.
 | Bias / routing slack | — | 0.5 | 0.05 |
 | **RX total** | **chip NF ≈ 3.5–4.0 dB** `[HAND]` | **≈ 13.5** | **≈ 0.83** |
 
-Chain current ≈ 13.5 mA `[HAND]` sits far above the P3.0c remainder
-(≈ **2.5–6.2 mA** VHF). Area **≈ 0.83 ≤ 0.90** (D27).
+Chain current ≈ **13.5 mA** `[HAND]` is the **D26** envelope under the
+P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 ---
 
@@ -184,7 +197,7 @@ Chain current ≈ 13.5 mA `[HAND]` sits far above the P3.0c remainder
 | # | Decision | Status | Text |
 |---|---|---|---|
 | **D25** | RX architecture | **Accepted** | LNA → passive IQ mixer (VHF 8-phase HR / UHF 4-phase 25 %) → TIA/AAF → 1-bit CT Σ-Δ @ f_ref |
-| **D26** | RX current envelope | **Open (amended)** | Remainder ≈ **2.5 mA** VHF (or ≈ **6.2 mA** if phase1l LibreLane 3.61); proposed 13.5 mA does not fit. Owner picks raise-limit / worse NF / cut ADC (§2.1.2) |
+| **D26** | RX current envelope | **Accepted (P3.0d)** | RX analogue **≤ 13.5 mA**; whole-chip RX **≤ 34 mA** typ |
 | **D27** | RX area / die | **Amended** | RX ≤ **0.90 mm²**. Bandgap / POR / other LDOs as die rows. Working margin ≈ 7.7 %; re-total as estimates become real; compact / die change **mandatory below 5 %** |
 | **D28** | VHF mixer placement | **Accepted** | West face of `lo_vhf_top` |
 | **D29** | VHF HR3 split | **Accepted** | On-chip ≥ 40 dB untrimmed; board preselection ≥ 20 dB at 390–525 MHz → ≥ 60 dB system |
@@ -198,29 +211,25 @@ Chain current ≈ 13.5 mA `[HAND]` sits far above the P3.0c remainder
 
 ## 5. Risks
 
-1. **D26 remainder ≈ 2.5 mA (or ≈ 6.2 mA)** — proposed 13.5 mA chain does
-   not fit; owner must choose raise-limit / worse-NF / cut-ADC (§2.1.2).
-2. **phase1l 7.33 vs 3.61 mA** — needs RX-mode VCD before freezing.
-3. **HR3 vs phase error** — P3.2 uses as-built VHF LO φ (incl. MC).
-4. **Own-TX blocker into CT Σ-Δ** — R1 / R6 / R7.
-5. **Die working margin ≈ 7.7 %** — hard floor **5 %** (P3.0b).
+1. **LinHT / board supply** must deliver ≤ 34 mA RX at the chip footprint
+   (P3.0d board check; SDR-repeater).
+2. **HR3 vs phase error** — P3.2 uses as-built VHF LO φ (incl. MC).
+3. **Own-TX blocker into CT Σ-Δ** — R1 / R6 / R7.
+4. **Die working margin ≈ 7.7 %** — hard floor **5 %** (P3.0b).
 
 ---
 
 ## 6. Next steps
 
-1. ~~D25–D31~~ — done. ~~P3.0c fixed currents~~ — done (this section).
-2. **Owner:** pick D26 path (raise 25 mA / worse NF / cut ADC); optional
-   phase1l RX VCD.
-3. **P3.1 held** until that choice (LNA current depends on it).
-4. Then P3.1 LNA (D30) → P3.2 mixer/HR3 → P3.3 TIA/ADC.
+1. ~~D25–D31 / P3.0c / P3.0d~~ — done.
+2. **P3.1** LNA schematic (D30) → P3.2 mixer/HR3 → P3.3 TIA/ADC.
+3. Digital gating deferred to the next digital revision.
 
 ---
 
 ## 7. Found, not done (outside this memo)
 
-- phase1l RX-mode VCD/SAIF (closes 7.33 vs 3.61).
-- SRAM liberty power tables (OpenROAD macro = 0).
+- Digital gates (bandcal / SPI / lockdet) — next digital revision.
 - TX-chain topology (Phase 4); chip-top / POR / bandgap (Phase 5).
 - `rx_on` / `tx_on` back-end expose (prompt 06; propose only).
-- Board VHF preselector (SDR-repeater / LinHT).
+- Board VHF preselector + 34 mA RX supply check (SDR-repeater / LinHT).
