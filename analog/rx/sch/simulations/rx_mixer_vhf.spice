@@ -15,19 +15,12 @@
 *.iopin lo5
 *.iopin lo6
 *.iopin lo7
-Xna0p nnd0 lo0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
-Xnb0p nnd0 lo5 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
-Xna0n nnd0 lo0 nmid0 vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1 mm_ok=1
-Xnb0n nmid0 lo5 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1 mm_ok=1
-Xpi0p pls0 nnd0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
-Xpi0n pls0 nnd0 vss vss sg13_lv_nmos w=4u l=0.13u ng=1 m=1 mm_ok=1
 riso_i rf rf_i 100
 riso_q rf rf_q 100
 Xswi0 rf_i loc0 bbi0 vss sg13_lv_nmos w=40u l=0.13u ng=8 m=1 mm_ok=1
 Xswq1 rf_q loc1 bbq1 vss sg13_lv_nmos w=40u l=0.13u ng=8 m=1 mm_ok=1
 ri0 bbi0 vg_i 200
 ri1 bbi1 vg_i 141
-ri2 bbi2 vg_i 200
 Xd10p mid0 lo0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
 Xd10n mid0 lo0 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
 Xd20p loc0 mid0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=2 m=1 mm_ok=1

@@ -1,0 +1,107 @@
+# P3.3 MOS TIA core + VHF HR3 closure [SCH]
+
+Mixer B-prime: 50 % Weldon, no AND. AND C removed from LO.
+
+## lo_vhf_top phase without AND gates [HAND+PEX-RC]
+
+| Item | Value |
+|---|---:|
+| mean+3s as-built (no extra AND) | 0.983 deg |
+| C_buf/phase [HAND] | 8.84 fF |
+| mean+3s with LO buffers (equal-C scale) | 0.869 deg |
+| Gate <= ~1 deg | PASS |
+
+AND gates removed. Remaining mixer load is LO buffers + switch gates. Full lo_vhf_top re-MC not inlined.
+
+## MOS TIA closed-loop OP / Zin / Av [SCH]
+
+| Corner | T | VDD | CM | Vinp | Id mA | Zin@2M | Av@2M | latch |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tt | 27 | 1.20 | 0.607 | 0.607 | 0.302 | 42.4 | 46.2 | ok |
+| tt | -40 | 1.20 | 0.606 | 0.606 | 0.319 | 27.5 | 71.7 | ok |
+| tt | 85 | 1.20 | 0.608 | 0.608 | 0.291 | 58.3 | 33.3 | ok |
+| ss | 27 | 1.08 | 0.545 | 0.545 | 0.234 | 53.9 | 36.1 | ok |
+| ss | 85 | 1.08 | 0.547 | 0.547 | 0.228 | 66.7 | 29.0 | ok |
+| ff | 27 | 1.32 | 0.668 | 0.668 | 0.366 | 28.7 | 68.6 | ok |
+| ff | 85 | 1.32 | 0.669 | 0.669 | 0.352 | 53.5 | 36.4 | ok |
+
+TIA Id (one core) max 0.366 mA; IQ estimate 0.732 mA vs <= 3.0 mA.
+
+Zin target << 200 ohm for Weldon weights; A0~Av closed-loop current gain into Rf.
+
+## HR3 bisection from stripped 42 dB deck [SCH]
+
+| Step | HR3 |
+|---|---:|
+| 0 I-only VCVS A=500, 50% LO, no PEX | 35.0 |
+| 1 + I/Q 100ohm split | 42.0 |
+| 2 step1 + PEX LO R/C | 24.5 |
+| 3 step1 + LO buffers (drive loc*) | 35.8 |
+
+First drop below 40 dB: **2 step1 + PEX LO R/C** -> 24.5 (previous 41.98514026628729)
+
+## Cell HR3/HR5 with MOS TIA, 50% LO + PEX [SCH]
+
+| Sample | HR3 | HR5 |
+|---:|---:|---:|
+| 0 | 30.7 | 27.5 |
+| 1 | 29.7 | 28.3 |
+| 2 | 30.1 | 28.1 |
+
+HR3 MC min 29.7 vs >= 40.0 -> MISS
+HR5 MC min 27.5 (report)
+
+## Current LNA+mixer+TIA OP [SCH]
+
+| Corner | T | Band | Id |
+|---|---:|---|---:|
+| tt | 27 | vhf | 4.003 |
+| tt | 27 | uhf | 3.965 |
+| tt | -40 | vhf | 4.030 |
+| tt | -40 | uhf | 3.993 |
+| tt | 85 | vhf | 3.981 |
+| tt | 85 | uhf | 3.944 |
+| ss | 27 | vhf | 3.643 |
+| ss | 27 | uhf | 3.613 |
+| ss | 85 | vhf | 3.618 |
+| ss | 85 | uhf | 3.587 |
+| ff | 27 | vhf | 4.360 |
+| ff | 27 | uhf | 4.318 |
+| ff | 85 | vhf | 4.347 |
+| ff | 85 | uhf | 4.304 |
+
+max Id 4.360 (ff/27/vhf)
+
+## IIP3 LNA into 50 ohm [SCH]
+
+| Band | Pin | IIP3 |
+|---|---:|---:|
+| vhf | -26.0 | -14.5 |
+| uhf | -26.0 | -8.2 |
+
+## Chain NF [SCH]
+
+PSS/pnoise not used (vacask PSS unavailable in prior RX runs). Mixer+TIA transient noise: Found, not done if TIA OP latch or HR3 cell already MISS. Friis NF_rest=8 dB from P3.2c: VHF 1.77 / UHF 3.21 dB [SCH+HAND].
+
+## Gate [SCH]
+
+| Check | Result |
+|---|---|
+| LO phi no AND | 0.869 deg -> PASS |
+| TIA no latch | PASS |
+| TIA IQ Id | 0.732 mA vs <= 3.0 |
+| HR3 MC min | 29.7 vs >=40 -> MISS |
+| IIP3 | PASS |
+| Chip NF | Friis retained — see above |
+
+RESULT: see table.
+
+| PEX mode | HR3 VCVS I+Q |
+|---|---:|
+| as_built | 24.5 |
+| c_only | 39.8 |
+| r_eq | 25.5 |
+
+Strong LO buffers after as-built PEX (VCVS I+Q): HR3 26.3 dB [SCH].
+MOS TIA I+Q stripped (no PEX): HR3 ~20 dB [SCH] vs VCVS 42.0.
+Zin/Av table: Zin from OL A0 as Rf/(1+A0); Av column is OL A0 @ 1 kHz.

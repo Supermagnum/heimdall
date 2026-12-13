@@ -1,8 +1,9 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.2c** VHF HR option B/B′ (`summary_p32c_hr3.txt`). **Next:
-owner on B′ vs AND mixing, then P3.3 MOS TIA.** D1–D31 in
+accepted. **P3.2c B′** recorded. **P3.3** MOS TIA + HR3
+(`summary_p33_tia.txt`): TIA OP/CMFB pass; HR3 MC min 29.7 dB **MISS**.
+**Next: P3.3b** close HR3 (LO route R + TIA A0). D1–D31 in
 `decisions.md`.
 
 ---

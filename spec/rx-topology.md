@@ -1,12 +1,12 @@
-# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2 / P3.2c)
+# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2 / P3.2c / P3.3)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.2c** (`summary_p32c_hr3.txt`):
-option B AND 12.5 % from `lo_vhf_top` + VG TIA. SCH: AND pulse width ≈ 12.7 %;
-AND mixing **misses** HR3 (~20 dB). Weldon 1:√2:1 + VG **@ 50 %** I-only
-HR3 **41.6 dB**; I+Q on one RF node **22.6 dB**; 100 Ω I/Q split + A=500
-**≥40 dB** [SCH]. Transistor inverter TIA latches / A0 too low — vacask
-leaf is VCVS A=−500 stand-in (P3.3 MOS TIA). B′ = AND as LO load, mix on
-50 % LO. Numbers are hand estimates `[HAND]` unless marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.2c B′ recorded.** **P3.3**
+(`summary_p33_tia.txt`): AND gates removed from the mixer/LO leaf.
+MOS FD OTA TIA + CMFB: no latch, A0 ≈ 29–72, Zin_vg ≈ 28–67 Ω, I+Q
+≈ **0.73 mA** [SCH]. HR3 **MISS**: stripped VCVS I+Q **42.0 dB**; PEX
+series-R on LO **24.5 dB**; PEX C-only **39.8 dB**; MOS TIA cell + PEX
+MC min **29.7 dB**. IIP3 −14.5 / −8.2 dBm [SCH]. Chip NF still Friis.
+Numbers are `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -226,9 +226,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. **P3.2c** option B / B′ — `summary_p32c_hr3.txt`. Owner: accept B′
-   (50 % Weldon + VG + 100 Ω I/Q split; AND leaf as LO load) or force
-   AND mixing (HR3 ~20 dB [SCH]). P3.3 MOS TIA to replace VCVS stand-in.
+3. ~~P3.2c B′~~ — `summary_p32c_hr3.txt`. **P3.3** — `summary_p33_tia.txt`.
+   HR3 not closed: PEX LO series-R and MOS TIA A0 (need ~500 vs 46).
+   Owner: equalize/remove mixer-side LO route R vs higher-gain TIA
+   (folded cascode / working two-stage).
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

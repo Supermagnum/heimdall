@@ -1,14 +1,20 @@
 ** sch_path: /work/analog/rx/sch/rx_tia_core.sch
-**.subckt rx_tia_core inp out vdd vss
+**.subckt rx_tia_core inp inn outp outn vdd vss
 *.iopin inp
-*.iopin out
+*.iopin inn
+*.iopin outp
+*.iopin outn
 *.iopin vdd
 *.iopin vss
-Xmp1 mid inp vdd vdd sg13_lv_pmos w=8u l=1.0u ng=4 m=1 mm_ok=1
-Xmn1 mid inp vss vss sg13_lv_nmos w=4u l=1.0u ng=4 m=1 mm_ok=1
-Xmp2 out mid vdd vdd sg13_lv_pmos w=24u l=0.5u ng=4 m=1 mm_ok=1
-Xmn2 out mid vss vss sg13_lv_nmos w=12u l=0.5u ng=4 m=1 mm_ok=1
-rf out inp 2k
-cf out inp 0.25p
+Xmtail tail nbias vss vss sg13_lv_nmos w=20u l=2.0u ng=2 m=1 mm_ok=1
+Xminp xip inp tail vss sg13_lv_nmos w=80u l=2.0u ng=8 m=1 mm_ok=1
+Xminn xin inn tail vss sg13_lv_nmos w=80u l=2.0u ng=8 m=1 mm_ok=1
+Xmcn_p outp vncas xip vss sg13_lv_nmos w=80u l=2.0u ng=8 m=1 mm_ok=1
+Xmcn_n outn vncas xin vss sg13_lv_nmos w=80u l=2.0u ng=8 m=1 mm_ok=1
+Xmlp outp vcmfb vdd vdd sg13_lv_pmos w=80u l=2.0u ng=4 m=1 mm_ok=1
+Xmln outn vcmfb vdd vdd sg13_lv_pmos w=80u l=2.0u ng=4 m=1 mm_ok=1
+rfp outp inp 2k
+rfn outn inn 2k
+cfp outp inp 0.25p
 **.ends
 .end

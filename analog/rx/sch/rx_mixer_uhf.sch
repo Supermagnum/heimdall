@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_mixer_uhf_P32c_IQ4_VGTIA}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_mixer_uhf_P33_IQ4_MOSTIA}
 C {devices/iopin.sym} -200 -40 0 0 {name=rf lab=rf}
 C {devices/iopin.sym} 1200 -80 0 0 {name=if_i lab=if_i}
 C {devices/iopin.sym} 1200 -120 0 0 {name=if_ib lab=if_ib}
@@ -49,39 +49,7 @@ N 240 30 240 30 {lab=mix_in}
 C {devices/lab_pin.sym} 240 30 0 0 {name=p7 sig_type=std_logic lab=mix_in}
 N 240 0 240 0 {lab=vss}
 C {devices/lab_pin.sym} 240 0 0 0 {name=p8 sig_type=std_logic lab=vss}
-C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=s1
-w=40u
-l=0.13u
-ng=8
-m=1
-model=sg13_lv_nmos
-spiceprefix=X
-}
-N 460 -30 460 -30 {lab=rf}
-C {devices/lab_pin.sym} 460 -30 0 0 {name=p9 sig_type=std_logic lab=rf}
-N 420 0 420 0 {lab=loc1}
-C {devices/lab_pin.sym} 420 0 0 1 {name=p10 sig_type=std_logic lab=loc1}
-N 460 30 460 30 {lab=mix_qp}
-C {devices/lab_pin.sym} 460 30 0 0 {name=p11 sig_type=std_logic lab=mix_qp}
-N 460 0 460 0 {lab=vss}
-C {devices/lab_pin.sym} 460 0 0 0 {name=p12 sig_type=std_logic lab=vss}
-C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=s3
-w=40u
-l=0.13u
-ng=8
-m=1
-model=sg13_lv_nmos
-spiceprefix=X
-}
-N 680 -30 680 -30 {lab=rf}
-C {devices/lab_pin.sym} 680 -30 0 0 {name=p13 sig_type=std_logic lab=rf}
-N 640 0 640 0 {lab=loc3}
-C {devices/lab_pin.sym} 640 0 0 1 {name=p14 sig_type=std_logic lab=loc3}
-N 680 30 680 30 {lab=mix_qn}
-C {devices/lab_pin.sym} 680 30 0 0 {name=p15 sig_type=std_logic lab=mix_qn}
-N 680 0 680 0 {lab=vss}
-C {devices/lab_pin.sym} 680 0 0 0 {name=p16 sig_type=std_logic lab=vss}
-C {sg13g2_pr/sg13_lv_pmos.sym} 880 0 0 0 {name=d10p
+C {sg13g2_pr/sg13_lv_pmos.sym} 440 0 0 0 {name=d10p
 w=4u
 l=0.13u
 ng=1
@@ -89,15 +57,15 @@ m=1
 model=sg13_lv_pmos
 spiceprefix=X
 }
-N 900 30 900 30 {lab=mid0}
-C {devices/lab_pin.sym} 900 30 0 0 {name=p17 sig_type=std_logic lab=mid0}
-N 860 0 860 0 {lab=lo0}
-C {devices/lab_pin.sym} 860 0 0 1 {name=p18 sig_type=std_logic lab=lo0}
-N 900 -30 900 -30 {lab=vdd}
-C {devices/lab_pin.sym} 900 -30 0 0 {name=p19 sig_type=std_logic lab=vdd}
-N 900 0 900 0 {lab=vdd}
-C {devices/lab_pin.sym} 900 0 0 0 {name=p20 sig_type=std_logic lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1100 0 0 0 {name=d10n
+N 460 30 460 30 {lab=mid0}
+C {devices/lab_pin.sym} 460 30 0 0 {name=p9 sig_type=std_logic lab=mid0}
+N 420 0 420 0 {lab=lo0}
+C {devices/lab_pin.sym} 420 0 0 1 {name=p10 sig_type=std_logic lab=lo0}
+N 460 -30 460 -30 {lab=vdd}
+C {devices/lab_pin.sym} 460 -30 0 0 {name=p11 sig_type=std_logic lab=vdd}
+N 460 0 460 0 {lab=vdd}
+C {devices/lab_pin.sym} 460 0 0 0 {name=p12 sig_type=std_logic lab=vdd}
+C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=d10n
 w=2u
 l=0.13u
 ng=1
@@ -105,22 +73,22 @@ m=1
 model=sg13_lv_nmos
 spiceprefix=X
 }
-N 1120 -30 1120 -30 {lab=mid0}
-C {devices/lab_pin.sym} 1120 -30 0 0 {name=p21 sig_type=std_logic lab=mid0}
-N 1080 0 1080 0 {lab=lo0}
-C {devices/lab_pin.sym} 1080 0 0 1 {name=p22 sig_type=std_logic lab=lo0}
-N 1120 30 1120 30 {lab=vss}
-C {devices/lab_pin.sym} 1120 30 0 0 {name=p23 sig_type=std_logic lab=vss}
-N 1120 0 1120 0 {lab=vss}
-C {devices/lab_pin.sym} 1120 0 0 0 {name=p24 sig_type=std_logic lab=vss}
-C {devices/capa.sym} 0 120 0 0 {name=cif_ip
+N 680 -30 680 -30 {lab=mid0}
+C {devices/lab_pin.sym} 680 -30 0 0 {name=p13 sig_type=std_logic lab=mid0}
+N 640 0 640 0 {lab=lo0}
+C {devices/lab_pin.sym} 640 0 0 1 {name=p14 sig_type=std_logic lab=lo0}
+N 680 30 680 30 {lab=vss}
+C {devices/lab_pin.sym} 680 30 0 0 {name=p15 sig_type=std_logic lab=vss}
+N 680 0 680 0 {lab=vss}
+C {devices/lab_pin.sym} 680 0 0 0 {name=p16 sig_type=std_logic lab=vss}
+C {devices/capa.sym} 880 0 0 0 {name=cif_ip
 value=5p
 m=1
 footprint=1206
 device=capacitor
 sim_device=capacitor
 }
-N 0 90 0 90 {lab=mix_ip}
-C {devices/lab_pin.sym} 0 90 0 0 {name=p25 sig_type=std_logic lab=mix_ip}
-N 0 150 0 150 {lab=vg_i}
-C {devices/lab_pin.sym} 0 150 0 0 {name=p26 sig_type=std_logic lab=vg_i}
+N 880 -30 880 -30 {lab=mix_ip}
+C {devices/lab_pin.sym} 880 -30 0 0 {name=p17 sig_type=std_logic lab=mix_ip}
+N 880 30 880 30 {lab=vg_i}
+C {devices/lab_pin.sym} 880 30 0 0 {name=p18 sig_type=std_logic lab=vg_i}
