@@ -1,0 +1,47 @@
+# P2.7.8n — synth_top shorts (escapes + straps) — STOP (2026-12-13)
+
+## Done
+
+| item | result | tag |
+|---|---|---|
+| Commit P2.7.8m | recorded prior; 8n continues from strap-bisect decision | [GIT] |
+| Escape bisect | `ESCAPE_NETS` one-at-a-time; nbias + vref were the short sources | [TOOL] |
+| Escape fix | nbias pin-x M4; vref TM1 riser; M2 child land only | [GDS] |
+| dig→rip | clr pin `(1817.58, 2874.33)`; spines west of rip; gap-Y order | [GDS] |
+| Strap re-enable | all groups → only `gnd\|gnd_dig`; devices **21309** stable | [TOOL] |
+| netgen unique | **PASS** (`Circuits match uniquely`) | [TOOL] |
+| Full PEX | `out/pex_synth_top/synth_top.pex.spice` (14.5 MB); Magic exit 0 | [PEX-RC] |
+
+## Strap ladder (final)
+
+| STRAP_GROUPS | extract pipes | ndev~ |
+|---|---|---:|
+| none | `gnd\|gnd_dig` | 21309 |
+| dig_rip | `gnd\|gnd_dig` | 21309 |
+| +vdd | `gnd\|gnd_dig` | 21309 |
+| +hold | `gnd\|gnd_dig` | 21309 |
+| +nbias | `gnd\|gnd_dig` | 21309 |
+| +vref (all) | `gnd\|gnd_dig` | 21309 |
+
+## Failures (open)
+
+1. **KLayout LVS compare FAIL** (with and without gnd_dig/SUB alias). netgen unique PASS. Likely hierarchical dig / combine_devices difference (sch instances ~25084 vs flat extract ~21309) — not a remaining metal short pipe.
+2. **DRC non-density** `M1.b`, `TM1.a`, `TV1.a` (plus deferred fill/density). Likely TopVia1/TM1 pads on vref escape/strap — needs via/enclosure sizing.
+3. `gnd|gnd_dig` remains on raw extract until substrate equate (accepted 2026-12-12).
+
+## Decisions needed
+
+1. Accept **netgen unique PASS** as the unique-LVS gate for synth_top, with KLayout compare tracked separately?
+2. Fix `TM1.a` / `TV1.a` / `M1.b` now, or fold into Phase 5 DRC with fill?
+3. Commit P2.7.8n (build_synth_top escapes/straps + summaries + PEX) — push?
+
+## Found, not done
+
+- KLayout compare root cause (device-class / pin simplify vs netgen setup).
+- DRC fix for TopVia1 / TM1 / M1.b on vref TM1 stacks.
+- PNG/SVG render of final synth_top (if required for repo contents on this cell).
+- Update of `spec/phase2-plan.md` §3 next-line after owner accepts 8n.
+
+## Next run
+
+**P2.7.8o** (proposed) — clear KLayout compare and/or non-density DRC on TM1/TV1; then P2.7.9 (held) or owner-directed Phase 2 gate items.

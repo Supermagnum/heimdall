@@ -137,7 +137,7 @@ Circuit synth_top contains 21309 device instances.
   Class: sg13_lv_nmos          instances: 10557
   Class: cap_cmim              instances:  33
   Class: gnd                   instances:  14
-Circuit contains 10799 nets.
+Circuit contains 10789 nets.
 
 Circuit was modified by parallel/series device merging.
 New circuit summary:
@@ -165,14 +165,21 @@ Circuit synth_top contains 21306 device instances.
   Class: sg13_lv_nmos          instances: 10555
   Class: cap_cmim              instances:  33
   Class: gnd                   instances:  14
-Circuit contains 10799 nets.
+Circuit contains 10789 nets.
 
 Circuit 1 contains 21306 devices, Circuit 2 contains 21306 devices.
-Circuit 1 contains 10789 nets,    Circuit 2 contains 10799 nets. *** MISMATCH ***
+Circuit 1 contains 10789 nets,    Circuit 2 contains 10789 nets.
 
+No more changes can be made to series/parallel networks.
+No more changes can be made to series/parallel networks.
+No more changes can be made to series/parallel networks.
 
 Final result: 
-Top level cell failed pin matching.
+Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ synth_top
 
 Logging to file "/foss/designs/analog/lo/layout/p274b/out/netgen_synth_top.json" disabled
 LVS Done.

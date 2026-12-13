@@ -88,120 +88,252 @@ gnd (14)                                   |gnd (14)
 sg13_moscap_n (46)                         |sg13_moscap_n (46)                         
 sg13_moscap_p (36)                         |sg13_moscap_p (36)                         
 Number of devices: 21306                   |Number of devices: 21306                   
-Number of nets: 10789 **Mismatch**         |Number of nets: 10799 **Mismatch**         
+Number of nets: 10789                      |Number of nets: 10789                      
 ---------------------------------------------------------------------------------------
-NET mismatches: Class fragments follow (with fanout counts):
-Circuit 1: synth_top                       |Circuit 2: synth_top                       
-
----------------------------------------------------------------------------------------
-Net: vdd                                   |Net: vdd                                   
-  sg13_lv_nmos/(drain|source) = 6          |  sg13_lv_nmos/(drain|source) = 3          
-  sg13_lv_pmos/(drain|source) = 216        |  sg13_lv_pmos/(drain|source) = 55         
-  sg13_lv_pmos/bulk = 321                  |  sg13_lv_pmos/bulk = 106                  
-  rhigh/(1|2) = 3                          |  rhigh/(1|2) = 3                          
-  sg13_lv_nmos/gate = 3                    |                                           
-  sg13_moscap_p/bottom = 36                |                                           
-                                           |                                           
-Net: vref                                  |Net: vref                                  
-  sg13_lv_nmos/gate = 2                    |  sg13_lv_nmos/gate = 1                    
-  sg13_lv_pmos/gate = 1                    |                                           
-                                           |                                           
-Net: hold                                  |Net: hold                                  
-  sg13_lv_nmos/(drain|source) = 4          |  sg13_lv_nmos/(drain|source) = 3          
-  sg13_lv_nmos/gate = 5                    |  sg13_lv_nmos/gate = 1                    
-  cap_cmim/1 = 1                           |  cap_cmim/1 = 1                           
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_pmos/(drain|source) = 1          |                                           
-                                           |                                           
-Net: clr                                   |Net: clr                                   
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: gate                                  |Net: gate                                  
-  sg13_lv_nmos/(drain|source) = 1          |  sg13_lv_nmos/(drain|source) = 1          
-  sg13_lv_pmos/(drain|source) = 1          |  sg13_lv_pmos/(drain|source) = 1          
-  sg13_lv_pmos/gate = 1                    |                                           
-  sg13_lv_nmos/gate = 1                    |                                           
-                                           |                                           
-Net: nbias                                 |Net: nbias                                 
-  sg13_lv_nmos/(drain|source) = 3          |  sg13_lv_nmos/(drain|source) = 2          
-  sg13_lv_pmos/(drain|source) = 3          |  sg13_lv_pmos/(drain|source) = 2          
-  sg13_lv_nmos/gate = 3                    |                                           
-                                           |                                           
-(no matching net)                          |Net: gate$1                                
-                                           |  sg13_lv_nmos/gate = 1                    
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |                                           
-(no matching net)                          |Net: vref$1                                
-                                           |  sg13_lv_nmos/gate = 1                    
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |                                           
-(no matching net)                          |Net: clr$1                                 
-                                           |  sg13_lv_nmos/gate = 1                    
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |                                           
-(no matching net)                          |Net: hold$1                                
-                                           |  sg13_lv_nmos/(drain|source) = 1          
-                                           |  sg13_lv_nmos/gate = 4                    
-                                           |  sg13_lv_pmos/(drain|source) = 1          
-                                           |  sg13_lv_pmos/gate = 1                    
-                                           |                                           
-(no matching net)                          |Net: NW                                    
-                                           |  sg13_moscap_p/bottom = 36                
-                                           |                                           
-(no matching net)                          |Net: nbias$1                               
-                                           |  sg13_lv_nmos/(drain|source) = 1          
-                                           |  sg13_lv_nmos/gate = 3                    
-                                           |  sg13_lv_pmos/(drain|source) = 1          
-                                           |                                           
-(no matching net)                          |Net: vdd$1                                 
-                                           |  sg13_lv_nmos/(drain|source) = 3          
-                                           |  sg13_lv_nmos/gate = 3                    
-                                           |  sg13_lv_pmos/(drain|source) = 89         
-                                           |  sg13_lv_pmos/bulk = 124                  
-                                           |                                           
-(no matching net)                          |Net: vdd$2                                 
-                                           |  sg13_lv_pmos/(drain|source) = 15         
-                                           |  sg13_lv_pmos/bulk = 18                   
-                                           |                                           
-(no matching net)                          |Net: vdd$3                                 
-                                           |  sg13_lv_pmos/(drain|source) = 15         
-                                           |  sg13_lv_pmos/bulk = 18                   
-                                           |                                           
-(no matching net)                          |Net: vdd$4                                 
-                                           |  sg13_lv_pmos/(drain|source) = 42         
-                                           |  sg13_lv_pmos/bulk = 55                   
----------------------------------------------------------------------------------------
-Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Resolving symmetries by net name.
+Netlists match with 24 symmetries with property errors.
+pll_bandcal_rip:rip/sg13_lv_pmos:xb0p4 vs. sg13_lv_pmos:$32140:
+ W circuit1: 6e-06   circuit2: 1.2e-05   (delta=66.7%, cutoff=1%)
+synth_island:island/rhigh:vco_b_rba5 vs. rhigh:$32178:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba6 vs. rhigh:$32180:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba7 vs. rhigh:$32182:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba8 vs. rhigh:$32191:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba9 vs. rhigh:$32193:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba10 vs. rhigh:$32195:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba11 vs. rhigh:$32197:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba3 vs. rhigh:$32205:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba4 vs. rhigh:$32207:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb5 vs. rhigh:$32179:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb6 vs. rhigh:$32181:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb7 vs. rhigh:$32183:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb8 vs. rhigh:$32192:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb9 vs. rhigh:$32194:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb10 vs. rhigh:$32196:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb11 vs. rhigh:$32198:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb3 vs. rhigh:$32206:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb4 vs. rhigh:$32208:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba0 vs. rhigh:$32199:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba1 vs. rhigh:$32201:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rba2 vs. rhigh:$32203:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb0 vs. rhigh:$32200:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb1 vs. rhigh:$32202:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbb2 vs. rhigh:$32204:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_conv_rcap vs. rhigh:$32186:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_conv_rcap vs. rhigh:$32222:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_buf_rfn vs. rhigh:$32209:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_buf_rfp vs. rhigh:$32189:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_buf_rfn vs. rhigh:$32214:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_buf_rfp vs. rhigh:$32216:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_buf_rfmn vs. rhigh:$32210:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_buf_rfmp vs. rhigh:$32190:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_conv_rcb vs. rhigh:$32185:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_conv_rcb vs. rhigh:$32223:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_buf_rfmn vs. rhigh:$32213:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_buf_rfmp vs. rhigh:$32215:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:uhf_conv_rcan vs. rhigh:$32184:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vhf_conv_rcan vs. rhigh:$32224:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_c_rfx vs. rhigh:$32211:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_bbdum vs. rhigh:$32188:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/rhigh:vco_b_rbadum vs. rhigh:$32187:
+Property ps in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xbdumn vs. cap_rfcmim:$32283:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xbdumn vs. cap_rfcmim:$32283:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xbdump vs. cap_rfcmim:$32282:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xbdump vs. cap_rfcmim:$32282:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_c_xf2 vs. cap_rfcmim:$32297:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_c_xf2 vs. cap_rfcmim:$32297:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_c_xf1 vs. cap_rfcmim:$32292:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_c_xf1 vs. cap_rfcmim:$32292:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_v_xcn vs. cap_rfcmim:$32294:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_v_xcn vs. cap_rfcmim:$32294:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_v_xcp vs. cap_rfcmim:$32293:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_v_xcp vs. cap_rfcmim:$32293:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb5n vs. cap_rfcmim:$32277:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb5n vs. cap_rfcmim:$32277:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb6n vs. cap_rfcmim:$32279:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb6n vs. cap_rfcmim:$32279:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb7n vs. cap_rfcmim:$32281:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb7n vs. cap_rfcmim:$32281:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb8n vs. cap_rfcmim:$32285:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb8n vs. cap_rfcmim:$32285:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb9n vs. cap_rfcmim:$32287:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb9n vs. cap_rfcmim:$32287:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb10n vs. cap_rfcmim:$32289:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb10n vs. cap_rfcmim:$32289:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb11n vs. cap_rfcmim:$32291:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb11n vs. cap_rfcmim:$32291:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb3n vs. cap_rfcmim:$32296:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb3n vs. cap_rfcmim:$32296:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb4n vs. cap_rfcmim:$32299:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb4n vs. cap_rfcmim:$32299:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb5p vs. cap_rfcmim:$32276:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb5p vs. cap_rfcmim:$32276:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb6p vs. cap_rfcmim:$32278:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb6p vs. cap_rfcmim:$32278:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb7p vs. cap_rfcmim:$32280:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb7p vs. cap_rfcmim:$32280:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb8p vs. cap_rfcmim:$32284:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb8p vs. cap_rfcmim:$32284:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb9p vs. cap_rfcmim:$32286:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb9p vs. cap_rfcmim:$32286:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb10p vs. cap_rfcmim:$32288:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb10p vs. cap_rfcmim:$32288:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb11p vs. cap_rfcmim:$32290:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb11p vs. cap_rfcmim:$32290:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb3p vs. cap_rfcmim:$32295:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb3p vs. cap_rfcmim:$32295:
+Property A in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb4p vs. cap_rfcmim:$32298:
+Property P in circuit2 has no matching property in circuit1
+synth_island:island/cap_rfcmim:vco_b_xb4p vs. cap_rfcmim:$32298:
+Property A in circuit2 has no matching property in circuit1
+pll_bandcal_rip:rip/sg13_lv_nmos:xb0n4 vs. sg13_lv_nmos:$16596:
+ W circuit1: 3e-06   circuit2: 6e-06   (delta=66.7%, cutoff=1%)
+pll_bandcal_rip:rip/sg13_lv_nmos:xb0n5 vs. sg13_lv_nmos:$16597:
+ W circuit1: 3e-06   circuit2: 6e-06   (delta=66.7%, cutoff=1%)
 
 Subcircuit pins:
 Circuit 1: synth_top                       |Circuit 2: synth_top                       
 -------------------------------------------|-------------------------------------------
-vdd                                        |vref **Mismatch**                          
-vref                                       |hold **Mismatch**                          
-hold                                       |nbias$1 **Mismatch**                       
-clr                                        |gate$1 **Mismatch**                        
-gate                                       |clr$1 **Mismatch**                         
-nbias                                      |gate **Mismatch**                          
+q0                                         |q0                                         
+q1                                         |q1                                         
+q2                                         |q2                                         
+VR_DIG                                     |VR_DIG                                     
+up                                         |up                                         
+dn                                         |dn                                         
+vout                                       |vout                                       
+en_lodiv                                   |en_lodiv                                   
+mmd0_fo                                    |mmd0_fo                                    
+mmd1_fo                                    |mmd1_fo                                    
+nbias                                      |nbias                                      
+code4                                      |code4                                      
+vin                                        |vin                                        
+code3                                      |code3                                      
+load                                       |load                                       
+div0                                       |div0                                       
+gate                                       |gate                                       
+clr                                        |clr                                        
+strobe                                     |strobe                                     
+mmd0_modout                                |mmd0_modout                                
+mmd1_modout                                |mmd1_modout                                
+div8                                       |div8                                       
+code2                                      |code2                                      
+iout                                       |iout                                       
+vtune                                      |vtune                                      
+x_p2                                       |x_p2                                       
+x_p1                                       |x_p1                                       
+x_p3                                       |x_p3                                       
+x_p0                                       |x_p0                                       
+x_r3b                                      |x_r3b                                      
+x_r2b                                      |x_r2b                                      
+x_r4b                                      |x_r4b                                      
+x_r1b                                      |x_r1b                                      
+x_r2                                       |x_r2                                       
+x_r3                                       |x_r3                                       
+x_r1                                       |x_r1                                       
+x_r4                                       |x_r4                                       
+clk_sd                                     |clk_sd                                     
+porb                                       |porb                                       
+mc                                         |mc                                         
+lock                                       |lock                                       
+sdm_busy                                   |sdm_busy                                   
 vco_bias[4]                                |vco_bias[4]                                
 vco_bias[1]                                |vco_bias[1]                                
-fail                                       |fail                                       
-done                                       |done                                       
-target_nr                                  |target_nr                                  
 vco_bias[2]                                |vco_bias[2]                                
 vco_bias[3]                                |vco_bias[3]                                
 vco_bias[0]                                |vco_bias[0]                                
-sdm_busy                                   |sdm_busy                                   
-lock                                       |lock                                       
-div0                                       |div0                                       
-mmd1_modin                                 |mmd1_modin                                 
-mmd0_modin                                 |mmd0_modin                                 
+fail                                       |fail                                       
+done                                       |done                                       
+target_nr                                  |target_nr                                  
 cal_busy                                   |cal_busy                                   
 band[7]                                    |band[7]                                    
-mc                                         |mc                                         
 band[4]                                    |band[4]                                    
 band[3]                                    |band[3]                                    
 band[2]                                    |band[2]                                    
@@ -209,164 +341,128 @@ band[1]                                    |band[1]
 band[6]                                    |band[6]                                    
 band[5]                                    |band[5]                                    
 band[0]                                    |band[0]                                    
-f1                                         |f1                                         
-mmd1_p                                     |mmd1_p                                     
-mmd0_p                                     |mmd0_p                                     
-mmd1_fin                                   |mmd1_fin                                   
-mmd0_fin                                   |mmd0_fin                                   
-ref0                                       |ref0                                       
-inp                                        |inp                                        
-en_bp                                      |en_bp                                      
-g11                                        |g4 **Mismatch**                            
-g10                                        |g3 **Mismatch**                            
-g9                                         |g11 **Mismatch**                           
-g8                                         |g10 **Mismatch**                           
-g7                                         |g9 **Mismatch**                            
-g6                                         |g8 **Mismatch**                            
-g5                                         |g7 **Mismatch**                            
-g4                                         |g6 **Mismatch**                            
-g3                                         |g5 **Mismatch**                            
-g2                                         |g2                                         
-g1                                         |g1                                         
-g0                                         |g0                                         
-vthn                                       |vthn                                       
-vbp_tail                                   |vbp_tail                                   
-ct                                         |ct                                         
-q2                                         |q2                                         
-q1                                         |q1                                         
-q0                                         |q0                                         
-div8                                       |div8                                       
-mmd0_modout                                |mmd0_modout                                
-mmd1_modout                                |mmd1_modout                                
-load                                       |load                                       
-vtune                                      |vtune                                      
-strobe                                     |strobe                                     
-iout                                       |iout                                       
-code2                                      |code2                                      
-clk_sd                                     |clk_sd                                     
-amp_manual                                 |amp_manual                                 
-div_clk                                    |div_clk                                    
-clk_cal                                    |clk_cal                                    
 rst_n                                      |rst_n                                      
-run                                        |run                                        
-p3                                         |p3                                         
 en_dither                                  |en_dither                                  
-n_frac[0]                                  |n_frac[0]                                  
+p3                                         |p3                                         
+run                                        |run                                        
+n_int[7]                                   |n_int[7]                                   
+n_frac[5]                                  |n_frac[5]                                  
+n_int[6]                                   |n_int[6]                                   
+n_int[1]                                   |n_int[1]                                   
+n_frac[20]                                 |n_frac[20]                                 
+n_frac[8]                                  |n_frac[8]                                  
+n_frac[17]                                 |n_frac[17]                                 
+n_frac[18]                                 |n_frac[18]                                 
+n_frac[7]                                  |n_frac[7]                                  
+n_frac[6]                                  |n_frac[6]                                  
+n_frac[4]                                  |n_frac[4]                                  
+n_frac[9]                                  |n_frac[9]                                  
+n_frac[10]                                 |n_frac[10]                                 
+n_frac[11]                                 |n_frac[11]                                 
+n_frac[13]                                 |n_frac[13]                                 
+n_frac[12]                                 |n_frac[12]                                 
+n_frac[21]                                 |n_frac[21]                                 
+n_int[5]                                   |n_int[5]                                   
+n_frac[23]                                 |n_frac[23]                                 
+n_int[3]                                   |n_int[3]                                   
+n_frac[15]                                 |n_frac[15]                                 
+n_frac[14]                                 |n_frac[14]                                 
+n_frac[16]                                 |n_frac[16]                                 
+n_int[4]                                   |n_int[4]                                   
+n_int[2]                                   |n_int[2]                                   
+n_int[0]                                   |n_int[0]                                   
+n_frac[22]                                 |n_frac[22]                                 
+n_frac[19]                                 |n_frac[19]                                 
 n_frac[3]                                  |n_frac[3]                                  
 n_frac[2]                                  |n_frac[2]                                  
 n_frac[1]                                  |n_frac[1]                                  
-n_int[7]                                   |n_int[7]                                   
-n_frac[6]                                  |n_frac[6]                                  
-n_frac[7]                                  |n_frac[7]                                  
-n_frac[4]                                  |n_frac[4]                                  
-n_int[5]                                   |n_int[5]                                   
-n_int[3]                                   |n_int[3]                                   
-n_frac[23]                                 |n_frac[23]                                 
-n_frac[22]                                 |n_frac[22]                                 
-n_int[4]                                   |n_int[4]                                   
-n_int[0]                                   |n_int[0]                                   
-n_int[2]                                   |n_int[2]                                   
-n_frac[21]                                 |n_frac[21]                                 
-n_frac[19]                                 |n_frac[19]                                 
-n_frac[18]                                 |n_frac[18]                                 
-n_frac[8]                                  |n_frac[8]                                  
-n_frac[17]                                 |n_frac[17]                                 
-n_frac[16]                                 |n_frac[16]                                 
-n_frac[15]                                 |n_frac[15]                                 
-n_frac[14]                                 |n_frac[14]                                 
-n_frac[12]                                 |n_frac[12]                                 
-n_frac[13]                                 |n_frac[13]                                 
-n_frac[11]                                 |n_frac[11]                                 
-n_frac[10]                                 |n_frac[10]                                 
-n_frac[9]                                  |n_frac[9]                                  
-n_int[6]                                   |n_int[6]                                   
-n_int[1]                                   |n_int[1]                                   
-n_frac[5]                                  |n_frac[5]                                  
-n_frac[20]                                 |n_frac[20]                                 
+n_frac[0]                                  |n_frac[0]                                  
 cnt[10]                                    |cnt[10]                                    
-lodiv_ramp_done                            |lodiv_ramp_done                            
-cnt[9]                                     |cnt[9]                                     
-cnt[13]                                    |cnt[13]                                    
-amp_high                                   |amp_high                                   
-f2                                         |f2                                         
-en_mash                                    |en_mash                                    
-cnt[3]                                     |cnt[3]                                     
-cnt[2]                                     |cnt[2]                                     
-cnt[1]                                     |cnt[1]                                     
-cnt[15]                                    |cnt[15]                                    
-cnt[14]                                    |cnt[14]                                    
-clk_su                                     |clk_su                                     
-start                                      |start                                      
 en_lock                                    |en_lock                                    
-cnt[6]                                     |cnt[6]                                     
 cnt[8]                                     |cnt[8]                                     
-cnt[7]                                     |cnt[7]                                     
-cnt[5]                                     |cnt[5]                                     
+cnt[6]                                     |cnt[6]                                     
+cnt[0]                                     |cnt[0]                                     
 cnt[4]                                     |cnt[4]                                     
 cnt[12]                                    |cnt[12]                                    
+cnt[7]                                     |cnt[7]                                     
+cnt[5]                                     |cnt[5]                                     
 cnt[11]                                    |cnt[11]                                    
-cnt[0]                                     |cnt[0]                                     
-tlo                                        |tlo                                        
+clk_su                                     |clk_su                                     
+cnt[1]                                     |cnt[1]                                     
+en_mash                                    |en_mash                                    
+start                                      |start                                      
+cnt[2]                                     |cnt[2]                                     
+cnt[14]                                    |cnt[14]                                    
+cnt[15]                                    |cnt[15]                                    
+cnt[3]                                     |cnt[3]                                     
+div_clk                                    |div_clk                                    
+clk_cal                                    |clk_cal                                    
+amp_manual                                 |amp_manual                                 
+amp_high                                   |amp_high                                   
+lodiv_ramp_done                            |lodiv_ramp_done                            
+f2                                         |f2                                         
+cnt[9]                                     |cnt[9]                                     
+cnt[13]                                    |cnt[13]                                    
 thi                                        |thi                                        
-porb                                       |porb                                       
-x_p2                                       |x_p2                                       
-x_p1                                       |x_p1                                       
-x_p3                                       |x_p3                                       
-x_p0                                       |x_p0                                       
-x_r2b                                      |x_r2b                                      
-x_r3b                                      |x_r3b                                      
-x_r1b                                      |x_r1b                                      
-x_r4b                                      |x_r4b                                      
-x_r3                                       |x_r3                                       
-x_r2                                       |x_r2                                       
-x_r4                                       |x_r4                                       
-x_r1                                       |x_r1                                       
+mmd0_modin                                 |mmd0_modin                                 
+mmd1_modin                                 |mmd1_modin                                 
+mmd0_p                                     |mmd0_p                                     
+mmd1_p                                     |mmd1_p                                     
+f1                                         |f1                                         
+mmd0_fin                                   |mmd0_fin                                   
+mmd1_fin                                   |mmd1_fin                                   
+ref0                                       |ref0                                       
+inp                                        |inp                                        
 code1                                      |code1                                      
-vhi_out                                    |vhi_out                                    
+tlo                                        |tlo                                        
 en                                         |en                                         
+vhi_out                                    |vhi_out                                    
+hold                                       |hold                                       
+nref0                                      |nref0                                      
+tail                                       |tail                                       
+vref                                       |vref                                       
+rep                                        |rep                                        
+cmp                                        |cmp                                        
 vlo_out                                    |vlo_out                                    
+ibn_ra                                     |ibn_ra                                     
+ibn_db                                     |ibn_db                                     
 ibp_ra                                     |ibp_ra                                     
 ibp_db                                     |ibp_db                                     
-ibn_db                                     |ibn_db                                     
-ibn_ra                                     |ibn_ra                                     
-nref0                                      |nref0                                      
-rep                                        |rep                                        
-tail                                       |tail                                       
-cmp                                        |cmp                                        
+vbp                                        |vbp                                        
+en_bp                                      |en_bp                                      
+g5                                         |g5                                         
+g6                                         |g6                                         
+g7                                         |g7                                         
+g8                                         |g8                                         
+g9                                         |g9                                         
+g10                                        |g10                                        
+g11                                        |g11                                        
+g4                                         |g4                                         
+g3                                         |g3                                         
+g2                                         |g2                                         
+g1                                         |g1                                         
+g0                                         |g0                                         
+vbp_tail                                   |vbp_tail                                   
+ct                                         |ct                                         
+vthn                                       |vthn                                       
+en_bpb                                     |en_bpb                                     
+code0                                      |code0                                      
+sw3                                        |sw3                                        
+sw2                                        |sw2                                        
+sw1                                        |sw1                                        
 vlo                                        |vlo                                        
 vhi                                        |vhi                                        
-en_bpb                                     |en_bpb                                     
-sw1                                        |sw1                                        
-sw2                                        |sw2                                        
-sw3                                        |sw3                                        
-code0                                      |code0                                      
 vt                                         |vt                                         
-VR_DIG                                     |VR_DIG                                     
-up                                         |up                                         
-dn                                         |dn                                         
-vout                                       |vout                                       
-en_lodiv                                   |en_lodiv                                   
-mmd1_fo                                    |mmd1_fo                                    
-mmd0_fo                                    |mmd0_fo                                    
-code4                                      |code4                                      
-vin                                        |vin                                        
-code3                                      |code3                                      
-vbp                                        |vbp                                        
 tp                                         |tp                                         
 tn                                         |tn                                         
 gnd                                        |gnd                                        
-(no pin, node is nbias)                    |NW                                         
-(no pin, node is nbias)                    |clr                                        
-(no pin, node is nbias)                    |hold$1                                     
-(no pin, node is nbias)                    |nbias                                      
-(no pin, node is nbias)                    |vdd                                        
-(no pin, node is nbias)                    |vdd$1                                      
-(no pin, node is nbias)                    |vdd$2                                      
-(no pin, node is nbias)                    |vdd$3                                      
-(no pin, node is nbias)                    |vdd$4                                      
-(no pin, node is nbias)                    |vref$1                                     
+vdd                                        |vdd                                        
 ---------------------------------------------------------------------------------------
-Cell pin lists for synth_top and synth_top altered to match.
+Cell pin lists are equivalent.
 Device classes synth_top and synth_top are equivalent.
 
-Final result: Top level cell failed pin matching.
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ synth_top

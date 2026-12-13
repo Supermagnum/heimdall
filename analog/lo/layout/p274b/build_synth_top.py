@@ -406,6 +406,17 @@ def via_stack_m2_to_m4(cell, ly, x, y, pad=0.30):
             pya.DBox(x - pad, y - pad, x + pad, y + pad))
 
 
+def via_stack_m2_to_tm1(cell, ly, x, y, pad=0.30):
+    """Via2..TopVia1 stack M2→TM1 (over M4 island spines)."""
+    hw = 0.095
+    for Lvia in (29, 49, 66, 125):
+        cell.shapes(ly.layer(Lvia, 0)).insert(
+            pya.DBox(x - hw, y - hw, x + hw, y + hw))
+    for Lmet in (10, 30, 50, 67, 126):
+        cell.shapes(ly.layer(Lmet, 0)).insert(
+            pya.DBox(x - pad, y - pad, x + pad, y + pad))
+
+
 def collect_child_pin_abs(top, ly, cell_name, pin_name):
     """Absolute (x,y) of pin_name texts whose shape cell matches cell_name."""
     hits = []
@@ -424,37 +435,47 @@ def collect_child_pin_abs(top, ly, cell_name, pin_name):
     return hits
 
 
-# Island-local M1 pin → north-face M2 escape columns (M4 vertical to
-# avoid child M2/M3). dx chosen for near-zero M2/M3 in the corridor
-# [P2.7.8l / GDS probe].
+# Island child M2 pin → north-face escape. Coords are real pin texts with
+# existing child Via1→M2 — no new stacks into M1 [decisions 2026-12-13].
+# metal: M4 default; TM1 where M4 spines block the north run (vref).
+# escape_x must clear foreign M4: nbias old ex=980.59 hit lo_vhf M4 spine.
 ISLAND_FACE_ESCAPES = {
-    # net: (pin_x, pin_y, escape_x)
-    "vdd": (822.18, 1782.26, 828.18),
-    "hold": (292.54, 1662.30, 270.54),
-    "nbias": (2157.23, 1769.85, 2155.23),
-    "vref": (1545.06, 1633.02, 1549.06),
+    # net: (m2_x, m2_y, escape_x, metal)
+    "vdd": (822.18, 1782.26, 822.18, "M4"),
+    "hold": (292.54, 1663.50, 292.54, "M4"),
+    "nbias": (976.59, 1372.39, 976.59, "M4"),
+    "vref": (1588.76, 1509.22, 1588.76, "TM1"),
 }
 
 
 def add_island_north_escapes(isl_cell, ly, isl_bb):
-    """Draw M4 north escapes inside synth_island; M2 face pins on the rim.
+    """North escapes from child M2 pins; M2 face pads on the rim.
 
-    M2 pad reaches the north bbox edge so the parent can land from outside
-    (clearance = ROUTE_HW) without entering the island footprint
-    [decisions 2026-12-13 moscap_p well taps; island face pins].
+    Land only on existing child M2. Run on M4 when the column is clear;
+    vref uses TM1 to clear lo_vhf / johnson M4 spines that shorted
+    gnd|vout|vref [P2.7.8n escape bisect].
     """
     rim_y = isl_bb[3]
     face_y = rim_y - 0.40
     faces = {}
     hw = 0.30
-    for net, (px, py, ex) in ISLAND_FACE_ESCAPES.items():
-        via_stack_m1_to_m4(isl_cell, ly, px, py)
-        isl_cell.shapes(ly.layer(50, 0)).insert(
+    escape_allow = os.environ.get("ESCAPE_NETS", "").strip()
+    allow = set(escape_allow.split(",")) if escape_allow else None
+    for net, (px, py, ex, metal) in ISLAND_FACE_ESCAPES.items():
+        if allow is not None and net not in allow:
+            continue
+        if metal == "TM1":
+            via_stack_m2_to_tm1(isl_cell, ly, px, py)
+            run_l = ly.layer(126, 0)
+            via_stack_m2_to_tm1(isl_cell, ly, ex, face_y)
+        else:
+            via_stack_m2_to_m4(isl_cell, ly, px, py)
+            run_l = ly.layer(50, 0)
+            via_stack_m2_to_m4(isl_cell, ly, ex, face_y)
+        isl_cell.shapes(run_l).insert(
             pya.DBox(min(px, ex) - hw, py - hw, max(px, ex) + hw, py + hw))
-        isl_cell.shapes(ly.layer(50, 0)).insert(
+        isl_cell.shapes(run_l).insert(
             pya.DBox(ex - hw, py - hw, ex + hw, face_y + hw))
-        via_stack_m2_to_m4(isl_cell, ly, ex, face_y)
-        # M2 pad to the rim — parent lands just outside.
         isl_cell.shapes(ly.layer(10, 0)).insert(
             pya.DBox(ex - 0.40, face_y - 0.40, ex + 0.40, rim_y))
         isl_cell.shapes(ly.layer(10, 25)).insert(
@@ -487,9 +508,25 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
     groups = set(groups)
     labels = []
     west_x = min(isl_bb[0] - 10.0, pll_bb[0] - 10.0, 100.0)
-    north_gap_y = isl_bb[3] + 8.0  # parent corridor north of island
-    # Vertical riser west of PLL (clear of dig/pll/island interiors).
-    clear_x = pll_bb[0] - 12.0
+    # Island-north M2 westbound tracks: must stay south of PLL bottom
+    # (≈2239.33). nbias/vref at +12/+18 entered PLL X×Y [P2.7.8n].
+    # Then Via2 → M3 north on a west-of-PLL column.
+    north_gap_y0 = isl_bb[3] + 8.0
+    face_gap_y = {
+        "hold": north_gap_y0,          # ≈2227.3
+        "vdd": north_gap_y0 + 3.0,     # ≈2230.3
+        "nbias": north_gap_y0 + 6.0,   # ≈2233.3
+        "vref": north_gap_y0 + 9.0,    # ≈2236.3  (PLL bottom ≈2239.3)
+    }
+    # Lower gap_y nets → west-er clear column (higher-Y M2 westbound must
+    # not cross a lower net's M2 stub; M3 north is per-column).
+    face_clear_x = {
+        "hold": pll_bb[0] - 30.0,
+        "vdd": pll_bb[0] - 24.0,
+        "nbias": pll_bb[0] - 18.0,
+        "vref": pll_bb[0] - 12.0,
+    }
+    clear_x = face_clear_x["vdd"]
 
     def island_land(fx):
         """Parent landing just north of the island rim (no interior entry)."""
@@ -502,7 +539,9 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
         vdd_mmd0 = (1479.52, 2860.39)
         vdd_mmd1 = (1794.03, 2860.39)
         vdd_rip = (2728.34, 2921.85)
-        spine_y = max(vdd_pll[1] + 20.0, pll_bb[3] + 20.0, 2870.0)
+        # Spine north of rip (top ≈ 2922) — old spine_y=2870 ran M3 through
+        # rip and shorted vdd|gnd|q0|q1|q2|div8 [P2.7.8n].
+        spine_y = max(vdd_pll[1] + 20.0, pll_bb[3] + 20.0, vdd_rip[1] + 8.0)
         via2(top, ly, vdd_pll[0], vdd_pll[1])
         via2(top, ly, vdd_mmd0[0], spine_y)
         via2(top, ly, vdd_mmd1[0], spine_y)
@@ -518,15 +557,18 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
         if "vdd" in island_faces:
             fx, _fy = island_faces["vdd"]
             land = island_land(fx)
-            via2(top, ly, clear_x, spine_y)
+            gap_y = face_gap_y["vdd"]
+            cx = face_clear_x["vdd"]
+            # M2: land → west to clear_x; Via2; M3 north to spine.
             route_orth(top, ly, "Metal2", [
-                land, (fx, north_gap_y), (clear_x, north_gap_y),
-                (clear_x, spine_y),
+                land, (fx, gap_y), (cx, gap_y),
             ])
+            via2(top, ly, cx, gap_y)
+            via2(top, ly, cx, spine_y)
+            route_orth(top, ly, "Metal3", [(cx, gap_y), (cx, spine_y)])
             labels.append(("vdd", land[0], land[1], "Metal2"))
 
-    # --- hold / nbias / vref: island north land → PLL face (outside) ---
-    clear_e = pll_bb[2] + 12.0
+    # --- hold / nbias / vref: island north → west of PLL → PLL face ---
     for net in ("hold", "nbias", "vref"):
         if net not in groups:
             continue
@@ -535,32 +577,51 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
         fx, _fy = island_faces[net]
         land = island_land(fx)
         px, py = pll_faces_abs[net]
-        mid = 0.5 * (pll_bb[0] + pll_bb[2])
-        cx = clear_x if px < mid else clear_e
-        route_orth(top, ly, "Metal2", [
-            land, (fx, north_gap_y), (cx, north_gap_y),
-            (cx, py), (px, py),
-        ])
+        cx = face_clear_x[net]
+        gap_y = face_gap_y[net]
+        # vref fx is east of dig: M2 westbound crossed up; M3 westbound
+        # crossed div0 M3. Use TM1 for the long west+north run [P2.7.8n].
+        route_orth(top, ly, "Metal2", [land, (fx, gap_y)])
+        if net == "vref":
+            via_stack_m2_to_tm1(top, ly, fx, gap_y)
+            via_stack_m2_to_tm1(top, ly, cx, py)
+            top.shapes(ly.layer(126, 0)).insert(pya.DBox(
+                min(fx, cx) - ROUTE_HW, gap_y - ROUTE_HW,
+                max(fx, cx) + ROUTE_HW, gap_y + ROUTE_HW))
+            top.shapes(ly.layer(126, 0)).insert(pya.DBox(
+                cx - ROUTE_HW, min(gap_y, py) - ROUTE_HW,
+                cx + ROUTE_HW, max(gap_y, py) + ROUTE_HW))
+        else:
+            route_orth(top, ly, "Metal2", [(fx, gap_y), (cx, gap_y)])
+            via2(top, ly, cx, gap_y)
+            via2(top, ly, cx, py)
+            route_orth(top, ly, "Metal3", [(cx, gap_y), (cx, py)])
+        route_orth(top, ly, "Metal2", [(cx, py), (px, py)])
         labels.append((net, land[0], land[1], "Metal2"))
         labels.append((net, px, py, "Metal2"))
 
-    # --- gate / clr: dig north land → east in dig–mmd gap → rip west ---
+    # --- gate / clr: dig north → mmd–rip gap → rip west face ---
+    # Both rip pins on west face (x=1817.58). Spines west of rip bb (1817.33).
+    # Rise above dig before going east (land-Y eastbound shorted clr to dig
+    # north ports). West net (gate) uses the higher gap Y so its east run
+    # clears the east net (clr) riser [P2.7.8n].
     if "dig_rip" in groups:
         gate_rip = (1817.58, 2895.13)
         clr_rip = (1817.58, 2874.33)
         gate_land = dig_land(dig_bb, "north", (1230.07, dig_bb[3]))
         clr_land = dig_land(dig_bb, "north", (1239.67, dig_bb[3]))
-        gap_y_g = dig_bb[3] + 8.0
-        gap_y_c = dig_bb[3] + 12.0
-        spine_g = gate_rip[0] - 8.0
-        spine_c = clr_rip[0] - 12.0
-        route_orth(top, ly, "Metal2", [
-            gate_land, (gate_land[0], gap_y_g),
-            (spine_g, gap_y_g), (spine_g, gate_rip[1]), gate_rip,
-        ])
+        gap_y_c = dig_bb[3] + 8.0   # east land — lower corridor
+        gap_y_g = dig_bb[3] + 14.0  # west land — higher corridor
+        # mmd1 east ≈ 1797.3, rip west ≈ 1817.3 — two columns in that gap.
+        spine_g = 1805.0
+        spine_c = 1811.0
         route_orth(top, ly, "Metal2", [
             clr_land, (clr_land[0], gap_y_c),
             (spine_c, gap_y_c), (spine_c, clr_rip[1]), clr_rip,
+        ])
+        route_orth(top, ly, "Metal2", [
+            gate_land, (gate_land[0], gap_y_g),
+            (spine_g, gap_y_g), (spine_g, gate_rip[1]), gate_rip,
         ])
         labels.append(("gate", gate_rip[0], gate_rip[1], "Metal2"))
         labels.append(("clr", clr_rip[0], clr_rip[1], "Metal2"))
@@ -791,9 +852,13 @@ def main():
 
     # Island north-face escapes (M4) then parent straps to those pins only.
     isl_cell = ly.cell(island)
-    island_faces = add_island_north_escapes(
-        isl_cell, ly,
-        [isl_bb0.left, isl_bb0.bottom, isl_bb0.right, isl_bb0.top])
+    if os.environ.get("SKIP_ESCAPES", "").strip() in ("1", "yes", "true"):
+        island_faces = {}
+        print("SKIP_ESCAPES=1 — no island face escapes", flush=True)
+    else:
+        island_faces = add_island_north_escapes(
+            isl_cell, ly,
+            [isl_bb0.left, isl_bb0.bottom, isl_bb0.right, isl_bb0.top])
     print(f"island_face_escapes={island_faces}", flush=True)
     # Absolute PLL face pins for island↔pll straps.
     pll_faces_abs = {

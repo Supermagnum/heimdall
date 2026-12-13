@@ -2,6 +2,17 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — synth_top shorts cleared
+- gnd | vout | vref came from the nbias / vref M4 escape corridors: nbias moved to pin-x M4, vref to TM1, landing on child M2 only. clr | gate fixed by west-face pin order. All straps on, no device drop; netgen unique passes [GDS / TOOL].
+- Unique-LVS gate for synth_top remains KLayout and netgen both. TM1.a / TV1.a on the new routing fixed now (not deferred to fill); M1.b covered by the SVaricap decision.
+- Full PEX re-run after KLayout passes and the DRC fixes.
+
+## 2026-12-13 — synth_top escapes and straps (P2.7.8n)
+- Escape bisect (straps off): nbias and vref M4 north runs were the `gnd|vout|vref` source — nbias `escape_x=980.59` hit `lo_vhf` M4 spine; vref M4 crossed johnson/supply bars. Fixed: nbias on pin-x M4; vref escape on TM1; land only on child M2 (no Via1 into M1).
+- dig→rip: clr rip pin is `(1817.58, 2874.33)` (same west face as gate); old east spine entered rip M2 (`clr|gate|vdd`). Spines stay west of rip; west net uses higher gap Y so corridors do not cross.
+- vdd M3 spine north of rip (not y=2870 through rip). Island-face straps: staggered island-north M2 westbound (south of PLL bottom), M3 north on west-of-PLL columns; vref long run on TM1 (M2 crossed dig↔PLL `up`; M3 crossed `div0`).
+- With all straps: extract pipes only `gnd|gnd_dig` (substrate equate); layout devices **21309** stable (no strap device drop). netgen unique **PASS**. KLayout compare still FAIL (open). Full Magic PEX wrote `out/pex_synth_top/synth_top.pex.spice`.
+
 ## 2026-12-13 — synth_top strap bisect
 - Moscap overlay negative test passes (tap removed → LVS fails); documented in spec/p27-layout-notes.md.
 - Bisect: a gnd | gnd_dig | vout | vref short exists with straps off; the vdd strap joins it; dig → rip adds clr | gate.
