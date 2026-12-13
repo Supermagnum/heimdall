@@ -1,7 +1,7 @@
 # P2.7.4b DRC/LVS — synth_top
 
 - DRC clean (deferred to Phase 5 fill): **PASS** non-density=[] (waived SVaricap M1.b=['M1.b']); TM1.a/TV1.a cleared [P2.7.8o]
-- KLayout LVS: **FAIL** (prep: dig X→M + n→µm + layout_netlist; 21309 devices match; 7 nets remain — RIP.CK/CKB/NB0_* + GND/VDD/Q0)
-- netgen unique: **PASS**
+- KLayout LVS: **PASS** (prep: dig X→M + n→µm; rip/mmd inline flat; stale b0 W 3/6→6/12 sync; 21309=21309 devices Match; 0 hard net Mismatch; 51 MatchWithWarning island nets) [P2.7.8p]
+- netgen unique: **PASS** (21306=21306; property errors = netgen device combining) [TOOL]
 - extracted: `out/lvs_synth_top/synth_top_lvs_extracted.cir`
 - klayout prep: `out/synth_top_klayout.spice`, `out/synth_top_extracted_klayout.cir`

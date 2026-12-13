@@ -1,0 +1,14 @@
+# P2.7.8p stop — synth_top KLayout close [TOOL]
+
+## Results
+- KLayout unique: **PASS** (circuit Match; devices 21309 Match; nets Match + 51 MatchWithWarning)
+- netgen unique: **PASS** (Circuits match uniquely; 21306 devices; property errors = combining)
+- DRC: non-density clean aside from waived SVaricap M1.b [P2.7.8o]
+- Full Magic flatten PEX: **wrote** `out/pex_synth_top/synth_top.pex.spice` (14 508 468 B), `.ext` 18 197 617 B; Magic exit=0; warnings≈541 [PEX-RC]
+
+## What closed the 7-net residual
+1. Inline `pll_bandcal_rip` / `pll_mmd23` into top KLayout sch (anon `$r*` / `$m*` nets) so combine/simplify matches the leaf flat compare — no `RIP.*` name forcing.
+2. Regenerated rip spice from `pll_fast_netlist.py`: b0 Q devices were stale at W=3/6 while layout (pq=2) extracts W=6/12. Real sch/layout sync bug; fixing it cleared Q0/GND/VDD and the rip nets. Named-net pinning was not required.
+
+## Gate
+Unique LVS (KLayout + netgen) **PASS**. Ready for owner gate → **P2.7.9**.

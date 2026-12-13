@@ -73,13 +73,123 @@ def _join_spice_continuations(text: str) -> list[str]:
     return lines
 
 
+def _extract_subckt(txt: str, name: str) -> tuple[list[str], list[str]]:
+    """Return (ports, body_lines) for .subckt name (case-insensitive)."""
+    lines = _join_spice_continuations(txt)
+    ports: list[str] = []
+    body: list[str] = []
+    grab = False
+    for ln in lines:
+        s = ln.lstrip()
+        m = re.match(r"\.subckt\s+(\S+)\s*(.*)$", s, re.I)
+        if m and m.group(1).lower() == name.lower():
+            ports = m.group(2).split()
+            grab = True
+            continue
+        if grab:
+            if s.lower().startswith(".ends"):
+                break
+            if s.startswith("*") or not s:
+                continue
+            body.append(ln)
+    if not ports:
+        raise ValueError(f"no .subckt {name}")
+    return ports, body
+
+
+def _inline_x_instances(
+        lines: list[str], cell: str, prefix: str) -> list[str]:
+    """Inline X<inst> … <cell> as flat devices; internal nets → $prefixN.
+
+    Matches the rip leaf flat compare: no INSTANCE.net hierarchy that
+    forces named-net mismatches against anonymous extract nets [P2.7.8p].
+    """
+    text = "\n".join(lines) + "\n"
+    try:
+        ports, body = _extract_subckt(text, cell)
+    except ValueError:
+        return lines
+    models = {
+        "sg13_lv_nmos", "sg13_lv_pmos", "sg13_hv_nmos", "sg13_hv_pmos",
+        "sg13_moscap_n", "sg13_moscap_p", "sg13_hv_svaricap",
+        "cap_cmim", "rfcmim", "cap_rfcmim", "rhigh", "rppd",
+    }
+    out: list[str] = []
+    n_inline = 0
+    n_inst = 0
+    anon_total = 0
+
+    for ln in lines:
+        s = ln.lstrip()
+        xm = re.match(
+            rf"^(\s*)X(\S+)\s+(.+)\s+{re.escape(cell)}\s*$", s, re.I)
+        if not xm:
+            out.append(ln)
+            continue
+        args = xm.group(3).split()
+        if len(args) != len(ports):
+            out.append(ln)
+            continue
+        # Fresh anon map per instance — mmd0/mmd1 must not share nets.
+        pmap = {ports[i].lower(): args[i] for i in range(len(ports))}
+        anon: dict[str, str] = {}
+        anon_i = 0
+        tag = f"{prefix}{n_inst}"
+
+        def map_net(tok: str, pmap=pmap, anon=anon) -> str:
+            nonlocal anon_i
+            tl = tok.lower()
+            if tl in pmap:
+                return pmap[tl]
+            if tl in anon:
+                return anon[tl]
+            anon[tl] = f"${tag}_{anon_i}"
+            anon_i += 1
+            return anon[tl]
+
+        out.append(f"* inlined {cell} as {xm.group(2)} [P2.7.8p]")
+        for bl in body:
+            bs = bl.lstrip()
+            parts = bs.split()
+            if not parts:
+                continue
+            mi = None
+            for i, p in enumerate(parts[1:], 1):
+                if p.lower() in models:
+                    mi = i
+                    break
+            if mi is None:
+                continue
+            inst = parts[0]
+            # Mx… → M… so reader treats as MOSFET [TOOL]
+            if inst[0] in "Xx" and any(
+                    parts[mi].lower() == m for m in (
+                        "sg13_lv_nmos", "sg13_lv_pmos",
+                        "sg13_hv_nmos", "sg13_hv_pmos")):
+                inst = "M" + inst[1:]
+            nets = [map_net(p) for p in parts[1:mi]]
+            rest = parts[mi:]
+            pad = ln[:len(ln) - len(s)] if ln.endswith(s) else ""
+            out.append(pad + " ".join(
+                [f"{inst}_{tag}_{n_inline}"] + nets + rest))
+            n_inline += 1
+        anon_total += len(anon)
+        n_inst += 1
+    if n_inline:
+        print(f"  inlined {n_inline} devices from {cell} "
+              f"x{n_inst} (anon nets {anon_total})", flush=True)
+    return out
+
+
 def for_klayout_synth_top(txt: str) -> str:
     """Prep synth_top schematic for KLayout --layout_netlist compare [TOOL].
 
     Dig flatten emits X… sg13_lv_*mos with w/l in nanometres. The spice
     reader drops those params unless the instance is M-prefix and w/l use
     micron units — otherwise W/L default to 100 and ~20k dig FETs never
-    match. Also casefold + gnd_dig/SUB alias (same as netgen path).
+    match. Rip (and MMD) are inlined flat like the leaf prove so combine
+    sees the same device parallel groups without RIP.* name forcing
+    [P2.7.8p / decisions 2026-12-13]. Also casefold + gnd_dig/SUB alias.
     """
     mos_x = re.compile(
         r"^(\s*)X(\S+)(\s+.+?\s+)(sg13_(?:lv|hv)_(?:n|p)mos)(\b.*)$",
@@ -92,8 +202,16 @@ def for_klayout_synth_top(txt: str) -> str:
             return val
         return f"{float(m.group(1)) / 1000.0:g}u"
 
+    lines = _join_spice_continuations(txt)
+    # Inline small analog children before casefold (ports stay as written).
+    for cell, pref in (
+            ("pll_bandcal_rip", "r"),
+            ("pll_mmd23", "m"),
+    ):
+        lines = _inline_x_instances(lines, cell, pref)
+
     out: list[str] = []
-    for ln in _join_spice_continuations(txt):
+    for ln in lines:
         if ln.lstrip().startswith("*"):
             out.append(ln)
             continue
@@ -111,16 +229,25 @@ def for_klayout_synth_top(txt: str) -> str:
                 ln,
                 flags=re.I,
             )
+            # Extract snaps 20u → 19.98u; match leaf rip tolerance [TOOL].
+            ln = re.sub(r"\bw=19\.98u\b", "w=20u", ln, flags=re.I)
+            ln = re.sub(r"\bw=19\.98\b", "w=20", ln, flags=re.I)
         out.append(ln.lower())
     body = "\n".join(out) + "\n"
     return alias_sub_and_gnd_dig_to_gnd(body)
 
 
 def for_klayout_extract(txt: str) -> str:
-    """Casefold + gnd_dig/SUB alias on a KLayout extract [TOOL]."""
+    """Casefold + gnd_dig/SUB alias; snap 19.98u→20u like leaf rip [TOOL]."""
     out = []
     for ln in _join_spice_continuations(txt):
-        out.append(ln if ln.lstrip().startswith("*") else ln.lower())
+        if ln.lstrip().startswith("*"):
+            out.append(ln)
+            continue
+        ln = ln.lower()
+        ln = re.sub(r"\bw=19\.98u\b", "w=20u", ln)
+        ln = re.sub(r"\bw=19\.98\b", "w=20", ln)
+        out.append(ln)
     return alias_sub_and_gnd_dig_to_gnd("\n".join(out) + "\n")
 
 
