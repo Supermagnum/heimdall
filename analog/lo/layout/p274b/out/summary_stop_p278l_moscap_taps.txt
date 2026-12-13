@@ -1,0 +1,43 @@
+# P2.7.8l STOP — moscap taps; island face pins [TOOL/GDS]
+
+## Results
+
+| item | result | tag |
+|---|---|---|
+| P2.7.8k commit | **946bb5e** (already on main, ahead of origin) | [GDS] |
+| decisions.md face-pin / taps entry | recorded 2026-12-13 | [HAND] |
+| Leaf audit TEXT-63 NW/SUB | **pll_lf / vr_lo_cout clean** after rebuild; stale tops had NW×36 + SUB×10 | [GDS] |
+| moscap_p Cont+M1 → vdd | PCell already has n+ Cont; leaf straps + M1 pin text; **no TEXT-63 NW** | [GDS] |
+| `lvs_moscap_metal_bulk.py` | project deck: `connect(pmoscap/nmoscap_bulk_port, metal1_con)` so Cont+M1 names bulk | [TOOL] |
+| pll_lf prove | DRC / KLayout / netgen **PASS**; extract `… vdd`; moscap_p bulk=`vdd`, moscap_n=`gnd` | [TOOL] |
+| vr_lo_cout prove | DRC / KLayout / netgen **PASS**; SUB TEXT-63 = 0 | [TOOL] |
+| pll_analog_top prove | DRC / KLayout / netgen / fingers **PASS**; TEXT-63 NW/SUB = 0 | [TOOL] |
+| Island north-face escapes | M4 columns for vdd/hold/nbias/vref; M2 rim pads | [GDS] |
+| Parent straps to pins only | vdd / hold / nbias / vref / gate / clr; dig+island intrusion gates | [GDS] |
+| TEXT-63 strip on synth_top | 78 (fab) / 76 (lvs) NW/SUB removed | [GDS] |
+| Metal-only gnd↔gnd_dig | **PASS** (0 µm²) | [TOOL] |
+| synth_top unique LVS | **FAIL** — devices 21306 vs 21106 (Δ200); nets 10789 vs 10743 (Δ46); no `$`/NW ports | [TOOL] |
+| synth_top DRC non-density | **FAIL** M1.b (plus density fillers deferred Phase 5) | [TOOL] |
+| Full PEX | **not run** (LVS gate) | — |
+
+## Failures / open
+
+1. **Device Δ200** after enabling straps + island escapes — likely a short that dropped ~200 devices from extract (class of the old clr|gate failure). Needs XOR / net-diff vs pre-strap extract.
+2. **M1.b** on synth_top — escape Via1 pads vs existing M1; isolate with DRC markers.
+3. **Metal-bulk LVS overlay** is required for Cont+M1 naming without TEXT-63; stock PDK only soft-connects moscap bulk via NW*/SUB* text. Overlay does not modify the installed PDK tree.
+
+## Decisions needed
+
+1. Accept `lvs_moscap_metal_bulk.py` (bulk_port ↔ metal1_con) as the standard prove path for any cell with moscap Cont+M1 taps?
+2. Hold unique LVS until the Δ200 device drop is rooted, or bisect straps (gate/clr vs island faces) first?
+
+## Found, not done
+
+- Root-cause / fix for synth_top device+net delta; clear M1.b.
+- Unique LVS synth_top (KLayout + netgen); then full PEX.
+- Rebuild synth_island leaves from fresh vr_lo_cout (island still rebuilt via LVS swap + strip).
+- Push to origin (not requested).
+
+## Next run
+
+**P2.7.8m** — bisect strap-induced device drop; fix M1.b on island escapes; unique LVS synth_top + full PEX.

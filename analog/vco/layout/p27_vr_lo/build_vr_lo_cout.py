@@ -2,7 +2,8 @@
 """P2.7.4 vr_lo_cout leaf — 100 pF thin-ox MOS array [decisions 2026-12-10].
 
 10 × moscap_n 30/30. Gate (vout) on the north face; diffusion/body (gnd face)
-via the PCell SUB bar + TEXT-63 'SUB' soft-connect [PDK cap_connections.lvs].
+via the PCell SUB bar Cont+M1 strapped to the gnd face pin. No TEXT-63 SUB
+net-naming label [decisions 2026-12-13 moscap taps].
 Per-row M2 east/west spines — never a vertical M2 through an upper-row device.
 """
 from __future__ import annotations
@@ -124,10 +125,10 @@ class B:
             gate = max(horiz, key=lambda b: b.top)
             sub = min(horiz, key=lambda b: b.bottom)
             caps.append({"bb": bb, "gate": gate, "sub": sub, "row": row})
-            # PDK soft-connect: TEXT 63/0 matching SUB* on pactiv/tap [LVS].
+            # Name bulk via Metal1 pin text on the tap bar (not TEXT-63 SUB).
             sx = 0.5 * (sub.left + sub.right)
             sy = 0.5 * (sub.bottom + sub.top)
-            c.shapes(self.text63).insert(pya.DText("SUB", pya.DTrans(sx, sy)))
+            c.shapes(self.m1txt).insert(pya.DText("gnd", pya.DTrans(sx, sy)))
 
         array_l = min(t["bb"].left for t in caps)
         array_r = max(t["bb"].right for t in caps)
@@ -196,7 +197,7 @@ class B:
             f"{self.faces['vout'][1]:.1f}) "
             f"gnd=({self.faces['gnd'][0]:.1f},"
             f"{self.faces['gnd'][1]:.1f})")
-        self.say("LVS body net named SUB via TEXT-63; face pin gnd [PDK]")
+        self.say("LVS body net named gnd via M1 tap text; face pin gnd [GDS]")
         return c.cell_index()
 
     def write_cell(self, name, cid):

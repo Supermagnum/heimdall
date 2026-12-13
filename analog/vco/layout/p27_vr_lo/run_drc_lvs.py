@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 PDK_DRC = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py"
 PDK_LVS = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py"
+MOSCAP_LVS = os.path.join(HERE, "lvs_moscap_metal_bulk.py")
 NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
 # Shared SUB→gnd alias (KLayout + netgen); requires p+ taps to gnd metal
 # [decisions 2026-12-10 substrate alias].
@@ -92,22 +93,23 @@ def prove(cell: str) -> dict:
     cell_log = os.path.join(lvs_dir, f"{cell}.log")
     if os.path.exists(cell_log):
         open(cell_log, "w").close()
+    # Cont+M1 tap bars + Metal1 pin text name moscap bulk; stock PDK only
+    # soft-connects via TEXT-63 NW*/SUB* [decisions 2026-12-13].
+    MOSCAP_CELLS = {"vr_lo_cout"}
+    lvs_bin = MOSCAP_LVS if cell in MOSCAP_CELLS else PDK_LVS
     lvs_cmd = [
-        "python3", PDK_LVS, f"--layout={gds}", f"--netlist={spice}",
+        "python3", lvs_bin, f"--layout={gds}", f"--netlist={spice}",
         f"--topcell={cell}", f"--run_dir={lvs_dir}",
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ]
-    # moscap_n bulk soft-connects via TEXT-63 SUB*; join SUB* islands for
-    # multi-tile arrays (PDK connect_implicit) [cap_connections.lvs].
-    # Leaf cells with moscap / NMOS p+ taps use SUB→gnd alias [decisions].
+    # Leaf cells with moscap / NMOS p+ taps use SUB→gnd alias only when
+    # residual SUB names remain [decisions 2026-12-10 / 2026-12-13].
     SUB_ALIAS_CELLS = {
         "vr_lo_cout", "vr_lo", "vr_lo_pass", "vr_lo_amp", "vr_lo_tg",
         "vr_lo_ref", "vr_lo_rf", "vr_lo_caps",
         "vr_lo_amp_pair", "vr_lo_amp_loads", "vr_lo_amp_tail",
     }
-    if cell in ("vr_lo_cout", "vr_lo"):
-        lvs_cmd.append("--implicit_nets=SUB*")
     res["klayout_lvs"] = run(
         lvs_cmd, os.path.join(OUT, f"lvs_klayout_{cell}.log"))
     kl_cell = open(cell_log, errors="ignore").read() if os.path.exists(cell_log) else ""

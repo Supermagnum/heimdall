@@ -12,15 +12,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 PDK_DRC = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py"
 PDK_LVS = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py"
+MOSCAP_LVS = os.path.abspath(os.path.join(
+    HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo",
+    "lvs_moscap_metal_bulk.py"))
 NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
 DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j",
            "M1Fil.h", "M2Fil.h", "M3Fil.h", "M4Fil.h", "M5Fil.h",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
-# Parent star includes VR_LO moscap SUB bars → gnd [decisions 2026-12-10]
+# Residual SUB→gnd only when TEXT-63 remains; Cont+M1 + metal-bulk deck
+# is preferred [decisions 2026-12-13].
 SUB_ALIAS_CELLS = {"lo_div_supply_star", "synth_island", "synth_top"}
 # synth_top: also gnd_dig → gnd for LVS (substrate taps; no DNW)
 # [decisions 2026-12-12 ground domains]. Metal-only check must pass.
 GND_DIG_ALIAS_CELLS = {"synth_top"}
+# Cells with moscap: use Cont+M1 metal-bulk soft-connect deck.
+MOSCAP_METAL_CELLS = {"synth_island", "synth_top", "lo_div_supply_star"}
 # Flat extract for synth_top — dig is flattened to devices in the LVS
 # reference via IHP stdcell spice [decisions 2026-12-12 top LVS method].
 DEEP_LVS_CELLS: set[str] = set()
@@ -83,16 +89,17 @@ def prove(cell: str) -> dict:
     ):
         if os.path.exists(stale_log):
             open(stale_log, "w").close()
+    lvs_bin = (MOSCAP_LVS if cell in MOSCAP_METAL_CELLS
+               and os.path.isfile(MOSCAP_LVS) else PDK_LVS)
     lvs_cmd = [
-        "python3", PDK_LVS, f"--layout={gds_lvs}", f"--netlist={spice}",
+        "python3", lvs_bin, f"--layout={gds_lvs}", f"--netlist={spice}",
         f"--topcell={cell}", f"--run_dir={lvs_dir}",
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ]
     if cell in DEEP_LVS_CELLS:
         lvs_cmd.append("--run_mode=deep")
-    if cell in SUB_ALIAS_CELLS:
-        lvs_cmd.append("--implicit_nets=SUB*")
+    # No --implicit_nets=SUB* when metal-bulk deck names bulk via M1 text.
     res["klayout_lvs"] = run(
         lvs_cmd, os.path.join(OUT, f"lvs_klayout_{cell}.log"))
     kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),

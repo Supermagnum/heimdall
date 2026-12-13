@@ -13,6 +13,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 PDK_DRC = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py"
 PDK_LVS = "/foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py"
+# Moscap bulk_port is a derived layer; stock PDK only soft-connects it via
+# TEXT-63 NW*/SUB*. Real Cont+M1 taps need metal1_con soft-connect so
+# Metal1 pin text names the bulk [decisions 2026-12-13].
+MOSCAP_LVS = os.path.join(
+    os.path.abspath(os.path.join(HERE, "..", "..", "..", "vco",
+                                 "layout", "p27_vr_lo")),
+    "lvs_moscap_metal_bulk.py",
+)
 NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
 DENSITY = {"AFil.g", "AFil.g1", "AFil.g2", "AFil.g3", "GFil.g",
            "M1.j", "M2.j", "M3.j", "M4.j", "M5.j", "M5.k",
@@ -45,16 +53,18 @@ def parse_violated(log_path):
 
 
 def _alias_port(p):
-    """Moscap bulks extract as SUB (n) and NW (p)."""
+    """SUB → gnd only for real substrate taps [decisions 2026-12-13].
+
+    NW → vdd is forbidden: moscap_p must have a real n+→vdd tap and
+    Metal1 pin text, not a TEXT-63 NW label + equate.
+    """
     if re.fullmatch(r"SUB(?:\$\d+)?", p):
         return "gnd"
-    if re.fullmatch(r"NW(?:\$\d+)?", p):
-        return "vdd"
     return p
 
 
 def alias_sub_to_gnd(txt):
-    """SUB / SUB$n → gnd, NW / NW$n → vdd. Same rule as the VR_LO LVS alias."""
+    """SUB / SUB$n → gnd. Does not map NW → vdd [decisions 2026-12-13]."""
     out = []
     for ln in txt.splitlines():
         s = ln.lstrip()
@@ -69,7 +79,6 @@ def alias_sub_to_gnd(txt):
             ln = " ".join(head + ports)
         else:
             ln = re.sub(r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", "gnd", ln)
-            ln = re.sub(r"(?<![\w.])NW(?:\$\d+)?(?![\w])", "vdd", ln)
         out.append(ln)
     return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
 
@@ -200,7 +209,12 @@ def main():
 
     lvs_dir = os.path.join(OUT, f"lvs_{cell}")
     os.makedirs(lvs_dir, exist_ok=True)
-    run(["python3", PDK_LVS, f"--layout={gds}", f"--netlist={spice}",
+    spice_txt = open(spice).read()
+    moscap = "sg13_moscap" in spice_txt
+    # Prefer the metal-bulk deck for moscap leaves so Cont+M1 taps name
+    # bulk via Metal1 pin text (no TEXT-63 NW/SUB).
+    lvs_runner = MOSCAP_LVS if moscap and os.path.isfile(MOSCAP_LVS) else PDK_LVS
+    run(["python3", lvs_runner, f"--layout={gds}", f"--netlist={spice}",
          f"--topcell={cell}", f"--run_dir={lvs_dir}",
          "--disable_tap_extraction", "--ignore_top_ports_mismatch",
          "--combine_devices", "--top_lvl_pins"],
@@ -219,35 +233,35 @@ def main():
             for f in files:
                 if f.endswith("_extracted.cir") and "dummy" not in f.lower():
                     ext = os.path.join(root, f)
-    spice_txt = open(spice).read()
     ext_txt = open(ext, errors="ignore").read() if ext and os.path.exists(ext) else ""
-    moscap = ("sg13_moscap" in spice_txt) or ("sg13_moscap" in ext_txt)
-    # moscap bulk extracts as SUB. Alias SUB→gnd when the leaf ties the
-    # substrate to gnd with p+ taps, same as VR_LO.
+    moscap = moscap or ("sg13_moscap" in ext_txt)
+    # SUB→gnd only for residual substrate names from non-moscap taps.
+    # NW→vdd is never applied [decisions 2026-12-13].
     if moscap and ext and os.path.exists(ext) and not kl_ok:
-        aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
-        open(aliased, "w").write(alias_sub_to_gnd(ext_txt))
-        alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
-        if os.path.isdir(alias_dir):
-            import shutil
-            shutil.rmtree(alias_dir)
-        os.makedirs(alias_dir, exist_ok=True)
-        run(["python3", PDK_LVS, f"--layout_netlist={aliased}",
-             f"--netlist={spice}", f"--topcell={cell}",
-             f"--run_dir={alias_dir}",
-             "--ignore_top_ports_mismatch", "--combine_devices",
-             "--top_lvl_pins"],
-            os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
-        kla = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
-                   errors="ignore").read()
-        outcomes = re.findall(
-            r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kla)
-        if outcomes:
-            kl_ok = outcomes[-1] == "PASS"
-        else:
-            kl_ok = "Congratulations! Netlists match" in kla
-        ext_txt = alias_sub_to_gnd(ext_txt)
-        ext = aliased
+        if re.search(r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", ext_txt):
+            aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+            open(aliased, "w").write(alias_sub_to_gnd(ext_txt))
+            alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+            if os.path.isdir(alias_dir):
+                import shutil
+                shutil.rmtree(alias_dir)
+            os.makedirs(alias_dir, exist_ok=True)
+            run(["python3", PDK_LVS, f"--layout_netlist={aliased}",
+                 f"--netlist={spice}", f"--topcell={cell}",
+                 f"--run_dir={alias_dir}",
+                 "--ignore_top_ports_mismatch", "--combine_devices",
+                 "--top_lvl_pins"],
+                os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+            kla = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                       errors="ignore").read()
+            outcomes = re.findall(
+                r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kla)
+            if outcomes:
+                kl_ok = outcomes[-1] == "PASS"
+            else:
+                kl_ok = "Congratulations! Netlists match" in kla
+            ext_txt = alias_sub_to_gnd(ext_txt)
+            ext = aliased
     lines.append(f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** [TOOL]\n")
 
     ng_ok = False

@@ -380,6 +380,28 @@ def via1_m2_lift(cell, ly, x, y, pad=0.30):
             pya.DBox(x - pad, y - pad, x + pad, y + pad))
 
 
+def via_stack_m1_to_m4(cell, ly, x, y, pad=0.30):
+    """Hand Via1/Via2/Via3 stack M1→M4 inside a child (island escapes)."""
+    hw = 0.095
+    for Lvia in (19, 29, 49):
+        cell.shapes(ly.layer(Lvia, 0)).insert(
+            pya.DBox(x - hw, y - hw, x + hw, y + hw))
+    for Lmet in (8, 10, 30, 50):
+        cell.shapes(ly.layer(Lmet, 0)).insert(
+            pya.DBox(x - pad, y - pad, x + pad, y + pad))
+
+
+def via_stack_m2_to_m4(cell, ly, x, y, pad=0.30):
+    """Via2+Via3 stack M2→M4 (face pin drop)."""
+    hw = 0.095
+    for Lvia in (29, 49):
+        cell.shapes(ly.layer(Lvia, 0)).insert(
+            pya.DBox(x - hw, y - hw, x + hw, y + hw))
+    for Lmet in (10, 30, 50):
+        cell.shapes(ly.layer(Lmet, 0)).insert(
+            pya.DBox(x - pad, y - pad, x + pad, y + pad))
+
+
 def collect_child_pin_abs(top, ly, cell_name, pin_name):
     """Absolute (x,y) of pin_name texts whose shape cell matches cell_name."""
     hits = []
@@ -398,27 +420,70 @@ def collect_child_pin_abs(top, ly, cell_name, pin_name):
     return hits
 
 
-def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb):
+# Island-local M1 pin → north-face M2 escape columns (M4 vertical to
+# avoid child M2/M3). dx chosen for near-zero M2/M3 in the corridor
+# [P2.7.8l / GDS probe].
+ISLAND_FACE_ESCAPES = {
+    # net: (pin_x, pin_y, escape_x)
+    "vdd": (822.18, 1782.26, 828.18),
+    "hold": (292.54, 1662.30, 270.54),
+    "nbias": (2157.23, 1769.85, 2155.23),
+    "vref": (1545.06, 1633.02, 1549.06),
+}
+
+
+def add_island_north_escapes(isl_cell, ly, isl_bb):
+    """Draw M4 north escapes inside synth_island; M2 face pins on the rim.
+
+    M2 pad reaches the north bbox edge so the parent can land from outside
+    (clearance = ROUTE_HW) without entering the island footprint
+    [decisions 2026-12-13 moscap_p well taps; island face pins].
+    """
+    rim_y = isl_bb[3]
+    face_y = rim_y - 0.40
+    faces = {}
+    hw = 0.30
+    for net, (px, py, ex) in ISLAND_FACE_ESCAPES.items():
+        via_stack_m1_to_m4(isl_cell, ly, px, py)
+        isl_cell.shapes(ly.layer(50, 0)).insert(
+            pya.DBox(min(px, ex) - hw, py - hw, max(px, ex) + hw, py + hw))
+        isl_cell.shapes(ly.layer(50, 0)).insert(
+            pya.DBox(ex - hw, py - hw, ex + hw, face_y + hw))
+        via_stack_m2_to_m4(isl_cell, ly, ex, face_y)
+        # M2 pad to the rim — parent lands just outside.
+        isl_cell.shapes(ly.layer(10, 0)).insert(
+            pya.DBox(ex - 0.40, face_y - 0.40, ex + 0.40, rim_y))
+        isl_cell.shapes(ly.layer(10, 25)).insert(
+            pya.DText(net, pya.DTrans(ex, face_y)))
+        faces[net] = (ex, face_y)
+    return faces
+
+
+def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
+                      pll_origin, pll_faces_abs, pll_bb):
     """Parent M2/M3 straps for nets that are truly one net in the sch.
 
-    Classification [decisions 2026-12-12 LVS equates]:
-      STRAP now (outside island): vdd among pll/mmd/rip; gate; clr
+    Classification [decisions 2026-12-12 / 2026-12-13]:
+      STRAP (outside children): vdd among pll/mmd/rip + island face;
+        hold / nbias / vref island face ↔ pll; gate; clr (dig land → rip).
       PATH-NAME: mmd fin/fo/modin/modout/p
-      DEFER (need island face-pin escapes — parent metal through the
-      island shorts child M2/M3/TM): island↔pll vdd/hold/nbias/vref
-
-    isl_cid retained for API symmetry with the deferred island lifts.
+    Parent metal never enters the island or dig footprint; island↔pll
+    jogs west of PLL so verticals do not cross the PLL body.
     """
-    del isl_cid  # island face-pin work is deferred (see docstring)
+    del isl_cid
     labels = []
-    west_x = min(isl_bb[0] - 10.0, 100.0)
+    west_x = min(isl_bb[0] - 10.0, pll_bb[0] - 10.0, 100.0)
+    north_gap_y = isl_bb[3] + 8.0  # parent corridor north of island
+    # Vertical riser west of PLL (clear of dig/pll/island interiors).
+    clear_x = pll_bb[0] - 12.0
 
-    # --- vdd among PLL + customs only (north of island; no island cross) ---
-    vdd_pll = (187.00, 2778.13)
+    # --- vdd among PLL + customs + island north face ---
+    vdd_pll = pll_faces_abs.get(
+        "vdd", (pll_origin[0] - 13.0, pll_origin[1] + 535.8))
     vdd_mmd0 = (1479.52, 2860.39)
     vdd_mmd1 = (1794.03, 2860.39)
     vdd_rip = (2728.34, 2921.85)
-    spine_y = 2870.0
+    spine_y = max(vdd_pll[1] + 20.0, pll_bb[3] + 20.0, 2870.0)
     via2(top, ly, vdd_pll[0], vdd_pll[1])
     via2(top, ly, vdd_mmd0[0], spine_y)
     via2(top, ly, vdd_mmd1[0], spine_y)
@@ -432,16 +497,51 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb):
     route_orth(top, ly, "Metal2", [(vdd_rip[0], spine_y), vdd_rip])
     labels.append(("vdd", vdd_pll[0], vdd_pll[1], "Metal2"))
 
-    # --- gate / clr: dig north → east in dig–mmd gap → rip west face ---
-    # Do NOT go north through mmd0 (sits directly above dig).
-    # Separate east-run Y and west-of-rip X so gate/clr never share metal.
+    def island_land(fx):
+        """Parent landing just north of the island rim (no interior entry)."""
+        return (fx, isl_bb[3] + ROUTE_HW)
+
+    if "vdd" in island_faces:
+        fx, _fy = island_faces["vdd"]
+        land = island_land(fx)
+        # land → north gap → west of PLL → spine (never through PLL).
+        via2(top, ly, clear_x, spine_y)
+        route_orth(top, ly, "Metal2", [
+            land, (fx, north_gap_y), (clear_x, north_gap_y),
+            (clear_x, spine_y),
+        ])
+        labels.append(("vdd", land[0], land[1], "Metal2"))
+
+    # --- hold / nbias / vref: island north land → PLL face (outside) ---
+    clear_e = pll_bb[2] + 12.0
+    for net in ("hold", "nbias", "vref"):
+        if net not in island_faces or net not in pll_faces_abs:
+            continue
+        fx, _fy = island_faces[net]
+        land = island_land(fx)
+        px, py = pll_faces_abs[net]
+        # West-face pins: rise west of PLL. East-face: rise east of PLL.
+        mid = 0.5 * (pll_bb[0] + pll_bb[2])
+        if px < mid:
+            cx = clear_x
+        else:
+            cx = clear_e
+        route_orth(top, ly, "Metal2", [
+            land, (fx, north_gap_y), (cx, north_gap_y),
+            (cx, py), (px, py),
+        ])
+        labels.append((net, land[0], land[1], "Metal2"))
+        labels.append((net, px, py, "Metal2"))
+
+    # --- gate / clr: dig north land → east in dig–mmd gap → rip west ---
+    # Land on dig edge only (no parent metal into dig) [decisions].
     gate_rip = (1817.58, 2895.13)
     clr_rip = (1817.58, 2874.33)
     gate_land = dig_land(dig_bb, "north", (1230.07, dig_bb[3]))
     clr_land = dig_land(dig_bb, "north", (1239.67, dig_bb[3]))
-    gap_y_g = dig_bb[3] + 8.0   # ~2520; mmd bottom ~2798
+    gap_y_g = dig_bb[3] + 8.0
     gap_y_c = dig_bb[3] + 12.0
-    spine_g = gate_rip[0] - 8.0  # west of rip face
+    spine_g = gate_rip[0] - 8.0
     spine_c = clr_rip[0] - 12.0
     route_orth(top, ly, "Metal2", [
         gate_land, (gate_land[0], gap_y_g),
@@ -457,20 +557,23 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb):
 
 
 def strip_nw_texts(ly):
-    """Remove moscap_p NW TEXT-63 labels so bulk joins vdd by metal.
+    """Remove TEXT-63 NW/SUB net-naming labels on well/substrate.
 
-    Leaf pll_lf used NW + an LVS text-alias. TEXT-63 only special-cases
-    NW/SUB; renaming to vdd left the well floating. With a real n+ tap
-    on vdd metal, deleting NW lets the extractor name the bulk vdd
-    [decisions 2026-12-12 LVS equates].
+    Real Cont+M1 taps + Metal1 pin text name the bulk; the TEXT-63
+    soft-connect hid missing straps [decisions 2026-12-13].
     """
     n = 0
     for c in ly.each_cell():
         for li in ly.layer_indices():
             if ly.get_info(li).layer != 63:
                 continue
-            erase = [sh for sh in c.shapes(li).each()
-                     if sh.is_text() and sh.text.string == "NW"]
+            erase = []
+            for sh in c.shapes(li).each():
+                if not sh.is_text():
+                    continue
+                tu = sh.text.string.upper()
+                if tu.startswith("NW") or tu.startswith("SUB"):
+                    erase.append(sh)
             for sh in erase:
                 c.shapes(li).erase(sh)
                 n += 1
@@ -662,29 +765,37 @@ def main():
         supply_labels = label_dig_supplies(
             top, ly, dig_bb, dig_pins, dig_ox, dig_oy)
 
-    # MMD instance-path labels + moscap NW→vdd text (no global equate).
-    # Parent straps for true shared nets are classified; island↔pll straps
-    # need face-pin escapes (metal through island shorts). Custom/dig
-    # straps (vdd spine, gate/clr) deferred until short-free corridors
-    # are proven — first strap attempt shorted clr|gate and dropped 80
-    # devices [P2.7.8k / TOOL].
-    strap_labels = []
+    # Island north-face escapes (M4) then parent straps to those pins only.
+    isl_cell = ly.cell(island)
+    island_faces = add_island_north_escapes(
+        isl_cell, ly,
+        [isl_bb0.left, isl_bb0.bottom, isl_bb0.right, isl_bb0.top])
+    print(f"island_face_escapes={island_faces}", flush=True)
+    # Absolute PLL face pins for island↔pll straps.
+    pll_faces_abs = {
+        n: (pll_origin[0] + xy[0], pll_origin[1] + xy[1])
+        for n, xy in pll_faces.items()
+    }
+    strap_labels = route_true_straps(
+        top, ly, dig_bb, island,
+        [isl_bb0.left, isl_bb0.bottom, isl_bb0.right, isl_bb0.top],
+        island_faces, pll_origin, pll_faces_abs, pll_bb)
     mmd_labels = label_mmd_instance_paths(top, ly)
     route_labels = list(route_labels) + list(strap_labels) + list(mmd_labels)
-    # NW TEXT-63 left in place: moscap_p nwells have no real n+→vdd metal
-    # tap yet (confirmed by extract bulk floating when NW is stripped).
-    # Leaf tap fix is required before NW texts can go [P2.7.8k finding].
-    print("moscap_p NW texts kept — real vdd taps not yet present; "
-          "straps deferred", flush=True)
+    n_strip = strip_nw_texts(ly)
+    print(f"stripped TEXT-63 NW/SUB labels: {n_strip}; "
+          f"straps={len(strap_labels)}", flush=True)
 
     if dig_pins and pll_faces:
-        # Gate: no parent M2/M3/Via2 may enter dig interior.
+        # Gate: no parent M2/M3/Via2 may enter dig or island interior.
         dig_inner = pya.DBox(
             dig_bb[0] + 0.01, dig_bb[1] + 0.01,
             dig_bb[2] - 0.01, dig_bb[3] - 0.01)
+        isl_inner = pya.DBox(
+            isl_bb0.left + 0.01, isl_bb0.bottom + 0.01,
+            isl_bb0.right - 0.01, isl_bb0.top - 0.01)
         # Gate: parent metal inside PLL only as short east/west pin stubs
         # (≤ 150 µm from east face, or ≤ 40 µm from west face).
-        # Vdd spine also touches the NW PLL vdd pin (near west/north).
         pll_inner = pya.DBox(
             pll_bb[0] + 0.01, pll_bb[1] + 0.01,
             pll_bb[2] - 0.01, pll_bb[3] - 0.01)
@@ -695,6 +806,9 @@ def main():
                 if sh.dbox.overlaps(dig_inner):
                     raise SystemExit(
                         f"parent {name} enters dig footprint: {sh.dbox}")
+                if sh.dbox.overlaps(isl_inner):
+                    raise SystemExit(
+                        f"parent {name} enters island footprint: {sh.dbox}")
                 if sh.dbox.overlaps(pll_inner):
                     b = sh.dbox
                     near_east = b.left >= pll_bb[2] - 150.0

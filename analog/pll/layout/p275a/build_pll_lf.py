@@ -65,7 +65,7 @@ class B(LeafBase):
     def __init__(self):
         super().__init__()
         self.faces = {}
-        self.text63 = self.ly.layer(63, 0)
+        self.m1txt = self.ly.layer(8, 25)
         self.cap_mm2 = 0.0
         self.m1n = {}
         self.m2n = {}
@@ -184,19 +184,19 @@ class B(LeafBase):
             oy = y0 + row * pitch_y
             bb, trans = self.place(c, cid, ox - loc.left, oy - loc.bottom)
             gate, bulk = self._ports(cid, trans, kind)
-            if kind == "moscap_p":
-                # LVS names the p-cap bulk from a text "NW*" on the
-                # diffusion (cap_connections). The metal pin is vdd.
-                sx = 0.5 * (bulk.left + bulk.right)
-                sy = 0.5 * (bulk.bottom + bulk.top)
-                c.shapes(self.text63).insert(pya.DText("NW", pya.DTrans(sx, sy)))
+            # Real tap: PCell bulk bar already has Cont on Activ in the
+            # well/substrate; strap that M1 onto vdd/gnd. Do NOT use
+            # TEXT-63 NW/SUB net-naming labels — those hid missing taps
+            # and made leaf LVS pass by alias [decisions 2026-12-13].
             if kind == "moscap_n":
-                sx = 0.5 * (bulk.left + bulk.right)
-                sy = 0.5 * (bulk.bottom + bulk.top)
-                c.shapes(self.text63).insert(pya.DText("SUB", pya.DTrans(sx, sy)))
                 bulk_net = "gnd"
             else:
                 bulk_net = "vdd"
+            # Name the bulk net via Metal1 pin text on the tap bar.
+            sx = 0.5 * (bulk.left + bulk.right)
+            sy = 0.5 * (bulk.bottom + bulk.top)
+            c.shapes(self.m1txt).insert(
+                pya.DText(bulk_net, pya.DTrans(sx, sy)))
             self.m1n.setdefault(net, []).append(
                 (gate.left, gate.bottom, gate.right, gate.top))
             self.m1n.setdefault(bulk_net, []).append(

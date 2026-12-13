@@ -2,6 +2,11 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — moscap bulk LVS deck
+- moscap_p / moscap_n have real Cont + M1 bulk taps; pll_lf, vr_lo_cout and pll_analog_top pass DRC, KLayout and netgen without TEXT-63 NW / SUB aliases.
+- Project LVS overlay lvs_moscap_metal_bulk.py accepted as standard for moscap cells, on condition that it connects through real tap geometry only (well ∩ tap diffusion ∩ Cont → M1) and a negative test (one tap removed → LVS fails) passes. Overlay kept in the repo and documented in spec/p27-layout-notes.md; Phase 5 sign-off against the foundry deck.
+- synth_top device loss (21306 vs 21106) treated as strap shorts; straps bisected group by group.
+
 ## 2026-12-13 — moscap_p well taps; island face pins
 - moscap_p nwells had no n+ → vdd tap; earlier pll_lf / pll_analog_top LVS passes relied on a text label on the nwell layer (NW TEXT-63). Real vdd taps to be added in the leaf; pll_lf and pll_analog_top re-proven without text aliases.
 - All leaves audited for net-naming text on well / substrate layers; each found is replaced by real taps.

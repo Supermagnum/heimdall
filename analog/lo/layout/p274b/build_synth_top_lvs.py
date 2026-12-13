@@ -25,11 +25,16 @@ ISLAND = "synth_island"
 ISLAND_LVS = os.path.join(OUT, f"{ISLAND}_lvs.gds")
 
 sys.path[:0] = [
+    HERE,
     "/foss/pdks/ihp-sg13g2/libs.tech/klayout/python",
     "/foss/pdks/ihp-sg13g2/libs.tech/klayout/python/"
     "pycell4klayout-api/source/python",
 ]
 import pya  # noqa: E402
+from build_synth_top import (  # noqa: E402
+    add_island_north_escapes,
+    strip_nw_texts,
+)
 
 
 def main():
@@ -116,6 +121,14 @@ def main():
                 n_strip += 1
     print(f"stripped {n_strip} stdcell pin texts for flat LVS extract",
           flush=True)
+
+    # Re-apply north-face escapes on the replaced island (fab top already
+    # has parent straps landing on these rim pads) [P2.7.8l].
+    bb = isl.bbox().to_dtype(ly.dbu)
+    faces = add_island_north_escapes(
+        isl, ly, [bb.left, bb.bottom, bb.right, bb.top])
+    n_nw = strip_nw_texts(ly)
+    print(f"island_face_escapes={faces} stripped_NW_SUB={n_nw}", flush=True)
 
     gds = os.path.join(OUT, f"{CELL}_lvs.gds")
     ly.write(gds)
