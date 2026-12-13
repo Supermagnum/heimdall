@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_mixer_uhf_P32_IQ4}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_mixer_uhf_P32c_IQ4_VGTIA}
 C {devices/iopin.sym} -200 -40 0 0 {name=rf lab=rf}
 C {devices/iopin.sym} 1200 -80 0 0 {name=if_i lab=if_i}
 C {devices/iopin.sym} 1200 -120 0 0 {name=if_ib lab=if_ib}
@@ -18,9 +18,9 @@ C {devices/iopin.sym} -200 -360 0 0 {name=lo1 lab=lo1}
 C {devices/iopin.sym} -200 -400 0 0 {name=lo2 lab=lo2}
 C {devices/iopin.sym} -200 -440 0 0 {name=lo3 lab=lo3}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 0 0 0 {name=s0
-w=20u
+w=40u
 l=0.13u
-ng=4
+ng=8
 m=1
 model=sg13_lv_nmos
 spiceprefix=X
@@ -34,9 +34,9 @@ C {devices/lab_pin.sym} 20 30 0 0 {name=p3 sig_type=std_logic lab=mix_ip}
 N 20 0 20 0 {lab=vss}
 C {devices/lab_pin.sym} 20 0 0 0 {name=p4 sig_type=std_logic lab=vss}
 C {sg13g2_pr/sg13_lv_nmos.sym} 220 0 0 0 {name=s2
-w=20u
+w=40u
 l=0.13u
-ng=4
+ng=8
 m=1
 model=sg13_lv_nmos
 spiceprefix=X
@@ -50,9 +50,9 @@ C {devices/lab_pin.sym} 240 30 0 0 {name=p7 sig_type=std_logic lab=mix_in}
 N 240 0 240 0 {lab=vss}
 C {devices/lab_pin.sym} 240 0 0 0 {name=p8 sig_type=std_logic lab=vss}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=s1
-w=20u
+w=40u
 l=0.13u
-ng=4
+ng=8
 m=1
 model=sg13_lv_nmos
 spiceprefix=X
@@ -66,9 +66,9 @@ C {devices/lab_pin.sym} 460 30 0 0 {name=p11 sig_type=std_logic lab=mix_qp}
 N 460 0 460 0 {lab=vss}
 C {devices/lab_pin.sym} 460 0 0 0 {name=p12 sig_type=std_logic lab=vss}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=s3
-w=20u
+w=40u
 l=0.13u
-ng=4
+ng=8
 m=1
 model=sg13_lv_nmos
 spiceprefix=X
@@ -122,16 +122,5 @@ sim_device=capacitor
 }
 N 0 90 0 90 {lab=mix_ip}
 C {devices/lab_pin.sym} 0 90 0 0 {name=p25 sig_type=std_logic lab=mix_ip}
-N 0 150 0 150 {lab=if_i}
-C {devices/lab_pin.sym} 0 150 0 0 {name=p26 sig_type=std_logic lab=if_i}
-C {devices/res.sym} 220 120 0 0 {name=rtia_i
-value=2k
-m=1
-footprint=1206
-device=resistor
-sim_device=resistor
-}
-N 220 90 220 90 {lab=if_i}
-C {devices/lab_pin.sym} 220 90 0 0 {name=p27 sig_type=std_logic lab=if_i}
-N 220 150 220 150 {lab=vss}
-C {devices/lab_pin.sym} 220 150 0 0 {name=p28 sig_type=std_logic lab=vss}
+N 0 150 0 150 {lab=vg_i}
+C {devices/lab_pin.sym} 0 150 0 0 {name=p26 sig_type=std_logic lab=vg_i}

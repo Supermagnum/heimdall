@@ -1,12 +1,12 @@
-# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2)
+# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2 / P3.2c)
 
-Status: **D25–D31 / P3.0d accepted.** Coverage rule + P3.2 recorded
-(2026-12-13). **P3.2b** (`summary_p32b_hr3.txt`): VHF HR redesigned for
-50 % `lo_vhf_top` LO with BB R weights 1:√2:1. Cause: switch-W ~15 dB;
-BB-R ~27 dB; PEX loads similar. **HR3 MC min 26.8 dB vs ≥40 MISS** (floor,
-not φ mismatch). VHF ≥9 % centre: 146 PASS; 130/175 short. Chip NF / steps /
-IIP3 / Id PASS. Next: AND 12.5 % + virtual-ground TIA or gm slices. Numbers
-are hand estimates `[HAND]` unless marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.2c** (`summary_p32c_hr3.txt`):
+option B AND 12.5 % from `lo_vhf_top` + VG TIA. SCH: AND pulse width ≈ 12.7 %;
+AND mixing **misses** HR3 (~20 dB). Weldon 1:√2:1 + VG **@ 50 %** I-only
+HR3 **41.6 dB**; I+Q on one RF node **22.6 dB**; 100 Ω I/Q split + A=500
+**≥40 dB** [SCH]. Transistor inverter TIA latches / A0 too low — vacask
+leaf is VCVS A=−500 stand-in (P3.3 MOS TIA). B′ = AND as LO load, mix on
+50 % LO. Numbers are hand estimates `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -225,10 +225,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 ## 6. Next steps
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
-2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`. Open: HR3 ≥40
-   (got 26.8 dB MC min); VHF 9 % windows at 130/175 MHz.
-3. **Owner:** AND+VG TIA vs gm slices for HR3, then **P3.3** TIA/ADC
-   (virtual-ground TIA also closes the HR weight path).
+2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
+3. **P3.2c** option B / B′ — `summary_p32c_hr3.txt`. Owner: accept B′
+   (50 % Weldon + VG + 100 Ω I/Q split; AND leaf as LO load) or force
+   AND mixing (HR3 ~20 dB [SCH]). P3.3 MOS TIA to replace VCVS stand-in.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

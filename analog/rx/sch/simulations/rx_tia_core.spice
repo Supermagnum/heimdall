@@ -1,0 +1,14 @@
+** sch_path: /work/analog/rx/sch/rx_tia_core.sch
+**.subckt rx_tia_core inp out vdd vss
+*.iopin inp
+*.iopin out
+*.iopin vdd
+*.iopin vss
+Xmp1 mid inp vdd vdd sg13_lv_pmos w=8u l=1.0u ng=4 m=1 mm_ok=1
+Xmn1 mid inp vss vss sg13_lv_nmos w=4u l=1.0u ng=4 m=1 mm_ok=1
+Xmp2 out mid vdd vdd sg13_lv_pmos w=24u l=0.5u ng=4 m=1 mm_ok=1
+Xmn2 out mid vss vss sg13_lv_nmos w=12u l=0.5u ng=4 m=1 mm_ok=1
+rf out inp 2k
+cf out inp 0.25p
+**.ends
+.end

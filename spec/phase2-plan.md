@@ -1,9 +1,8 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.1d** full-band S11+NF miss; best coverage VHF ≈ 145–160 /
-UHF ≈ 400–447 MHz (`analog/rx/sch/out/summary_p31d_lna.txt`). **Next:
-owner on bands vs relaxed gates**, then P3.2 mixer. D1–D31 in
+accepted. **P3.2c** VHF HR option B/B′ (`summary_p32c_hr3.txt`). **Next:
+owner on B′ vs AND mixing, then P3.3 MOS TIA.** D1–D31 in
 `decisions.md`.
 
 ---

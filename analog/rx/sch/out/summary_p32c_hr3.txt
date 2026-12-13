@@ -1,0 +1,109 @@
+# P3.2c VHF HR option B / Bprime [SCH]
+
+AND pulse width ~12.7 % (rise-fall). Mix on 50 % LO (Bprime); AND as LO load.
+VG TIA vacask = VCVS A=-500; .sch is 2-stage MOS sketch for P3.3.
+
+## AND pulse [SCH]
+
+| rise-fall duty | ~0.127 | mean(v>0.6)=0.203 (ringing) |
+
+## Weldon + VCVS VG (I-only) [SCH]
+
+| duty | HR3 | HR5 |
+|---|---:|---:|
+| 50 % | 41.6 | 33.4 |
+| 12.5 % | 17.3 | 18.5 |
+
+I-only 50 %+VG HR3=41.6; I+Q shared RF HR3=22.6; iso 100 ohm + A=500 I+Q HR3=42.0 [SCH separate].
+
+## Cell Bprime (iso 100 ohm, VCVS A=-500, 50 % LO + PEX) [SCH]
+
+| Sample | HR3 | HR5 |
+|---:|---:|---:|
+| 0 | 26.7 | 26.2 |
+| 1 | 26.6 | 26.1 |
+| 2 | 27.3 | 25.6 |
+
+HR3 MC min 26.6 vs >=40 -> MISS
+
+## lo_vhf_top phi with AND load [HAND+PEX-RC]
+
+| C_add | 4.42 fF |
+| mean+3s with load | 0.923 deg vs <=1 | PASS |
+Full lo_vhf_top re-MC not inlined.
+
+## Coverage [SCH] — dense retune 130/175, Q=35/40
+
+| Centre | Band | win | need | S11 | NF | Av | gate |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 130 | vhf | 12.8 | 11.7 | -16.28 | 1.70 | 19.77 | PASS |
+| 146 | vhf | 14.4 | 13.1 | -17.29 | 1.57 | 19.00 | PASS |
+| 175 | vhf | 21.0 | 15.8 | -16.55 | 1.43 | 17.70 | PASS |
+| 400 | uhf | 76.5 | 45.0 | -15.37 | 1.72 | 10.85 | PASS |
+| 435 | uhf | 76.5 | 45.0 | -13.91 | 1.93 | 9.98 | PASS |
+| 480 | uhf | 76.5 | 45.0 | -12.37 | 2.22 | 8.95 | PASS |
+
+175 MHz best L1=19.97nH C1=3.79pF L2=211.84nH C2=0.71pF Q=35
+
+## Chain NF tt/27 [SCH+HAND Friis]
+
+| Band | f | Id | Av | NF_lna | chipNF |
+|---|---|---:|---:|---:|---:|
+| vhf | 146 | 3.360 | 19.00 | 1.57 | 1.77 |
+| uhf | 435 | 3.360 | 9.98 | 1.93 | 3.21 |
+
+PSS/pnoise not available — Friis NF_rest=8 dB [HAND]. Transient noise mixer+TIA Found, not done.
+
+## Gain steps 146 MHz [SCH]
+
+| Code | dB | target |
+|---:|---:|---:|
+| -0 | 0.00 | 0.0 |
+| -6 | -5.15 | -6.0 |
+| -12 | -12.18 | -12.0 |
+| -24 | -23.45 | -24.0 |
+Steps +-1.5 dB: PASS
+
+## IIP3 [SCH] (LNA into 50 ohm, same method as P3.2b)
+
+| Band | Pin | IIP3 |
+|---|---:|---:|
+| vhf | -26.0 | -14.7 |
+| uhf | -26.0 | -8.3 |
+
+## Id OP corners [SCH]
+
+| Corner | T | Band | Id |
+|---|---:|---|---:|
+| tt | 27 | vhf | 3.360 |
+| tt | 27 | uhf | 3.360 |
+| tt | -40 | vhf | 3.354 |
+| tt | -40 | uhf | 3.354 |
+| tt | 85 | vhf | 3.361 |
+| tt | 85 | uhf | 3.361 |
+| ss | 27 | vhf | 3.144 |
+| ss | 27 | uhf | 3.144 |
+| ss | 85 | vhf | 3.131 |
+| ss | 85 | uhf | 3.131 |
+| ff | 27 | vhf | 3.586 |
+| ff | 27 | uhf | 3.586 |
+| ff | 85 | vhf | 3.599 |
+| ff | 85 | uhf | 3.599 |
+
+max Id_op 3.599 (ff/85/vhf)
+Pulse+drv [HAND] ~0.034 mA vs <=0.5 mA
+
+## Gate [SCH]
+
+| Check | Result |
+|---|---|
+| LO phi AND load | 0.923 deg -> PASS |
+| Coverage | PASS |
+| Chip NF | VHF 1.77 / UHF 3.21 |
+| Steps | PASS |
+| IIP3 | PASS |
+| HR3 MC min | 26.6 vs >=40 -> MISS |
+| Pulse Id HAND | 0.034 mA |
+
+RESULT: see table. Owner: accept Bprime vs force AND mixing.
+
