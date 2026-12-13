@@ -1,11 +1,11 @@
 # RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.1** not accepted; **P3.1b**
-match pass in `analog/rx/sch/` (`summary_p31b_lna.txt`): S11 / NF / Id /
-IIP3 PASS at tt/27 both bands [SCH]; gain and attenuator steps short of
-D30; band-edge S11 and some ss corners open. **Next: owner accept or
-P3.1c**, then P3.2 mixer. Numbers are hand estimates `[HAND]` unless
-marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.1 / P3.1b** not accepted for
+full-band D30. **P3.1c** (`summary_p31c_lna.txt`): lower-Q match + active
+load + SF buffer did **not** meet full-band S11 < −10 dB with NF ≤ 2.5 dB
+on both bands [SCH]; option B shunt-FB also MISS. **Next: owner chooses
+D30 vs option B vs narrowed bands**, then P3.2. Numbers are hand
+estimates `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -223,14 +223,13 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 ## 6. Next steps
 
-1. ~~D25–D31 / P3.0c / P3.0d~~ — done. ~~P3.1 first sch~~ — not
-   accepted. ~~P3.1b~~ — S11/NF/Id/IIP3 at centres tt/27 PASS
-   (`summary_p31b_lna.txt`); open: S21 vs 18–22 dB, attenuator steps,
-   band-edge S11, ss corner S11/NF.
-2. **Owner:** accept P3.1b with opens, or require P3.1c (gain /
-   attenuator / edges) before P3.2.
-3. **P3.2** mixer/HR3 → P3.3 TIA/ADC.
-4. Digital gating deferred to the next digital revision.
+1. ~~D25–D31 / P3.0c / P3.0d~~ — done. ~~P3.1 / P3.1b / P3.1c~~ — full-band
+   S11+NF gate not met (`summary_p31c_lna.txt`); option B also MISS.
+2. **Owner:** keep D30 and narrow band coverage, accept a weaker
+   full-band S11/NF, or switch to option B (or other) before P3.2.
+3. **P3.2** mixer/HR3 waits on that call → P3.3 TIA/ADC.
+4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
+5. Digital gating deferred to the next digital revision.
 
 ---
 

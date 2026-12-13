@@ -10,8 +10,8 @@ Status: **draft for human review, 2026-10-19.** It records how the signed-off di
                   pads (SX1255 pin-out)
                           │
    ┌──────────────────────┴───────────────────────────── chip top (Phase 5) ─────────────┐
-   │  RESET (pin 9) + POR ─► rst_n          MISO = miso_be OR miso_afe                     │
-   │  level shifters 1.2 V ↔ pad domain     ref_36 strap (pin 11)                          │
+   │  RESET (pin 9) + POR ─► rst_n          MISO = miso_be OR miso_afe; OE = !NSS          │
+   │  level shifters 1.2 V ↔ pad domain     (pad high-Z while NSS high)  ref_36 (pin 11)   │
    │                                                                                       │
    │   ┌────────────────────────┐   rx_on, tx_on, band_sel   ┌──────────────────────────┐  │
    │   │ digital back end       │ ─────────────────────────► │ AFE/LO control (new, D3) │  │
@@ -40,6 +40,9 @@ Status: **draft for human review, 2026-10-19.** It records how the signed-off di
 
   Estimate: about 200 flip-flops, roughly 0.02–0.03 mm² of standard cells.
 - **Chip top [PROP]:** pad mapping, reset combination, MISO combination, level shifters, supply domains.
+  **MISO pad:** data = `miso_back_end OR miso_afe`; **output enable = !NSS** (`cs_n` high → pad high-Z).
+  Required on the RF module where MISO is shared with the ADS1118 (a driven-low MISO blocks ADC reads).
+  Phase 5 chip-top task; see §7.
 
 ---
 
@@ -82,7 +85,7 @@ Status: **draft for human review, 2026-10-19.** It records how the signed-off di
 
 | Back-end port | SX1255 pin | Notes |
 |---|---|---|
-| `sclk`, `cs_n`, `mosi`, `miso` | 17 SCK, 20 NSS, 19 MOSI, 18 MISO | MISO combined with the AFE block (§5) |
+| `sclk`, `cs_n`, `mosi`, `miso` | 17 SCK, 20 NSS, 19 MOSI, 18 MISO | MISO data = `miso_be OR miso_afe` (§5); **pad OE = !cs_n** (high-Z while NSS high) — Phase 5 chip top |
 | `bclk_o` / `bclk_i`, `bclk_oe` | 10 CLK_OUT | Bidirectional: master out (default), slave in |
 | `lrclk_o` / `lrclk_i`, `lrclk_oe` | 23 DIO2 | I2S word select, bidirectional |
 | `dout` | 15 I_OUT | RX IQ |
@@ -101,7 +104,8 @@ Status: **draft for human review, 2026-10-19.** It records how the signed-off di
 ### 5.1 SPI sharing
 
 - Same four SPI pads. The back end owns 0x00–0x1F (0x16–0x1F reserved); the AFE block owns **0x20–0x3F**.
-- **MISO = miso_back_end OR miso_afe** at chip top. Each block drives 0 when the frame addresses a register it does not own. The back end already does this: unknown addresses read 0 and writes to them are ignored. A write to an AFE address also toggles the back end's configuration-copy handshake, which only re-copies unchanged values.
+- **MISO data = miso_back_end OR miso_afe** at chip top. Each block drives 0 when the frame addresses a register it does not own. The back end already does this: unknown addresses read 0 and writes to them are ignored. A write to an AFE address also toggles the back end's configuration-copy handshake, which only re-copies unchanged values.
+- **MISO pad output enable = !NSS** (`cs_n`): while NSS is high the pad is high-Z so a shared MISO bus (Heimdall + ADS1118 on the RF module) is not held low. Data combination above is unchanged; the enable is a Phase 5 chip-top pad cell connection (not a change to signed-off `phase1l`).
 - Same frame: mode 0, 16 bits, write bit + 7-bit address + 8-bit data.
 
 ### 5.2 Registers
@@ -184,3 +188,4 @@ The enable sequencer has to follow the back end's **effective** mode, including 
 4. Band-calibration algorithm (counter on `div_clk` against `clk`, binary search over 7 bits, D8) and its time inside the 150 µs wake budget. The charge-pump code (`PLL_CTRL` [5:3]) and `VCO_BIAS` are set per band so loop bandwidth and swing stay constant while KVCO varies about 3× across the range.
 5. Whether the test-bypass ports (`adc_i/q`, `dac_i/q`) are bonded to anything at chip top or left for simulation only.
 6. Floorplan: digital blocks away from the VCO and LNA, converter lines short, separate supply pads per domain.
+7. **MISO pad tri-state (Phase 5 chip top):** pad OE = !NSS so MISO is high-Z while `cs_n` is high; data remains `miso_back_end OR miso_afe`. Needed because MISO is shared with the ADS1118 on the RF module. Signed-off `phase1l` / AFE RTL are not changed in this item — only the chip-top pad enable. Optional later cleanup: stop driving `miso` to 0 inside `spi_regs.sv` when CS is high (not required if the pad is tri-stated).
