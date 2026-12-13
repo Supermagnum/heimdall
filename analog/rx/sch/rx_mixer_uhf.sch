@@ -1,0 +1,180 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {}
+V {}
+S {}
+E {}
+C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_mixer_uhf_P32_IQ4}
+C {devices/iopin.sym} -200 -40 0 0 {name=rf lab=rf}
+C {devices/iopin.sym} 1200 -80 0 0 {name=if_i lab=if_i}
+C {devices/iopin.sym} 1200 -120 0 0 {name=if_ib lab=if_ib}
+C {devices/iopin.sym} 1200 -160 0 0 {name=if_q lab=if_q}
+C {devices/iopin.sym} 1200 -200 0 0 {name=if_qb lab=if_qb}
+C {devices/iopin.sym} -200 -240 0 0 {name=vdd lab=vdd}
+C {devices/iopin.sym} -200 -280 0 0 {name=vss lab=vss}
+C {devices/iopin.sym} -200 -320 0 0 {name=lo0 lab=lo0}
+C {devices/iopin.sym} -200 -360 0 0 {name=lo1 lab=lo1}
+C {devices/iopin.sym} -200 -400 0 0 {name=lo2 lab=lo2}
+C {devices/iopin.sym} -200 -440 0 0 {name=lo3 lab=lo3}
+C {sg13g2_pr/sg13_lv_nmos.sym} 0 0 0 0 {name=s0
+w=20u
+l=0.13u
+ng=4
+m=1
+model=sg13_lv_nmos
+spiceprefix=X
+}
+N 20 -30 20 -30 {lab=rf}
+C {devices/lab_pin.sym} 20 -30 0 0 {name=p1 sig_type=std_logic lab=rf}
+N -20 0 -20 0 {lab=loc0}
+C {devices/lab_pin.sym} -20 0 0 1 {name=p2 sig_type=std_logic lab=loc0}
+N 20 30 20 30 {lab=mix_ip}
+C {devices/lab_pin.sym} 20 30 0 0 {name=p3 sig_type=std_logic lab=mix_ip}
+N 20 0 20 0 {lab=vss}
+C {devices/lab_pin.sym} 20 0 0 0 {name=p4 sig_type=std_logic lab=vss}
+C {sg13g2_pr/sg13_lv_nmos.sym} 220 0 0 0 {name=s2
+w=20u
+l=0.13u
+ng=4
+m=1
+model=sg13_lv_nmos
+spiceprefix=X
+}
+N 240 -30 240 -30 {lab=rf}
+C {devices/lab_pin.sym} 240 -30 0 0 {name=p5 sig_type=std_logic lab=rf}
+N 200 0 200 0 {lab=loc2}
+C {devices/lab_pin.sym} 200 0 0 1 {name=p6 sig_type=std_logic lab=loc2}
+N 240 30 240 30 {lab=mix_in}
+C {devices/lab_pin.sym} 240 30 0 0 {name=p7 sig_type=std_logic lab=mix_in}
+N 240 0 240 0 {lab=vss}
+C {devices/lab_pin.sym} 240 0 0 0 {name=p8 sig_type=std_logic lab=vss}
+C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=s1
+w=20u
+l=0.13u
+ng=4
+m=1
+model=sg13_lv_nmos
+spiceprefix=X
+}
+N 460 -30 460 -30 {lab=rf}
+C {devices/lab_pin.sym} 460 -30 0 0 {name=p9 sig_type=std_logic lab=rf}
+N 420 0 420 0 {lab=loc1}
+C {devices/lab_pin.sym} 420 0 0 1 {name=p10 sig_type=std_logic lab=loc1}
+N 460 30 460 30 {lab=mix_qp}
+C {devices/lab_pin.sym} 460 30 0 0 {name=p11 sig_type=std_logic lab=mix_qp}
+N 460 0 460 0 {lab=vss}
+C {devices/lab_pin.sym} 460 0 0 0 {name=p12 sig_type=std_logic lab=vss}
+C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=s3
+w=20u
+l=0.13u
+ng=4
+m=1
+model=sg13_lv_nmos
+spiceprefix=X
+}
+N 680 -30 680 -30 {lab=rf}
+C {devices/lab_pin.sym} 680 -30 0 0 {name=p13 sig_type=std_logic lab=rf}
+N 640 0 640 0 {lab=loc3}
+C {devices/lab_pin.sym} 640 0 0 1 {name=p14 sig_type=std_logic lab=loc3}
+N 680 30 680 30 {lab=mix_qn}
+C {devices/lab_pin.sym} 680 30 0 0 {name=p15 sig_type=std_logic lab=mix_qn}
+N 680 0 680 0 {lab=vss}
+C {devices/lab_pin.sym} 680 0 0 0 {name=p16 sig_type=std_logic lab=vss}
+C {sg13g2_pr/sg13_lv_pmos.sym} 880 0 0 0 {name=d10p
+w=4u
+l=0.13u
+ng=1
+m=1
+model=sg13_lv_pmos
+spiceprefix=X
+}
+N 900 30 900 30 {lab=mid0}
+C {devices/lab_pin.sym} 900 30 0 0 {name=p17 sig_type=std_logic lab=mid0}
+N 860 0 860 0 {lab=lo0}
+C {devices/lab_pin.sym} 860 0 0 1 {name=p18 sig_type=std_logic lab=lo0}
+N 900 -30 900 -30 {lab=vdd}
+C {devices/lab_pin.sym} 900 -30 0 0 {name=p19 sig_type=std_logic lab=vdd}
+N 900 0 900 0 {lab=vdd}
+C {devices/lab_pin.sym} 900 0 0 0 {name=p20 sig_type=std_logic lab=vdd}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1100 0 0 0 {name=d10n
+w=2u
+l=0.13u
+ng=1
+m=1
+model=sg13_lv_nmos
+spiceprefix=X
+}
+N 1120 -30 1120 -30 {lab=mid0}
+C {devices/lab_pin.sym} 1120 -30 0 0 {name=p21 sig_type=std_logic lab=mid0}
+N 1080 0 1080 0 {lab=lo0}
+C {devices/lab_pin.sym} 1080 0 0 1 {name=p22 sig_type=std_logic lab=lo0}
+N 1120 30 1120 30 {lab=vss}
+C {devices/lab_pin.sym} 1120 30 0 0 {name=p23 sig_type=std_logic lab=vss}
+N 1120 0 1120 0 {lab=vss}
+C {devices/lab_pin.sym} 1120 0 0 0 {name=p24 sig_type=std_logic lab=vss}
+C {sg13g2_pr/sg13_lv_pmos.sym} 0 120 0 0 {name=d20p
+w=4u
+l=0.13u
+ng=2
+m=1
+model=sg13_lv_pmos
+spiceprefix=X
+}
+N 20 150 20 150 {lab=loc0}
+C {devices/lab_pin.sym} 20 150 0 0 {name=p25 sig_type=std_logic lab=loc0}
+N -20 120 -20 120 {lab=mid0}
+C {devices/lab_pin.sym} -20 120 0 1 {name=p26 sig_type=std_logic lab=mid0}
+N 20 90 20 90 {lab=vdd}
+C {devices/lab_pin.sym} 20 90 0 0 {name=p27 sig_type=std_logic lab=vdd}
+N 20 120 20 120 {lab=vdd}
+C {devices/lab_pin.sym} 20 120 0 0 {name=p28 sig_type=std_logic lab=vdd}
+C {sg13g2_pr/sg13_lv_nmos.sym} 220 120 0 0 {name=d20n
+w=2u
+l=0.13u
+ng=2
+m=1
+model=sg13_lv_nmos
+spiceprefix=X
+}
+N 240 90 240 90 {lab=loc0}
+C {devices/lab_pin.sym} 240 90 0 0 {name=p29 sig_type=std_logic lab=loc0}
+N 200 120 200 120 {lab=mid0}
+C {devices/lab_pin.sym} 200 120 0 1 {name=p30 sig_type=std_logic lab=mid0}
+N 240 150 240 150 {lab=vss}
+C {devices/lab_pin.sym} 240 150 0 0 {name=p31 sig_type=std_logic lab=vss}
+N 240 120 240 120 {lab=vss}
+C {devices/lab_pin.sym} 240 120 0 0 {name=p32 sig_type=std_logic lab=vss}
+C {devices/capa.sym} 440 120 0 0 {name=cif_ip
+value=5p
+m=1
+footprint=1206
+device=capacitor
+sim_device=capacitor
+}
+N 440 90 440 90 {lab=mix_ip}
+C {devices/lab_pin.sym} 440 90 0 0 {name=p33 sig_type=std_logic lab=mix_ip}
+N 440 150 440 150 {lab=if_i}
+C {devices/lab_pin.sym} 440 150 0 0 {name=p34 sig_type=std_logic lab=if_i}
+C {devices/res.sym} 660 120 0 0 {name=rtia_i
+value=2k
+m=1
+footprint=1206
+device=resistor
+sim_device=resistor
+}
+N 660 90 660 90 {lab=if_i}
+C {devices/lab_pin.sym} 660 90 0 0 {name=p35 sig_type=std_logic lab=if_i}
+N 660 150 660 150 {lab=vss}
+C {devices/lab_pin.sym} 660 150 0 0 {name=p36 sig_type=std_logic lab=vss}
+C {devices/capa.sym} 880 120 0 0 {name=ctia_i
+value=0.5p
+m=1
+footprint=1206
+device=capacitor
+sim_device=capacitor
+}
+N 880 90 880 90 {lab=if_i}
+C {devices/lab_pin.sym} 880 90 0 0 {name=p37 sig_type=std_logic lab=if_i}
+N 880 150 880 150 {lab=vss}
+C {devices/lab_pin.sym} 880 150 0 0 {name=p38 sig_type=std_logic lab=vss}

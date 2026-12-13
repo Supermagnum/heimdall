@@ -29,9 +29,9 @@ RLOAD = "280"     # DC load; RF into mixer/TIA via Cout + attenuator
 W_REF = "5u"
 NG_REF = 1
 # Series attenuator into ~Z_mix (retuned in run_p31d)
-RS6 = "120"
-RS12 = "330"
-RS24 = "1500"
+RS6 = "820"
+RS12 = "2700"
+RS24 = "12000"
 W_SW = "80u"
 NG_SW = 16
 

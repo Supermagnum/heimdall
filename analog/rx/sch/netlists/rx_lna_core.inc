@@ -11,9 +11,9 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   rload (vr_ana2 drain) resistor r=280
   cout (drain att_in) capacitor c=20p
   rbleed (att_in 0) resistor r=20k
-  rs6 (att_in n6) resistor r=120
-  rs12 (att_in n12) resistor r=330
-  rs24 (att_in n24) resistor r=1500
+  rs6 (att_in n6) resistor r=820
+  rs12 (att_in n12) resistor r=2700
+  rs24 (att_in n24) resistor r=12000
   inv0p (g0b g0 vr_ana2 vr_ana2) sg13_lv_pmos w=1u l=0.13u ng=1
   inv0n (g0b g0 0 0) sg13_lv_nmos w=0.5u l=0.13u ng=1
   inv1p (g1b g1 vr_ana2 vr_ana2) sg13_lv_pmos w=1u l=0.13u ng=1

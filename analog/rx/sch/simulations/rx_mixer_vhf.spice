@@ -1,0 +1,30 @@
+** sch_path: /foss/designs/analog/rx/sch/rx_mixer_vhf.sch
+**.subckt rx_mixer_vhf rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7
+*.iopin rf
+*.iopin if_i
+*.iopin if_ib
+*.iopin if_q
+*.iopin if_qb
+*.iopin vdd
+*.iopin vss
+*.iopin lo0
+*.iopin lo1
+*.iopin lo2
+*.iopin lo3
+*.iopin lo4
+*.iopin lo5
+*.iopin lo6
+*.iopin lo7
+Xsu0 rf loc0 mix_ip vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+Xsh1 rf loc1 mix_ip vss sg13_lv_nmos w=14u l=0.13u ng=4 m=1 mm_ok=1
+Xsu4 rf loc4 mix_in vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+Xsu2 rf loc2 mix_qp vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+Xd10p mid0 lo0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
+Xd10n mid0 lo0 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
+Xd20p loc0 mid0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=2 m=1 mm_ok=1
+Xd20n loc0 mid0 vss vss sg13_lv_nmos w=2u l=0.13u ng=2 m=1 mm_ok=1
+cif_ip mix_ip if_i 5p
+rtia_i if_i vss 2k
+ctia_i if_i vss 0.5p
+**.ends
+.end

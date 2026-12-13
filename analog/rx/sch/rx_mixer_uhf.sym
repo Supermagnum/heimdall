@@ -1,0 +1,38 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=rx_mixer_uhf.sch
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -80 -50 80 -50 {}
+L 4 -80 50 80 50 {}
+L 4 -80 -50 -80 50 {}
+L 4 80 -50 80 50 {}
+T {rx_mixer_uhf} -60 -10 0 0 0.3 0.3 {}
+T {@name} 40 -30 0 0 0.2 0.2 {}
+B 5 -82.5 -42.5 -77.5 -37.5 {name=rf dir=inout}
+T {rf} -75 -40 0 0 0.15 0.15 {}
+B 5 -82.5 -34.5 -77.5 -29.5 {name=if_i dir=inout}
+T {if_i} -75 -32 0 0 0.15 0.15 {}
+B 5 -82.5 -26.5 -77.5 -21.5 {name=if_ib dir=inout}
+T {if_ib} -75 -24 0 0 0.15 0.15 {}
+B 5 -82.5 -18.5 -77.5 -13.5 {name=if_q dir=inout}
+T {if_q} -75 -16 0 0 0.15 0.15 {}
+B 5 -82.5 -10.5 -77.5 -5.5 {name=if_qb dir=inout}
+T {if_qb} -75 -8 0 0 0.15 0.15 {}
+B 5 -82.5 -2.5 -77.5 2.5 {name=vdd dir=inout}
+T {vdd} -75 0 0 0 0.15 0.15 {}
+B 5 -82.5 5.5 -77.5 10.5 {name=vss dir=inout}
+T {vss} -75 8 0 0 0.15 0.15 {}
+B 5 -82.5 13.5 -77.5 18.5 {name=lo0 dir=inout}
+T {lo0} -75 16 0 0 0.15 0.15 {}
+B 5 -82.5 21.5 -77.5 26.5 {name=lo1 dir=inout}
+T {lo1} -75 24 0 0 0.15 0.15 {}
+B 5 -82.5 29.5 -77.5 34.5 {name=lo2 dir=inout}
+T {lo2} -75 32 0 0 0.15 0.15 {}
+B 5 -82.5 37.5 -77.5 42.5 {name=lo3 dir=inout}
+T {lo3} -75 40 0 0 0.15 0.15 {}

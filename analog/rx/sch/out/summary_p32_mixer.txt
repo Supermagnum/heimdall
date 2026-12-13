@@ -1,0 +1,98 @@
+# P3.2 RX mixer + LNA chain [SCH]
+
+LNA Iref=204.7 µA; φ_σ=0.328° (from 0.983° mean+3σ).
+
+## LNA coverage rule — board match recentred [SCH]
+
+| Centre | Band | win MHz | need | S11@c | NF@c | Av@c | gate |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 130 | vhf | 12.6 | 15 | -31.83 | 1.80 | 19.86 | MISS |
+| 146 | vhf | 16.8 | 15 | -20.37 | 1.64 | 19.06 | PASS |
+| 175 | vhf | 21.0 | 15 | -15.70 | 1.34 | 17.70 | PASS |
+| 400 | uhf | 63.0 | 45 | -15.73 | 1.72 | 10.77 | PASS |
+| 435 | uhf | 63.0 | 45 | -14.23 | 1.92 | 9.92 | PASS |
+| 480 | uhf | 63.0 | 45 | -13.21 | 2.21 | 8.89 | PASS |
+
+## Chain NF / Av into IF (LNA+mixer+TIA) tt/27 [SCH]
+
+| Band | f_RF | Id | Av_lna | NF_lna | chipNF[HAND] |
+|---|---:|---:|---:|---:|---:|
+| vhf | 146 | 3.360 | 19.06 | 1.64 | 1.84 |
+| uhf | 435 | 3.360 | 9.92 | 1.92 | 3.21 |
+
+## Gain steps into mixer Ron load @ 146 MHz tt/27 [SCH]
+
+Selected rs6=820 rs12=2700 rs24=12000 (errΣ=1.60 dB)
+
+| Code | Δ | target |
+|---:|---:|---:|
+| −0 | 0.00 | 0.0 |
+| −6 | -5.14 | -6.0 |
+| −12 | -12.17 | -12.0 |
+| −24 | -23.43 | -24.0 |
+Steps ±1.5 dB: PASS
+
+## IIP3 transient (LNA into mixer Ron) tt/27 [SCH]
+
+| Band | f1/f2 | Pin | IIP3 |
+|---|---|---:|---:|
+| vhf | 146/147 | -26.0 | -14.7 |
+| uhf | 435/436 | -26.0 | -7.9 |
+
+## VHF HR3 mixer-only, LO phase MC (σ from 0.983° mean+3σ) [SCH]
+
+| Sample | Δφ_rms ° | HR3 dB |
+|---:|---:|---:|
+| 0 | 0.317 | 18.8 |
+| 1 | 0.232 | 18.0 |
+| 2 | 0.226 | 18.2 |
+| 3 | 0.257 | 17.5 |
+| 4 | 0.241 | 17.3 |
+| 5 | 0.145 | 17.0 |
+| 6 | 0.220 | 17.3 |
+
+HR3 MC: min 17.0 / median 17.5 / mean 17.7 dB vs ≥ 40.0 → MISS
+
+## Current corners — LNA + mixer drivers (LO alt DC) [SCH]
+
+| Corner | T | Band | Id_tot |
+|---|---:|---|---:|
+| tt | 27 | vhf | 3.360 |
+| tt | 27 | uhf | 3.360 |
+| tt | -40 | vhf | 3.354 |
+| tt | -40 | uhf | 3.354 |
+| tt | 85 | vhf | 3.361 |
+| tt | 85 | uhf | 3.361 |
+| ss | 27 | vhf | 3.144 |
+| ss | 27 | uhf | 3.144 |
+| ss | 85 | vhf | 3.131 |
+| ss | 85 | uhf | 3.131 |
+| ff | 27 | vhf | 3.586 |
+| ff | 27 | uhf | 3.586 |
+| ff | 85 | vhf | 3.600 |
+| ff | 85 | uhf | 3.599 |
+
+## Gate [SCH]
+
+| Check | Limit | Result |
+|---|---|---|
+| Coverage windows | ≥15/45 MHz | MISS |
+| Chip NF @ amateur ctr | ≤ 4.0 dB | VHF 1.84 / UHF 3.21 → PASS |
+| Gain steps ±1.5 dB | 0/−6/−12/−24 | PASS |
+| IIP3 | ≥ -20.0 dBm | PASS |
+| HR3 MC min | ≥ 40.0 dB | 17.0 → MISS |
+| Id LNA+mix drivers | D26 / LNA≤4.5 | max 3.600 (ff/85/vhf) |
+
+## Match values used [SCH]
+
+| Centre | L1 | C1 | L2 | C2 | Q |
+|---:|---:|---:|---:|---:|---:|
+| 130 | 51.55n | 2.56p | 369.05n | 0.50p | 35 |
+| 146 | 52.16n | 2.15p | 287.24n | 0.50p | 35 |
+| 175 | 43.52n | 2.58p | 179.73n | 0.60p | 35 |
+| 400 | 20.62n | 1.09p | 22.69n | 0.24p | 40 |
+| 435 | 16.69n | 1.35p | 18.36n | 0.29p | 40 |
+| 480 | 11.00n | 2.05p | 20.97n | 0.44p | 40 |
+
+RESULT: coverage rule MISS on at least one centre — see table.
+

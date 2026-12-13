@@ -140,7 +140,7 @@ C {devices/lab_pin.sym} 660 90 0 0 {name=p25 sig_type=std_logic lab=att_in}
 N 660 150 660 150 {lab=0}
 C {devices/lab_pin.sym} 660 150 0 0 {name=p26 sig_type=std_logic lab=0}
 C {devices/res.sym} 880 120 0 0 {name=rs6
-value=120
+value=820
 m=1
 footprint=1206
 device=resistor
@@ -151,7 +151,7 @@ C {devices/lab_pin.sym} 880 90 0 0 {name=p27 sig_type=std_logic lab=att_in}
 N 880 150 880 150 {lab=n6}
 C {devices/lab_pin.sym} 880 150 0 0 {name=p28 sig_type=std_logic lab=n6}
 C {devices/res.sym} 1100 120 0 0 {name=rs12
-value=330
+value=2700
 m=1
 footprint=1206
 device=resistor
@@ -162,7 +162,7 @@ C {devices/lab_pin.sym} 1100 90 0 0 {name=p29 sig_type=std_logic lab=att_in}
 N 1100 150 1100 150 {lab=n12}
 C {devices/lab_pin.sym} 1100 150 0 0 {name=p30 sig_type=std_logic lab=n12}
 C {devices/res.sym} 0 240 0 0 {name=rs24
-value=1500
+value=12000
 m=1
 footprint=1206
 device=resistor

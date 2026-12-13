@@ -1,0 +1,39 @@
+** sch_path: /foss/designs/analog/rx/sch/rx_lna.sch
+**.subckt rx_lna rf_in rf_out vr_ana2 0 iref vcas g0 g1
+*.iopin rf_in
+*.iopin rf_out
+*.iopin vr_ana2
+*.iopin 0
+*.iopin iref
+*.iopin vcas
+*.iopin g0
+*.iopin g1
+Xmref vbias vbias 0 0 sg13_lv_nmos w=5u l=0.13u ng=1 m=1 mm_ok=1
+rbias vbias gate 5k
+Xms cas gate src 0 sg13_lv_nmos w=100u l=0.13u ng=20 m=1 mm_ok=1
+Xmc drain vcas cas 0 sg13_lv_nmos w=100u l=0.13u ng=20 m=1 mm_ok=1
+ls src 0 8.2n
+cex gate src 3.3p
+cg rf_in gate 20p
+rload vr_ana2 drain 280
+cout drain att_in 20p
+rbleed att_in 0 20k
+rs6 att_in n6 820
+rs12 att_in n12 2700
+rs24 att_in n24 12000
+Xinv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xinv0n g0b g0 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xinv1p g1b g1 vr_ana2 vr_ana2 sg13_lv_pmos w=1u l=0.13u ng=1 m=1 mm_ok=1
+Xinv1n g1b g1 0 0 sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 mm_ok=1
+Xp00a mid00 g0b att_in 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp00b rf_out g1b mid00 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp01a mid01 g0 n6 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp01b rf_out g1b mid01 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp10a mid10 g0b n12 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp10b rf_out g1 mid10 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp11a mid11 g0 n24 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+Xp11b rf_out g1 mid11 0 sg13_lv_nmos w=80u l=0.13u ng=16 m=1 mm_ok=1
+rout_dc rf_out 0 50k
+r_iref_tie iref vbias 1
+**.ends
+.end
