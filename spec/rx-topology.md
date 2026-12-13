@@ -1,10 +1,10 @@
 # RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.1 / P3.1b** not accepted for
-full-band D30. **P3.1c** (`summary_p31c_lna.txt`): lower-Q match + active
-load + SF buffer did **not** meet full-band S11 < −10 dB with NF ≤ 2.5 dB
-on both bands [SCH]; option B shunt-FB also MISS. **Next: owner chooses
-D30 vs option B vs narrowed bands**, then P3.2. Numbers are hand
+Status: **D25–D31 / P3.0d accepted.** **P3.1d** directed full-band pass
+(`summary_p31d_lna.txt`): no SF; C_eff/Ls + two-section match (real Q);
+gain into mixer/TIA [HAND]. Full-band S11+NF still **MISS**; best coverage
+VHF ≈ 145–160 MHz, UHF ≈ 400–447 MHz [SCH]. Id / IIP3 PASS. **Next: owner
+chooses narrower bands vs relaxed gates**, then P3.2. Numbers are hand
 estimates `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
@@ -223,11 +223,12 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 ## 6. Next steps
 
-1. ~~D25–D31 / P3.0c / P3.0d~~ — done. ~~P3.1 / P3.1b / P3.1c~~ — full-band
-   S11+NF gate not met (`summary_p31c_lna.txt`); option B also MISS.
-2. **Owner:** keep D30 and narrow band coverage, accept a weaker
-   full-band S11/NF, or switch to option B (or other) before P3.2.
-3. **P3.2** mixer/HR3 waits on that call → P3.3 TIA/ADC.
+1. ~~D25–D31 / P3.0c / P3.0d / P3.1–P3.1d~~ — P3.1d full-band S11+NF not
+   met; coverage VHF ≈ 145–160 MHz, UHF ≈ 400–447 MHz
+   (`summary_p31d_lna.txt`).
+2. **Owner:** narrower band coverage vs relaxed full-band S11/NF gates
+   (D30 kept). Then P3.2.
+3. **P3.2** mixer/HR3 → P3.3 TIA/ADC.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

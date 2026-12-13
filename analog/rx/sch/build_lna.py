@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""P3.1c — generate rx_lna.sch / .sym (D30 + Cex + active load + SF buffer).
+"""P3.1d — generate rx_lna.sch / .sym (D30 directed full-band).
 
-Cascode LNA on VR_ANA2 with Cex (lower Qin), Iref tracking, PMOS load,
-source-follower buffer to drive 50 Ω, then series switched attenuator
-0/−6/−12/−24 dB. Off-chip Lg (real Q) + Cp in the testbench.
+No source follower. C_eff = Cgs + Cex ≈ 5–6 pF (Bode–Fano [HAND]);
+Ls set for Re(Zin) = gm·Ls/C_eff ≈ 50 Ω. Resistive cascode load.
+On-chip series attenuator 0/−6/−12/−24 into the mixer/TIA load (testbench).
+Two-section board match (real inductor Q) stays in the testbench.
 """
 from __future__ import annotations
 
@@ -18,28 +19,19 @@ W_IN = "100u"
 W_CAS = "100u"
 NG = 20
 L = "0.13u"
-LS = "5.6n"
-CEX = "3.3p"
+# C_eff target ≈ 5.5 pF [HAND]; Cgs ~1.5 pF → Cex ≈ 4 pF. Ls for Re≈50.
+LS = "8.2n"       # tuned P3.1d with Cex for Re(Zin)≈50
+CEX = "3.3p"      # C_eff ≈ Cgs + 3.3 pF (Bode–Fano target region)
 CG = "20p"
 COUT = "20p"
 RBIAS = "5k"
+RLOAD = "280"     # DC load; RF into mixer/TIA via Cout + attenuator
 W_REF = "5u"
 NG_REF = 1
-# LNA PMOS load
-W_P_DIO = "5u"
-NG_P_DIO = 1
-W_P_LOAD = "100u"
-NG_P_LOAD = 20
-RPAR = "2.2k"
-# Source follower: ~1 mA bias (W_BUF_BIAS/W_REF ≈ 5–6)
-W_BUF = "40u"
-NG_BUF = 4
-W_BUF_BIAS = "18u"   # ~0.6 mA → keep total Id ≤ 4.5 mA
-NG_BUF_BIAS = 1
-# Series attenuator into 50 Ω (retuned in run_p31c)
-RS6 = "40"
-RS12 = "120"
-RS24 = "680"
+# Series attenuator into ~Z_mix (retuned in run_p31d)
+RS6 = "120"
+RS12 = "330"
+RS24 = "1500"
 W_SW = "80u"
 NG_SW = 16
 
@@ -47,7 +39,7 @@ NG_SW = 16
 def build() -> None:
     path = os.path.join(HERE, "rx_lna.sch")
     s = Sch("rx_lna", path)
-    s.title("rx_lna_P31c_D30")
+    s.title("rx_lna_P31d_D30")
     ports = [
         "rf_in", "rf_out", "vr_ana2", "0",
         "iref", "vcas", "g0", "g1",
@@ -63,19 +55,10 @@ def build() -> None:
     s.ind("ls", "src", "0", LS)
     s.capa("cex", "gate", "src", CEX)
     s.capa("cg", "rf_in", "gate", CG)
+    s.res("rload", "vr_ana2", "drain", RLOAD)
 
-    s.nmos("mn_pb", "n_pb", "vbias", "0", "0", W_REF, L, NG_REF)
-    s.pmos("mp_d", "n_pb", "n_pb", "vr_ana2", "vr_ana2", W_P_DIO, L, NG_P_DIO)
-    s.pmos("mp_l", "drain", "n_pb", "vr_ana2", "vr_ana2", W_P_LOAD, L, NG_P_LOAD)
-    s.res("rpar", "vr_ana2", "drain", RPAR)
-
-    # AC to SF gate; DC bias ~0.75 V so SF is on; SF drives att_in.
-    s.capa("cout", "drain", "buf_g", COUT)
-    s.res("rbu", "vr_ana2", "buf_g", "100k")
-    s.res("rbd", "buf_g", "0", "150k")
-    s.nmos("mbuf", "vr_ana2", "buf_g", "att_in", "0", W_BUF, L, NG_BUF)
-    s.nmos("mbuf_i", "att_in", "vbias", "0", "0", W_BUF_BIAS, L, NG_BUF_BIAS)
-
+    s.capa("cout", "drain", "att_in", COUT)
+    s.res("rbleed", "att_in", "0", "20k")
     s.res("rs6", "att_in", "n6", RS6)
     s.res("rs12", "att_in", "n12", RS12)
     s.res("rs24", "att_in", "n24", RS24)
@@ -93,7 +76,7 @@ def build() -> None:
     s.nmos("p10b", "rf_out", "g1", "mid10", "0", W_SW, L, NG_SW)
     s.nmos("p11a", "mid11", "g0", "n24", "0", W_SW, L, NG_SW)
     s.nmos("p11b", "rf_out", "g1", "mid11", "0", W_SW, L, NG_SW)
-    s.res("rout_dc", "rf_out", "0", "10k")
+    s.res("rout_dc", "rf_out", "0", "50k")
 
     s.res("r_iref_tie", "iref", "vbias", "1")
 
@@ -109,7 +92,7 @@ def build() -> None:
 
 
 def _vacask() -> str:
-    return f"""// rx_lna P3.1c — keep in sync with build_lna.py / rx_lna.sch
+    return f"""// rx_lna P3.1d — keep in sync with build_lna.py / rx_lna.sch
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}
   r_iref_tie (iref vbias) resistor r=1
@@ -119,15 +102,9 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   ls (src 0) inductor l={LS}
   cex (gate src) capacitor c={CEX}
   cg (rf_in gate) capacitor c={CG}
-  mn_pb (n_pb vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}
-  mp_d (n_pb n_pb vr_ana2 vr_ana2) sg13_lv_pmos w={W_P_DIO} l={L} ng={NG_P_DIO}
-  mp_l (drain n_pb vr_ana2 vr_ana2) sg13_lv_pmos w={W_P_LOAD} l={L} ng={NG_P_LOAD}
-  rpar (vr_ana2 drain) resistor r={RPAR}
-  cout (drain buf_g) capacitor c={COUT}
-  rbu (vr_ana2 buf_g) resistor r=100k
-  rbd (buf_g 0) resistor r=150k
-  mbuf (vr_ana2 buf_g att_in 0) sg13_lv_nmos w={W_BUF} l={L} ng={NG_BUF}
-  mbuf_i (att_in vbias 0 0) sg13_lv_nmos w={W_BUF_BIAS} l={L} ng={NG_BUF_BIAS}
+  rload (vr_ana2 drain) resistor r={RLOAD}
+  cout (drain att_in) capacitor c={COUT}
+  rbleed (att_in 0) resistor r=20k
   rs6 (att_in n6) resistor r={RS6}
   rs12 (att_in n12) resistor r={RS12}
   rs24 (att_in n24) resistor r={RS24}
@@ -143,7 +120,7 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   p10b (rf_out g1 mid10 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
   p11a (mid11 g0 n24 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
   p11b (rf_out g1 mid11 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  rout_dc (rf_out 0) resistor r=10k
+  rout_dc (rf_out 0) resistor r=50k
 ends
 """
 
