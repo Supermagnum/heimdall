@@ -455,3 +455,39 @@ margin **10.0 %**. Detail:
 CP–L2n0 **250.1 µm** ≥ 250. Worst raw couple **−83.2 dBc** ≤ −35/−15;
 Σ-Δ hit channels **−123/−126 dBc** ≤ −95. Die row unchanged. Detail:
 `analog/pll/layout/p275a/out/summary_ib_coupling.txt`.
+
+**P3.0b die rows — bandgap / POR / other LDOs (2026-12-13) [HAND] + D27:**
+Phase 2 left VR_LO as the only regulator GDS row (**0.1778**); the older
+bundled “LDOs 0.10” line had been dropped. D27 restores **bandgap**,
+**POR**, and **VR_ANA1 / VR_ANA2 / VR_DIG / VR_PA** as explicit §8 rows.
+**RX stays ≤ 0.90 mm²** (already in the table). At RX placement: re-total;
+compact **only if** margin **< 9.5 %**.
+
+| Block | Area (mm²) | Tag |
+|---|---:|---|
+| VCO island | **0.4624** | [GDS] |
+| lo_uhf_top + lo_vhf_top | **1.47976** | [GDS] |
+| PLL (`pll_analog_top` placed bbox) | **0.5303** | [GDS] |
+| AFE digital (slow core + custom TSPC) | **0.20291** | [TOOL/GDS] |
+| RX (D27) | **0.90** | [HAND] ≤ 0.90 |
+| TX | **0.65** | [HAND] |
+| VR_LO | **0.1778** | [GDS] |
+| VR_ANA1 LDO + Cg | **0.030** | [HAND] (D21; was in early LDO 0.10) |
+| VR_ANA2 LDO | **0.020** | [HAND] |
+| VR_DIG LDO | **0.020** | [HAND] |
+| VR_PA LDO | **0.020** | [HAND] |
+| Bandgap / refs | **0.030** | [HAND] Phase 5 |
+| POR | **0.010** | [HAND] Phase 5 |
+| phase1l | **0.340** | [SCH] |
+| Pad ring / ESD | **0.55** | [HAND] |
+| **Sum (blocks)** | **5.42317** | |
+| Routing / spacing (~15 %) | **0.8135** | [HAND] |
+| **Total** | **6.2367** | |
+| vs 2.6×2.6 = 6.76 | fill **≈ 92.3 %**, margin **≈ 7.7 %** | **< 9.5 %** |
+
+Prior Phase-2 working total **6.0871** (margin ≈ 10.0 % / recorded **9.7 %**)
+plus new HAND rows **0.130** (ANA1+ANA2+DIG+PA+bandgap+POR) and routing
+on the added sum → **6.2367**. **Finding:** provisional margin **≈ 7.7 %**
+is already under the 9.5 % compaction line once these Phase-5 blocks are
+counted. D27 still says: at RX place, re-total with real footprints; compact
+if margin < 9.5 %. Do not grow the die without an owner decision.

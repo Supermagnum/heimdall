@@ -2,6 +2,12 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — RX topology (D25–D31)
+- Accepted: D25 (LNA → passive IQ mixer, VHF 8-phase HR / UHF 4-phase 25 % → TIA / AAF → 1-bit CT Σ-Δ at f_ref), D28 (VHF mixer on the lo_vhf_top west face), D29 (on-chip HR3 ≥ 40 dB untrimmed; board VHF preselection ≥ 20 dB at 390–525 MHz to reach ≥ 60 dB), D30 (inductively degenerated cascode NMOS LNA, off-chip per-band match, 0 / −6 / −12 / −24 dB steps), D31 (CT 1-bit Σ-Δ IQ at the reference rate).
+- D26 amended: the RX current envelope is set from a whole-chip RX-mode tally (D7, digital back end, AFE digital, LDO quiescents, bandgap / references / POR, I / O) against ≤ 25 mA typ; the RX analogue gets the remainder. Not 13.5 mA until that tally exists.
+- D27 amended: the RX area target is ≤ 0.90 mm², as already counted in the p27-floorplan §8 die tally. Bandgap, POR and the remaining LDOs get die-tally rows. At RX placement: die re-total; compaction only if the margin < 9.5 %.
+- P3.2 reports HR3 with the as-built VHF LO phase error (incl. MC).
+
 ## 2026-12-13 — Phase 2 accepted
 - Phase 2 (P2.0–P2.7.9) accepted on reports/phase2-review/p27-result-review.md: synthesizer (VCO, dividers, VR_LO, PLL analog, fast and slow digital) passes all gates post-layout; synth_top unique LVS on KLayout and netgen with the real pll_dig_slow GDS; xschem exports complete.
 - Thin margins acknowledged and carried forward: D7 VHF 0.19 mA, wake 1 µs, UHF divider floor 0.1 dB, VHF phase 0.017°, die margin 9.7 % (compaction at < 9.5 % or at RX / TX placement).

@@ -1,10 +1,8 @@
 # Phase 2 plan — LO and synthesizer
 
-Status: **Phase 2 accepted 2026-12-13** (P2.0–P2.7.9;
-`reports/phase2-review/p27-result-review.md`). Synthesizer complete
-post-layout. Phases 3–5 unlocked. **Next: Phase 3 RX** —
-`spec/rx-topology.md` (P3.0 memo). D1–D24 as in `decisions.md`; D25–D31
-proposed in the RX memo.
+Status: **Phase 2 accepted 2026-12-13** (P2.0–P2.7.9). **D25–D31**
+accepted/amended 2026-12-13 (`spec/rx-topology.md`; P3.0b budgets).
+**Next: P3.1** LNA schematic (D30). D1–D31 in `decisions.md`.
 
 ---
 
