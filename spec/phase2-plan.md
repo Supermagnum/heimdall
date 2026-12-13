@@ -1,8 +1,9 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted: RX ≤ **34 mA** typ, D26 = RX analogue ≤ **13.5 mA**, D7 =
-analogue only. **Next: P3.1 LNA** (D30). D1–D31 in `decisions.md`.
+accepted. **P3.1 LNA** first sch/sim in `analog/rx/sch/` (NF PASS; S11 /
+IIP3 / ff Id open). **Next: P3.2 mixer** after owner call on S11.
+D1–D31 in `decisions.md`.
 
 ---
 

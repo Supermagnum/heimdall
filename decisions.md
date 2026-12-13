@@ -2,6 +2,11 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — LNA first pass (P3.1)
+- First LNA schematic (D30 cell) not accepted: S11 ≈ −1 dB (gate < −10 dB); NF 0.63 / 0.80 dB not consistent with that match and to be re-run on the same realistic bench (board Lg with real Q); IIP3 not converged; Id 4.52 mA at ff / 85 °C over 4.5 mA with fixed bias.
+- Next pass: Cex across gate–source to set a practical input Q, real off-chip Lg Q in NF and S11, tracking bias, on-chip gain steps per D30 (no input pad), IIP3 by transient two-tone or QPSS.
+- If S11 < −10 dB with NF ≤ 2.5 dB is not reachable in both bands, D30 returns to the owner with an option B (shunt-feedback / common-gate) comparison. P3.2 waits.
+
 ## 2026-12-13 — RX-mode digital power; current limit; D7 basis (P3.0d)
 - RX-mode VCD power [TOOL]: phase1l 6.196 mA (SRAM 0.094; clock tree 1.60), pll_dig_slow 1.564 mA (clock tree 0.617) at 1.20 V.
 - D7 counts the LO, VCO and PLL analogue only (VR_ANA1 / VR_LO); pll_dig_slow is counted in the digital (VR_DIG) row. D7 VHF ≈ 11.2 mA ≤ 11.5 mA; PLL analogue ≈ 0.9 mA ≤ 1.8 mA. Corrects the P2.7.9 basis; no design change.

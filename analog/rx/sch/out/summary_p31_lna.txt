@@ -1,0 +1,91 @@
+# P3.1 RX LNA (D30) — VACASK characterization [SCH]
+
+Cell: inductively degenerated cascode NMOS, off-chip L-match,
+gain steps as series pad R (0/−6/−12/−24 dB). Id ≤ 4.5 mA.
+
+## Bias sweep tt/27 [SCH]
+
+| vbias | vcas | Id (mA) |
+|---:|---:|---:|
+| 0.450 | 0.850 | 0.292 |
+| 0.475 | 0.875 | 0.450 |
+| 0.500 | 0.900 | 0.662 |
+| 0.525 | 0.925 | 0.937 |
+| 0.550 | 0.950 | 1.284 |
+| 0.575 | 0.975 | 1.709 |
+| 0.600 | 1.000 | 2.216 |
+| 0.625 | 1.025 | 2.796 |
+| 0.650 | 1.050 | 3.356 |
+| 0.675 | 1.050 | 3.774 |
+| 0.700 | 1.050 | 4.027 |
+| 0.725 | 1.050 | 4.166 |
+| 0.750 | 1.050 | 4.250 |
+
+Selected vbias=0.650 V, vcas=1.050 V, Id=3.356 mA
+
+## Match tune tt/27 [SCH]
+
+| vhf | Lg=220n Cp=5p | S21=16.96 dB S11=-1.25 dB |
+| uhf | Lg=47n Cp=2.2p | S21=14.76 dB S11=-0.95 dB |
+
+## Nominal tt / 27 °C / 1.20 V — max gain [SCH]
+
+| Band | f (MHz) | Id (mA) | S21 (dB) | S11 (dB) | NF (dB) | vs NF≤2.5 | vs S11<−10 |
+|---|---:|---:|---:|---:|---:|---|---|
+| vhf | 152.5 | 3.356 | 16.96 | -1.25 | 0.63 | PASS | MISS |
+  edges S11: 130→-0.8 152→-1.2 175→-0.4 dB
+| uhf | 440.0 | 3.356 | 14.76 | -0.95 | 0.80 | PASS | MISS |
+  edges S11: 400→-0.7 440→-0.9 480→-1.0 dB
+
+## Gain steps @ VHF 152.5 MHz tt/27 [SCH]
+
+| Step (dB) | S21 (dB) | Δ from 0 (dB) |
+|---:|---:|---:|
+| −0 | 16.96 | 0.00 |
+| −6 | 15.52 | -1.44 |
+| −12 | 13.12 | -3.84 |
+| −24 | 5.11 | -11.85 |
+
+## IIP3 two-tone HB tt/27 [SCH]
+
+| Band | f1/f2 (MHz) | Pin/tone (dBm) | IIP3 (dBm) | vs ≥ −20 chip |
+|---|---|---:|---:|---|
+| vhf | 152.5/153.5 | — | FAIL HB (iip3_vhf failed:) | — |
+| uhf | 440.0/441.0 | — | FAIL HB (iip3_uhf failed:) | — |
+
+## Corners × temps — band centres, max gain [SCH]
+
+| Corner | T | VDD | Band | Id | S21 | S11 | NF |
+|---|---:|---:|---|---:|---:|---:|---:|
+| tt | 27 | 1.20 | vhf | 3.356 | 16.96 | -1.25 | 0.63 |
+| tt | 27 | 1.20 | uhf | 3.356 | 14.76 | -0.95 | 0.80 |
+| tt | -40 | 1.20 | vhf | 2.645 | 17.35 | -0.85 | 0.62 |
+| tt | -40 | 1.20 | uhf | 2.645 | 14.77 | -0.66 | 0.84 |
+| tt | 85 | 1.20 | vhf | 3.713 | 14.94 | -1.20 | 0.78 |
+| tt | 85 | 1.20 | uhf | 3.713 | 13.18 | -0.91 | 0.97 |
+| ss | 27 | 1.08 | vhf | 2.115 | 15.75 | -0.81 | 0.76 |
+| ss | 27 | 1.08 | uhf | 2.115 | 13.15 | -0.59 | 1.08 |
+| ss | -40 | 1.08 | vhf | 1.523 | 14.61 | -0.77 | 0.88 |
+| ss | -40 | 1.08 | uhf | 1.523 | 12.01 | -0.54 | 1.28 |
+| ss | 85 | 1.08 | vhf | 2.617 | 15.66 | -1.01 | 0.76 |
+| ss | 85 | 1.08 | uhf | 2.617 | 13.23 | -0.72 | 1.05 |
+| ff | 27 | 1.32 | vhf | 4.431 | 13.41 | -1.08 | 0.91 |
+| ff | 27 | 1.32 | uhf | 4.431 | 12.41 | -0.90 | 0.98 |
+| ff | -40 | 1.32 | vhf | 4.088 | 17.50 | -1.42 | 0.57 |
+| ff | -40 | 1.32 | uhf | 4.088 | 15.62 | -1.17 | 0.68 |
+| ff | 85 | 1.32 | vhf | 4.518 | 9.82 | -0.91 | 1.53 |
+| ff | 85 | 1.32 | uhf | 4.518 | 9.33 | -0.70 | 1.47 |
+
+## Gate vs spec/rx-topology.md §1 [SCH]
+
+| Check | Limit | Result | Tag |
+|---|---|---|---|
+| Id | ≤ 4.5 mA | nom 3.356; max 4.518 (ff/85/vhf) | MISS |
+| LNA NF (tt/27) | ≤ 2.5 dB | VHF 0.63 / UHF 0.80; worst 1.53 (ff/85/vhf) | PASS |
+| S11 (tt/27 centre) | < -10.0 dB | VHF -1.25 / UHF -0.95; worst 0.00 () | MISS |
+| Gain max (tt/27) | ~18.0–22.0 dB [HAND] | VHF 16.96 / UHF 14.76 | CHECK |
+| Chip NF ≤ 4.0 dB | needs mixer/TIA | LNA-only reported | note |
+| Chip IIP3 ≥ -20.0 dBm | mixer sets | LNA HB above | note |
+
+Bias used: vbias=0.650 V, vcas=1.050 V.
+Match frozen: {'vhf': {'Lg': '220n', 'Cp': '5p'}, 'uhf': {'Lg': '47n', 'Cp': '2.2p'}}
