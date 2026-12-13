@@ -1,0 +1,52 @@
+# P2.7.8m — moscap Cont overlay + strap bisect — STOP (2026-12-13)
+
+## Done
+
+| item | result | tag |
+|---|---|---|
+| Commit P2.7.8l | `690624d` moscap Cont+M1 taps, face pins, overlay draft | [GIT] |
+| Cont-only overlay | `lvs_moscap_metal_bulk.py` drops stock label + bare bulk↔diff; Cont∩tap → M1 only | [TOOL] |
+| Overlay docs | `spec/p27-layout-notes.md` (Phase 5 = foundry deck, no overlay) | [HAND] |
+| Negative test | `run_moscap_bulk_neg_test.py` — positive PASS, one tap removed FAIL | [TOOL] |
+| Escape M1 removed | `via_stack_m1_to_m4` no longer draws M1 pad (M4 escapes) | [GDS] |
+| Strap bisect | `STRAP_GROUPS` env; dig→rip then island faces; LVS after each | [TOOL] |
+
+## Strap bisect (netgen after-merge device counts)
+
+| STRAP_GROUPS | sch | layout | Δ | extract pipes |
+|---|---:|---:|---:|---|
+| none | — | — | — | `gnd\|gnd_dig\|vout\|vref` (pre-existing) |
+| dig_rip | 21307 | 21306 | 1 | + `clr\|gate` |
+| dig_rip,vdd | 21307 | 21226 | **81** | vdd joins mega-pipe `div8\|gnd\|…\|vdd\|vout\|vref` |
+| +hold | 21307 | 21226 | 81 | hold enters mega-pipe |
+| +nbias | 21307 | 21225 | 82 | — |
+| +vref (all) | 21307 | 21225 | 82 | — |
+
+First group that drops devices: **vdd**. It ties the separate `vdd`/`vdd$N` fragments into the pre-existing `gnd|gnd_dig|vout|vref` short.
+
+`dig_rip` alone creates **`clr|gate`** (gate/clr corridors short) but does not cause the large device drop.
+
+## Failures (open)
+
+1. **Pre-existing** `gnd|gnd_dig|vout|vref` with straps off — island/dig/parent already shorts those nets; must clear before any vdd strap can be safe.
+2. **vdd strap** joins that short (Δ≈81 devices).
+3. **clr|gate** from dig→rip straps (fix corridors / shared rip column).
+4. Unique LVS synth_top + full PEX **not run** (blocked on shorts).
+5. Prior all-strap Δ200 (21306 vs 21106) was the same class; this bisect pins **vdd** as the first drop.
+
+## Decisions needed
+
+1. Priority for the pre-existing `gnd|vout|vref` short: island escape vias, dig supply label, or parent dig↔PLL metal?
+2. OK to keep Cont overlay + neg test as committed in 8m, or wait for a single commit with the strap fix?
+
+## Found, not done
+
+- Root-cause geometry for `gnd|gnd_dig|vout|vref` (no straps).
+- Fix clr\|gate dig→rip separation.
+- Safe vdd / island-face straps after the gnd short is gone.
+- Unique LVS + PEX.
+- Push of 8l/8m (not pushed).
+
+## Next run
+
+**P2.7.8n** — clear `gnd|gnd_dig|vout|vref` with straps off; fix `clr|gate`; re-enable straps group-by-group; unique LVS synth_top (KLayout + netgen); full PEX.

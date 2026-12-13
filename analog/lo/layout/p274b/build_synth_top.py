@@ -381,12 +381,16 @@ def via1_m2_lift(cell, ly, x, y, pad=0.30):
 
 
 def via_stack_m1_to_m4(cell, ly, x, y, pad=0.30):
-    """Hand Via1/Via2/Via3 stack M1→M4 inside a child (island escapes)."""
+    """Via1/Via2/Via3 stack landing on existing child M1 → M4.
+
+    Do not draw a new M1 pad: escapes are M4 and parent/island M1 at the
+    pin causes M1.b; use the leaf's M1 and stack up [P2.7.8m].
+    """
     hw = 0.095
     for Lvia in (19, 29, 49):
         cell.shapes(ly.layer(Lvia, 0)).insert(
             pya.DBox(x - hw, y - hw, x + hw, y + hw))
-    for Lmet in (8, 10, 30, 50):
+    for Lmet in (10, 30, 50):
         cell.shapes(ly.layer(Lmet, 0)).insert(
             pya.DBox(x - pad, y - pad, x + pad, y + pad))
 
@@ -459,8 +463,12 @@ def add_island_north_escapes(isl_cell, ly, isl_bb):
     return faces
 
 
+# Strap bisect groups [P2.7.8m]: dig→rip first, then each island face.
+STRAP_GROUP_ALL = ("dig_rip", "vdd", "hold", "nbias", "vref")
+
+
 def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
-                      pll_origin, pll_faces_abs, pll_bb):
+                      pll_origin, pll_faces_abs, pll_bb, groups=None):
     """Parent M2/M3 straps for nets that are truly one net in the sch.
 
     Classification [decisions 2026-12-12 / 2026-12-13]:
@@ -469,63 +477,66 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
       PATH-NAME: mmd fin/fo/modin/modout/p
     Parent metal never enters the island or dig footprint; island↔pll
     jogs west of PLL so verticals do not cross the PLL body.
+
+    groups: iterable of STRAP_GROUP_ALL names; None → all. Used to bisect
+    strap shorts (device-count drop) one group at a time [P2.7.8m].
     """
     del isl_cid
+    if groups is None:
+        groups = STRAP_GROUP_ALL
+    groups = set(groups)
     labels = []
     west_x = min(isl_bb[0] - 10.0, pll_bb[0] - 10.0, 100.0)
     north_gap_y = isl_bb[3] + 8.0  # parent corridor north of island
     # Vertical riser west of PLL (clear of dig/pll/island interiors).
     clear_x = pll_bb[0] - 12.0
 
-    # --- vdd among PLL + customs + island north face ---
-    vdd_pll = pll_faces_abs.get(
-        "vdd", (pll_origin[0] - 13.0, pll_origin[1] + 535.8))
-    vdd_mmd0 = (1479.52, 2860.39)
-    vdd_mmd1 = (1794.03, 2860.39)
-    vdd_rip = (2728.34, 2921.85)
-    spine_y = max(vdd_pll[1] + 20.0, pll_bb[3] + 20.0, 2870.0)
-    via2(top, ly, vdd_pll[0], vdd_pll[1])
-    via2(top, ly, vdd_mmd0[0], spine_y)
-    via2(top, ly, vdd_mmd1[0], spine_y)
-    via2(top, ly, vdd_rip[0], spine_y)
-    route_orth(top, ly, "Metal3", [
-        (vdd_pll[0], vdd_pll[1]), (west_x, vdd_pll[1]),
-        (west_x, spine_y), (vdd_rip[0], spine_y),
-    ])
-    route_orth(top, ly, "Metal2", [(vdd_mmd0[0], spine_y), vdd_mmd0])
-    route_orth(top, ly, "Metal2", [(vdd_mmd1[0], spine_y), vdd_mmd1])
-    route_orth(top, ly, "Metal2", [(vdd_rip[0], spine_y), vdd_rip])
-    labels.append(("vdd", vdd_pll[0], vdd_pll[1], "Metal2"))
-
     def island_land(fx):
         """Parent landing just north of the island rim (no interior entry)."""
         return (fx, isl_bb[3] + ROUTE_HW)
 
-    if "vdd" in island_faces:
-        fx, _fy = island_faces["vdd"]
-        land = island_land(fx)
-        # land → north gap → west of PLL → spine (never through PLL).
-        via2(top, ly, clear_x, spine_y)
-        route_orth(top, ly, "Metal2", [
-            land, (fx, north_gap_y), (clear_x, north_gap_y),
-            (clear_x, spine_y),
+    # --- vdd among PLL + customs (+ optional island north face) ---
+    if "vdd" in groups:
+        vdd_pll = pll_faces_abs.get(
+            "vdd", (pll_origin[0] - 13.0, pll_origin[1] + 535.8))
+        vdd_mmd0 = (1479.52, 2860.39)
+        vdd_mmd1 = (1794.03, 2860.39)
+        vdd_rip = (2728.34, 2921.85)
+        spine_y = max(vdd_pll[1] + 20.0, pll_bb[3] + 20.0, 2870.0)
+        via2(top, ly, vdd_pll[0], vdd_pll[1])
+        via2(top, ly, vdd_mmd0[0], spine_y)
+        via2(top, ly, vdd_mmd1[0], spine_y)
+        via2(top, ly, vdd_rip[0], spine_y)
+        route_orth(top, ly, "Metal3", [
+            (vdd_pll[0], vdd_pll[1]), (west_x, vdd_pll[1]),
+            (west_x, spine_y), (vdd_rip[0], spine_y),
         ])
-        labels.append(("vdd", land[0], land[1], "Metal2"))
+        route_orth(top, ly, "Metal2", [(vdd_mmd0[0], spine_y), vdd_mmd0])
+        route_orth(top, ly, "Metal2", [(vdd_mmd1[0], spine_y), vdd_mmd1])
+        route_orth(top, ly, "Metal2", [(vdd_rip[0], spine_y), vdd_rip])
+        labels.append(("vdd", vdd_pll[0], vdd_pll[1], "Metal2"))
+        if "vdd" in island_faces:
+            fx, _fy = island_faces["vdd"]
+            land = island_land(fx)
+            via2(top, ly, clear_x, spine_y)
+            route_orth(top, ly, "Metal2", [
+                land, (fx, north_gap_y), (clear_x, north_gap_y),
+                (clear_x, spine_y),
+            ])
+            labels.append(("vdd", land[0], land[1], "Metal2"))
 
     # --- hold / nbias / vref: island north land → PLL face (outside) ---
     clear_e = pll_bb[2] + 12.0
     for net in ("hold", "nbias", "vref"):
+        if net not in groups:
+            continue
         if net not in island_faces or net not in pll_faces_abs:
             continue
         fx, _fy = island_faces[net]
         land = island_land(fx)
         px, py = pll_faces_abs[net]
-        # West-face pins: rise west of PLL. East-face: rise east of PLL.
         mid = 0.5 * (pll_bb[0] + pll_bb[2])
-        if px < mid:
-            cx = clear_x
-        else:
-            cx = clear_e
+        cx = clear_x if px < mid else clear_e
         route_orth(top, ly, "Metal2", [
             land, (fx, north_gap_y), (cx, north_gap_y),
             (cx, py), (px, py),
@@ -534,25 +545,25 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
         labels.append((net, px, py, "Metal2"))
 
     # --- gate / clr: dig north land → east in dig–mmd gap → rip west ---
-    # Land on dig edge only (no parent metal into dig) [decisions].
-    gate_rip = (1817.58, 2895.13)
-    clr_rip = (1817.58, 2874.33)
-    gate_land = dig_land(dig_bb, "north", (1230.07, dig_bb[3]))
-    clr_land = dig_land(dig_bb, "north", (1239.67, dig_bb[3]))
-    gap_y_g = dig_bb[3] + 8.0
-    gap_y_c = dig_bb[3] + 12.0
-    spine_g = gate_rip[0] - 8.0
-    spine_c = clr_rip[0] - 12.0
-    route_orth(top, ly, "Metal2", [
-        gate_land, (gate_land[0], gap_y_g),
-        (spine_g, gap_y_g), (spine_g, gate_rip[1]), gate_rip,
-    ])
-    route_orth(top, ly, "Metal2", [
-        clr_land, (clr_land[0], gap_y_c),
-        (spine_c, gap_y_c), (spine_c, clr_rip[1]), clr_rip,
-    ])
-    labels.append(("gate", gate_rip[0], gate_rip[1], "Metal2"))
-    labels.append(("clr", clr_rip[0], clr_rip[1], "Metal2"))
+    if "dig_rip" in groups:
+        gate_rip = (1817.58, 2895.13)
+        clr_rip = (1817.58, 2874.33)
+        gate_land = dig_land(dig_bb, "north", (1230.07, dig_bb[3]))
+        clr_land = dig_land(dig_bb, "north", (1239.67, dig_bb[3]))
+        gap_y_g = dig_bb[3] + 8.0
+        gap_y_c = dig_bb[3] + 12.0
+        spine_g = gate_rip[0] - 8.0
+        spine_c = clr_rip[0] - 12.0
+        route_orth(top, ly, "Metal2", [
+            gate_land, (gate_land[0], gap_y_g),
+            (spine_g, gap_y_g), (spine_g, gate_rip[1]), gate_rip,
+        ])
+        route_orth(top, ly, "Metal2", [
+            clr_land, (clr_land[0], gap_y_c),
+            (spine_c, gap_y_c), (spine_c, clr_rip[1]), clr_rip,
+        ])
+        labels.append(("gate", gate_rip[0], gate_rip[1], "Metal2"))
+        labels.append(("clr", clr_rip[0], clr_rip[1], "Metal2"))
     return labels
 
 
@@ -658,6 +669,19 @@ def promote_child_pins(top, ly, keep_names):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    # STRAP_GROUPS=dig_rip,vdd,... or "none" / "all" [P2.7.8m bisect].
+    sg = os.environ.get("STRAP_GROUPS", "all").strip().lower()
+    if sg in ("", "all"):
+        strap_groups = list(STRAP_GROUP_ALL)
+    elif sg in ("none", "off", "0"):
+        strap_groups = []
+    else:
+        strap_groups = [g.strip() for g in sg.split(",") if g.strip()]
+        bad = [g for g in strap_groups if g not in STRAP_GROUP_ALL]
+        if bad:
+            raise SystemExit(f"unknown STRAP_GROUPS {bad}; "
+                             f"want {STRAP_GROUP_ALL}")
+    print(f"STRAP_GROUPS={strap_groups}", flush=True)
     geom = json.load(open(GEOM)) if os.path.exists(GEOM) else {}
     vco_bb = tuple(geom.get("vco_bbox_um", (200.0, 1100.0, 827.18, 1835.46)))
     vco_ox, vco_oy = geom.get("vco_origin_um", (420.78, 1115.2))
@@ -779,7 +803,8 @@ def main():
     strap_labels = route_true_straps(
         top, ly, dig_bb, island,
         [isl_bb0.left, isl_bb0.bottom, isl_bb0.right, isl_bb0.top],
-        island_faces, pll_origin, pll_faces_abs, pll_bb)
+        island_faces, pll_origin, pll_faces_abs, pll_bb,
+        groups=strap_groups)
     mmd_labels = label_mmd_instance_paths(top, ly)
     route_labels = list(route_labels) + list(strap_labels) + list(mmd_labels)
     n_strip = strip_nw_texts(ly)

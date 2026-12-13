@@ -2,6 +2,11 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — synth_top strap bisect
+- Moscap overlay negative test passes (tap removed → LVS fails); documented in spec/p27-layout-notes.md.
+- Bisect: a gnd | gnd_dig | vout | vref short exists with straps off; the vdd strap joins it; dig → rip adds clr | gate.
+- The gnd | vout | vref short is cleared first in the island (vr_lo area, supply-star spines) by short-path trace, straps off. Parent escapes and straps land on child M2 pins only (no via stacks into child M1).
+
 ## 2026-12-13 — moscap bulk LVS deck
 - moscap_p / moscap_n have real Cont + M1 bulk taps; pll_lf, vr_lo_cout and pll_analog_top pass DRC, KLayout and netgen without TEXT-63 NW / SUB aliases.
 - Project LVS overlay lvs_moscap_metal_bulk.py accepted as standard for moscap cells, on condition that it connects through real tap geometry only (well ∩ tap diffusion ∩ Cont → M1) and a negative test (one tap removed → LVS fails) passes. Overlay kept in the repo and documented in spec/p27-layout-notes.md; Phase 5 sign-off against the foundry deck.

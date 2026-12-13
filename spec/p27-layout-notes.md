@@ -73,6 +73,38 @@ P2.3 closed 2026-11-11 (real LO load; D1 keep NMOS).
 
 Related: maximal DRC for SVaricap at `w=3.74u` (#639 fixed upstream — confirm on this pin during P2.7). See also `reports/pdk-tool-issues-2026-10-30.md`.
 
+### Moscap bulk LVS overlay (project rule, 2026-12-13)
+
+Stock PDK `cap_connections.lvs` names `moscap_p` / `moscap_n` bulk only through
+TEXT-63 `NW*` / `SUB*` soft-connect, and also soft-connects `bulk_port↔diff`
+without Cont. Labels hid missing straps when paired with an NW→vdd equate;
+bare `bulk_port↔diff` lets a shared M1 strap borrow Cont from a neighbour.
+Layout cells with moscaps now use real Cont + Metal1 on the PCell tap bars and
+Metal1 pin text (`vdd` / `gnd`) — no TEXT-63 aliases.
+
+**Project deck:** `analog/vco/layout/p27_vr_lo/lvs_moscap_metal_bulk.py`.
+Copies the PDK LVS tree into a work dir, removes the stock moscap bulk
+soft-connects (label + bare `bulk_port↔diff`), and installs Cont-gated rules:
+
+- `pmoscap_bulk_cont = cont_drw.and(pmoscap_diff_port)` (nactiv∩nwell∩Cont);
+  same for n-moscap with `nmoscap_diff_port` (pactiv tap∩Cont).
+- `connect(diff_port, cont)`, `connect(bulk_port, cont)`, `connect(cont, metal1_con)`.
+- Connects through **well ∩ tap diffusion ∩ Cont → M1** only.
+
+Wired from `run_prove_leaf.py` / `run_drc_lvs.py` for moscap cells (`pll_lf`,
+`vr_lo_cout`, `pll_analog_top`, `synth_island` / `synth_top`, …).
+
+**Negative test:** `analog/pll/layout/p275a/run_moscap_bulk_neg_test.py`.
+Duplicates one `moscap_p`, strips Cont∩nactiv on that instance, and severs bulk
+M1 so a neighbour Cont on the shared strap cannot name the net. Expect:
+positive `pll_lf` LVS PASS; one-tap-removed LVS FAIL. Summary:
+`out/neg_moscap_tap/summary_moscap_bulk_neg_test.txt`.
+
+**Phase 5 sign-off:** run against the **foundry / stock PDK deck** (no project
+overlay). The overlay is a development check that Cont taps are present; it is
+not a substitute for the foundry LVS deck at tape-out. Density DRC remains
+deferred to Phase 5 as elsewhere.
+
 ---
 
 ## VR_ANA1 / LO supply (D21, 2026-11-01)

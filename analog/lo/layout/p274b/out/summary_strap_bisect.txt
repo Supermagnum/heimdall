@@ -1,0 +1,8 @@
+dig_rip: sch=21307 lay=21306 delta=1
+dig_rip,vdd: sch=21307 lay=21226 delta=81
+dig_rip,vdd,hold: sch=21307 lay=21226 delta=81
+dig_rip,vdd,hold,nbias: sch=21307 lay=21225 delta=82
+dig_rip,vdd,hold,nbias,vref: sch=21307 lay=21225 delta=82
+none pipes: gnd|gnd_dig|vout|vref
+dig_rip pipes: + clr|gate
+dig_rip+vdd pipes: div8|gnd|gnd_dig|q0|q1|q2|vdd|vout|vref
