@@ -1,11 +1,13 @@
-# RX-chain topology memo (P3.0 / P3.0b)
+# RX-chain topology memo (P3.0 / P3.0b / P3.0c)
 
-Status: **D25–D31 accepted / amended 2026-12-13** (`decisions.md`
-“RX topology”). Memo only — no schematics. Numbers are hand estimates
-`[HAND]` unless marked. Inputs: `spec/rf-frontend.md` §3–7,
-`spec/derived-limits.md` §7–8, `spec/phase2-plan.md` §2.4,
-`spec/lo-divider-topology.md` §1 / §9, `spec/p27-floorplan.md` §8,
-Phase 2 gate `reports/phase2-review/p27-result-review.md`.
+Status: **D25–D31 accepted / amended 2026-12-13.** P3.0c measured fixed
+currents in §2.1 (`decisions.md` “RX budgets”). Memo only — no schematics.
+Numbers are hand estimates `[HAND]` unless marked. Inputs:
+`spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
+`spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
+`spec/p27-floorplan.md` §8, Phase 2 gate
+`reports/phase2-review/p27-result-review.md`;
+`analog/lo/sch/out/summary_p30c_fixed_currents.txt`.
 
 ---
 
@@ -33,53 +35,53 @@ takes 1-bit Σ-Δ I/Q at the reference clock (`spec/analog-digital-interface.md`
 
 ## 2. Budgets left after Phase 2
 
-### 2.1 Whole-chip RX-mode current tally (D26)
+### 2.1 Whole-chip RX-mode current tally (D26) — P3.0c
 
-Whole-chip RX limit **≤ 25 mA** typ (`rf-frontend.md` §6). **D26
-(amended):** RX analogue (LNA, mixer + LO switch drivers, TIA/AAF, Σ-Δ
-ADC, local bias) gets whatever remains after the fixed shares below —
-**not** a pre-set 13.5 mA until this tally is closed with tagged numbers.
-**No LO current may be borrowed** (D7 VHF spare 0.19 mA is not available).
-Mixer switch drivers stay **outside** D7 (`lo-divider-topology.md` §3).
+Whole-chip RX limit **≤ 25 mA** typ (`rf-frontend.md` §6) — still
+`[PROP]`; owner reviews after this tally. **D26:** RX analogue gets the
+remainder. **No LO current may be borrowed.** Detail:
+`analog/lo/sch/out/summary_p30c_fixed_currents.txt`.
 
 | Share (RX mode, typ) | VHF (mA) | UHF (mA) | Tag | Note |
 |---|---:|---:|---|---|
 | Whole-chip RX limit | **25.0** | **25.0** | `[PROP]` | §6 |
-| LO + VCO + PLL (**D7**) | **11.31** | **10.41** | `[SCH]` | Phase 2; chain+VCO+PLL |
-| Digital back end (`phase1l`) | **≈ 2.5** | **≈ 2.5** | `[HAND]` | 1.2 V / f_ref RX path; **no LibreLane power report yet** |
-| AFE digital (Σ-Δ MASH, seq, cal) | **≈ 0.4** | **≈ 0.4** | `[HAND]` | f_ref CMOS; D3 block |
-| LDO quiescents | **≈ 0.45** | **≈ 0.45** | `[HAND]`+`[SCH]` | See split below |
-| Bandgap / refs / POR | **≈ 0.15** | **≈ 0.15** | `[HAND]` | Phase 5; not designed |
-| I / O (SPI, I2S, clk_out, ESD bias) | **≈ 0.3** | **≈ 0.3** | `[HAND]` | RX pads active; TX idle |
-| **Fixed sum (provisional)** | **≈ 15.1** | **≈ 14.2** | `[HAND]` | |
-| **RX analogue remainder (provisional)** | **≈ 9.9** | **≈ 10.8** | `[HAND]` | **D26 envelope — not closed** |
+| LO + VCO + PLL (**D7**) | **11.31** | **10.41** | `[SCH]` | Phase 2 |
+| Digital back end (`phase1l`) | **7.33** | **7.33** | `[TOOL]` | OpenROAD RX-annot.; LibreLane default act. **3.61** cross-check |
+| AFE digital (`pll_dig_slow`) | **3.17** | **3.17** | `[TOOL]` | OpenROAD RX; LibreLane metrics 4.21 |
+| LDO quiescents (5 rails) | **0.23** | **0.23** | `[SCH]`+`[HAND]` | §2.1.1 |
+| Bandgap / refs / POR | **0.15** | **0.15** | `[HAND]` | Phase 5 |
+| I / O | **0.30** | **0.30** | `[HAND]` | pads TBD |
+| **Fixed sum** | **≈ 22.49** | **≈ 21.59** | | using phase1l **7.33** |
+| **RX analogue remainder** | **≈ 2.51** | **≈ 3.41** | | **D26 envelope** |
+| Fixed sum if phase1l = 3.61 | ≈ 18.77 | ≈ 17.87 | | |
+| Remainder if phase1l = 3.61 | ≈ 6.23 | ≈ 7.13 | | |
 
-LDO quiescent split (RX mode; TX PA rail lightly loaded):
+OpenROAD activity: no VCD — TX clock gates may still be counted in the
+7.33 mA figure (upper-bound risk). SRAM macro power reported 0 in the
+OpenROAD group table. Prefer a RX-mode SAIF/VCD before freezing D26.
 
-| Rail | I_q (mA) | Tag |
+#### 2.1.1 LDO Iq [SCH]
+
+| Rail | I_q (µA) | Tag |
 |---|---:|---|
-| VR_ANA1 (D21) | ≈ 0.10 | `[HAND]` (ib class as VR_LO) |
-| VR_LO | ≈ 0.06–0.18 | `[SCH]`/`[HAND]` ib=60 µA; I_q ≈ 1–3×ib |
-| VR_ANA2 (RX on) | ≈ 0.08 | `[HAND]` |
-| VR_DIG | ≈ 0.08 | `[HAND]` |
-| VR_PA (RX: off / idle) | ≈ 0.02 | `[HAND]` standby bias |
-| **Sum** | **≈ 0.45** | |
+| VR_ANA1 | **41.2** | `[SCH]` light-load OP, D21 core |
+| VR_LO | **61.9** | `[SCH]` accepted params |
+| VR_ANA2 / VR_DIG / VR_PA (each) | ≈ **41** | `[HAND]` same class |
+| **Sum** | **≈ 227 µA** | |
 
-**D26 restated:** close each non-`[SCH]` row (esp. `phase1l` power, AFE
-digital, LDO Iq, bandgap/POR, I/O) before treating the remainder as a
-hard RX-analogue ceiling. Until then, LNA/mixer/TIA/ADC sizing uses the
-**provisional ≈ 9.9 mA VHF / ≈ 10.8 mA UHF** as a planning cap only, and
-must not raise D7.
+#### 2.1.2 What fits the remainder (D26 options)
 
-Illustrative RX-analogue split vs provisional remainder `[HAND]`:
+P3.0 chain estimate ≈ **13.5 mA** does **not** fit either remainder.
 
-| Block | Current | Comment |
-|---|---:|---|
-| LNA (+ bias) | 4–5 mA | D30 |
-| Passive mixer + LO drivers | 2–3 mA | D25 / D28 |
-| TIA + AAF (I and Q) | 1.5–2.5 mA | |
-| Σ-Δ ADC (I and Q) | 2–3 mA | D31 |
-| **Sum** | **≈ 9.5–13.5 mA** | High end **over** provisional VHF remainder → cut ADC/TIA/LNA, not LO |
+| Option | When it is enough | Note |
+|---|---|---|
+| **Raise ≤ 25 mA `[PROP]`** | Needed for ≈ 2.5 mA remainder; also the clean path if phase1l stays near 7 mA | Battery cost on LinHT — owner call |
+| **Worse NF (cheaper LNA)** | Helps only if remainder ≥ ≈ 6 mA (LibreLane phase1l) and mixer/TIA/ADC are also cut | Conflicts with chip NF ≤ 4 dB unless board LNA |
+| **Cut ADC order** | Same — needed together with LNA cut to approach ≈ 6 mA | Hits DR / R7 |
+
+Bottom-of-range LNA 4 + mix 2 + TIA 2 + ADC 2 = **10 mA** still exceeds
+both measured remainders. **P3.1 held** until the owner picks among the
+three options (and optionally a phase1l VCD).
 
 ### 2.2 Die area (D27)
 
@@ -87,7 +89,7 @@ Illustrative RX-analogue split vs provisional remainder `[HAND]`:
 |---|---|---|
 | Die target | 2.6 × 2.6 mm = 6.76 mm² | decisions |
 | Phase 2 margin (pre P3.0b rows) | **≈ 9.7 %** | Phase 2 accepted |
-| Compaction | **only if** margin **< 9.5 %** after a die re-total | D27 amended |
+| Compaction / die change | **mandatory if** margin **< 5 %** after a re-total | RX budgets P3.0b (replaces 9.5 %) |
 | **RX area target (D27)** | **≤ 0.90 mm²** | already in `p27-floorplan.md` §8 `[HAND]` |
 
 **D27 restated:** keep RX ≤ **0.90 mm²** as in the floorplan tally.
@@ -172,9 +174,8 @@ the first Phase 3 schematic/sim item after this memo.
 | Bias / routing slack | — | 0.5 | 0.05 |
 | **RX total** | **chip NF ≈ 3.5–4.0 dB** `[HAND]` | **≈ 13.5** | **≈ 0.83** |
 
-Chain current ≈ 13.5 mA `[HAND]` sits **above** the provisional D26 VHF
-remainder (≈ 9.9 mA) — P3.1+ must cut LNA / ADC / TIA, not LO. Area
-**≈ 0.83 ≤ 0.90** (D27) with slack for routing inside the RX row.
+Chain current ≈ 13.5 mA `[HAND]` sits far above the P3.0c remainder
+(≈ **2.5–6.2 mA** VHF). Area **≈ 0.83 ≤ 0.90** (D27).
 
 ---
 
@@ -183,8 +184,8 @@ remainder (≈ 9.9 mA) — P3.1+ must cut LNA / ADC / TIA, not LO. Area
 | # | Decision | Status | Text |
 |---|---|---|---|
 | **D25** | RX architecture | **Accepted** | LNA → passive IQ mixer (VHF 8-phase HR / UHF 4-phase 25 %) → TIA/AAF → 1-bit CT Σ-Δ @ f_ref |
-| **D26** | RX current envelope | **Amended** | Whole-chip RX-mode tally vs ≤ 25 mA typ; RX analogue = remainder. **Not** 13.5 mA until the tally is closed (§2.1) |
-| **D27** | RX area / die | **Amended** | RX ≤ **0.90 mm²** (floorplan §8). Bandgap / POR / other LDOs as die rows. At RX place: re-total; compact **only if** margin < 9.5 % |
+| **D26** | RX current envelope | **Open (amended)** | Remainder ≈ **2.5 mA** VHF (or ≈ **6.2 mA** if phase1l LibreLane 3.61); proposed 13.5 mA does not fit. Owner picks raise-limit / worse NF / cut ADC (§2.1.2) |
+| **D27** | RX area / die | **Amended** | RX ≤ **0.90 mm²**. Bandgap / POR / other LDOs as die rows. Working margin ≈ 7.7 %; re-total as estimates become real; compact / die change **mandatory below 5 %** |
 | **D28** | VHF mixer placement | **Accepted** | West face of `lo_vhf_top` |
 | **D29** | VHF HR3 split | **Accepted** | On-chip ≥ 40 dB untrimmed; board preselection ≥ 20 dB at 390–525 MHz → ≥ 60 dB system |
 | **D30** | LNA style | **Accepted** | Inductively degenerated cascode NMOS; off-chip per-band match; 0/−6/−12/−24 dB |
@@ -197,36 +198,29 @@ remainder (≈ 9.9 mA) — P3.1+ must cut LNA / ADC / TIA, not LO. Area
 
 ## 5. Risks
 
-1. **Provisional D26 remainder ≈ 9.9 mA VHF** — chain estimate 13.5 mA does
-   not fit; close `phase1l` / AFE / LDO / I/O currents before freezing the
-   envelope. Do not touch D7.
-2. **ADC + TIA area** — still the largest RX share inside the 0.90 mm² cap.
-3. **HR3 vs phase error** — VHF LO mean+3σ φ is thin; P3.2 uses as-built φ
-   (D29 + owner note).
-4. **Own-TX blocker into CT Σ-Δ** — R1 stability is a first simulation gate
-   (R6/R7).
-5. **Die margin after P3.0b rows** — adding bandgap / POR / other LDOs can
-   push margin under 9.5 % (`p27-floorplan.md` §8); compaction then follows
-   D27 at the next re-total / RX place.
+1. **D26 remainder ≈ 2.5 mA (or ≈ 6.2 mA)** — proposed 13.5 mA chain does
+   not fit; owner must choose raise-limit / worse-NF / cut-ADC (§2.1.2).
+2. **phase1l 7.33 vs 3.61 mA** — needs RX-mode VCD before freezing.
+3. **HR3 vs phase error** — P3.2 uses as-built VHF LO φ (incl. MC).
+4. **Own-TX blocker into CT Σ-Δ** — R1 / R6 / R7.
+5. **Die working margin ≈ 7.7 %** — hard floor **5 %** (P3.0b).
 
 ---
 
 ## 6. Next steps
 
-1. ~~Owner accepts or amends D25–D31~~ — done 2026-12-13.
-2. **P3.1:** LNA schematic (D30) + NF/IIP3/corners (xschem).
-3. **P3.2:** mixer + LO drivers; HR3 with as-built VHF LO φ (incl. MC).
-4. P3.3: TIA/AAF + CT Σ-Δ vs R1/R7.
-5. Close D26 tally rows (`phase1l` power, LDO Iq, bandgap/POR, I/O) as
-   those blocks get real numbers.
-6. Die re-total at first RX place (D27).
+1. ~~D25–D31~~ — done. ~~P3.0c fixed currents~~ — done (this section).
+2. **Owner:** pick D26 path (raise 25 mA / worse NF / cut ADC); optional
+   phase1l RX VCD.
+3. **P3.1 held** until that choice (LNA current depends on it).
+4. Then P3.1 LNA (D30) → P3.2 mixer/HR3 → P3.3 TIA/ADC.
 
 ---
 
 ## 7. Found, not done (outside this memo)
 
-- TX-chain topology (Phase 4).
-- Chip-top / pad / POR / bandgap schematics (Phase 5) — area rows only here.
-- `phase1l` / AFE gate-level or annotated power for D26 close-out.
-- `rx_on` / `tx_on` back-end expose (prompt 06 interface item; propose only).
-- Board VHF preselector / match (SDR-repeater / LinHT; not this repo).
+- phase1l RX-mode VCD/SAIF (closes 7.33 vs 3.61).
+- SRAM liberty power tables (OpenROAD macro = 0).
+- TX-chain topology (Phase 4); chip-top / POR / bandgap (Phase 5).
+- `rx_on` / `tx_on` back-end expose (prompt 06; propose only).
+- Board VHF preselector (SDR-repeater / LinHT).

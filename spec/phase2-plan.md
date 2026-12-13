@@ -1,8 +1,9 @@
 # Phase 2 plan — LO and synthesizer
 
-Status: **Phase 2 accepted 2026-12-13** (P2.0–P2.7.9). **D25–D31**
-accepted/amended 2026-12-13 (`spec/rx-topology.md`; P3.0b budgets).
-**Next: P3.1** LNA schematic (D30). D1–D31 in `decisions.md`.
+Status: **Phase 2 accepted 2026-12-13.** **D25–D31** accepted/amended;
+P3.0c fixed currents measured (`spec/rx-topology.md` §2.1). **P3.1 held**
+until owner picks D26 path (raise 25 mA / worse NF / cut ADC). D1–D31 in
+`decisions.md`.
 
 ---
 

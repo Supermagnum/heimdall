@@ -2,6 +2,16 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — Fixed currents measured (P3.0c)
+- Measured fixed RX-mode share: phase1l 3.61–7.33 mA (activity basis open; SRAM power not counted), pll_dig_slow 3.17 mA, LDO Iq 0.23 mA, bandgap / POR + I/O 0.45 mA [TOOL / SCH / HAND]. RX analogue remainder ≈ 2.5–6.2 mA vs a 13.5 mA chain estimate.
+- Correction to P2.7.9: the PLL current used the [HAND] 0.1–0.2 mA digital figure. With pll_dig_slow measured at 3.17 mA, the PLL share (≤ 1.8 mA) and D7 VHF (≤ 11.5 mA) are not met. D7 / pll-topology §1 reopened.
+- D26 path not chosen until RX-mode SAIF power (incl. SRAM) with a per-block breakdown exists. Options: digital power reduction (clock gating of idle blocks, MMD counters), raise the 25 mA [PROP] limit, lower-current LNA (worse NF), lower ADC order.
+
+## 2026-12-13 — RX budgets (P3.0b)
+- Whole-chip RX-mode tally (provisional [HAND]): fixed share ≈ 15.1 mA VHF incl. D7 11.31 mA → RX analogue remainder ≈ 9.9 mA VHF / ≈ 10.8 mA UHF against ≤ 25 mA typ. RX chain estimate 13.5 mA does not fit; D26 stays open until the fixed share is measured.
+- phase1l and AFE digital currents from gate-level power analysis; LDO quiescents from their designs. The 25 mA [PROP] limit is reviewed by the owner after that.
+- Die tally with bandgap / POR / LDO rows: ≈ 6.24 mm², margin ≈ 7.7 % — provisional working margin. Re-total as each estimate is replaced; compaction or die change mandatory below 5 %. Replaces the 9.5 % trigger.
+
 ## 2026-12-13 — RX topology (D25–D31)
 - Accepted: D25 (LNA → passive IQ mixer, VHF 8-phase HR / UHF 4-phase 25 % → TIA / AAF → 1-bit CT Σ-Δ at f_ref), D28 (VHF mixer on the lo_vhf_top west face), D29 (on-chip HR3 ≥ 40 dB untrimmed; board VHF preselection ≥ 20 dB at 390–525 MHz to reach ≥ 60 dB), D30 (inductively degenerated cascode NMOS LNA, off-chip per-band match, 0 / −6 / −12 / −24 dB steps), D31 (CT 1-bit Σ-Δ IQ at the reference rate).
 - D26 amended: the RX current envelope is set from a whole-chip RX-mode tally (D7, digital back end, AFE digital, LDO quiescents, bandgap / references / POR, I / O) against ≤ 25 mA typ; the RX analogue gets the remainder. Not 13.5 mA until that tally exists.

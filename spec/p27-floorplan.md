@@ -487,7 +487,8 @@ compact **only if** margin **< 9.5 %**.
 
 Prior Phase-2 working total **6.0871** (margin ≈ 10.0 % / recorded **9.7 %**)
 plus new HAND rows **0.130** (ANA1+ANA2+DIG+PA+bandgap+POR) and routing
-on the added sum → **6.2367**. **Finding:** provisional margin **≈ 7.7 %**
-is already under the 9.5 % compaction line once these Phase-5 blocks are
-counted. D27 still says: at RX place, re-total with real footprints; compact
-if margin < 9.5 %. Do not grow the die without an owner decision.
+on the added sum → **6.2367**. Provisional margin **≈ 7.7 %** is the
+**working margin** (`decisions.md` RX budgets P3.0b): re-total as each
+estimate is replaced; **compaction or die change mandatory below 5 %**
+(replaces the old 9.5 % trigger). Do not compact the signed-off synthesizer
+on HAND rows alone.

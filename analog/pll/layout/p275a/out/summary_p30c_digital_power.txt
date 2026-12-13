@@ -1,0 +1,40 @@
+# P3.0c — gate-level digital power (RX mode) [TOOL]
+
+Container `hpretl/iic-osic-tools:2026.10`. OpenROAD `report_power` on
+signed-off routed odb + nom SPEF. Scripts: `tools/run_rx_digital_power.py`,
+`tools/run_rx_digital_power.tcl`.
+
+Activity (mode=rx): global 0.12; input default 0.05; clocks from SDC;
+pll_dig_slow lock enables static; phase1l `adc_bit_*` activity 0.5.
+No VCD/SAIF — synthesised clock-gate enables are not state-annotated, so
+TX-domain FFs may still see clocks in phase1l (upper-bound risk).
+
+## pll_dig_slow (AFE digital)
+
+| Corner | P (mW) | I (mA) @ VDD | File |
+|---|---:|---:|---|
+| typ 1.20 V / 25 °C | 3.806 | **3.172** | power_pll_dig_slow_typ_rx.txt |
+| worst 1.08 V / 125 °C | 3.005 | **2.782** | power_pll_dig_slow_worst_rx.txt |
+
+LibreLane flow metrics (default activity): power__total 5.052 mW → **4.21 mA**
+@ 1.20 V (cross-check).
+
+## phase1l (digital back end)
+
+Regenerated LibreLane run `rtl/digital/runs/phase1l` (Magic DRC 7815 waived
+as before; LVS/setup/hold clear).
+
+| Corner | P (mW) | I (mA) @ VDD | File |
+|---|---:|---:|---|
+| typ OpenROAD RX-annot. | 8.801 | **7.334** | rtl/digital/out/power_phase1l_typ_rx.txt |
+| worst OpenROAD RX-annot. | 7.011 | **6.491** | rtl/digital/out/power_phase1l_worst_rx.txt |
+| typ LibreLane metrics (default act.) | 4.334 | **3.611** | final/metrics.json |
+
+Macro (SRAM) liberty power reported **0** in OpenROAD groups — possible
+under-count; treat as open until SRAM power tables are confirmed.
+
+## Planning figures used in §2.1 tally
+
+- AFE digital: **3.17 mA** typ (OpenROAD RX) [TOOL]
+- phase1l: **7.33 mA** typ (OpenROAD RX-annot.) [TOOL]; LibreLane default
+  **3.61 mA** kept as a lower cross-check until a RX-mode VCD is available.

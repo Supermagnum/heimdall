@@ -1,0 +1,10 @@
+# P3.0c LDO quiescent at I_load = 1 µA, tt/27 °C, Vin=2.7 V [SCH]
+| Rail | I_q (µA) | Basis |
+|---|---:|---|
+| VR_ANA1 | **41.2** | D21 verify core, ib=40 µA [SCH] |
+| VR_LO | **61.9** | accepted params ib=60 µA [SCH] |
+| VR_ANA2 / VR_DIG / VR_PA (each) | ≈ **41** | same class as VR_ANA1 until designed [HAND] |
+
+Sum estimate RX mode (PA idle ≈ same Iq): ANA1+LO+ANA2+DIG+PA ≈ 227 µA [SCH+HAND]
+
+Prior HAND ×3·ib (≈ 180 µA for VR_LO) was pessimistic vs light-load OP.

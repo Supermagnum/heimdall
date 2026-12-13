@@ -1,0 +1,42 @@
+# P3.0c — measured fixed RX-mode currents vs D26 [TOOL/SCH/HAND]
+
+Limit: whole-chip RX ≤ **25 mA** typ `[PROP]`. D7 VHF **11.31** / UHF **10.41** mA `[SCH]`.
+
+## Measured / design-based fixed share (typ VHF)
+
+| Share | I (mA) | Tag | Source |
+|---|---:|---|---|
+| D7 LO+VCO+PLL | **11.31** | [SCH] | summary_lo_current_d7_basis |
+| phase1l (OpenROAD RX-annot.) | **7.33** | [TOOL] | power_phase1l_typ_rx.txt |
+| phase1l (LibreLane default act., cross-check) | 3.61 | [TOOL] | final/metrics.json |
+| AFE digital pll_dig_slow (OpenROAD RX) | **3.17** | [TOOL] | power_pll_dig_slow_typ_rx.txt |
+| LDO Iq sum (5 rails) | **0.23** | [SCH]+[HAND] | summary_p30c_ldo_iq.txt |
+| Bandgap / refs / POR | **0.15** | [HAND] | Phase 5 TBD |
+| I / O | **0.30** | [HAND] | pads TBD |
+| **Fixed sum (RX-annot. phase1l)** | **≈ 22.49** | | |
+| **RX analogue remainder** | **≈ 2.51** | | 25 − 22.49 |
+| Fixed sum (if phase1l = LibreLane 3.61) | ≈ 18.77 | | |
+| Remainder (LibreLane phase1l) | ≈ 6.23 | | |
+
+UHF: replace D7 with 10.41 → remainder ≈ **3.41** mA (RX-annot.) /
+≈ **7.13** mA (LibreLane phase1l).
+
+## D26 options vs remainder
+
+Chain estimate from P3.0 was ≈ **13.5 mA** (LNA 4.5 + mix 3 + TIA 2.5 + ADC 3).
+
+| Remainder basis | Fits proposed 13.5? | What fits without raising 25 mA |
+|---|---|---|
+| **≈ 2.5 mA** (RX-annot. phase1l) | **No** | Nothing close; need **raise ≤25 mA** by ≈ 4–8 mA, or abandon on-chip LNA NF target |
+| **≈ 6.2 mA** (LibreLane phase1l) | **No** | Only a cut chain: e.g. LNA ≤ 3 + mix ≤ 1.5 + TIA ≤ 1 + ADC ≤ 1 (**worse NF** + **cut ADC order**); still no spare |
+
+**Owner choices after this measurement (unchanged set):** raise the 25 mA
+`[PROP]` limit; accept worse NF (cheaper/smaller LNA); cut ADC order.
+Do not borrow D7. Close phase1l with an RX-mode VCD/SAIF before freezing
+the 7.33 vs 3.61 split.
+
+## Die (from P3.0b decision)
+
+Provisional margin **≈ 7.7 %** is the working figure. Re-total as estimates
+are replaced. Compaction or die change **mandatory below 5 %** (replaces
+the 9.5 % trigger).

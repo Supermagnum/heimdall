@@ -58,7 +58,7 @@ Source: [`graphic/graphic.svg`](graphic/graphic.svg), outlines [`graphic/graphic
 
 ## Status
 
-Phase 0–1 digital back end signed off. **Phase 2 accepted 2026-12-13.** **D25–D31** accepted/amended (RX topology; D26 whole-chip current tally; D27 RX ≤ 0.90 mm²). **Next: P3.1** LNA schematic. Live decision log: `decisions.md`. Handoff: `docs/HANDOFF.md`.
+Phase 0–1 digital back end signed off. **Phase 2 accepted 2026-12-13.** **D25–D31** accepted; P3.0c fixed currents measured (RX analogue remainder ≈ 2.5–6.2 mA). **P3.1 held** for owner D26 choice. Live decision log: `decisions.md`. Handoff: `docs/HANDOFF.md`.
 
 Nothing in this repository has been submitted for fabrication.
 
