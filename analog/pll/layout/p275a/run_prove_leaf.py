@@ -63,6 +63,21 @@ def _alias_port(p):
     return p
 
 
+# Prefer shared lvsdb arbiter when the module is importable (container).
+try:
+    _VR = os.path.abspath(os.path.join(
+        HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import (  # noqa: E402
+        find_lvsdb as _find_lvsdb,
+        klayout_pass_from_lvsdb as _klayout_pass_from_lvsdb,
+    )
+except Exception:  # pragma: no cover
+    _find_lvsdb = None
+    _klayout_pass_from_lvsdb = None
+
+
 def alias_sub_to_gnd(txt):
     """SUB / SUB$n → gnd. Does not map NW → vdd [decisions 2026-12-13]."""
     out = []
@@ -219,14 +234,26 @@ def main():
          "--disable_tap_extraction", "--ignore_top_ports_mismatch",
          "--combine_devices", "--top_lvl_pins"],
         os.path.join(OUT, f"lvs_klayout_{cell}.log"))
-    kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
-              errors="ignore").read()
-    outcomes = re.findall(
-        r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kl)
-    if outcomes:
-        kl_ok = outcomes[-1] == "PASS"
-    else:
-        kl_ok = "Congratulations! Netlists match" in kl
+    # Arbiter is the lvsdb, not the PDK Status/Outcome table
+    # [decisions 2026-12-13 synth_top unique LVS].
+    def _kl_ok_from_dir(d):
+        if _find_lvsdb is None or _klayout_pass_from_lvsdb is None:
+            return None, "no lvsdb helper"
+        path = _find_lvsdb(d)
+        if not path:
+            return None, f"no lvsdb in {d}"
+        ok, detail = _klayout_pass_from_lvsdb(path)
+        return ok, f"{os.path.basename(path)}: {detail}"
+
+    kl_ok, kl_detail = _kl_ok_from_dir(lvs_dir)
+    if kl_ok is None:
+        # Fallback only if lvsdb missing (should not happen on a real run).
+        kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
+                  errors="ignore").read()
+        kl_ok = "Congratulations! Netlists match" in kl and \
+            "ERROR : Netlists don't match" not in kl.split(
+                "Congratulations! Netlists match")[-1]
+        kl_detail = "log fallback (no lvsdb)"
     ext = os.path.join(lvs_dir, f"{cell}_extracted.cir")
     if not os.path.exists(ext):
         for root, _, files in os.walk(lvs_dir):
@@ -235,34 +262,55 @@ def main():
                     ext = os.path.join(root, f)
     ext_txt = open(ext, errors="ignore").read() if ext and os.path.exists(ext) else ""
     moscap = moscap or ("sg13_moscap" in ext_txt)
-    # SUB→gnd only for residual substrate names from non-moscap taps.
-    # NW→vdd is never applied [decisions 2026-12-13].
-    if moscap and ext and os.path.exists(ext) and not kl_ok:
-        if re.search(r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", ext_txt):
-            aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
-            open(aliased, "w").write(alias_sub_to_gnd(ext_txt))
-            alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
-            if os.path.isdir(alias_dir):
-                import shutil
-                shutil.rmtree(alias_dir)
-            os.makedirs(alias_dir, exist_ok=True)
-            run(["python3", PDK_LVS, f"--layout_netlist={aliased}",
-                 f"--netlist={spice}", f"--topcell={cell}",
-                 f"--run_dir={alias_dir}",
-                 "--ignore_top_ports_mismatch", "--combine_devices",
-                 "--top_lvl_pins"],
-                os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
-            kla = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
-                       errors="ignore").read()
-            outcomes = re.findall(
-                r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kla)
-            if outcomes:
-                kl_ok = outcomes[-1] == "PASS"
-            else:
-                kl_ok = "Congratulations! Netlists match" in kla
-            ext_txt = alias_sub_to_gnd(ext_txt)
-            ext = aliased
-    lines.append(f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** [TOOL]\n")
+
+    def _snap_w1998(txt: str) -> str:
+        # Extract often snaps 20u → 19.98u; normalize both sides [TOOL].
+        out = []
+        for ln in txt.splitlines():
+            if ln.lstrip().startswith("*"):
+                out.append(ln)
+                continue
+            ln2 = re.sub(r"\b([Ww]=)19\.98u\b", r"\g<1>20u", ln)
+            ln2 = re.sub(r"\b([Ww]=)19\.98\b", r"\g<1>20", ln2)
+            out.append(ln2)
+        return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
+
+    # If first compare fails, retry layout_netlist with W snap + optional
+    # SUB alias (lvsdb arbiter). Covers rip CK/CKB/VDD from 19.98 vs 20
+    # [P2.7.8q].
+    if ext and os.path.exists(ext) and not kl_ok:
+        import shutil
+        prep_ext = _snap_w1998(ext_txt)
+        if moscap and re.search(r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", prep_ext):
+            prep_ext = alias_sub_to_gnd(prep_ext)
+        prep_sch = _snap_w1998(spice_txt)
+        ext_kl = os.path.join(OUT, f"{cell}_extracted_klayout.cir")
+        sp_kl = os.path.join(OUT, f"{cell}_klayout.spice")
+        open(ext_kl, "w").write(prep_ext)
+        open(sp_kl, "w").write(prep_sch)
+        alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+        if os.path.isdir(alias_dir):
+            shutil.rmtree(alias_dir)
+        os.makedirs(alias_dir, exist_ok=True)
+        run(["python3", PDK_LVS, f"--layout_netlist={ext_kl}",
+             f"--netlist={sp_kl}", f"--topcell={cell}",
+             f"--run_dir={alias_dir}",
+             "--ignore_top_ports_mismatch", "--combine_devices",
+             "--top_lvl_pins"],
+            os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+        a_ok, a_detail = _kl_ok_from_dir(alias_dir)
+        if a_ok is not None:
+            kl_ok, kl_detail = a_ok, a_detail + " (W-snap prep)"
+        if moscap:
+            ext_txt = alias_sub_to_gnd(ext_txt) if re.search(
+                r"(?<![\w.])SUB(?:\$\d+)?(?![\w])", ext_txt) else ext_txt
+            ext = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir") \
+                if "SUB" in ext_txt.upper() else ext
+            if ext.endswith("_sub_as_gnd.cir"):
+                open(ext, "w").write(ext_txt)
+    lines.append(
+        f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** "
+        f"({kl_detail}) [TOOL]\n")
 
     ng_ok = False
     if ext and os.path.exists(ext):

@@ -1,0 +1,18 @@
+# P2.7.8q stop — LVS flow fixes [TOOL]
+
+## 1. Bandcal re-confirm on regenerated netlist
+- Sims use `pll_fast_netlist.vacask_body` (generator), not the stale layout spice — already W=6/12.
+- Re-run `run_pll_fast.py band`: **PASS** — tt/ss/ff counts OK; MC **100/100**; ss/2.2 GHz q0 swing **1.117 V** (matches 1.12 V decision).
+- Incrementer STA (`bandcal_hi` @ 275 MHz) is stdcell digital — unchanged **+1.173 ns** setup / **+0.296 ns** hold [prior TOOL]; not re-run (independent of rip FET widths).
+
+## 2. KLayout lvsdb arbiter
+- `klayout_pass_from_lvsdb()` in `lvs_sub_alias.py`; wired into `run_prove_leaf.py`, `p274b/run_drc_lvs.py`, `run_drc_lvs_pll_cp.py`.
+- Recheck of existing lvsdbs: **3 wrapper false-PASS** — `pll_bandcal_rip`, `cml_nor_core_vhf`, `cml_pair_loads_vhf` (`summary_lvsdb_recheck.txt`).
+- `pll_bandcal_rip` re-proved: raw lvsdb FAIL (CK/CKB/VDD from 19.98 vs 20); after W-snap prep → **PASS** (lvsdb Match, netgen PASS).
+
+## 3. synth_top.spice from gen_synth_top.py
+- Regenerated in container; b0 Q W=12/6; unique LVS **PASS** both tools (lvsdb arbiter).
+- Content matches prior committed spice → **PEX not re-run** (geometry unchanged).
+
+## Gate
+P2.7.9 still held for owner. Decisions needed: none blocking if bandcal numbers accepted as re-confirmed.

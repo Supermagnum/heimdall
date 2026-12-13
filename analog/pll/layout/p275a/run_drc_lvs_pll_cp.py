@@ -90,15 +90,28 @@ def main():
          "--disable_tap_extraction", "--ignore_top_ports_mismatch",
          "--combine_devices", "--top_lvl_pins"],
         os.path.join(OUT, f"lvs_klayout_{CELL}.log"))
-    kl = open(os.path.join(OUT, f"lvs_klayout_{CELL}.log"),
-              errors="ignore").read()
-    outcomes = re.findall(
-        r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kl)
-    if outcomes:
-        kl_ok = outcomes[-1] == "PASS"
-    else:
+    # Arbiter is the lvsdb [decisions 2026-12-13].
+    try:
+        _VR = os.path.abspath(os.path.join(
+            HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo"))
+        if _VR not in sys.path:
+            sys.path.insert(0, _VR)
+        from lvs_sub_alias import find_lvsdb, klayout_pass_from_lvsdb
+        db = find_lvsdb(lvs_dir)
+        if db:
+            kl_ok, kl_det = klayout_pass_from_lvsdb(db)
+        else:
+            kl = open(os.path.join(OUT, f"lvs_klayout_{CELL}.log"),
+                      errors="ignore").read()
+            kl_ok = "Congratulations! Netlists match" in kl
+            kl_det = "log fallback"
+    except Exception as e:
+        kl = open(os.path.join(OUT, f"lvs_klayout_{CELL}.log"),
+                  errors="ignore").read()
         kl_ok = "Congratulations! Netlists match" in kl
-    lines.append(f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** [TOOL]\n")
+        kl_det = f"helper error: {e}"
+    lines.append(
+        f"- KLayout LVS → **{'PASS' if kl_ok else 'FAIL'}** ({kl_det}) [TOOL]\n")
 
     ext = os.path.join(lvs_dir, f"{CELL}_extracted.cir")
     if not os.path.exists(ext):

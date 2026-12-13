@@ -38,6 +38,8 @@ sys.path.insert(0, os.path.abspath(os.path.join(
 from lvs_sub_alias import (  # noqa: E402
     alias_sub_to_gnd,
     alias_sub_and_gnd_dig_to_gnd,
+    find_lvsdb,
+    klayout_pass_from_lvsdb,
 )
 
 
@@ -304,15 +306,21 @@ def prove(cell: str) -> dict:
     # No --implicit_nets=SUB* when metal-bulk deck names bulk via M1 text.
     res["klayout_lvs"] = run(
         lvs_cmd, os.path.join(OUT, f"lvs_klayout_{cell}.log"))
-    kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
-              errors="ignore").read()
-    # Prefer the last Outcome line (log can retain older Status rows).
-    outcomes = re.findall(
-        r"Outcome\s+\|\s+Comparison mode:\s+(PASS|FAIL)", kl)
-    if outcomes:
-        res["klayout_pass"] = outcomes[-1] == "PASS"
+    # Arbiter is the lvsdb, not the PDK Status/Outcome table
+    # [decisions 2026-12-13 synth_top unique LVS].
+    db0 = find_lvsdb(lvs_dir)
+    if db0:
+        ok0, det0 = klayout_pass_from_lvsdb(db0)
+        res["klayout_pass"] = ok0
+        res["klayout_lvsdb"] = f"{os.path.basename(db0)}: {det0}"
     else:
-        res["klayout_pass"] = "Congratulations! Netlists match" in kl
+        kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
+                  errors="ignore").read()
+        res["klayout_pass"] = (
+            "Congratulations! Netlists match" in kl and
+            kl.rfind("Congratulations! Netlists match") >
+            kl.rfind("ERROR : Netlists don't match"))
+        res["klayout_lvsdb"] = "log fallback (no lvsdb)"
 
     ext_candidates = [
         os.path.join(lvs_dir, f"{gds_stem}_extracted.cir"),
@@ -376,23 +384,20 @@ def prove(cell: str) -> dict:
                 "--top_lvl_pins",
             ]
             run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
-            kl_a = open(alias_log, errors="ignore").read()
-            kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
-                         errors="ignore").read()
-            # Prefer Status table (cumulative logs can retain old ERROR).
-            blob = kl_al if kl_al.strip() else kl_a
-            st_pass = blob.rfind("| Status           | PASS")
-            st_fail = blob.rfind("| Status           | FAIL")
-            if st_pass >= 0 or st_fail >= 0:
-                res["klayout_pass"] = st_pass > st_fail
+            db_a = find_lvsdb(alias_dir)
+            if db_a:
+                ok_a, det_a = klayout_pass_from_lvsdb(db_a)
+                res["klayout_pass"] = ok_a
+                res["klayout_lvsdb"] = f"{os.path.basename(db_a)}: {det_a}"
             else:
-                last_ok = max(
-                    kl_a.rfind("Congratulations! Netlists match"),
-                    kl_al.rfind("Congratulations! Netlists match"))
-                last_bad = max(
-                    kl_a.rfind("ERROR : Netlists don't match"),
-                    kl_al.rfind("ERROR : Netlists don't match"))
+                kl_a = open(alias_log, errors="ignore").read()
+                kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                             errors="ignore").read()
+                blob = kl_al if kl_al.strip() else kl_a
+                last_ok = blob.rfind("Congratulations! Netlists match")
+                last_bad = blob.rfind("ERROR : Netlists don't match")
                 res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+                res["klayout_lvsdb"] = "alias log fallback (no lvsdb)"
             res["klayout_sub_alias"] = True
 
     if ext and os.path.exists(NETGEN_SETUP):
@@ -454,7 +459,8 @@ def main():
         f"non-density={r.get('drc_non_density_unwaived', r['drc_non_density'])}"
         + (f" (waived SVaricap M1.b={r['drc_svaricap_m1b']})"
            if r.get("drc_svaricap_m1b") else ""),
-        f"- KLayout LVS: **{'PASS' if r['klayout_pass'] else 'FAIL'}**",
+        f"- KLayout LVS: **{'PASS' if r['klayout_pass'] else 'FAIL'}**"
+        + (f" ({r['klayout_lvsdb']})" if r.get("klayout_lvsdb") else ""),
         f"- netgen unique: **{'PASS' if r['netgen_pass'] else 'FAIL'}**",
         f"- extracted: `{r.get('extracted')}`",
         "",

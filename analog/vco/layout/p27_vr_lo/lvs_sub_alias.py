@@ -110,3 +110,63 @@ def alias_sub_and_gnd_dig_to_gnd(txt: str) -> str:
     an equate. Metal-only gnd↔gnd_dig check must pass.
     """
     return _rewrite_subckts(txt, lambda p: _alias_tok(p, dig_gnd=True))
+
+
+def find_lvsdb(run_dir: str) -> str | None:
+    """Newest .lvsdb under run_dir (prefer non-dummy names)."""
+    import os
+    if not run_dir or not os.path.isdir(run_dir):
+        return None
+    cands = []
+    for root, _, files in os.walk(run_dir):
+        for f in files:
+            if f.endswith(".lvsdb"):
+                p = os.path.join(root, f)
+                cands.append((os.path.getmtime(p), p))
+    if not cands:
+        return None
+    cands.sort(reverse=True)
+    # Prefer a cell-named db over the layout_netlist dummy when both exist.
+    for _, p in cands:
+        base = os.path.basename(p).lower()
+        if "dummy" not in base:
+            return p
+    return cands[0][1]
+
+
+def klayout_pass_from_lvsdb(lvsdb_path: str) -> tuple[bool, str]:
+    """KLayout unique-LVS arbiter from the lvsdb [decisions 2026-12-13].
+
+    The PDK run_lvs Status/Outcome table can report PASS while the xref
+    still has circuit NoMatch and hard net Mismatch (cumulative logs /
+    wrapper bug). Gate on the database: circuit Match and zero net
+    Mismatch/NoMatch. MatchWithWarning nets alone do not fail.
+    """
+    import os
+    if not lvsdb_path or not os.path.isfile(lvsdb_path):
+        return False, "no lvsdb"
+    try:
+        import pya
+    except ImportError:
+        return False, "no pya"
+    try:
+        db = pya.LayoutVsSchematic()
+        db.read(lvsdb_path)
+        xref = db.xref()
+        if xref is None:
+            return False, "no xref"
+        cps = list(xref.each_circuit_pair())
+        if not cps:
+            return False, "no circuit pairs"
+        Status = xref.Status
+        cp = cps[0]
+        cstat = cp.status()
+        n_mm = 0
+        for npair in xref.each_net_pair(cp):
+            st = npair.status()
+            if st in (Status.Mismatch, Status.NoMatch):
+                n_mm += 1
+        ok = cstat == Status.Match and n_mm == 0
+        return ok, f"circuit={cstat} net_mismatch={n_mm}"
+    except Exception as e:
+        return False, f"lvsdb read error: {e}"
