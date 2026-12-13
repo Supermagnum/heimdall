@@ -1668,10 +1668,12 @@ ref/frac/IB spurs PASS; wake **128–149 µs ≤ 150** [MODEL]; D7 VHF **11.31 /
 UHF 10.41 mA** typ PASS; PLL ≈ **1.0 mA ≤ 1.8**.
 **Next:** Phase 2 gate (`P2.7.10` / owner review package).
 
-### P2.7.10 — Phase 2 review gate package
-**Inputs:** all summaries, GDS, sch exports, EM, decisions.  
-**Outputs:** `reports/phase2-review/p27-result-review.md` (one-page owner summary + links).  
+### P2.7.10 — Phase 2 review gate package (2026-12-13) — STOP for owner
+**Outputs:** `reports/phase2-review/p27-result-review.md`; xschem SVG/PDF
+re-export LO 37/37, PLL 23/23, VCO 17/17 (`summary_export_xsch_*_p27gate.txt`).
+**Cleared:** `pll_dig_slow` is **real GDS** (`p275a_pll_dig_slow_sta`), not abstract.
 **Pass:** owner accepts Phase 2; unlocks Phases 3–5 topology memos.
+**Thin margins / open items:** see the review package.
 
 ---
 
