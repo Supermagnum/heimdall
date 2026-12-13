@@ -2,6 +2,10 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — synth_top DRC clean; KLayout prep
+- TM1.a / TV1.a fixed (TV1 0.42 µm, TM1 1.70 µm); non-density DRC is SVaricap M1.b only. netgen unique passes (21306 = 21306; 21309 is netgen device combining) [TOOL].
+- KLayout dig prep fixed (X → M, n → µm units). The 7-net KLayout residual in rip is closed before the gate (no device-complete acceptance): same device combining / simplification as the rip leaf run, named-net pinning only for symmetric ambiguity.
+
 ## 2026-12-13 — synth_top shorts cleared
 - gnd | vout | vref came from the nbias / vref M4 escape corridors: nbias moved to pin-x M4, vref to TM1, landing on child M2 only. clr | gate fixed by west-face pin order. All straps on, no device drop; netgen unique passes [GDS / TOOL].
 - Unique-LVS gate for synth_top remains KLayout and netgen both. TM1.a / TV1.a on the new routing fixed now (not deferred to fill); M1.b covered by the SVaricap decision.

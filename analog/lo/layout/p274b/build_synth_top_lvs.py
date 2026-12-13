@@ -125,8 +125,12 @@ def main():
     # Re-apply north-face escapes on the replaced island (fab top already
     # has parent straps landing on these rim pads) [P2.7.8l].
     bb = isl.bbox().to_dtype(ly.dbu)
-    faces = add_island_north_escapes(
-        isl, ly, [bb.left, bb.bottom, bb.right, bb.top])
+    if os.environ.get("SKIP_ESCAPES", "").strip() in ("1", "yes", "true"):
+        faces = {}
+        print("SKIP_ESCAPES=1 — no island face escapes", flush=True)
+    else:
+        faces = add_island_north_escapes(
+            isl, ly, [bb.left, bb.bottom, bb.right, bb.top])
     n_nw = strip_nw_texts(ly)
     print(f"island_face_escapes={faces} stripped_NW_SUB={n_nw}", flush=True)
 

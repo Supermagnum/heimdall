@@ -19,6 +19,9 @@ NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
 DENSITY = {"AFil.g", "AFil.g2", "GFil.g", "M1.j", "M2.j", "M3.j", "M4.j", "M5.j",
            "M1Fil.h", "M2Fil.h", "M3Fil.h", "M4Fil.h", "M5Fil.h",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
+# Top M1.b inside SVaricap — covered by the SVaricap decision
+# [decisions 2026-12-12 dig landing / 2026-12-13 shorts cleared].
+SVARICAP_M1B = {"M1.b"}
 # Residual SUB→gnd only when TEXT-63 remains; Cont+M1 + metal-bulk deck
 # is preferred [decisions 2026-12-13].
 SUB_ALIAS_CELLS = {"lo_div_supply_star", "synth_island", "synth_top"}
@@ -55,6 +58,72 @@ def parse_violated(log_path):
     return set(re.findall(r"'([^']+)'", m.group(1)))
 
 
+def _join_spice_continuations(text: str) -> list[str]:
+    lines: list[str] = []
+    buf = ""
+    for ln in text.splitlines():
+        if ln.startswith("+"):
+            buf += " " + ln[1:].strip()
+            continue
+        if buf:
+            lines.append(buf)
+        buf = ln
+    if buf:
+        lines.append(buf)
+    return lines
+
+
+def for_klayout_synth_top(txt: str) -> str:
+    """Prep synth_top schematic for KLayout --layout_netlist compare [TOOL].
+
+    Dig flatten emits X… sg13_lv_*mos with w/l in nanometres. The spice
+    reader drops those params unless the instance is M-prefix and w/l use
+    micron units — otherwise W/L default to 100 and ~20k dig FETs never
+    match. Also casefold + gnd_dig/SUB alias (same as netgen path).
+    """
+    mos_x = re.compile(
+        r"^(\s*)X(\S+)(\s+.+?\s+)(sg13_(?:lv|hv)_(?:n|p)mos)(\b.*)$",
+        re.I,
+    )
+
+    def n_to_u(val: str) -> str:
+        m = re.fullmatch(r"([0-9.]+)n", val, re.I)
+        if not m:
+            return val
+        return f"{float(m.group(1)) / 1000.0:g}u"
+
+    out: list[str] = []
+    for ln in _join_spice_continuations(txt):
+        if ln.lstrip().startswith("*"):
+            out.append(ln)
+            continue
+        m = mos_x.match(ln)
+        if m:
+            ln = (
+                f"{m.group(1)}M{m.group(2)}{m.group(3)}"
+                f"{m.group(4)}{m.group(5)}"
+            )
+        if re.match(r"^\s*[Mm]\S+", ln) and re.search(
+                r"sg13_(?:lv|hv)_(?:n|p)mos", ln, re.I):
+            ln = re.sub(
+                r"\b([wWlL]=)([0-9.]+n)\b",
+                lambda mm: mm.group(1) + n_to_u(mm.group(2)),
+                ln,
+                flags=re.I,
+            )
+        out.append(ln.lower())
+    body = "\n".join(out) + "\n"
+    return alias_sub_and_gnd_dig_to_gnd(body)
+
+
+def for_klayout_extract(txt: str) -> str:
+    """Casefold + gnd_dig/SUB alias on a KLayout extract [TOOL]."""
+    out = []
+    for ln in _join_spice_continuations(txt):
+        out.append(ln if ln.lstrip().startswith("*") else ln.lower())
+    return alias_sub_and_gnd_dig_to_gnd("\n".join(out) + "\n")
+
+
 def prove(cell: str) -> dict:
     gds = os.path.join(OUT, f"{cell}.gds")  # fab (spiral) — DRC
     # Pin-only inductor LVS GDS when present (synth_island / same as vco_top)
@@ -71,7 +140,13 @@ def prove(cell: str) -> dict:
     ], os.path.join(OUT, f"drc_{cell}.log"))
     res["drc_rules"] = parse_violated(os.path.join(OUT, f"drc_{cell}.log"))
     res["drc_non_density"] = sorted(res["drc_rules"] - DENSITY)
-    res["drc_clean"] = len(res["drc_non_density"]) == 0
+    waived = set()
+    if cell in {"synth_top", "synth_island"}:
+        waived |= (set(res["drc_non_density"]) & SVARICAP_M1B)
+    res["drc_svaricap_m1b"] = sorted(waived)
+    leftover = set(res["drc_non_density"]) - waived
+    res["drc_clean"] = len(leftover) == 0
+    res["drc_non_density_unwaived"] = sorted(leftover)
 
     lvs_dir = os.path.join(OUT, f"lvs_{cell}")
     os.makedirs(lvs_dir, exist_ok=True)
@@ -150,9 +225,25 @@ def prove(cell: str) -> dict:
             os.makedirs(alias_dir, exist_ok=True)
             alias_log = os.path.join(alias_dir, f"{cell}.log")
             open(alias_log, "w").close()
+            # synth_top: vco_top-style spice-reader compare. Dig X→M +
+            # n→u on sch; casefold both sides. Without this, dig FETs
+            # land at W=L=100 and layout after simplify looks ~1.2k
+            # devices vs 21k sch [P2.7.8o].
+            if cell == "synth_top":
+                spice_kl = os.path.join(OUT, f"{cell}_klayout.spice")
+                ext_kl = os.path.join(OUT, f"{cell}_extracted_klayout.cir")
+                open(spice_kl, "w").write(
+                    for_klayout_synth_top(open(spice).read()))
+                open(ext_kl, "w").write(
+                    for_klayout_extract(open(ext).read()))
+                lay_nl, sch_nl = ext_kl, spice_kl
+                res["spice_klayout"] = spice_kl
+                res["extracted_klayout"] = ext_kl
+            else:
+                lay_nl, sch_nl = aliased, spice_alias
             alias_cmd = [
-                "python3", PDK_LVS, f"--layout_netlist={aliased}",
-                f"--netlist={spice_alias}", f"--topcell={cell}",
+                "python3", PDK_LVS, f"--layout_netlist={lay_nl}",
+                f"--netlist={sch_nl}", f"--topcell={cell}",
                 f"--run_dir={alias_dir}",
                 "--ignore_top_ports_mismatch", "--combine_devices",
                 "--top_lvl_pins",
@@ -161,11 +252,20 @@ def prove(cell: str) -> dict:
             kl_a = open(alias_log, errors="ignore").read()
             kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
                          errors="ignore").read()
-            last_ok = max(kl_a.rfind("Congratulations! Netlists match"),
-                          kl_al.rfind("Congratulations! Netlists match"))
-            last_bad = max(kl_a.rfind("ERROR : Netlists don't match"),
-                           kl_al.rfind("ERROR : Netlists don't match"))
-            res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+            # Prefer Status table (cumulative logs can retain old ERROR).
+            blob = kl_al if kl_al.strip() else kl_a
+            st_pass = blob.rfind("| Status           | PASS")
+            st_fail = blob.rfind("| Status           | FAIL")
+            if st_pass >= 0 or st_fail >= 0:
+                res["klayout_pass"] = st_pass > st_fail
+            else:
+                last_ok = max(
+                    kl_a.rfind("Congratulations! Netlists match"),
+                    kl_al.rfind("Congratulations! Netlists match"))
+                last_bad = max(
+                    kl_a.rfind("ERROR : Netlists don't match"),
+                    kl_al.rfind("ERROR : Netlists don't match"))
+                res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
             res["klayout_sub_alias"] = True
 
     if ext and os.path.exists(NETGEN_SETUP):
@@ -224,7 +324,9 @@ def main():
     lines = [
         f"# P2.7.4b DRC/LVS — {cell}\n",
         f"- DRC clean ({dens}): **{'PASS' if r['drc_clean'] else 'FAIL'}** "
-        f"non-density={r['drc_non_density']}",
+        f"non-density={r.get('drc_non_density_unwaived', r['drc_non_density'])}"
+        + (f" (waived SVaricap M1.b={r['drc_svaricap_m1b']})"
+           if r.get("drc_svaricap_m1b") else ""),
         f"- KLayout LVS: **{'PASS' if r['klayout_pass'] else 'FAIL'}**",
         f"- netgen unique: **{'PASS' if r['netgen_pass'] else 'FAIL'}**",
         f"- extracted: `{r.get('extracted')}`",

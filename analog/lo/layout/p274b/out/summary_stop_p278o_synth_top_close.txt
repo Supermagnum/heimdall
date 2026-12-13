@@ -1,0 +1,44 @@
+# P2.7.8o — synth_top close — STOP (2026-12-13)
+
+## Done
+
+| item | result | tag |
+|---|---|---|
+| Decision “synth_top shorts cleared” | recorded in decisions.md | [HAND] |
+| Commit P2.7.8n | `eb2f2b2` | [GIT] |
+| TM1.a / TV1.a | TopVia1 0.42 µm + TM1 pads 1.70 µm on M2→TM1 stacks; fresh DRC non-density only `M1.b` (SVaricap-waived) | [GDS/DS] |
+| 21309 vs 21306 | netgen combine_devices (21309→21306 both sides); not a short | [TOOL] |
+| KLayout root cause | dig X→M + n→µm prep; without it sch dig FETs read as W=L=100 and compare collapses | [TOOL] |
+| KLayout prep wired | `for_klayout_synth_top` / `--layout_netlist` path in `run_drc_lvs.py` | [TOOL] |
+| netgen unique | **PASS** (21306 = 21306) | [TOOL] |
+
+## KLayout after prep (best)
+
+| metric | value |
+|---|---|
+| devices matched | **21309 = 21309** |
+| nets Match / Warn / Mismatch | 10731 / 51 / **7** |
+| Status | **FAIL** (7 nets) |
+
+Remaining mismatches: `RIP.CK`, `RIP.CKB`, `RIP.NB0_B`, `RIP.NB0_X3`, and named `GND` / `VDD` / `Q0`. Attachment multisets differ by finger W (layout 6.0 vs sch 3.0 on rip FETs; 19.98 vs 20.0 snap) and RHIGH_1↔RHIGH_2 — device-level match tolerates this; named-net check does not. Leaf `pll_bandcal_rip` KLayout+netgen already PASS.
+
+## Failures (open)
+
+1. **KLayout unique FAIL** — 7 net residuals after dig prep; all devices match.
+2. Full PEX after unique LVS — blocked until KLayout PASS (decision 2026-12-13). Prior Magic PEX from 8n exists but is not the gate re-run.
+
+## Decisions needed
+
+1. Treat the 7-net KLayout residual as a **TOOL** finger/`m`/`ng` compare issue (continue 8o/8p to fold rip widths or relax named-net check), or accept **netgen unique + KLayout device-complete** for this cell?
+2. Commit P2.7.8o (`build_synth_top` TM1/TV1 + `run_drc_lvs` KLayout prep + summaries) — push?
+
+## Found, not done
+
+- KLayout 7-net close (rip finger W / RHIGH terminal orientation).
+- Gate PEX re-run after KLayout PASS.
+- PNG/SVG render of final synth_top if required for repo contents.
+- `spec/phase2-plan.md` §3 next-line after owner accepts 8o.
+
+## Next run
+
+**P2.7.9** (held) until unique LVS (KLayout+netgen) and gate PEX close — or **P2.7.8p** if owner wants the 7-net KLayout residual fixed first.

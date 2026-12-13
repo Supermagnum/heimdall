@@ -53,6 +53,8 @@ DIG_GAP = 20.0
 CUSTOM_GAP = 20.0
 PLL_ORIGIN_X = 200.000
 ROUTE_HW = 0.30  # M2/M3 half-width (matches pll_analog_top parent)
+# TopMetal1: TM1.a min width 1.64 µm; TV1.a = 0.42; TV1.d enclosure 0.42 [DS].
+TM1_HW = 0.85  # → 1.70 µm tracks/pads
 
 
 def um(x):
@@ -407,14 +409,35 @@ def via_stack_m2_to_m4(cell, ly, x, y, pad=0.30):
 
 
 def via_stack_m2_to_tm1(cell, ly, x, y, pad=0.30):
-    """Via2..TopVia1 stack M2→TM1 (over M4 island spines)."""
-    hw = 0.095
-    for Lvia in (29, 49, 66, 125):
+    """Via2..TopVia1 stack M2→TM1 (over M4 island spines).
+
+    Via2–Via4: 0.19 µm (Vn.a). TopVia1: 0.42 µm (TV1.a). M5/TM1 pads
+    1.70 µm so TM1.a and TV1.d (0.42 µm enclosure) pass [P2.7.8o].
+    """
+    hw_vn = 0.095
+    hw_tv1 = 0.21
+    for Lvia in (29, 49, 66):
         cell.shapes(ly.layer(Lvia, 0)).insert(
-            pya.DBox(x - hw, y - hw, x + hw, y + hw))
-    for Lmet in (10, 30, 50, 67, 126):
+            pya.DBox(x - hw_vn, y - hw_vn, x + hw_vn, y + hw_vn))
+    cell.shapes(ly.layer(125, 0)).insert(
+        pya.DBox(x - hw_tv1, y - hw_tv1, x + hw_tv1, y + hw_tv1))
+    for Lmet in (10, 30, 50):
         cell.shapes(ly.layer(Lmet, 0)).insert(
             pya.DBox(x - pad, y - pad, x + pad, y + pad))
+    for Lmet in (67, 126):
+        cell.shapes(ly.layer(Lmet, 0)).insert(
+            pya.DBox(x - TM1_HW, y - TM1_HW, x + TM1_HW, y + TM1_HW))
+
+
+def stroke_tm1(cell, ly, pts, hw=TM1_HW):
+    """Orthogonal TM1 polyline with W×W vertex caps (avoids TM1.a at L-corners)."""
+    tm1 = ly.layer(126, 0)
+    for a, b in zip(pts, pts[1:]):
+        cell.shapes(tm1).insert(pya.DBox(
+            min(a[0], b[0]) - hw, min(a[1], b[1]) - hw,
+            max(a[0], b[0]) + hw, max(a[1], b[1]) + hw))
+    for x, y in pts:
+        cell.shapes(tm1).insert(pya.DBox(x - hw, y - hw, x + hw, y + hw))
 
 
 def collect_child_pin_abs(top, ly, cell_name, pin_name):
@@ -466,16 +489,15 @@ def add_island_north_escapes(isl_cell, ly, isl_bb):
             continue
         if metal == "TM1":
             via_stack_m2_to_tm1(isl_cell, ly, px, py)
-            run_l = ly.layer(126, 0)
             via_stack_m2_to_tm1(isl_cell, ly, ex, face_y)
+            stroke_tm1(isl_cell, ly, [(px, py), (ex, py), (ex, face_y)])
         else:
             via_stack_m2_to_m4(isl_cell, ly, px, py)
-            run_l = ly.layer(50, 0)
             via_stack_m2_to_m4(isl_cell, ly, ex, face_y)
-        isl_cell.shapes(run_l).insert(
-            pya.DBox(min(px, ex) - hw, py - hw, max(px, ex) + hw, py + hw))
-        isl_cell.shapes(run_l).insert(
-            pya.DBox(ex - hw, py - hw, ex + hw, face_y + hw))
+            isl_cell.shapes(ly.layer(50, 0)).insert(
+                pya.DBox(min(px, ex) - hw, py - hw, max(px, ex) + hw, py + hw))
+            isl_cell.shapes(ly.layer(50, 0)).insert(
+                pya.DBox(ex - hw, py - hw, ex + hw, face_y + hw))
         isl_cell.shapes(ly.layer(10, 0)).insert(
             pya.DBox(ex - 0.40, face_y - 0.40, ex + 0.40, rim_y))
         isl_cell.shapes(ly.layer(10, 25)).insert(
@@ -585,12 +607,7 @@ def route_true_straps(top, ly, dig_bb, isl_cid, isl_bb, island_faces,
         if net == "vref":
             via_stack_m2_to_tm1(top, ly, fx, gap_y)
             via_stack_m2_to_tm1(top, ly, cx, py)
-            top.shapes(ly.layer(126, 0)).insert(pya.DBox(
-                min(fx, cx) - ROUTE_HW, gap_y - ROUTE_HW,
-                max(fx, cx) + ROUTE_HW, gap_y + ROUTE_HW))
-            top.shapes(ly.layer(126, 0)).insert(pya.DBox(
-                cx - ROUTE_HW, min(gap_y, py) - ROUTE_HW,
-                cx + ROUTE_HW, max(gap_y, py) + ROUTE_HW))
+            stroke_tm1(top, ly, [(fx, gap_y), (cx, gap_y), (cx, py)])
         else:
             route_orth(top, ly, "Metal2", [(fx, gap_y), (cx, gap_y)])
             via2(top, ly, cx, gap_y)
