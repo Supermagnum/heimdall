@@ -1,9 +1,11 @@
 # RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.1 LNA** first schematic in
-`analog/rx/sch/` (`summary_p31_lna.txt`): NF PASS, S11 / IIP3 / ff Id
-open. Next: fix S11 match (or owner decision) then P3.2 mixer. Numbers
-are hand estimates `[HAND]` unless marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.1** not accepted; **P3.1b**
+match pass in `analog/rx/sch/` (`summary_p31b_lna.txt`): S11 / NF / Id /
+IIP3 PASS at tt/27 both bands [SCH]; gain and attenuator steps short of
+D30; band-edge S11 and some ss corners open. **Next: owner accept or
+P3.1c**, then P3.2 mixer. Numbers are hand estimates `[HAND]` unless
+marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -221,10 +223,12 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 ## 6. Next steps
 
-1. ~~D25–D31 / P3.0c / P3.0d~~ — done. ~~P3.1 first sch~~ — done with
-   open S11 / IIP3 / ff Id (see `analog/rx/sch/out/summary_p31_lna.txt`).
-2. **Owner:** accept P3.1 with open items, or require S11 < −10 before
-   P3.2; decide on-chip vs board attenuator for gain steps.
+1. ~~D25–D31 / P3.0c / P3.0d~~ — done. ~~P3.1 first sch~~ — not
+   accepted. ~~P3.1b~~ — S11/NF/Id/IIP3 at centres tt/27 PASS
+   (`summary_p31b_lna.txt`); open: S21 vs 18–22 dB, attenuator steps,
+   band-edge S11, ss corner S11/NF.
+2. **Owner:** accept P3.1b with opens, or require P3.1c (gain /
+   attenuator / edges) before P3.2.
 3. **P3.2** mixer/HR3 → P3.3 TIA/ADC.
 4. Digital gating deferred to the next digital revision.
 

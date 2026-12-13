@@ -1,8 +1,9 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.1 LNA** first sch/sim in `analog/rx/sch/` (NF PASS; S11 /
-IIP3 / ff Id open). **Next: P3.2 mixer** after owner call on S11.
+accepted. **P3.1** not accepted; **P3.1b** S11/NF/Id/IIP3 PASS at
+tt/27 centres (`analog/rx/sch/out/summary_p31b_lna.txt`); gain /
+attenuator / edges open. **Next: owner on P3.1b**, then P3.2 mixer.
 D1–D31 in `decisions.md`.
 
 ---
