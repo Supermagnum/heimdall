@@ -113,68 +113,25 @@ N 1120 30 1120 30 {lab=vss}
 C {devices/lab_pin.sym} 1120 30 0 0 {name=p23 sig_type=std_logic lab=vss}
 N 1120 0 1120 0 {lab=vss}
 C {devices/lab_pin.sym} 1120 0 0 0 {name=p24 sig_type=std_logic lab=vss}
-C {sg13g2_pr/sg13_lv_pmos.sym} 0 120 0 0 {name=d20p
-w=4u
-l=0.13u
-ng=2
-m=1
-model=sg13_lv_pmos
-spiceprefix=X
-}
-N 20 150 20 150 {lab=loc0}
-C {devices/lab_pin.sym} 20 150 0 0 {name=p25 sig_type=std_logic lab=loc0}
-N -20 120 -20 120 {lab=mid0}
-C {devices/lab_pin.sym} -20 120 0 1 {name=p26 sig_type=std_logic lab=mid0}
-N 20 90 20 90 {lab=vdd}
-C {devices/lab_pin.sym} 20 90 0 0 {name=p27 sig_type=std_logic lab=vdd}
-N 20 120 20 120 {lab=vdd}
-C {devices/lab_pin.sym} 20 120 0 0 {name=p28 sig_type=std_logic lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 220 120 0 0 {name=d20n
-w=2u
-l=0.13u
-ng=2
-m=1
-model=sg13_lv_nmos
-spiceprefix=X
-}
-N 240 90 240 90 {lab=loc0}
-C {devices/lab_pin.sym} 240 90 0 0 {name=p29 sig_type=std_logic lab=loc0}
-N 200 120 200 120 {lab=mid0}
-C {devices/lab_pin.sym} 200 120 0 1 {name=p30 sig_type=std_logic lab=mid0}
-N 240 150 240 150 {lab=vss}
-C {devices/lab_pin.sym} 240 150 0 0 {name=p31 sig_type=std_logic lab=vss}
-N 240 120 240 120 {lab=vss}
-C {devices/lab_pin.sym} 240 120 0 0 {name=p32 sig_type=std_logic lab=vss}
-C {devices/capa.sym} 440 120 0 0 {name=cif_ip
+C {devices/capa.sym} 0 120 0 0 {name=cif_ip
 value=5p
 m=1
 footprint=1206
 device=capacitor
 sim_device=capacitor
 }
-N 440 90 440 90 {lab=mix_ip}
-C {devices/lab_pin.sym} 440 90 0 0 {name=p33 sig_type=std_logic lab=mix_ip}
-N 440 150 440 150 {lab=if_i}
-C {devices/lab_pin.sym} 440 150 0 0 {name=p34 sig_type=std_logic lab=if_i}
-C {devices/res.sym} 660 120 0 0 {name=rtia_i
+N 0 90 0 90 {lab=mix_ip}
+C {devices/lab_pin.sym} 0 90 0 0 {name=p25 sig_type=std_logic lab=mix_ip}
+N 0 150 0 150 {lab=if_i}
+C {devices/lab_pin.sym} 0 150 0 0 {name=p26 sig_type=std_logic lab=if_i}
+C {devices/res.sym} 220 120 0 0 {name=rtia_i
 value=2k
 m=1
 footprint=1206
 device=resistor
 sim_device=resistor
 }
-N 660 90 660 90 {lab=if_i}
-C {devices/lab_pin.sym} 660 90 0 0 {name=p35 sig_type=std_logic lab=if_i}
-N 660 150 660 150 {lab=vss}
-C {devices/lab_pin.sym} 660 150 0 0 {name=p36 sig_type=std_logic lab=vss}
-C {devices/capa.sym} 880 120 0 0 {name=ctia_i
-value=0.5p
-m=1
-footprint=1206
-device=capacitor
-sim_device=capacitor
-}
-N 880 90 880 90 {lab=if_i}
-C {devices/lab_pin.sym} 880 90 0 0 {name=p37 sig_type=std_logic lab=if_i}
-N 880 150 880 150 {lab=vss}
-C {devices/lab_pin.sym} 880 150 0 0 {name=p38 sig_type=std_logic lab=vss}
+N 220 90 220 90 {lab=if_i}
+C {devices/lab_pin.sym} 220 90 0 0 {name=p27 sig_type=std_logic lab=if_i}
+N 220 150 220 150 {lab=vss}
+C {devices/lab_pin.sym} 220 150 0 0 {name=p28 sig_type=std_logic lab=vss}

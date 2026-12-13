@@ -20,6 +20,10 @@ subckt rx_mixer_uhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3)
   s2 (rf loc2 mix_in vss) sg13_lv_nmos w=20u l=0.13u ng=4
   s1 (rf loc1 mix_qp vss) sg13_lv_nmos w=20u l=0.13u ng=4
   s3 (rf loc3 mix_qn vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  cbb_ip (mix_ip vss) capacitor c=5p
+  cbb_in (mix_in vss) capacitor c=5p
+  cbb_qp (mix_qp vss) capacitor c=5p
+  cbb_qn (mix_qn vss) capacitor c=5p
   cif_ip (mix_ip if_i) capacitor c=5p
   cif_in (mix_in if_ib) capacitor c=5p
   cif_qp (mix_qp if_q) capacitor c=5p
@@ -28,8 +32,8 @@ subckt rx_mixer_uhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3)
   rtia_ib (if_ib vss) resistor r=2k
   rtia_q (if_q vss) resistor r=2k
   rtia_qb (if_qb vss) resistor r=2k
-  ctia_i (if_i vss) capacitor c=0.5p
-  ctia_ib (if_ib vss) capacitor c=0.5p
-  ctia_q (if_q vss) capacitor c=0.5p
-  ctia_qb (if_qb vss) capacitor c=0.5p
+  ctia_i (if_i vss) capacitor c=1p
+  ctia_ib (if_ib vss) capacitor c=1p
+  ctia_q (if_q vss) capacitor c=1p
+  ctia_qb (if_qb vss) capacitor c=1p
 ends

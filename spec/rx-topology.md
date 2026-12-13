@@ -1,12 +1,12 @@
 # RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2)
 
-Status: **D25–D31 / P3.0d accepted.** Coverage rule recorded
-(2026-12-13 P3.1d). **P3.2** mixer + LNA chain (`summary_p32_mixer.txt`):
-VHF 8-phase HR / UHF 4-phase 25 % schematics; board match recentred per
-centre. Gates tt/27 [SCH]: UHF coverage PASS (≥45 MHz); VHF coverage MISS
-only at 130 MHz (12.6 vs 15); chip NF PASS; gain steps PASS; IIP3 PASS;
-Id PASS; **HR3 MC min ≈ 17 dB vs ≥ 40 MISS**. Numbers are hand estimates
-`[HAND]` unless marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** Coverage rule + P3.2 recorded
+(2026-12-13). **P3.2b** (`summary_p32b_hr3.txt`): VHF HR redesigned for
+50 % `lo_vhf_top` LO with BB R weights 1:√2:1. Cause: switch-W ~15 dB;
+BB-R ~27 dB; PEX loads similar. **HR3 MC min 26.8 dB vs ≥40 MISS** (floor,
+not φ mismatch). VHF ≥9 % centre: 146 PASS; 130/175 short. Chip NF / steps /
+IIP3 / Id PASS. Next: AND 12.5 % + virtual-ground TIA or gm slices. Numbers
+are hand estimates `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -224,11 +224,11 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 ## 6. Next steps
 
-1. ~~D25–D31 / P3.0c / P3.0d / P3.1–P3.1d / coverage rule~~.
-2. ~~P3.2 schematics + chain sims~~ — see `summary_p32_mixer.txt`. Open:
-   HR3 ≥ 40 dB (got ≈ 17 dB MC min); VHF 130 MHz window 12.6 vs 15 MHz.
-3. **Owner decisions** on HR3 topology / LO duty and 130 MHz window, then
-   **P3.3** TIA/ADC.
+1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
+2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`. Open: HR3 ≥40
+   (got 26.8 dB MC min); VHF 9 % windows at 130/175 MHz.
+3. **Owner:** AND+VG TIA vs gm slices for HR3, then **P3.3** TIA/ADC
+   (virtual-ground TIA also closes the HR weight path).
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

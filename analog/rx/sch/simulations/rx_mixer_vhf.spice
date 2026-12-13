@@ -15,16 +15,17 @@
 *.iopin lo5
 *.iopin lo6
 *.iopin lo7
-Xsu0 rf loc0 mix_ip vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
-Xsh1 rf loc1 mix_ip vss sg13_lv_nmos w=14u l=0.13u ng=4 m=1 mm_ok=1
-Xsu4 rf loc4 mix_in vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
-Xsu2 rf loc2 mix_qp vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+Xi0p rf loc0 bb_i0p vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+Xi45p rf loc1 bb_i45p vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+Xi90p rf loc2 bb_i90p vss sg13_lv_nmos w=20u l=0.13u ng=4 m=1 mm_ok=1
+r_i0p bb_i0p if_i 500
+r_i45p bb_i45p if_i 354
+r_i90p bb_i90p if_i 500
 Xd10p mid0 lo0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1 mm_ok=1
 Xd10n mid0 lo0 vss vss sg13_lv_nmos w=2u l=0.13u ng=1 m=1 mm_ok=1
 Xd20p loc0 mid0 vdd vdd sg13_lv_pmos w=4u l=0.13u ng=2 m=1 mm_ok=1
 Xd20n loc0 mid0 vss vss sg13_lv_nmos w=2u l=0.13u ng=2 m=1 mm_ok=1
-cif_ip mix_ip if_i 5p
 rtia_i if_i vss 2k
-ctia_i if_i vss 0.5p
+ctia_i if_i vss 1p
 **.ends
 .end

@@ -1,0 +1,277 @@
+# P3.2b VHF HR3 (50 % LO, BB 1:√2:1) [SCH]
+
+φ_σ=0.328°; VHF window ≥ 9 % of centre.
+
+## Cause check — P3.2 mixer assumptions [SCH]
+
+| Case | LO | Weights | HR3 dB |
+|---|---|---|---:|
+| (a) old SW-W | ideal 50 % 8-ph | switch W cos | 14.6 |
+| (a′) old SW-W | ideal 12.5 % | switch W cos | 16.0 |
+| (c) equal SW | ideal 50 % | BB R 1:√2:1 | 26.7 |
+| (b) P3.2b cell | 50 % + PEX C/R [PEX-RC] | BB R 1:√2:1 | 27.9 |
+
+Note: full lo_vhf_top PEX transistor netlist not inlined (ngspice format / size); phase loads from pex_lumped_lo_vhf_top.json [PEX-RC].
+
+## Redesign options [HAND]
+
+| Option | Idea | I add | Area | Built |
+|---|---|---:|---:|---|
+| **A (built)** | Equal SW + BB R 1:√2:1 into TIA | ~0.3 mA drivers | ~0.04 mm² | yes |
+| B | LNA gm slices 1:√2:1 | ~1.5–2 mA | ~0.06 mm² | no |
+
+## VHF HR3/HR5 MC — P3.2b mixer, 50 % LO + PEX loads [SCH]
+
+| Sample | Δφ_rms ° | HR3 | HR5 |
+|---:|---:|---:|---:|
+| 0 | 0.317 | 27.2 | 28.5 |
+| 1 | 0.232 | 27.3 | 30.6 |
+| 2 | 0.226 | 27.6 | 28.6 |
+| 3 | 0.257 | 26.8 | 29.4 |
+| 4 | 0.241 | 28.1 | 29.2 |
+
+HR3 MC: min 26.8 / median 27.3 vs ≥ 40.0 → MISS
+HR5 MC: min 28.5 / median 29.2 (report only)
+
+## LNA coverage — VHF ≥9 % of centre, UHF ≥45 MHz [SCH]
+
+| Centre | Band | win | need | S11 | NF | Av | gate |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 130 | vhf | 11.5 | 11.7 | -18.64 | 1.59 | 19.73 | MISS |
+| 146 | vhf | 14.7 | 13.1 | -17.29 | 1.57 | 19.00 | PASS |
+| 175 | vhf | 13.2 | 15.8 | -11.71 | 1.37 | 17.47 | MISS |
+| 400 | uhf | 63.0 | 45.0 | -15.37 | 1.72 | 10.85 | PASS |
+| 435 | uhf | 63.0 | 45.0 | -13.91 | 1.93 | 9.98 | PASS |
+| 480 | uhf | 63.0 | 45.0 | -12.79 | 2.21 | 8.97 | PASS |
+
+## Chain NF / Av tt/27 [SCH + HAND Friis]
+
+| Band | f | Id | Av | NF_lna | chipNF |
+|---|---:|---:|---:|---:|---:|
+| vhf | 146 | 3.360 | 19.00 | 1.57 | 1.77 |
+| uhf | 435 | 3.360 | 9.98 | 1.93 | 3.21 |
+
+PSS/pnoise not available in vacask here — Friis NF_rest=8 dB [HAND] retained; conversion gain via transient listed as Found, not done if not run.
+
+## Conversion gain (LNA+mixer transient) tt/27 [SCH]
+
+| Band | f_LO | Av_if≈ (diff FFT) |
+|---|---:|---:|
+| vhf | 146 | FFT_amp=799 (unnorm) |
+
+## Gain steps @ 146 MHz into mixer load [SCH]
+
+| Code | Δ | target |
+|---:|---:|---:|
+| −0 | 0.00 | 0.0 |
+| −6 | -5.15 | -6.0 |
+| −12 | -12.18 | -12.0 |
+| −24 | -23.45 | -24.0 |
+Steps ±1.5 dB: PASS
+
+## IIP3 transient tt/27 [SCH]
+
+| Band | f1/f2 | Pin | IIP3 |
+|---|---|---:|---:|
+| vhf | 146/147 | -26.0 | -15.0 |
+| uhf | 435/436 | -26.0 | -7.6 |
+
+## Current corners LNA+mixer drivers [SCH]
+
+| Corner | T | Band | Id |
+|---|---:|---|---:|
+| tt | 27 | vhf | nan |
+| tt | 27 | uhf | nan |
+| tt | -40 | vhf | nan |
+| tt | -40 | uhf | nan |
+| tt | 85 | vhf | nan |
+| tt | 85 | uhf | nan |
+| ss | 27 | vhf | nan |
+| ss | 27 | uhf | nan |
+| ss | 85 | vhf | nan |
+| ss | 85 | uhf | nan |
+| ff | 27 | vhf | nan |
+| ff | 27 | uhf | nan |
+| ff | 85 | vhf | nan |
+| ff | 85 | uhf | nan |
+
+## Gate [SCH]
+
+| Check | Limit | Result |
+|---|---|---|
+| Coverage VHF≥9%/UHF≥45 | — | MISS |
+| Chip NF | ≤4.0 | VHF 1.77 / UHF 3.21 → PASS |
+| Gain steps | ±1.5 dB | PASS |
+| IIP3 | ≥-20.0 | PASS |
+| HR3 MC min | ≥40.0 | 26.8 → MISS |
+| HR5 MC min | report | 28.5 |
+| Id | LNA≤4.5 | max 0.000 () |
+
+RESULT: open gates remain — see table.
+
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -lc 
+python3 -u - <<PY
+import run_p32b_hr3 as R
+# fix Id corners only + append to summary
+print("## Current corners LNA+mixer drivers (re-run) [SCH]\n")
+print("| Corner | T | Band | Id |")
+print("|---|---:|---|---:|")
+max_id=(0.0,"")
+for cname,msec,vdd,temp in R.CORNERS:
+  for band,f0 in (("vhf",146e6),("uhf",435e6)):
+    nlo=8 if band=="vhf" else 4
+    lo_ports=" ".join(f"lo{i}" for i in range(nlo))
+    lo_dc="\n".join(f"lo{i} (lo{i} 0) vsource dc={1.2 if i%2==0 else 0}" for i in range(nlo))
+    mix=R.INC_VHF if band=="vhf" else R.INC_UHF
+    text=f"""parameters title="id"
+include "sg13g2_vacask_common.lib"
+include "cornerMOSlv.lib" section={msec}
+include "cornerCAP.lib" section=cap_typ
+load "resistor.osdi"
+load "capacitor.osdi"
+load "inductor.osdi"
+model resistor resistor
+model capacitor capacitor
+model inductor inductor
+model vsource vsource
+model isource isource
+ground 0
+include "{R.INC_LNA}"
+include "{mix}"
+vdd (vr_ana2 0) vsource dc={vdd}
+i_ref_src (vr_ana2 iref) isource dc={R.IREF}
+vc (vcas 0) vsource dc=0.95
+vg0 (g0 0) vsource dc=0
+vg1 (g1 0) vsource dc=0
+"""+lo_dc+f"""
+xlna (rf_in rf_out vr_ana2 iref vcas g0 g1) rx_lna
+rfin_dc (rf_in 0) resistor r=1Meg
+xmix (rf_out if_i if_ib if_q if_qb vr_ana2 0 {lo_ports}) rx_mixer_{band}
+control
+  abort always
+  options temp={temp} reltol=1e-6 rawfile="binary" strictsave=1
+  save i(vdd)
+  analysis op1 op
+endc
+"""
+    try:
+      R.run_vacask(f"id_{cname}_{temp}_{band}", text)
+      idm=abs(R.rval(R.raw("op1"),"vdd:flow(br)"))*1e3
+    except Exception as e:
+      idm=float("nan"); print("fail",e)
+    print(f"| {cname} | {temp} | {band} | {idm:.3f} |")
+    if idm==idm and idm>max_id[0]: max_id=(idm,f"{cname}/{temp}/{band}")
+print(f"\nmax Id {max_id[0]:.3f} ({max_id[1]})")
+# coverage check 130 and 175 with denser tune
+for f0 in (130e6,175e6):
+  need=0.09*f0/1e6
+  m,win,s11,nf,av=R.tune_match(f0,"vhf",need)
+  print(f"retune {f0/1e6:.0f}: win={win:.1f} need={need:.1f} S11={s11:.2f} NF={nf:.2f} -> {PASS if win>=need else MISS}")
+PY
+'
+## Current corners LNA+mixer drivers (re-run) [SCH]
+
+| Corner | T | Band | Id |
+|---|---:|---|---:|
+| tt | 27 | vhf | 3.360 |
+| tt | 27 | uhf | 3.360 |
+| tt | -40 | vhf | 3.354 |
+| tt | -40 | uhf | 3.354 |
+| tt | 85 | vhf | 3.361 |
+| tt | 85 | uhf | 3.361 |
+| ss | 27 | vhf | 3.144 |
+| ss | 27 | uhf | 3.144 |
+| ss | 85 | vhf | 3.131 |
+| ss | 85 | uhf | 3.131 |
+| ff | 27 | vhf | 3.586 |
+| ff | 27 | uhf | 3.586 |
+| ff | 85 | vhf | 3.600 |
+| ff | 85 | uhf | 3.599 |
+
+max Id 3.600 (ff/85/vhf)
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -lc python3 -u - <<'PY'
+import run_p32b_hr3 as R
+print('## Current corners LNA+mixer drivers (re-run) [SCH]')
+print()
+print('| Corner | T | Band | Id |')
+print('|---|---:|---|---:|')
+max_id=(0.0,'')
+for cname,msec,vdd,temp in R.CORNERS:
+  for band in ('vhf','uhf'):
+    nlo=8 if band=='vhf' else 4
+    lo_ports=' '.join(f'lo{i}' for i in range(nlo))
+    lo_dc='\n'.join(f'lo{i} (lo{i} 0) vsource dc={1.2 if i%2==0 else 0}' for i in range(nlo))
+    mix=R.INC_VHF if band=='vhf' else R.INC_UHF
+    text=f'''parameters title="id"
+include "sg13g2_vacask_common.lib"
+include "cornerMOSlv.lib" section={msec}
+include "cornerCAP.lib" section=cap_typ
+load "resistor.osdi"
+load "capacitor.osdi"
+load "inductor.osdi"
+model resistor resistor
+model capacitor capacitor
+model inductor inductor
+model vsource vsource
+model isource isource
+ground 0
+include "{R.INC_LNA}"
+include "{mix}"
+vdd (vr_ana2 0) vsource dc={vdd}
+i_ref_src (vr_ana2 iref) isource dc={R.IREF}
+vc (vcas 0) vsource dc=0.95
+vg0 (g0 0) vsource dc=0
+vg1 (g1 0) vsource dc=0
+'''+lo_dc+f'''
+xlna (rf_in rf_out vr_ana2 iref vcas g0 g1) rx_lna
+rfin_dc (rf_in 0) resistor r=1Meg
+xmix (rf_out if_i if_ib if_q if_qb vr_ana2 0 {lo_ports}) rx_mixer_{band}
+control
+  abort always
+  options temp={temp} reltol=1e-6 rawfile="binary" strictsave=1
+  save i(vdd)
+  analysis op1 op
+endc
+'''
+    R.run_vacask(f'id_{cname}_{temp}_{band}', text)
+    idm=abs(R.rval(R.raw('op1'),'vdd:flow(br)'))*1e3
+    print(f'| {cname} | {temp} | {band} | {idm:.3f} |')
+    if idm>max_id[0]: max_id=(idm,f'{cname}/{temp}/{band}')
+print()
+print(f'max Id {max_id[0]:.3f} ({max_id[1]})')
+for f0 in (130e6,175e6):
+  need=0.09*f0/1e6
+  m,win,s11,nf,av=R.tune_match(f0,'vhf',need)
+  gate='PASS' if win+1e-6>=need else 'MISS'
+  print(f'retune {f0/1e6:.0f}: win={win:.1f} need={need:.1f} -> {gate}')
+PY'
+## Current corners LNA+mixer drivers (re-run) [SCH]
+
+| Corner | T | Band | Id |
+|---|---:|---|---:|
+| tt | 27 | vhf | 3.360 |
+| tt | 27 | uhf | 3.360 |
+| tt | -40 | vhf | 3.354 |
+| tt | -40 | uhf | 3.354 |
+| tt | 85 | vhf | 3.361 |
+| tt | 85 | uhf | 3.361 |
+| ss | 27 | vhf | 3.144 |
+| ss | 27 | uhf | 3.144 |
+| ss | 85 | vhf | 3.131 |
+| ss | 85 | uhf | 3.131 |
+| ff | 27 | vhf | 3.586 |
+| ff | 27 | uhf | 3.586 |
+| ff | 85 | vhf | 3.600 |
+| ff | 85 | uhf | 3.599 |
+
+max Id 3.600 (ff/85/vhf)
+retune 130: win=11.5 need=11.7 -> MISS
+retune 175: win=13.2 need=15.8 -> MISS

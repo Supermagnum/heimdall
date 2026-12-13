@@ -1,4 +1,4 @@
-// rx_mixer_vhf P3.2 — 8-phase HR passive [D29]
+// rx_mixer_vhf P3.2b — 50% LO three-path BB R 1:sqrt2:1 [D29]
 subckt rx_mixer_vhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7)
   d10p (mid0 lo0 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d10n (mid0 lo0 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
@@ -32,32 +32,48 @@ subckt rx_mixer_vhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3 lo4 lo5 lo
   d17n (mid7 lo7 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
   d27p (loc7 mid7 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
   d27n (loc7 mid7 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
-  iu0 (rf loc0 mix_ip vss) sg13_lv_nmos w=20u l=0.13u ng=4
-  ih1 (rf loc1 mix_ip vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  ih7 (rf loc7 mix_ip vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  iu4 (rf loc4 mix_in vss) sg13_lv_nmos w=20u l=0.13u ng=4
-  ih3 (rf loc3 mix_in vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  ih5 (rf loc5 mix_in vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  qu2 (rf loc2 mix_qp vss) sg13_lv_nmos w=20u l=0.13u ng=4
-  qh1 (rf loc1 mix_qp vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  qh3 (rf loc3 mix_qp vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  qu6 (rf loc6 mix_qn vss) sg13_lv_nmos w=20u l=0.13u ng=4
-  qh5 (rf loc5 mix_qn vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  qh7 (rf loc7 mix_qn vss) sg13_lv_nmos w=14u l=0.13u ng=4
-  cbb_ip (mix_ip vss) capacitor c=2p
-  cbb_in (mix_in vss) capacitor c=2p
-  cbb_qp (mix_qp vss) capacitor c=2p
-  cbb_qn (mix_qn vss) capacitor c=2p
-  cif_ip (mix_ip if_i) capacitor c=5p
-  cif_in (mix_in if_ib) capacitor c=5p
-  cif_qp (mix_qp if_q) capacitor c=5p
-  cif_qn (mix_qn if_qb) capacitor c=5p
+  i0p (rf loc0 bb_i0p vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  i0n (rf loc4 bb_i0n vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  i45p (rf loc1 bb_i45p vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  i45n (rf loc5 bb_i45n vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  i90p (rf loc2 bb_i90p vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  i90n (rf loc6 bb_i90n vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  q0p (rf loc2 bb_q0p vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  q0n (rf loc6 bb_q0n vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  q45p (rf loc3 bb_q45p vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  q45n (rf loc7 bb_q45n vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  q90p (rf loc4 bb_q90p vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  q90n (rf loc0 bb_q90n vss) sg13_lv_nmos w=20u l=0.13u ng=4
+  c_i0p (bb_i0p vss) capacitor c=5p
+  c_i0n (bb_i0n vss) capacitor c=5p
+  c_i45p (bb_i45p vss) capacitor c=5p
+  c_i45n (bb_i45n vss) capacitor c=5p
+  c_i90p (bb_i90p vss) capacitor c=5p
+  c_i90n (bb_i90n vss) capacitor c=5p
+  c_q0p (bb_q0p vss) capacitor c=5p
+  c_q0n (bb_q0n vss) capacitor c=5p
+  c_q45p (bb_q45p vss) capacitor c=5p
+  c_q45n (bb_q45n vss) capacitor c=5p
+  c_q90p (bb_q90p vss) capacitor c=5p
+  c_q90n (bb_q90n vss) capacitor c=5p
+  r_i0p (bb_i0p if_i) resistor r=500
+  r_i0n (bb_i0n if_ib) resistor r=500
+  r_i45p (bb_i45p if_i) resistor r=354
+  r_i45n (bb_i45n if_ib) resistor r=354
+  r_i90p (bb_i90p if_i) resistor r=500
+  r_i90n (bb_i90n if_ib) resistor r=500
+  r_q0p (bb_q0p if_q) resistor r=500
+  r_q0n (bb_q0n if_qb) resistor r=500
+  r_q45p (bb_q45p if_q) resistor r=354
+  r_q45n (bb_q45n if_qb) resistor r=354
+  r_q90p (bb_q90p if_q) resistor r=500
+  r_q90n (bb_q90n if_qb) resistor r=500
   rtia_i (if_i vss) resistor r=2k
   rtia_ib (if_ib vss) resistor r=2k
   rtia_q (if_q vss) resistor r=2k
   rtia_qb (if_qb vss) resistor r=2k
-  ctia_i (if_i vss) capacitor c=0.5p
-  ctia_ib (if_ib vss) capacitor c=0.5p
-  ctia_q (if_q vss) capacitor c=0.5p
-  ctia_qb (if_qb vss) capacitor c=0.5p
+  ctia_i (if_i vss) capacitor c=1p
+  ctia_ib (if_ib vss) capacitor c=1p
+  ctia_q (if_q vss) capacitor c=1p
+  ctia_qb (if_qb vss) capacitor c=1p
 ends
