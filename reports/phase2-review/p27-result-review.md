@@ -1,7 +1,8 @@
 # Phase 2 gate — synthesizer review package
 
-Date: 2026-12-13. Scope: P2.0–P2.7.9 (heimdall / HT13G-M). Owner decision
-required: accept Phase 2 and unlock Phases 3–5 topology memos, or name gaps.
+Date: 2026-12-13. Scope: P2.0–P2.7.9 (heimdall / HT13G-M).
+**Accepted by the owner 2026-12-13** (`decisions.md` “Phase 2 accepted”).
+Phases 3–5 unlocked; Phase 3 starts at `spec/rx-topology.md`.
 
 Primary record: `decisions.md` (esp. 2026-12-13 P2.7.9); system check
 `analog/lo/layout/p274b/out/summary_p279_system_checks.txt`; plan
@@ -89,12 +90,10 @@ Re-exported / audited for the gate:
 
 None on the Phase 2 numeric gates with the accepted methods.
 
-## Owner decision needed
+## Owner decision
 
-Accept Phase 2 (P2.0–P2.7.9) and unlock Phases 3–5 topology work, acknowledging
-the thin-margin list and the carried open items.
+**Accepted 2026-12-13.** Thin-margin list and open items carried into Phase 3.
 
 ## Next run
 
-After acceptance: **Phase 3** RX-chain topology memo (prompt 06 item 6), or
-owner-named first Phase 3 block.
+**P3.0** — `spec/rx-topology.md` (RX-chain topology memo; D25–D31 proposed).

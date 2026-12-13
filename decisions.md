@@ -2,6 +2,11 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — Phase 2 accepted
+- Phase 2 (P2.0–P2.7.9) accepted on reports/phase2-review/p27-result-review.md: synthesizer (VCO, dividers, VR_LO, PLL analog, fast and slow digital) passes all gates post-layout; synth_top unique LVS on KLayout and netgen with the real pll_dig_slow GDS; xschem exports complete.
+- Thin margins acknowledged and carried forward: D7 VHF 0.19 mA, wake 1 µs, UHF divider floor 0.1 dB, VHF phase 0.017°, die margin 9.7 % (compaction at < 9.5 % or at RX / TX placement).
+- Phases 3–5 unlocked. Phase 3 starts with the RX-chain topology memo.
+
 ## 2026-12-13 — P2.7.9 post-layout system checks
 - cml_nor_core_vhf and cml_pair_loads_vhf re-proven under the lvsdb arbiter (combined Mdum spice fix); all layout runners on the arbiter [TOOL].
 - Duplex PN worst VHF 175 MHz −137.8 dBc/Hz (+1.8 dB); reference / fractional / raw IB spurs −109 / −123 / −84.1 dBc; wake incl. band calibration 128–149 µs ≤ 150 µs; D7 VHF 11.31 / UHF 10.41 mA typ ≤ 11.5 mA; PLL ≈ 1.0 mA ≤ 1.8 mA [PEX-RC lumped + MODEL / SCH].

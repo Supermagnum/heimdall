@@ -1,6 +1,10 @@
 # Phase 2 plan — LO and synthesizer
 
-Status: **active. P2.0–P2.6 accepted. D23 ≤ 0.38 final.** **P2.7.2b** tail join PASS; island outline finding (die gate P2.7.2c); **varactor PASS**; **D22 ampcal_det join PASS** (0.0186 > 0.0121 [GDS], die gate). D1–D24 as in `decisions.md`.
+Status: **Phase 2 accepted 2026-12-13** (P2.0–P2.7.9;
+`reports/phase2-review/p27-result-review.md`). Synthesizer complete
+post-layout. Phases 3–5 unlocked. **Next: Phase 3 RX** —
+`spec/rx-topology.md` (P3.0 memo). D1–D24 as in `decisions.md`; D25–D31
+proposed in the RX memo.
 
 ---
 
@@ -69,7 +73,7 @@ RX ≤ 25 mA and TX ≤ 60 mA for the whole chip (§6 of `spec/rf-frontend.md`).
 | **P2.4** ✅ (topology accepted 2026-10-20; step 1 done: TSPC confirmed, CML ÷2 / ÷3 need ≥ 0.5 V-per-side clock at the slow corner; `spec/lo-divider-topology.md` §7; step 2 done, all 8 cases divide with D15, phase errors ≤ 0.46°, §8; step 3 done 2026-10-21: four fixes, all corners and 100/100 Monte Carlo samples divide, noise floor ≈ −157 / −161 dBc/Hz by hand estimate (simulation in P2.6), §9; accepted by the owner 2026-10-21) | Dividers and phase generation (÷2/÷3 prescaler stages, quadrature, 8-phase for VHF) | Transient across corners: maximum frequency, duty cycle, I/Q phase error (→ image rejection), 8-phase error (→ harmonic rejection) | Human review |
 | **P2.5** (topology accepted 2026-10-21, D16–D18, `spec/pll-topology.md`; step 1 done 2026-10-21: long-channel charge pump, complementary MOS loop-filter caps, TSPC 2/3 cell, tuning window 0.25–0.95 V; step 2a done 2026-10-25: PFD and charge pump at transistor level, no dead zone, INL ≤ 3.6 ps on the locked side; step 2b done 2026-10-25: pulse-swallow MMD (4/5 prescaler + counters) as RTL, every ratio 16–127 and a new ratio every cycle correct; step 2c done: Σ-Δ bit-exact, lock detector, band calibration 29 µs; step 3 done 2026-10-25: Monte Carlo INL ≤ 3.9 ps, lock point ±0.09 ns, boundary spur ≤ −117 dBc at RF (limit −95), PLL ≈ 1.0 mA; P2.5 accepted 2026-10-25; step 4 done 2026-10-25: bias generator (I_cp within 2 % over corners, start-up), window delay 5.5–10 ns, two-sided lock detector, V_tune hold switch (τ 0.4 µs, leakage ≤ 8 nA); pump unchanged with the real bias; P2.5 complete) | PFD, charge pump, loop filter, multi-modulus divider, Σ-Δ modulator (digital, in the AFE/LO control block: `spec/analog-digital-interface.md` §5) | Schematics; CP mismatch and leakage → spur estimate fed back to P2.2 | Human review |
 | **P2.6** ✅ accepted 2026-10-31 (`decisions.md`; summary `reports/phase2-review/p26-result-review.md`). Steps 1–4 done (`spec/pll-topology.md` §13): D19/D20, circuit noise, transistor-level lock, spurs. Open points (2) bypass, (1) V_tune monitor, (3) UHF LO floor done 2026-10-31; (4) idle unless in-band need | PLL closed loop: behavioural top with transistor-level VCO and divider | Lock time, frequency error, phase noise vs offset, spurs on boundary channels | Owner accepted; points 1–3 closed before layout |
-| **P2.7** ✅ through **P2.7.9** (2026-12-13). D23–D24 / D22 / tops / VR_LO / star / unique LVS / PEX. Duplex PN −137.8 (+1.8 dB); D7 VHF 11.31 / UHF 10.41 mA typ; wake 128–149 µs; dig = real LibreLane GDS. Thin margins: D7 0.19 mA, wake 1 µs, UHF floor 0.1 dB, VHF φ 0.017°, die 9.7 %. | sch / gds.gz / DRC/LVS / PEX / summaries | **Phase 2 gate package** `reports/phase2-review/p27-result-review.md` — **owner accept** to unlock Phases 3–5. |
+| **P2.7** ✅ through **P2.7.9**; **Phase 2 accepted 2026-12-13**. Duplex PN −137.8 (+1.8 dB); D7 VHF 11.31 / UHF 10.41; wake 128–149 µs; real `pll_dig_slow` GDS; unique LVS both tools. Thin margins carried to Phase 3. | sch / gds.gz / DRC/LVS / PEX / summaries | **Accepted.** Next: **P3.0** `spec/rx-topology.md`. |
 
 Tools: VACASK (`pss`/`pnoise`, settings in `analog/pn-validation/README.md`), ngspice for cross-checks, openEMS for the inductor, KLayout/Magic/netgen for layout, Python for the system model. All in `hpretl/iic-osic-tools:2026.10`; no new tools needed for P2.2–P2.6.
 
