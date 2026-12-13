@@ -1,0 +1,114 @@
+# P2.7.9 — post-layout system checks on synth_top [PEX-RC / MODEL / SCH / TOOL]
+
+Basis: assembled `synth_top` (unique LVS PASS both tools, P2.7.8p/q);
+full Magic flatten PEX present (`synth_top.pex.spice` ≈ 14.5 MB) [PEX-RC];
+regen `synth_top.spice` matched commit so prior block PEX / models still apply.
+Bandcal re-confirm PASS on generator netlist [SCH] (decision 2026-12-13).
+
+## 0. Leaf honesty + LVS flow (this run)
+
+| item | result | tag |
+|---|---|---|
+| cml_nor_core_vhf unique LVS | PASS (lvsdb Match, netgen unique) | [TOOL] |
+| cml_pair_loads_vhf unique LVS | PASS (lvsdb Match, netgen unique) | [TOOL] |
+| remaining runners → lvsdb arbiter | done (p272*, p27_vr_lo, moscap neg) | [TOOL] |
+| W snap 19.98→20 µm | accepted as 0.1 % grid, not design | [TOOL] |
+
+Mdum leaf spices corrected to combined 2×W_DUM (1.4u) to match
+`--combine_devices` extract; builders updated.
+
+## 1. Duplex PN at RF (both bands, worst corners) [PEX-RC lumped+MODEL]
+
+From P2.7.3b (`summary_pex_duplex_pn.txt`): D19 loop, CP FoM −203.8,
+LO floors VHF −154.0 / UHF −150.1 [SCH]. Limit −136 dBc/Hz (§1 / 25 W).
+
+| Band | RF | Total duplex PN | Margin | Corner basis |
+|---|---:|---:|---:|---|
+| VHF | 130 | −141.6 … −141.9 | +5.6 … +5.9 | PEX VCO + bounds |
+| VHF | 175 | **−137.8 … −138.0** | **+1.8 … +2.0** | worst |
+| UHF | 400 | −145.0 … −145.1 | +9.0 … +9.1 | |
+| UHF | 480 | −142.6 … −142.7 | +6.6 … +6.7 | |
+
+Gate vs −136: **PASS**. Worst VHF 175 / ref 32. Full-chip PSS/pnoise on
+the 14 MB synth_top flatten PEX was **not** re-run (device count); VCO
+block PEX + D19 model remains the system PN method [PEX-RC lumped+MODEL].
+
+## 2. Reference and fractional spurs [MODEL + layout]
+
+Re-ran `analog/pll/p26/step4/spurs.py` → `out/summary.txt`.
+
+| check | value | limit | result | tag |
+|---|---:|---:|---|---|
+| Ref spur worst at RF | −109.3 dBc | −67 | PASS (+42 dB) | [MODEL] |
+| Frac spur VHF (INL 3.9 ps) | −123.0 dBc | −95 | PASS | [MODEL] |
+| Frac spur UHF | −126.0 dBc | −95 | PASS | [MODEL] |
+| IB raw couple VHF worst | −84.1 dBc | −35 | PASS (+49 dB) | [PEX-RC-bound/HAND] |
+| IB raw couple UHF worst | −84.1 dBc | −15 | PASS (+69 dB) | [PEX-RC-bound/HAND] |
+| Couple after loop @ duplex | −144 / −164 dBc | −95 | PASS | [MODEL+layout] |
+
+IB numbers from assembled synth_top (`summary_ib_coupling.txt`, P2.7.8).
+
+## 3. Lock / wake incl. band calibration [MODEL + SCH]
+
+| item | value | limit | result | tag |
+|---|---:|---:|---|---|
+| Wake wall (with D22 + ramp wait) | 128.0–149.0 µs | ≤ 150 µs | PASS | [MODEL] wake_timing.py |
+| Bandcal (tt/ss/ff counts, MC 100/100) | re-confirm PASS; q0 1.117 V ss/2.2 GHz | — | PASS | [SCH] 8q |
+| Incrementer timing | unchanged vs prior | STA | PASS | [SCH] 8q |
+
+## 4. LO + PLL current vs D7 [SCH/HAND]
+
+| share | typical | budget | result | tag |
+|---|---:|---:|---|---|
+| LO+VCO+PLL (VHF tt 4.20 GHz) | 11.31 mA | ≤ 11.5 mA (D7) | PASS | [SCH] summary_lo_current_d7_basis |
+| LO+VCO+PLL (UHF tt 3.84 GHz) | 10.41 mA | ≤ 11.5 mA | PASS | [SCH] |
+| PLL alone | ≈ 1.01–1.05 mA | ≤ 1.8 mA (§1) | PASS | [SCH/HAND] step3 |
+
+## 5. Check vs `spec/pll-topology.md` §1 and D7
+
+| §1 / D7 requirement | result |
+|---|---|
+| Duplex PN ≤ −136 dBc/Hz at RF | PASS (+1.8 dB worst) |
+| Lock / wake ≤ 150 µs incl. bandcal | PASS (≤ 149 µs model) |
+| PLL share ≤ 1.8 mA; LO chain ≤ 11.5 mA typ (D7) | PASS |
+| Ref / frac / IB spurs within §13 / TX limits | PASS |
+
+## Failures
+
+None on the §1 / D7 / spur gates with the methods above.
+
+## Thin margins (into Phase 2 gate)
+
+| item | value | limit | spare | note |
+|---|---:|---:|---:|---|
+| D7 VHF typ | 11.31 mA | 11.5 mA | **0.19 mA** | no more VHF LO current without re-budget |
+| Wake worst | 149 µs | 150 µs | **1 µs** | host WAKE must cover full 150 µs |
+| UHF LO floor | −150.1 dBc/Hz | −150 | **0.1 dB** | [SCH] p26 |
+| VHF LO phase | (see LO MC) | 0.46° | **0.017°** class | thin vs mean+3σ budget |
+| Die area margin | ≈ 9.7 % | pad allows | — | at 2.6×2.6 |
+
+## Uncertainties
+
+- Full-chip transient / PSS on synth_top flatten PEX not run (size);
+  VCO block PEX + D19 model accepted for PN.
+- IB dig→tank Cc still HAND (outline used for coupling estimate);
+  abutment itself is real LibreLane GDS (see below).
+- SVaricap M1.b PCell waiver — Phase 5 foundry close-out.
+
+## pll_dig_slow abutment
+
+**Real GDS**, not abstract. `build_synth_top.py` loads
+`pll_dig_slow.gds.gz` from `p275a_pll_dig_slow_sta`; place note
+"LibreLane STA-clean GDS (p275a_pll_dig_slow_sta)"
+(`summary_build_synth_top.txt`, `synth_top_place.json`). The ~21k-device
+unique LVS flattens that GDS through IHP stdcell spice. Earlier "abstract
+only" notes (P2.7.8a / IB Found-not-done) are stale post-8b.
+
+## Found, not done
+
+- Mixer placement for west-face VHF LO.
+- Full-chip PN/spur sim on synth_top flatten PEX (optional; not required).
+
+## Next run
+
+**Phase 2 gate** — owner review of P2.0–P2.7.9 synthesizer package.

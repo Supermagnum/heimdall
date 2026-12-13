@@ -280,24 +280,14 @@ def prove(cell: str) -> dict:
         # reprints old ERROR lines in the summary *after* a new PASS — so
         # rfind(ERROR) alone false-fails. Prefer the Status table; fall back
         # to Congratulations vs ERROR only in the compare-phase slice [TOOL].
-        wrap = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
-                    errors="ignore").read()
-        kl_cell = ""
-        for cell_log in cell_logs:
-            if os.path.exists(cell_log):
-                txt = open(cell_log, errors="ignore").read()
-                if txt.strip():
-                    kl_cell = txt
-                    break
-        blob = wrap if wrap.strip() else kl_cell
-        st_pass = blob.rfind("| Status           | PASS")
-        st_fail = blob.rfind("| Status           | FAIL")
-        if st_pass >= 0 or st_fail >= 0:
-            res["klayout_pass"] = st_pass > st_fail
-        else:
-            last_ok = blob.rfind("Congratulations! Netlists match")
-            last_bad = blob.rfind("ERROR : Netlists don't match")
-            res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+        # Arbiter is the lvsdb, not Status / Congratulations [P2.7.9].
+        _VR = os.path.abspath(os.path.join(HERE, "..", "p27_vr_lo"))
+        if _VR not in sys.path:
+            sys.path.insert(0, _VR)
+        from lvs_sub_alias import klayout_pass_from_run_dir
+        ok_db, det_db = klayout_pass_from_run_dir(lvs_dir)
+        res["klayout_pass"] = ok_db
+        res["klayout_lvsdb"] = det_db
     else:
         res["klayout_lvs"] = None
     res["netgen_pass"] = False

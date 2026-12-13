@@ -1,0 +1,17 @@
+# P2.7.9 — remaining LVS runners on lvsdb arbiter [TOOL]
+
+Shared helper: `analog/vco/layout/p27_vr_lo/lvs_sub_alias.py`
+`klayout_pass_from_run_dir` (circuit=Match, zero net Mismatch/NoMatch).
+
+Migrated (Status / Congratulations → lvsdb):
+
+| runner | path |
+|---|---|
+| p27_vr_lo | `analog/vco/layout/p27_vr_lo/run_drc_lvs.py` |
+| p272c | `analog/vco/layout/p272c/run_drc_lvs.py` |
+| p272b_var / _tail / _det / _bank | `analog/vco/layout/p272b_*/run_drc_lvs.py` |
+| p272b assemble / pair / leaf | `analog/vco/layout/p272b/run_*.py` |
+| p272a proof | `analog/vco/layout/p272a/run_lvs_proof.py` |
+| moscap neg test | `analog/pll/layout/p275a/run_moscap_bulk_neg_test.py` |
+
+p274b and p275a prove_leaf / pll_cp already used the arbiter from P2.7.8q.

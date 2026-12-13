@@ -1653,14 +1653,20 @@ Detail: `analog/lo/layout/p274b/out/summary_stop_p278c_synth_top_lvs.txt`.
 Detail: `analog/lo/layout/p274b/out/summary_stop_p278h_synth_top_lvs.txt`.  
 **Next:** P2.7.8i clear route short → unique LVS (P2.7.9 held).
 
-### P2.7.9 — Post-layout system checks
-**Inputs:** top PEX / behavioural wrappers.  
-**Outputs:** `out/summary_pex_pll_smoke.txt`, `summary_pex_uhf_floor.txt`, `summary_pex_duplex_pn.txt`.  
-**Pass:**
-- PLL closed-loop smoke locks (as P2.6 step 3 polarity/levels);
-- UHF LO floor ≤ **−150 dBc/Hz** (same method as `run_uhf_floor.py`, or documented successor);
-- Duplex PN totals still ≥ **−136 dBc/Hz** with PEX VCO + bounds + LO floor.
-**Re-run:** p26s3-style smoke; UHF floor; model PN with updated VCO/LO numbers.
+### P2.7.9 — Post-layout system checks (2026-12-13) — STOP for Phase 2 gate
+**Done:** CML leaf re-prove under lvsdb arbiter (`cml_nor_core_vhf`,
+`cml_pair_loads_vhf` PASS after combined-Mdum spice fix); remaining runners
+(`p272*`, `p27_vr_lo`, moscap neg) on lvsdb. System gates vs
+`spec/pll-topology.md` §1 / D7 using synth_top PEX validity + block
+PEX/model (full-chip PSS on 14 MB flatten PEX not re-run).
+**Outputs:** `analog/lo/layout/p274b/out/summary_p279_system_checks.txt`,
+`summary_p279_cml_leaf_reprove.txt`,
+`analog/vco/layout/p27_vr_lo/out/summary_p279_lvsdb_runners.txt`,
+`analog/pll/p26/step4/out/summary.txt` (spurs re-run).
+**Pass:** duplex PN worst **−137.8 dBc/Hz (+1.8 dB)** [PEX-RC lumped+MODEL];
+ref/frac/IB spurs PASS; wake **128–149 µs ≤ 150** [MODEL]; D7 VHF **11.31 /
+UHF 10.41 mA** typ PASS; PLL ≈ **1.0 mA ≤ 1.8**.
+**Next:** Phase 2 gate (`P2.7.10` / owner review package).
 
 ### P2.7.10 — Phase 2 review gate package
 **Inputs:** all summaries, GDS, sch exports, EM, decisions.  

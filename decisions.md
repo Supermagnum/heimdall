@@ -2,6 +2,12 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-13 — P2.7.9 post-layout system checks
+- cml_nor_core_vhf and cml_pair_loads_vhf re-proven under the lvsdb arbiter (combined Mdum spice fix); all layout runners on the arbiter [TOOL].
+- Duplex PN worst VHF 175 MHz −137.8 dBc/Hz (+1.8 dB); reference / fractional / raw IB spurs −109 / −123 / −84.1 dBc; wake incl. band calibration 128–149 µs ≤ 150 µs; D7 VHF 11.31 / UHF 10.41 mA typ ≤ 11.5 mA; PLL ≈ 1.0 mA ≤ 1.8 mA [PEX-RC lumped + MODEL / SCH].
+- Thin margins carried into the gate: D7 VHF 0.19 mA, wake 1 µs, UHF floor 0.1 dB, VHF phase 0.017°, die 9.7 %.
+- Synthesizer ready for the Phase 2 gate.
+
 ## 2026-12-13 — LVS flow fixes; bandcal re-confirmed
 - Bandcal sims used the generator netlist (W = 6 / 12), matching layout; re-run passes (tt / ss / ff counts, MC 100 / 100, q0 swing 1.117 V at ss / 2.2 GHz); incrementer timing unchanged [SCH / TOOL].
 - KLayout status is taken from the lvsdb (arbiter). Wrapper false passes found on pll_bandcal_rip (re-proven), cml_nor_core_vhf and cml_pair_loads_vhf (covered by synth_top flat unique LVS; leaf re-prove pending).

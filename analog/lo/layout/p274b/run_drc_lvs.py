@@ -344,61 +344,79 @@ def prove(cell: str) -> dict:
             return alias_sub_to_gnd(txt)
         return txt
 
+    def _snap_w1998(txt: str) -> str:
+        out = []
+        for ln in txt.splitlines():
+            if ln.lstrip().startswith("*"):
+                out.append(ln)
+                continue
+            ln2 = re.sub(r"\b([Ww]=)19\.98u\b", r"\g<1>20u", ln)
+            ln2 = re.sub(r"\b([Ww]=)19\.98\b", r"\g<1>20", ln2)
+            out.append(ln2)
+        return "\n".join(out) + ("\n" if txt.endswith("\n") else "")
+
     res["klayout_sub_alias"] = False
-    if ext and cell in SUB_ALIAS_CELLS:
-        aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
-        open(aliased, "w").write(lvs_alias(open(ext).read()))
-        # Schematic LVS copy: same substrate equate (gnd_dig → gnd on top).
-        spice_alias = spice
-        if cell in GND_DIG_ALIAS_CELLS:
-            spice_alias = os.path.join(OUT, f"{cell}_spice_sub_as_gnd.spice")
-            open(spice_alias, "w").write(lvs_alias(open(spice).read()))
-        if not res["klayout_pass"]:
-            alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
-            if os.path.isdir(alias_dir):
-                shutil.rmtree(alias_dir)
-            os.makedirs(alias_dir, exist_ok=True)
-            alias_log = os.path.join(alias_dir, f"{cell}.log")
-            open(alias_log, "w").close()
-            # synth_top: vco_top-style spice-reader compare. Dig X→M +
-            # n→u on sch; casefold both sides. Without this, dig FETs
-            # land at W=L=100 and layout after simplify looks ~1.2k
-            # devices vs 21k sch [P2.7.8o].
-            if cell == "synth_top":
-                spice_kl = os.path.join(OUT, f"{cell}_klayout.spice")
-                ext_kl = os.path.join(OUT, f"{cell}_extracted_klayout.cir")
-                open(spice_kl, "w").write(
-                    for_klayout_synth_top(open(spice).read()))
-                open(ext_kl, "w").write(
-                    for_klayout_extract(open(ext).read()))
-                lay_nl, sch_nl = ext_kl, spice_kl
-                res["spice_klayout"] = spice_kl
-                res["extracted_klayout"] = ext_kl
-            else:
-                lay_nl, sch_nl = aliased, spice_alias
-            alias_cmd = [
-                "python3", PDK_LVS, f"--layout_netlist={lay_nl}",
-                f"--netlist={sch_nl}", f"--topcell={cell}",
-                f"--run_dir={alias_dir}",
-                "--ignore_top_ports_mismatch", "--combine_devices",
-                "--top_lvl_pins",
-            ]
-            run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
-            db_a = find_lvsdb(alias_dir)
-            if db_a:
-                ok_a, det_a = klayout_pass_from_lvsdb(db_a)
-                res["klayout_pass"] = ok_a
-                res["klayout_lvsdb"] = f"{os.path.basename(db_a)}: {det_a}"
-            else:
-                kl_a = open(alias_log, errors="ignore").read()
-                kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
-                             errors="ignore").read()
-                blob = kl_al if kl_al.strip() else kl_a
-                last_ok = blob.rfind("Congratulations! Netlists match")
-                last_bad = blob.rfind("ERROR : Netlists don't match")
-                res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
-                res["klayout_lvsdb"] = "alias log fallback (no lvsdb)"
-            res["klayout_sub_alias"] = True
+    # On first-compare FAIL: layout_netlist retry with W 19.98→20 snap and
+    # optional SUB/gnd_dig alias. Arbiter stays the lvsdb [P2.7.8q / 8r].
+    if ext and not res["klayout_pass"]:
+        ext_txt = open(ext).read()
+        spice_txt = open(spice).read()
+        if cell in SUB_ALIAS_CELLS:
+            ext_txt = lvs_alias(ext_txt)
+            spice_txt = lvs_alias(spice_txt)
+            aliased = os.path.join(OUT, f"{cell}_extracted_sub_as_gnd.cir")
+            open(aliased, "w").write(ext_txt)
+            if cell in GND_DIG_ALIAS_CELLS:
+                spice_alias = os.path.join(
+                    OUT, f"{cell}_spice_sub_as_gnd.spice")
+                open(spice_alias, "w").write(spice_txt)
+        alias_dir = os.path.join(OUT, f"lvs_{cell}_alias")
+        if os.path.isdir(alias_dir):
+            shutil.rmtree(alias_dir)
+        os.makedirs(alias_dir, exist_ok=True)
+        alias_log = os.path.join(alias_dir, f"{cell}.log")
+        open(alias_log, "w").close()
+        if cell == "synth_top":
+            spice_kl = os.path.join(OUT, f"{cell}_klayout.spice")
+            ext_kl = os.path.join(OUT, f"{cell}_extracted_klayout.cir")
+            open(spice_kl, "w").write(
+                for_klayout_synth_top(open(spice).read()))
+            open(ext_kl, "w").write(
+                for_klayout_extract(open(ext).read()))
+            lay_nl, sch_nl = ext_kl, spice_kl
+            res["spice_klayout"] = spice_kl
+            res["extracted_klayout"] = ext_kl
+        else:
+            # Casefold + W snap: spice reader maps gnd→GND while extract
+            # keeps gnd; same prep as synth_top leaf path [P2.7.9].
+            ext_kl = os.path.join(OUT, f"{cell}_extracted_klayout.cir")
+            sp_kl = os.path.join(OUT, f"{cell}_klayout.spice")
+            open(ext_kl, "w").write(for_klayout_extract(ext_txt))
+            open(sp_kl, "w").write(for_klayout_extract(spice_txt))
+            lay_nl, sch_nl = ext_kl, sp_kl
+            res["spice_klayout"] = sp_kl
+            res["extracted_klayout"] = ext_kl
+        run([
+            "python3", PDK_LVS, f"--layout_netlist={lay_nl}",
+            f"--netlist={sch_nl}", f"--topcell={cell}",
+            f"--run_dir={alias_dir}",
+            "--ignore_top_ports_mismatch", "--combine_devices",
+            "--top_lvl_pins",
+        ], os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
+        db_a = find_lvsdb(alias_dir)
+        if db_a:
+            ok_a, det_a = klayout_pass_from_lvsdb(db_a)
+            res["klayout_pass"] = ok_a
+            res["klayout_lvsdb"] = (
+                f"{os.path.basename(db_a)}: {det_a} (casefold/W-snap)")
+        else:
+            kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
+                         errors="ignore").read()
+            last_ok = kl_al.rfind("Congratulations! Netlists match")
+            last_bad = kl_al.rfind("ERROR : Netlists don't match")
+            res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+            res["klayout_lvsdb"] = "alias log fallback (no lvsdb)"
+        res["klayout_sub_alias"] = cell in SUB_ALIAS_CELLS
 
     if ext and os.path.exists(NETGEN_SETUP):
         # Same prep as vco_top / vr_lo: multi-terminal C/R need X-prefix

@@ -457,6 +457,19 @@ The R3 / C3 pole (≈ 480 kHz) takes 36–38 dB off the offset-current ripple at
 
 P2.7 notes / LVS workarounds: `spec/p27-layout-notes.md`.
 
+### P2.7.9 post-layout system checks (2026-12-13)
+
+Re-confirmed §1 / D7 on assembled `synth_top` (unique LVS PASS; flatten PEX present). Method: VCO PEX-lumped + D19 model for duplex PN; step-4 spur model + IB coupling from synth_top place; `wake_timing.py`; LO D7 / PLL current from prior SCH. Summary: `analog/lo/layout/p274b/out/summary_p279_system_checks.txt`.
+
+| Item | Result | Against |
+|---|---|---|
+| Duplex PN (worst VHF 175) | **−137.8 dBc/Hz (+1.8 dB)** [PEX-RC lumped+MODEL] | −136 |
+| Ref / frac / IB spurs | PASS (ref −109; frac −123/−126; IB raw −84.1) | −67 / −95 / −35|−15 |
+| Wake incl. bandcal + D22 ramp wait | **128–149 µs** [MODEL] | ≤ 150 µs |
+| D7 LO+VCO+PLL typ | VHF 11.31 / UHF 10.41 mA; PLL ≈ 1.0 mA | ≤ 11.5 / ≤ 1.8 mA |
+
+**Next:** Phase 2 gate (owner review). Full-chip PSS on synth_top flatten PEX not run (size); block PEX + model stands.
+
 ### P2.7.2c — VR_ANA1 window edges (2026-11-12)
 
 Pump compliance re-measured at pad supplies (ss 1.108 / tt 1.200 / ff 1.295 V [HAND]) with the step-2a charge pump: edges where |I_up| / |I_dn| fall by 10 % from the mid-rail value [SCH] (`analog/pll/step2/out/summary_compliance_vrana1.txt`):

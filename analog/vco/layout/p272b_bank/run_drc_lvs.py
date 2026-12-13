@@ -86,8 +86,14 @@ def prove(cell: str) -> dict:
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ], os.path.join(OUT, f"lvs_klayout_{cell}.log"))
-    kl = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"), errors="ignore").read()
-    res["klayout_pass"] = "| Status           | PASS" in kl or "Status           | PASS" in kl
+    # Arbiter is the lvsdb [P2.7.9].
+    _VR = os.path.abspath(os.path.join(HERE, "..", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import klayout_pass_from_run_dir
+    ok_db, det_db = klayout_pass_from_run_dir(lvs_dir)
+    res["klayout_pass"] = ok_db
+    res["klayout_lvsdb"] = det_db
 
     ext = None
     for root, _, files in os.walk(lvs_dir):

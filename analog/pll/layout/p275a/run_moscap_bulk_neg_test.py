@@ -32,13 +32,15 @@ def _run_lvs(gds: str, spice: str, run_dir: str, log: str) -> bool:
         "--combine_devices", "--top_lvl_pins",
     ]
     with open(log, "w") as fh:
-        rc = subprocess.call(cmd, stdout=fh, stderr=subprocess.STDOUT)
-    txt = open(log, errors="ignore").read()
-    if "Congratulations! Netlists match" in txt:
-        return True
-    if "Comparison mode: PASS" in txt:
-        return True
-    return False
+        subprocess.call(cmd, stdout=fh, stderr=subprocess.STDOUT)
+    # Arbiter is the lvsdb [P2.7.9].
+    _VR = os.path.abspath(os.path.join(
+        HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import klayout_pass_from_run_dir
+    ok, _det = klayout_pass_from_run_dir(run_dir)
+    return ok
 
 
 def build_neg_gds(src_gds: str, dst_gds: str) -> None:

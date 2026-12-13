@@ -1,0 +1,15 @@
+# P2.7.9 — CML leaf re-prove under lvsdb arbiter [TOOL]
+
+False wrapper PASSes on these leaves (circuit NoMatch; net gnd↔GND;
+Mdum MatchWithWarning). Root cause: leaf spice wrote one end-dummy at
+W_DUM (or a wrong combined width) while layout places two end-dummies
+that --combine_devices merges to 2×W_DUM. Fixed writers and out spices
+to match cml_diff_pair_vhf / cml_clk_pair_vhf (combined W=1.4u).
+
+| cell | DRC non-density | KLayout (lvsdb) | netgen | note |
+|---|---|---|---|---|
+| cml_nor_core_vhf | clean | PASS circuit=Match net_mismatch=0 | PASS | Mdum 1.2u→1.4u [SCH/TOOL] |
+| cml_pair_loads_vhf | clean | PASS circuit=Match net_mismatch=0 | PASS | Mdum 0.7u→1.4u [SCH/TOOL] |
+
+synth_top flat unique LVS already covered both leaves at the top;
+records are now honest at the leaf too.

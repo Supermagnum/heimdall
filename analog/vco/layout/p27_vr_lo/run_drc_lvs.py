@@ -18,7 +18,10 @@ NETGEN_SETUP = "/foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl"
 # Shared SUB→gnd alias (KLayout + netgen); requires p+ taps to gnd metal
 # [decisions 2026-12-10 substrate alias].
 sys.path.insert(0, HERE)
-from lvs_sub_alias import alias_sub_to_gnd  # noqa: E402
+from lvs_sub_alias import (  # noqa: E402
+    alias_sub_to_gnd,
+    klayout_pass_from_run_dir,
+)
 DENSITY = {"AFil.g", "AFil.g1", "AFil.g2", "AFil.g3", "GFil.g",
            "M1.j", "M2.j", "M3.j", "M4.j", "M5.j", "M5.k",
            "TM1.c", "TM2.c", "TM1.d", "TM2.d"}
@@ -112,14 +115,10 @@ def prove(cell: str) -> dict:
     }
     res["klayout_lvs"] = run(
         lvs_cmd, os.path.join(OUT, f"lvs_klayout_{cell}.log"))
-    kl_cell = open(cell_log, errors="ignore").read() if os.path.exists(cell_log) else ""
-    kl_log = open(os.path.join(OUT, f"lvs_klayout_{cell}.log"),
-                  errors="ignore").read()
-    last_ok = max(kl_cell.rfind("Congratulations! Netlists match"),
-                  kl_log.rfind("Congratulations! Netlists match"))
-    last_bad = max(kl_cell.rfind("ERROR : Netlists don't match"),
-                   kl_log.rfind("ERROR : Netlists don't match"))
-    res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+    # Arbiter is the lvsdb, not Status / Congratulations [P2.7.9].
+    ok0, det0 = klayout_pass_from_run_dir(lvs_dir)
+    res["klayout_pass"] = ok0
+    res["klayout_lvsdb"] = det0
 
     # Prefer the cell's own extract — os.walk can hit stale
     # __layout_netlist_dummy___extracted.cir from prior alias runs [TOOL].
@@ -159,14 +158,9 @@ def prove(cell: str) -> dict:
                 "--top_lvl_pins",
             ]
             run(alias_cmd, os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"))
-            kl_a = open(alias_log, errors="ignore").read()
-            kl_al = open(os.path.join(OUT, f"lvs_klayout_{cell}_alias.log"),
-                         errors="ignore").read()
-            last_ok = max(kl_a.rfind("Congratulations! Netlists match"),
-                          kl_al.rfind("Congratulations! Netlists match"))
-            last_bad = max(kl_a.rfind("ERROR : Netlists don't match"),
-                           kl_al.rfind("ERROR : Netlists don't match"))
-            res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+            ok_a, det_a = klayout_pass_from_run_dir(alias_dir)
+            res["klayout_pass"] = ok_a
+            res["klayout_lvsdb"] = det_a + " (SUB alias)"
             res["klayout_sub_alias"] = True
 
     res["netgen_pass"] = False

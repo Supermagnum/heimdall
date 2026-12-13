@@ -183,12 +183,14 @@ def main():
     ly.write(gds)
     with open(gds, "rb") as f, gzip.open(gds + ".gz", "wb") as z:
         shutil.copyfileobj(f, z)
+    # Child pair places two end-dummies; --combine_devices → 2×DUM_W [TOOL].
+    dum_w = 2.0 * float(DUM_W.rstrip("u"))
     open(os.path.join(OUT, f"{CELL}.spice"), "w").write(
         f"* P2.7.4b {CELL} flat [SCH]\n"
         f".subckt {CELL} d1 d2 g1 g2 s gnd vdd\n"
         f"Mm1 d1 g1 s gnd sg13_lv_nmos w={PAIR_W} l=0.13u\n"
         f"Mm2 d2 g2 s gnd sg13_lv_nmos w={PAIR_W} l=0.13u\n"
-        f"Mdum gnd gnd gnd gnd sg13_lv_nmos w={DUM_W} l=0.13u\n"
+        f"Mdum gnd gnd gnd gnd sg13_lv_nmos w={dum_w:g}u l=0.13u\n"
         f"Rrlp vdd d1 gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         f"Rrln vdd d2 gnd rppd w={R_W} l={R_L} ps=0u b=0 m=1\n"
         ".ends\n"

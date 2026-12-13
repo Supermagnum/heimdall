@@ -170,3 +170,13 @@ def klayout_pass_from_lvsdb(lvsdb_path: str) -> tuple[bool, str]:
         return ok, f"circuit={cstat} net_mismatch={n_mm}"
     except Exception as e:
         return False, f"lvsdb read error: {e}"
+
+
+def klayout_pass_from_run_dir(run_dir: str) -> tuple[bool, str]:
+    """Arbiter helper: newest lvsdb under run_dir [P2.7.9]."""
+    import os
+    path = find_lvsdb(run_dir)
+    if not path:
+        return False, f"no lvsdb in {run_dir}"
+    ok, detail = klayout_pass_from_lvsdb(path)
+    return ok, f"{os.path.basename(path)}: {detail}"

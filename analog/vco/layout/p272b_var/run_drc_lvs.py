@@ -95,12 +95,14 @@ def prove(cell: str) -> dict:
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ], os.path.join(OUT, f"lvs_klayout_{cell}.log"))
-    # PDK run_lvs can print Status PASS from a stale run; trust the cell log.
-    kl_cell = open(cell_log, errors="ignore").read() if os.path.exists(cell_log) else ""
-    # Last match wins
-    last_ok = kl_cell.rfind("Congratulations! Netlists match")
-    last_bad = kl_cell.rfind("ERROR : Netlists don't match")
-    res["klayout_pass"] = last_ok > last_bad and last_ok >= 0
+    # Arbiter is the lvsdb [P2.7.9].
+    _VR = os.path.abspath(os.path.join(HERE, "..", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import klayout_pass_from_run_dir
+    ok_db, det_db = klayout_pass_from_run_dir(lvs_dir)
+    res["klayout_pass"] = ok_db
+    res["klayout_lvsdb"] = det_db
 
     ext = None
     for root, _, files in os.walk(lvs_dir):

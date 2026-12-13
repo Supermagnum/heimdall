@@ -94,9 +94,12 @@ def main():
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ], os.path.join(OUT, f"lvs_{CELL}.log"))
-    lvs_txt = open(os.path.join(OUT, f"lvs_{CELL}.log"), errors="ignore").read()
-    lvs_ok = "| Status           | PASS" in lvs_txt or "Congratulations! Netlists match" in lvs_txt
-    lines.append(f"## KLayout LVS\n- {'PASS' if lvs_ok else 'FAIL'}\n")
+    _VR = os.path.abspath(os.path.join(HERE, "..", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import klayout_pass_from_run_dir
+    lvs_ok, lvs_det = klayout_pass_from_run_dir(lvs_dir)
+    lines.append(f"## KLayout LVS\n- {'PASS' if lvs_ok else 'FAIL'} ({lvs_det})\n")
     ext = None
     for root, _, fs in os.walk(lvs_dir):
         for f in fs:

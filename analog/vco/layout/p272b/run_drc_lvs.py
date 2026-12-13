@@ -97,9 +97,12 @@ def main():
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ], os.path.join(OUT, f"lvs_klayout_{CELL}.log"))
-    kl = open(os.path.join(OUT, f"lvs_klayout_{CELL}.log"), errors="ignore").read()
-    kl_ok = "| Status           | PASS" in kl or "Status           | PASS" in kl
-    lines.append(f"- KLayout LVS: {'PASS' if kl_ok else 'FAIL'}\n")
+    _VR = os.path.abspath(os.path.join(HERE, "..", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import klayout_pass_from_run_dir
+    kl_ok, kl_det = klayout_pass_from_run_dir(lvs_dir)
+    lines.append(f"- KLayout LVS: {'PASS' if kl_ok else 'FAIL'} ({kl_det})\n")
 
     ext = None
     for root, _, files in os.walk(lvs_dir):

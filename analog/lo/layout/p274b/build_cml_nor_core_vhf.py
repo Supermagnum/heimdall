@@ -330,13 +330,15 @@ class Core:
         self.ly.write(gds)
         with open(gds, "rb") as f, gzip.open(gds + ".gz", "wb") as z:
             shutil.copyfileobj(f, z)
+        # Two end-dummies combine under --combine_devices → 2×W_DUM [TOOL].
+        dum_w = 2.0 * float(W_DUM.rstrip("u"))
         open(os.path.join(OUT, f"{CELL}.spice"), "w").write(
             f"* P2.7.4b {CELL} [SCH]\n"
             f".subckt {CELL} d_orp d_orn g_vref g_q1p g_q2p s gnd\n"
             f"Mmgr d_orp g_vref s gnd sg13_lv_nmos w={W_IN} l=0.13u\n"
             f"Mmga d_orn g_q1p s gnd sg13_lv_nmos w={W_IN} l=0.13u\n"
             f"Mmgb d_orn g_q2p s gnd sg13_lv_nmos w={W_IN} l=0.13u\n"
-            f"Mdum gnd gnd gnd gnd sg13_lv_nmos w=1.2u l=0.13u\n"
+            f"Mdum gnd gnd gnd gnd sg13_lv_nmos w={dum_w:g}u l=0.13u\n"
             ".ends\n"
         )
         open(os.path.join(OUT, f"summary_build_{CELL}.txt"), "w").write(

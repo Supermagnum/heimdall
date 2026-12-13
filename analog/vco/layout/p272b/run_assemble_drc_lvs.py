@@ -99,15 +99,13 @@ def main():
         "--disable_tap_extraction", "--ignore_top_ports_mismatch",
         "--combine_devices", "--top_lvl_pins",
     ], lvs_log)
-    lvs_txt = open(lvs_log, errors="ignore").read()
-    # Prefer outcome line (run_dir logs can retain older compare strings)
-    lvs_ok = ("Comparison mode: PASS" in lvs_txt) or (
-        ("Congratulations! Netlists match" in lvs_txt) and
-        ("KLayout run failed" not in lvs_txt) and
-        (lvs_txt.rfind("Congratulations! Netlists match") >
-         lvs_txt.rfind("Netlists don't match"))
-    )
-    lines.append(f"- {'PASS' if lvs_ok else 'FAIL'}\n")
+    # Arbiter is the lvsdb [P2.7.9].
+    _VR = os.path.abspath(os.path.join(HERE, "..", "p27_vr_lo"))
+    if _VR not in sys.path:
+        sys.path.insert(0, _VR)
+    from lvs_sub_alias import klayout_pass_from_run_dir
+    lvs_ok, lvs_det = klayout_pass_from_run_dir(lvs_dir)
+    lines.append(f"- {'PASS' if lvs_ok else 'FAIL'} ({lvs_det})\n")
     ext = None
     for root, _, fs in os.walk(lvs_dir):
         for f in fs:
