@@ -3,7 +3,7 @@
 
 VHF: Weldon 1:√2:1 on as-built 50 % lo_vhf_top phases, equal switch W,
   100 Ω I/Q RF split, local LO buffers (no AND gates).
-  TIA: fully differential single-stage OTA + CMFB (P3.3 core).
+  TIA: FD cascode OTA + CMFB (P3.3 leaf; Miller P3.3c latched — see summary).
 
 UHF: 4-phase 25 % duty passive IQ into the same TIA core.
 Run: python3 -u build_mixer.py
@@ -31,7 +31,7 @@ CTIA = "0.5p"
 CBB = "1p"
 RISO = "100"
 
-# TIA MOS (single-stage FD OTA + CMFB). Two-stage Miller latched.
+# TIA MOS — P3.3 single-stage FD cascode (Miller attempt latched, A0~2)
 L_OTA = "2.0u"
 W_TAIL = "20u"
 NG_TAIL = 2
@@ -58,9 +58,9 @@ def _lo_buf_lines(n: int) -> list[str]:
 
 
 def _tia_core_vacask() -> str:
-    """Single-stage FD OTA + resistive CMFB, Rf/Cf TIA (VG)."""
+    """Single-stage FD cascode OTA + CMFB (P3.3). Miller P3.3c latched."""
     return "\n".join([
-        "// rx_tia_core P3.3 — FD 5T OTA + CMFB VG TIA",
+        "// rx_tia_core P3.3 — FD cascode OTA + CMFB VG TIA",
         "subckt rx_tia_core (inp inn outp outn vdd vss)",
         "  rcmh (vdd vcm) resistor r=20k",
         "  rcml (vcm vss) resistor r=20k",
@@ -178,7 +178,7 @@ def _uhf_vacask() -> str:
 def build_tia() -> None:
     path = os.path.join(HERE, "rx_tia_core.sch")
     s = Sch("rx_tia_core", path)
-    s.title("rx_tia_core_P33_FD_OTA_CMFB")
+    s.title("rx_tia_core_P33_FD_cascode_CMFB")
     for p in ("inp", "inn", "outp", "outn", "vdd", "vss"):
         s.iopin(p, side="left" if p in ("inp", "inn", "vdd", "vss") else "right")
     s.nmos("mtail", "tail", "nbias", "vss", "vss", W_TAIL, L_OTA, NG_TAIL)

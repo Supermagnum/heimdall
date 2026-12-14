@@ -1,13 +1,12 @@
-# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2 / P3.2c / P3.3 / P3.3b)
+# RX-chain topology memo (P3.0 … / P3.3 / P3.3b / P3.3c)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.3 recorded (HR3 MISS).** **P3.3b**
-(`summary_p33b_recon.txt`): switch-gate |dphi| max **0.26°** ≤ 0.869°
-phase gate → **(b)** HR3 deck LO model, not a Phase 2 reopen. Corrected
-LO = PEX **C only** (no stub R behind a 10 ps vsource): VCVS A=500
-HR3 **39.8 dB**; A=1000 **40.4 dB** [SCH]. Stub R remains a real pin
-escape if the mixer binds on `x_r*` [PEX-RC]. Folded-cascode TIA
-latched / A0≈0 — leaf stays P3.3 single-stage (A0 29–72). Numbers
-`[HAND]` unless marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.3b recorded.** **P3.3c**
+(`summary_p33c_lo_tia.txt`): LO stub R is **gate-only** (not RF path).
+Ideal vsource--R was too harsh. Johnson-sized **CMOS + PEX R+C at pin**:
+HR3 **29.9 / 30.1 dB** (VCVS A0 500 / 1000) — **LO waveform limits**
+HR3; Zin/Rbb and C_in to 10 pF do not recover ≥40 dB. Miller TIA
+latched (A0≈2); leaf remains P3.3 FD cascode. Numbers `[HAND]` unless
+marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -227,10 +226,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c B′ / P3.3~~. **P3.3b** — `summary_p33b_recon.txt`. Verdict
-   **(b)**: keep Phase 2 φ; drop stub-R from the HR3 vsource model
-   (or tap mixer at driver t0). TIA need **A0 ≳ 500–1000** (inf GBW)
-   for HR3 ≥ 40 dB on C-only LO. Folded cascode not closed.
+3. ~~P3.2c / P3.3 / P3.3b~~. **P3.3c** — `summary_p33c_lo_tia.txt`.
+   CMOS+PEX LO HR3 ceiling ~30 dB. Next: fix LO edge / duty / strength
+   at the mixer pin (real `lo_vhf_top` clocks, not pre-driven CMOS leaf),
+   then Miller TIA again.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

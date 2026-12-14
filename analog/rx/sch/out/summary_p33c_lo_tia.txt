@@ -1,0 +1,136 @@
+# P3.3c LO model + TIA requirement / Miller [SCH]
+
+## LO R placement in HR3 decks [PEX-RC / SCH]
+
+| Deck | R element | From | To | Gate? | RF path? |
+|---|---|---|---|---|---|
+| Old ideal+PEX | rpex_i | lo_i_src (ideal vsource) | lo_i (= switch gate) | yes | **no** |
+| Magic first-hop | R pin→n0 | pin x_r* | x_r*.n0 | pin side | no |
+| Magic finger | R n0→t0/t1 | x_r*.n0 | driver drain | no | no |
+| Corrected | rpex_i | lo_drv_i (CMOS drain) | lo_i (= switch gate @ pin) | yes | **no** |
+
+No LO R sits in the RF / BB signal path (switch S/D or Weldon R). All LO R is on the **gate** net. Old bug: ideal 0 Ω source in front of R softens the edge; real CMOS has rail drive at t0/t1 before R.
+
+| Phase | stub R Ω | C fF | R·C ps | vs T_LO 6.85 ns |
+|---|---:|---:|---:|---|
+| lo0/x_r1 | 186.7 | 67.45 | 12.60 | ≪ |
+| lo1/x_r2 | 208.4 | 67.29 | 14.02 | ≪ |
+| lo2/x_r3 | 230.4 | 67.51 | 15.55 | ≪ |
+| lo3/x_r4 | 271.5 | 67.89 | 18.44 | ≪ |
+| lo4/x_r1b | 70.0 | 67.51 | 4.72 | ≪ |
+| lo5/x_r2b | 70.0 | 67.51 | 4.72 | ≪ |
+| lo6/x_r3b | 70.0 | 67.51 | 4.72 | ≪ |
+| lo7/x_r4b | 70.0 | 67.50 | 4.72 | ≪ |
+
+## HR3 with LO models, VCVS TIA [SCH]
+
+| LO model | A0 | HR3 |
+|---|---:|---:|
+| ideal 10ps, no PEX | 500 | 42.0 |
+| OLD ideal -- R -- gate | 500 | 24.5 |
+| ideal + C only | 500 | 39.8 |
+| CMOS drain -- R -- pin/gate | 500 | 29.9 |
+| CMOS drain -- R -- pin/gate | 1000 | 30.1 |
+| CMOS + C only (R=1Ω) | 500 | 28.9 |
+
+Corrected LO for TIA sweeps: **CMOS + PEX R + C at pin** (HR3 @ A0=500 → 29.9 dB).
+
+## TIA requirement: Zin_vg / Rbb, GBW, C_in [SCH]
+
+Rbb = 200 Ω (Weldon R1); Rf = 2000 Ω; Zin≈Rf/(1+A0).
+
+| A0 | Zin/Rbb | GBW | C_in | HR3 | note |
+|---:|---:|---|---:|---:|---|
+| 100 | 0.099 | inf | 0.0p | 28.1 |  |
+| 100 | 0.099 | inf | 0.1p | 28.1 |  |
+| 100 | 0.099 | inf | 1.0p | 28.1 |  |
+| 100 | 0.099 | inf | 5.0p | 28.4 |  |
+| 100 | 0.099 | inf | 10.0p | 29.1 |  |
+| 200 | 0.050 | inf | 0.0p | 29.2 |  |
+| 200 | 0.050 | inf | 0.1p | 29.1 |  |
+| 200 | 0.050 | inf | 1.0p | 29.2 |  |
+| 200 | 0.050 | inf | 5.0p | 29.2 |  |
+| 200 | 0.050 | inf | 10.0p | 29.4 |  |
+| 500 | 0.020 | inf | 0.0p | 29.9 |  |
+| 500 | 0.020 | inf | 0.1p | 29.9 |  |
+| 500 | 0.020 | inf | 1.0p | 29.9 |  |
+| 500 | 0.020 | inf | 5.0p | 29.9 |  |
+| 500 | 0.020 | inf | 10.0p | 30.0 |  |
+| 1000 | 0.010 | inf | 0.0p | 30.1 |  |
+| 1000 | 0.010 | inf | 0.1p | 30.1 |  |
+| 1000 | 0.010 | inf | 1.0p | 30.1 |  |
+| 1000 | 0.010 | inf | 5.0p | 30.2 |  |
+| 1000 | 0.010 | inf | 10.0p | 30.2 |  |
+| 500 | 0.020 | 50M | 0.0p | 17.7 |  |
+| 500 | 0.020 | 50M | 1.0p | 21.0 |  |
+| 500 | 0.020 | 50M | 5.0p | 27.6 |  |
+| 500 | 0.020 | 50M | 10.0p | 29.9 |  |
+| 500 | 0.020 | 100M | 0.0p | 17.2 |  |
+| 500 | 0.020 | 100M | 1.0p | 20.5 |  |
+| 500 | 0.020 | 100M | 5.0p | 27.3 |  |
+| 500 | 0.020 | 100M | 10.0p | 29.9 |  |
+| 500 | 0.020 | 200M | 0.0p | 16.1 |  |
+| 500 | 0.020 | 200M | 1.0p | 19.5 |  |
+| 500 | 0.020 | 200M | 5.0p | 26.4 |  |
+| 500 | 0.020 | 200M | 10.0p | 29.2 |  |
+| 500 | 0.020 | 500M | 0.0p | 12.1 |  |
+| 500 | 0.020 | 500M | 1.0p | 15.3 |  |
+| 500 | 0.020 | 500M | 5.0p | 22.3 |  |
+| 500 | 0.020 | 500M | 10.0p | 25.0 |  |
+| 1000 | 0.010 | 50M | 0.0p | 17.7 |  |
+| 1000 | 0.010 | 50M | 1.0p | 21.0 |  |
+| 1000 | 0.010 | 50M | 5.0p | 27.6 |  |
+| 1000 | 0.010 | 50M | 10.0p | 29.9 |  |
+| 1000 | 0.010 | 100M | 0.0p | 17.2 |  |
+| 1000 | 0.010 | 100M | 1.0p | 20.5 |  |
+| 1000 | 0.010 | 100M | 5.0p | 27.3 |  |
+| 1000 | 0.010 | 100M | 10.0p | 29.9 |  |
+| 1000 | 0.010 | 200M | 0.0p | 16.1 |  |
+| 1000 | 0.010 | 200M | 1.0p | 19.5 |  |
+| 1000 | 0.010 | 200M | 5.0p | 26.4 |  |
+| 1000 | 0.010 | 200M | 10.0p | 29.2 |  |
+| 1000 | 0.010 | 500M | 0.0p | 12.1 |  |
+| 1000 | 0.010 | 500M | 1.0p | 15.3 |  |
+| 1000 | 0.010 | 500M | 5.0p | 22.2 |  |
+| 1000 | 0.010 | 500M | 10.0p | 25.0 |  |
+
+### Noise cost / requirement [HAND+SCH]
+
+No grid point met HR3≥40 on corrected CMOS+PEX LO. Ceiling ≈30.2 dB
+at A0=1000, Zin/Rbb=0.010, C_in≤10 pF, inf GBW. Finite-GBW input-pole
+macro worsens HR3 unless C_in is large (model artifact) — treat inf-GBW
+rows as the requirement bound. Rf stays 2 kΩ (do not shrink Rf for Zin).
+**Limiter is the CMOS LO waveform at the pin**, not Zin_vg.
+
+## Two-stage Miller TIA [SCH]
+
+Attempted: stage-1 nmos pair + fixed pmos; stage-2 nmos CS + CMFB pmos; Miller Cc. Result: CM~0.08–0.43 V, OL A0≈2, Id~2–3 mA/core — latch / dead. Leaf restored to P3.3 single-stage FD cascode (A0 29–72). MOS HR3/HR5 MC not run.
+
+## P3.3 leaf TIA OP (restored) [SCH]
+
+| Corner | T | VDD | CM | Id mA | A0 | Zin | latch |
+|---|---:|---:|---:|---:|---:|---:|---|
+| tt | 27 | 1.20 | 0.607 | 0.302 | 46.2 | 42.4 | ok |
+| tt | -40 | 1.20 | 0.606 | 0.319 | 71.7 | 27.5 | ok |
+| tt | 85 | 1.20 | 0.608 | 0.291 | 33.3 | 58.3 | ok |
+| ss | 27 | 1.08 | 0.545 | 0.234 | 36.1 | 53.9 | ok |
+| ss | 85 | 1.08 | 0.547 | 0.228 | 29.0 | 66.7 | ok |
+| ff | 27 | 1.32 | 0.668 | 0.366 | 68.6 | 28.7 | ok |
+| ff | 85 | 1.32 | 0.669 | 0.352 | 36.4 | 53.5 | ok |
+
+I+Q ~ 0.732 mA
+
+## Chain NF
+
+PSS/pnoise / transient noise: Found, not done (run only after MOS HR3 ≥ 40). Friis from P3.2c retained 1.77 / 3.21 dB [SCH+HAND].
+
+## Gate
+
+| Check | Result |
+|---|---|
+| LO R in RF path | none (gate only) |
+| CMOS+PEX HR3 A0=500 | 29.9 |
+| Miller TIA | MISS (latched, A0~2) |
+| P3.3 leaf TIA | PASS (no latch) |
+| MOS HR3 MC | skipped |
+| D29 HR3≥40 | MISS (CMOS LO ceiling ~30 dB) |
