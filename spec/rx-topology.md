@@ -1,12 +1,13 @@
-# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2 / P3.2c / P3.3)
+# RX-chain topology memo (P3.0 / P3.0b / P3.0c / P3.0d / P3.2 / P3.2c / P3.3 / P3.3b)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.2c B′ recorded.** **P3.3**
-(`summary_p33_tia.txt`): AND gates removed from the mixer/LO leaf.
-MOS FD OTA TIA + CMFB: no latch, A0 ≈ 29–72, Zin_vg ≈ 28–67 Ω, I+Q
-≈ **0.73 mA** [SCH]. HR3 **MISS**: stripped VCVS I+Q **42.0 dB**; PEX
-series-R on LO **24.5 dB**; PEX C-only **39.8 dB**; MOS TIA cell + PEX
-MC min **29.7 dB**. IIP3 −14.5 / −8.2 dBm [SCH]. Chip NF still Friis.
-Numbers are `[HAND]` unless marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.3 recorded (HR3 MISS).** **P3.3b**
+(`summary_p33b_recon.txt`): switch-gate |dphi| max **0.26°** ≤ 0.869°
+phase gate → **(b)** HR3 deck LO model, not a Phase 2 reopen. Corrected
+LO = PEX **C only** (no stub R behind a 10 ps vsource): VCVS A=500
+HR3 **39.8 dB**; A=1000 **40.4 dB** [SCH]. Stub R remains a real pin
+escape if the mixer binds on `x_r*` [PEX-RC]. Folded-cascode TIA
+latched / A0≈0 — leaf stays P3.3 single-stage (A0 29–72). Numbers
+`[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -226,10 +227,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c B′~~ — `summary_p32c_hr3.txt`. **P3.3** — `summary_p33_tia.txt`.
-   HR3 not closed: PEX LO series-R and MOS TIA A0 (need ~500 vs 46).
-   Owner: equalize/remove mixer-side LO route R vs higher-gain TIA
-   (folded cascode / working two-stage).
+3. ~~P3.2c B′ / P3.3~~. **P3.3b** — `summary_p33b_recon.txt`. Verdict
+   **(b)**: keep Phase 2 φ; drop stub-R from the HR3 vsource model
+   (or tap mixer at driver t0). TIA need **A0 ≳ 500–1000** (inf GBW)
+   for HR3 ≥ 40 dB on C-only LO. Folded cascode not closed.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

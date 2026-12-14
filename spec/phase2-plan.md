@@ -1,9 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.2c B′** recorded. **P3.3** MOS TIA + HR3
-(`summary_p33_tia.txt`): TIA OP/CMFB pass; HR3 MC min 29.7 dB **MISS**.
-**Next: P3.3b** close HR3 (LO route R + TIA A0). D1–D31 in
+accepted. **P3.3** recorded. **P3.3b** (`summary_p33b_recon.txt`):
+LO edge |dphi| 0.26° ≤ 0.869° → (b) C-only LO in the HR3 deck;
+VCVS A0 ≳ 1000 for HR3 ≥ 40 dB. MOS TIA A0 still short.
+**Next: P3.3c** TIA A0 (working two-stage / cascode) + C-only HR3 MC.
+D1–D31 in
 `decisions.md`.
 
 ---

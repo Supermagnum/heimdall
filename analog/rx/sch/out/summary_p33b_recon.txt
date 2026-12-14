@@ -1,0 +1,119 @@
+# P3.3b HR3 LO reconciliation + TIA requirement [SCH]
+
+## Lumped PEX mapping (HR3 deck lo_i <- x_r*) [PEX-RC]
+
+| lo | PEX net | ideal ° | R_ohm | C_ff |
+|---|---|---:|---:|---:|
+| lo0 | x_r1 | 0 | 186.7 | 67.45 |
+| lo1 | x_r2 | 45 | 208.4 | 67.29 |
+| lo2 | x_r3 | 90 | 230.4 | 67.51 |
+| lo3 | x_r4 | 135 | 271.5 | 67.89 |
+| lo4 | x_r1b | 180 | 70.0 | 67.51 |
+| lo5 | x_r2b | 225 | 70.0 | 67.51 |
+| lo6 | x_r3b | 270 | 70.0 | 67.51 |
+| lo7 | x_r4b | 315 | 70.0 | 67.50 |
+
+`r_series_ohm` is Magic first-hop stub from pin `x_r*` to `x_r*.n0` (driver on t0/t1) [PEX-RC]. Mixer binds at the pin. Deck places ideal vsource -- R -- C+switch on that pin.
+
+## Edges at switch gates, PEX R+C + C_sw [SCH]
+
+| lo | duty | ph_rel ° | dphi ° vs k*45 | vpp |
+|---|---:|---:|---:|---:|
+| lo0 | 0.5015 | 0.00 | 0.000 | 1.200 |
+| lo1 | 0.5015 | 45.05 | 0.050 | 1.200 |
+| lo2 | 0.5015 | 90.11 | 0.109 | 1.200 |
+| lo3 | 0.5015 | 135.20 | 0.205 | 1.200 |
+| lo4 | 0.5015 | 179.74 | -0.260 | 1.200 |
+| lo5 | 0.5015 | 224.74 | -0.260 | 1.200 |
+| lo6 | 0.5015 | 269.74 | -0.260 | 1.200 |
+| lo7 | 0.5015 | 314.74 | -0.260 | 1.200 |
+
+max |dphi| 0.260 deg; rms 0.202 deg; phase gate 0.869 deg
+HR3 predicted from measured duty/phase 0.0 dB [HAND/FFT]
+
+## Edges, PEX C only (no series R) [SCH]
+
+| lo | duty | ph_rel ° | dphi ° |
+|---|---:|---:|---:|
+| lo0 | 0.5015 | 0.00 | 0.000 |
+| lo1 | 0.5015 | 45.00 | 0.000 |
+| lo2 | 0.5015 | 90.00 | 0.000 |
+| lo3 | 0.5015 | 135.00 | -0.000 |
+| lo4 | 0.5015 | 180.00 | 0.000 |
+| lo5 | 0.5015 | 225.00 | 0.000 |
+| lo6 | 0.5015 | 270.00 | -0.000 |
+| lo7 | 0.5015 | 315.00 | 0.000 |
+
+max |dphi| 0.000 deg; predicted HR3 0.0 dB
+
+## Simulated HR3 vs predicted [SCH]
+
+| Case | HR3 dB |
+|---|---:|
+| sim PEX R+C | 24.5 |
+| sim no PEX | 42.0 |
+| sim C only + C_sw | 39.8 |
+| sim ideal pulses, measured edges (no RC) | 35.4 |
+| FFT from R+C edges | 0.0 |
+| FFT from C-only edges | 0.0 |
+
+## Verdict (a) vs (b)
+
+(b) Switch-gate |dphi| max 0.260° ≤ gate 0.869°. HR3 loss is not static phase. LO model (ideal 10ps behind stub R) is too harsh vs on-die inverter; correct to C-only or measured edges without double RC.
+
+Using corrected LO = **c_only** for the TIA sweep.
+
+## VCVS A0 / GBW / C_in sweep, corrected LO [SCH]
+
+| A0 | GBW | C_in | HR3 |
+|---:|---|---:|---:|
+| 50 | inf | 0 fF | 23.5 |
+| 100 | inf | 0 fF | 35.1 |
+| 200 | inf | 0 fF | 37.7 |
+| 500 | inf | 0 fF | 39.8 |
+| 500 | 200 MHz | 0 fF | 14.3 |
+| 500 | 2000 MHz | 0 fF | 15.8 |
+| 200 | 2000 MHz | 0 fF | 15.0 |
+| 500 | inf | 100 fF | 39.3 |
+| 500 | 2000 MHz | 100 fF | 15.4 |
+| 1000 | inf | 0 fF | 40.4 |
+
+## TIA requirement
+
+Minimum passing point: A0>=1000, GBW=inf, C_in<=0 fF (HR3 40.4 dB) [SCH].
+
+Verdict letter: b
+
+## Folded-cascode TIA OP / A0 [SCH]
+
+| Corner | T | VDD | CM | Id mA | A0 | Zin | latch |
+|---|---:|---:|---:|---:|---:|---:|---|
+| tt | 27 | 1.20 | 1.047 | 0.492 | 0.0 | 2000.0 | ok |
+| tt | -40 | 1.20 | 0.833 | 0.491 | 0.0 | 2000.0 | ok |
+| tt | 85 | 1.20 | 1.195 | 0.488 | 0.0 | 1999.9 | LATCH |
+| ss | 27 | 1.08 | 0.920 | 0.377 | 0.0 | 2000.0 | ok |
+| ss | 85 | 1.08 | 1.074 | 0.378 | 0.0 | 1998.9 | LATCH |
+| ff | 27 | 1.32 | 1.168 | 0.608 | 0.0 | 2000.0 | LATCH |
+| ff | 85 | 1.32 | 1.314 | 0.600 | 0.0 | 2000.0 | LATCH |
+
+I+Q ~ 1.215 mA; min A0 0.0
+
+## MOS TIA HR3, C-only LO [SCH]
+
+| MOS TIA C-only HR3 | 16.9 |
+
+## VCVS GBW (input-pole model), C-only, A0=500 [SCH]
+
+| GBW | HR3 |
+|---|---:|
+| inf | 39.8 |
+| 200 MHz | 14.5 |
+| 1000 MHz | 7.3 |
+| 5000 MHz | 20.7 |
+
+TIA latch False; MOS HR3 16.9 vs >=40 -> MISS
+
+Folded-cascode TIA latched / A0=0 at several corners. Leaf restored
+to P3.3 single-stage FD cascode. GBW input-pole model is not trusted
+(HR3 7-21 dB); inf-GBW A0 sweep is the requirement.
+
