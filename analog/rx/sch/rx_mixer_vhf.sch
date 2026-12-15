@@ -98,7 +98,7 @@ C {devices/lab_pin.sym} 1100 -30 0 0 {name=p15 sig_type=std_logic lab=bbi1}
 N 1100 30 1100 30 {lab=vg_i}
 C {devices/lab_pin.sym} 1100 30 0 0 {name=p16 sig_type=std_logic lab=vg_i}
 C {sg13g2_pr/sg13_lv_pmos.sym} 0 120 0 0 {name=d10p
-w=4u
+w=24u
 l=0.13u
 ng=1
 m=1
@@ -114,7 +114,7 @@ C {devices/lab_pin.sym} 20 90 0 0 {name=p19 sig_type=std_logic lab=vdd}
 N 20 120 20 120 {lab=vdd}
 C {devices/lab_pin.sym} 20 120 0 0 {name=p20 sig_type=std_logic lab=vdd}
 C {sg13g2_pr/sg13_lv_nmos.sym} 220 120 0 0 {name=d10n
-w=2u
+w=12u
 l=0.13u
 ng=1
 m=1
@@ -130,7 +130,7 @@ C {devices/lab_pin.sym} 240 150 0 0 {name=p23 sig_type=std_logic lab=vss}
 N 240 120 240 120 {lab=vss}
 C {devices/lab_pin.sym} 240 120 0 0 {name=p24 sig_type=std_logic lab=vss}
 C {sg13g2_pr/sg13_lv_pmos.sym} 440 120 0 0 {name=d20p
-w=4u
+w=24u
 l=0.13u
 ng=2
 m=1
@@ -146,7 +146,7 @@ C {devices/lab_pin.sym} 460 90 0 0 {name=p27 sig_type=std_logic lab=vdd}
 N 460 120 460 120 {lab=vdd}
 C {devices/lab_pin.sym} 460 120 0 0 {name=p28 sig_type=std_logic lab=vdd}
 C {sg13g2_pr/sg13_lv_nmos.sym} 660 120 0 0 {name=d20n
-w=2u
+w=12u
 l=0.13u
 ng=2
 m=1

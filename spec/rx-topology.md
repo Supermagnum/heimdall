@@ -1,12 +1,15 @@
-# RX-chain topology memo (P3.0 … / P3.3 / P3.3b / P3.3c)
+# RX-chain topology memo (P3.0 … / P3.3 / P3.3b / P3.3c / P3.3d)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.3b recorded.** **P3.3c**
-(`summary_p33c_lo_tia.txt`): LO stub R is **gate-only** (not RF path).
-Ideal vsource--R was too harsh. Johnson-sized **CMOS + PEX R+C at pin**:
-HR3 **29.9 / 30.1 dB** (VCVS A0 500 / 1000) — **LO waveform limits**
-HR3; Zin/Rbb and C_in to 10 pF do not recover ≥40 dB. Miller TIA
-latched (A0≈2); leaf remains P3.3 FD cascode. Numbers `[HAND]` unless
-marked. Inputs:
+Status: **D25–D31 / P3.0d accepted.** **P3.3b–P3.3c recorded.**
+**P3.3d** (`summary_p33d_lo_drv.txt`) [SCH]: CMOS gate edges
+tr/tf ≈ 269/229 ps, duty@Vth ≈ 0.504, complement overlap ≈ 0.
+Trapezoid limiter (CMOS-matched): **equal slow edges** (mean tr/tf →
+HR3 26.4 dB vs ideal 10 ps 42.0 dB). Per-phase 3-stage LO driver
+(wp24/wn12 ng4, Johnson pin) reaches tr/tf ≈ 45/39 ps but HR3 only
+**26.8 dB** (MC min 26.2; corners 25.3–28.6); Id ≈ 1.2 mA. A0/C_in
+sweep still 25–27 dB. **MISS** D29 ≥40 dB. Upsizing the final stage
+does not help. Miller TIA remains set aside; leaf FD cascode.
+Numbers `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
 `spec/p27-floorplan.md` §8, Phase 2 gate
@@ -226,10 +229,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c / P3.3 / P3.3b~~. **P3.3c** — `summary_p33c_lo_tia.txt`.
-   CMOS+PEX LO HR3 ceiling ~30 dB. Next: fix LO edge / duty / strength
-   at the mixer pin (real `lo_vhf_top` clocks, not pre-driven CMOS leaf),
-   then Miller TIA again.
+3. ~~P3.2c / P3.3 / P3.3b / P3.3c / P3.3d~~. **P3.3d** —
+   `summary_p33d_lo_drv.txt`: mixer LO driver MISS (≥40). Owner
+   decision: take D29 fallback (more board LPF at 390–525 MHz) or
+   accept ~27–30 dB on-chip HR3.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

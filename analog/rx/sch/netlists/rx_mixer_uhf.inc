@@ -35,20 +35,28 @@ ends
 subckt rx_mixer_uhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3)
   d10p (mid0 lo0 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d10n (mid0 lo0 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d20p (loc0 mid0 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d20n (loc0 mid0 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d20p (n0 mid0 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d20n (n0 mid0 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d30p (loc0 n0 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d30n (loc0 n0 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d11p (mid1 lo1 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d11n (mid1 lo1 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d21p (loc1 mid1 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d21n (loc1 mid1 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d21p (n1 mid1 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d21n (n1 mid1 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d31p (loc1 n1 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d31n (loc1 n1 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d12p (mid2 lo2 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d12n (mid2 lo2 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d22p (loc2 mid2 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d22n (loc2 mid2 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d22p (n2 mid2 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d22n (n2 mid2 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d32p (loc2 n2 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d32n (loc2 n2 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d13p (mid3 lo3 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d13n (mid3 lo3 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d23p (loc3 mid3 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d23n (loc3 mid3 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d23p (n3 mid3 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d23n (n3 mid3 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d33p (loc3 n3 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d33n (loc3 n3 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   s0 (rf loc0 mix_ip vss) sg13_lv_nmos w=40u l=0.13u ng=8
   s2 (rf loc2 mix_in vss) sg13_lv_nmos w=40u l=0.13u ng=8
   s1 (rf loc1 mix_qp vss) sg13_lv_nmos w=40u l=0.13u ng=8

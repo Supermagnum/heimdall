@@ -1,11 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.3b** recorded. **P3.3c** (`summary_p33c_lo_tia.txt`):
-CMOS+PEX LO HR3 ~30 dB (A0 500–1000); Miller TIA latched.
-**Next: P3.3d** real lo_vhf_top drive / pin edge fix, then TIA.
-D1–D31 in
-`decisions.md`.
+accepted. **P3.3b–P3.3c recorded.** **P3.3d**
+(`summary_p33d_lo_drv.txt`): equal-slow LO edges limit HR3; mixer LO
+driver HR3 26.8 dB (MISS vs ≥40). **Next: owner decision** on D29
+fallback (board LPF) vs accept on-chip ~27–30 dB; then TIA / next RX
+item. D1–D31 in `decisions.md`.
 
 ---
 

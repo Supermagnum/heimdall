@@ -35,36 +35,52 @@ ends
 subckt rx_mixer_vhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7)
   d10p (mid0 lo0 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d10n (mid0 lo0 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d20p (loc0 mid0 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d20n (loc0 mid0 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d20p (n0 mid0 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d20n (n0 mid0 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d30p (loc0 n0 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d30n (loc0 n0 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d11p (mid1 lo1 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d11n (mid1 lo1 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d21p (loc1 mid1 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d21n (loc1 mid1 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d21p (n1 mid1 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d21n (n1 mid1 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d31p (loc1 n1 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d31n (loc1 n1 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d12p (mid2 lo2 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d12n (mid2 lo2 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d22p (loc2 mid2 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d22n (loc2 mid2 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d22p (n2 mid2 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d22n (n2 mid2 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d32p (loc2 n2 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d32n (loc2 n2 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d13p (mid3 lo3 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d13n (mid3 lo3 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d23p (loc3 mid3 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d23n (loc3 mid3 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d23p (n3 mid3 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d23n (n3 mid3 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d33p (loc3 n3 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d33n (loc3 n3 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d14p (mid4 lo4 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d14n (mid4 lo4 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d24p (loc4 mid4 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d24n (loc4 mid4 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d24p (n4 mid4 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d24n (n4 mid4 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d34p (loc4 n4 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d34n (loc4 n4 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d15p (mid5 lo5 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d15n (mid5 lo5 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d25p (loc5 mid5 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d25n (loc5 mid5 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d25p (n5 mid5 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d25n (n5 mid5 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d35p (loc5 n5 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d35n (loc5 n5 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d16p (mid6 lo6 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d16n (mid6 lo6 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d26p (loc6 mid6 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d26n (loc6 mid6 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d26p (n6 mid6 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d26n (n6 mid6 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d36p (loc6 n6 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d36n (loc6 n6 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   d17p (mid7 lo7 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   d17n (mid7 lo7 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  d27p (loc7 mid7 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=2
-  d27n (loc7 mid7 vss vss) sg13_lv_nmos w=2u l=0.13u ng=2
+  d27p (n7 mid7 vdd vdd) sg13_lv_pmos w=12u l=0.13u ng=2
+  d27n (n7 mid7 vss vss) sg13_lv_nmos w=6u l=0.13u ng=2
+  d37p (loc7 n7 vdd vdd) sg13_lv_pmos w=24u l=0.13u ng=4
+  d37n (loc7 n7 vss vss) sg13_lv_nmos w=12u l=0.13u ng=4
   riso_i (rf rf_i) resistor r=100
   riso_q (rf rf_q) resistor r=100
   swi0 (rf_i loc0 bbi0 vss) sg13_lv_nmos w=40u l=0.13u ng=8

@@ -21,8 +21,15 @@ from xsch_lib import Sch, write_sym  # noqa: E402
 L = "0.13u"
 W_SW = "40u"
 NG_SW = 8
-W_PDRV = "4u"
-W_NDRV = "2u"
+# P3.3d mixer LO driver (symmetric chain final stage); was 4u/2u
+# Selected from P3.3d sweep: wp24/wn12 ng4 (upsizing did not raise HR3)
+W_PDRV = "24u"
+W_NDRV = "12u"
+NG_DRV = 4
+W_PDRV1 = "4u"
+W_NDRV1 = "2u"
+W_PDRV2 = "12u"
+W_NDRV2 = "6u"
 R1 = "200"
 R45 = "141"
 RF_TIA = "2k"
@@ -46,13 +53,16 @@ RBIAS = "15k"
 
 
 def _lo_buf_lines(n: int) -> list[str]:
+    """3-stage symmetric LO driver from lo_vhf_top pin to switch gate."""
     lines: list[str] = []
     for k in range(n):
         lines += [
-            f"  d1{k}p (mid{k} lo{k} vdd vdd) sg13_lv_pmos w={W_PDRV} l={L} ng=1",
-            f"  d1{k}n (mid{k} lo{k} vss vss) sg13_lv_nmos w={W_NDRV} l={L} ng=1",
-            f"  d2{k}p (loc{k} mid{k} vdd vdd) sg13_lv_pmos w={W_PDRV} l={L} ng=2",
-            f"  d2{k}n (loc{k} mid{k} vss vss) sg13_lv_nmos w={W_NDRV} l={L} ng=2",
+            f"  d1{k}p (mid{k} lo{k} vdd vdd) sg13_lv_pmos w={W_PDRV1} l={L} ng=1",
+            f"  d1{k}n (mid{k} lo{k} vss vss) sg13_lv_nmos w={W_NDRV1} l={L} ng=1",
+            f"  d2{k}p (n{k} mid{k} vdd vdd) sg13_lv_pmos w={W_PDRV2} l={L} ng=2",
+            f"  d2{k}n (n{k} mid{k} vss vss) sg13_lv_nmos w={W_NDRV2} l={L} ng=2",
+            f"  d3{k}p (loc{k} n{k} vdd vdd) sg13_lv_pmos w={W_PDRV} l={L} ng={NG_DRV}",
+            f"  d3{k}n (loc{k} n{k} vss vss) sg13_lv_nmos w={W_NDRV} l={L} ng={NG_DRV}",
         ]
     return lines
 

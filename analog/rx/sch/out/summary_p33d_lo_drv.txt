@@ -1,0 +1,118 @@
+# P3.3d mixer LO driver [SCH]
+
+HR3 method: P3.3c adaptive RF-rate step (C.hr3).
+
+## CMOS LO waveform at switch gates (Vth=0.45 V) [SCH]
+
+| lo | duty@Vth | tr 10-90 ps | tf 10-90 ps | overlap@Vth w/ +180 | vpp |
+|---|---:|---:|---:|---:|---:|
+| lo0 | 0.5038 | 274.2 | 233.1 | 0.0010 | 1.224 |
+| lo1 | 0.5038 | 276.9 | 235.3 | 0.0020 | 1.223 |
+| lo2 | 0.5039 | 281.0 | 238.2 | 0.0020 | 1.223 |
+| lo3 | 0.5040 | 288.0 | 244.5 | 0.0020 | 1.222 |
+| lo4 | 0.5035 | 257.2 | 219.8 | 0.0010 | 1.226 |
+| lo5 | 0.5036 | 256.6 | 219.4 | 0.0020 | 1.226 |
+| lo6 | 0.5036 | 257.4 | 219.4 | 0.0020 | 1.226 |
+| lo7 | 0.5036 | 257.5 | 219.7 | 0.0020 | 1.226 |
+
+mean tr 268.6 ps, tf 228.7 ps; duty 0.5037; CMOS Id (8 ph) ~ 0.239 mA
+
+## Ideal trapezoid HR3 sweep (VCVS A0=500) [SCH]
+
+| Case | HR3 |
+|---|---:|
+| ideal 10ps / 50% | 42.0 |
+| equal slow 12ps | 26.1 |
+| equal slow 15ps | 30.1 |
+| equal slow 20ps | 35.6 |
+| equal slow 30ps | 28.9 |
+| equal slow 40ps | 24.2 |
+| equal slow 50ps | 24.4 |
+| equal slow 100ps | 26.4 |
+| equal slow = mean(tr,tf) | 26.4 |
+| equal slow 200ps | 26.6 |
+| rise≠fall measured | 26.3 |
+| rise≠fall 50/150ps | 25.6 |
+| rise≠fall 150/50ps | 25.9 |
+| duty=0.504 @10ps | 34.2 |
+| duty=0.45 @10ps | 44.8 |
+| duty=0.55 @10ps | 23.4 |
+| overlap duty=0.60 @10ps | 20.7 |
+| slow+asym+duty (combo) | 26.4 |
+
+Physical limiter (CMOS-matched): **equal slow = mean(tr,tf)** (drop 15.6 dB vs ideal 10ps). Note: edge-rate rows between 12–50 ps are non-monotonic under this HR method (Vacask adaptive step); treat the CMOS-matched slow row as the design limiter. Artificial overlap/duty extremes are informational.
+
+## As-built CMOS+PEX HR3 [SCH]
+
+| CMOS+PEX gates | 29.9 |
+
+## Mixer LO driver (symmetric chain, Johnson pin) [SCH]
+
+| Driver | HR3 | HR5 | tr/tf ps | duty | Id mA |
+|---|---:|---:|---:|---:|---:|
+| wp24/wn12 ng4 | 26.8 | 34.8 | 44.8/38.9 | 0.5077 | 1.204 |
+| wp40/wn20 ng4 | 26.6 | 34.9 | 39.6/35.2 | 0.5076 | 1.326 |
+| wp80/wn40 ng8 | 26.7 | 33.8 | 43.6/42.5 | 0.5086 | 1.570 |
+
+Selected: **wp24/wn12 ng4** HR3 26.8 dB, tr/tf 44.8/38.9 ps, Id 1.204 mA
+
+## Selected driver gate edges [SCH]
+
+| lo0 tr/tf | 44.8 / 38.9 ps | duty@Vth 0.5077 |
+
+## Driver HR3 MC (φ σ = gate/3) [SCH]
+
+| Sample | HR3 |
+|---:|---:|
+| 0 | 26.5 |
+| 1 | 26.7 |
+| 2 | 26.2 |
+| 3 | 26.3 |
+| 4 | 26.7 |
+
+HR3 MC min 26.2 vs ≥40 → MISS
+
+## Driver corners (HR3 + Id) [SCH]
+
+| Corner | T | VDD | HR3 | Id mA |
+|---|---:|---:|---:|---:|
+| tt | 27 | 1.20 | 26.8 | 0.938 |
+| tt | -40 | 1.20 | 26.2 | 0.999 |
+| tt | 85 | 1.20 | 27.1 | 0.909 |
+| ss | 27 | 1.08 | 26.0 | 0.591 |
+| ss | -40 | 1.08 | 27.3 | 0.596 |
+| ss | 85 | 1.08 | 25.3 | 0.563 |
+| ff | 27 | 1.32 | 28.2 | 1.633 |
+| ff | -40 | 1.32 | 28.6 | 1.721 |
+| ff | 85 | 1.32 | 28.2 | 1.514 |
+
+## TIA A0 / C_in with new driver [SCH]
+
+| A0 | C_in | HR3 |
+|---:|---:|---:|
+| 100 | 0.0p | 25.2 |
+| 100 | 1.0p | 25.3 |
+| 100 | 5.0p | 25.6 |
+| 100 | 10.0p | 26.2 |
+| 200 | 0.0p | 26.2 |
+| 200 | 1.0p | 26.2 |
+| 200 | 5.0p | 26.1 |
+| 200 | 10.0p | 26.4 |
+| 500 | 0.0p | 26.8 |
+| 500 | 1.0p | 26.8 |
+| 500 | 5.0p | 26.8 |
+| 500 | 10.0p | 26.7 |
+| 1000 | 0.0p | 27.0 |
+| 1000 | 1.0p | 27.1 |
+| 1000 | 5.0p | 27.1 |
+| 1000 | 10.0p | 27.0 |
+
+## Gate
+
+| Check | Result |
+|---|---|
+| Limiter (trapezoid, CMOS-matched) | equal slow = mean(tr,tf) |
+| CMOS+PEX HR3 | 29.9 |
+| Driver HR3 | 26.8 vs ≥40 → MISS |
+| Driver MC min | 26.2 → MISS |
+| Driver Id | 1.204 mA (D26 RX ≤ 13.5 mA) |
