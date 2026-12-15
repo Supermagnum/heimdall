@@ -1,0 +1,36 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=rx_ctsd.sch
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -80 -46 80 -46 {}
+L 4 -80 46 80 46 {}
+L 4 -80 -46 -80 46 {}
+L 4 80 -46 80 46 {}
+T {rx_ctsd} -60 -10 0 0 0.3 0.3 {}
+T {@name} 40 -30 0 0 0.2 0.2 {}
+B 5 -82.5 -38.5 -77.5 -33.5 {name=ainp dir=inout}
+T {ainp} -75 -36 0 0 0.15 0.15 {}
+B 5 -82.5 -30.5 -77.5 -25.5 {name=ainn dir=inout}
+T {ainn} -75 -28 0 0 0.15 0.15 {}
+B 5 -82.5 -22.5 -77.5 -17.5 {name=bit dir=inout}
+T {bit} -75 -20 0 0 0.15 0.15 {}
+B 5 -82.5 -14.5 -77.5 -9.5 {name=bitb dir=inout}
+T {bitb} -75 -12 0 0 0.15 0.15 {}
+B 5 -82.5 -6.5 -77.5 -1.5 {name=clk dir=inout}
+T {clk} -75 -4 0 0 0.15 0.15 {}
+B 5 -82.5 1.5 -77.5 6.5 {name=clkb dir=inout}
+T {clkb} -75 4 0 0 0.15 0.15 {}
+B 5 -82.5 9.5 -77.5 14.5 {name=vrefp dir=inout}
+T {vrefp} -75 12 0 0 0.15 0.15 {}
+B 5 -82.5 17.5 -77.5 22.5 {name=vrefn dir=inout}
+T {vrefn} -75 20 0 0 0.15 0.15 {}
+B 5 -82.5 25.5 -77.5 30.5 {name=vdd dir=inout}
+T {vdd} -75 28 0 0 0.15 0.15 {}
+B 5 -82.5 33.5 -77.5 38.5 {name=vss dir=inout}
+T {vss} -75 36 0 0 0.15 0.15 {}

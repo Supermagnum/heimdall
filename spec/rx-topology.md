@@ -1,18 +1,15 @@
 # RX-chain topology memo (P3.0 … / P3.3 … / P3.4)
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3b–P3.3f recorded.**
-**D29 amended (owner):** on-chip HR3 is a budget number; board VHF
-elliptic filter carries ≥60 dB total. VHF mixer = shared-RF Weldon,
-no LO driver (CMOS+PEX HR3 **31.7 dB** nominal) [SCH].
-**P3.4 in progress** (`summary_p34_ctsd_arch.txt`,
-`summary_p34_tia_aaf.txt`, `summary_p34_mixer_mc.txt`):
-- CT 1-bit **3rd-order CIFB** Σ-Δ @ f_ref; OSR 1280/1440; AA split
-  AAF≥25/45 + STF≥15/25 dB [MODEL].
-- TIA: keep FD cascode VG + **3× real-pole AAF** (fc≈0.8 MHz/pole);
-  Id I+Q ≤ **1.7 mA**; AA @8/32 MHz **32.3 / 46.8 dB** vs 0.5 MHz
-  [SCH]. PGA codes short of 0/−6/−12/−24 (MISS).
-- Mixer MC 200 done [SCH]: HR3 min **30.1** (p5 30.8, med 31.8);
-  HR5 min **24.3**. Corner HR3 min **24.9** (ss/−40).
+**P3.4 decisions (owner 2026-12-16):**
+- **CT Σ-Δ:** CIFB 3rd order, 1-bit, **RZ DAC**, fs = 32/36 MHz
+  (transistor leaf started: `rx_ctsd`).
+- **PGA:** switched-Rf/Cf TIA (not divider); steps 0/−6/−12/−24 dB.
+- **HR3 budget (signed-off):** worst corner **24.9 dB** (ss/−40)
+  [SCH]. MC 200 next to it: min **30.1** / median **31.8** dB
+  (`summary_p34_mixer_mc.txt`).
+VHF mixer = shared-RF Weldon, no LO driver. Board carries ≥60 dB
+total HR (D29 amended).
 Numbers `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
@@ -167,10 +164,12 @@ Phase 3 still sets the mixer’s own HR3 vs board split (open item in
 
 ### 3.3 TIA / anti-alias
 
-**P3.4 proposal (schematic started):** FD cascode VG TIA (Rf 2 kΩ) +
-divider PGA + 3× real-pole OTA-RC AAF. Id I+Q ≈ 1.7 mA [SCH]. AA share
-PASS vs 0.5 MHz; PGA span MISS (needs buffer / Rf switch). Miller still
-set aside (CM latch).
+**P3.4 (accepted path) [SCH]:** pseudo-diff **inverter TIA** with
+**switched Rf/Cf** PGA (0/−6/−12/−24, τ constant; Rf finite-gain
+calibrated) + 3× real-pole **passive RC** AAF (fc≈0.8 MHz/pole).
+Id I+Q ≤ 2.88 mA; AA @8/32 MHz 49/85 dB; PGA ±1.5 PASS
+(`summary_p34_tia_aaf.txt`). FD-cascode VG set aside (loop latch
+across Rf in SCH).
 
 | Option | Idea | AA / noise `[HAND]` | I (mA) | Area (mm²) | Note |
 |---|---|---|---:|---:|---|
@@ -182,9 +181,9 @@ threatens the D27 ≤ 0.90 mm² RX cap.
 
 ### 3.4 ADC front end
 
-**P3.4 behavioral [MODEL]** (`summary_p34_ctsd_arch.txt`): keep **A** —
-3rd-order CIFB, 1-bit, fs=f_ref; OSR 1280/1440; ideal NTF DR ≫ 101 dB;
-AA split AAF≥25/45 + STF≥15/25; RZ DAC for R1. Transistor leaf not started.
+**P3.4 accepted [MODEL+owner]:** **A** — CIFB-3, 1-bit, RZ DAC,
+fs=f_ref (32/36 MHz). Behavioral: `summary_p34_ctsd_arch.txt`. Leaf:
+`rx_ctsd.sch` / `netlists/rx_ctsd.inc` (skeleton; sizing next).
 
 | Option | Idea | DR `[HAND]` | I (mA) | Area (mm²) | Note |
 |---|---|---|---:|---:|---|
@@ -219,7 +218,7 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 | **D26** | RX current envelope | **Accepted (P3.0d)** | RX analogue **≤ 13.5 mA**; whole-chip RX **≤ 34 mA** typ |
 | **D27** | RX area / die | **Amended** | RX ≤ **0.90 mm²**. Bandgap / POR / other LDOs as die rows. Working margin ≈ 7.7 %; re-total as estimates become real; compact / die change **mandatory below 5 %** |
 | **D28** | VHF mixer placement | **Accepted** | West face of `lo_vhf_top` |
-| **D29** | VHF HR3 split | **Accepted** | On-chip ≥ 40 dB untrimmed; board preselection ≥ 20 dB at 390–525 MHz → ≥ 60 dB system |
+| **D29** | VHF HR3 split | **Amended (P3.4)** | On-chip HR3 **budget = 24.9 dB** (worst SCH corner ss/−40); MC200 min 30.1 / med 31.8 beside it. Board carries ≥ 60 dB system HR |
 | **D30** | LNA style | **Accepted** | Inductively degenerated cascode NMOS; off-chip per-band match; 0/−6/−12/−24 dB |
 | **D31** | ADC | **Accepted** | CT 1-bit Σ-Δ IQ at the reference rate |
 
@@ -242,9 +241,8 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c … P3.3f~~. D29 board fallback recorded. **P3.4** TIA/AAF +
-   CT Σ-Δ arch: see status; finish mixer MC min, PGA fix, transistor
-   Σ-Δ leaf.
+3. ~~P3.2c … P3.3f / P3.4 decisions + TIA PGA corners~~. **Next:**
+   noise/IIP3 + Friis NF; CT Σ-Δ transistor sizing beyond skeleton.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

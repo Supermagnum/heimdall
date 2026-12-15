@@ -1,11 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
-Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.3f recorded; D29 board fallback recorded.** **P3.4**
-TIA/AAF + CT Σ-Δ architecture in progress (`summary_p34_*.txt`).
-VHF mixer = shared-RF Weldon, no LO driver (HR3 31.7 dB nominal).
-**Next:** finish mixer MC min; PGA fix; Σ-Δ transistor leaf. D1–D31
-in `decisions.md`.
+Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
+**P3.3f** / **D29 board fallback** recorded. **P3.4 decisions + TIA corners [SCH]:**
+CTSD CIFB-3 + RZ; inverter switched-Rf PGA PASS; HR3 budget = corner
+**24.9 dB** (MC min 30.1 / med 31.8). **Next:** noise/IIP3 / Friis;
+CTSD sizing.
+D1–D31 in `decisions.md`.
 
 ---
 

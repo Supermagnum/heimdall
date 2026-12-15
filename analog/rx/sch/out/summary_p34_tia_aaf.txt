@@ -1,61 +1,75 @@
-# P3.4 TIA / PGA / AAF3 [SCH]
+# P3.4 TIA switched-Rf/Cf + AAF3 [SCH]
 
-Topology: FD cascode VG TIA (Rf=2k) + divider PGA + 3× real-pole OTA-RC AAF (fc≈0.8 MHz/pole). AA split from CT Σ-Δ study.
+PGA: inverter TIA, Rf/Cf banks 2k/0.25p, 1k/0.5p, 650/0.769p, 300/1.667p (gain1:gain0 = 00/01/10/11 → 0/−6/−12/−24 dB, finite-gain calibrated). Divider removed.
 
-## OP / current (one BB path) [SCH]
+## OP / current (one BB path, PGA 0 dB) [SCH]
 
 | Corner | T | VDD | Id mA | CM | latch | Id_IQ est |
 |---|---:|---:|---:|---:|---|---:|
-| tt | 27 | 1.20 | 0.656 | 0.604 | ok | 1.312 |
-| tt | -40 | 1.20 | 0.671 | 0.603 | ok | 1.342 |
-| tt | 85 | 1.20 | 0.647 | 0.605 | ok | 1.295 |
-| ss | 27 | 1.08 | 0.465 | 0.543 | ok | 0.931 |
-| ss | 85 | 1.08 | 0.464 | 0.544 | ok | 0.928 |
-| ff | 27 | 1.32 | 0.847 | 0.664 | ok | 1.694 |
-| ff | 85 | 1.32 | 0.834 | 0.665 | ok | 1.667 |
+| tt | 27 | 1.20 | 0.706 | 0.499 | ok | 1.411 |
+| tt | -40 | 1.20 | 0.696 | 0.505 | ok | 1.393 |
+| tt | 85 | 1.20 | 0.728 | 0.498 | ok | 1.457 |
+| ss | 27 | 1.08 | 0.289 | 0.456 | ok | 0.577 |
+| ss | -40 | 1.08 | 0.242 | 0.465 | ok | 0.484 |
+| ss | 85 | 1.08 | 0.336 | 0.452 | ok | 0.672 |
+| ff | 27 | 1.32 | 1.349 | 0.542 | ok | 2.698 |
+| ff | -40 | 1.32 | 1.438 | 0.544 | ok | 2.877 |
+| ff | 85 | 1.32 | 1.306 | 0.546 | ok | 2.612 |
 
-Max Id I+Q est 1.694 mA vs ≤ 3.0 → PASS
+Max Id I+Q est 2.877 mA vs ≤ 3.0 → PASS
 
-## Closed-loop AC (PGA 0 dB) [SCH]
+## Closed-loop Zt (PGA 0 dB) [SCH]
 
-| f | |Av| dB |
+| f | |Zt| dBΩ |
 |---:|---:|
-| 0.10 MHz | 35.7 |
-| 0.50 MHz | 33.9 |
-| 1.50 MHz | 26.0 |
-| 2.00 MHz | 22.4 |
-| 8.00 MHz | 1.6 |
-| 9.00 MHz | -0.1 |
-| 32.00 MHz | -12.9 |
-| 36.00 MHz | -13.4 |
+| 0.10 MHz | 63.4 |
+| 0.50 MHz | 53.7 |
+| 1.50 MHz | 40.1 |
+| 2.00 MHz | 35.2 |
+| 8.00 MHz | 4.3 |
+| 9.00 MHz | 1.3 |
+| 32.00 MHz | -31.4 |
+| 36.00 MHz | -34.4 |
 
-AA vs 0.5 MHz: @8 MHz 32.3 dB (need ≥25 AAF share); @32 MHz 46.8 dB (need ≥45) → PASS [SCH]
+AA vs 0.5 MHz: @8 MHz 49.4 dB (need ≥25); @32 MHz 85.0 dB (need ≥45) → PASS [SCH]
 
-## PGA steps @ 2 MHz [SCH]
+## PGA steps @ 0.5 MHz (Zt) [SCH]
 
-| code dB | |Av| dB | Δ vs 0 |
-|---:|---:|---:|
-| 0 | 22.4 | 0.0 |
-| 6 | 20.6 | -1.8 |
-| 12 | 17.9 | -4.5 |
-| 24 | 11.2 | -11.2 |
+| code dB | |Zt| dBΩ | Δ vs 0 | target | |err| |
+|---:|---:|---:|---:|---:|
+| 0 | 53.7 | 0.0 | 0 | 0.0 |
+| 6 | 46.8 | -6.9 | -6 | 0.9 |
+| 12 | 42.0 | -11.7 | -12 | 0.3 |
+| 24 | 29.5 | -24.2 | -24 | 0.2 |
 
-PGA span MISS exact 0/−6/−12/−24 (divider loaded by AAF Zin); needs buffer or Rf-switch redesign.
+PGA ±1.5 dB: PASS
 
-## Stability pulse (diff out swing) [SCH]
+## Id vs PGA code (tt/27, one path ×2) [SCH]
 
-| swing | 0.707 V | ok=True |
+| code | Id_IQ mA |
+|---:|---:|
+| 0 | 1.411 |
+| 6 | 1.411 |
+| 12 | 1.411 |
+| 24 | 1.411 |
 
-## Noise NF proxy @ 2 MHz [SCH]
-
-| NF proxy | nan dB | (noise syntax / run deferred — Found, not done) |
-
-## Budget vs chain [HAND+SCH]
+## Budget [SCH]
 | Item | Target | Result |
 |---|---|---|
-| TIA+AAF Id I+Q | ≤ 3.0 mA | 1.69 PASS |
-| AAF @ 8 MHz | ≥ 25 dB | 32.3 PASS |
-| AAF @ 32 MHz | ≥ 45 dB | 46.8 PASS |
-| PGA span | ≥ 24 dB | ~11 dB MISS |
-| CM / latch | usable @ 1.2 V | ok all corners |
+| TIA+AAF Id I+Q | ≤ 3.0 mA | 2.88 |
+| AAF @ 8 MHz | ≥ 25 dB | 49.4 |
+| AAF @ 32 MHz | ≥ 45 dB | 85.0 |
+| PGA steps | 0/−6/−12/−24 ±1.5 | PASS |
 
+# P3.1 xschem SVG/PDF export
+
+| sch | svg | pdf | rc |
+|---|---|---|---|
+| rx_ctsd.sch | yes | yes | net=10 print=0 |
+| rx_lna.sch | yes | yes | net=10 print=0 |
+| rx_mixer_uhf.sch | yes | yes | net=10 print=0 |
+| rx_mixer_vhf.sch | yes | yes | net=10 print=0 |
+| rx_tia_aaf.sch | yes | yes | net=10 print=0 |
+| rx_tia_core.sch | yes | yes | net=10 print=0 |
+
+Export gate: PASS
