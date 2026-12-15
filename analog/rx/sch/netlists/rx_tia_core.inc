@@ -1,4 +1,4 @@
-// rx_tia_core P3.3 — FD cascode OTA + CMFB VG TIA
+// rx_tia_core P3.4 — FD cascode OTA + CMFB VG TIA (flat, mixer-compatible)
 subckt rx_tia_core (inp inn outp outn vdd vss)
   rcmh (vdd vcm) resistor r=20k
   rcml (vcm vss) resistor r=20k

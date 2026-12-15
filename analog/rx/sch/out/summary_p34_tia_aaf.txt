@@ -1,0 +1,61 @@
+# P3.4 TIA / PGA / AAF3 [SCH]
+
+Topology: FD cascode VG TIA (Rf=2k) + divider PGA + 3× real-pole OTA-RC AAF (fc≈0.8 MHz/pole). AA split from CT Σ-Δ study.
+
+## OP / current (one BB path) [SCH]
+
+| Corner | T | VDD | Id mA | CM | latch | Id_IQ est |
+|---|---:|---:|---:|---:|---|---:|
+| tt | 27 | 1.20 | 0.656 | 0.604 | ok | 1.312 |
+| tt | -40 | 1.20 | 0.671 | 0.603 | ok | 1.342 |
+| tt | 85 | 1.20 | 0.647 | 0.605 | ok | 1.295 |
+| ss | 27 | 1.08 | 0.465 | 0.543 | ok | 0.931 |
+| ss | 85 | 1.08 | 0.464 | 0.544 | ok | 0.928 |
+| ff | 27 | 1.32 | 0.847 | 0.664 | ok | 1.694 |
+| ff | 85 | 1.32 | 0.834 | 0.665 | ok | 1.667 |
+
+Max Id I+Q est 1.694 mA vs ≤ 3.0 → PASS
+
+## Closed-loop AC (PGA 0 dB) [SCH]
+
+| f | |Av| dB |
+|---:|---:|
+| 0.10 MHz | 35.7 |
+| 0.50 MHz | 33.9 |
+| 1.50 MHz | 26.0 |
+| 2.00 MHz | 22.4 |
+| 8.00 MHz | 1.6 |
+| 9.00 MHz | -0.1 |
+| 32.00 MHz | -12.9 |
+| 36.00 MHz | -13.4 |
+
+AA vs 0.5 MHz: @8 MHz 32.3 dB (need ≥25 AAF share); @32 MHz 46.8 dB (need ≥45) → PASS [SCH]
+
+## PGA steps @ 2 MHz [SCH]
+
+| code dB | |Av| dB | Δ vs 0 |
+|---:|---:|---:|
+| 0 | 22.4 | 0.0 |
+| 6 | 20.6 | -1.8 |
+| 12 | 17.9 | -4.5 |
+| 24 | 11.2 | -11.2 |
+
+PGA span MISS exact 0/−6/−12/−24 (divider loaded by AAF Zin); needs buffer or Rf-switch redesign.
+
+## Stability pulse (diff out swing) [SCH]
+
+| swing | 0.707 V | ok=True |
+
+## Noise NF proxy @ 2 MHz [SCH]
+
+| NF proxy | nan dB | (noise syntax / run deferred — Found, not done) |
+
+## Budget vs chain [HAND+SCH]
+| Item | Target | Result |
+|---|---|---|
+| TIA+AAF Id I+Q | ≤ 3.0 mA | 1.69 PASS |
+| AAF @ 8 MHz | ≥ 25 dB | 32.3 PASS |
+| AAF @ 32 MHz | ≥ 45 dB | 46.8 PASS |
+| PGA span | ≥ 24 dB | ~11 dB MISS |
+| CM / latch | usable @ 1.2 V | ok all corners |
+

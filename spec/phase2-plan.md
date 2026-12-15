@@ -1,11 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.3b–P3.3f recorded.** **P3.3f**
-(`summary_p33f_hr_struct.txt`): 8-path cos-weight and split-RF Weldon
-both MISS D29 ≥40 (best shared CMOS+PEX 31.7 dB). LO driver removed
-from Weldon. **Next: owner decision** — D29 board LPF fallback
-(≥33 dB @ 390–525 MHz) or another structure. D1–D31 in `decisions.md`.
+accepted. **P3.3f recorded; D29 board fallback recorded.** **P3.4**
+TIA/AAF + CT Σ-Δ architecture in progress (`summary_p34_*.txt`).
+VHF mixer = shared-RF Weldon, no LO driver (HR3 31.7 dB nominal).
+**Next:** finish mixer MC min; PGA fix; Σ-Δ transistor leaf. D1–D31
+in `decisions.md`.
 
 ---
 

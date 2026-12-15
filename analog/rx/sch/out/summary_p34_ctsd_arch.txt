@@ -1,0 +1,72 @@
+# P3.4 CT 1-bit Σ-Δ architecture study [MODEL]
+
+BW=12.5 kHz  DR_req=101 dB  AA≥40 dB @ fs/4, ≥70 dB @ fs
+
+## OSR and ideal SQNR vs order [MODEL]
+
+| fs MHz | OSR | L=2 SQNR | L=3 SQNR | L=4 SQNR |
+|---:|---:|---:|---:|---:|
+| 32 | 1280 | 150.2 | 203.9 | 257.2 |
+| 36 | 1440 | 152.8 | 207.5 | 261.8 |
+
+## Proposed loop: 3rd-order CIFB, 1-bit, fs=f_ref [MODEL]
+
+NTF num [1.0, -3.0, 3.0, -1.0]
+NTF den [1.0, -0.669, 0.253, -0.036]  (H∞ target ≈ 1.5)
+
+| fs MHz | OSR | DR from NTF | vs 101 dB | margin |
+|---:|---:|---:|---|---:|
+| 32 | 1280 | 195.7 | PASS | 94.7 |
+| 36 | 1440 | 199.3 | PASS | 98.3 |
+
+## Anti-alias split: AAF + STF [MODEL]
+
+STF proxy |1−NTF|; AAF = Butterworth before ADC. Need total ≥40 dB @ fs/4 and ≥70 dB @ fs.
+
+| fs | f | STF dB | AAF2@fc=1.5M | AAF3@1.5M | tot2 | tot3 | need |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 32 | 8.0 MHz | -12.0 | -29.1 | -43.6 | 41.1 | 55.7 | 40 |
+| 32 | 32.0 MHz | -47.9 | -53.2 | -79.7 | 101.1 | 127.6 | 70 |
+| 36 | 9.0 MHz | -12.0 | -31.1 | -46.7 | 43.2 | 58.7 | 40 |
+| 36 | 36.0 MHz | -47.9 | -55.2 | -82.8 | 103.1 | 130.7 | 70 |
+
+**AA split proposal [MODEL]:** 3rd-order Butterworth AAF, fc ≈ 1.2–1.5 MHz (covers 500 kHz IQ host rates with margin), plus CT Σ-Δ STF (≥3rd-order LF). Allocate:
+- AAF ≥ 25 dB @ fs/4 and ≥ 45 dB @ fs
+- STF ≥ 15 dB @ fs/4 and ≥ 25 dB @ fs
+- Total ≥ 40 / 70 dB.
+
+## AAF order check (Butterworth, fc=1.5 MHz) [MODEL]
+
+| f | order2 | order3 | order4 |
+|---|---:|---:|---:|
+| 8 MHz | 29.1 | 43.6 | 58.2 |
+| 9 MHz | 31.1 | 46.7 | 62.3 |
+| 32 MHz | 53.2 | 79.7 | 106.3 |
+| 36 MHz | 55.2 | 82.8 | 110.4 |
+
+## Blocker / stability (R1-class tone at ADC) [MODEL]
+
+| amp (FS frac) | ≈ dBFS | stable | sat | mean(y) |
+|---:|---:|---|---|---:|
+| 0.50 | -6.0 | yes | False | 0.006 |
+| 0.70 | -3.1 | yes | False | 0.008 |
+| 0.85 | -1.4 | yes | False | 0.010 |
+| 0.95 | -0.4 | no | True | 1.000 |
+
+## Coefficient sketch (CIFB 3rd, DT prototype → CT RC) [MODEL]
+| Coeff | DT value | CT map (c = a·fs) note |
+|---|---:|---|
+| a1 (input→INT1) | 0.04 | gm/C or 1/(R1 C1) |
+| a2 | 0.15 | |
+| a3 | 0.4 | |
+| DAC feedback levels | ±Vref | 1-bit RZ preferred for ISI |
+
+## Architecture decision proposal
+1. **Order 3 CIFB** 1-bit CT Σ-Δ, fs = 32/36 MHz (D31).
+2. **OSR 1280 / 1440** → ideal SQNR ≫ 101 dB; real DR set by thermal / jitter / finite GBW (budget ≥ 6 dB margin → target schreier DR ≥ 107 dB before nonidealities).
+3. **AAF:** 3rd-order Butterworth (or elliptic) OTA-RC, fc ≈ 1.5 MHz, before the loop; PGA ≥ 24 dB in TIA/AAF chain.
+4. **STF** supplies remaining AA; RZ DAC feedback for R1 stability.
+5. Current budget: ADC I+Q **2–4 mA**; TIA+AAF **≤ 3 mA** (D26).
+
+Wrote out/p34_ctsd_arch.json
+
