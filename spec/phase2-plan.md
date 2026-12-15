@@ -1,11 +1,12 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.3b–P3.3c recorded.** **P3.3d**
-(`summary_p33d_lo_drv.txt`): equal-slow LO edges limit HR3; mixer LO
-driver HR3 26.8 dB (MISS vs ≥40). **Next: owner decision** on D29
-fallback (board LPF) vs accept on-chip ~27–30 dB; then TIA / next RX
-item. D1–D31 in `decisions.md`.
+accepted. **P3.3b–P3.3e recorded.** **P3.3e**
+(`summary_p33e_hr3_method.txt`): IF correlation is the HR3 method;
+old Hanning FFT inflated ideal LO to ~42 dB. Real floor ~27 dB
+(ideal / driver); CMOS+PEX 31.7 dB. **Next: owner decision** on D29
+fallback (board LPF) and driver keep/drop; then next RX item.
+D1–D31 in `decisions.md`.
 
 ---
 

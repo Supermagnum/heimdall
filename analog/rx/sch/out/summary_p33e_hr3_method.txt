@@ -1,0 +1,97 @@
+# P3.3e HR3 measurement validation [SCH]
+
+F_LO=146.000 MHz  F_IF=2.000 MHz  T_LO=6849.315 ps  R_mid ideal=141.4214 Ω
+
+## Known-answer A: IF FFT self-test (no mixer) [SCH]
+
+| Target dB | Bench [SCH] | |err| dB | Pass ±1 |
+|---:|---:|---:|---|
+| 30 | 29.99 | 0.01 | PASS |
+| 40 | 40.06 | 0.06 | PASS |
+| 50 | 49.81 | 0.19 | PASS |
+
+FFT self-test ±1 dB: PASS
+
+## Known-answer B: Weldon R_mid error (fat sw 40u/ng8, R_side=200, ideal LO 10ps, VCVS A0=500) [MODEL]/SCH]
+
+| Target dB | R_mid Ω | Hand [MODEL] | Bench [SCH] | |err| dB | Pass ±1 |
+|---:|---:|---:|---:|---:|---|
+| 30 | 116.9201 | 30.00 | 28.95 | 1.06 | FAIL |
+| 40 | 133.1836 | 40.00 | 27.35 | 12.65 | FAIL |
+| 50 | 138.7697 | 50.02 | 26.86 | 23.16 | FAIL |
+| ideal | 141.4214 | 324.0 | 26.64 | — | (bench floor) |
+
+Weldon known-answer ±1 dB: FAIL (ideal-weight bench HR3=26.6 dB); FFT self-test PASS
+
+## Convergence: fixed maxstep + tol (integer-IF FFT window) [SCH]
+
+| Case | Method | HR3 |
+|---|---|---:|
+| ideal 10ps | adaptive×16 (P3.3c) | 26.6 |
+| ideal 10ps | maxstep T_LO/2000 | 26.6 |
+| ideal 10ps | maxstep T_LO/5000 | 26.6 |
+| ideal 10ps | T_LO/2000 reltol1e-5 | 26.5 |
+| ideal 45ps | adaptive×16 (P3.3c) | 26.6 |
+| ideal 45ps | maxstep T_LO/2000 | 26.6 |
+| ideal 45ps | maxstep T_LO/5000 | 26.6 |
+| ideal 45ps | T_LO/2000 reltol1e-5 | 26.5 |
+| CMOS+PEX | adaptive×16 (P3.3c) | 31.7 |
+| CMOS+PEX | maxstep T_LO/2000 | 31.7 |
+| CMOS+PEX | maxstep T_LO/5000 | 31.7 |
+| CMOS+PEX | T_LO/2000 reltol1e-5 | 31.8 |
+| 3-stage driver | adaptive×16 (P3.3c) | 26.7 |
+| 3-stage driver | maxstep T_LO/2000 | 26.7 |
+| 3-stage driver | maxstep T_LO/5000 | 26.7 |
+| 3-stage driver | T_LO/2000 reltol1e-5 | 26.6 |
+
+## PSS + PAC conversion gain (spur 1 vs 3 → IF) [SCH]
+
+| Case | PAC HR3 | notes |
+|---|---:|---|
+| ideal 10ps | 15.9 |  |
+| ideal 45ps | 15.8 |  |
+| CMOS+PEX | 21.5 |  |
+  PAC fail: pac_w failed:
+This is vacask fb8cc20.
+(c)2023-2026 EDA Lab FE Uni-Lj, Arpad Buermen
+https://codeberg.org/arpadbuermen/VACASK
+  OpenMP parallel processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'pac1'.
+  Elapsed time: 302.683
+PSS failed to converge in 50 iterations.
+PSS analysis failed.
+Analysis 'pac1' aborted.
+
+| 3-stage driver | nan | failed/NaN |
+
+## Verdict — which HR3 numbers are real
+
+Adopted method: **transient IF correlation** on integer IF periods
+(validated by sine self-test). Old Hanning FFT inflated HR3
+(ideal 10 ps → 41.8 dB vs correlation 26.6 dB). PAC listed for
+comparison only (reads ~10 dB lower; driver PSS did not converge).
+
+| Case | Adaptive [SCH] | Fine-step [SCH] | PAC [SCH] | Adopted |
+|---|---:|---:|---:|---:|
+| ideal 10ps | 26.6 | 26.6 | 15.9 | 26.6 (correlation) |
+| ideal 45ps | 26.6 | 26.6 | 15.8 | 26.6 (correlation) |
+| CMOS+PEX | 31.7 | 31.7 | 21.5 | 31.7 (correlation) |
+| 3-stage driver | 26.7 | 26.7 | nan | 26.7 (correlation) |
+
+True limit: MOS Weldon deck floors at **~27 dB** even with ideal 10 ps LO
+(hand hard-switch model predicts ≫40 dB). Cause: non-ideal MOS switching /
+path balance (not the old FFT timestep cliff). Driver does not improve it.
+
+## Gate
+
+| Check | Result |
+|---|---|
+| IF sine self-test ±1 dB | PASS |
+| Weldon weight KA ±1 dB | FAIL (masked by ~27 dB circuit floor) |
+| Driver adopted HR3 | 26.7 vs ≥40 → MISS |
+

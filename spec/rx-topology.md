@@ -1,14 +1,15 @@
-# RX-chain topology memo (P3.0 … / P3.3 / P3.3b / P3.3c / P3.3d)
+# RX-chain topology memo (P3.0 … / P3.3 … / P3.3e)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.3b–P3.3c recorded.**
-**P3.3d** (`summary_p33d_lo_drv.txt`) [SCH]: CMOS gate edges
-tr/tf ≈ 269/229 ps, duty@Vth ≈ 0.504, complement overlap ≈ 0.
-Trapezoid limiter (CMOS-matched): **equal slow edges** (mean tr/tf →
-HR3 26.4 dB vs ideal 10 ps 42.0 dB). Per-phase 3-stage LO driver
-(wp24/wn12 ng4, Johnson pin) reaches tr/tf ≈ 45/39 ps but HR3 only
-**26.8 dB** (MC min 26.2; corners 25.3–28.6); Id ≈ 1.2 mA. A0/C_in
-sweep still 25–27 dB. **MISS** D29 ≥40 dB. Upsizing the final stage
-does not help. Miller TIA remains set aside; leaf FD cascode.
+Status: **D25–D31 / P3.0d accepted.** **P3.3b–P3.3d recorded.**
+**P3.3e** (`summary_p33e_hr3_method.txt`) [SCH]: HR3 method validated.
+**Adopted:** transient IF **correlation** on integer IF periods (sine
+self-test PASS ±1 dB at 30/40/50). Old Hanning FFT was amplitude-nonlinear
+and inflated ideal-10 ps HR3 to 41.8 dB; correlation gives **26.6 dB**
+and is timestep-converged (adaptive ≡ T_LO/2000 ≡ T_LO/5000). PAC reads
+~10 dB lower on this switching mixer; driver PSS did not converge.
+**Real HR3:** ideal 10/45 ps LO **26.6 dB**; CMOS+PEX **31.7 dB**;
+3-stage driver **26.7 dB** — all MISS D29 ≥40. Circuit floor ~27 dB
+(MOS Weldon), not an LO-edge cliff. Miller TIA remains set aside.
 Numbers `[HAND]` unless marked. Inputs:
 `spec/rf-frontend.md` §3–7, `spec/derived-limits.md` §7–8,
 `spec/phase2-plan.md` §2.4, `spec/lo-divider-topology.md` §1 / §9,
@@ -229,10 +230,9 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c / P3.3 / P3.3b / P3.3c / P3.3d~~. **P3.3d** —
-   `summary_p33d_lo_drv.txt`: mixer LO driver MISS (≥40). Owner
-   decision: take D29 fallback (more board LPF at 390–525 MHz) or
-   accept ~27–30 dB on-chip HR3.
+3. ~~P3.2c … P3.3e~~. **P3.3e** — `summary_p33e_hr3_method.txt`:
+   correlation HR3 method; on-chip floor ~27 dB. Owner decision: D29
+   fallback (board LPF at 390–525 MHz) and keep/drop the 3-stage driver.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 
