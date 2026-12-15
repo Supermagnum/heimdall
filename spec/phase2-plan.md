@@ -1,12 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** and **P3.0d**
-accepted. **P3.3b–P3.3e recorded.** **P3.3e**
-(`summary_p33e_hr3_method.txt`): IF correlation is the HR3 method;
-old Hanning FFT inflated ideal LO to ~42 dB. Real floor ~27 dB
-(ideal / driver); CMOS+PEX 31.7 dB. **Next: owner decision** on D29
-fallback (board LPF) and driver keep/drop; then next RX item.
-D1–D31 in `decisions.md`.
+accepted. **P3.3b–P3.3f recorded.** **P3.3f**
+(`summary_p33f_hr_struct.txt`): 8-path cos-weight and split-RF Weldon
+both MISS D29 ≥40 (best shared CMOS+PEX 31.7 dB). LO driver removed
+from Weldon. **Next: owner decision** — D29 board LPF fallback
+(≥33 dB @ 390–525 MHz) or another structure. D1–D31 in `decisions.md`.
 
 ---
 

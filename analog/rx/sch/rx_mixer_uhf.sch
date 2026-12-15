@@ -49,32 +49,32 @@ N 240 30 240 30 {lab=mix_in}
 C {devices/lab_pin.sym} 240 30 0 0 {name=p7 sig_type=std_logic lab=mix_in}
 N 240 0 240 0 {lab=vss}
 C {devices/lab_pin.sym} 240 0 0 0 {name=p8 sig_type=std_logic lab=vss}
-C {sg13g2_pr/sg13_lv_pmos.sym} 440 0 0 0 {name=d10p
-w=24u
+C {sg13g2_pr/sg13_lv_pmos.sym} 440 0 0 0 {name=d0p
+w=4u
 l=0.13u
 ng=1
 m=1
 model=sg13_lv_pmos
 spiceprefix=X
 }
-N 460 30 460 30 {lab=mid0}
-C {devices/lab_pin.sym} 460 30 0 0 {name=p9 sig_type=std_logic lab=mid0}
+N 460 30 460 30 {lab=loc0}
+C {devices/lab_pin.sym} 460 30 0 0 {name=p9 sig_type=std_logic lab=loc0}
 N 420 0 420 0 {lab=lo0}
 C {devices/lab_pin.sym} 420 0 0 1 {name=p10 sig_type=std_logic lab=lo0}
 N 460 -30 460 -30 {lab=vdd}
 C {devices/lab_pin.sym} 460 -30 0 0 {name=p11 sig_type=std_logic lab=vdd}
 N 460 0 460 0 {lab=vdd}
 C {devices/lab_pin.sym} 460 0 0 0 {name=p12 sig_type=std_logic lab=vdd}
-C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=d10n
-w=12u
+C {sg13g2_pr/sg13_lv_nmos.sym} 660 0 0 0 {name=d0n
+w=2u
 l=0.13u
 ng=1
 m=1
 model=sg13_lv_nmos
 spiceprefix=X
 }
-N 680 -30 680 -30 {lab=mid0}
-C {devices/lab_pin.sym} 680 -30 0 0 {name=p13 sig_type=std_logic lab=mid0}
+N 680 -30 680 -30 {lab=loc0}
+C {devices/lab_pin.sym} 680 -30 0 0 {name=p13 sig_type=std_logic lab=loc0}
 N 640 0 640 0 {lab=lo0}
 C {devices/lab_pin.sym} 640 0 0 1 {name=p14 sig_type=std_logic lab=lo0}
 N 680 30 680 30 {lab=vss}

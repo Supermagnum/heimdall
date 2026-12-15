@@ -1,0 +1,74 @@
+# P3.3f HR structure test [SCH]
+
+F_LO=146.000 MHz  F_IF=2.000 MHz  method=IF correlation (P3.3e)  HR3_LIM=40.0 dB
+
+Weldon cell: 3-stage LO driver removed (gates ← lo_*). Structures below are sim probes.
+
+## Structure 1 — hand model (12.5 % cos weights) [MODEL]
+
+| scale_mid | Hand HR3 | Hand HR5 |
+|---:|---:|---:|
+| 1.000 | 315.81 | 312.37 |
+| 0.950 | 33.71 | 38.15 |
+| 0.900 | 27.46 | 31.90 |
+| 0.850 | 23.71 | 28.15 |
+  target 30 dB → scale_mid=1.081806 hand=30.00 dB
+  target 40 dB → scale_mid=1.025166 hand=40.00 dB
+  target 50 dB → scale_mid=1.007890 hand=50.00 dB
+
+## Structure 1 KA — ideal 12.5 % pulses + cos weights + VCVS [MODEL∩SCH]
+
+| Target dB | scale_mid | Hand [MODEL] | Bench [SCH] | |err| | Pass ±2 |
+|---:|---:|---:|---:|---:|---|
+| 30 | 1.081806 | 30.00 | 22.37 | 7.63 | FAIL |
+| 40 | 1.025166 | 40.00 | 22.86 | 17.14 | FAIL |
+| 50 | 1.007890 | 50.00 | 23.02 | 26.98 | FAIL |
+
+Ideal weights (scale=1): HR3=23.1 HR5=27.0 [SCH]; hand HR3=315.81
+
+Structure 1 KA ±2 dB: FAIL
+
+## Structure 1 — real AND pulse + LO [SCH]
+
+| LO | Pulse duty | HR3 | HR5 |
+|---|---:|---:|---:|
+| ideal 50% + AND | 0.1486 | 22.3 | 20.7 |
+| CMOS+PEX + AND | 0.1265 | 22.5 | 20.6 |
+
+## Structure 2 — Weldon separate RF / path [SCH]
+
+| Drive | LO | HR3 | HR5 | Id_LNA mA |
+|---|---|---:|---:|---:|
+| shared RF (ref) | ideal 10ps | 26.6 | 34.2 | — |
+| split VCVS RF | ideal 10ps | 29.0 | 31.7 | — |
+| split gm slices | ideal 10ps | 29.6 | 32.9 | 5.875 |
+| shared RF (ref) | CMOS+PEX | 31.7 | 24.6 | — |
+| split VCVS RF | CMOS+PEX | 25.2 | 29.7 | — |
+| split gm slices | CMOS+PEX | 22.3 | 42.0 | 5.875 |
+
+Split-gm Id from dedicated `id_split` tran mean |i(vdd)| [SCH];
+12 CS slices + Rload (probe sizing, not retuned to ≤4.5 mA).
+
+## Gate ≥40 dB [SCH]
+
+No structure reached HR3 ≥ 40 dB. Skip MC / corners / IIP3.
+
+Per P3.3e decision path: if neither structure reaches ≥40, D29 moves to board rejection (VHF LPF ≥33 dB + ≈27 dB on-chip).
+
+## Summary [SCH]
+
+| Structure | Case | HR3 | ≥40? |
+|---|---|---:|---|
+| S1 | ideal 50% + AND | 22.3 | no |
+| S1 | CMOS+PEX + AND | 22.5 | no |
+| S2 | shared RF (ref) | 26.6 | no |
+| S2 | split VCVS RF | 29.0 | no |
+| S2 | split gm slices | 29.6 | no |
+| S2 | shared RF (ref) CMOS | 31.7 | no |
+| S2 | split VCVS RF CMOS | 25.2 | no |
+| S2 | split gm slices CMOS | 22.3 | no |
+
+Best measured HR3: 31.7 dB (shared RF (ref) CMOS). D29 on-chip ≥40: MISS.
+
+LO driver: removed from Weldon leaf (build_mixer.py). Found, not done: full MOS TIA re-run; xschem cells for S1/S2 if owner accepts a structure; board LPF spec if D29 fallback.
+

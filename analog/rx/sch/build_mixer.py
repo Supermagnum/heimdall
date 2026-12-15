@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""P3.3 — RX mixer + MOS VG TIA (D25 / D28 / D29), mixer B-prime.
+"""P3.3f — RX mixer + MOS VG TIA (D25 / D28 / D29).
 
-VHF: Weldon 1:√2:1 on as-built 50 % lo_vhf_top phases, equal switch W,
-  100 Ω I/Q RF split, local LO buffers (no AND gates).
-  TIA: FD cascode OTA + CMFB (P3.3 leaf; Miller P3.3c latched — see summary).
+VHF Weldon leaf (shared-RF): 1:√2:1 on 50 % lo_vhf_top phases, equal switch W,
+  100 Ω I/Q RF split. 3-stage LO driver removed (P3.3e — did not raise HR3).
+  TIA: FD cascode OTA + CMFB (Miller P3.3c latched — see summary).
 
+P3.3f also explores (sim): 8-path 12.5 % cos(k·45°) and per-path RF Weldon.
 UHF: 4-phase 25 % duty passive IQ into the same TIA core.
 Run: python3 -u build_mixer.py
 """
@@ -21,15 +22,9 @@ from xsch_lib import Sch, write_sym  # noqa: E402
 L = "0.13u"
 W_SW = "40u"
 NG_SW = 8
-# P3.3d mixer LO driver (symmetric chain final stage); was 4u/2u
-# Selected from P3.3d sweep: wp24/wn12 ng4 (upsizing did not raise HR3)
-W_PDRV = "24u"
-W_NDRV = "12u"
-NG_DRV = 4
-W_PDRV1 = "4u"
-W_NDRV1 = "2u"
-W_PDRV2 = "12u"
-W_NDRV2 = "6u"
+# UHF keeps a small single-stage LO buffer; VHF Weldon drives gates from lo_*
+W_PDRV = "4u"
+W_NDRV = "2u"
 R1 = "200"
 R45 = "141"
 RF_TIA = "2k"
@@ -52,17 +47,13 @@ RCM = "200k"
 RBIAS = "15k"
 
 
-def _lo_buf_lines(n: int) -> list[str]:
-    """3-stage symmetric LO driver from lo_vhf_top pin to switch gate."""
+def _lo_buf_lines_uhf(n: int) -> list[str]:
+    """Single-stage LO buffer for UHF only (VHF Weldon: no buffer)."""
     lines: list[str] = []
     for k in range(n):
         lines += [
-            f"  d1{k}p (mid{k} lo{k} vdd vdd) sg13_lv_pmos w={W_PDRV1} l={L} ng=1",
-            f"  d1{k}n (mid{k} lo{k} vss vss) sg13_lv_nmos w={W_NDRV1} l={L} ng=1",
-            f"  d2{k}p (n{k} mid{k} vdd vdd) sg13_lv_pmos w={W_PDRV2} l={L} ng=2",
-            f"  d2{k}n (n{k} mid{k} vss vss) sg13_lv_nmos w={W_NDRV2} l={L} ng=2",
-            f"  d3{k}p (loc{k} n{k} vdd vdd) sg13_lv_pmos w={W_PDRV} l={L} ng={NG_DRV}",
-            f"  d3{k}n (loc{k} n{k} vss vss) sg13_lv_nmos w={W_NDRV} l={L} ng={NG_DRV}",
+            f"  d{k}p (loc{k} lo{k} vdd vdd) sg13_lv_pmos w={W_PDRV} l={L} ng=1",
+            f"  d{k}n (loc{k} lo{k} vss vss) sg13_lv_nmos w={W_NDRV} l={L} ng=1",
         ]
     return lines
 
@@ -108,22 +99,20 @@ def _tia_core_vacask() -> str:
 
 def _vhf_vacask() -> str:
     lines = [
-        "// rx_mixer_vhf P3.3 — B-prime 50% Weldon + 100ohm I/Q + MOS VG TIA",
+        "// rx_mixer_vhf P3.3f — B-prime 50% Weldon, no LO driver, MOS VG TIA",
         "subckt rx_mixer_vhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7)",
-    ]
-    lines += _lo_buf_lines(8)
-    lines += [
         f"  riso_i (rf rf_i) resistor r={RISO}",
         f"  riso_q (rf rf_q) resistor r={RISO}",
     ]
     for k in range(8):
+        # Gates driven directly from lo_vhf_top pins (P3.3e: drop 3-stage driver)
         lines.append(
-            f"  swi{k} (rf_i loc{k} bbi{k} vss) sg13_lv_nmos "
+            f"  swi{k} (rf_i lo{k} bbi{k} vss) sg13_lv_nmos "
             f"w={W_SW} l={L} ng={NG_SW}"
         )
         lines.append(f"  cbbi{k} (bbi{k} vss) capacitor c={CBB}")
         lines.append(
-            f"  swq{k} (rf_q loc{k} bbq{k} vss) sg13_lv_nmos "
+            f"  swq{k} (rf_q lo{k} bbq{k} vss) sg13_lv_nmos "
             f"w={W_SW} l={L} ng={NG_SW}"
         )
         lines.append(f"  cbbq{k} (bbq{k} vss) capacitor c={CBB}")
@@ -160,7 +149,7 @@ def _uhf_vacask() -> str:
         "// rx_mixer_uhf P3.3 — 4-phase 25% IQ into MOS VG TIA",
         "subckt rx_mixer_uhf (rf if_i if_ib if_q if_qb vdd vss lo0 lo1 lo2 lo3)",
     ]
-    lines += _lo_buf_lines(4)
+    lines += _lo_buf_lines_uhf(4)
     lines += [
         f"  s0 (rf loc0 mix_ip vss) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}",
         f"  s2 (rf loc2 mix_in vss) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}",
@@ -217,7 +206,7 @@ def build_tia() -> None:
 def build_vhf() -> None:
     path = os.path.join(HERE, "rx_mixer_vhf.sch")
     s = Sch("rx_mixer_vhf", path)
-    s.title("rx_mixer_vhf_P33_Bp_noAND")
+    s.title("rx_mixer_vhf_P33f_Weldon_noLOdrv")
     ports = [
         "rf", "if_i", "if_ib", "if_q", "if_qb", "vdd", "vss",
     ] + [f"lo{i}" for i in range(8)]
@@ -225,14 +214,10 @@ def build_vhf() -> None:
         s.iopin(p, side="left" if not p.startswith("if") else "right")
     s.res("riso_i", "rf", "rf_i", RISO)
     s.res("riso_q", "rf", "rf_q", RISO)
-    s.nmos("swi0", "rf_i", "loc0", "bbi0", "vss", W_SW, L, NG_SW)
-    s.nmos("swq1", "rf_q", "loc1", "bbq1", "vss", W_SW, L, NG_SW)
+    s.nmos("swi0", "rf_i", "lo0", "bbi0", "vss", W_SW, L, NG_SW)
+    s.nmos("swq1", "rf_q", "lo1", "bbq1", "vss", W_SW, L, NG_SW)
     s.res("ri0", "bbi0", "vg_i", R1)
     s.res("ri1", "bbi1", "vg_i", R45)
-    s.pmos("d10p", "mid0", "lo0", "vdd", "vdd", W_PDRV, L, 1)
-    s.nmos("d10n", "mid0", "lo0", "vss", "vss", W_NDRV, L, 1)
-    s.pmos("d20p", "loc0", "mid0", "vdd", "vdd", W_PDRV, L, 2)
-    s.nmos("d20n", "loc0", "mid0", "vss", "vss", W_NDRV, L, 2)
     s.write()
     write_sym(os.path.join(HERE, "rx_mixer_vhf.sym"), "rx_mixer_vhf", ports)
     nl = os.path.join(HERE, "netlists", "rx_mixer_vhf.inc")
@@ -253,8 +238,8 @@ def build_uhf() -> None:
         s.iopin(p, side="left" if not p.startswith("if") else "right")
     s.nmos("s0", "rf", "loc0", "mix_ip", "vss", W_SW, L, NG_SW)
     s.nmos("s2", "rf", "loc2", "mix_in", "vss", W_SW, L, NG_SW)
-    s.pmos("d10p", "mid0", "lo0", "vdd", "vdd", W_PDRV, L, 1)
-    s.nmos("d10n", "mid0", "lo0", "vss", "vss", W_NDRV, L, 1)
+    s.pmos("d0p", "loc0", "lo0", "vdd", "vdd", W_PDRV, L, 1)
+    s.nmos("d0n", "loc0", "lo0", "vss", "vss", W_NDRV, L, 1)
     s.capa("cif_ip", "mix_ip", "vg_i", "5p")
     s.write()
     write_sym(os.path.join(HERE, "rx_mixer_uhf.sym"), "rx_mixer_uhf", ports)
@@ -272,7 +257,7 @@ def main() -> None:
         f"BB R1/R45 = {float(R1)/float(R45):.3f} "
         f"(target {math.sqrt(2):.3f} for G 1:sqrt2)"
     )
-    print("P3.3: no AND; 50% Weldon + MOS FD TIA [SCH]")
+    print("P3.3f: Weldon no LO driver; 50% LO + MOS FD TIA [SCH]")
 
 
 if __name__ == "__main__":
