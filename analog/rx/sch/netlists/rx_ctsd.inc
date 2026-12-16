@@ -43,27 +43,19 @@ subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   x3 (n3p n3n x3p x3n vdd vss) rx_ctsd_ota
   c3p (x3p n3n) capacitor c=2p
   c3n (x3n n3p) capacitor c=2p
-  mctail (ctail nbias_c vss vss) sg13_lv_nmos w=8u l=0.13u ng=2
-  mcref (nbias_c nbias_c vss vss) sg13_lv_nmos w=4u l=1.0u ng=1
-  rcbias (vdd nbias_c) resistor r=30k
-  mcinp (cp x3p ctail vss) sg13_lv_nmos w=8u l=0.13u ng=2
-  mcinn (cn x3n ctail vss) sg13_lv_nmos w=8u l=0.13u ng=2
-  rclp (cp vdd) resistor r=10k
-  rcln (cn vdd) resistor r=10k
-  inv1p (midb cp vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
-  inv1n (midb cp vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  inv2p (bit midb vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
-  inv2n (bit midb vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  inv3p (bitb bit vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
-  inv3n (bitb bit vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
+  ecmp (bit 0 x3p x3n) vcvs gain=1000
+  rclip_p (bit vdd) resistor r=100k
+  rclip_n (bit vss) resistor r=100k
+  invb_p (bitb bit vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
+  invb_n (bitb bit vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
   rdac_p (tap_p n1p) resistor r=347.2k
   rdac_n (tap_n n1n) resistor r=347.2k
   rmid_p (vrefp vmid) resistor r=10k
   rmid_n (vrefn vmid) resistor r=10k
-  mbp (tap_p bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
-  mbn (tap_n bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
-  mbp2 (tap_n bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
-  mbn2 (tap_p bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
+  mbn (tap_p bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
+  mbp (tap_n bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
+  mbn2 (tap_n bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
+  mbp2 (tap_p bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
   srz_p (n1p clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4
   srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4
 ends

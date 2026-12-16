@@ -1,0 +1,36 @@
+# P3.5b Part A — chain NF bench fix [SCH]
+# 4kTR known-answer PASS; RF→BB HAND (LNA+2/π+Rf/R) NOT met — NF not closed.
+
+## Known-answer noise: 50 Ω vs 4kTR [SCH]
+
+| PSD TN | 4kTR | err | Gate |
+|---|---|---:|---|
+| 8.140e-19 | 8.288e-19 | −0.08 dB | PASS (±0.5 dB, no scale) |
+
+Fix: noisefmax=5 MHz (was 5 GHz aliasing into BB Welch).
+
+## Known-answer gain: RF→BB vs HAND [SCH]
+
+HAND = LNA Av (P3.4d) + 20log10(2/π) + 20log10(Rf/200)
+= VHF 42.0 / UHF 35.4 dB.
+
+| Band | Av SCH | Av HAND | Δ | lo0 duty | Gate |
+|---|---:|---:|---:|---:|---|
+| vhf | 6.0 | 42.0 | −36.0 | 0.575 | MISS vs HAND (LO duty OK) |
+| uhf | −1.8 | 35.4 | −37.3 | 0.619 | MISS |
+
+Fixes applied: non-inverting LO pulses; exclusive lo0/lo4 (Weldon overlap was
+CM-shorting IF). Residual: TIA does not deliver Rf/R current-mode gain; UHF
+IF still negative. Chain NF **not run**.
+
+## Mixer vs 6 dB HAND
+
+Not closed — Friis + mixer 6 dB [HAND] remains.
+
+## Gate
+
+| Check | Target | Result |
+|---|---|---|
+| 50Ω vs 4kTR | ≤±0.5 dB | −0.08 PASS |
+| RF→BB vs HAND | ≤±3 dB | MISS |
+| Chain NF | ≤4 dB | Found, not done |

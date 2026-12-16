@@ -1,0 +1,26 @@
+# P3.5b Part B — CT Σ-Δ loop bisect [SCH+MODEL]
+
+## Bisect
+
+| Step | Result | toggles | duty | note | Tag |
+|---|---|---:|---:|---|---|
+| (a) ideal DT | PASS | 2045 | 0.551 | DR=199.3 dB | MODEL |
+| (b) OTA + ideal cmp/NRZ DAC | PASS | 13 | 0.458 | loop toggles | SCH |
+| (c) MOS comparator | MISS | 0 | 1.0 | stuck; keep ideal vcvs | SCH |
+| (d) full RZ leaf (ideal cmp) | PASS | 47 | 0.509 | rx_ctsd.inc | SCH |
+
+## Id / short SNDR [SCH]
+
+| Check | Result |
+|---|---|
+| Id I+Q tt | 2.21 mA ≤ 4 PASS |
+| Short SNDR proxy (N=1024, wide bin) | −5.0 dB (toggles=155) — not 12.5 kHz DR |
+
+## Gate
+
+| Check | Result |
+|---|---|
+| Loop toggles with RZ | PASS (ideal comparator) |
+| MOS comparator | MISS — Found, not done |
+| DR ≥101 dB in 12.5 kHz | Found, not done (long record) |
+| DAC jitter / thermal / corners | Found, not done |
