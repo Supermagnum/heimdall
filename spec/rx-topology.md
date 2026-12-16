@@ -294,3 +294,7 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - `TIA_TOPO=starved`: replica-biased current-starved 3-stage Miller (Ibias=200 µA, Cm=8 pF, fp=0.6 MHz).
 - Id ≤1.35 mA corners vs ≤3 mA; OS ≈6 % tt; A0≳1.6×10³, Zin≲3 Ω.
 - CTSD DR via behavioral model + extracted OTA/cmp NI; short SCH validates loop activity only.
+
+### P3.7e — two-stage TIA attempt; CTSD OTA/DAC noise
+- Literal 2 starved inverters + crossed Rf: CM latch [SCH]; interim starved3 ng=6/1/1 (stage-1 noise current).
+- CTSD behavioral DR with OTA+DAC noise; Vfs_peak≈1.000 V → DR≈102.9 dB [MODEL].

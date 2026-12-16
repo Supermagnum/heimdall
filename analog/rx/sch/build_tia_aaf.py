@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""P3.7d — TIA (current-starved 3-stage Miller) + low-R AAF.
+"""P3.7e — TIA (current-starved 2-stage Miller) + low-R AAF.
 
-P3.7d vs P3.6b/P3.7c:
-  - Stages get a replica-biased current-starved inverter (Id set by design).
-  - Target TIA+AAF ≤ 3 mA; A0 ≳ 100 → Zin ≲ 40 Ω; OS ≲ 10 %.
-  - Mixer↔TIA DC-coupled; switched Rf/Cf PGA unchanged.
+P3.7e vs P3.7d:
+  - Two starved inverter stages (non-inverting) + crossed Rf/Cf for NFB.
+  - Stage-1 carries noise current (≈0.5–0.8 mA/side); stage-2 small.
+  - Target A0 ≳ 100–300, |Zin| ≲ 40 Ω, OS ≲ 10 %, TIA+AAF ≤ 3 mA.
 
 Env:
-  TIA_TOPO (default starved|twostage|cascode), TIA_IBIAS_UA (replica µA),
-  TIA_CM_F (Miller F), TIA_NG / TIA_WP / TIA_WN / TIA_L,
-  TIA_RF0/6/12/24, TIA_FP_MHZ, AAF_POLES, AAF_R_OHM, TIA_CAC_F (default 0).
+  TIA_TOPO (starved|starved3|twostage|cascode), TIA_IBIAS_UA, TIA_NG2,
+  TIA_CM_F, TIA_NG / TIA_WP / TIA_WN / TIA_L,
+  TIA_RF0/6/12/24, TIA_FP_MHZ, AAF_POLES, AAF_R_OHM, TIA_CAC_F.
 
 Run: python3 -u build_tia_aaf.py
 """
@@ -28,21 +28,24 @@ L_INV = os.environ.get("TIA_L", "0.5u")
 L_CS = os.environ.get("TIA_LCS", "1.0u")
 W_P = os.environ.get("TIA_WP", "40u")
 W_N = os.environ.get("TIA_WN", "20u")
-NG_INV = int(os.environ.get("TIA_NG", "4"))
-# Default starved (P3.7d); twostage keeps unstarved 3-stage for bisect
+NG_INV = int(os.environ.get("TIA_NG", "6"))  # stage-1 (noise)
+NG2 = int(os.environ.get("TIA_NG2", "1"))  # stage-2 small
+# starved = 2-stage P3.7e; starved3 = prior 3-stage
 TOPO = os.environ.get("TIA_TOPO", "starved").strip().lower()
-TWOSTAGE = TOPO in ("twostage", "starved")
-STARVED = TOPO == "starved"
+TWOSTAGE = TOPO in ("twostage", "starved", "starved3")
+STARVED = TOPO in ("starved", "starved3")
+STARVED2 = TOPO == "starved"
+STARVED3 = TOPO == "starved3"
 CASCODE = TOPO == "cascode"
-IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "200"))
-CM_F = float(os.environ.get("TIA_CM_F", "8e-12"))
+IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "600"))
+CM_F = float(os.environ.get("TIA_CM_F", "5e-12"))
 RM_OHM = float(os.environ.get("TIA_RM_OHM", "0"))
 # P3.7: Rf0 stays 4 kΩ — raise did not scale Av (mixer η limits); Rpath bisect no-op
 RF0 = os.environ.get("TIA_RF0", "4000")
 RF6 = os.environ.get("TIA_RF6", "2000")
 RF12 = os.environ.get("TIA_RF12", "1000")
 RF24 = os.environ.get("TIA_RF24", "380")
-_fp = float(os.environ.get("TIA_FP_MHZ", "1.5")) * 1e6
+_fp = float(os.environ.get("TIA_FP_MHZ", "0.8")) * 1e6
 _tau = 1.0 / (2.0 * math.pi * _fp)
 AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
 _aaf_r = float(os.environ.get("AAF_R_OHM", "2000"))
@@ -76,26 +79,30 @@ def _cm_s() -> str:
 
 
 def _refresh() -> None:
-    global W_P, W_N, NG_INV, L_INV, L_CS, CASCODE, TWOSTAGE, STARVED, TOPO
+    global W_P, W_N, NG_INV, NG2, L_INV, L_CS, CASCODE, TWOSTAGE, STARVED
+    global STARVED2, STARVED3, TOPO
     global RF0, RF6, RF12, RF24, IBIAS_UA, CM_F, RM_OHM
     global _fp, _tau, CF0, CF6, CF12, CF24, AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
     W_P = os.environ.get("TIA_WP", "40u")
     W_N = os.environ.get("TIA_WN", "20u")
     L_INV = os.environ.get("TIA_L", "0.5u")
     L_CS = os.environ.get("TIA_LCS", "1.0u")
-    NG_INV = int(os.environ.get("TIA_NG", "4"))
+    NG_INV = int(os.environ.get("TIA_NG", "6"))
+    NG2 = int(os.environ.get("TIA_NG2", "1"))
     TOPO = os.environ.get("TIA_TOPO", "starved").strip().lower()
-    TWOSTAGE = TOPO in ("twostage", "starved")
-    STARVED = TOPO == "starved"
+    TWOSTAGE = TOPO in ("twostage", "starved", "starved3")
+    STARVED = TOPO in ("starved", "starved3")
+    STARVED2 = TOPO == "starved"
+    STARVED3 = TOPO == "starved3"
     CASCODE = TOPO == "cascode"
-    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "200"))
-    CM_F = float(os.environ.get("TIA_CM_F", "8e-12"))
+    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "600"))
+    CM_F = float(os.environ.get("TIA_CM_F", "5e-12"))
     RM_OHM = float(os.environ.get("TIA_RM_OHM", "0"))
     RF0 = os.environ.get("TIA_RF0", "4000")
     RF6 = os.environ.get("TIA_RF6", "2000")
     RF12 = os.environ.get("TIA_RF12", "1000")
     RF24 = os.environ.get("TIA_RF24", "380")
-    _fp = float(os.environ.get("TIA_FP_MHZ", "0.6")) * 1e6
+    _fp = float(os.environ.get("TIA_FP_MHZ", "0.8")) * 1e6
     _tau = 1.0 / (2.0 * math.pi * _fp)
     CF0, CF6, CF12, CF24 = (
         _cf(float(RF0)),
@@ -160,15 +167,16 @@ def _starved_inv(
 
 
 def _inv_amp(side: str, out: str, inp: str) -> list[str]:
-    """One pseudo-diff branch: starved / plain 3-stage Miller / cascode.
+    """One pseudo-diff branch: starved-2 / starved-3 / plain / cascode.
 
-    Three stages restore overall inversion for shunt-shunt Rf.
+    Two starved inverters are non-inverting → crossed Rf/Cf for NFB (P3.7e).
+    Three stages restore overall inversion for direct Rf (P3.7d).
     """
     ng2 = max(NG_INV // 2, 1)
     ng3 = max(NG_INV // 4, 1)
     cms = _cm_s()
+
     def _miller(side: str, out: str, mid: str) -> list[str]:
-        """Miller Cm with optional series nulling Rm."""
         if RM_OHM > 0:
             rs = f"{RM_OHM/1e3:.4g}k" if RM_OHM >= 1e3 else f"{RM_OHM:.4g}"
             n = f"cmn_{side}"
@@ -178,12 +186,23 @@ def _inv_amp(side: str, out: str, inp: str) -> list[str]:
             ]
         return [f"  cm_{side} ({out} {mid}) capacitor c={cms}"]
 
-    if STARVED:
+    if STARVED2:
+        # Stage-1 fat (noise current); stage-2 skinny; Miller out→mid
+        mid = f"m1_{side}"
+        lines = []
+        lines += _starved_inv(side, mid, inp, "1", NG_INV)
+        lines += _starved_inv(side, out, mid, "2", max(NG2, 1))
+        lines += _miller(side, out, mid)
+        return lines
+    if STARVED3:
+        # Stage-1 carries noise current; stages 2/3 via TIA_NG2 / TIA_NG3 (default /2,/4)
+        ng2_e = int(os.environ.get("TIA_NG2", str(ng2)))
+        ng3_e = int(os.environ.get("TIA_NG3", str(ng3)))
         m1, m2 = f"m1_{side}", f"m2_{side}"
         lines = []
         lines += _starved_inv(side, m1, inp, "1", NG_INV)
-        lines += _starved_inv(side, m2, m1, "2", ng2)
-        lines += _starved_inv(side, out, m2, "3", ng3)
+        lines += _starved_inv(side, m2, m1, "2", max(ng2_e, 1))
+        lines += _starved_inv(side, out, m2, "3", max(ng3_e, 1))
         lines += _miller(side, out, m2)
         return lines
     if TWOSTAGE:
@@ -211,7 +230,9 @@ def _inv_amp(side: str, out: str, inp: str) -> list[str]:
 
 def _tia_sw_rf() -> str:
     hardwire = os.environ.get("TIA_HARDWIRE_RF0", "0") not in ("0", "", "false", "False")
-    if STARVED:
+    if STARVED2:
+        kind = "starved 2-stage Miller (crossed Rf)"
+    elif STARVED3:
         kind = "starved 3-stage Miller"
     elif TWOSTAGE:
         kind = "3-stage Miller"
@@ -219,7 +240,7 @@ def _tia_sw_rf() -> str:
         kind = "cascoded inverter"
     else:
         kind = "inverter"
-    hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7d)"
+    hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7e)"
     lines = [
         hdr,
         "subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)",
@@ -237,6 +258,9 @@ def _tia_sw_rf() -> str:
         ]
     lines += _inv_amp("p", "outp", "inp")
     lines += _inv_amp("n", "outn", "inn")
+    # Crossed feedback for non-inverting 2-stage; direct for inverting amps
+    # outp → fb_p, outn → fb_n  (STARVED2: outp→inn, outn→inp)
+    fb_p, fb_n = ("inn", "inp") if STARVED2 else ("inp", "inn")
     lines += [
         "  inv0p (gain0b gain0 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
         "  inv0n (gain0b gain0 vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
@@ -277,10 +301,10 @@ def _tia_sw_rf() -> str:
     ]
     if hardwire:
         lines += [
-            f"  r0p (outp inp) resistor r={RF0} noisy=1",
-            f"  r0n (outn inn) resistor r={RF0} noisy=1",
-            f"  c0p (outp inp) capacitor c={CF0}",
-            f"  c0n (outn inn) capacitor c={CF0}",
+            f"  r0p (outp {fb_p}) resistor r={RF0} noisy=1",
+            f"  r0n (outn {fb_n}) resistor r={RF0} noisy=1",
+            f"  c0p (outp {fb_p}) capacitor c={CF0}",
+            f"  c0n (outn {fb_n}) capacitor c={CF0}",
         ]
     else:
         lines += [
@@ -304,22 +328,22 @@ def _tia_sw_rf() -> str:
         f"  c24n (outn m24n) capacitor c={CF24}",
     ]
     if not hardwire:
-        lines += _tg("msw0rp", "n0p", "inp", "en00", "en00b")
-        lines += _tg("msw0rn", "n0n", "inn", "en00", "en00b")
-        lines += _tg("msw0cp", "m0p", "inp", "en00", "en00b")
-        lines += _tg("msw0cn", "m0n", "inn", "en00", "en00b")
-    lines += _tg("msw6rp", "n6p", "inp", "en01", "en01b")
-    lines += _tg("msw6rn", "n6n", "inn", "en01", "en01b")
-    lines += _tg("msw6cp", "m6p", "inp", "en01", "en01b")
-    lines += _tg("msw6cn", "m6n", "inn", "en01", "en01b")
-    lines += _tg("msw12rp", "n12p", "inp", "en10", "en10b")
-    lines += _tg("msw12rn", "n12n", "inn", "en10", "en10b")
-    lines += _tg("msw12cp", "m12p", "inp", "en10", "en10b")
-    lines += _tg("msw12cn", "m12n", "inn", "en10", "en10b")
-    lines += _tg("msw24rp", "n24p", "inp", "en11", "en11b", fat=True)
-    lines += _tg("msw24rn", "n24n", "inn", "en11", "en11b", fat=True)
-    lines += _tg("msw24cp", "m24p", "inp", "en11", "en11b", fat=True)
-    lines += _tg("msw24cn", "m24n", "inn", "en11", "en11b", fat=True)
+        lines += _tg("msw0rp", "n0p", fb_p, "en00", "en00b")
+        lines += _tg("msw0rn", "n0n", fb_n, "en00", "en00b")
+        lines += _tg("msw0cp", "m0p", fb_p, "en00", "en00b")
+        lines += _tg("msw0cn", "m0n", fb_n, "en00", "en00b")
+    lines += _tg("msw6rp", "n6p", fb_p, "en01", "en01b")
+    lines += _tg("msw6rn", "n6n", fb_n, "en01", "en01b")
+    lines += _tg("msw6cp", "m6p", fb_p, "en01", "en01b")
+    lines += _tg("msw6cn", "m6n", fb_n, "en01", "en01b")
+    lines += _tg("msw12rp", "n12p", fb_p, "en10", "en10b")
+    lines += _tg("msw12rn", "n12n", fb_n, "en10", "en10b")
+    lines += _tg("msw12cp", "m12p", fb_p, "en10", "en10b")
+    lines += _tg("msw12cn", "m12n", fb_n, "en10", "en10b")
+    lines += _tg("msw24rp", "n24p", fb_p, "en11", "en11b", fat=True)
+    lines += _tg("msw24rn", "n24n", fb_n, "en11", "en11b", fat=True)
+    lines += _tg("msw24cp", "m24p", fb_p, "en11", "en11b", fat=True)
+    lines += _tg("msw24cn", "m24n", fb_n, "en11", "en11b", fat=True)
     lines += ["ends", ""]
     return "\n".join(lines) + "\n"
 
@@ -366,11 +390,16 @@ def _cac() -> tuple[str, str, str]:
 
 def _top() -> str:
     cac, ip, inn = _cac()
-    tag = (
-        "P3.7d starved" if STARVED
-        else ("P3.6b twostage" if TWOSTAGE
-              else ("P3.6b cascode" if CASCODE else "P3.6b"))
-    )
+    if STARVED2:
+        tag = "P3.7e starved2"
+    elif STARVED3:
+        tag = "P3.7d starved3"
+    elif TWOSTAGE:
+        tag = "P3.6b twostage"
+    elif CASCODE:
+        tag = "P3.6b cascode"
+    else:
+        tag = "P3.6b"
     if AAF_POLES <= 0:
         return "\n".join([
             f"// rx_tia_aaf — {tag}; AAF removed",
@@ -397,7 +426,7 @@ def build() -> None:
     open(nl, "w").write(_tia_sw_rf() + _aaf() + _top())
     cac = float(os.environ.get("TIA_CAC_F", "0"))
     print(
-        f"wrote {nl}  (W={W_P}/{W_N} ng={NG_INV} L={L_INV} topo={TOPO} "
+        f"wrote {nl}  (W={W_P}/{W_N} ng={NG_INV}/{NG2} L={L_INV} topo={TOPO} "
         f"Ibias={IBIAS_UA:.0f}uA Cm={_cm_s()} "
         f"fp={_fp/1e6:.2f} MHz Cf0={CF0} AAF={AAF_POLES}×{R_P}/{C_P}"
         f"{' CAC='+str(cac) if cac > 0 else ' DC-couple'})"
@@ -406,7 +435,7 @@ def build() -> None:
     path = os.path.join(HERE, "rx_tia_aaf.sch")
     s = Sch("rx_tia_aaf", path)
     s.title(
-        f"rx_tia_aaf_P37d_W{W_P}_ng{NG_INV}_{TOPO}"
+        f"rx_tia_aaf_P37e_W{W_P}_ng{NG_INV}_ng2{NG2}_{TOPO}"
         f"_I{IBIAS_UA:.0f}u_fp{_fp/1e6:.1f}M_AAF{AAF_POLES}"
     )
     ports = ["inp", "inn", "outp", "outn", "vdd", "vss", "gain0", "gain1"]
@@ -424,8 +453,10 @@ def build() -> None:
     print(f"wrote {path}")
 
     core_nl = os.path.join(HERE, "netlists", "rx_tia_core.inc")
+    fb_p, fb_n = ("inn", "inp") if STARVED2 else ("inp", "inn")
     core_lines = [
-        f"// rx_tia_core P3.7d — fixed Rf={RF0} Cf={CF0} topo={TOPO}",
+        f"// rx_tia_core P3.7e — fixed Rf={RF0} Cf={CF0} topo={TOPO}"
+        f"{' crossed' if STARVED2 else ''}",
         "subckt rx_tia_core (inp inn outp outn vdd vss)",
     ]
     if STARVED:
@@ -440,10 +471,10 @@ def build() -> None:
     core_lines += _inv_amp("p", "outp", "inp")
     core_lines += _inv_amp("n", "outn", "inn")
     core_lines += [
-        f"  rfp (outp inp) resistor r={RF0} noisy=1",
-        f"  rfn (outn inn) resistor r={RF0} noisy=1",
-        f"  cfp (outp inp) capacitor c={CF0}",
-        f"  cfn (outn inn) capacitor c={CF0}",
+        f"  rfp (outp {fb_p}) resistor r={RF0} noisy=1",
+        f"  rfn (outn {fb_n}) resistor r={RF0} noisy=1",
+        f"  cfp (outp {fb_p}) capacitor c={CF0}",
+        f"  cfn (outn {fb_n}) capacitor c={CF0}",
         "ends",
         "",
     ]

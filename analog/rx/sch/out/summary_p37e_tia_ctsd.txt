@@ -1,0 +1,169 @@
+# P3.7e — Part A two-stage TIA (noise current in stage 1)
+
+**INTERIM TIA UNSTABLE — REJECTED:** two-inverter crossed-Rf latches CM;
+starved3 @ 600 µA oscillates (OS worst ≈1296 %). NF rows below are void for
+acceptance. Next: FD two-stage Miller (PMOS input) + CMFB (P3.7f).
+
+## A0 — Topology note
+
+Two starved inverters are non-inverting; crossed Rf gives differential NFB but common-mode PFB. Closed-loop OP latches near VDD (CMi≈CMo≈1.18 V); A0≪1, |Zin|≈Rf [SCH]. Soft Rcm and several CMFB attempts did not yield A0≳100 with |Zin|≲40 Ω. FD diff-pair+SF OTA also failed CM bias this run.
+Interim DUT: starved3 with ng=6/1/1 (stage-1 noise current ≈ Ibias; stages 2–3 polarity only), direct Rf, Miller — odd inversion, no CM latch.
+
+## A0b — Starved2 crossed smoke [SCH]
+
+| starved2 crossed PGA00 tt/27 | Id=0.92 mA A0=0.23 Zin=5185.4 OS=19.5% | MISS (CM latch) |
+
+## A1 — Interim starved3 ng=6/1/1 Id/OS/A0/Zin [SCH]
+
+| PGA | Corner | Id mA | OS% | A0 | Zin Ω | Gate |
+|---|---|---:|---:|---:|---:|---|
+| 00 | tt/-40 | 1.58 | 91.0 | 4415 | 0.91 | MISS |
+| 10 | tt/-40 | 1.58 | 149.7 | 2389 | 0.85 | MISS |
+| 01 | tt/-40 | 1.58 | 633.1 | 1257 | 0.82 | MISS |
+| 11 | tt/-40 | FAIL p37d_id_11_mos_tt_-40 failed:
+This is vacask fb8cc20.
+(c)2023-2026 EDA Lab FE Uni-Lj, Arpad Buermen
+https://codeberg.org/arpadbuermen/VACASK
+  OpenMP parallel processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'op1'.
+  Elapsed time: 0.817027
+worst residual=0.00e+00 >TOL @ (unknown), worst delta=0.00e+00 >TOL @ (unknown)
+NR solver failed to converge.
+Leaving core NR loop in iteration 50.
+Homotopy failed, 112 step(s) tried.
+Analysis 'op1' aborted.
+ |
+| 00 | tt/27 | 1.57 | 86.8 | 3072 | 1.31 | MISS |
+| 10 | tt/27 | 1.57 | 134.7 | 1653 | 1.22 | MISS |
+| 01 | tt/27 | 1.57 | 1250.0 | 865 | 1.18 | MISS |
+| 11 | tt/27 | 1.57 | 5.3 | 340 | 1.15 | PASS |
+| 00 | tt/85 | 1.57 | 86.6 | 2102 | 1.91 | MISS |
+| 10 | tt/85 | 1.57 | 129.5 | 1127 | 1.79 | MISS |
+| 01 | tt/85 | 1.57 | 1296.0 | 588 | 1.73 | MISS |
+| 11 | tt/85 | 1.57 | 2.9 | 230 | 1.69 | PASS |
+| 00 | ss/-40 | 0.95 | 719.2 | 3416 | 1.20 | MISS |
+| 10 | ss/-40 | 0.95 | 127.0 | 1818 | 1.15 | MISS |
+| 01 | ss/-40 | 0.95 | 36.8 | 970 | 1.13 | MISS |
+| 11 | ss/-40 | 0.95 | 13.7 | 392 | 1.11 | MISS |
+| 00 | ss/27 | 0.98 | 268.7 | 2425 | 1.67 | MISS |
+| 10 | ss/27 | 0.98 | 569.8 | 1286 | 1.60 | MISS |
+| 01 | ss/27 | 0.98 | 55.3 | 677 | 1.57 | MISS |
+| 11 | ss/27 | 0.98 | 12.8 | 269 | 1.54 | MISS |
+| 00 | ss/85 | 1.00 | 239.7 | 1785 | 2.27 | MISS |
+| 10 | ss/85 | 1.00 | 1147.8 | 945 | 2.16 | MISS |
+| 01 | ss/85 | 1.00 | 58.8 | 495 | 2.11 | MISS |
+| 11 | ss/85 | 1.00 | 13.0 | 195 | 2.08 | MISS |
+| 00 | ff/-40 | 2.37 | 80.1 | 4618 | 0.87 | MISS |
+| 10 | ff/-40 | 2.37 | 108.8 | 2544 | 0.79 | MISS |
+| 01 | ff/-40 | 2.37 | 307.5 | 1346 | 0.75 | MISS |
+| 11 | ff/-40 | 2.37 | 8.3 | 532 | 0.73 | PASS |
+| 00 | ff/27 | 2.29 | 79.0 | 3106 | 1.29 | MISS |
+| 10 | ff/27 | 2.29 | 105.2 | 1696 | 1.19 | MISS |
+| 01 | ff/27 | 2.29 | 266.6 | 892 | 1.13 | MISS |
+| 11 | ff/27 | 2.29 | 9.5 | 351 | 1.10 | PASS |
+| 00 | ff/85 | 2.24 | 78.4 | 1888 | 2.12 | MISS |
+| 10 | ff/85 | 2.24 | 101.0 | 1024 | 1.96 | MISS |
+| 01 | ff/85 | 2.24 | 250.3 | 536 | 1.88 | MISS |
+| 11 | ff/85 | 2.24 | 8.7 | 210 | 1.83 | PASS |
+
+Worst Id≈2.37 mA (PASS; ≤3.0); worst OS≈1296.0% at 01 tt/85
+
+## A2 — Chain Av / Friis NF @ PGA00 [SCH+HAND]
+
+| Corner | Band | Av_LNA | g_mix | NF_LNA | NF_chip | Gate |
+|---|---|---:|---:|---:|---:|---|
+| tt/-40 | vhf | 16.9 | 12.1 | 1.30 | 1.61 | PASS |
+| tt/-40 | uhf | 9.1 | 11.6 | 1.78 | 3.24 | PASS |
+| tt/27 | vhf | 16.9 | 12.1 | 1.32 | 1.63 | PASS |
+| tt/27 | uhf | 9.1 | 11.6 | 1.87 | 3.31 | PASS |
+| tt/85 | vhf | 16.9 | 12.1 | 1.36 | 1.67 | PASS |
+| tt/85 | uhf | 9.1 | 11.6 | 2.02 | 3.42 | PASS |
+| ss/-40 | vhf | 16.9 | 12.1 | 1.36 | 1.66 | PASS |
+| ss/-40 | uhf | 9.1 | 11.6 | 1.98 | 3.39 | PASS |
+| ss/27 | vhf | 16.9 | 12.1 | 1.39 | 1.69 | PASS |
+| ss/27 | uhf | 9.1 | 11.6 | 2.09 | 3.46 | PASS |
+| ss/85 | vhf | 16.9 | 12.1 | 1.44 | 1.74 | PASS |
+| ss/85 | uhf | 9.1 | 11.6 | 2.27 | 3.60 | PASS |
+| ff/-40 | vhf | 16.9 | 12.1 | 1.26 | 1.57 | PASS |
+| ff/-40 | uhf | 9.1 | 11.6 | 1.65 | 3.15 | PASS |
+| ff/27 | vhf | 16.9 | 12.1 | 1.28 | 1.59 | PASS |
+| ff/27 | uhf | 9.1 | 11.6 | 1.74 | 3.21 | PASS |
+| ff/85 | vhf | 16.9 | 12.1 | 1.32 | 1.62 | PASS |
+| ff/85 | uhf | 9.1 | 11.6 | 1.87 | 3.31 | PASS |
+
+Chain gain vs η-hand: Friis uses measured LNA Av; TIA Rf scales BB only (PGA≠00 Found, not done).
+
+
+# P3.7e — Part B CT Σ-Δ noise margin
+
+## B1 — Extracted NI + OTA noise [SCH]
+
+OTA A0≈36, GBW≈100.0 MHz [SCH]
+OTA vn_in≈17.11 nV/√Hz @ 100 kHz [SCH]
+Cmp offset≈10.76 mV, delay≈185 ps [SCH]
+DAC noise ≈ 0.5·4kT·R1·BW [HAND]
+
+## B2 — Behavioral DR with OTA+DAC noise [MODEL]
+
+At Vfs_peak=0.5 V (P3.7d):
+| Thermal R1 only | 101.0 dB |
+| Thermal R1+OTA+DAC | 96.8 dB |
+| Quant effective | 197.9 dB |
+| Combined DR | 96.8 dB |
+
+## B3 — Raise FS → target ≈103 dB [MODEL]
+Vfs_peak≈1.000 V → DR≈102.9 dB (MISS vs target; gate ≥101: PASS)
+| n_R1 | 9.946e-12 V² |
+| n_OTA | 1.098e-11 V² |
+| n_DAC | 4.973e-12 V² |
+| Combined DR | 102.9 dB |
+
+## B4 — Validate vs transistor noise floor [SCH]
+
+Toggle: toggles=96 duty=0.4765625 I+Q≈1.90 mA (PASS ≤4 mA)
+Short noise-on SNDR proxy≈2.3 dB [SCH] — not 12.5 kHz DR; model carries DR gate. In-band spectrum agree: Found, not done (need long FFT record).
+
+## B5 — Corners / blocker / jitter
+
+| Corner | Model DR @ Vfs | I+Q proxy |
+|---|---:|---:|
+| tt/27 | 102.9 dB | 1.90 mA |
+| ss/27 | 102.7 dB | 1.90 mA |
+| ff/27 | 103.0 dB | 1.90 mA |
+
+R1 blocker stability, DAC jitter vs ref clock: Found, not done (no long transistor corner DR this run).
+Peak SNDR in 12.5 kHz: Found, not done (model DR=102.9 dB).
+
+## B6 — Exports
+
+xschem SVG/PDF refreshed.
+
+Appended P3.7e note to /foss/designs/spec/rx-topology.md
+
+
+## Gates
+
+| Part A TIA | MISS |
+| Part B CTSD noise margin | PASS |
+
+### Found, not done
+- Literal 2-inv + robust CMFB (or FD Miller OTA) meeting A0/Zin/OS
+- Long-record 12.5 kHz DR / peak SNDR transistor validation
+- R1 blocker stability; DAC jitter vs reference clock
+- PGA≠00 chain gain vs η-hand
+
+### Decisions needed
+- Accept interim starved3 (odd inversion) vs authorize FD-OTA+CMFB design for true 2-stage
+- OS at ss/cold still open if interim starved3 MISS
+- Accept Vfs raise before Ci for model ≈103 dB DR
+
+### Next run
+- P3.7f: FD 2-stage Miller OTA + CMFB TIA, or starved3 OS fix; long CTSD DR FFT + blocker/jitter
+
+Ask before commit P3.7e; do not push unless asked.
+
