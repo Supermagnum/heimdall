@@ -7,7 +7,8 @@ Coefficient map from summary_p34_ctsd_arch.txt [MODEL]:
   R2=92.6 kΩ, R3=34.7 kΩ. DAC Rf = R1 (CIFB a1 path).
 
 OTA: FD cascode, sized for GBW ≫ fs (target ≥ 200 MHz) and Id I+Q ≤ 4 mA.
-Comparator: CTSD_CMP=mos (StrongARM+SR, P3.7) or ideal (vcvs). RZ DAC mid return.
+Comparator: CTSD_CMP=ideal (vcvs), mos (StrongARM+SR), or dff (PMOS preamp +
+sg13g2_dfrbp_1). RZ DAC mid return.
 
 Run: python3 -u build_ctsd.py
 """
@@ -40,8 +41,8 @@ def _refresh_map() -> None:
     CINT_S = f"{CINT*1e12:.4g}p"
 
 
-def _cmp() -> str:
-    """StrongARM + SR latch (P3.7)."""
+def _cmp_strongarm() -> str:
+    """StrongARM + SR latch (P3.7; KA failed — kept for reference)."""
     return "\n".join([
         "// rx_ctsd_cmp — StrongARM + SR latch (P3.7)",
         "subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)",
@@ -56,7 +57,6 @@ def _cmp() -> str:
         "  mpc2 (xn clk vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
         "  mpc3 (op clk vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
         "  mpc4 (on clk vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
-        # NAND SR
         "  na1p (s on vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
         "  na1n1 (s on mid_s vss) sg13_lv_nmos w=1u l=0.13u ng=1",
         "  na1n2 (mid_s r vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
@@ -70,6 +70,35 @@ def _cmp() -> str:
         "ends",
         "",
     ]) + "\n"
+
+
+def _cmp_dff() -> str:
+    """PMOS-input preamp + sg13g2_dfrbp_1 (P3.7c). Caller must prepend DFF subckt."""
+    return "\n".join([
+        "// rx_ctsd_cmp — PMOS preamp + sg13g2_dfrbp_1 (P3.7c)",
+        "subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)",
+        "  mbi (pbias pbias vdd vdd) sg13_lv_pmos w=2u l=1.0u ng=1",
+        "  rbi (pbias vss) resistor r=40k",
+        "  mtail (tail pbias vdd vdd) sg13_lv_pmos w=4u l=0.5u ng=2",
+        # Swap gates so inp>inn → dm high → D high → Q high
+        "  mip (dp inp tail vdd) sg13_lv_pmos w=4u l=0.13u ng=2",
+        "  mim (dm inn tail vdd) sg13_lv_pmos w=4u l=0.13u ng=2",
+        "  mln (dp dp vss vss) sg13_lv_nmos w=2u l=0.5u ng=1",
+        "  mlm (dm dp vss vss) sg13_lv_nmos w=2u l=0.5u ng=1",
+        "  inv1p (mid dm vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
+        "  inv1n (mid dm vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
+        "  inv2p (d mid vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
+        "  inv2n (d mid vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
+        "  xdff (out outb clk d vdd vdd vss) sg13g2_dfrbp_1",
+        "ends",
+        "",
+    ]) + "\n"
+
+
+def _cmp() -> str:
+    if CMP == "dff":
+        return _cmp_dff()
+    return _cmp_strongarm()
 
 
 def _r_of(a: float) -> str:
@@ -149,7 +178,7 @@ def _leaf() -> str:
         f"  c3p (x3p n3n) capacitor c={CINT_S}",
         f"  c3n (x3n n3p) capacitor c={CINT_S}",
     ]
-    if CMP == "mos":
+    if CMP in ("mos", "dff"):
         lines.append("  xcmp (x3p x3n bit bitb clk vdd vss) rx_ctsd_cmp")
     else:
         lines += [
@@ -180,7 +209,7 @@ def _leaf() -> str:
 def build() -> None:
     _refresh_map()
     nl = os.path.join(HERE, "netlists", "rx_ctsd.inc")
-    body = _ota() + (_cmp() if CMP == "mos" else "") + _leaf()
+    body = _ota() + (_cmp() if CMP in ("mos", "dff") else "") + _leaf()
     open(nl, "w").write(body)
     print(f"wrote {nl}")
     print(

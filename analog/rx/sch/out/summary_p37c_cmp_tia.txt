@@ -1,0 +1,130 @@
+# P3.7c — Part A TIA step / Id (bench fix)
+
+Bench: DUT=rx_tia_aaf (TIA+AAF); vsup + vsup:flow(br); equal-length real1d; differential pulse (same-sign as AC mag); CM R=50k; edge at 200 ns; plateau 700–950 ns; Id from OP. (Unloaded core rings — not used.)
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+## A — step / settling / Id [SCH]
+
+| PGA | Corner | T°C | OS% | final V | t_set ns | pp mV | Id mA | Gate |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| 00 | tt/-40 | -40 | 32.7 | -0.0601 | 750 | 24.1 | 3.32 | PASS |
+| 10 | tt/-40 | -40 | 35.3 | -0.0269 | 750 | 11.0 | 3.32 | PASS |
+| 01 | tt/-40 | -40 | 39.4 | -0.0113 | 750 | 4.8 | 3.32 | PASS |
+| 11 | tt/-40 | -40 | 41.3 | -0.0024 | 750 | 0.3 | 3.32 | MISS |
+| 00 | tt/27 | 27 | 32.9 | -0.0692 | 750 | 28.6 | 3.44 | PASS |
+| 10 | tt/27 | 27 | 35.7 | -0.0283 | 750 | 11.6 | 3.44 | PASS |
+| 01 | tt/27 | 27 | 41.4 | -0.0118 | 750 | 5.2 | 3.44 | MISS |
+| 11 | tt/27 | 27 | 10.9 | -0.0054 | 750 | 1.0 | 3.44 | PASS |
+| 00 | tt/85 | 85 | 32.0 | -0.0735 | 750 | 29.8 | 3.61 | PASS |
+| 10 | tt/85 | 85 | 35.0 | -0.0299 | 750 | 12.2 | 3.61 | PASS |
+| 01 | tt/85 | 85 | 38.8 | -0.0124 | 750 | 5.2 | 3.61 | PASS |
+| 11 | tt/85 | 85 | 31.0 | -0.0116 | 750 | 4.5 | 3.61 | PASS |
+| 00 | ss/-40 | -40 | 34.0 | -0.0734 | 750 | 30.5 | 1.07 | PASS |
+| 10 | ss/-40 | -40 | 40.0 | -0.0236 | 750 | 10.3 | 1.07 | PASS |
+| 01 | ss/-40 | -40 | 55.4 | -0.0071 | 750 | 3.7 | 1.07 | MISS |
+| 11 | ss/-40 | -40 | 16.9 | 0.0005 | nan | 0.3 | 1.07 | MISS |
+| 00 | ss/27 | 27 | 32.5 | -0.0712 | 750 | 29.3 | 1.33 | PASS |
+| 10 | ss/27 | 27 | 41.2 | -0.0241 | 750 | 10.8 | 1.33 | MISS |
+| 01 | ss/27 | 27 | 60.2 | -0.0076 | 750 | 4.0 | 1.33 | MISS |
+| 11 | ss/27 | 27 | 2.4 | 0.0017 | 379 | 0.1 | 1.33 | MISS |
+| 00 | ss/85 | 85 | 32.9 | -0.0736 | 750 | 29.9 | 1.60 | PASS |
+| 10 | ss/85 | 85 | 39.6 | -0.0258 | 750 | 11.2 | 1.60 | PASS |
+| 01 | ss/85 | 85 | 58.3 | -0.0087 | 750 | 4.5 | 1.60 | MISS |
+| 11 | ss/85 | 85 | 1.2 | 0.0016 | 446 | 0.1 | 1.60 | MISS |
+| 00 | ff/-40 | -40 | 32.6 | -0.0658 | 750 | 27.2 | 7.14 | PASS |
+| 10 | ff/-40 | -40 | 32.8 | -0.0298 | 750 | 11.7 | 7.14 | PASS |
+| 01 | ff/-40 | -40 | 33.5 | -0.0134 | 750 | 5.3 | 7.14 | PASS |
+| 11 | ff/-40 | -40 | 30.3 | -0.0082 | 750 | 3.0 | 7.14 | PASS |
+| 00 | ff/27 | 27 | 32.5 | -0.0718 | 750 | 29.1 | 6.78 | PASS |
+| 10 | ff/27 | 27 | 33.3 | -0.0308 | 750 | 12.0 | 6.78 | PASS |
+| 01 | ff/27 | 27 | 36.0 | -0.0134 | 750 | 5.3 | 6.78 | PASS |
+| 11 | ff/27 | 27 | 32.3 | -0.0093 | 750 | 3.7 | 6.79 | PASS |
+| 00 | ff/85 | 85 | 32.2 | -0.0746 | 750 | 30.0 | 6.64 | PASS |
+| 10 | ff/85 | 85 | 32.6 | -0.0330 | 750 | 12.9 | 6.65 | PASS |
+| 01 | ff/85 | 85 | 33.8 | -0.0148 | 750 | 5.6 | 6.65 | PASS |
+| 11 | ff/85 | 85 | 31.6 | -0.0090 | 750 | 3.5 | 6.67 | PASS |
+
+Worst TIA Id≈7.14 mA (budget ≤3.0; MISS)
+
+Step gate (OS<40%, |final|>5 mV): MISS
+
+
+# P3.7c — Part B preamp + sg13g2_dfrbp_1
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_ctsd.inc
+  map: fs=36 MHz Ci=14.47p R1=48k R2=12.8k R3=4.8k cmp=dff
+wrote /foss/designs/analog/rx/sch/rx_ctsd.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_ctsd_cmp.inc (dff + preamp)
+prepended sg13g2_dfrbp_1 into /foss/designs/analog/rx/sch/netlists/rx_ctsd.inc
+## B1 — Standalone KA [SCH]
+
+| Corner | offset mV | hyst mV | toggles | meta | delay ps | Id µA | Gate |
+|---|---:|---:|---:|---|---:|---:|---|
+| tt/-40 | 9.36 | nan | 1 | 1/1 | 186 | 91.0 | PASS |
+| tt/27 | 10.76 | nan | 1 | 2/2 | 185 | 94.1 | PASS |
+| tt/85 | 10.76 | nan | 1 | 1/1 | 185 | 93.4 | PASS |
+| ss/-40 | 6.65 | nan | 1 | 1/1 | 304 | 46.8 | PASS |
+| ss/27 | 6.58 | nan | 1 | 1/1 | 291 | 50.4 | PASS |
+| ss/85 | 7.95 | nan | 1 | 1/1 | 289 | 53.0 | PASS |
+| ff/-40 | 13.52 | nan | 1 | 1/1 | 128 | 140.1 | PASS |
+| ff/27 | 14.90 | nan | 1 | 1/1 | 133 | 142.9 | PASS |
+| ff/85 | 16.36 | nan | 1 | 2/2 | 131 | 150.8 | PASS |
+
+## B2 — Loop toggle / SNDR / DR [SCH+MODEL]
+
+| Corner | toggles | duty | Id_IQ mA | SNDR dB | Gate |
+|---|---:|---:|---:|---:|---|
+| tt/-40 | 53 | 0.520 | 1.92 | n/d | PASS |
+| tt/27 | 48 | 0.475 | 1.90 | 2.2 | PASS |
+| tt/85 | 52 | 0.484 | 1.93 | n/d | PASS |
+| ss/-40 | 51 | 0.555 | 1.47 | n/d | PASS |
+| ss/27 | 66 | 0.539 | 1.50 | n/d | PASS |
+| ss/85 | 78 | 0.512 | 1.51 | -1.2 | PASS |
+| ff/-40 | 53 | 0.542 | 2.44 | -8.1 | PASS |
+| ff/27 | 77 | 0.501 | 2.35 | n/d | PASS |
+| ff/85 | 69 | 0.509 | 2.38 | n/d | PASS |
+Noise-on SNDR full temp×process matrix beyond {tt/27, ss/85, ff/−40}: Found, not done.
+
+
+DR [MODEL]=101.0 dB (PASS; gate ≥101.0)
+
+I+Q worst≈2.44 mA (PASS; gate ≤4 mA)
+
+
+## B3 — R1 blocker + DAC jitter [SCH]
+
+R1 blocker stability and DAC jitter vs ref clock: Found, not done (reuse P3.6b method next run if KA+loop pass).
+
+
+## B4 — Exports
+
+# P3.1 xschem SVG/PDF export
+
+| sch | svg | pdf | rc |
+|---|---|---|---|
+| rx_ctsd.sch | yes | yes | net=10 print=0 |
+| rx_lna.sch | yes | yes | net=10 print=0 |
+| rx_mixer_uhf.sch | yes | yes | net=10 print=0 |
+| rx_mixer_vhf.sch | yes | yes | net=10 print=0 |
+| rx_tia_aaf.sch | yes | yes | net=10 print=0 |
+| rx_tia_core.sch | yes | yes | net=10 print=0 |
+
+Export gate: PASS
+xschem SVG/PDF refreshed via export_xschem.
+
+Appended comparator note to /foss/designs/spec/rx-topology.md
+
+
+## Gates
+
+| Part A TIA step/Id | MISS |
+| Part B cmp KA+loop | PASS |
+
+Ask before commit P3.7c; do not push unless asked.
+
+ | PASS |
+
+Ask before commit P3.7c; do not push unless asked.
+

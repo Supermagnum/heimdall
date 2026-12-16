@@ -264,11 +264,13 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 3. ~~P3.2c … P3.4d NF/AA split~~ (`summary_p34d_nf_aa.txt`): AAF shrunk,
    TIA Cf+STF AA PASS, UHF tt NF PASS, worst corner **4.52** open pending
    chain NF.
-4. ~~P3.5–P3.7~~ recorded. **P3.7b** (`summary_p37b_uhf_cmp.txt`):
-   UHF: Rload↑ raises η but kills Av_LNA; W_sw no help; keep 280 Ω;
-   NF PASS; g_mix still ~6.4. StrongARM KA MISS → ideal. DR 101 [MODEL].
-5. Next: UHF conversion (node C / LO / 25% IQ path, not Rload); MOS cmp
-   that passes KA; TIA Id/step; long transistor DR.
+4. ~~P3.5–P3.7b~~ recorded. **P3.7c** (`summary_p37c_cmp_tia.txt`):
+   TIA step/Id bench fixed (vsup:flow(br), AAF-loaded DUT); Id worst
+   7.14 mA MISS vs ≤3 mA. Comparator = PMOS preamp + `sg13g2_dfrbp_1`
+   KA PASS all corners; loop toggles PASS; DR 101 [MODEL]; transistor
+   SNDR proxy still weak.
+5. Next: TIA Id cut (≤3 mA); long noise-on DR 12.5 kHz with dff cmp;
+   R1 blocker + DAC jitter; UHF conversion (node C / LO / 25% IQ).
 6. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 7. Digital gating deferred to the next digital revision.
 
@@ -280,3 +282,8 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - TX-chain topology (Phase 4); chip-top / POR / bandgap (Phase 5).
 - `rx_on` / `tx_on` back-end expose (prompt 06; propose only).
 - Board VHF preselector + 34 mA RX supply check (SDR-repeater / LinHT).
+
+### P3.7c comparator (2026-12-16)
+- Leaf: PMOS-input preamp + `sg13g2_dfrbp_1` stdcell DFF latch (CTSD_CMP=dff). Integrator CM ≈ 0.44 V.
+- StrongARM (P3.7/P3.7b) abandoned after standalone KA toggles=0.
+- Ideal vcvs remains fallback until dff KA+loop gates pass.
