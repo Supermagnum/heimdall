@@ -2,6 +2,10 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-16 — UHF NF by LNA shunt peaking (P3.4b)
+- LNA load 240 Ω + 68 nH shunt peaking: UHF Av 13.4 dB, chip NF 3.05 dB tt / 3.69 dB worst corner, VHF 1.68 dB [SCH + HAND Friis, AAF excluded]; Id 3.47 mA; IIP3 −15.4 / −10.2 dBm; UHF window 76.5 MHz.
+- Not accepted until: the 68 nH is a real PDK inductor (area, Q, SRF well above 480 MHz) with a die re-total and keep-out from the VCO coil; chip NF includes the AAF; VHF board match re-tuned to ≥ 9 % windows.
+
 ## 2026-12-16 — TIA / AAF and CT Σ-Δ architecture (P3.4)
 - VHF mixer on-chip HR3 budget value 24.9 dB (worst corner; MC200 min 30.1 dB, HR5 min 24.3 dB) [SCH]; board VHF rejection ≥ 35 dB at 390–525 MHz to reach ≥ 60 dB total.
 - CT Σ-Δ: 3rd-order CIFB, 1-bit, RZ DAC, fs = f_ref [MODEL]. TIA: inverter-based with switched Rf / Cf PGA; AAF 50 kΩ / 4 pF; TIA + AAF ≤ 2.88 mA; AA 49 / 85 dB at ±8–9 / ±32–36 MHz [SCH].

@@ -150,6 +150,11 @@ RF pads (S / SW) ──► LNA ──► mixer ──► TIA/AAF ──► Σ-Δ
 
 **Proposal: A.** Off-chip match already required per band on the module/LinHT.
 
+**P3.4b [SCH]:** cascode load **240 Ω + 68 nH** shunt peaking (was 280 Ω
+resistive). UHF Av **13.4** dB / NF **1.78** dB tt; Friis chip NF ≤ 4 dB
+across corners with TIA-core NF_rest; Id **3.47** mA ≤ 4.5
+(`summary_p34b_uhf_nf.txt`).
+
 ### 3.2 Mixers
 
 | Option | Idea | Linearity / HR3 `[HAND]` | I (mA) | Area (mm²) | Note |
@@ -243,13 +248,15 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c … P3.4 TIA corners + noise/IIP3/Friis + AAF scale~~
-   (`summary_p34_noise_iip3.txt`, `summary_p34_aaf_scale.txt`):
-   IIP3 PASS (−14.5/−8.2); TIA-core Friis VHF **1.79** / UHF **4.35**
-   (NF_rest≈10.9; AAF R excluded). AAF **50 kΩ/4 pF** kept (vs 100 kΩ/2 pF);
-   AA 49/85 PASS; AAF-out NF_rest≈30 dB still R-thermal limited —
-   UHF ≤4 not met with AAF in the noise path. **Next:** CT Σ-Δ sizing;
-   cut AAF/TIA noise or raise UHF Av for ≤4 dB.
+3. ~~P3.2c … P3.4b UHF NF~~ (`summary_p34_noise_iip3.txt`,
+   `summary_p34_aaf_scale.txt`, `summary_p34b_uhf_nf.txt`):
+   LNA load **240 Ω + 68 nH** shunt peaking [SCH]; UHF Av 13.4 dB /
+   NF 1.78; Friis (TIA-core NF_rest≈10.9) VHF **1.68** / UHF **3.05**
+   tt, UHF corners worst **3.69** ≤ 4; IIP3 −15.4/−10.2 PASS; Id 3.47 mA;
+   UHF S11/NF window **76.5 MHz** ≥ 45. AAF 50 kΩ/4 pF AA PASS; AAF-out
+   noise still R-limited if included. VHF match window with default
+   two-section scale remains short (re-tune open). **Next:** CT Σ-Δ
+   leaf sizing.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

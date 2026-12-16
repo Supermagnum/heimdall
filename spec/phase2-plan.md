@@ -1,10 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29 board fallback** recorded. **P3.4 [SCH]:** CTSD CIFB-3 + RZ; inverter switched-Rf PGA PASS; HR3
-budget **24.9 dB** (MC 30.1/31.8); IIP3 PASS; Friis (TIA-core) NF 1.79/4.35
-(NF_rest≈10.9); AAF scaled to **50 kΩ/4 pF** (AA 49/85 PASS; AAF-out
-Friis still AAF-R limited). **Next:** CTSD sizing; AAF/TIA noise vs UHF ≤4.
+**P3.3f** / **D29 board fallback** recorded. **P3.4 / P3.4b [SCH]:**
+CTSD CIFB-3 + RZ; inverter switched-Rf PGA; AAF 50 kΩ/4 pF; LNA shunt
+peaking **R=240 Ω + 68 nH** → Friis chip NF VHF **1.68** / UHF **3.05**
+(tt; corners UHF worst **3.69** ≤ 4; NF_rest≈10.9 TIA-core). **Next:**
+CT Σ-Δ leaf sizing; AAF-in-path noise still open.
 D1–D31 in `decisions.md`.
 
 ---

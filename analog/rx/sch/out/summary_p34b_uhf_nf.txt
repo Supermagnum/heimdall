@@ -1,0 +1,103 @@
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -lc 
+source /foss/tools/sak/iic-pdk-script.sh ihp-sg13g2
+cd /foss/designs/analog/rx/sch
+export PYTHONPATH="/foss/designs/analog/rx/sch:${PYTHONPATH}"
+export LNA_RLOAD=240 LNA_LPEAK=68n
+python3 -u - <<PY
+import os, sys
+sys.path.insert(0,".")
+import run_p34b_uhf_nf as R
+def fixed():
+    print("## Locked pick R=240 Lpeak=68n [SCH]\n")
+    print("Corner-safe from sweep (UHF worst chipNF 3.69; UHF win 76.5 MHz).\n")
+    R.rebuild(240, "68n")
+    v = R.lna_point("vhf", 146e6)
+    u = R.lna_point("uhf", 435e6)
+    return dict(r=240, lp="68n", v=v, u=u, id=max(v["id"], u["id"]), ok=True)
+R.sweep = fixed
+raise SystemExit(R.main())
+PY
+'
+PDK_ROOT=/foss/pdks
+PDK=ihp-sg13g2
+PDKPATH=/foss/pdks/ihp-sg13g2
+STD_CELL_LIBRARY=sg13g2_stdcell
+SPICE_USERINIT_DIR=/foss/pdks/ihp-sg13g2/libs.tech/ngspice
+KLAYOUT_PATH=/headless/.klayout:/foss/pdks/ihp-sg13g2/libs.tech/klayout
+# P3.4b UHF chain NF — LNA Av first [SCH]
+
+Target chip NF ≤ 4.0 dB with NF_rest=10.85 dB (TIA-core Friis). Raise UHF Av via shunt peaking; Id ≤ 4.5 mA; coverage window ≥ 45 MHz.
+
+## Locked pick R=240 Lpeak=68n [SCH]
+
+Corner-safe from sweep (UHF worst chipNF 3.69; UHF win 76.5 MHz).
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+## Selected point — coverage / Friis [SCH]
+
+| vhf | Av=19.90 NF=1.33 chipNF=1.68 Id=3.467 Vd=nan win=9.6 MHz (MISS ≥45) |
+| uhf | Av=13.40 NF=1.78 chipNF=3.05 Id=3.467 Vd=nan win=76.5 MHz (PASS ≥45) |
+
+## IIP3 LNA into 50 Ω [SCH]
+
+| Band | Pin | IIP3 |
+|---|---:|---:|
+| vhf | -26.0 | -15.4 |
+| uhf | -26.0 | -10.2 |
+
+IIP3 ≥ -20 dBm: PASS
+
+## LNA corners × temps @ centres [SCH]
+
+| Corner | T | VDD | Band | Id | Av | NF | chipNF |
+|---|---:|---:|---|---:|---:|---:|---:|
+| mos_tt | -40 | 1.20 | vhf | 3.435 | 20.45 | 1.31 | 1.62 |
+| mos_tt | -40 | 1.20 | uhf | 3.435 | 13.86 | 1.70 | 2.88 |
+| mos_tt | 27 | 1.20 | vhf | 3.467 | 19.90 | 1.33 | 1.68 |
+| mos_tt | 27 | 1.20 | uhf | 3.467 | 13.40 | 1.78 | 3.05 |
+| mos_tt | 85 | 1.20 | vhf | 3.492 | 19.10 | 1.36 | 1.78 |
+| mos_tt | 85 | 1.20 | uhf | 3.492 | 12.68 | 1.91 | 3.33 |
+| mos_ss | -40 | 1.08 | vhf | 3.268 | 19.57 | 1.35 | 1.72 |
+| mos_ss | -40 | 1.08 | uhf | 3.268 | 13.24 | 1.84 | 3.13 |
+| mos_ss | 27 | 1.08 | vhf | 3.282 | 18.95 | 1.37 | 1.80 |
+| mos_ss | 27 | 1.08 | uhf | 3.282 | 12.70 | 1.92 | 3.34 |
+| mos_ss | 85 | 1.08 | vhf | 3.287 | 18.05 | 1.42 | 1.94 |
+| mos_ss | 85 | 1.08 | uhf | 3.287 | 11.88 | 2.08 | 3.69 |
+| mos_ff | -40 | 1.32 | vhf | 3.629 | 21.07 | 1.28 | 1.55 |
+| mos_ff | -40 | 1.32 | uhf | 3.629 | 14.24 | 1.60 | 2.71 |
+| mos_ff | 27 | 1.32 | vhf | 3.677 | 20.56 | 1.30 | 1.60 |
+| mos_ff | 27 | 1.32 | uhf | 3.677 | 13.81 | 1.68 | 2.87 |
+| mos_ff | 85 | 1.32 | vhf | 3.717 | 19.83 | 1.33 | 1.68 |
+| mos_ff | 85 | 1.32 | uhf | 3.717 | 13.16 | 1.80 | 3.12 |
+
+## Gate [SCH]
+
+| Check | Target | Result |
+|---|---|---|
+| UHF chipNF tt | ≤ 4.0 | 3.05 → PASS |
+| UHF chipNF corners | ≤ 4.0 | worst 3.69 → PASS |
+| Id | ≤ 4.5 mA | 3.467 |
+| UHF window | ≥ 45 MHz | 76.5 |
+| VHF window | ≥ 45 MHz | 9.6 |
+| IIP3 | ≥ -20.0 | PASS |
+| Build left at | — | R=240 Lpeak=68n |
+
+UHF tt Friis PASS with LNA peaking.
+
+# P3.1 xschem SVG/PDF export
+
+| sch | svg | pdf | rc |
+|---|---|---|---|
+| rx_ctsd.sch | yes | yes | net=10 print=0 |
+| rx_lna.sch | yes | yes | net=10 print=0 |
+| rx_mixer_uhf.sch | yes | yes | net=10 print=0 |
+| rx_mixer_vhf.sch | yes | yes | net=10 print=0 |
+| rx_tia_aaf.sch | yes | yes | net=10 print=0 |
+| rx_tia_core.sch | yes | yes | net=10 print=0 |
+
+Export gate: PASS

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""P3.1d — generate rx_lna.sch / .sym (D30 directed full-band).
+"""P3.1d / P3.4b — generate rx_lna.sch / .sym (D30 directed full-band).
 
 No source follower. C_eff = Cgs + Cex ≈ 5–6 pF (Bode–Fano [HAND]);
-Ls set for Re(Zin) = gm·Ls/C_eff ≈ 50 Ω. Resistive cascode load.
-On-chip series attenuator 0/−6/−12/−24 into the mixer/TIA load (testbench).
-Two-section board match (real inductor Q) stays in the testbench.
+Ls set for Re(Zin) = gm·Ls/C_eff ≈ 50 Ω. Resistive cascode load with
+optional shunt-peaking inductor (P3.4b UHF Av). On-chip series attenuator
+0/−6/−12/−24 into the mixer/TIA load (testbench). Two-section board match
+(real inductor Q) stays in the testbench.
+
+Env overrides: LNA_RLOAD (ohm), LNA_LPEAK (e.g. 68n or 0 for none).
 """
 from __future__ import annotations
 
@@ -25,7 +28,10 @@ CEX = "3.3p"      # C_eff ≈ Cgs + 3.3 pF (Bode–Fano target region)
 CG = "20p"
 COUT = "20p"
 RBIAS = "5k"
-RLOAD = "280"     # DC load; RF into mixer/TIA via Cout + attenuator
+RLOAD = os.environ.get("LNA_RLOAD", "240")  # DC load; RF via Cout + atten
+# Shunt peaking: vr_ana2 — R — n_ld — Lpeak — drain (Lpeak=0 → R only)
+# P3.4b default 68n: UHF Friis ≤4 across corners [SCH]
+LPEAK = os.environ.get("LNA_LPEAK", "68n")
 W_REF = "5u"
 NG_REF = 1
 # Series attenuator into ~Z_mix (retuned in run_p31d)
@@ -36,10 +42,23 @@ W_SW = "80u"
 NG_SW = 16
 
 
+def _has_peaking() -> bool:
+    s = str(LPEAK).strip().lower()
+    return s not in ("", "0", "0n", "0.0", "none", "off")
+
+
+def _refresh_env() -> None:
+    global RLOAD, LPEAK
+    RLOAD = os.environ.get("LNA_RLOAD", RLOAD if "RLOAD" in dir() else "280")
+    LPEAK = os.environ.get("LNA_LPEAK", LPEAK if "LPEAK" in dir() else "0")
+
+
 def build() -> None:
+    _refresh_env()
     path = os.path.join(HERE, "rx_lna.sch")
     s = Sch("rx_lna", path)
-    s.title("rx_lna_P31d_D30")
+    peak = f"_Lp{LPEAK}" if _has_peaking() else ""
+    s.title(f"rx_lna_P34b_R{RLOAD}{peak}")
     ports = [
         "rf_in", "rf_out", "vr_ana2", "0",
         "iref", "vcas", "g0", "g1",
@@ -55,7 +74,11 @@ def build() -> None:
     s.ind("ls", "src", "0", LS)
     s.capa("cex", "gate", "src", CEX)
     s.capa("cg", "rf_in", "gate", CG)
-    s.res("rload", "vr_ana2", "drain", RLOAD)
+    if _has_peaking():
+        s.res("rload", "vr_ana2", "n_ld", RLOAD)
+        s.ind("lpeak", "n_ld", "drain", LPEAK)
+    else:
+        s.res("rload", "vr_ana2", "drain", RLOAD)
 
     s.capa("cout", "drain", "att_in", COUT)
     s.res("rbleed", "att_in", "0", "20k")
@@ -91,8 +114,19 @@ def build() -> None:
     print(f"wrote {nl}")
 
 
+def _load_lines() -> str:
+    if _has_peaking():
+        return (
+            f"  rload (vr_ana2 n_ld) resistor r={RLOAD}\n"
+            f"  lpeak (n_ld drain) inductor l={LPEAK}\n"
+        )
+    return f"  rload (vr_ana2 drain) resistor r={RLOAD}\n"
+
+
 def _vacask() -> str:
-    return f"""// rx_lna P3.1d — keep in sync with build_lna.py / rx_lna.sch
+    peak_note = f" + Lpeak={LPEAK}" if _has_peaking() else ""
+    return f"""// rx_lna P3.4b — keep in sync with build_lna.py / rx_lna.sch
+// Rload={RLOAD}{peak_note}
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}
   r_iref_tie (iref vbias) resistor r=1
@@ -102,8 +136,7 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   ls (src 0) inductor l={LS}
   cex (gate src) capacitor c={CEX}
   cg (rf_in gate) capacitor c={CG}
-  rload (vr_ana2 drain) resistor r={RLOAD}
-  cout (drain att_in) capacitor c={COUT}
+{_load_lines()}  cout (drain att_in) capacitor c={COUT}
   rbleed (att_in 0) resistor r=20k
   rs6 (att_in n6) resistor r={RS6}
   rs12 (att_in n12) resistor r={RS12}
