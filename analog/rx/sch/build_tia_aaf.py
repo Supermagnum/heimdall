@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""P3.6b — TIA (two-stage Miller inverter, switched Rf/Cf PGA) + low-R AAF.
+"""P3.7d — TIA (current-starved 3-stage Miller) + low-R AAF.
 
-P3.6b vs P3.6:
-  - Remove 10 nF AC-couple at TIA input (area reject).
-  - Three-inverter + Miller (TIA_TOPO=twostage) for A0 ≳ 100 → Zin ≲ 40 Ω
-    (odd stages → inverting; cascode starved at 1.2 V).
-  - Mixer↔TIA DC-coupled; mixer RF port biased to Vcm.
+P3.7d vs P3.6b/P3.7c:
+  - Stages get a replica-biased current-starved inverter (Id set by design).
+  - Target TIA+AAF ≤ 3 mA; A0 ≳ 100 → Zin ≲ 40 Ω; OS ≲ 10 %.
+  - Mixer↔TIA DC-coupled; switched Rf/Cf PGA unchanged.
 
 Env:
-  TIA_TOPO (default twostage), TIA_NG / TIA_WP / TIA_WN / TIA_L,
+  TIA_TOPO (default starved|twostage|cascode), TIA_IBIAS_UA (replica µA),
+  TIA_CM_F (Miller F), TIA_NG / TIA_WP / TIA_WN / TIA_L,
   TIA_RF0/6/12/24, TIA_FP_MHZ, AAF_POLES, AAF_R_OHM, TIA_CAC_F (default 0).
 
 Run: python3 -u build_tia_aaf.py
@@ -25,12 +25,18 @@ from xsch_lib import Sch, write_sym  # noqa: E402
 
 L = "0.13u"
 L_INV = os.environ.get("TIA_L", "0.5u")
-W_P = os.environ.get("TIA_WP", "80u")
-W_N = os.environ.get("TIA_WN", "40u")
-NG_INV = int(os.environ.get("TIA_NG", "8"))
-TOPO = os.environ.get("TIA_TOPO", "twostage").strip().lower()
-TWOSTAGE = TOPO == "twostage"
+L_CS = os.environ.get("TIA_LCS", "1.0u")
+W_P = os.environ.get("TIA_WP", "40u")
+W_N = os.environ.get("TIA_WN", "20u")
+NG_INV = int(os.environ.get("TIA_NG", "4"))
+# Default starved (P3.7d); twostage keeps unstarved 3-stage for bisect
+TOPO = os.environ.get("TIA_TOPO", "starved").strip().lower()
+TWOSTAGE = TOPO in ("twostage", "starved")
+STARVED = TOPO == "starved"
 CASCODE = TOPO == "cascode"
+IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "200"))
+CM_F = float(os.environ.get("TIA_CM_F", "8e-12"))
+RM_OHM = float(os.environ.get("TIA_RM_OHM", "0"))
 # P3.7: Rf0 stays 4 kΩ — raise did not scale Av (mixer η limits); Rpath bisect no-op
 RF0 = os.environ.get("TIA_RF0", "4000")
 RF6 = os.environ.get("TIA_RF6", "2000")
@@ -61,21 +67,35 @@ W_SW24 = "200u"
 NG_SW24 = 20
 
 
+def _cm_s() -> str:
+    if CM_F >= 1e-12:
+        return f"{CM_F * 1e12:.4g}p"
+    if CM_F >= 1e-15:
+        return f"{CM_F * 1e15:.4g}f"
+    return f"{CM_F:.4g}"
+
+
 def _refresh() -> None:
-    global W_P, W_N, NG_INV, L_INV, CASCODE, TWOSTAGE, TOPO, RF0, RF6, RF12, RF24
+    global W_P, W_N, NG_INV, L_INV, L_CS, CASCODE, TWOSTAGE, STARVED, TOPO
+    global RF0, RF6, RF12, RF24, IBIAS_UA, CM_F, RM_OHM
     global _fp, _tau, CF0, CF6, CF12, CF24, AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
-    W_P = os.environ.get("TIA_WP", "80u")
-    W_N = os.environ.get("TIA_WN", "40u")
+    W_P = os.environ.get("TIA_WP", "40u")
+    W_N = os.environ.get("TIA_WN", "20u")
     L_INV = os.environ.get("TIA_L", "0.5u")
-    NG_INV = int(os.environ.get("TIA_NG", "8"))
-    TOPO = os.environ.get("TIA_TOPO", "twostage").strip().lower()
-    TWOSTAGE = TOPO == "twostage"
+    L_CS = os.environ.get("TIA_LCS", "1.0u")
+    NG_INV = int(os.environ.get("TIA_NG", "4"))
+    TOPO = os.environ.get("TIA_TOPO", "starved").strip().lower()
+    TWOSTAGE = TOPO in ("twostage", "starved")
+    STARVED = TOPO == "starved"
     CASCODE = TOPO == "cascode"
+    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "200"))
+    CM_F = float(os.environ.get("TIA_CM_F", "8e-12"))
+    RM_OHM = float(os.environ.get("TIA_RM_OHM", "0"))
     RF0 = os.environ.get("TIA_RF0", "4000")
     RF6 = os.environ.get("TIA_RF6", "2000")
     RF12 = os.environ.get("TIA_RF12", "1000")
     RF24 = os.environ.get("TIA_RF24", "380")
-    _fp = float(os.environ.get("TIA_FP_MHZ", "1.5")) * 1e6
+    _fp = float(os.environ.get("TIA_FP_MHZ", "0.6")) * 1e6
     _tau = 1.0 / (2.0 * math.pi * _fp)
     CF0, CF6, CF12, CF24 = (
         _cf(float(RF0)),
@@ -98,14 +118,74 @@ def _tg(prefix: str, a: str, b: str, en: str, enb: str, fat: bool = False) -> li
     ]
 
 
-def _inv_amp(side: str, out: str, inp: str) -> list[str]:
-    """One pseudo-diff branch: plain / cascode / 3-stage Miller (inverting).
+def _bias() -> list[str]:
+    """Replica bias: IREF → NMOS diode → PMOS diode. Shared nbias_n/p."""
+    # R sets I ≈ (Vdd − Vgs)/R; also expose for corners via IBIAS_UA
+    # At 1.2 V, Vgs≈0.45 → ΔV≈0.75 → R = 0.75 / I
+    i_a = max(IBIAS_UA, 50.0) * 1e-6
+    r_ohm = 0.75 / i_a
+    if r_ohm >= 1e3:
+        rs = f"{r_ohm / 1e3:.4g}k"
+    else:
+        rs = f"{r_ohm:.4g}"
+    return [
+        f"  // replica bias I≈{IBIAS_UA:.0f} µA (R={rs})",
+        f"  rref (vdd nref) resistor r={rs}",
+        f"  mref_n (nref nref vss vss) sg13_lv_nmos w={W_N} l={L_CS} ng={NG_INV}",
+        "  mcopy_n (nbias_p nref vss vss) sg13_lv_nmos "
+        f"w={W_N} l={L_CS} ng={NG_INV}",
+        "  mref_p (nbias_p nbias_p vdd vdd) sg13_lv_pmos "
+        f"w={W_P} l={L_CS} ng={NG_INV}",
+        "  cbp (nbias_p vss) capacitor c=2p",
+        "  cbn (nref vss) capacitor c=2p",
+    ]
 
-    Two inverters are non-inverting → positive feedback latch. Three stages
-    restore overall inversion for shunt-shunt Rf.
+
+def _starved_inv(
+    side: str, out: str, inp: str, mid_s: str, ng: int, cm: bool = False
+) -> list[str]:
+    """One current-starved inverter; optional Miller from out to inp_prev mid."""
+    psrc, nsrc = f"ps_{side}_{mid_s}", f"ns_{side}_{mid_s}"
+    lines = [
+        f"  mpc_{side}_{mid_s} ({psrc} nbias_p vdd vdd) sg13_lv_pmos "
+        f"w={W_P} l={L_CS} ng={ng}",
+        f"  mp_{side}_{mid_s} ({out} {inp} {psrc} vdd) sg13_lv_pmos "
+        f"w={W_P} l={L_INV} ng={ng}",
+        f"  mn_{side}_{mid_s} ({out} {inp} {nsrc} vss) sg13_lv_nmos "
+        f"w={W_N} l={L_INV} ng={ng}",
+        f"  mnc_{side}_{mid_s} ({nsrc} nref vss vss) sg13_lv_nmos "
+        f"w={W_N} l={L_CS} ng={ng}",
+    ]
+    return lines
+
+
+def _inv_amp(side: str, out: str, inp: str) -> list[str]:
+    """One pseudo-diff branch: starved / plain 3-stage Miller / cascode.
+
+    Three stages restore overall inversion for shunt-shunt Rf.
     """
-    ng2 = max(NG_INV // 2, 2)
+    ng2 = max(NG_INV // 2, 1)
     ng3 = max(NG_INV // 4, 1)
+    cms = _cm_s()
+    def _miller(side: str, out: str, mid: str) -> list[str]:
+        """Miller Cm with optional series nulling Rm."""
+        if RM_OHM > 0:
+            rs = f"{RM_OHM/1e3:.4g}k" if RM_OHM >= 1e3 else f"{RM_OHM:.4g}"
+            n = f"cmn_{side}"
+            return [
+                f"  rm_{side} ({out} {n}) resistor r={rs}",
+                f"  cm_{side} ({n} {mid}) capacitor c={cms}",
+            ]
+        return [f"  cm_{side} ({out} {mid}) capacitor c={cms}"]
+
+    if STARVED:
+        m1, m2 = f"m1_{side}", f"m2_{side}"
+        lines = []
+        lines += _starved_inv(side, m1, inp, "1", NG_INV)
+        lines += _starved_inv(side, m2, m1, "2", ng2)
+        lines += _starved_inv(side, out, m2, "3", ng3)
+        lines += _miller(side, out, m2)
+        return lines
     if TWOSTAGE:
         m1, m2 = f"m1_{side}", f"m2_{side}"
         return [
@@ -115,8 +195,7 @@ def _inv_amp(side: str, out: str, inp: str) -> list[str]:
             f"  mn2_{side} ({m2} {m1} vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng2}",
             f"  mp3_{side} ({out} {m2} vdd vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={ng3}",
             f"  mn3_{side} ({out} {m2} vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng3}",
-            f"  cm_{side} ({out} {m2}) capacitor c=500f",
-        ]
+        ] + _miller(side, out, m2)
     if CASCODE:
         return [
             f"  mp_{side} (xp_{side} {inp} vdd vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={NG_INV}",
@@ -132,16 +211,22 @@ def _inv_amp(side: str, out: str, inp: str) -> list[str]:
 
 def _tia_sw_rf() -> str:
     hardwire = os.environ.get("TIA_HARDWIRE_RF0", "0") not in ("0", "", "false", "False")
-    kind = (
-        "two-stage Miller" if TWOSTAGE else ("cascoded inverter" if CASCODE else "inverter")
-    )
-    hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.6b)"
+    if STARVED:
+        kind = "starved 3-stage Miller"
+    elif TWOSTAGE:
+        kind = "3-stage Miller"
+    elif CASCODE:
+        kind = "cascoded inverter"
+    else:
+        kind = "inverter"
+    hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7d)"
     lines = [
         hdr,
         "subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)",
     ]
+    if STARVED:
+        lines += _bias()
     if CASCODE:
-        # Shared cascode bias: ~0.9 / 0.3 V from supply divider
         lines += [
             "  rcp1 (vdd vcas_p) resistor r=40k",
             "  rcp2 (vcas_p vss) resistor r=20k",
@@ -282,7 +367,9 @@ def _cac() -> tuple[str, str, str]:
 def _top() -> str:
     cac, ip, inn = _cac()
     tag = (
-        "P3.6b twostage" if TWOSTAGE else ("P3.6b cascode" if CASCODE else "P3.6b")
+        "P3.7d starved" if STARVED
+        else ("P3.6b twostage" if TWOSTAGE
+              else ("P3.6b cascode" if CASCODE else "P3.6b"))
     )
     if AAF_POLES <= 0:
         return "\n".join([
@@ -311,6 +398,7 @@ def build() -> None:
     cac = float(os.environ.get("TIA_CAC_F", "0"))
     print(
         f"wrote {nl}  (W={W_P}/{W_N} ng={NG_INV} L={L_INV} topo={TOPO} "
+        f"Ibias={IBIAS_UA:.0f}uA Cm={_cm_s()} "
         f"fp={_fp/1e6:.2f} MHz Cf0={CF0} AAF={AAF_POLES}×{R_P}/{C_P}"
         f"{' CAC='+str(cac) if cac > 0 else ' DC-couple'})"
     )
@@ -318,8 +406,8 @@ def build() -> None:
     path = os.path.join(HERE, "rx_tia_aaf.sch")
     s = Sch("rx_tia_aaf", path)
     s.title(
-        f"rx_tia_aaf_P36b_W{W_P}_ng{NG_INV}_{TOPO}"
-        f"_fp{_fp/1e6:.1f}M_AAF{AAF_POLES}"
+        f"rx_tia_aaf_P37d_W{W_P}_ng{NG_INV}_{TOPO}"
+        f"_I{IBIAS_UA:.0f}u_fp{_fp/1e6:.1f}M_AAF{AAF_POLES}"
     )
     ports = ["inp", "inn", "outp", "outn", "vdd", "vss", "gain0", "gain1"]
     for p in ports:
@@ -337,9 +425,11 @@ def build() -> None:
 
     core_nl = os.path.join(HERE, "netlists", "rx_tia_core.inc")
     core_lines = [
-        f"// rx_tia_core P3.6b — fixed Rf={RF0} Cf={CF0} topo={TOPO}",
+        f"// rx_tia_core P3.7d — fixed Rf={RF0} Cf={CF0} topo={TOPO}",
         "subckt rx_tia_core (inp inn outp outn vdd vss)",
     ]
+    if STARVED:
+        core_lines += _bias()
     if CASCODE:
         core_lines += [
             "  rcp1 (vdd vcas_p) resistor r=40k",

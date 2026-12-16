@@ -1,19 +1,38 @@
-// rx_tia_core — pseudo-diff two-stage Miller TIA, switched Rf/Cf PGA (P3.6b)
+// rx_tia_core — pseudo-diff starved 3-stage Miller TIA, switched Rf/Cf PGA (P3.7d)
 subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
-  mp1_p (m1_p inp vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=8
-  mn1_p (m1_p inp vss vss) sg13_lv_nmos w=40u l=0.5u ng=8
-  mp2_p (m2_p m1_p vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=4
-  mn2_p (m2_p m1_p vss vss) sg13_lv_nmos w=40u l=0.5u ng=4
-  mp3_p (outp m2_p vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=2
-  mn3_p (outp m2_p vss vss) sg13_lv_nmos w=40u l=0.5u ng=2
-  cm_p (outp m2_p) capacitor c=500f
-  mp1_n (m1_n inn vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=8
-  mn1_n (m1_n inn vss vss) sg13_lv_nmos w=40u l=0.5u ng=8
-  mp2_n (m2_n m1_n vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=4
-  mn2_n (m2_n m1_n vss vss) sg13_lv_nmos w=40u l=0.5u ng=4
-  mp3_n (outn m2_n vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=2
-  mn3_n (outn m2_n vss vss) sg13_lv_nmos w=40u l=0.5u ng=2
-  cm_n (outn m2_n) capacitor c=500f
+  // replica bias I≈200 µA (R=3.75k)
+  rref (vdd nref) resistor r=3.75k
+  mref_n (nref nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=4
+  mcopy_n (nbias_p nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=4
+  mref_p (nbias_p nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
+  cbp (nbias_p vss) capacitor c=2p
+  cbn (nref vss) capacitor c=2p
+  mpc_p_1 (ps_p_1 nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
+  mp_p_1 (m1_p inp ps_p_1 vdd) sg13_lv_pmos w=40u l=0.5u ng=4
+  mn_p_1 (m1_p inp ns_p_1 vss) sg13_lv_nmos w=20u l=0.5u ng=4
+  mnc_p_1 (ns_p_1 nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=4
+  mpc_p_2 (ps_p_2 nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=2
+  mp_p_2 (m2_p m1_p ps_p_2 vdd) sg13_lv_pmos w=40u l=0.5u ng=2
+  mn_p_2 (m2_p m1_p ns_p_2 vss) sg13_lv_nmos w=20u l=0.5u ng=2
+  mnc_p_2 (ns_p_2 nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=2
+  mpc_p_3 (ps_p_3 nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=1
+  mp_p_3 (outp m2_p ps_p_3 vdd) sg13_lv_pmos w=40u l=0.5u ng=1
+  mn_p_3 (outp m2_p ns_p_3 vss) sg13_lv_nmos w=20u l=0.5u ng=1
+  mnc_p_3 (ns_p_3 nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=1
+  cm_p (outp m2_p) capacitor c=8p
+  mpc_n_1 (ps_n_1 nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
+  mp_n_1 (m1_n inn ps_n_1 vdd) sg13_lv_pmos w=40u l=0.5u ng=4
+  mn_n_1 (m1_n inn ns_n_1 vss) sg13_lv_nmos w=20u l=0.5u ng=4
+  mnc_n_1 (ns_n_1 nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=4
+  mpc_n_2 (ps_n_2 nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=2
+  mp_n_2 (m2_n m1_n ps_n_2 vdd) sg13_lv_pmos w=40u l=0.5u ng=2
+  mn_n_2 (m2_n m1_n ns_n_2 vss) sg13_lv_nmos w=20u l=0.5u ng=2
+  mnc_n_2 (ns_n_2 nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=2
+  mpc_n_3 (ps_n_3 nbias_p vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=1
+  mp_n_3 (outn m2_n ps_n_3 vdd) sg13_lv_pmos w=40u l=0.5u ng=1
+  mn_n_3 (outn m2_n ns_n_3 vss) sg13_lv_nmos w=20u l=0.5u ng=1
+  mnc_n_3 (ns_n_3 nref vss vss) sg13_lv_nmos w=20u l=1.0u ng=1
+  cm_n (outn m2_n) capacitor c=8p
   inv0p (gain0b gain0 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1
   inv0n (gain0b gain0 vss vss) sg13_lv_nmos w=1u l=0.13u ng=1
   inv1p (gain1b gain1 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1
@@ -52,20 +71,20 @@ subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
   i11bn (en11b en11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
   r0p (outp n0p) resistor r=4000 noisy=1
   r0n (outn n0n) resistor r=4000 noisy=1
-  c0p (outp m0p) capacitor c=26.53p
-  c0n (outn m0n) capacitor c=26.53p
+  c0p (outp m0p) capacitor c=66.31p
+  c0n (outn m0n) capacitor c=66.31p
   r6p (outp n6p) resistor r=2000 noisy=1
   r6n (outn n6n) resistor r=2000 noisy=1
-  c6p (outp m6p) capacitor c=53.05p
-  c6n (outn m6n) capacitor c=53.05p
+  c6p (outp m6p) capacitor c=132.6p
+  c6n (outn m6n) capacitor c=132.6p
   r12p (outp n12p) resistor r=1000 noisy=1
   r12n (outn n12n) resistor r=1000 noisy=1
-  c12p (outp m12p) capacitor c=106.1p
-  c12n (outn m12n) capacitor c=106.1p
+  c12p (outp m12p) capacitor c=265.3p
+  c12n (outn m12n) capacitor c=265.3p
   r24p (outp n24p) resistor r=380 noisy=1
   r24n (outn n24n) resistor r=380 noisy=1
-  c24p (outp m24p) capacitor c=279.2p
-  c24n (outn m24n) capacitor c=279.2p
+  c24p (outp m24p) capacitor c=698p
+  c24n (outn m24n) capacitor c=698p
   msw0rpn (n0p en00 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw0rpp (n0p en00b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw0rnn (n0n en00 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
@@ -112,7 +131,7 @@ subckt rx_aaf (inp inn outp outn vdd vss)
   c2n (outn vss) capacitor c=99.47p
 ends
 
-// rx_tia_aaf — P3.6b twostage + AAF2
+// rx_tia_aaf — P3.7d starved + AAF2
 subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)
 
   xtia (inp inn tp tn vdd vss gain0 gain1) rx_tia_core

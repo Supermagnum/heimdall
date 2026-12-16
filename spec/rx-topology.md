@@ -269,8 +269,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
    7.14 mA MISS vs ≤3 mA. Comparator = PMOS preamp + `sg13g2_dfrbp_1`
    KA PASS all corners; loop toggles PASS; DR 101 [MODEL]; transistor
    SNDR proxy still weak.
-5. Next: TIA Id cut (≤3 mA); long noise-on DR 12.5 kHz with dff cmp;
-   R1 blocker + DAC jitter; UHF conversion (node C / LO / 25% IQ).
+5. ~~P3.7d TIA starved bias~~ Id ≤1.35 mA PASS; OS≲10% only at some
+   corners (ss/cold MISS). CTSD DR ≈101 [MODEL+NI]. Next: clear TIA OS
+   at ss/−40 (or accept); long SCH DR; R1 blocker + DAC jitter; UHF NF.
+
 6. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 7. Digital gating deferred to the next digital revision.
 
@@ -287,3 +289,8 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Leaf: PMOS-input preamp + `sg13g2_dfrbp_1` stdcell DFF latch (CTSD_CMP=dff). Integrator CM ≈ 0.44 V.
 - StrongARM (P3.7/P3.7b) abandoned after standalone KA toggles=0.
 - Ideal vcvs remains fallback until dff KA+loop gates pass.
+
+### P3.7d TIA bias (2026-12-16)
+- `TIA_TOPO=starved`: replica-biased current-starved 3-stage Miller (Ibias=200 µA, Cm=8 pF, fp=0.6 MHz).
+- Id ≤1.35 mA corners vs ≤3 mA; OS ≈6 % tt; A0≳1.6×10³, Zin≲3 Ω.
+- CTSD DR via behavioral model + extracted OTA/cmp NI; short SCH validates loop activity only.
