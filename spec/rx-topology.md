@@ -166,10 +166,12 @@ Phase 3 still sets the mixer’s own HR3 vs board split (open item in
 
 **P3.4 (accepted path) [SCH]:** pseudo-diff **inverter TIA** with
 **switched Rf/Cf** PGA (0/−6/−12/−24, τ constant; Rf finite-gain
-calibrated) + 3× real-pole **passive RC** AAF (fc≈0.8 MHz/pole).
-Id I+Q ≤ 2.88 mA; AA @8/32 MHz 49/85 dB; PGA ±1.5 PASS
-(`summary_p34_tia_aaf.txt`). FD-cascode VG set aside (loop latch
-across Rf in SCH).
+calibrated) + 3× real-pole **passive RC** AAF at **50 kΩ / 4 pF**
+(was 200 kΩ/1 pF; same fc≈0.8 MHz/pole). Cap total 24 pF
+(MIM ≈ 0.016 mm² @ 1.5 fF/µm²). Id I+Q ≤ 2.88 mA; AA @8/32 MHz
+49/85 dB; PGA ±1.5 PASS (`summary_p34_tia_aaf.txt`,
+`summary_p34_aaf_scale.txt`). 100 kΩ/2 pF also AA PASS but noisier.
+FD-cascode VG set aside (loop latch across Rf in SCH).
 
 | Option | Idea | AA / noise `[HAND]` | I (mA) | Area (mm²) | Note |
 |---|---|---|---:|---:|---|
@@ -241,12 +243,13 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c … P3.4 TIA corners + noise/IIP3/Friis~~
-   (`summary_p34_noise_iip3.txt`): IIP3 PASS (−14.5/−8.2);
-   Friis chip NF VHF **1.79** / UHF **4.35** dB with NF_rest≈10.9 dB
-   (TIA spot NF 4.2 dB + mixer HAND; was 1.77/3.21 @ NF_rest=8).
-   UHF 0.35 dB over ≤4 — HAND Gc/mixer sensitive; passive AAF 200k R
-   noise excluded (follow-up). **Next:** CT Σ-Δ sizing; AAF noise.
+3. ~~P3.2c … P3.4 TIA corners + noise/IIP3/Friis + AAF scale~~
+   (`summary_p34_noise_iip3.txt`, `summary_p34_aaf_scale.txt`):
+   IIP3 PASS (−14.5/−8.2); TIA-core Friis VHF **1.79** / UHF **4.35**
+   (NF_rest≈10.9; AAF R excluded). AAF **50 kΩ/4 pF** kept (vs 100 kΩ/2 pF);
+   AA 49/85 PASS; AAF-out NF_rest≈30 dB still R-thermal limited —
+   UHF ≤4 not met with AAF in the noise path. **Next:** CT Σ-Δ sizing;
+   cut AAF/TIA noise or raise UHF Av for ≤4 dB.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

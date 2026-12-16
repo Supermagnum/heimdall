@@ -1,0 +1,91 @@
+# P3.4 AAF impedance scaling [SCH]
+
+Compare R=50 kΩ (C=4 pF) vs R=100 kΩ (C=2 pF); same τ, fc≈0.8 MHz/pole. Target UHF chip NF ≤ 4 dB.
+
+## LNA baseline (once) [SCH]
+
+| vhf | NF=1.35 dB | Av=18.78 dB |
+| uhf | NF=1.99 dB | Av=9.89 dB |
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+
+=== AAF R=50k C=4p (fc≈0.8 MHz) ===
+
+Cap area: 24.0 pF total (MIM ≈ 0.0160 mm² @ 1.5 fF/µm²; MOS ≈ 0.0030 mm² @ 8.0 fF/µm²)
+
+## AA / TIA load [SCH]
+
+|Zt| @ 0.5 MHz = 482.7 Ω (53.7 dBΩ); Vdiff @ 1 µA/side = 0.965 mV
+
+AA vs 0.5 MHz: @8 MHz 49.4 dB (need ≥25); @32 MHz 85.1 dB (need ≥45) → PASS
+
+## Noise [SCH]
+
+TIA+AAF out: inoise ≈ 58.33 pA/√Hz; spot NF vs Rf ≈ 23.12 dB; NF_rest ≈ 30.12 dB
+
+TIA core (AAF R excluded): inoise ≈ 6.60 pA/√Hz; spot NF ≈ 4.20 dB; NF_rest ≈ 10.85 dB
+
+## Friis TIA+AAF out [SCH+HAND]
+
+| Band | NF_lna | Av | NF_rest | chipNF | ≤4? |
+|---|---:|---:|---:|---:|---|
+| vhf | 1.35 | 18.78 | 30.12 | 11.75 | MISS |
+| uhf | 1.99 | 9.89 | 30.12 | 20.29 | MISS |
+
+## Friis TIA-core (ref) [SCH+HAND]
+
+| Band | NF_rest_core | chipNF | ≤4? |
+|---|---:|---:|---|
+| vhf | 10.85 | 1.79 | PASS |
+| uhf | 10.85 | 4.35 | MISS |
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+
+=== AAF R=100k C=2p (fc≈0.8 MHz) ===
+
+Cap area: 12.0 pF total (MIM ≈ 0.0080 mm² @ 1.5 fF/µm²; MOS ≈ 0.0015 mm² @ 8.0 fF/µm²)
+
+## AA / TIA load [SCH]
+
+|Zt| @ 0.5 MHz = 483.2 Ω (53.7 dBΩ); Vdiff @ 1 µA/side = 0.966 mV
+
+AA vs 0.5 MHz: @8 MHz 49.4 dB (need ≥25); @32 MHz 85.0 dB (need ≥45) → PASS
+
+## Noise [SCH]
+
+TIA+AAF out: inoise ≈ 82.17 pA/√Hz; spot NF vs Rf ≈ 26.10 dB; NF_rest ≈ 33.10 dB
+
+TIA core (AAF R excluded): inoise ≈ 6.60 pA/√Hz; spot NF ≈ 4.20 dB; NF_rest ≈ 10.85 dB
+
+## Friis TIA+AAF out [SCH+HAND]
+
+| Band | NF_lna | Av | NF_rest | chipNF | ≤4? |
+|---|---:|---:|---:|---:|---|
+| vhf | 1.35 | 18.78 | 33.10 | 14.53 | MISS |
+| uhf | 1.99 | 9.89 | 33.10 | 23.24 | MISS |
+
+## Friis TIA-core (ref) [SCH+HAND]
+
+| Band | NF_rest_core | chipNF | ≤4? |
+|---|---:|---:|---|
+| vhf | 10.85 | 1.79 | PASS |
+| uhf | 10.85 | 4.35 | MISS |
+
+## Summary [SCH]
+
+| R | C tot | MIM mm² | MOS mm² | AA8 | AA32 | NF_rest | VHF NF | UHF NF |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 50k | 24.0p | 0.0160 | 0.0030 | 49.4 | 85.1 | 30.12 | 11.75 | 20.29 |
+| 100k | 12.0p | 0.0080 | 0.0015 | 49.4 | 85.0 | 33.10 | 14.53 | 23.24 |
+
+No option hit UHF ≤ 4 dB; keeping lowest UHF NF: R=50k (UHF 20.29).
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+build_tia_aaf left at AAF_R_KOHM=50 → R=50k C=4p
+

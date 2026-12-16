@@ -41,9 +41,12 @@ W_SW = "80u"
 NG_SW = 8
 W_SW24 = "120u"
 NG_SW24 = 12
-# Passive AAF pole
-R_P = "200k"
-C_P = "1p"
+# Passive AAF pole (impedance scaled for noise: was 200k/1p)
+# Default 50k/4p (same fc≈0.8 MHz). Override via AAF_R_KOHM env.
+_aaf_rk = float(os.environ.get("AAF_R_KOHM", "50"))
+R_P = f"{_aaf_rk:.0f}k" if _aaf_rk >= 1 else f"{_aaf_rk*1e3:.0f}"
+# C = 1p * (200/R_k) so τ = R·C fixed
+C_P = f"{1.0 * (200.0 / _aaf_rk):.4g}p"
 
 
 def _tg(prefix: str, a: str, b: str, en: str, enb: str, fat: bool = False) -> list[str]:

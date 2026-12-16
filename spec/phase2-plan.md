@@ -2,8 +2,9 @@
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
 **P3.3f** / **D29 board fallback** recorded. **P3.4 [SCH]:** CTSD CIFB-3 + RZ; inverter switched-Rf PGA PASS; HR3
-budget **24.9 dB** (MC 30.1/31.8); IIP3 PASS; Friis NF 1.79/4.35
-(NF_rest≈10.9). **Next:** CTSD sizing; AAF resistor noise.
+budget **24.9 dB** (MC 30.1/31.8); IIP3 PASS; Friis (TIA-core) NF 1.79/4.35
+(NF_rest≈10.9); AAF scaled to **50 kΩ/4 pF** (AA 49/85 PASS; AAF-out
+Friis still AAF-R limited). **Next:** CTSD sizing; AAF/TIA noise vs UHF ≤4.
 D1–D31 in `decisions.md`.
 
 ---

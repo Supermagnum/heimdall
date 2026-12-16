@@ -92,18 +92,18 @@ ends
 
 // rx_aaf3 — 3× real-pole passive RC AAF (fc≈0.8 MHz)
 subckt rx_aaf3 (inp inn outp outn vdd vss)
-  rs1p (inp n1p) resistor r=200k
-  rs1n (inn n1n) resistor r=200k
-  c1p (n1p vss) capacitor c=1p
-  c1n (n1n vss) capacitor c=1p
-  rs2p (n1p n2p) resistor r=200k
-  rs2n (n1n n2n) resistor r=200k
-  c2p (n2p vss) capacitor c=1p
-  c2n (n2n vss) capacitor c=1p
-  rs3p (n2p outp) resistor r=200k
-  rs3n (n2n outn) resistor r=200k
-  c3p (outp vss) capacitor c=1p
-  c3n (outn vss) capacitor c=1p
+  rs1p (inp n1p) resistor r=50k
+  rs1n (inn n1n) resistor r=50k
+  c1p (n1p vss) capacitor c=4p
+  c1n (n1n vss) capacitor c=4p
+  rs2p (n1p n2p) resistor r=50k
+  rs2n (n1n n2n) resistor r=50k
+  c2p (n2p vss) capacitor c=4p
+  c2n (n2n vss) capacitor c=4p
+  rs3p (n2p outp) resistor r=50k
+  rs3n (n2n outn) resistor r=50k
+  c3p (outp vss) capacitor c=4p
+  c3n (outn vss) capacitor c=4p
 ends
 
 // rx_tia_aaf — switched-Rf inverter TIA + passive AAF3
