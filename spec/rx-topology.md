@@ -1,10 +1,9 @@
-# RX-chain topology memo (P3.0 … / P3.6b / P3.7)
+# RX-chain topology memo (P3.0 … / P3.7b)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.6b recorded.**
-**P3.7** (`summary_p37_gain_ctsd.txt`): gain shortfall localized to mixer
-conversion η≈0.46 (not TIA / Ron / Rpath); VHF vs HAND_η PASS; UHF η worse
-MISS. Friis NF PASS. TIA |T0|≫100 all PGA@tt + PGA00 corners. MOS StrongARM
-cmp stuck — ideal vcvs kept. CTSD DR 101 dB [MODEL]; RX ≈0.93 mm² (D27).
+Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.7 recorded.**
+**P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
+but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
+StrongARM KA still MISS (ideal vcvs). TIA step/Id open. DR 101 [MODEL].
 **P3.4 decisions (owner 2026-12-16):**
 - **CT Σ-Δ:** CIFB 3rd order, 1-bit, **RZ DAC**, fs = 32/36 MHz
   (transistor leaf: `rx_ctsd`, R1/R2/R3 from a·fs·C).
@@ -265,12 +264,11 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 3. ~~P3.2c … P3.4d NF/AA split~~ (`summary_p34d_nf_aa.txt`): AAF shrunk,
    TIA Cf+STF AA PASS, UHF tt NF PASS, worst corner **4.52** open pending
    chain NF.
-4. ~~P3.5–P3.6b~~ recorded. **P3.7** (`summary_p37_gain_ctsd.txt`):
-   Loss stage = mixer conversion η≈0.46 (TIA≈i·Rf; Ron≈0; Rpath/Rf no help).
-   VHF vs HAND_η PASS; UHF η MISS. Friis NF PASS. TIA |T0|≫1e3 all PGA@tt.
-   MOS cmp stuck → ideal vcvs; DR 101 [MODEL]; RX 0.93 mm² (D27).
-5. Next: raise mixer η (LO/switches, especially UHF); working MOS cmp;
-   long transistor DR / corners; TIA Id + step with lasting pulse.
+4. ~~P3.5–P3.7~~ recorded. **P3.7b** (`summary_p37b_uhf_cmp.txt`):
+   UHF: Rload↑ raises η but kills Av_LNA; W_sw no help; keep 280 Ω;
+   NF PASS; g_mix still ~6.4. StrongARM KA MISS → ideal. DR 101 [MODEL].
+5. Next: UHF conversion (node C / LO / 25% IQ path, not Rload); MOS cmp
+   that passes KA; TIA Id/step; long transistor DR.
 6. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 7. Digital gating deferred to the next digital revision.
 

@@ -20,8 +20,8 @@ sys.path.insert(0, HERE)
 from xsch_lib import Sch, write_sym  # noqa: E402
 
 L = "0.13u"
-W_SW = "40u"
-NG_SW = 8
+W_SW = os.environ.get("MIX_UHF_W", os.environ.get("MIX_SW_W", "40u"))
+NG_SW = int(os.environ.get("MIX_UHF_NG", os.environ.get("MIX_SW_NG", "8")))
 # UHF keeps a small single-stage LO buffer; VHF Weldon drives gates from lo_*
 W_PDRV = "4u"
 W_NDRV = "2u"

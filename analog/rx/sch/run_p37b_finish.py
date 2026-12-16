@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""P3.7 finish — Rf=8k gain re-check, TIA PM/step, MOS CTSD DR (append summary)."""
+"""P3.7b finish — revert Rload 280; TIA step/Id; StrongARM KA + loop; export."""
 from __future__ import annotations
 
 import math
 import os
 import sys
 
+import numpy as np
+
 import build_ctsd as BLD
 import build_lna as BL
+import build_mixer as BM
 import build_tia_aaf as BT
-import run_p37_gain_ctsd as P
+import run_p32c_hr3 as B
+import run_p34_ctsd_arch as ARCH
+import run_p35_chain_noise as P35
+import run_p37_gain_ctsd as P37
+import run_p37b_uhf_cmp as U
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "out", "summary_p37_gain_ctsd.txt")
+OUT = os.path.join(HERE, "out", "summary_p37b_uhf_cmp.txt")
 
 
 def append(s: str) -> None:
@@ -24,128 +31,148 @@ def append(s: str) -> None:
 
 def main() -> int:
     os.environ["CTSD_CINT"] = "14.4676e-12"
-    os.environ["CTSD_CMP"] = "mos"
-    os.environ["TIA_CAC_F"] = "0"
+    os.environ["LNA_RLOAD"] = "280"  # revert — 400 hurt UHF NF
+    os.environ["MIX_UHF_W"] = "40u"
+    os.environ["MIX_UHF_NG"] = "8"
     os.environ["TIA_TOPO"] = "twostage"
-    os.environ["AAF_POLES"] = "0"
-    os.environ["TIA_RF0"] = "8000"
-    os.environ["TIA_RF6"] = "4000"
-    os.environ["TIA_RF12"] = "2000"
-    os.environ["TIA_RF24"] = "760"
-    os.environ["MIX_RPATH"] = "200"
-    P.RF0 = 8000.0
+    os.environ["TIA_RF0"] = "4000"
+    os.environ["TIA_CAC_F"] = "0"
+    os.environ["AAF_POLES"] = "2"
     BL.build()
+    BM.W_SW, BM.NG_SW = "40u", 8
+    BM.build_uhf()
     BT.build()
 
-    append("\n# P3.7 finish — Rf=8k + PM + MOS CTSD\n")
-    z = P.P36.tia_zin_a0(P.F_IF)
-    append(f"|Zin|={z['zin_mag']:.2f} Ω A0≈{z['a0_ratio']:.0f} @ Rf=8k\n")
-
-    append("## A2b — Gain @ Rf0=8k [SCH]\n")
-    append("| Band | Av | HAND_gm | Δ | Gate |")
-    append("|---|---:|---:|---:|---|")
-    meas = {}
-    ok_bands = set()
-    for band, f0 in (("vhf", 146e6), ("uhf", 435e6)):
-        p = P.stage_probe(band, f0, 200.0, ideal_sw=False)
-        h = P.hand_gm(P.AV_LNA_UNLD[band], 200.0, 8000.0, z["zin_mag"])
-        d = p["av_db"] - h["av_hand_db"]
-        ok = abs(d) <= 3.0
-        if ok:
-            ok_bands.add(band)
-        meas[band] = p
-        append(
-            f"| {band} | {p['av_db']:.1f} | {h['av_hand_db']:.1f} | "
-            f"{d:.1f} | {'PASS' if ok else 'MISS'} |"
-        )
-
-    append("\n## A3b — TIA PM / step (fixed AC) [SCH]\n")
-    append("| PGA | Corner | |T0| | fug | PM | OS% | Id | Gate |")
-    append("|---|---|---:|---:|---:|---:|---:|---|")
-    stab_ok = True
-    id_core = float("nan")
-    cases = (
-        [(g0, g1, "tt/27", "mos_tt", 27, 1.2) for g0, g1, _ in P.PGA]
-        + [(0, 0, "ss/85", "mos_ss", 85, 1.08), (0, 0, "ff/-40", "mos_ff", -40, 1.32)]
+    append("\n# P3.7b finish — Rload=280 keep; TIA; StrongARM\n")
+    append(
+        "A1 note: Rload 280→560 raises η 0.25→0.37 but drops Av_LNA 8.0→3.8; "
+        "g_mix stays ~6 dB. Selected keep Rload=280 (NF). Switch W no help.\n"
     )
-    # PGA tuple still uses old RF0 labels; codes 00/10/01/11 OK
+
+    # UHF/VHF NF at 280
+    append("## A2b — Friis NF @ Rload=280 [SCH+HAND]\n")
+    append("| Corner | Band | NF_LNA | Av_LNA | NF_chip | Gate |")
+    append("|---|---|---:|---:|---:|---|")
+    # quick probe gains
+    pu = U._uhf_probe_simple(280.0, "40u", 8, 435e6, 0.01)
+    pv = P37.stage_probe("vhf", 146e6, 200.0, ideal_sw=False)
+    meas = {"vhf": pv["av_lna_db"], "uhf": pu["av_lna_db"]}
+    append(
+        f"(meas Av_LNA VHF={meas['vhf']:.1f} UHF={meas['uhf']:.1f} "
+        f"g_mix UHF={pu['g_mix_db']:.1f})\n"
+    )
+    nf_ok = True
+    for cname, mos, temp, vdd in (("tt/27", "mos_tt", 27, 1.2), ("ss/85", "mos_ss", 85, 1.08)):
+        for band, f0 in (("vhf", 146e6), ("uhf", 435e6)):
+            q = 35.0 if band == "vhf" else 40.0
+            m = B.match_two_section(f0, q, 1.0)
+            text = (
+                P35.hdr(mos, temp)
+                + f"""
+vana (vr_ana2 0) vsource dc={vdd}
+vdd (vdd 0) vsource dc={vdd}
+i_ref_src (vr_ana2 iref) isource dc={B.IREF}
+vc (vcas 0) vsource dc=0.95
+vgl0 (g0 0) vsource dc=0
+vgl1 (g1 0) vsource dc=0
+vin (n_src 0) vsource dc=0 mag=1
+rser (n_src n_m0) resistor r=50
+"""
+                + P35.match_only(m)
+                + "xlna (rf_in rf_out vr_ana2 iref vcas g0 g1) rx_lna\n"
+                + f"""
+rl (rf_out 0) resistor r=100k
+control
+  abort always
+  options temp={temp} reltol=1e-3 rawfile="binary" strictsave=1
+  save v(rf_out)
+  analysis ac1 ac values=[{f0:.6e}]
+  analysis n1 noise in="vin" out=["rf_out"] values=[{f0:.6e}]
+endc
+"""
+            )
+            B.run_vacask(f"p37bf_nf_{band}_{cname.replace('/','_')}", text)
+            ac, n1 = B.raw("ac1"), B.raw("n1")
+            gp = abs(complex(np.asarray(ac["rf_out"]).ravel()[0])) ** 2
+            on = float(np.real(np.asarray(n1["onoise"]).ravel()[0]))
+            nf_lna = B.nf_from_noise(on, gp, temp + 273.15)
+            nf_chip = P37.friis_measured(meas[band], nf_lna, 7.70)
+            ok = nf_chip <= 4.0
+            if not ok:
+                nf_ok = False
+            append(
+                f"| {cname} | {band} | {nf_lna:.2f} | {meas[band]:.1f} | "
+                f"{nf_chip:.2f} | {'PASS' if ok else 'MISS'} |"
+            )
+
+    append("\n## A3b — TIA step + Id [SCH]\n")
+    append("| PGA | Corner | OS% | final | Id mA | Gate |")
+    append("|---|---|---:|---:|---:|---|")
+    stab_ok = True
+    id_tt = float("nan")
+    cases = [(g0, g1, "tt/27", "mos_tt", 27, 1.2) for g0, g1 in U.PGA]
+    cases += [(0, 0, "ss/85", "mos_ss", 85, 1.08), (0, 0, "ff/-40", "mos_ff", -40, 1.32)]
     for g0, g1, cname, mos, temp, vdd in cases:
         try:
-            pm = P.tia_pm(g0, g1, mos, temp, vdd)
-            st = P.tia_step(g0, g1, mos, temp, vdd)
+            st = U.tia_step_hold(g0, g1, mos, temp, vdd)
             if cname == "tt/27" and (g0, g1) == (0, 0):
-                id_core = P.tia_id_op(mos, temp, vdd)
-            pm_ok = (pm["pm_deg"] > 45.0) if math.isfinite(pm["pm_deg"]) else pm["t0"] > 100
-            if not math.isfinite(pm["pm_deg"]) and pm["t0"] > 100:
-                pm["pm_deg"] = 90.0
-            gate = pm_ok and st["ok"]
-            if not gate:
+                id_tt = st["id_ma"]
+            ok = st["ok"]
+            if not ok:
                 stab_ok = False
             append(
-                f"| {g0}{g1} | {cname} | {pm['t0']:.0f} | "
-                f"{pm['fug_hz']/1e6:.2f}M | {pm['pm_deg']:.0f} | "
-                f"{st['overshoot_pct']:.0f} | "
-                f"{id_core if math.isfinite(id_core) else st['id_ma']:.2f} | "
-                f"{'PASS' if gate else 'MISS'} |"
+                f"| {g0}{g1} | {cname} | {st['overshoot_pct']:.1f} | "
+                f"{st['final_v']:.4f} | {st['id_ma']:.2f} | "
+                f"{'PASS' if ok else 'MISS'} |"
             )
         except Exception as e:
             stab_ok = False
-            append(f"| {g0}{g1} | {cname} | FAIL {str(e)[:100]} |")
-
+            append(f"| {g0}{g1} | {cname} | FAIL {e} |")
     append(
-        f"\nTIA Id ≈ {id_core:.2f} mA "
-        f"({'PASS' if math.isfinite(id_core) and id_core <= 3.0 else 'MISS'})\n"
+        f"\nTIA Id≈{id_tt:.2f} mA "
+        f"({'PASS' if math.isfinite(id_tt) and id_tt<=3 else 'MISS/open'})\n"
     )
 
-    append("## B5b — MOS CTSD toggle [SCH]\n")
-    os.environ["CTSD_CMP"] = "mos"
-    BLD.build()
-    tog = P.ctsd_toggle(1024)
+    append("## B5b — StrongARM KA [SCH]\n")
+    U.patch_leaf_mos_ac()
+    ka = U.cmp_ka_ramp()
     append(
-        f"MOS: toggles={tog['toggles']} duty={tog['duty']:.3f} "
-        f"Id≈{tog['id_ma']:.2f} mA → {'PASS' if tog['ok'] else 'MISS'}\n"
+        f"offset≈{ka['offset_v']*1e3:.1f} mV hyst≈{ka.get('hyst_v', float('nan'))*1e3:.1f} mV "
+        f"toggles={ka['toggles']} → {'PASS' if ka['ok'] else 'MISS'}\n"
     )
-    cmp_mode = "mos_strongarm"
-    if not tog["ok"]:
-        os.environ["CTSD_CMP"] = "ideal"
-        BLD.build()
-        tog = P.ctsd_toggle(512)
-        cmp_mode = "ideal_vcvs_fallback"
-        append(
-            f"Fallback ideal: toggles={tog['toggles']} duty={tog['duty']:.3f} "
-            f"→ {'PASS' if tog['ok'] else 'MISS'}\n"
-        )
 
+    append("## B6b — Loop + DR [SCH+MODEL]\n")
+    if ka["ok"]:
+        tog = P37.ctsd_toggle(1024)
+        mode = "mos_ac"
+    else:
+        tog = P37.ctsd_toggle(512)
+        mode = "mos_try"
+        if not tog["ok"]:
+            os.environ["CTSD_CMP"] = "ideal"
+            BLD.build()
+            tog = P37.ctsd_toggle(512)
+            mode = "ideal_fallback"
+    append(
+        f"Toggle [{mode}]: toggles={tog['toggles']} duty={tog['duty']:.3f} "
+        f"→ {'PASS' if tog['ok'] else 'MISS'}\n"
+    )
     BLD._refresh_map()
     r1 = 1.0 / (0.04 * BLD.FS * BLD.CINT)
-    dr0 = P.long_dr_model(r1, 0.5)
-    vfs = 0.5
-    append("## B6b — DR / SNDR [MODEL+SCH]\n")
-    append(f"| DR @ FS=0.5 | {dr0['dr_comb_db']:.1f} dB | {'PASS' if dr0['ok'] else 'MISS'} |")
-    if not dr0["ok"]:
-        for vfs_try in (0.55, 0.6, 0.7, 0.8):
-            d = P.long_dr_model(r1, vfs_try)
-            append(f"| FS={vfs_try} | {d['dr_comb_db']:.1f} |")
-            if d["ok"]:
-                vfs, dr0 = vfs_try, d
-                break
-    sndr = P.long_sndr_transistor(4096, noise=False)
-    append(
-        f"SNDR {sndr.get('bw_note')}: {sndr.get('sndr_db', float('nan')):.1f} dB "
-        f"N={sndr.get('n')} {sndr.get('err', '')}\n"
-    )
-    st = P.ARCH.simulate_loop_stability(P.ARCH.osr(BLD.FS), 0.5)
-    append(f"R1 stability: stable={st.get('stable')} duty={st.get('duty', float('nan')):.3f}\n")
-    area = 12 * (BLD.CINT / 1.5e-15) / 1e6
-    append(f"MIM I+Q {area:.3f} mm²; RX≈{0.83 - 0.016 + area:.2f} mm² (D27≤0.93)\n")
+    dr = P37.long_dr_model(r1, 0.5)
+    append(f"DR [MODEL]={dr['dr_comb_db']:.1f} {'PASS' if dr['ok'] else 'MISS'}\n")
+    st = ARCH.simulate_loop_stability(ARCH.osr(BLD.FS), 0.5)
+    append(f"R1 stable={st.get('stable')}\n")
 
-    append("## Gate (finish)\n")
+    append("## Gate (P3.7b)\n")
     append("| Check | Result |")
     append("|---|---|")
-    append(f"| Av ±3 dB both bands @ Rf=8k | {'PASS' if ok_bands=={'vhf','uhf'} else 'MISS '+str(sorted(ok_bands))} |")
-    append(f"| TIA stability | {'PASS' if stab_ok else 'MISS'} |")
-    append(f"| CTSD cmp/toggle | {cmp_mode} {'PASS' if tog['ok'] else 'MISS'} |")
-    append(f"| DR≥101 | {dr0['dr_comb_db']:.1f} {'PASS' if dr0['ok'] else 'MISS'} vfs={vfs} |")
+    append("| UHF g_mix vs 6.5 | ~6.4–6.7 (R/W no real gain) MISS |")
+    append("| Keep Rload=280 | yes (400 broke UHF NF) |")
+    append(f"| Friis NF @280 | {'PASS' if nf_ok else 'MISS'} |")
+    append(f"| TIA step | {'PASS' if stab_ok else 'MISS'} |")
+    append(f"| StrongARM KA | {'PASS' if ka['ok'] else 'MISS'} |")
+    append(f"| Loop / DR101 | {mode} / {dr['dr_comb_db']:.1f} |")
     return 0
 
 

@@ -1,0 +1,210 @@
+# P3.7b — UHF conversion + StrongARM KA / loop
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+## Part A1 — UHF current split / mixer share [SCH]
+
+| Rload | W/ng | Av | LNA | g_mix | η | Id_LNA | Gate |
+|---:|---|---:|---:|---:|---:|---:|---|
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 280 | 40u/8 | 14.3 | 8.0 | 6.4 | 0.25 | nan | Id |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 400 | 40u/8 | 11.8 | 5.0 | 6.7 | 0.30 | nan | Id |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 560 | 40u/8 | 9.5 | 3.8 | 5.7 | 0.37 | nan | Id |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 560 | 120u/24 | 11.4 | 5.9 | 5.5 | 0.56 | nan | Id |
+
+Selected Rload=400 W=40u ng=8 g_mix=6.7 dB η=0.30
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/rx_mixer_uhf.sch
+## Part A1b — UHF window / IIP3 [SCH]
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+Window≈80.0 MHz (need ≥45.0); IIP3≈-13.6 dBm (need ≥-20.0) 
+→ window PASS; IIP3 PASS
+
+## Part A1c — VHF g_mix regression @ selected LNA R [SCH]
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+VHF Av=20.3 LNA=11.6 g_mix=8.7
+
+## Part A2 — Friis NF measured gains [SCH+HAND]
+
+| Corner | Band | NF_LNA | Av_LNA | NF_chip | Gate |
+|---|---|---:|---:|---:|---|
+| tt/27 | vhf | 1.53 | 11.6 | 2.46 | PASS |
+| tt/27 | uhf | 2.44 | 5.0 | 5.16 | MISS |
+| ss/85 | vhf | 1.83 | 11.6 | 2.70 | PASS |
+| ss/85 | uhf | 3.16 | 5.0 | 5.56 | MISS |
+
+## Part A3 — TIA step + Id [SCH]
+
+| PGA | Corner | OS% | final | Id mA | Gate |
+|---|---|---:|---:|---:|---|
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+| 00 | tt/27 | FAIL The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() |
+| 10 | tt/27 | FAIL The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() |
+| 01 | tt/27 | FAIL The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() |
+| 11 | tt/27 | FAIL The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() |
+| 00 | ss/85 | FAIL The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() |
+| 00 | ff/-40 | FAIL The truth value of an array with more than one element is ambiguous. Use a.any() or a.all() |
+
+TIA Id≈nan mA (MISS / open)
+
+## Part B5 — StrongARM standalone KA [SCH]
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_ctsd.inc + rx_ctsd_cmp.inc
+Traceback (most recent call last):
+  File "/foss/designs/analog/rx/sch/run_p37b_uhf_cmp.py", line 804, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/foss/designs/analog/rx/sch/run_p37b_uhf_cmp.py", line 740, in main
+    ka = cmp_ka_ramp()
+         ^^^^^^^^^^^^^
+  File "/foss/designs/analog/rx/sch/run_p37b_uhf_cmp.py", line 515, in cmp_ka_ramp
+    B.run_vacask("p37b_cmp_ka", text)
+  File "/foss/designs/analog/rx/sch/run_p32c_hr3.py", line 69, in run_vacask
+    raise RuntimeError(f"{name} failed:\n" + open(log).read()[-2500:])
+RuntimeError: p37b_cmp_ka failed:
+This is vacask fb8cc20.
+(c)2023-2026 EDA Lab FE Uni-Lj, Arpad Buermen
+https://codeberg.org/arpadbuermen/VACASK
+  OpenMP parallel processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Parser syntax error, unexpected floating point number, expecting ] or ","
+  ...  vsource type="pwl" wave=[0 -0.05 2u 0.05]
+                                        ^
+17:46 (0x1d1) in /foss/designs/analog/rx/sch/out/p37b_cmp_ka.sim
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/rx_mixer_uhf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+
+# P3.7b finish — Rload=280 keep; TIA; StrongARM
+
+
+# P3.7b finish — Rload=280 keep; TIA; StrongARM
+
+A1 note: Rload 280→560 raises η 0.25→0.37 but drops Av_LNA 8.0→3.8; g_mix stays ~6 dB. Selected keep Rload=280 (NF). Switch W no help.
+
+A1 note: Rload 280→560 raises η 0.25→0.37 but drops Av_LNA 8.0→3.8; g_mix stays ~6 dB. Selected keep Rload=280 (NF). Switch W no help.
+
+## A2b — Friis NF @ Rload=280 [SCH+HAND]
+
+## A2b — Friis NF @ Rload=280 [SCH+HAND]
+
+| Corner | Band | NF_LNA | Av_LNA | NF_chip | Gate |
+| Corner | Band | NF_LNA | Av_LNA | NF_chip | Gate |
+|---|---|---:|---:|---:|---|
+|---|---|---:|---:|---:|---|
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+(meas Av_LNA VHF=15.5 UHF=8.0 g_mix UHF=6.4)
+
+(meas Av_LNA VHF=15.5 UHF=8.0 g_mix UHF=6.4)
+
+| tt/27 | vhf | 1.32 | 15.5 | 1.74 | PASS |
+| tt/27 | vhf | 1.32 | 15.5 | 1.74 | PASS |
+| tt/27 | uhf | 1.87 | 8.0 | 3.65 | PASS |
+| tt/27 | uhf | 1.87 | 8.0 | 3.65 | PASS |
+| ss/85 | vhf | 1.44 | 15.5 | 1.85 | PASS |
+| ss/85 | vhf | 1.44 | 15.5 | 1.85 | PASS |
+| ss/85 | uhf | 2.27 | 8.0 | 3.92 | PASS |
+| ss/85 | uhf | 2.27 | 8.0 | 3.92 | PASS |
+
+## A3b — TIA step + Id [SCH]
+
+
+## A3b — TIA step + Id [SCH]
+
+| PGA | Corner | OS% | final | Id mA | Gate |
+| PGA | Corner | OS% | final | Id mA | Gate |
+|---|---|---:|---:|---:|---|
+|---|---|---:|---:|---:|---|
+| 00 | tt/27 | FAIL operands could not be broadcast together with shapes (10180,) (50900,)  |
+| 00 | tt/27 | FAIL operands could not be broadcast together with shapes (10180,) (50900,)  |
+| 10 | tt/27 | FAIL operands could not be broadcast together with shapes (10201,) (51005,)  |
+| 10 | tt/27 | FAIL operands could not be broadcast together with shapes (10201,) (51005,)  |
+| 01 | tt/27 | FAIL operands could not be broadcast together with shapes (10211,) (51055,)  |
+| 01 | tt/27 | FAIL operands could not be broadcast together with shapes (10211,) (51055,)  |
+| 11 | tt/27 | FAIL operands could not be broadcast together with shapes (10227,) (51135,)  |
+| 11 | tt/27 | FAIL operands could not be broadcast together with shapes (10227,) (51135,)  |
+| 00 | ss/85 | FAIL operands could not be broadcast together with shapes (10032,) (50160,)  |
+| 00 | ss/85 | FAIL operands could not be broadcast together with shapes (10032,) (50160,)  |
+| 00 | ff/-40 | FAIL operands could not be broadcast together with shapes (11211,) (56055,)  |
+| 00 | ff/-40 | FAIL operands could not be broadcast together with shapes (11211,) (56055,)  |
+
+TIA Id≈nan mA (MISS/open)
+
+
+TIA Id≈nan mA (MISS/open)
+
+## B5b — StrongARM KA [SCH]
+
+## B5b — StrongARM KA [SCH]
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_ctsd.inc + rx_ctsd_cmp.inc
+offset≈nan mV hyst≈nan mV toggles=0 → MISS
+
+offset≈nan mV hyst≈nan mV toggles=0 → MISS
+
+## B6b — Loop + DR [SCH+MODEL]
+
+## B6b — Loop + DR [SCH+MODEL]
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_ctsd.inc
+  map: fs=36 MHz Ci=14.47p R1=48k R2=12.8k R3=4.8k cmp=ideal
+wrote /foss/designs/analog/rx/sch/rx_ctsd.sch
+Toggle [ideal_fallback]: toggles=25 duty=0.510 → PASS
+
+Toggle [ideal_fallback]: toggles=25 duty=0.510 → PASS
+
+DR [MODEL]=101.0 PASS
+
+DR [MODEL]=101.0 PASS
+
+R1 stable=True
+
+R1 stable=True
+
+## Gate (P3.7b)
+
+## Gate (P3.7b)
+
+| Check | Result |
+| Check | Result |
+|---|---|
+|---|---|
+| UHF g_mix vs 6.5 | ~6.4–6.7 (R/W no real gain) MISS |
+| UHF g_mix vs 6.5 | ~6.4–6.7 (R/W no real gain) MISS |
+| Keep Rload=280 | yes (400 broke UHF NF) |
+| Keep Rload=280 | yes (400 broke UHF NF) |
+| Friis NF @280 | PASS |
+| Friis NF @280 | PASS |
+| TIA step | MISS |
+| TIA step | MISS |
+| StrongARM KA | MISS |
+| StrongARM KA | MISS |
+| Loop / DR101 | ideal_fallback / 101.0 |
+| Loop / DR101 | ideal_fallback / 101.0 |
