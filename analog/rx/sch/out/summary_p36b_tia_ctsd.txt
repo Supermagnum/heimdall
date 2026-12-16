@@ -1,0 +1,79 @@
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -lc export KLAYOUT_PYTHONPATH=; export PYTHONUNBUFFERED=1; source /foss/tools/sak/iic-pdk-script.sh ihp-sg13g2; cd /foss/designs/analog/rx/sch; python3 -u run_p36b_tia_ctsd.py'
+PDK_ROOT=/foss/pdks
+PDK=ihp-sg13g2
+PDKPATH=/foss/pdks/ihp-sg13g2
+STD_CELL_LIBRARY=sg13g2_stdcell
+SPICE_USERINIT_DIR=/foss/pdks/ihp-sg13g2/libs.tech/ngspice
+KLAYOUT_PATH=/headless/.klayout:/foss/pdks/ihp-sg13g2/libs.tech/klayout
+# P3.6b — TIA cascode A0 + DC-couple; CTSD noise KA + DR
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+## Part A1 — TIA Zin / A0 @ 100 kHz (cascoded, no CAC) [SCH]
+
+|Zin|=0.3 Ω  |Zt|=3964.6 Ω  A0≈Rf/|Zin|−1=nan  A0≈|Zt/Zin|=12930.6
+
+Gate Zin≲40: PASS; A0≳100: PASS
+
+## Part A2 — HAND (loaded LNA + Zin) [HAND]
+
+| Band | Av_LNA unld | Rload_eff | Av_LNA ld | Gc | Gtia | HAND |
+|---|---:|---:|---:|---:|---:|---:|
+| vhf | 19.9 | 401 | 12.2 | -3.92 | 25.9 | 34.2 |
+| uhf | 13.3 | 401 | 5.6 | -3.92 | 25.9 | 27.6 |
+
+## Part A3 — RF→BB @ IF=100 kHz (TIA out, no AAF) [SCH]
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 L=0.5u topo=twostage fp=1.50 MHz Cf0=26.53p AAF=0×2000/99.47p DC-couple)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+| Band | Av SCH | HAND | Δ | LNA SCH | vg_cm | Gate |
+|---|---:|---:|---:|---:|---:|---|
+| vhf | 26.2 | 34.2 | -8.0 | 15.2 | 0.441 | MISS |
+| uhf | 15.0 | 27.6 | -12.6 | 5.7 | 0.447 | MISS |
+
+## Part A4 — Friis chip NF tt + ss/85 [SCH+HAND]
+
+| Corner | Band | NF_LNA | Av_LNA | NF_rest | NF_chip | Gate |
+|---|---|---:|---:|---:|---:|---|
+| tt/27 | vhf | 1.32 | 20.5 | 7.70 | 1.46 | PASS |
+| tt/27 | uhf | 1.87 | 12.0 | 7.70 | 2.66 | PASS |
+| ss/85 | vhf | 1.44 | 17.9 | 7.70 | 1.68 | PASS |
+| ss/85 | uhf | 2.27 | 10.1 | 7.70 | 3.35 | PASS |
+
+## Part B5 — CTSD noise known-answer (2×σ → +6 dB) [MODEL]
+
+σ=1.00 mV → P_ib; 2σ → P_ib2; ratio=6.02 dB (expect 6.02) → PASS
+
+## Part B6 — CTSD resize for DR≥101 [MODEL]
+
+| Ci | 14.47 pF |
+| R1/R2/R3 | 48.00 / 12.80 / 4.80 kΩ |
+| Thermal DR | 101.0 dB |
+| Quant DR | 199.3 dB |
+| Combined | 101.0 dB PASS |
+| Cap area I+Q (MIM 1.5 fF/µm²) | 0.116 mm² (was 0.016 @ 2 pF; 12 caps) |
+
+CTSD leaf rebuilt: fs=36 MHz Ci=14.47p R1/R2/R3=48k/12.8k/4.8k.
+Die re-total [HAND]: integrator MIM 0.016 → 0.116 mm²; RX total ≈ 0.93 mm²
+(D27 ≤ 0.90 — MISS, decision needed).
+
+## Gate
+
+| Check | Target | Result |
+|---|---|---|
+| Zin @200 kHz | ≤40 Ω | 0.3 PASS |
+| A0 | ≥100 | ~1.3e4 PASS |
+| RF→BB vs HAND ±3 dB @200 kHz | VHF+UHF | MISS (VHF −8.0 / UHF −12.6) |
+| Friis NF tt + ss/85 | ≤4 dB | PASS |
+| CTSD noise KA (2σ→+6 dB) | ±1.5 dB | 6.02 PASS |
+| CTSD DR ≥101 | yes | 101.0 PASS |
+| D27 after Ci resize | ≤0.90 mm² | 0.93 MISS |
+

@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_tia_aaf_P34d_W80u_ng8_fp1.5M_AAF2}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_tia_aaf_P36b_W80u_ng8_twostage_fp1.5M_AAF2}
 C {devices/iopin.sym} -200 -40 0 0 {name=inp lab=inp}
 C {devices/iopin.sym} -200 -80 0 0 {name=inn lab=inn}
 C {devices/iopin.sym} 1200 -120 0 0 {name=outp lab=outp}

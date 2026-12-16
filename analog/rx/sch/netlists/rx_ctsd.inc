@@ -26,30 +26,30 @@ subckt rx_ctsd_ota (inp inn outp outn vdd vss)
 ends
 
 // rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.5 sized)
-// fs=3.600e+07 Ci=2p R1/R2/R3=347.2k/92.59k/34.72k Rdac=347.2k
+// fs=3.600e+07 Ci=14.47p R1/R2/R3=48k/12.8k/4.8k Rdac=48k
 subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
-  rin_p (ainp n1p) resistor r=347.2k
-  rin_n (ainn n1n) resistor r=347.2k
+  rin_p (ainp n1p) resistor r=48k
+  rin_n (ainn n1n) resistor r=48k
   x1 (n1p n1n x1p x1n vdd vss) rx_ctsd_ota
-  c1p (x1p n1n) capacitor c=2p
-  c1n (x1n n1p) capacitor c=2p
-  r2p (x1p n2p) resistor r=92.59k
-  r2n (x1n n2n) resistor r=92.59k
+  c1p (x1p n1n) capacitor c=14.47p
+  c1n (x1n n1p) capacitor c=14.47p
+  r2p (x1p n2p) resistor r=12.8k
+  r2n (x1n n2n) resistor r=12.8k
   x2 (n2p n2n x2p x2n vdd vss) rx_ctsd_ota
-  c2p (x2p n2n) capacitor c=2p
-  c2n (x2n n2p) capacitor c=2p
-  r3p (x2p n3p) resistor r=34.72k
-  r3n (x2n n3n) resistor r=34.72k
+  c2p (x2p n2n) capacitor c=14.47p
+  c2n (x2n n2p) capacitor c=14.47p
+  r3p (x2p n3p) resistor r=4.8k
+  r3n (x2n n3n) resistor r=4.8k
   x3 (n3p n3n x3p x3n vdd vss) rx_ctsd_ota
-  c3p (x3p n3n) capacitor c=2p
-  c3n (x3n n3p) capacitor c=2p
+  c3p (x3p n3n) capacitor c=14.47p
+  c3n (x3n n3p) capacitor c=14.47p
   ecmp (bit 0 x3p x3n) vcvs gain=1000
   rclip_p (bit vdd) resistor r=100k
   rclip_n (bit vss) resistor r=100k
   invb_p (bitb bit vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   invb_n (bitb bit vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  rdac_p (tap_p n1p) resistor r=347.2k
-  rdac_n (tap_n n1n) resistor r=347.2k
+  rdac_p (tap_p n1p) resistor r=48k
+  rdac_n (tap_n n1n) resistor r=48k
   rmid_p (vrefp vmid) resistor r=10k
   rmid_n (vrefn vmid) resistor r=10k
   mbn (tap_p bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4

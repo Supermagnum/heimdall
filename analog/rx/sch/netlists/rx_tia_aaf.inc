@@ -1,9 +1,19 @@
-// rx_tia_core — pseudo-diff inverter TIA, switched Rf/Cf PGA (P3.4d)
+// rx_tia_core — pseudo-diff two-stage Miller TIA, switched Rf/Cf PGA (P3.6b)
 subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
-  mp_p (outp inp vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=8
-  mn_p (outp inp vss vss) sg13_lv_nmos w=40u l=0.5u ng=8
-  mp_n (outn inn vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=8
-  mn_n (outn inn vss vss) sg13_lv_nmos w=40u l=0.5u ng=8
+  mp1_p (m1_p inp vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=8
+  mn1_p (m1_p inp vss vss) sg13_lv_nmos w=40u l=0.5u ng=8
+  mp2_p (m2_p m1_p vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=4
+  mn2_p (m2_p m1_p vss vss) sg13_lv_nmos w=40u l=0.5u ng=4
+  mp3_p (outp m2_p vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=2
+  mn3_p (outp m2_p vss vss) sg13_lv_nmos w=40u l=0.5u ng=2
+  cm_p (outp m2_p) capacitor c=500f
+  mp1_n (m1_n inn vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=8
+  mn1_n (m1_n inn vss vss) sg13_lv_nmos w=40u l=0.5u ng=8
+  mp2_n (m2_n m1_n vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=4
+  mn2_n (m2_n m1_n vss vss) sg13_lv_nmos w=40u l=0.5u ng=4
+  mp3_n (outn m2_n vdd vdd) sg13_lv_pmos w=80u l=0.5u ng=2
+  mn3_n (outn m2_n vss vss) sg13_lv_nmos w=40u l=0.5u ng=2
+  cm_n (outn m2_n) capacitor c=500f
   inv0p (gain0b gain0 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1
   inv0n (gain0b gain0 vss vss) sg13_lv_nmos w=1u l=0.13u ng=1
   inv1p (gain1b gain1 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1
@@ -102,12 +112,10 @@ subckt rx_aaf (inp inn outp outn vdd vss)
   c2n (outn vss) capacitor c=99.47p
 ends
 
-// rx_tia_aaf — switched-Rf inverter TIA + AAF2 (P3.4d/P3.6)
+// rx_tia_aaf — P3.6b twostage + AAF2
 subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)
-  // P3.6 AC-couple (C=10n) — block mixer/LNA DC into TIA
-  cac_p (inp xin_p) capacitor c=10n
-  cac_n (inn xin_n) capacitor c=10n
-  xtia (xin_p xin_n tp tn vdd vss gain0 gain1) rx_tia_core
+
+  xtia (inp inn tp tn vdd vss gain0 gain1) rx_tia_core
   xaaf (tp tn outp outn vdd vss) rx_aaf
 ends
 

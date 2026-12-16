@@ -25,6 +25,18 @@ CINT = float(os.environ.get("CTSD_CINT", "2e-12"))
 A1, A2, A3 = 0.04, 0.15, 0.4
 
 
+def _refresh_map() -> None:
+    """Re-read FS/CINT from env (P3.6b resize)."""
+    global FS, CINT, R1, R2, R3, RDAC, CINT_S
+    FS = float(os.environ.get("CTSD_FS", "36e6"))
+    CINT = float(os.environ.get("CTSD_CINT", "2e-12"))
+    R1 = _r_of(A1)
+    R2 = _r_of(A2)
+    R3 = _r_of(A3)
+    RDAC = R1
+    CINT_S = f"{CINT*1e12:.4g}p"
+
+
 def _r_of(a: float) -> str:
     r = 1.0 / (a * FS * CINT)
     if r >= 1e3:
@@ -124,6 +136,7 @@ def _leaf() -> str:
 
 
 def build() -> None:
+    _refresh_map()
     nl = os.path.join(HERE, "netlists", "rx_ctsd.inc")
     open(nl, "w").write(_ota() + _leaf())
     print(f"wrote {nl}")

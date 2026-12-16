@@ -17,7 +17,7 @@ C {devices/iopin.sym} 1200 -320 0 0 {name=vrefn lab=vrefn}
 C {devices/iopin.sym} -200 -360 0 0 {name=vdd lab=vdd}
 C {devices/iopin.sym} -200 -400 0 0 {name=vss lab=vss}
 C {devices/res.sym} 0 0 0 0 {name=rin_p
-value=347.2k
+value=48k
 m=1
 footprint=1206
 device=resistor
@@ -28,7 +28,7 @@ C {devices/lab_pin.sym} 0 -30 0 0 {name=p1 sig_type=std_logic lab=ainp}
 N 0 30 0 30 {lab=n1p}
 C {devices/lab_pin.sym} 0 30 0 0 {name=p2 sig_type=std_logic lab=n1p}
 C {devices/capa.sym} 220 0 0 0 {name=c1p
-value=2p
+value=14.47p
 m=1
 footprint=1206
 device=capacitor
