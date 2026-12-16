@@ -40,20 +40,20 @@ subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
   i11n (en11 n11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
   i11bp (en11b en11 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   i11bn (en11b en11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  r0p (outp n0p) resistor r=4000
-  r0n (outn n0n) resistor r=4000
+  r0p (outp n0p) resistor r=4000 noisy=1
+  r0n (outn n0n) resistor r=4000 noisy=1
   c0p (outp m0p) capacitor c=26.53p
   c0n (outn m0n) capacitor c=26.53p
-  r6p (outp n6p) resistor r=2000
-  r6n (outn n6n) resistor r=2000
+  r6p (outp n6p) resistor r=2000 noisy=1
+  r6n (outn n6n) resistor r=2000 noisy=1
   c6p (outp m6p) capacitor c=53.05p
   c6n (outn m6n) capacitor c=53.05p
-  r12p (outp n12p) resistor r=1000
-  r12n (outn n12n) resistor r=1000
+  r12p (outp n12p) resistor r=1000 noisy=1
+  r12n (outn n12n) resistor r=1000 noisy=1
   c12p (outp m12p) capacitor c=106.1p
   c12n (outn m12n) capacitor c=106.1p
-  r24p (outp n24p) resistor r=380
-  r24n (outn n24n) resistor r=380
+  r24p (outp n24p) resistor r=380 noisy=1
+  r24n (outn n24n) resistor r=380 noisy=1
   c24p (outp m24p) capacitor c=279.2p
   c24n (outn m24n) capacitor c=279.2p
   msw0rpn (n0p en00 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
@@ -92,12 +92,12 @@ ends
 
 // rx_aaf — 2× real-pole passive RC (fc≈0.8 MHz, low-R P3.4d)
 subckt rx_aaf (inp inn outp outn vdd vss)
-  rs1p (inp n1p) resistor r=2000
-  rs1n (inn n1n) resistor r=2000
+  rs1p (inp n1p) resistor r=2000 noisy=1
+  rs1n (inn n1n) resistor r=2000 noisy=1
   c1p (n1p vss) capacitor c=99.47p
   c1n (n1n vss) capacitor c=99.47p
-  rs2p (n1p outp) resistor r=2000
-  rs2n (n1n outn) resistor r=2000
+  rs2p (n1p outp) resistor r=2000 noisy=1
+  rs2n (n1n outn) resistor r=2000 noisy=1
   c2p (outp vss) capacitor c=99.47p
   c2n (outn vss) capacitor c=99.47p
 ends

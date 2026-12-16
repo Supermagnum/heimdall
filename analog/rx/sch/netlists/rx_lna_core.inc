@@ -9,7 +9,7 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   ls (src 0) inductor l=8.2n
   cex (gate src) capacitor c=3.3p
   cg (rf_in gate) capacitor c=20p
-  rload (vr_ana2 drain) resistor r=280
+  rload (vr_ana2 drain) resistor r=280 noisy=1
   cout (drain att_in) capacitor c=20p
   rbleed (att_in 0) resistor r=20k
   rs6 (att_in n6) resistor r=820

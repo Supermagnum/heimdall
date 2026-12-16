@@ -1,0 +1,50 @@
+# P3.5 Part B — CT Σ-Δ leaf sizing [SCH+MODEL]
+# Leaf R-map + Id PASS; transistor bitstream stuck (bisect in P3.5b).
+
+Leaf: CIFB-3 RZ fs=36 MHz Ci=2p R1/R2/R3=347.2k/92.59k/34.72k
+(a1/a2/a3=0.04/0.15/0.4). Files: rx_ctsd.sch, netlists/rx_ctsd.inc,
+exports/rx_ctsd.svg|pdf.
+
+## Ideal NTF DR (arch, unchanged) [MODEL]
+
+| fs | DR | vs ≥101 |
+|---|---:|---|
+| 32 MHz | 195.7 dB | PASS |
+| 36 MHz | 199.3 dB | PASS |
+
+## OP / current one channel ×2 [SCH]
+
+| Corner | T | VDD | Id_1 mA | Id_IQ |
+|---|---:|---:|---:|---:|
+| tt | 27 | 1.20 | 1.129 | 2.258 |
+| tt | −40 | 1.20 | 1.133 | 2.267 |
+| tt | 85 | 1.20 | 1.128 | 2.257 |
+| ss | 27 | 1.08 | 0.852 | 1.704 |
+| ss | 85 | 1.08 | 0.857 | 1.715 |
+| ff | 27 | 1.32 | 1.398 | 2.796 |
+| ff | −40 | 1.32 | 1.404 | 2.809 |
+
+Max Id I+Q 2.809 mA vs ≤ 4.0 → PASS
+
+## Short transistor SNDR proxy [SCH]
+
+FAIL: bitstream stuck (duty=1, toggles=0). Comparator/loop not locking.
+
+## R1 blocker stability DT proxy [MODEL]
+
+| amp FS frac | stable |
+|---:|---|
+| 0.50 | yes |
+| 0.70 | yes |
+| 0.85 | yes |
+| 0.95 | no |
+
+## Gate [SCH+MODEL]
+
+| Check | Target | Result |
+|---|---|---|
+| Ideal DR @36 MHz | ≥101 | 199.3 PASS |
+| Id I+Q | ≤4.0 | 2.81 PASS |
+| Short SNDR proxy | — | FAIL (stuck bit) |
+| R1 DT stable @0.5 FS | yes | PASS |
+| Full 12.5 kHz transistor DR + DAC jitter | ≥101 | Found, not done |

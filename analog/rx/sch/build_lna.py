@@ -115,12 +115,12 @@ def build() -> None:
 def _vacask() -> str:
     if _has_peak():
         load = (
-            f"  rload (vr_ana2 n_ld) resistor r={RLOAD}\n"
+            f"  rload (vr_ana2 n_ld) resistor r={RLOAD} noisy=1\n"
             f"  lpeak (n_ld drain) inductor l={LPEAK}\n"
         )
         note = f"Rload={RLOAD} + Lpeak={LPEAK} (series R–L, P3.4d)"
     else:
-        load = f"  rload (vr_ana2 drain) resistor r={RLOAD}\n"
+        load = f"  rload (vr_ana2 drain) resistor r={RLOAD} noisy=1\n"
         note = f"Rload={RLOAD} (resistive; no Lpeak)"
     return f"""// rx_lna P3.4d — keep in sync with build_lna.py
 // {note}

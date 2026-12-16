@@ -1,12 +1,13 @@
-# RX-chain topology memo (P3.0 … / P3.3 … / P3.4d)
+# RX-chain topology memo (P3.0 … / P3.3 … / P3.4d / P3.5)
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3b–P3.3f recorded.**
-**P3.4–P3.4c recorded.** **P3.4d [SCH+HAND+MODEL]** (ask before commit):
-AA split PASS; UHF tt chip NF **3.19** ≤ 4; worst corner **4.52**
-(ss/85) MISS; no peaking coil (≤25 nH adds only ≈0.6 dB Av).
+**P3.4–P3.4d recorded** (owner text in decisions.md 2026-12-16).
+**P3.5 in progress** (ask before commit): chain NF by transient noise
+(`summary_p35_chain_noise.txt`); CT Σ-Δ leaf `rx_ctsd` coefficient map +
+OP Id (`summary_p35_ctsd.txt`).
 **P3.4 decisions (owner 2026-12-16):**
 - **CT Σ-Δ:** CIFB 3rd order, 1-bit, **RZ DAC**, fs = 32/36 MHz
-  (transistor leaf started: `rx_ctsd`).
+  (transistor leaf: `rx_ctsd`, R1/R2/R3 from a·fs·C).
 - **PGA:** switched-Rf/Cf TIA (not divider); steps 0/−6/−12/−24 dB.
 - **HR3 budget (signed-off):** worst corner **24.9 dB** (ss/−40)
   [SCH]. MC 200 next to it: min **30.1** / median **31.8** dB
@@ -197,8 +198,12 @@ threatens the D27 ≤ 0.90 mm² RX cap.
 ### 3.4 ADC front end
 
 **P3.4 accepted [MODEL+owner]:** **A** — CIFB-3, 1-bit, RZ DAC,
-fs=f_ref (32/36 MHz). Behavioral: `summary_p34_ctsd_arch.txt`. Leaf:
-`rx_ctsd.sch` / `netlists/rx_ctsd.inc` (skeleton; sizing next).
+fs=f_ref (32/36 MHz). Behavioral: `summary_p34_ctsd_arch.txt`.
+**P3.5 leaf [SCH]:** `rx_ctsd.sch` / `netlists/rx_ctsd.inc` —
+fs=36 MHz, Ci=2 pF, R1/R2/R3=347.2k/92.59k/34.72k (a1/a2/a3=0.04/0.15/0.4);
+FD-cascode integrators; RZ DAC; Id I+Q ≤ 4 mA PASS (max ≈ 2.8–3.7 mA
+corners). Full 12.5 kHz transistor DR / jitter / locking SNDR =
+Found, not done (bitstream not yet toggling).
 
 | Option | Idea | DR `[HAND]` | I (mA) | Area (mm²) | Note |
 |---|---|---|---:|---:|---|
@@ -257,10 +262,14 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
 3. ~~P3.2c … P3.4d NF/AA split~~ (`summary_p34d_nf_aa.txt`): AAF shrunk,
-   TIA Cf+STF AA PASS, UHF tt NF PASS, worst corner **4.52** open.
-   **Next:** CT Σ-Δ leaf sizing; owner call on corner NF.
-4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
-5. Digital gating deferred to the next digital revision.
+   TIA Cf+STF AA PASS, UHF tt NF PASS, worst corner **4.52** open pending
+   chain NF.
+4. **P3.5** (`summary_p35_chain_noise.txt`, `summary_p35_ctsd.txt`): CT Σ-Δ
+   R-map + Id I+Q PASS; chain TN ran but Av/IF extract broken (NF not closed);
+   mixer-vs-HAND and corner NF still open; transistor SNDR/DR Found, not done.
+5. Owner call on corner NF after Part A Av/conversion fix.
+6. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
+7. Digital gating deferred to the next digital revision.
 
 ---
 

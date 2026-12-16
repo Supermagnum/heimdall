@@ -1,0 +1,43 @@
+# P3.5 Part A — chain NF transient noise [SCH]
+# *** BENCH INVALID — do not use these NF numbers ***
+# RF→BB Av UHF −6.9 dB (expected tens of dB); 50Ω vs 4kTR −9.8 dB (scaled).
+# Working chip NF remains P3.4d Friis + mixer 6 dB [HAND]. Corner NF open.
+
+Method: vacask tran noisemode=zoh noisefmax=5G; BB signal = IF correlation;
+noise = Welch PSD @ 2.0 MHz. TSTOP_NOISE=6 µs. CMOS LO (lo_vhf / lo_uhf class)
++ Weldon / 25% mixer + rx_tia_aaf (P3.4d).
+
+## Validate extraction: 50 Ω thermal vs 4kTR @ 0.5 MHz [SCH]
+
+| PSD TN | 4kTR | err | Gate |
+|---|---|---:|---|
+| 8.654e-20 V²/Hz | 8.288e-19 | −9.8 dB | MISS (±3 dB) |
+
+Scale ×9.577 applied to chain PSD for absolute NF (same zoh under-read).
+
+## Chain NF (LNA + CMOS-LO mixer + TIA/AAF) [SCH]
+
+| Corner | T | Band | Av_v dB | PSD V²/Hz | chipNF | vs HAND Friis |
+|---|---:|---|---:|---:|---:|---|
+| tt | 27 | vhf | 4.3 | 1.719e-17 | 8.84 | 1.55 |
+| tt | 27 | uhf | −6.9 | 3.472e-18 | 13.12 | 3.19 |
+| ss | 85 | vhf | −0.8 | 1.345e-17 | 12.09 | — |
+| ss | 85 | uhf | −10.2 | 3.691e-18 | 15.93 | — |
+
+Av_v from IF correlation is far below a working RX chain (UHF negative).
+BB tone amp is millivolt-class with 10 mV RF; treat NF as setup-limited, not
+a closing figure for the ≤4 dB gate.
+
+## Mixer NF contribution vs 6 dB HAND [SCH+HAND]
+
+UHF tt chain NF (tran, scaled) ≈ 13.12 dB; Friis (mixer HAND 6 dB + TIA-core)
+≈ 3.19 dB; Δ ≈ +9.9 dB. Not decisive: low/negative Av dominates the NF formula.
+HAND 6 dB remains until conversion gain is restored and Av is verified.
+
+## Gate [SCH]
+
+| Check | Target | Result |
+|---|---|---|
+| 50Ω TN vs 4kTR | ≤±3 dB | −9.8 MISS (scale×9.58 used) |
+| Chain NF absolute | ≤4.0 | MISS / not closed (Av broken) |
+| Mixer vs 6 dB HAND | replace HAND | Found, not done (need Av fix) |
