@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_lna_P34c_R280_noPeak}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_lna_P34d_R280_noPeak}
 C {devices/iopin.sym} -200 -40 0 0 {name=rf_in lab=rf_in}
 C {devices/iopin.sym} 1200 -80 0 0 {name=rf_out lab=rf_out}
 C {devices/iopin.sym} -200 -120 0 0 {name=vr_ana2 lab=vr_ana2}

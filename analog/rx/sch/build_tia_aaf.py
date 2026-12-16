@@ -1,25 +1,33 @@
 #!/usr/bin/env python3
-"""P3.4 — TIA (switched Rf/Cf PGA) + 3rd-order AAF.
+"""P3.4d — TIA (switched Rf/Cf PGA) + shrunk low-R AAF.
 
 PGA is in the TIA feedback: gain1:gain0 select Rf/Cf banks for
-0/−6/−12/−24 dB while keeping Rf·Cf (TIA pole) constant. Divider removed.
+0/−6/−12/−24 dB while keeping Rf·Cf (TIA AA pole) constant.
 
-FD-cascode VG OTA latched / polarity-flipped across the Rf range in
-vacask SCH, so the TIA core is a pseudo-diff self-biased inverter
-(spec option A). Rf banks are finite-gain calibrated at tt/27:
+P3.4d vs P3.4:
+  - Main AA pole in TIA Cf (fp ≈ 1.5 MHz); STF covers the rest.
+  - Separate AAF shrunk to 2 real poles at low R (default 2 kΩ / 100 pF,
+    fc≈0.8 MHz) so AAF thermal does not dominate after the TIA.
+  - Inverter ~2× width (W 40/20 → 80/40, ng=4) for lower inoise / higher A0
+    using D26 spare current.
 
-  00 → Rf=2000  Cf=0.25p   (0 dB)
-  01 → Rf=1000  Cf=0.5p    (−6 dB)
-  10 → Rf=650   Cf=0.769p  (−12 dB)
-  11 → Rf=300   Cf=1.667p  (−24 dB)
+Rf banks (finite-gain calibrated later if needed):
 
-AAF: 3× real-pole passive RC, fc≈0.8 MHz/pole (power in TIA).
-Id I+Q ≤ 3 mA.
+  00 → Rf=4000  Cf≈26.5p  (0 dB)
+  01 → Rf=2000  Cf≈53.1p  (−6 dB)
+  10 → Rf=1000  Cf≈106.1p (−12 dB)
+  11 → Rf=380   Cf≈279.3p (−24 dB)
+
+Env:
+  TIA_NG (default 8), TIA_WP / TIA_WN (default 80u / 40u),
+  TIA_RF0/6/12/24, TIA_FP_MHZ (default 1.5), AAF_POLES (0|2|3, default 2),
+  AAF_R_OHM (default 2000).
 
 Run: python3 -u build_tia_aaf.py
 """
 from __future__ import annotations
 
+import math
 import os
 import sys
 
@@ -29,28 +37,66 @@ from xsch_lib import Sch, write_sym  # noqa: E402
 
 L = "0.13u"
 L_INV = "0.5u"
-W_P = "40u"
-W_N = "20u"
-NG_INV = 4
-# Finite-gain calibrated Rf/Cf (τ = Rf·Cf ≈ 0.5 ns); retuned for 40u/0.5u
-RF0, CF0 = "2000", "0.25p"
-RF6, CF6 = "1000", "0.5p"
-RF12, CF12 = "650", "0.769p"
-RF24, CF24 = "300", "1.667p"
-W_SW = "80u"
-NG_SW = 8
-W_SW24 = "120u"
-NG_SW24 = 12
-# Passive AAF pole (impedance scaled for noise: was 200k/1p)
-# Default 50k/4p (same fc≈0.8 MHz). Override via AAF_R_KOHM env.
-_aaf_rk = float(os.environ.get("AAF_R_KOHM", "50"))
-R_P = f"{_aaf_rk:.0f}k" if _aaf_rk >= 1 else f"{_aaf_rk*1e3:.0f}"
-# C = 1p * (200/R_k) so τ = R·C fixed
-C_P = f"{1.0 * (200.0 / _aaf_rk):.4g}p"
+W_P = os.environ.get("TIA_WP", "80u")
+W_N = os.environ.get("TIA_WN", "40u")
+NG_INV = int(os.environ.get("TIA_NG", "8"))
+# Higher Rf → more closed-loop Zt / lower Rf noise (R1 headroom checked in run)
+RF0 = os.environ.get("TIA_RF0", "4000")
+RF6 = os.environ.get("TIA_RF6", "2000")
+RF12 = os.environ.get("TIA_RF12", "1000")
+RF24 = os.environ.get("TIA_RF24", "380")
+_fp = float(os.environ.get("TIA_FP_MHZ", "1.5")) * 1e6
+_tau = 1.0 / (2.0 * math.pi * _fp)
+AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
+_aaf_r = float(os.environ.get("AAF_R_OHM", "2000"))
+# C so fc≈0.8 MHz: C = 1/(2π R fc)
+_aaf_fc = 0.8e6
+_aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
+R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
+C_P = f"{_aaf_c_f * 1e12:.4g}p"
+
+
+def _cf(rf_ohm: float) -> str:
+    c_f = _tau / rf_ohm
+    return f"{c_f * 1e12:.4g}p"
+
+
+CF0 = _cf(float(RF0))
+CF6 = _cf(float(RF6))
+CF12 = _cf(float(RF12))
+CF24 = _cf(float(RF24))
+W_SW = "120u"
+NG_SW = 12
+W_SW24 = "200u"
+NG_SW24 = 20
+
+
+def _refresh() -> None:
+    global W_P, W_N, NG_INV, RF0, RF6, RF12, RF24, _fp, _tau, CF0, CF6, CF12, CF24
+    global AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
+    W_P = os.environ.get("TIA_WP", "80u")
+    W_N = os.environ.get("TIA_WN", "40u")
+    NG_INV = int(os.environ.get("TIA_NG", "8"))
+    RF0 = os.environ.get("TIA_RF0", "4000")
+    RF6 = os.environ.get("TIA_RF6", "2000")
+    RF12 = os.environ.get("TIA_RF12", "1000")
+    RF24 = os.environ.get("TIA_RF24", "380")
+    _fp = float(os.environ.get("TIA_FP_MHZ", "1.5")) * 1e6
+    _tau = 1.0 / (2.0 * math.pi * _fp)
+    CF0, CF6, CF12, CF24 = (
+        _cf(float(RF0)),
+        _cf(float(RF6)),
+        _cf(float(RF12)),
+        _cf(float(RF24)),
+    )
+    AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
+    _aaf_r = float(os.environ.get("AAF_R_OHM", "2000"))
+    _aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
+    R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
+    C_P = f"{_aaf_c_f * 1e12:.4g}p"
 
 
 def _tg(prefix: str, a: str, b: str, en: str, enb: str, fat: bool = False) -> list[str]:
-    """CMOS transmission gate a↔b; en high / enb low to pass."""
     w, ng = (W_SW24, NG_SW24) if fat else (W_SW, NG_SW)
     return [
         f"  {prefix}n ({a} {en} {b} vss) sg13_lv_nmos w={w} l={L} ng={ng}",
@@ -59,9 +105,8 @@ def _tg(prefix: str, a: str, b: str, en: str, enb: str, fat: bool = False) -> li
 
 
 def _tia_sw_rf() -> str:
-    """Inverter TIA + one-hot CMOS-TG switched Rf/Cf."""
     lines = [
-        "// rx_tia_core — pseudo-diff inverter TIA, switched Rf/Cf PGA",
+        "// rx_tia_core — pseudo-diff inverter TIA, switched Rf/Cf PGA (P3.4d)",
         "subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)",
         f"  mp_p (outp inp vdd vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={NG_INV}",
         f"  mn_p (outp inp vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={NG_INV}",
@@ -71,7 +116,6 @@ def _tia_sw_rf() -> str:
         "  inv0n (gain0b gain0 vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
         "  inv1p (gain1b gain1 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
         "  inv1n (gain1b gain1 vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
-        # One-hot: en00=~g0&~g1, en01=g0&~g1, en10=~g0&g1, en11=g0&g1
         "  na00p1 (n00 gain0b vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
         "  na00p2 (n00 gain1b vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
         "  na00n1 (n00 gain0b mid00 vss) sg13_lv_nmos w=2u l=0.13u ng=1",
@@ -104,7 +148,6 @@ def _tia_sw_rf() -> str:
         "  i11n (en11 n11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
         "  i11bp (en11b en11 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
         "  i11bn (en11b en11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
-        # Banks: R||C, TG on input side only (out always tied)
         f"  r0p (outp n0p) resistor r={RF0}",
         f"  r0n (outn n0n) resistor r={RF0}",
         f"  c0p (outp m0p) capacitor c={CF0}",
@@ -142,47 +185,60 @@ def _tia_sw_rf() -> str:
     return "\n".join(lines) + "\n"
 
 
-def _aaf3() -> str:
-    """Passive 3× real-pole RC (fc≈0.8 MHz). Differential series-R / shunt-C."""
-    return "\n".join([
-        "// rx_aaf3 — 3× real-pole passive RC AAF (fc≈0.8 MHz)",
-        "subckt rx_aaf3 (inp inn outp outn vdd vss)",
-        f"  rs1p (inp n1p) resistor r={R_P}",
-        f"  rs1n (inn n1n) resistor r={R_P}",
-        f"  c1p (n1p vss) capacitor c={C_P}",
-        f"  c1n (n1n vss) capacitor c={C_P}",
-        f"  rs2p (n1p n2p) resistor r={R_P}",
-        f"  rs2n (n1n n2n) resistor r={R_P}",
-        f"  c2p (n2p vss) capacitor c={C_P}",
-        f"  c2n (n2n vss) capacitor c={C_P}",
-        f"  rs3p (n2p outp) resistor r={R_P}",
-        f"  rs3n (n2n outn) resistor r={R_P}",
-        f"  c3p (outp vss) capacitor c={C_P}",
-        f"  c3n (outn vss) capacitor c={C_P}",
-        "ends",
-        "",
-    ]) + "\n"
+def _aaf() -> str:
+    if AAF_POLES <= 0:
+        return ""
+    lines = [
+        f"// rx_aaf — {AAF_POLES}× real-pole passive RC (fc≈0.8 MHz, low-R P3.4d)",
+        "subckt rx_aaf (inp inn outp outn vdd vss)",
+    ]
+    prev_p, prev_n = "inp", "inn"
+    for i in range(1, AAF_POLES + 1):
+        np_, nn = (f"n{i}p", f"n{i}n") if i < AAF_POLES else ("outp", "outn")
+        lines += [
+            f"  rs{i}p ({prev_p} {np_}) resistor r={R_P}",
+            f"  rs{i}n ({prev_n} {nn}) resistor r={R_P}",
+            f"  c{i}p ({np_} vss) capacitor c={C_P}",
+            f"  c{i}n ({nn} vss) capacitor c={C_P}",
+        ]
+        prev_p, prev_n = np_, nn
+    lines += ["ends", ""]
+    return "\n".join(lines) + "\n"
 
 
 def _top() -> str:
+    if AAF_POLES <= 0:
+        return "\n".join([
+            "// rx_tia_aaf — switched-Rf inverter TIA; AAF removed",
+            "subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)",
+            "  xtia (inp inn outp outn vdd vss gain0 gain1) rx_tia_core",
+            "ends",
+            "",
+        ]) + "\n"
     return "\n".join([
-        "// rx_tia_aaf — switched-Rf inverter TIA + passive AAF3",
+        f"// rx_tia_aaf — switched-Rf inverter TIA + AAF{AAF_POLES} (P3.4d)",
         "subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)",
         "  xtia (inp inn tp tn vdd vss gain0 gain1) rx_tia_core",
-        "  xaaf (tp tn outp outn vdd vss) rx_aaf3",
+        "  xaaf (tp tn outp outn vdd vss) rx_aaf",
         "ends",
         "",
     ]) + "\n"
 
 
 def build() -> None:
+    _refresh()
     nl = os.path.join(HERE, "netlists", "rx_tia_aaf.inc")
-    open(nl, "w").write(_tia_sw_rf() + _aaf3() + _top())
-    print(f"wrote {nl}")
+    open(nl, "w").write(_tia_sw_rf() + _aaf() + _top())
+    print(
+        f"wrote {nl}  (W={W_P}/{W_N} ng={NG_INV} fp={_fp/1e6:.2f} MHz "
+        f"Cf0={CF0} AAF={AAF_POLES}×{R_P}/{C_P})"
+    )
 
     path = os.path.join(HERE, "rx_tia_aaf.sch")
     s = Sch("rx_tia_aaf", path)
-    s.title("rx_tia_aaf_P34_invSwRf_AAF3")
+    s.title(
+        f"rx_tia_aaf_P34d_W{W_P}_ng{NG_INV}_fp{_fp/1e6:.1f}M_AAF{AAF_POLES}"
+    )
     ports = ["inp", "inn", "outp", "outn", "vdd", "vss", "gain0", "gain1"]
     for p in ports:
         s.iopin(
@@ -197,11 +253,10 @@ def build() -> None:
     write_sym(os.path.join(HERE, "rx_tia_aaf.sym"), "rx_tia_aaf", ports)
     print(f"wrote {path}")
 
-    # Mixer-compatible fixed-Rf leaf (max gain / 0 dB bank)
     core_nl = os.path.join(HERE, "netlists", "rx_tia_core.inc")
     open(core_nl, "w").write(
         "\n".join([
-            "// rx_tia_core P3.4 — fixed Rf=2000 inverter TIA (0 dB bank)",
+            f"// rx_tia_core P3.4d — fixed Rf={RF0} Cf={CF0} (0 dB bank)",
             "subckt rx_tia_core (inp inn outp outn vdd vss)",
             f"  mp_p (outp inp vdd vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={NG_INV}",
             f"  mn_p (outp inp vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={NG_INV}",

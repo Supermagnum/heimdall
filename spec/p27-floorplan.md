@@ -503,3 +503,8 @@ Dout≈449 µm, bbox **0.201 mm²**, SRF≈1.92 GHz, Q@435≈4.9. Keep-out
 L2n0 keep-out does not fit the working die without RX compaction, a
 shared keep-out, or moving peaking off-chip / active. Detail:
 `analog/rx/sch/out/summary_p34c_peak_ind.txt`.
+
+**P3.4d NF/AA (2026-12-16) [SCH+HAND]:** no LNA peaking coil. BB caps
+MOS ≈ **0.056 mm²** (TIA Cf + 2-pole AAF). Die total stays **6.2367**,
+margin ≈ **7.7 %**. Series R–L ≤25 nH would add ≈0.06–0.10 mm² bbox and
+only ≈0.6 dB UHF Av — not used. Detail: `summary_p34d_nf_aa.txt`.

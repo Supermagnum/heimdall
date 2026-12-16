@@ -1,6 +1,9 @@
-# RX-chain topology memo (P3.0 … / P3.3 … / P3.4)
+# RX-chain topology memo (P3.0 … / P3.3 … / P3.4d)
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3b–P3.3f recorded.**
+**P3.4–P3.4c recorded.** **P3.4d [SCH+HAND+MODEL]** (ask before commit):
+AA split PASS; UHF tt chip NF **3.19** ≤ 4; worst corner **4.52**
+(ss/85) MISS; no peaking coil (≤25 nH adds only ≈0.6 dB Av).
 **P3.4 decisions (owner 2026-12-16):**
 - **CT Σ-Δ:** CIFB 3rd order, 1-bit, **RZ DAC**, fs = 32/36 MHz
   (transistor leaf started: `rx_ctsd`).
@@ -150,14 +153,17 @@ RF pads (S / SW) ──► LNA ──► mixer ──► TIA/AAF ──► Σ-Δ
 
 **Proposal: A.** Off-chip match already required per band on the module/LinHT.
 
-**P3.4b / P3.4c [SCH/HAND/MODEL]:** cascode load **200 Ω + PDK octagon
-68 nH** lumped peaking (N=11, Dout≈449 µm, SRF≈1.92 GHz, Q@435≈4.9;
-L2n0-scaled Cox). UHF Av **13.4** dB / NF **1.78**; Friis (TIA-core)
-VHF **1.68** / UHF **3.06** tt, corners UHF **3.68**; Id **3.47** mA.
-VHF board match retuned ≥ 9 % windows PASS; UHF window ≥ 45 MHz PASS.
-AAF-in Friis ≤ 4 needs R≲250 Ω (C tot ≈ 4.8 nF / MIM ≈ 3.2 mm²) — not
-practical; AAF left at **50 kΩ/4 pF**. Die + 0.25 mm L2n0 keep-out
-margin MISS (`summary_p34b_uhf_nf.txt`, `summary_p34c_peak_ind.txt`).
+**P3.4b / P3.4c [SCH/HAND/MODEL]:** 68 nH on-chip peaking **rejected**
+(die margin ≈ −0.5 %). LNA stays **R=280 Ω** resistive; VHF board match
+retuned ≥ 9 % PASS (`summary_p34c_peak_ind.txt`).
+
+**P3.4d [SCH+HAND+MODEL]** (`summary_p34d_nf_aa.txt`): no peaking coil.
+LNA UHF Av **9.89** / NF **1.99**; TIA W=80u/40u ng=8, Rf0=**4 kΩ**,
+Cf fp≈**1.5 MHz**; AAF shrunk to **2×2 kΩ/99.5 pF**; AA+STF **67/138** dB
+PASS; NF_rest_core **7.70** dB; Friis VHF **1.55** / UHF **3.19** tt PASS;
+worst UHF **4.52** (ss/85) MISS by 0.52 dB. Series R–L ≤25 nH adds only
+≈0.6 dB UHF Av — not enough for that corner. R1 headroom PASS; RX
+analogue ≈ **10.5** mA ≤ 13.5; die margin ≈ **7.7 %** (no coil).
 
 ### 3.2 Mixers
 
@@ -173,14 +179,12 @@ Phase 3 still sets the mixer’s own HR3 vs board split (open item in
 
 ### 3.3 TIA / anti-alias
 
-**P3.4 (accepted path) [SCH]:** pseudo-diff **inverter TIA** with
-**switched Rf/Cf** PGA (0/−6/−12/−24, τ constant; Rf finite-gain
-calibrated) + 3× real-pole **passive RC** AAF at **50 kΩ / 4 pF**
-(was 200 kΩ/1 pF; same fc≈0.8 MHz/pole). Cap total 24 pF
-(MIM ≈ 0.016 mm² @ 1.5 fF/µm²). Id I+Q ≤ 2.88 mA; AA @8/32 MHz
-49/85 dB; PGA ±1.5 PASS (`summary_p34_tia_aaf.txt`,
-`summary_p34_aaf_scale.txt`). 100 kΩ/2 pF also AA PASS but noisier.
-FD-cascode VG set aside (loop latch across Rf in SCH).
+**P3.4d path [SCH+MODEL]** (`summary_p34d_nf_aa.txt`): pseudo-diff
+**inverter TIA** (W=80/40 ng=8, Rf banks 4k/2k/1k/380, Cf for fp≈1.5 MHz)
++ **2-pole** passive AAF at **2 kΩ / 99.5 pF** (was 3×50 kΩ/4 pF).
+Main AA in TIA Cf; STF [MODEL] −12/−48 dB fills to ≥40/70 PASS
+(total 67/138 dB). Id I+Q tt **2.82** mA (ff max 5.76); PGA ±1.5 PASS.
+BB MOS caps ≈ 0.056 mm². FD-cascode VG still set aside.
 
 | Option | Idea | AA / noise `[HAND]` | I (mA) | Area (mm²) | Note |
 |---|---|---|---:|---:|---|
@@ -252,11 +256,9 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c … P3.4c peaking inductor + match~~ (`summary_p34b_uhf_nf.txt`,
-   `summary_p34c_peak_ind.txt`): PDK 68 nH peaking + R=200; TIA-core
-   Friis ≤ 4 PASS; VHF ≥ 9 % windows PASS after retune; AAF-in Friis
-   and die+keep-out **MISS** — owner decisions open. **Next:** CT Σ-Δ
-   leaf sizing.
+3. ~~P3.2c … P3.4d NF/AA split~~ (`summary_p34d_nf_aa.txt`): AAF shrunk,
+   TIA Cf+STF AA PASS, UHF tt NF PASS, worst corner **4.52** open.
+   **Next:** CT Σ-Δ leaf sizing; owner call on corner NF.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

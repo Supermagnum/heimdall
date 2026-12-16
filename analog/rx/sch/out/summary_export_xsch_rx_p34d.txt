@@ -1,0 +1,22 @@
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -c export DISPLAY=:99; if ! pgrep -x Xvfb >/dev/null 2>&1; then Xvfb :99 -screen 0 1024x768x24 >/tmp/xvfb.log 2>&1 & sleep 1; fi; source /foss/tools/sak/iic-pdk-script.sh ihp-sg13g2 >/dev/null; cd /foss/designs/analog/rx/sch; python3 -u build_lna.py; python3 -u build_tia_aaf.py; python3 -u export_xschem.py'
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+# P3.1 xschem SVG/PDF export
+
+| sch | svg | pdf | rc |
+|---|---|---|---|
+| rx_ctsd.sch | yes | yes | net=10 print=0 |
+| rx_lna.sch | yes | yes | net=10 print=0 |
+| rx_mixer_uhf.sch | yes | yes | net=10 print=0 |
+| rx_mixer_vhf.sch | yes | yes | net=10 print=0 |
+| rx_tia_aaf.sch | yes | yes | net=10 print=0 |
+| rx_tia_core.sch | yes | yes | net=10 print=0 |
+
+Export gate: PASS

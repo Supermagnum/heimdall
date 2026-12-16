@@ -1,12 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29** / **P3.4–P3.4c** recorded. **P3.4c [SCH/HAND]:**
-PDK octagon peaking **68 nH** (SRF 1.92 GHz) + R=200 Ω; TIA-core Friis
-UHF **3.06** tt / **3.68** corners; VHF match retune ≥ 9 % PASS; AAF-in
-Friis still needs R≲0.25 kΩ (cap area fail); die + L2n0 keep-out margin
-**MISS**. **Next:** CT Σ-Δ leaf sizing; owner call on peaking/AAF/die.
-D1–D31 in `decisions.md`.
+**P3.3f** / **D29** / **P3.4–P3.4d** recorded. **P3.4d [SCH+HAND+MODEL]:**
+peaking rejected; TIA Cf + 2-pole low-R AAF + STF AA **PASS**; Friis UHF
+tt **3.19** PASS / worst **4.52** (ss/85) MISS; no ≤25 nH coil (Av help
+too small); RX ≈ 10.5 mA; die margin ≈ 7.7 %. **Next:** CT Σ-Δ leaf
+sizing; owner call on UHF corner NF. D1–D31 in `decisions.md`.
 
 ---
 

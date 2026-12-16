@@ -1,5 +1,5 @@
-// rx_lna P3.4c — peaking rejected; keep in sync with build_lna.py
-// Rload=280 (resistive cascode, no on-chip Lpeak)
+// rx_lna P3.4d — keep in sync with build_lna.py
+// Rload=280 (resistive; no Lpeak)
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w=5u l=0.13u ng=1
   r_iref_tie (iref vbias) resistor r=1

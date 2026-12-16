@@ -1,0 +1,165 @@
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -c source /foss/tools/sak/iic-pdk-script.sh ihp-sg13g2 >/dev/null; cd /foss/designs/analog/rx/sch; python3 -u run_p34d_nf_aa.py'
+# P3.4d NF by gain/noise split + AA (TIA Cf + STF) [SCH+HAND+MODEL]
+
+Main AA pole in TIA Cf; AAF shrunk to low-R 2-pole; inverter W=80u/40u ng=8; Rf0=4000; STF from P3.4 CIFB-3 MODEL. Noise referred at 0.5 MHz (above 1/f).
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+## Build / cap area [HAND]
+
+TIA fp≈1.50 MHz Cf0=26.53p; AAF 2×2000/99.47p. MOS: TIA-active≈0.0066 + AAF≈0.0497 mm² (all Cf banks≈0.1162); MIM alt TIA≈0.0354 AAF≈0.2653.
+
+## TIA Id corners (one path ×2 = I+Q) [SCH]
+
+| Corner | T | VDD | Id_1 mA | CM | latch | Id_IQ |
+|---|---:|---:|---:|---:|---|---:|
+| tt | 27 | 1.20 | 1.412 | 0.495 | ok | 2.824 |
+| tt | -40 | 1.20 | 1.394 | 0.502 | ok | 2.787 |
+| tt | 85 | 1.20 | 1.458 | 0.494 | ok | 2.915 |
+| ss | 27 | 1.08 | 0.579 | 0.450 | ok | 1.158 |
+| ss | -40 | 1.08 | 0.486 | 0.459 | ok | 0.971 |
+| ss | 85 | 1.08 | 0.674 | 0.446 | ok | 1.348 |
+| ff | 27 | 1.32 | 2.698 | 0.539 | ok | 5.397 |
+| ff | -40 | 1.32 | 2.877 | 0.542 | ok | 5.755 |
+| ff | 85 | 1.32 | 2.612 | 0.544 | ok | 5.225 |
+
+Max Id I+Q 5.755 mA (tt 2.824).
+
+## AA: TIA Zt + STF [SCH+MODEL]
+
+|Zt| @ 50 kHz = 3740.1 Ω (71.5 dBΩ); @ 0.5 MHz = 1775.8 Ω (in-band droop 6.5 dB).
+
+| f | AA_tia vs 50 kHz | STF | total | need |
+|---:|---:|---:|---:|---:|
+| 8 | 55.4 | 12.0 | 67.4 | ≥40 PASS |
+| 9 | 58.3 | 12.0 | 70.3 | ≥40 PASS |
+| 32 | 90.3 | 47.9 | 138.2 | ≥70 PASS |
+| 36 | 93.2 | 47.9 | 141.1 | ≥70 PASS |
+
+AA gate ≥40/70 with STF: PASS (also AA vs 0.5 MHz @8/32 = 48.9/83.9 dB).
+
+## PGA steps @ 50 kHz (Zt) [SCH]
+
+| code | |Zt| dBΩ | Δ vs 0 | target | |err| |
+|---:|---:|---:|---:|---:|
+| 0 | 71.5 | 0.0 | 0 | 0.0 |
+| 6 | 65.3 | -6.2 | -6 | 0.2 |
+| 12 | 58.8 | -12.6 | -12 | 0.6 |
+| 24 | 48.8 | -22.7 | -24 | 1.3 |
+
+PGA ±1.5 dB: PASS
+
+## TIA / chain noise @ 0.5 MHz tt/27 [SCH]
+
+Core |Zt|=3581.6 Ω; inoise≈3.38 pA/√Hz; spot NF≈1.40 dB; NF_rest_core≈7.70 dB
+Chain |Zt|=1775.8 Ω; inoise≈4.89 pA/√Hz; spot NF≈4.59 dB; NF_rest (chain@0.5M)≈11.27 dB
+Friis uses NF_rest_core: AAF is after TIA with low R; chain@0.5 MHz Zt is already on the AAF slope (referral artifact).
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+## LNA + Friis chip NF tt/27 (no coil, NF_rest_core) [SCH+HAND]
+
+| Band | Id | Av | NF_lna | NF_rest | chipNF | ≤4? |
+|---|---:|---:|---:|---:|---:|---|
+| vhf | 3.360 | 18.78 | 1.35 | 7.70 | 1.55 | PASS |
+| uhf | 3.360 | 9.89 | 1.99 | 7.70 | 3.19 | PASS |
+
+## Small coil sweep (ideal L||R) [SCH+HAND]
+
+| Lpeak | UHF Av | UHF NF | chipNF | area mm² | ≤4? |
+|---:|---:|---:|---:|---:|---|
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 0 | 9.89 | 1.99 | 3.19 | 0.000 | PASS |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 15 | 10.23 | 1.98 | 3.10 | 0.065 | PASS |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 22 | 10.43 | 1.97 | 3.04 | 0.086 | PASS |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+| 25 | 10.53 | 1.96 | 3.02 | 0.095 | PASS |
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+
+Selected Lpeak=0 nH (VHF chipNF=1.55, UHF=3.19).
+
+## Chip NF corners (selected coil + NF_rest_core) [SCH+HAND]
+
+Note: NF_rest held at tt TIA-core value (full TIA corner noise = Found, not done).
+
+| Corner | T | VDD | Band | Av | NF_lna | chipNF |
+|---|---:|---:|---|---:|---:|---:|
+| tt | 27 | 1.20 | vhf | 18.78 | 1.35 | 1.55 |
+| tt | 27 | 1.20 | uhf | 9.89 | 1.99 | 3.19 |
+| tt | -40 | 1.20 | vhf | 19.51 | 0.22 | 0.44 |
+| tt | -40 | 1.20 | uhf | 10.42 | 0.80 | 2.16 |
+| tt | 85 | 1.20 | vhf | 17.85 | 2.16 | 2.36 |
+| tt | 85 | 1.20 | uhf | 9.19 | 2.93 | 4.07 |
+| ss | 27 | 1.08 | vhf | 17.26 | 1.42 | 1.70 |
+| ss | 27 | 1.08 | uhf | 8.90 | 2.23 | 3.62 |
+| ss | -40 | 1.08 | vhf | 17.93 | 0.29 | 0.60 |
+| ss | -40 | 1.08 | uhf | 9.40 | 1.02 | 2.61 |
+| ss | 85 | 1.08 | vhf | 16.32 | 2.24 | 2.53 |
+| ss | 85 | 1.08 | uhf | 8.16 | 3.20 | 4.52 |
+| ff | 27 | 1.32 | vhf | 19.72 | 1.31 | 1.47 |
+| ff | 27 | 1.32 | uhf | 10.44 | 1.85 | 2.95 |
+| ff | -40 | 1.32 | vhf | 20.46 | 0.18 | 0.36 |
+| ff | -40 | 1.32 | uhf | 10.98 | 0.66 | 1.91 |
+| ff | 85 | 1.32 | vhf | 18.83 | 2.11 | 2.28 |
+| ff | 85 | 1.32 | uhf | 9.77 | 2.77 | 3.81 |
+
+Worst UHF chipNF ≈ 4.52 dB vs ≤ 4.0 → MISS.
+
+## R1 own-TX blocker headroom [HAND+SCH]
+
+| Band | R1 dBm | V_tia pp | vs FS 1 Vpp | headroom dB |
+|---|---:|---:|---|---:|
+| vhf | -43 | 311.2 mV | OK | 10.1 |
+| uhf | -36 | 250.4 mV | OK | 12.0 |
+
+R1 at TIA/ADC-in proxy: PASS (ADC FS = 1.0 Vpp HAND).
+
+## RX analogue current vs D26 [SCH+HAND]
+
+| Block | I mA | Tag |
+|---|---:|---|
+| LNA | 3.47 | SCH prior / this LNA |
+| TIA I+Q (tt) | 2.82 | SCH |
+| Mixer LO drivers | 1.20 | SCH P3.3d |
+| ADC I+Q (nom) | 3.00 | HAND 2–4 mid |
+| **Sum** | **10.49** | vs ≤ 13.5 |
+
+D26 ≤ 13.5 mA: PASS (ADC at 4 mA → 11.49 mA).
+
+## Die / RX area note [HAND]
+
+BB caps MOS ≈ 0.0564 mm² (TIA Cf 0.0066 + AAF 0.0497). P3.0b die 6.2367 + coil 0.000 → **6.237 mm²**, margin ≈ 7.7% vs 2.6×2.6 (PASS ≥5%). RX D27 ≤ 0.90 mm² unchanged pending layout.
+
+## Small coil [HAND]
+
+No peaking coil — UHF met with TIA gain/noise split alone.
+
+## Gate [SCH+HAND+MODEL]
+
+| Check | Target | Result |
+|---|---|---|
+| AA total @8/32 | ≥40/70 | 67.4/138.2 → PASS |
+| Chip NF VHF/UHF tt | ≤4 | 1.55/3.19 → PASS |
+| Chip NF UHF worst corner | ≤4 | 4.52 → MISS |
+| Lpeak | ≤25 nH / ≤0.06 mm² | 0 nH / 0.000 mm² |
+| TIA Id I+Q tt | spare under D26 | 2.82 |
+| RX analogue | ≤13.5 | 10.49 → PASS |
+| R1 headroom | < FS | PASS |
+| PGA | ±1.5 dB | PASS |
+| AAF | shrunk 2-pole low-R | 2×2000/99.47p |
+| Die margin | ≥5% | 7.7% → PASS |
+
