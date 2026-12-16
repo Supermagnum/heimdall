@@ -1,5 +1,5 @@
-// rx_lna P3.4b — keep in sync with build_lna.py / rx_lna.sch
-// Rload=240 + Lpeak=68n
+// rx_lna P3.4c — peaking rejected; keep in sync with build_lna.py
+// Rload=280 (resistive cascode, no on-chip Lpeak)
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w=5u l=0.13u ng=1
   r_iref_tie (iref vbias) resistor r=1
@@ -9,8 +9,7 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   ls (src 0) inductor l=8.2n
   cex (gate src) capacitor c=3.3p
   cg (rf_in gate) capacitor c=20p
-  rload (vr_ana2 n_ld) resistor r=240
-  lpeak (n_ld drain) inductor l=68n
+  rload (vr_ana2 drain) resistor r=280
   cout (drain att_in) capacitor c=20p
   rbleed (att_in 0) resistor r=20k
   rs6 (att_in n6) resistor r=820

@@ -1,0 +1,70 @@
+# P3.4c PDK peaking inductor + AAF chain NF + VHF match [SCH/HAND/MODEL]
+
+Cox for spiral Cp scaled from L2n0 EM lumped (~0.0005 fF/µm²). Wheeler
+octagon K1/K2 from IHP pclab. NF_rest TIA-core = 10.85 dB unless noted.
+
+## Ideal / PDK 68 nH [HAND/MODEL]
+
+| Item | Value |
+|---|---|
+| Ideal 68 nH (P3.4b) | no PDK model; Q/SRF unknown |
+| PDK octagon N=11 w/s=5/3 µm Dout | 449 µm |
+| L / Rs / Cp | 68.0 nH / 37.7 Ω / 101 fF |
+| SRF / Q@435 | **1.92 GHz** / 4.9 |
+| Coil bbox | **0.201 mm²** |
+| SRF vs ≫480 MHz | PASS |
+
+## LNA with lumped peaking R=200 Ω tt/27 [SCH]
+
+| Band | Av | NF | chipNF (core rest) | Id |
+|---|---:|---:|---:|---:|
+| vhf | (see Friis) | — | **1.68** | 3.47 |
+| uhf | **13.35** | **1.78** | **3.06** | 3.47 |
+
+UHF corners chipNF (core rest) worst **3.68** dB ≤ 4 → PASS.
+Id ≤ 4.5 mA PASS.
+
+## AAF-in Friis (same LNA) [SCH+HAND]
+
+| AAF R | C tot | MIM mm² | NF_rest | VHF chip | UHF chip |
+|---:|---:|---:|---:|---:|---:|
+| 50k | 24 pF | 0.016 | 30.1 | 11.8 | ~19 |
+| 2k | 600 pF | 0.40 | 17.5 | 2.83 | 6.06 |
+| 1k | 1.2 nF | 0.80 | 15.5 | 2.33 | 4.92 |
+| 0.5k | 2.4 nF | 1.60 | 14.1 | 2.07 | 4.23 |
+| 0.25k | 4.8 nF | 3.20 | 13.3 | 1.94 | **3.88** |
+
+Gate UHF ≤ 4 with AAF: only at R≲0.25 kΩ → cap area **MISS** (left AAF at 50 kΩ/4 pF).
+
+## Board match retune [SCH]
+
+| Centre | need | win | gate |
+|---:|---:|---:|---|
+| 130 | 11.7 | 14.0 | PASS ≥ 9 % |
+| 146 | 13.1 | 15.8 | PASS |
+| 175 | 15.8 | 18.9 | PASS |
+| 435 | 45.0 | 81.0 | PASS ≥ 45 MHz |
+
+## Die re-total §8 [HAND]
+
+| Item | mm² |
+|---|---:|
+| Peaking coil bbox | 0.201 |
+| Keep-out 0.25 mm from L2n0 (extra) | ≈ 0.70 |
+| Charged (coil + ½ keep-out) | ≈ 0.55 |
+| Prior tally | 6.24 |
+| New tally | ≈ 6.79 |
+| Margin vs 2.6×2.6 | **≈ −0.5 %** MISS (≥ 5 %) |
+
+## Gate
+
+| Check | Result |
+|---|---|
+| PDK 68 nH SRF ≫ 480 MHz | PASS (1.92 GHz) |
+| UHF chipNF core tt/corners | 3.06 / 3.68 PASS |
+| UHF chipNF with AAF | MISS at practical C |
+| VHF ≥ 9 % windows | PASS |
+| UHF ≥ 45 MHz | PASS |
+| Die + L2n0 keep-out | MISS |
+
+Left: LNA R=200 + lumped 68 nH; AAF 50 kΩ/4 pF.

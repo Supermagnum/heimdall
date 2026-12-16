@@ -2,6 +2,12 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-16 — LNA peaking coil rejected; NF by gain / noise split (P3.4c)
+- 68 nH PDK octagon (N 11, Dout 449 µm, SRF 1.92 GHz, Q 4.9 at 435 MHz, 0.201 mm²) plus keep-out puts the die at ≈ 6.79 mm² (margin ≈ −0.5 % vs 5 % floor) [HAND / MODEL]: on-chip peaking rejected.
+- With the 50 kΩ / 4 pF AAF in the chain, chip NF ≤ 4 dB needs R ≲ 0.25 kΩ (≈ 3.2 mm² MIM): the gain ahead of the AAF is too low.
+- UHF chip NF to be met by: main AA pole in the TIA feedback with the CT Σ-Δ STF taking the rest (AA margin 9 / 15 dB available), the separate AAF shrunk or removed; and lower TIA input noise / more TIA gain from the spare D26 current (≈ 3 mA), within the own-TX blocker headroom. A small coil (≤ ≈ 25 nH, ≤ ≈ 0.06 mm², away from L2n0) only if needed; larger die is the owner's last resort.
+- VHF board match re-tuned: 130 / 146 / 175 MHz ≥ 9 % and UHF ≥ 45 MHz windows pass [SCH].
+
 ## 2026-12-16 — UHF NF by LNA shunt peaking (P3.4b)
 - LNA load 240 Ω + 68 nH shunt peaking: UHF Av 13.4 dB, chip NF 3.05 dB tt / 3.69 dB worst corner, VHF 1.68 dB [SCH + HAND Friis, AAF excluded]; Id 3.47 mA; IIP3 −15.4 / −10.2 dBm; UHF window 76.5 MHz.
 - Not accepted until: the 68 nH is a real PDK inductor (area, Q, SRF well above 480 MHz) with a die re-total and keep-out from the VCO coil; chip NF includes the AAF; VHF board match re-tuned to ≥ 9 % windows.

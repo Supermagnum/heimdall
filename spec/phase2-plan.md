@@ -1,11 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29 board fallback** recorded. **P3.4 / P3.4b [SCH]:**
-CTSD CIFB-3 + RZ; inverter switched-Rf PGA; AAF 50 kΩ/4 pF; LNA shunt
-peaking **R=240 Ω + 68 nH** → Friis chip NF VHF **1.68** / UHF **3.05**
-(tt; corners UHF worst **3.69** ≤ 4; NF_rest≈10.9 TIA-core). **Next:**
-CT Σ-Δ leaf sizing; AAF-in-path noise still open.
+**P3.3f** / **D29** / **P3.4–P3.4c** recorded. **P3.4c [SCH/HAND]:**
+PDK octagon peaking **68 nH** (SRF 1.92 GHz) + R=200 Ω; TIA-core Friis
+UHF **3.06** tt / **3.68** corners; VHF match retune ≥ 9 % PASS; AAF-in
+Friis still needs R≲0.25 kΩ (cap area fail); die + L2n0 keep-out margin
+**MISS**. **Next:** CT Σ-Δ leaf sizing; owner call on peaking/AAF/die.
 D1–D31 in `decisions.md`.
 
 ---

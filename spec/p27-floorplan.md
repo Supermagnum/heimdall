@@ -492,3 +492,14 @@ on the added sum → **6.2367**. Provisional margin **≈ 7.7 %** is the
 estimate is replaced; **compaction or die change mandatory below 5 %**
 (replaces the old 9.5 % trigger). Do not compact the signed-off synthesizer
 on HAND rows alone.
+
+**P3.4c LNA peaking coil (2026-12-16) [HAND/MODEL]:** PDK octagon
+(Wheeler + L2n0-scaled Cox) for **68 nH** peaking: N=11, w/s=5/3 µm,
+Dout≈449 µm, bbox **0.201 mm²**, SRF≈1.92 GHz, Q@435≈4.9. Keep-out
+**0.25 mm** from L2n0 adds ≈0.70 mm² exclusion; charge coil + ½ keep-out
+≈ **0.55 mm²** → tally **≈ 6.79 mm²**, margin **≈ −0.5 %** vs 2.6×2.6
+(**MISS** ≥ 5 %). Smaller 22 nH coil (0.068 mm²) still leaves margin
+≈ 2.9 % with the same keep-out. **Finding:** on-chip peaking inductor +
+L2n0 keep-out does not fit the working die without RX compaction, a
+shared keep-out, or moving peaking off-chip / active. Detail:
+`analog/rx/sch/out/summary_p34c_peak_ind.txt`.
