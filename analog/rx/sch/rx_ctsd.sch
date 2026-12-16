@@ -41,7 +41,7 @@ C {devices/lab_pin.sym} 220 30 0 0 {name=p4 sig_type=std_logic lab=n1n}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=mtail
 w=20u
 l=1.0u
-ng=2
+ng=8
 m=1
 model=sg13_lv_nmos
 spiceprefix=X

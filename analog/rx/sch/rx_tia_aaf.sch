@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_tia_aaf_P37e_W40u_ng6_ng21_starved3_I600u_fp0.6M_AAF2}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_tia_aaf_P37f_W40u_ng32_ng22_fdmiller_I400u_fp0.8M_AAF2}
 C {devices/iopin.sym} -200 -40 0 0 {name=inp lab=inp}
 C {devices/iopin.sym} -200 -80 0 0 {name=inn lab=inn}
 C {devices/iopin.sym} 1200 -120 0 0 {name=outp lab=outp}
@@ -26,7 +26,7 @@ C {devices/lab_pin.sym} 0 -30 0 0 {name=p1 sig_type=std_logic lab=outp}
 N 0 30 0 30 {lab=inp}
 C {devices/lab_pin.sym} 0 30 0 0 {name=p2 sig_type=std_logic lab=inp}
 C {devices/capa.sym} 220 0 0 0 {name=cfp
-value=66.31p
+value=49.74p
 m=1
 footprint=1206
 device=capacitor
@@ -39,7 +39,7 @@ C {devices/lab_pin.sym} 220 30 0 0 {name=p4 sig_type=std_logic lab=inp}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=mn_p
 w=20u
 l=0.5u
-ng=6
+ng=32
 m=1
 model=sg13_lv_nmos
 spiceprefix=X
@@ -55,7 +55,7 @@ C {devices/lab_pin.sym} 460 0 0 0 {name=p8 sig_type=std_logic lab=vss}
 C {sg13g2_pr/sg13_lv_pmos.sym} 660 0 0 0 {name=mp_p
 w=40u
 l=0.5u
-ng=6
+ng=32
 m=1
 model=sg13_lv_pmos
 spiceprefix=X

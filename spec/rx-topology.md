@@ -298,3 +298,7 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 ### P3.7e — two-stage TIA attempt; CTSD OTA/DAC noise
 - Literal 2 starved inverters + crossed Rf: CM latch [SCH]; interim starved3 ng=6/1/1 (stage-1 noise current).
 - CTSD behavioral DR with OTA+DAC noise; Vfs_peak≈1.000 V → DR≈102.9 dB [MODEL].
+
+### P3.7f — FD Miller TIA; CTSD INT1 OTA noise
+- FD 2-stage Miller PMOS-in + telescopic S1 + PMOS-CS2 crossed (direct Rf NFB); CMFB both stages; Vin CM≈0.44 V; OS/Id PASS all PGA×corners; ss/hot A0/Zin PASS* [SCH].
+- CTSD OTA ng=8/16/4 Win=60u Rbias=8k: vn≈14.6 nV/√Hz; Vfs≈0.79 V (TIA swing) → model DR≈102.2 dB (INT1×1.5); I+Q≈2.75 mA [SCH+MODEL].

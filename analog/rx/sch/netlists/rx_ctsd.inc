@@ -35,20 +35,20 @@ subckt sg13g2_dfrbp_1 (Q Q_N CLK D RESET_B VDD VSS)
   XP15 (net1 net5 VDD VDD) sg13_lv_pmos w=1.12u l=130.00n ng=1
 ends
 
-// rx_ctsd_ota — FD cascode integrator amp (P3.5)
+// rx_ctsd_ota — FD cascode (ng_t/in/ld=8/16/4 Rbias=8k)
 subckt rx_ctsd_ota (inp inn outp outn vdd vss)
   rcmh (vdd vcm) resistor r=20k
   rcml (vcm vss) resistor r=20k
   mref (nbias nbias vss vss) sg13_lv_nmos w=4u l=1.0u ng=1
-  rbias (vdd nbias) resistor r=20k
-  mtail (tail nbias vss vss) sg13_lv_nmos w=20u l=1.0u ng=2
-  minp (xip inp tail vss) sg13_lv_nmos w=40u l=1.0u ng=4
-  minn (xin inn tail vss) sg13_lv_nmos w=40u l=1.0u ng=4
+  rbias (vdd nbias) resistor r=8k
+  mtail (tail nbias vss vss) sg13_lv_nmos w=20u l=1.0u ng=8
+  minp (xip inp tail vss) sg13_lv_nmos w=60u l=1.0u ng=16
+  minn (xin inn tail vss) sg13_lv_nmos w=60u l=1.0u ng=16
   rnd1 (vdd vncas) resistor r=10k
   mnd1 (n1 n1 vss vss) sg13_lv_nmos w=4u l=1.0u ng=1
   mnd2 (vncas vncas n1 vss) sg13_lv_nmos w=4u l=1.0u ng=1
-  mcn_p (outp vncas xip vss) sg13_lv_nmos w=40u l=1.0u ng=4
-  mcn_n (outn vncas xin vss) sg13_lv_nmos w=40u l=1.0u ng=4
+  mcn_p (outp vncas xip vss) sg13_lv_nmos w=60u l=1.0u ng=16
+  mcn_n (outn vncas xin vss) sg13_lv_nmos w=60u l=1.0u ng=16
   mlp (outp vcmfb vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
   mln (outn vcmfb vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
   rcm1 (outp vsense) resistor r=100k

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""P3.7e — TIA (current-starved 2-stage Miller) + low-R AAF.
+"""P3.7f — TIA + low-R AAF builder.
 
-P3.7e vs P3.7d:
-  - Two starved inverter stages (non-inverting) + crossed Rf/Cf for NFB.
-  - Stage-1 carries noise current (≈0.5–0.8 mA/side); stage-2 small.
-  - Target A0 ≳ 100–300, |Zin| ≲ 40 Ω, OS ≲ 10 %, TIA+AAF ≤ 3 mA.
+Topologies via TIA_TOPO:
+  fdmiller — FD 2-stage Miller OTA, PMOS input, telescopic S1, PMOS-CS2
+             crossed so inp→outp inverts; direct Rf/Cf; CMFB on both stages.
+  starved / starved3 / twostage / cascode — prior P3.6–P3.7e (kept for compare).
+
+Target: A0 ≳ 100–300, |Zin| ≲ 40 Ω, OS ≲ 10 %, TIA+AAF ≤ 3 mA; Vin CM ≈ 0.44 V.
 
 Env:
-  TIA_TOPO (starved|starved3|twostage|cascode), TIA_IBIAS_UA, TIA_NG2,
-  TIA_CM_F, TIA_NG / TIA_WP / TIA_WN / TIA_L,
+  TIA_TOPO, TIA_IBIAS_UA, TIA_NG2, TIA_CM_F, TIA_RM_OHM,
+  TIA_NG / TIA_WP / TIA_WN / TIA_L / TIA_L2,
   TIA_RF0/6/12/24, TIA_FP_MHZ, AAF_POLES, AAF_R_OHM, TIA_CAC_F.
 
 Run: python3 -u build_tia_aaf.py
@@ -26,20 +28,22 @@ from xsch_lib import Sch, write_sym  # noqa: E402
 L = "0.13u"
 L_INV = os.environ.get("TIA_L", "0.5u")
 L_CS = os.environ.get("TIA_LCS", "1.0u")
+L2 = os.environ.get("TIA_L2", "0.5u")
 W_P = os.environ.get("TIA_WP", "40u")
 W_N = os.environ.get("TIA_WN", "20u")
 NG_INV = int(os.environ.get("TIA_NG", "6"))  # stage-1 (noise)
 NG2 = int(os.environ.get("TIA_NG2", "1"))  # stage-2 small
-# starved = 2-stage P3.7e; starved3 = prior 3-stage
-TOPO = os.environ.get("TIA_TOPO", "starved").strip().lower()
+# fdmiller = P3.7f FD Miller; starved* = P3.7e interim
+TOPO = os.environ.get("TIA_TOPO", "fdmiller").strip().lower()
+FDMILLER = TOPO in ("fdmiller", "fd", "miller")
 TWOSTAGE = TOPO in ("twostage", "starved", "starved3")
 STARVED = TOPO in ("starved", "starved3")
 STARVED2 = TOPO == "starved"
 STARVED3 = TOPO == "starved3"
 CASCODE = TOPO == "cascode"
-IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "600"))
-CM_F = float(os.environ.get("TIA_CM_F", "5e-12"))
-RM_OHM = float(os.environ.get("TIA_RM_OHM", "0"))
+IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "1000" if FDMILLER else "600"))
+CM_F = float(os.environ.get("TIA_CM_F", "25e-12" if FDMILLER else "5e-12"))
+RM_OHM = float(os.environ.get("TIA_RM_OHM", "500" if FDMILLER else "0"))
 # P3.7: Rf0 stays 4 kΩ — raise did not scale Av (mixer η limits); Rpath bisect no-op
 RF0 = os.environ.get("TIA_RF0", "4000")
 RF6 = os.environ.get("TIA_RF6", "2000")
@@ -79,25 +83,27 @@ def _cm_s() -> str:
 
 
 def _refresh() -> None:
-    global W_P, W_N, NG_INV, NG2, L_INV, L_CS, CASCODE, TWOSTAGE, STARVED
-    global STARVED2, STARVED3, TOPO
+    global W_P, W_N, NG_INV, NG2, L_INV, L_CS, L2, CASCODE, TWOSTAGE, STARVED
+    global STARVED2, STARVED3, FDMILLER, TOPO
     global RF0, RF6, RF12, RF24, IBIAS_UA, CM_F, RM_OHM
     global _fp, _tau, CF0, CF6, CF12, CF24, AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
+    TOPO = os.environ.get("TIA_TOPO", "fdmiller").strip().lower()
+    FDMILLER = TOPO in ("fdmiller", "fd", "miller")
     W_P = os.environ.get("TIA_WP", "40u")
     W_N = os.environ.get("TIA_WN", "20u")
-    L_INV = os.environ.get("TIA_L", "0.5u")
+    L_INV = os.environ.get("TIA_L", "1.0u" if FDMILLER else "0.5u")
     L_CS = os.environ.get("TIA_LCS", "1.0u")
-    NG_INV = int(os.environ.get("TIA_NG", "6"))
-    NG2 = int(os.environ.get("TIA_NG2", "1"))
-    TOPO = os.environ.get("TIA_TOPO", "starved").strip().lower()
+    L2 = os.environ.get("TIA_L2", "0.5u")
+    NG_INV = int(os.environ.get("TIA_NG", "20" if FDMILLER else "6"))
+    NG2 = int(os.environ.get("TIA_NG2", "10" if FDMILLER else "1"))
     TWOSTAGE = TOPO in ("twostage", "starved", "starved3")
     STARVED = TOPO in ("starved", "starved3")
     STARVED2 = TOPO == "starved"
     STARVED3 = TOPO == "starved3"
     CASCODE = TOPO == "cascode"
-    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "600"))
-    CM_F = float(os.environ.get("TIA_CM_F", "5e-12"))
-    RM_OHM = float(os.environ.get("TIA_RM_OHM", "0"))
+    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "1000" if FDMILLER else "600"))
+    CM_F = float(os.environ.get("TIA_CM_F", "25e-12" if FDMILLER else "5e-12"))
+    RM_OHM = float(os.environ.get("TIA_RM_OHM", "500" if FDMILLER else "0"))
     RF0 = os.environ.get("TIA_RF0", "4000")
     RF6 = os.environ.get("TIA_RF6", "2000")
     RF12 = os.environ.get("TIA_RF12", "1000")
@@ -115,6 +121,71 @@ def _refresh() -> None:
     _aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
     R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
     C_P = f"{_aaf_c_f * 1e12:.4g}p"
+
+
+def _fd_miller_core() -> list[str]:
+    """FD 2-stage Miller: PMOS pair + telescopic NMOS cascode, PMOS-CS2 crossed.
+
+    Stage2 gates crossed vs stage1 drains so inp→outp is inverting → direct Rf = NFB.
+    CMFB on both stages; Vcmref ≈ 0.44 V (34k/20k). Noise current in input pair.
+    """
+    cms = _cm_s()
+    i_a = max(IBIAS_UA, 50.0) * 1e-6
+    r_ohm = 0.75 / i_a
+    rs = f"{r_ohm / 1e3:.4g}k" if r_ohm >= 1e3 else f"{r_ohm:.4g}"
+    rms = (
+        f"{RM_OHM/1e3:.4g}k"
+        if RM_OHM >= 1e3
+        else (f"{RM_OHM:.4g}" if RM_OHM > 0 else "1")
+    )
+    ng1, ng2 = max(NG_INV, 1), max(NG2, 1)
+    return [
+        f"  // FD Miller PMOS-in telescopic + PMOS-CS2 crossed; I≈{IBIAS_UA:.0f} µA",
+        f"  rref (vdd nref) resistor r={rs}",
+        f"  mref_n (nref nref vss vss) sg13_lv_nmos w={W_N} l={L_CS} ng={ng1}",
+        f"  mcopy_n (nbias_p nref vss vss) sg13_lv_nmos w={W_N} l={L_CS} ng={ng1}",
+        f"  mref_p (nbias_p nbias_p vdd vdd) sg13_lv_pmos w={W_P} l={L_CS} ng={ng1}",
+        f"  mptail (ptail nbias_p vdd vdd) sg13_lv_pmos w={W_P} l={L_CS} ng={ng1}",
+        f"  mp_p (d1 inp ptail vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={ng1}",
+        f"  mp_n (d2 inn ptail vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={ng1}",
+        f"  mnc_p (d1 ncas s1p vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
+        f"  mnc_n (d2 ncas s1n vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
+        f"  mn_l1 (s1p vcmfb1 vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
+        f"  mn_l2 (s1n vcmfb1 vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
+        "  rcas_h (vdd ncas) resistor r=30k",
+        "  rcas_l (ncas vss) resistor r=40k",
+        # Stage2 PMOS CS crossed + NMOS CMFB loads (size ng2 for ff Id budget)
+        f"  mp2_p (outp d2 vdd vdd) sg13_lv_pmos w={W_P} l={L2} ng={ng2}",
+        f"  mp2_n (outn d1 vdd vdd) sg13_lv_pmos w={W_P} l={L2} ng={ng2}",
+        f"  mn2_p (outp vcmfb2 vss vss) sg13_lv_nmos w={W_N} l={L2} ng={ng2}",
+        f"  mn2_n (outn vcmfb2 vss vss) sg13_lv_nmos w={W_N} l={L2} ng={ng2}",
+        f"  rm_p (outp cmn_p) resistor r={rms}",
+        f"  cm_p (cmn_p d2) capacitor c={cms}",
+        f"  rm_n (outn cmn_n) resistor r={rms}",
+        f"  cm_n (cmn_n d1) capacitor c={cms}",
+        "  rs1_p (d1 cms1) resistor r=40k",
+        "  rs1_n (d2 cms1) resistor r=40k",
+        "  rs2_p (outp cms2) resistor r=40k",
+        "  rs2_n (outn cms2) resistor r=40k",
+        "  rdiv_h (vdd vcmref) resistor r=34k",
+        "  rdiv_l (vcmref vss) resistor r=20k",
+        "  mref_c (nbias_c nbias_c vss vss) sg13_lv_nmos w=4u l=1.0u ng=1",
+        "  rbias_c (vdd nbias_c) resistor r=60k",
+        "  mct1 (ct1 nbias_c vss vss) sg13_lv_nmos w=4u l=0.5u ng=1",
+        "  me1p (n1p cms1 ct1 vss) sg13_lv_nmos w=4u l=0.5u ng=1",
+        "  me1n (n1n vcmref ct1 vss) sg13_lv_nmos w=4u l=0.5u ng=1",
+        "  mp1d (n1p n1p vdd vdd) sg13_lv_pmos w=4u l=0.5u ng=1",
+        "  mp1m (n1n n1p vdd vdd) sg13_lv_pmos w=4u l=0.5u ng=1",
+        "  rcm1 (n1n vcmfb1) resistor r=1k",
+        "  cc1 (vcmfb1 vss) capacitor c=2p",
+        "  mct2 (ct2 nbias_c vss vss) sg13_lv_nmos w=4u l=0.5u ng=1",
+        "  me2p (n2p cms2 ct2 vss) sg13_lv_nmos w=4u l=0.5u ng=1",
+        "  me2n (n2n vcmref ct2 vss) sg13_lv_nmos w=4u l=0.5u ng=1",
+        "  mp2d (n2p n2p vdd vdd) sg13_lv_pmos w=4u l=0.5u ng=1",
+        "  mp2m (n2n n2p vdd vdd) sg13_lv_pmos w=4u l=0.5u ng=1",
+        "  rcm2 (n2n vcmfb2) resistor r=1k",
+        "  cc2 (vcmfb2 vss) capacitor c=2p",
+    ]
 
 
 def _tg(prefix: str, a: str, b: str, en: str, enb: str, fat: bool = False) -> list[str]:
@@ -230,36 +301,45 @@ def _inv_amp(side: str, out: str, inp: str) -> list[str]:
 
 def _tia_sw_rf() -> str:
     hardwire = os.environ.get("TIA_HARDWIRE_RF0", "0") not in ("0", "", "false", "False")
-    if STARVED2:
+    if FDMILLER:
+        kind = "FD 2-stage Miller PMOS-in + CMFB×2 (direct Rf)"
+        hdr = f"// rx_tia_core — {kind}, switched Rf/Cf PGA (P3.7f)"
+    elif STARVED2:
         kind = "starved 2-stage Miller (crossed Rf)"
+        hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7e)"
     elif STARVED3:
         kind = "starved 3-stage Miller"
+        hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7e)"
     elif TWOSTAGE:
         kind = "3-stage Miller"
+        hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA"
     elif CASCODE:
         kind = "cascoded inverter"
+        hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA"
     else:
         kind = "inverter"
-    hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7e)"
+        hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA"
     lines = [
         hdr,
         "subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)",
     ]
-    if STARVED:
-        lines += _bias()
-    if CASCODE:
-        lines += [
-            "  rcp1 (vdd vcas_p) resistor r=40k",
-            "  rcp2 (vcas_p vss) resistor r=20k",
-            "  rcn1 (vdd vcas_n) resistor r=20k",
-            "  rcn2 (vcas_n vss) resistor r=40k",
-            "  ccp (vcas_p vss) capacitor c=1p",
-            "  ccn (vcas_n vss) capacitor c=1p",
-        ]
-    lines += _inv_amp("p", "outp", "inp")
-    lines += _inv_amp("n", "outn", "inn")
-    # Crossed feedback for non-inverting 2-stage; direct for inverting amps
-    # outp → fb_p, outn → fb_n  (STARVED2: outp→inn, outn→inp)
+    if FDMILLER:
+        lines += _fd_miller_core()
+    else:
+        if STARVED:
+            lines += _bias()
+        if CASCODE:
+            lines += [
+                "  rcp1 (vdd vcas_p) resistor r=40k",
+                "  rcp2 (vcas_p vss) resistor r=20k",
+                "  rcn1 (vdd vcas_n) resistor r=20k",
+                "  rcn2 (vcas_n vss) resistor r=40k",
+                "  ccp (vcas_p vss) capacitor c=1p",
+                "  ccn (vcas_n vss) capacitor c=1p",
+            ]
+        lines += _inv_amp("p", "outp", "inp")
+        lines += _inv_amp("n", "outn", "inn")
+    # Crossed feedback for non-inverting 2-stage; direct for inverting / FD Miller
     fb_p, fb_n = ("inn", "inp") if STARVED2 else ("inp", "inn")
     lines += [
         "  inv0p (gain0b gain0 vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
@@ -390,7 +470,9 @@ def _cac() -> tuple[str, str, str]:
 
 def _top() -> str:
     cac, ip, inn = _cac()
-    if STARVED2:
+    if FDMILLER:
+        tag = "P3.7f fdmiller"
+    elif STARVED2:
         tag = "P3.7e starved2"
     elif STARVED3:
         tag = "P3.7d starved3"
@@ -435,7 +517,7 @@ def build() -> None:
     path = os.path.join(HERE, "rx_tia_aaf.sch")
     s = Sch("rx_tia_aaf", path)
     s.title(
-        f"rx_tia_aaf_P37e_W{W_P}_ng{NG_INV}_ng2{NG2}_{TOPO}"
+        f"rx_tia_aaf_P37f_W{W_P}_ng{NG_INV}_ng2{NG2}_{TOPO}"
         f"_I{IBIAS_UA:.0f}u_fp{_fp/1e6:.1f}M_AAF{AAF_POLES}"
     )
     ports = ["inp", "inn", "outp", "outn", "vdd", "vss", "gain0", "gain1"]
@@ -455,21 +537,24 @@ def build() -> None:
     core_nl = os.path.join(HERE, "netlists", "rx_tia_core.inc")
     fb_p, fb_n = ("inn", "inp") if STARVED2 else ("inp", "inn")
     core_lines = [
-        f"// rx_tia_core P3.7e — fixed Rf={RF0} Cf={CF0} topo={TOPO}"
+        f"// rx_tia_core P3.7f — fixed Rf={RF0} Cf={CF0} topo={TOPO}"
         f"{' crossed' if STARVED2 else ''}",
         "subckt rx_tia_core (inp inn outp outn vdd vss)",
     ]
-    if STARVED:
-        core_lines += _bias()
-    if CASCODE:
-        core_lines += [
-            "  rcp1 (vdd vcas_p) resistor r=40k",
-            "  rcp2 (vcas_p vss) resistor r=20k",
-            "  rcn1 (vdd vcas_n) resistor r=20k",
-            "  rcn2 (vcas_n vss) resistor r=40k",
-        ]
-    core_lines += _inv_amp("p", "outp", "inp")
-    core_lines += _inv_amp("n", "outn", "inn")
+    if FDMILLER:
+        core_lines += _fd_miller_core()
+    else:
+        if STARVED:
+            core_lines += _bias()
+        if CASCODE:
+            core_lines += [
+                "  rcp1 (vdd vcas_p) resistor r=40k",
+                "  rcp2 (vcas_p vss) resistor r=20k",
+                "  rcn1 (vdd vcas_n) resistor r=20k",
+                "  rcn2 (vcas_n vss) resistor r=40k",
+            ]
+        core_lines += _inv_amp("p", "outp", "inp")
+        core_lines += _inv_amp("n", "outn", "inn")
     core_lines += [
         f"  rfp (outp {fb_p}) resistor r={RF0} noisy=1",
         f"  rfn (outn {fb_n}) resistor r={RF0} noisy=1",

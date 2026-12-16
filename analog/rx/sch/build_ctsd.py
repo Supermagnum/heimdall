@@ -122,16 +122,33 @@ NG_IN = 4
 W_LOAD = "40u"
 NG_LOAD = 4
 W_CM = "8u"
+# Optional bias R: lower → more tail current (P3.7f INT1 noise lever)
+RBIAS_OTA = "20k"
+
+
+def _refresh_ota_size() -> None:
+    """P3.7f: CTSD_NG_* / CTSD_RBIAS scale first-integrator OTA current/noise."""
+    global NG_TAIL, NG_IN, NG_LOAD, W_TAIL, W_IN, W_LOAD, W_CM, RBIAS_OTA, L_OTA
+    L_OTA = os.environ.get("CTSD_LOTA", "1.0u")
+    W_TAIL = os.environ.get("CTSD_WTAIL", "20u")
+    W_IN = os.environ.get("CTSD_WIN", "40u")
+    W_LOAD = os.environ.get("CTSD_WLOAD", "40u")
+    W_CM = os.environ.get("CTSD_WCM", "8u")
+    NG_TAIL = int(os.environ.get("CTSD_NG_TAIL", "2"))
+    NG_IN = int(os.environ.get("CTSD_NG_IN", "4"))
+    NG_LOAD = int(os.environ.get("CTSD_NG_LOAD", "4"))
+    RBIAS_OTA = os.environ.get("CTSD_RBIAS", "20k")
 
 
 def _ota() -> str:
+    _refresh_ota_size()
     return "\n".join([
-        "// rx_ctsd_ota — FD cascode integrator amp (P3.5)",
+        f"// rx_ctsd_ota — FD cascode (ng_t/in/ld={NG_TAIL}/{NG_IN}/{NG_LOAD} Rbias={RBIAS_OTA})",
         "subckt rx_ctsd_ota (inp inn outp outn vdd vss)",
         "  rcmh (vdd vcm) resistor r=20k",
         "  rcml (vcm vss) resistor r=20k",
         "  mref (nbias nbias vss vss) sg13_lv_nmos w=4u l=1.0u ng=1",
-        "  rbias (vdd nbias) resistor r=20k",
+        f"  rbias (vdd nbias) resistor r={RBIAS_OTA}",
         f"  mtail (tail nbias vss vss) sg13_lv_nmos w={W_TAIL} l={L_OTA} ng={NG_TAIL}",
         f"  minp (xip inp tail vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
         f"  minn (xin inn tail vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
@@ -208,13 +225,14 @@ def _leaf() -> str:
 
 def build() -> None:
     _refresh_map()
+    _refresh_ota_size()
     nl = os.path.join(HERE, "netlists", "rx_ctsd.inc")
     body = _ota() + (_cmp() if CMP in ("mos", "dff") else "") + _leaf()
     open(nl, "w").write(body)
     print(f"wrote {nl}")
     print(
         f"  map: fs={FS/1e6:.0f} MHz Ci={CINT_S} R1={R1} R2={R2} R3={R3} "
-        f"cmp={CMP}"
+        f"cmp={CMP} ota ng={NG_TAIL}/{NG_IN}/{NG_LOAD} Rbias={RBIAS_OTA}"
     )
 
     path = os.path.join(HERE, "rx_ctsd.sch")

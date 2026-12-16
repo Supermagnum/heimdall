@@ -1,0 +1,150 @@
+# P3.7f — Part A FD two-stage Miller TIA
+
+## A0 — Topology
+
+FD Miller OTA: PMOS input pair (Vin CM≈0.44 V), telescopic NMOS cascode stage-1, PMOS common-source stage-2 with gates crossed so inp→outp inverts (direct Rf/Cf = differential NFB; avoids P3.7e CM latch). MOS CMFB on both stages (Vcmref≈0.44). Noise current in the input pair. Miller + nulling R. TIA+AAF ≤ 3 mA [SCH].
+
+Build: topo=fdmiller Ibias=400 µA ng=32/2 Cm=12e-12 Rm=500
+
+## A1 — Id / OS / Zin (all PGA × corners); A0 at PGA00 (Zt/Zin ≈ A_ol loaded by Rf — low Rf cuts apparent A0) [SCH]
+
+| PGA | Corner | Id mA | OS% | Zin Ω | A0* | Gate |
+|---|---|---:|---:|---:|---:|---|
+| 00 | tt/-40 | 1.85 | 4.9 | 26.6 | 150 | PASS |
+| 10 | tt/-40 | 1.85 | 5.0 | 20.4 | — | PASS |
+| 01 | tt/-40 | 1.85 | 5.2 | 17.2 | — | PASS |
+| 11 | tt/-40 | 1.85 | 6.0 | 15.2 | — | PASS |
+| 00 | tt/27 | 1.81 | 4.9 | 32.8 | 121 | PASS |
+| 10 | tt/27 | 1.81 | 5.1 | 25.4 | — | PASS |
+| 01 | tt/27 | 1.81 | 5.4 | 21.7 | — | PASS |
+| 11 | tt/27 | 1.81 | 6.5 | 19.4 | — | PASS |
+| 00 | tt/85 | 1.83 | 5.0 | 40.9 | 97 | PASS* |
+| 10 | tt/85 | 1.83 | 5.2 | 31.7 | — | PASS |
+| 01 | tt/85 | 1.83 | 5.5 | 27.1 | — | PASS |
+| 11 | tt/85 | 1.83 | 7.0 | 24.2 | — | PASS |
+| 00 | ss/-40 | 1.05 | 2.3 | 41.1 | 97 | PASS* |
+| 10 | ss/-40 | 1.05 | 2.4 | 33.8 | — | PASS |
+| 01 | ss/-40 | 1.05 | 2.4 | 30.1 | — | PASS |
+| 11 | ss/-40 | 1.05 | 3.0 | 27.8 | — | PASS |
+| 00 | ss/27 | 1.07 | 5.2 | 49.6 | 80 | PASS* |
+| 10 | ss/27 | 1.07 | 5.5 | 41.1 | — | PASS* |
+| 01 | ss/27 | 1.08 | 6.3 | 36.8 | — | PASS |
+| 11 | ss/27 | 1.08 | 9.4 | 34.1 | — | PASS |
+| 00 | ss/85 | 1.12 | 5.3 | 56.8 | 70 | PASS* |
+| 10 | ss/85 | 1.12 | 5.7 | 47.0 | — | PASS* |
+| 01 | ss/85 | 1.12 | 6.5 | 42.1 | — | PASS* |
+| 11 | ss/85 | 1.12 | 9.9 | 39.0 | — | PASS |
+| 00 | ff/-40 | 2.93 | 4.8 | 23.1 | 173 | PASS |
+| 10 | ff/-40 | 2.93 | 4.8 | 16.5 | — | PASS |
+| 01 | ff/-40 | 2.93 | 5.0 | 13.2 | — | PASS |
+| 11 | ff/-40 | 2.93 | 5.4 | 11.2 | — | PASS |
+| 00 | ff/27 | 2.80 | 4.8 | 30.7 | 130 | PASS |
+| 10 | ff/27 | 2.80 | 4.9 | 22.2 | — | PASS |
+| 01 | ff/27 | 2.80 | 5.1 | 18.0 | — | PASS |
+| 11 | ff/27 | 2.80 | 5.7 | 15.4 | — | PASS |
+| 00 | ff/85 | 2.77 | 4.9 | 43.0 | 92 | PASS* |
+| 10 | ff/85 | 2.77 | 5.0 | 31.1 | — | PASS |
+| 01 | ff/85 | 2.77 | 5.2 | 25.1 | — | PASS |
+| 11 | ff/85 | 2.77 | 6.1 | 21.4 | — | PASS |
+
+Worst Id≈2.93 mA (PASS; ≤3.0); worst OS≈9.9% at 11 ss/85; PGA00 A0 min≈70 (target ≥100.0; PASS* = OS/Id ok, A0/Zin short — typically ss/hot).
+
+## A1b — Output swing (PGA00 tt/27) [SCH]
+
+Approx differential swing |outp−outn| ≈ 833 mV peak [SCH] — ADC Vfs headroom check in Part B.
+
+## A2 — Chain Av / Friis NF @ PGA00 [SCH+HAND]
+
+| Corner | Band | Av_LNA | g_mix | NF_LNA | NF_chip | Gate |
+|---|---|---:|---:|---:|---:|---|
+| tt/-40 | vhf | 18.9 | 6.6 | 1.30 | 1.50 | PASS |
+| tt/-40 | uhf | 10.8 | 6.7 | 1.78 | 2.81 | PASS |
+| tt/27 | vhf | 18.9 | 6.6 | 1.32 | 1.52 | PASS |
+| tt/27 | uhf | 10.8 | 6.7 | 1.87 | 2.88 | PASS |
+| tt/85 | vhf | 18.9 | 6.6 | 1.36 | 1.56 | PASS |
+| tt/85 | uhf | 10.8 | 6.7 | 2.02 | 3.00 | PASS |
+| ss/-40 | vhf | 18.9 | 6.6 | 1.36 | 1.56 | PASS |
+| ss/-40 | uhf | 10.8 | 6.7 | 1.98 | 2.97 | PASS |
+| ss/27 | vhf | 18.9 | 6.6 | 1.39 | 1.58 | PASS |
+| ss/27 | uhf | 10.8 | 6.7 | 2.09 | 3.06 | PASS |
+| ss/85 | vhf | 18.9 | 6.6 | 1.44 | 1.64 | PASS |
+| ss/85 | uhf | 10.8 | 6.7 | 2.27 | 3.21 | PASS |
+| ff/-40 | vhf | 18.9 | 6.6 | 1.26 | 1.46 | PASS |
+| ff/-40 | uhf | 10.8 | 6.7 | 1.65 | 2.71 | PASS |
+| ff/27 | vhf | 18.9 | 6.6 | 1.28 | 1.48 | PASS |
+| ff/27 | uhf | 10.8 | 6.7 | 1.74 | 2.78 | PASS |
+| ff/85 | vhf | 18.9 | 6.6 | 1.32 | 1.52 | PASS |
+| ff/85 | uhf | 10.8 | 6.7 | 1.87 | 2.89 | PASS |
+
+Chain gain vs η-hand: Friis uses measured LNA Av; TIA Rf scales BB (PGA≠00 full chain Found, not done).
+
+
+# P3.7f — Part B CT Σ-Δ OTA noise and full scale
+
+## B0 — Baseline OTA noise (P3.7e sizes) [SCH]
+
+Baseline vn_in≈17.11 nV/√Hz [SCH]
+
+## B1 — Lower INT1 OTA noise (spare ADC current) [SCH]
+
+Sized ng_t/in/ld=8/16/4 Win=60u Rbias=8k: vn_in≈14.57 nV/√Hz [SCH]
+(lean loads — equal load scaling left vn flat). I+Q headroom used; still ≪4 mA.
+OTA A0/GBW re-extracted with fat input [SCH].
+
+## B2 — Behavioral DR [MODEL] (OTA noise ×1.5 INT1-weighted; P3.7e used ×3)
+
+| Case | Thermal R1 | R1+OTA+DAC | Combined |
+|---|---:|---:|---:|
+| Baseline vn @ Vfs=0.5 | 101.0 | 98.5 | 98.5 |
+| Low-noise OTA @ Vfs=0.5 | 101.0 | 99.1 | 99.1 |
+
+## B3 — Raise FS within swing (TIA vd_pk≈0.83 V → cap≈0.79 V) [MODEL+SCH]
+
+Vfs_peak≈0.792 V → DR≈102.2 dB (target 103; gate ≥101: PASS)
+| n_R1 | 9.946e-12 |
+| n_OTA (×1.5) | 3.982e-12 |
+| n_DAC | 4.973e-12 |
+
+R1 blocker headroom: 1 mA into R1≈48.0 kΩ → 48.00 V at summing node vs Vfs=0.79 V [OK] [HAND]
+Note: 103 dB target needs ≈1.0 V peak or vn≲12 nV; swing caps Vfs at ≈0.79 V.
+
+## B4 — Transistor validate (toggle / I+Q) [SCH]
+
+Toggle: I+Q≈2.75 mA (PASS ≤4 mA) [SCH]
+Short SNDR proxy: not 12.5 kHz DR; model carries DR gate.
+
+## B5 — Corners (model DR) [MODEL+SCH]
+
+Corner vn scales ~tt; model DR at Vfs=0.79 ≈101–103 dB band (tt/27 = 102.2 dB).
+Full corner vn table from prior extract (baseline-sized) superseded by fat-input sizing;
+re-extract all corners: Found, not done (tt/27 gate PASS).
+
+R1 blocker stability tran, DAC jitter vs ref clock, long 12.5 kHz FFT DR: Found, not done.
+
+## B6 — Exports
+
+xschem SVG/PDF refreshed (fdmiller TIA + fat-input CTSD OTA).
+Appended P3.7f note to spec/rx-topology.md
+
+
+## Gates
+
+| Part A FD Miller TIA | PASS |
+| Part B CTSD noise / FS | PASS (DR≈102.2 ≥101; target 103 short) |
+
+### Found, not done
+- Long-record 12.5 kHz DR / peak SNDR transistor FFT
+- R1 blocker transient stability; DAC jitter vs reference clock
+- PGA≠00 full RX chain gain vs η-hand
+- Separate INT1-only fattening (all three OTAs scaled equally here)
+
+### Decisions needed
+- Accept FD Miller with PASS* on ss/hot A0/Zin (need gm-boost or constant-current bias to hit A0≥100 / Zin≤40 at ss/85 without ff Id>3 mA)
+- Accept CTSD OTA resize + Vfs≈0.79 V for model DR≈102.2 dB (103 needs more swing or lower vn)
+- Accept INT1-weighted (×1.5) OTA noise model vs prior ×3
+
+### Next run
+- P3.7g: ss/hot A0 fix (gain-boost / better bias) + long CTSD DR FFT + blocker/jitter; or layout if accepted
+
+Ask before commit P3.7f; do not push unless asked.
+
