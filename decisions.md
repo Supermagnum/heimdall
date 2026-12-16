@@ -2,6 +2,16 @@
 
 Human decisions for the SG13G2 VHF/UHF RFIC. An entry is added only after a person approves it.
 
+## 2026-12-16 — TIA / AAF and CT Σ-Δ architecture (P3.4)
+- VHF mixer on-chip HR3 budget value 24.9 dB (worst corner; MC200 min 30.1 dB, HR5 min 24.3 dB) [SCH]; board VHF rejection ≥ 35 dB at 390–525 MHz to reach ≥ 60 dB total.
+- CT Σ-Δ: 3rd-order CIFB, 1-bit, RZ DAC, fs = f_ref [MODEL]. TIA: inverter-based with switched Rf / Cf PGA; AAF 50 kΩ / 4 pF; TIA + AAF ≤ 2.88 mA; AA 49 / 85 dB at ±8–9 / ±32–36 MHz [SCH].
+- UHF chip NF 4.35 dB vs ≤ 4 dB: closed before CT Σ-Δ sizing, first by UHF LNA gain, then by TIA gain / AAF R; relaxing the UHF NF target is the owner's last resort.
+
+## 2026-12-15 — D29 fallback; VHF mixer (P3.3f)
+- 8-path 12.5 % per-path-weighted mixer (HR3 22.3–23.1 dB) and Weldon with split RF drive (≤ 29.6 dB; split gm Id ≈ 5.9 mA) do not beat the shared-RF Weldon [SCH, correlation method].
+- VHF mixer: shared-RF Weldon 1 : √2 : 1 on the 50 % LO, no extra LO driver (CMOS + PEX HR3 31.7 dB nominal). On-chip HR3 is a budget number (MC min to be recorded), not a ≥ 40 dB gate.
+- D29 amended: VHF 3 × LO (and 5 × LO) rejection to ≥ 60 dB total is carried by the board. The VHF harmonic filter (7th-order elliptic, ≥ 65 dB from 256 MHz, MC) meets it if it sits in the receive path on the antenna side of the T/R switch; module and LinHT to confirm.
+
 ## 2026-12-13 — LNA first pass (P3.1)
 - First LNA schematic (D30 cell) not accepted: S11 ≈ −1 dB (gate < −10 dB); NF 0.63 / 0.80 dB not consistent with that match and to be re-run on the same realistic bench (board Lg with real Q); IIP3 not converged; Id 4.52 mA at ff / 85 °C over 4.5 mA with fixed bias.
 - Next pass: Cex across gate–source to set a practical input Q, real off-chip Lg Q in NF and S11, tracking bias, on-chip gain steps per D30 (no input pad), IIP3 by transient two-tone or QPSS.
