@@ -241,8 +241,12 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 
 1. ~~D25–D31 / P3.0–P3.2 / coverage rule~~.
 2. ~~P3.2b BB-R HR for 50 % LO~~ — `summary_p32b_hr3.txt`.
-3. ~~P3.2c … P3.3f / P3.4 decisions + TIA PGA corners~~. **Next:**
-   noise/IIP3 + Friis NF; CT Σ-Δ transistor sizing beyond skeleton.
+3. ~~P3.2c … P3.4 TIA corners + noise/IIP3/Friis~~
+   (`summary_p34_noise_iip3.txt`): IIP3 PASS (−14.5/−8.2);
+   Friis chip NF VHF **1.79** / UHF **4.35** dB with NF_rest≈10.9 dB
+   (TIA spot NF 4.2 dB + mixer HAND; was 1.77/3.21 @ NF_rest=8).
+   UHF 0.35 dB over ≤4 — HAND Gc/mixer sensitive; passive AAF 200k R
+   noise excluded (follow-up). **Next:** CT Σ-Δ sizing; AAF noise.
 4. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 5. Digital gating deferred to the next digital revision.
 

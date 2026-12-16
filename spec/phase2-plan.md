@@ -1,10 +1,9 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29 board fallback** recorded. **P3.4 decisions + TIA corners [SCH]:**
-CTSD CIFB-3 + RZ; inverter switched-Rf PGA PASS; HR3 budget = corner
-**24.9 dB** (MC min 30.1 / med 31.8). **Next:** noise/IIP3 / Friis;
-CTSD sizing.
+**P3.3f** / **D29 board fallback** recorded. **P3.4 [SCH]:** CTSD CIFB-3 + RZ; inverter switched-Rf PGA PASS; HR3
+budget **24.9 dB** (MC 30.1/31.8); IIP3 PASS; Friis NF 1.79/4.35
+(NF_rest≈10.9). **Next:** CTSD sizing; AAF resistor noise.
 D1–D31 in `decisions.md`.
 
 ---

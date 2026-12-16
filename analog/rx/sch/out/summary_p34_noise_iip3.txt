@@ -1,0 +1,49 @@
+# P3.4 noise / IIP3 / Friis [SCH]
+
+After inverter switched-Rf TIA (PGA PASS). LNA NF method = P3.2c; IIP3 = P3.3; TIA noise = vacask AC noise.
+
+## LNA NF / Av tt/27 [SCH]
+
+| Band | f | Id | Av | NF_lna |
+|---|---:|---:|---:|---:|
+| vhf | 146 | 3.360 | 18.78 | 1.35 |
+| uhf | 435 | 3.360 | 9.89 | 1.99 |
+
+## TIA noise @ 0.5 MHz, PGA 0 dB [SCH]
+
+|Zt| core = 1736.8 Ω (64.8 dBΩ)
+onoise = 1.315e-16 V²/Hz
+inoise ≈ 6.60 pA/√Hz
+i_Rf(2k) thermal = 2.88 pA/√Hz
+TIA spot NF vs Rf ≈ 4.20 dB
+
+NF_rest (mixer HAND 6 dB + TIA spot NF, Gc=−7 dB HAND) ≈ 10.85 dB (was 8.0 dB flat HAND). Passive AAF 200k R noise excluded here (sizing follow-up).
+
+## Friis chip NF tt/27 [SCH+HAND]
+
+| Band | NF_lna | Av | NF_rest | chipNF | vs prior |
+|---|---:|---:|---:|---:|---:|
+| vhf | 1.35 | 18.78 | 10.85 | 1.79 | 1.77 |
+| uhf | 1.99 | 9.89 | 10.85 | 4.35 | 3.21 |
+
+Chip NF ≤ 4 dB: MISS (VHF 1.79 / UHF 4.35).
+
+## IIP3 LNA into 50 Ω [SCH]
+
+| Band | Pin | IIP3 |
+|---|---:|---:|
+| vhf | -26.0 | -14.5 |
+| uhf | -26.0 | -8.2 |
+
+IIP3 ≥ -20 dBm: PASS
+
+## Gate [SCH]
+
+| Check | Target | Result |
+|---|---|---|
+| Chip NF VHF/UHF | ≤ 4 dB | 1.79 / 4.35 → MISS |
+| Chip NF @ NF_rest=8 | (prior) | 1.57 / 3.28 |
+| IIP3 | ≥ -20 dBm | VHF -14.5 / UHF -8.2 → PASS |
+| NF_rest | updated | 10.85 dB (was 8.0 HAND) |
+| TIA inoise | — | 6.6 pA/√Hz @ 0.5 MHz |
+
