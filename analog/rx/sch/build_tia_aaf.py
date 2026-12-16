@@ -31,6 +31,7 @@ NG_INV = int(os.environ.get("TIA_NG", "8"))
 TOPO = os.environ.get("TIA_TOPO", "twostage").strip().lower()
 TWOSTAGE = TOPO == "twostage"
 CASCODE = TOPO == "cascode"
+# P3.7: Rf0 stays 4 kΩ — raise did not scale Av (mixer η limits); Rpath bisect no-op
 RF0 = os.environ.get("TIA_RF0", "4000")
 RF6 = os.environ.get("TIA_RF6", "2000")
 RF12 = os.environ.get("TIA_RF12", "1000")

@@ -25,8 +25,10 @@ NG_SW = 8
 # UHF keeps a small single-stage LO buffer; VHF Weldon drives gates from lo_*
 W_PDRV = "4u"
 W_NDRV = "2u"
-R1 = "200"
-R45 = "141"
+# MIX_RPATH (Ω) — P3.7 may lower vs Rf to close RF→BB HAND gate
+_rpath = float(os.environ.get("MIX_RPATH", "200"))
+R1 = f"{_rpath:.0f}" if _rpath >= 10 else f"{_rpath:.4g}"
+R45 = f"{_rpath / math.sqrt(2):.0f}"
 RF_TIA = "2k"
 CF_TIA = "0.25p"
 CTIA = "0.5p"

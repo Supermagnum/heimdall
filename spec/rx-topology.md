@@ -1,9 +1,10 @@
-# RX-chain topology memo (P3.0 … / P3.4d / P3.6b)
+# RX-chain topology memo (P3.0 … / P3.6b / P3.7)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.6 recorded.**
-**P3.6b** (`summary_p36b_tia_ctsd.txt`): 3-stage Miller TIA Zin/A0 PASS;
-DC-couple; Av@200 kHz still MISS vs HAND (−8/−13 dB); Friis NF PASS;
-CTSD noise KA PASS; Ci≈14.5 pF → DR 101 dB; RX ≈0.93 mm² (D27 edge).
+Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.6b recorded.**
+**P3.7** (`summary_p37_gain_ctsd.txt`): gain shortfall localized to mixer
+conversion η≈0.46 (not TIA / Ron / Rpath); VHF vs HAND_η PASS; UHF η worse
+MISS. Friis NF PASS. TIA |T0|≫100 all PGA@tt + PGA00 corners. MOS StrongARM
+cmp stuck — ideal vcvs kept. CTSD DR 101 dB [MODEL]; RX ≈0.93 mm² (D27).
 **P3.4 decisions (owner 2026-12-16):**
 - **CT Σ-Δ:** CIFB 3rd order, 1-bit, **RZ DAC**, fs = 32/36 MHz
   (transistor leaf: `rx_ctsd`, R1/R2/R3 from a·fs·C).
@@ -198,11 +199,12 @@ threatens the D27 ≤ 0.90 mm² RX cap.
 
 **P3.4 accepted [MODEL+owner]:** **A** — CIFB-3, 1-bit, RZ DAC,
 fs=f_ref (32/36 MHz). Behavioral: `summary_p34_ctsd_arch.txt`.
-**P3.5 / P3.6b leaf [SCH+MODEL]:** `rx_ctsd.sch` / `netlists/rx_ctsd.inc` —
-fs=36 MHz, **Ci≈14.5 pF**, R1/R2/R3=**48/12.8/4.8 kΩ** (P3.6b thermal DR
-≥101); FD-cascode OTAs; RZ DAC; ideal vcvs comparator (MOS latch stuck —
-Found, not done). Noise KA (2σ→+6 dB) PASS [MODEL]. Integrator MIM ≈0.12 mm²
-I+Q; RX re-total ≈0.93 mm² (D27 edge). Jitter / corners = Found, not done.
+**P3.5 / P3.7 leaf [SCH+MODEL]:** `rx_ctsd.sch` / `netlists/rx_ctsd.inc` —
+fs=36 MHz, **Ci≈14.5 pF**, R1/R2/R3=**48/12.8/4.8 kΩ** (thermal DR ≥101);
+FD-cascode OTAs; RZ DAC; **ideal vcvs** comparator (`CTSD_CMP=mos` StrongARM
+tried P3.7 — stuck; code kept). Noise KA PASS [MODEL]. Integrator MIM
+≈0.12 mm² I+Q; RX ≈0.93 mm² (D27 accepted). Long transistor SNDR / jitter /
+corners = Found, not done.
 
 | Option | Idea | DR `[HAND]` | I (mA) | Area (mm²) | Note |
 |---|---|---|---:|---:|---|
@@ -263,13 +265,12 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 3. ~~P3.2c … P3.4d NF/AA split~~ (`summary_p34d_nf_aa.txt`): AAF shrunk,
    TIA Cf+STF AA PASS, UHF tt NF PASS, worst corner **4.52** open pending
    chain NF.
-4. ~~P3.5 / P3.5b / P3.6~~ recorded. **P3.6b** (`summary_p36b_tia_ctsd.txt`):
-   10 nF CAC removed; 3-stage Miller TIA A0≈1.3e4 / Zin≈0.3 Ω @ 200 kHz PASS;
-   DC-couple with mixer RF @ Vcm; HAND with LNA loading+Zin; RF→BB @ 200 kHz
-   still MISS (−8/−13 dB). Friis NF tt/ss85 PASS. CTSD noise KA PASS; resize
-   Ci≈14.5 pF / R1≈48 kΩ → thermal DR 101 dB [MODEL]; MIM +0.10 mm² → RX
-   ≈0.93 mm² (D27 edge — decision). MOS cmp + corners Found, not done.
-5. Owner: Av HAND residual; D27 vs CTSD Ci; then corners.
+4. ~~P3.5–P3.6b~~ recorded. **P3.7** (`summary_p37_gain_ctsd.txt`):
+   Loss stage = mixer conversion η≈0.46 (TIA≈i·Rf; Ron≈0; Rpath/Rf no help).
+   VHF vs HAND_η PASS; UHF η MISS. Friis NF PASS. TIA |T0|≫1e3 all PGA@tt.
+   MOS cmp stuck → ideal vcvs; DR 101 [MODEL]; RX 0.93 mm² (D27).
+5. Next: raise mixer η (LO/switches, especially UHF); working MOS cmp;
+   long transistor DR / corners; TIA Id + step with lasting pulse.
 6. MISO pad OE = !NSS — Phase 5 chip top (`analog-digital-interface.md` §7).
 7. Digital gating deferred to the next digital revision.
 

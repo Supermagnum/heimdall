@@ -7,7 +7,7 @@ Coefficient map from summary_p34_ctsd_arch.txt [MODEL]:
   R2=92.6 kΩ, R3=34.7 kΩ. DAC Rf = R1 (CIFB a1 path).
 
 OTA: FD cascode, sized for GBW ≫ fs (target ≥ 200 MHz) and Id I+Q ≤ 4 mA.
-Comparator: ideal vcvs (P3.5b; MOS latch Found, not done); RZ DAC mid return.
+Comparator: CTSD_CMP=mos (StrongARM+SR, P3.7) or ideal (vcvs). RZ DAC mid return.
 
 Run: python3 -u build_ctsd.py
 """
@@ -22,19 +22,54 @@ from xsch_lib import Sch, write_sym  # noqa: E402
 
 FS = float(os.environ.get("CTSD_FS", "36e6"))
 CINT = float(os.environ.get("CTSD_CINT", "2e-12"))
+# Default ideal vcvs (P3.7 StrongARM stuck); set CTSD_CMP=mos to try latch
+CMP = os.environ.get("CTSD_CMP", "ideal").strip().lower()
 A1, A2, A3 = 0.04, 0.15, 0.4
 
 
 def _refresh_map() -> None:
-    """Re-read FS/CINT from env (P3.6b resize)."""
-    global FS, CINT, R1, R2, R3, RDAC, CINT_S
+    """Re-read FS/CINT/CMP from env (P3.6b resize / P3.7 cmp)."""
+    global FS, CINT, CMP, R1, R2, R3, RDAC, CINT_S
     FS = float(os.environ.get("CTSD_FS", "36e6"))
     CINT = float(os.environ.get("CTSD_CINT", "2e-12"))
+    CMP = os.environ.get("CTSD_CMP", "ideal").strip().lower()
     R1 = _r_of(A1)
     R2 = _r_of(A2)
     R3 = _r_of(A3)
     RDAC = R1
     CINT_S = f"{CINT*1e12:.4g}p"
+
+
+def _cmp() -> str:
+    """StrongARM + SR latch (P3.7)."""
+    return "\n".join([
+        "// rx_ctsd_cmp — StrongARM + SR latch (P3.7)",
+        "subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)",
+        "  mtail (tail clk vss vss) sg13_lv_nmos w=8u l=0.13u ng=2",
+        "  minp (xp inp tail vss) sg13_lv_nmos w=8u l=0.13u ng=2",
+        "  minn (xn inn tail vss) sg13_lv_nmos w=8u l=0.13u ng=2",
+        "  mlp (op op xp vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+        "  mln (op op on vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+        "  mlp2 (on on xn vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+        "  mln2 (on on op vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+        "  mpc1 (xp clk vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+        "  mpc2 (xn clk vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+        "  mpc3 (op clk vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
+        "  mpc4 (on clk vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
+        # NAND SR
+        "  na1p (s on vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
+        "  na1n1 (s on mid_s vss) sg13_lv_nmos w=1u l=0.13u ng=1",
+        "  na1n2 (mid_s r vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
+        "  na2p (r op vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
+        "  na2n1 (r op mid_r vss) sg13_lv_nmos w=1u l=0.13u ng=1",
+        "  na2n2 (mid_r s vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
+        "  bo1 (out s vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+        "  bo2 (out s vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+        "  bi1 (outb r vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+        "  bi2 (outb r vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+        "ends",
+        "",
+    ]) + "\n"
 
 
 def _r_of(a: float) -> str:
@@ -94,9 +129,9 @@ def _ota() -> str:
 
 def _leaf() -> str:
     """CIFB-3: Rin → INT1 → R2 → INT2 → R3 → INT3 → comparator; RZ DAC to INT1."""
-    return "\n".join([
-        "// rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.5 sized)",
-        f"// fs={FS:.3e} Ci={CINT_S} R1/R2/R3={R1}/{R2}/{R3} Rdac={RDAC}",
+    lines = [
+        "// rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.7)",
+        f"// fs={FS:.3e} Ci={CINT_S} R1/R2/R3={R1}/{R2}/{R3} Rdac={RDAC} cmp={CMP}",
         "subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)",
         f"  rin_p (ainp n1p) resistor r={R1}",
         f"  rin_n (ainn n1n) resistor r={R1}",
@@ -113,12 +148,18 @@ def _leaf() -> str:
         "  x3 (n3p n3n x3p x3n vdd vss) rx_ctsd_ota",
         f"  c3p (x3p n3n) capacitor c={CINT_S}",
         f"  c3n (x3n n3p) capacitor c={CINT_S}",
-        # Comparator: ideal vcvs (P3.5b bisect — MOS latch stuck; replace later)
-        "  ecmp (bit 0 x3p x3n) vcvs gain=1000",
-        "  rclip_p (bit vdd) resistor r=100k",
-        "  rclip_n (bit vss) resistor r=100k",
-        "  invb_p (bitb bit vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
-        "  invb_n (bitb bit vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+    ]
+    if CMP == "mos":
+        lines.append("  xcmp (x3p x3n bit bitb clk vdd vss) rx_ctsd_cmp")
+    else:
+        lines += [
+            "  ecmp (bit 0 x3p x3n) vcvs gain=1000",
+            "  rclip_p (bit vdd) resistor r=100k",
+            "  rclip_n (bit vss) resistor r=100k",
+            "  invb_p (bitb bit vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+            "  invb_n (bitb bit vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+        ]
+    lines += [
         # RZ DAC negative feedback; clkb returns summing nodes to mid
         f"  rdac_p (tap_p n1p) resistor r={RDAC}",
         f"  rdac_n (tap_n n1n) resistor r={RDAC}",
@@ -132,15 +173,20 @@ def _leaf() -> str:
         "  srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
         "ends",
         "",
-    ]) + "\n"
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def build() -> None:
     _refresh_map()
     nl = os.path.join(HERE, "netlists", "rx_ctsd.inc")
-    open(nl, "w").write(_ota() + _leaf())
+    body = _ota() + (_cmp() if CMP == "mos" else "") + _leaf()
+    open(nl, "w").write(body)
     print(f"wrote {nl}")
-    print(f"  map: fs={FS/1e6:.0f} MHz Ci={CINT_S} R1={R1} R2={R2} R3={R3}")
+    print(
+        f"  map: fs={FS/1e6:.0f} MHz Ci={CINT_S} R1={R1} R2={R2} R3={R3} "
+        f"cmp={CMP}"
+    )
 
     path = os.path.join(HERE, "rx_ctsd.sch")
     s = Sch("rx_ctsd", path)

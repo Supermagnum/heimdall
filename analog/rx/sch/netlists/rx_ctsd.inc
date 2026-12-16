@@ -25,8 +25,8 @@ subckt rx_ctsd_ota (inp inn outp outn vdd vss)
   ccmfb (vcmfb vss) capacitor c=0.5p
 ends
 
-// rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.5 sized)
-// fs=3.600e+07 Ci=14.47p R1/R2/R3=48k/12.8k/4.8k Rdac=48k
+// rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.7)
+// fs=3.600e+07 Ci=14.47p R1/R2/R3=48k/12.8k/4.8k Rdac=48k cmp=ideal
 subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   rin_p (ainp n1p) resistor r=48k
   rin_n (ainn n1n) resistor r=48k
