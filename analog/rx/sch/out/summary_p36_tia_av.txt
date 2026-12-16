@@ -1,0 +1,87 @@
+[INFO] USER_ID: 1000, GROUP_ID: 1000
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+[INFO] SKIPPING UI STARTUP
+[INFO] Executing command: 'bash -lc export KLAYOUT_PYTHONPATH=; export PYTHONUNBUFFERED=1; source /foss/tools/sak/iic-pdk-script.sh ihp-sg13g2; cd /foss/designs/analog/rx/sch; python3 -u run_p36_tia_av.py'
+PDK_ROOT=/foss/pdks
+PDK=ihp-sg13g2
+PDKPATH=/foss/pdks/ihp-sg13g2
+STD_CELL_LIBRARY=sg13g2_stdcell
+SPICE_USERINIT_DIR=/foss/pdks/ihp-sg13g2/libs.tech/ngspice
+KLAYOUT_PATH=/headless/.klayout:/foss/pdks/ihp-sg13g2/libs.tech/klayout
+# P3.6 — TIA Zin, RF→BB Av fix, CTSD DR with noise
+
+wrote /foss/designs/analog/rx/sch/rx_lna.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_lna_core.inc
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+## 1. TIA Zin at mixer IF port (tt) [SCH]
+
+| DUT | f | |Zin| | Re | Im | |Zt| | pred Av_tia | pred chain VHF |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| switched PGA | 0.5 MHz | 215.3 | 212.2 | -36.5 | 3596.5 | 18.8 | 34.7 |
+| fixed Rf0 | 0.5 MHz | 214.7 | 211.5 | -37.0 | 3581.6 | 18.7 | 34.7 |
+| switched PGA | 2.0 MHz | 157.8 | 146.9 | -57.7 | 2256.9 | 16.0 | 32.0 |
+| fixed Rf0 | 2.0 MHz | 156.5 | 145.0 | -59.0 | 2263.3 | 16.1 | 32.0 |
+
+AAF (2×0.8 MHz) @ 2 MHz ≈ -17.2 dB. HAND=42.0 dB (no AAF).
+
+### HAND vs Zin derivation
+
+HAND = Av_LNA + 20log(2/π) + 20log(Rf/Rpath) = 19.9 + -3.92 + 26.02 = 42.0 dB
+
+Zin-pred = Av_LNA + 20log(2/π) + 20log(|Zt|/(Rpath+|Zin|)) = 32.0 dB (|Zin|=157.8, |Zt|=2256.9)
+
+Zin is healthy (feedback closed) — does **not** explain Av≈6. Keep HAND. P3.5b probed after AAF (−17 dB @ 2 MHz).
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+## 2. RF→BB Av [SCH] — AC-couple on; gate at TIA out vs HAND
+
+| Band | IF | AAF | probe | Av | HAND | Δ | LNA | Gate |
+|---|---:|---|---|---:|---:|---:|---:|---|
+| vhf | 2.00 | Y | aaf | 5.7 | 42.0 | -36.3 | 16.3 | ref (=P3.5b) |
+| vhf | 2.00 | Y | tia | 25.0 | 42.0 | -17.0 | 16.3 | MISS |
+| uhf | 2.00 | Y | aaf | -2.3 | 35.4 | -37.8 | 7.2 | ref |
+| uhf | 2.00 | Y | tia | 16.9 | 35.4 | -18.5 | 7.2 | MISS |
+
+### HAND-aligned (no AAF load, IF=0.5 MHz) [SCH]
+
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 fp=1.50 MHz Cf0=26.53p AAF=0×2000/99.47p)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+| vhf | 0.50 | N | tia | 29.7 | 42.0 | -12.3 | 16.3 | MISS |
+| uhf | 0.50 | N | tia | 21.6 | 35.4 | -13.9 | 7.1 | MISS |
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_aaf.inc  (W=80u/40u ng=8 fp=1.50 MHz Cf0=26.53p AAF=2×2000/99.47p)
+wrote /foss/designs/analog/rx/sch/rx_tia_aaf.sch
+wrote /foss/designs/analog/rx/sch/netlists/rx_tia_core.inc
+
+Leaf: AAF=2, TIA_CAC_F=10n, NG=8, L=0.5u (P3.6).
+
+AAF check: TIA-out 25.0 + AAF -17.2 ≈ 7.7 vs after-AAF 5.7 dB.
+
+## 3. CTSD long DR in 12.5 kHz [MODEL]
+
+| Metric | Value | Note |
+|---|---:|---|
+| Quant-only NTF DR | 199.3 dB | noise off — P3.5 199.3 class |
+| Thermal-only (4kT·R1·BW) | 92.4 dB | R1=347.2 kΩ |
+| Combined DR | 92.4 dB | vs ≥101 |
+| Long DT SNDR noise ON | 99.6 dB | N=131072 |
+| Long DT SNDR noise OFF | 106.6 dB | tone+quant |
+| Noise-only in-band ON/OFF | 207.2 dB | integrated P_n ratio |
+| Noise sources on? | YES | noise-only ≥20 dB |
+
+## Gate
+
+| Check | Target | Result |
+|---|---|---|
+| Zin @2 MHz | — | 158 Ω, |Zt|=2257 Ω |
+| HAND | — | kept: VHF 42.0 / UHF 35.4 dB |
+| P3.5b Av≈6 explained | AAF @ IF | YES |
+| RF→BB vs HAND ±3 dB (TIA out) | VHF+UHF | MISS [] |
+| CTSD DR w/ thermal [MODEL] | ≥101 | 92.4 MISS |
+| Noise on | yes | PASS |
+

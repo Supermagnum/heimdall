@@ -36,7 +36,7 @@ sys.path.insert(0, HERE)
 from xsch_lib import Sch, write_sym  # noqa: E402
 
 L = "0.13u"
-L_INV = "0.5u"
+L_INV = os.environ.get("TIA_L", "0.5u")
 W_P = os.environ.get("TIA_WP", "80u")
 W_N = os.environ.get("TIA_WN", "40u")
 NG_INV = int(os.environ.get("TIA_NG", "8"))
@@ -72,10 +72,11 @@ NG_SW24 = 20
 
 
 def _refresh() -> None:
-    global W_P, W_N, NG_INV, RF0, RF6, RF12, RF24, _fp, _tau, CF0, CF6, CF12, CF24
+    global W_P, W_N, NG_INV, L_INV, RF0, RF6, RF12, RF24, _fp, _tau, CF0, CF6, CF12, CF24
     global AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
     W_P = os.environ.get("TIA_WP", "80u")
     W_N = os.environ.get("TIA_WN", "40u")
+    L_INV = os.environ.get("TIA_L", "0.5u")
     NG_INV = int(os.environ.get("TIA_NG", "8"))
     RF0 = os.environ.get("TIA_RF0", "4000")
     RF6 = os.environ.get("TIA_RF6", "2000")
@@ -105,8 +106,13 @@ def _tg(prefix: str, a: str, b: str, en: str, enb: str, fat: bool = False) -> li
 
 
 def _tia_sw_rf() -> str:
+    hardwire = os.environ.get("TIA_HARDWIRE_RF0", "0") not in ("0", "", "false", "False")
+    hdr = (
+        "// rx_tia_core — pseudo-diff inverter TIA, switched Rf/Cf PGA (P3.4d)"
+        + (" + hardwired Rf0/Cf0 (P3.6)" if hardwire else "")
+    )
     lines = [
-        "// rx_tia_core — pseudo-diff inverter TIA, switched Rf/Cf PGA (P3.4d)",
+        hdr,
         "subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)",
         f"  mp_p (outp inp vdd vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={NG_INV}",
         f"  mn_p (outp inp vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={NG_INV}",
@@ -148,10 +154,23 @@ def _tia_sw_rf() -> str:
         "  i11n (en11 n11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
         "  i11bp (en11b en11 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
         "  i11bn (en11b en11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
-        f"  r0p (outp n0p) resistor r={RF0} noisy=1",
-        f"  r0n (outn n0n) resistor r={RF0} noisy=1",
-        f"  c0p (outp m0p) capacitor c={CF0}",
-        f"  c0n (outn m0n) capacitor c={CF0}",
+    ]
+    if hardwire:
+        # P3.6: always-on Rf0/Cf0 so Zin≈Rf/(1+A0) independent of en00
+        lines += [
+            f"  r0p (outp inp) resistor r={RF0} noisy=1",
+            f"  r0n (outn inn) resistor r={RF0} noisy=1",
+            f"  c0p (outp inp) capacitor c={CF0}",
+            f"  c0n (outn inn) capacitor c={CF0}",
+        ]
+    else:
+        lines += [
+            f"  r0p (outp n0p) resistor r={RF0} noisy=1",
+            f"  r0n (outn n0n) resistor r={RF0} noisy=1",
+            f"  c0p (outp m0p) capacitor c={CF0}",
+            f"  c0n (outn m0n) capacitor c={CF0}",
+        ]
+    lines += [
         f"  r6p (outp n6p) resistor r={RF6} noisy=1",
         f"  r6n (outn n6n) resistor r={RF6} noisy=1",
         f"  c6p (outp m6p) capacitor c={CF6}",
@@ -165,10 +184,11 @@ def _tia_sw_rf() -> str:
         f"  c24p (outp m24p) capacitor c={CF24}",
         f"  c24n (outn m24n) capacitor c={CF24}",
     ]
-    lines += _tg("msw0rp", "n0p", "inp", "en00", "en00b")
-    lines += _tg("msw0rn", "n0n", "inn", "en00", "en00b")
-    lines += _tg("msw0cp", "m0p", "inp", "en00", "en00b")
-    lines += _tg("msw0cn", "m0n", "inn", "en00", "en00b")
+    if not hardwire:
+        lines += _tg("msw0rp", "n0p", "inp", "en00", "en00b")
+        lines += _tg("msw0rn", "n0n", "inn", "en00", "en00b")
+        lines += _tg("msw0cp", "m0p", "inp", "en00", "en00b")
+        lines += _tg("msw0cn", "m0n", "inn", "en00", "en00b")
     lines += _tg("msw6rp", "n6p", "inp", "en01", "en01b")
     lines += _tg("msw6rn", "n6n", "inn", "en01", "en01b")
     lines += _tg("msw6cp", "m6p", "inp", "en01", "en01b")
@@ -206,19 +226,45 @@ def _aaf() -> str:
     return "\n".join(lines) + "\n"
 
 
+def _cac() -> tuple[str, str, str]:
+    """P3.6: series AC-couple at TIA input (blocks LNA/mixer DC into VG).
+
+    Without C, LNA rf_out DC through Ron+Rpath into virtual ground forces
+    I_dc·Rf ≫ Vdd and saturates the inverter — RF→BB Av collapses (~6 dB).
+    """
+    c = float(os.environ.get("TIA_CAC_F", "10e-9"))
+    if c <= 0:
+        return "", "inp", "inn"
+    if c >= 1e-9:
+        cs = f"{c*1e9:.4g}n"
+    elif c >= 1e-12:
+        cs = f"{c*1e12:.4g}p"
+    else:
+        cs = f"{c:.4g}"
+    lines = (
+        f"  // P3.6 AC-couple (C={cs}) — block mixer/LNA DC into TIA\n"
+        f"  cac_p (inp xin_p) capacitor c={cs}\n"
+        f"  cac_n (inn xin_n) capacitor c={cs}\n"
+    )
+    return lines, "xin_p", "xin_n"
+
+
 def _top() -> str:
+    cac, ip, inn = _cac()
     if AAF_POLES <= 0:
         return "\n".join([
             "// rx_tia_aaf — switched-Rf inverter TIA; AAF removed",
             "subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)",
-            "  xtia (inp inn outp outn vdd vss gain0 gain1) rx_tia_core",
+            cac.rstrip("\n"),
+            f"  xtia ({ip} {inn} outp outn vdd vss gain0 gain1) rx_tia_core",
             "ends",
             "",
         ]) + "\n"
     return "\n".join([
-        f"// rx_tia_aaf — switched-Rf inverter TIA + AAF{AAF_POLES} (P3.4d)",
+        f"// rx_tia_aaf — switched-Rf inverter TIA + AAF{AAF_POLES} (P3.4d/P3.6)",
         "subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)",
-        "  xtia (inp inn tp tn vdd vss gain0 gain1) rx_tia_core",
+        cac.rstrip("\n"),
+        f"  xtia ({ip} {inn} tp tn vdd vss gain0 gain1) rx_tia_core",
         "  xaaf (tp tn outp outn vdd vss) rx_aaf",
         "ends",
         "",
@@ -229,9 +275,11 @@ def build() -> None:
     _refresh()
     nl = os.path.join(HERE, "netlists", "rx_tia_aaf.inc")
     open(nl, "w").write(_tia_sw_rf() + _aaf() + _top())
+    hw = os.environ.get("TIA_HARDWIRE_RF0", "0") not in ("0", "", "false", "False")
     print(
         f"wrote {nl}  (W={W_P}/{W_N} ng={NG_INV} fp={_fp/1e6:.2f} MHz "
-        f"Cf0={CF0} AAF={AAF_POLES}×{R_P}/{C_P})"
+        f"Cf0={CF0} AAF={AAF_POLES}×{R_P}/{C_P}"
+        f"{' HARDWIRE_RF0' if hw else ''})"
     )
 
     path = os.path.join(HERE, "rx_tia_aaf.sch")

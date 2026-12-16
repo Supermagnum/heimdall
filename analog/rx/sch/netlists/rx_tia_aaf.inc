@@ -102,9 +102,12 @@ subckt rx_aaf (inp inn outp outn vdd vss)
   c2n (outn vss) capacitor c=99.47p
 ends
 
-// rx_tia_aaf — switched-Rf inverter TIA + AAF2 (P3.4d)
+// rx_tia_aaf — switched-Rf inverter TIA + AAF2 (P3.4d/P3.6)
 subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)
-  xtia (inp inn tp tn vdd vss gain0 gain1) rx_tia_core
+  // P3.6 AC-couple (C=10n) — block mixer/LNA DC into TIA
+  cac_p (inp xin_p) capacitor c=10n
+  cac_n (inn xin_n) capacitor c=10n
+  xtia (xin_p xin_n tp tn vdd vss gain0 gain1) rx_tia_core
   xaaf (tp tn outp outn vdd vss) rx_aaf
 ends
 
