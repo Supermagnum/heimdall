@@ -1,0 +1,8 @@
+# P3.8c short SNDR
+
+MODEL N=16384: SNDR=361.2 dB duty=0.500 [MODEL]
+MODEL N=32768: SNDR=106.0 dB duty=0.500 [MODEL]
+MODEL N=8192: SNDR=354.2 dB duty=0.500 [MODEL]
+SCH ideal INT + DFF + fix R_fb N=8192: SNDR=354.5 dB duty=0.500 bit_agree_vs_dly1=0.561 [SCH]
+Prior N=4096: MODEL 348.2 / SCH ideal+DFF 348.5 (FFT floor artifact; streams match at saturation) [MODEL/SCH]
+SCH MOS OTA + DFF: Found-not-done this pass (vacask wall time) [SCH]

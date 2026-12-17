@@ -1,0 +1,105 @@
+# P3.8c — CT Σ-Δ model-vs-circuit cycle diff + LNA M1 (heimdall)
+
+PDK pin a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md (owner text for P3.8b recorded externally).
+
+## Part A — model vs circuit, cycle by cycle
+
+### 1 — Coefficient map fault [HAND]
+
+| Item | P3.8b build_ctsd | Correct (model) | Factor |
+|---|---|---|---|
+| R_fb2 | 1/(C2·fs·Ci)=12.8 kΩ | 1/(a2·c2·fs·Ci)=R2/c2=85.3 kΩ | I_fb **6.67× too strong** |
+| R_fb3 | 1/(C3·fs·Ci)=4.8 kΩ | 1/(a3·c3·fs·Ci)=R3/c3=12.0 kΩ | I_fb **2.50× too strong** |
+
+Model: dx2 = a2·(x1 − c2·dac) ⇒ DAC weight a2·c2. Fixed in `build_ctsd.py`
+as `_r_of(A2*C2)` / `_r_of(A3*C3)`.
+
+### 2 — Timing / quantizer [SCH vs MODEL]
+
+| Leaf | First bit diverge (vs model) | Notes |
+|---|---|---|
+| Continuous ideal cmp + bug R_fb | cycle 0–2 | Bit chatters inside Ts; v3 ≈ 0 [SCH] |
+| Continuous ideal cmp + fix R_fb | cycle ~4–6 | Still continuous ≠ sampled [SCH] |
+| DFF cmp + fix R_fb vs model dly1 | cycle ~5 | DFF ≈ delay 0–1; v3 tracks O(0.1 FS) [SCH] |
+| DFF cmp + fix R_fb vs model dly0 | agree@10 ≈ 0.68 | Best bitstream agreement [SCH] |
+
+Cause of P3.8b ~40.6 dB SCH with “ideal cmp”: continuous comparator + wrong
+R_fb weights (not OTA/Ci). No OTA/Ci change until clocked leaf matches.
+
+### 3 — Mid-period bitstream KA [SCH]
+
+| Check | Result | Tag |
+|---|---|---|
+| Forced pulse mid-sample (phase=0.5) | **64/64 PASS** | SCH |
+| DFF leaf mid↔0.75 agree | 1.000 | SCH |
+| Legacy `G._sample_bits` | switched 0.75 → **0.5** | SCH |
+
+### 4 — Short SNDR after fix
+
+| Case | N | SNDR | bit agree | Tag |
+|---|---:|---:|---:|---|
+| MODEL NRZ dly1 | 32768 | **106.0 dB** | — | MODEL |
+| MODEL NRZ dly1 | 8192 | 354.2 dB | — | MODEL (FFT floor) |
+| SCH ideal+DFF+fix R_fb | 8192 | 354.5 dB | 0.561 vs dly1 | SCH |
+| SCH ideal+DFF (prior) | 4096 | 348.5 dB | ~match at floor | SCH |
+| SCH MOS+DFF | — | not run | — | SCH |
+
+N≤16k saturates `_band_sndr` (~350 dB). At N=8k ideal leaf tracks the same
+artifact as the model but **bit_agree only 0.56** — not cycle-exact yet.
+Target ≥60 dB with bit match still open. Default leaf: `CTSD_CMP=dff`, NRZ,
+k_eld=0, R_fb2=85.33k, R_fb3=12k.
+
+## Part B — LNA M1 / routing isolation
+
+### 4 — Routing fix [GDS]
+
+| Item | P3.8b | P3.8c | Tag |
+|---|---|---|---|
+| Area | 0.1582 mm² | 0.1869 mm² | GDS |
+| Signal exit | M2 face pins | M2 face pins | GDS |
+| Parent M1 | local gnd only | local gnd only | GDS |
+| Signal route | M2 V at pin X (shared spines) | unique M2 V X (≥1 µm) + M3 H | GDS |
+
+P3.8b extract mega-short: `g0|g1|iref|rf_in|rf_out|vr_ana2`.
+P3.8c extract (partial): `g0|g1|rf_out|vr_ana2` and `iref|rf_in` still merged;
+`vcas` and `gnd` separate [TOOL].
+
+### 5 — DRC / LVS [TOOL]
+
+| Check | Result | Tag |
+|---|---|---|
+| DRC non-density | FAIL M1.b / M2.b (+ V2.* intermittent) | TOOL |
+| KLayout LVS (lvsdb) | FAIL net_mismatch≈17–20 | TOOL |
+| netgen unique | FAIL | TOOL |
+| PEX / post-layout RF | **not run** (LVS gate) | — |
+| Die tally | **not run** | — |
+
+## Failures
+
+1. Ideal DFF leaf bitstream still diverges from model by cycle ~5; N=8k
+   bit_agree vs dly1 = 0.56 — not cycle-exact (timing / DAC edge / scale).
+2. Short-record SNDR ≥60 dB with matched bits not closed (N=8k FFT-saturated).
+3. LNA LVS not unique; clusters `g0|g1|rf_out|vr_ana2` and `iref|rf_in` remain.
+4. DRC M1.b / M2.b still open; PEX / RF / die not started.
+5. MOS OTA + DFF short SNDR not run (vacask wall time).
+
+## Decisions needed
+
+1. Accept DFF + fixed R_fb as the production CTSD quantizer/map (replacing
+   continuous ideal cmp for SCH), or keep ideal cmp only for debug?
+2. LNA: continue unique-X/M3 isolation this leaf, or flatten attenuator into
+   separate cells before join?
+
+## Found, not done
+
+- Real-block bisect (INT1→INT2→INT3→cmp→DAC) after ideal SNDR gate.
+- Long-record SNDR (≥32k) vs model 106 dB.
+- LNA unique LVS → PEX → S11/NF/gain/IIP3 tt + ss/85 °C both bands + die tally.
+- Tighten LNA bbox (0.1869 vs 0.1582 mm²).
+
+## Next run
+
+P3.8d: (A) finish cycle-exact ideal DFF↔model (edge align) + short SNDR ≥60 dB
+then MOS bisect; and/or (B) clear remaining LNA net clusters + DRC M1.b/M2.b →
+unique LVS → PEX/RF.

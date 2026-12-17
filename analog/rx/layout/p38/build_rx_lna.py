@@ -102,16 +102,48 @@ class LnaLeaf(LeafBase):
                 self._track_base - 3.0 * len(self._net_track))
         return self._net_track[key]
 
+    def _alloc_vert_x(self, net_key: str, x_hint: float) -> float:
+        """M2 vertical X near endpoint; ≥1.0 µm from every other net's verticals.
+
+        Shared pin-X spines were the P3.8b mega-short
+        (g0|g1|iref|rf_in|rf_out|vr_ana2) [LVS]. Short M2 H jog (≤2 µm) to
+        the free column; no long M2 H across the cell.
+        """
+        key = (net_key, round(float(x_hint), 1))
+        if key in self._vert_x:
+            return self._vert_x[key]
+        others = [v for k, v in self._vert_x.items() if k[0] != net_key]
+        step = 1.0
+        signed = [0.0, step, -step, 2 * step, -2 * step, 3 * step, -3 * step]
+        for d in signed:
+            cand = q(x_hint + d)
+            if abs(cand - x_hint) > 2.0:
+                continue
+            if all(abs(cand - u) >= 1.0 for u in others):
+                self._vert_x[key] = cand
+                return cand
+        # No short jog free: keep hint X (caller must not draw long M2 H).
+        # Prefer slight east nudge past nearest conflict within 2 µm.
+        cand = q(x_hint)
+        for _ in range(8):
+            if all(abs(cand - u) >= 1.0 for u in others):
+                break
+            cand = q(cand + 0.5)
+            if abs(cand - x_hint) > 2.0:
+                cand = q(x_hint)
+                break
+        self._vert_x[key] = cand
+        return cand
+
     def box_m3(self, cell, x0, y0, x1, y1):
         if not hasattr(self, "m3") or self.m3 is None:
             self.m3 = self.ly.layer(30, 0)
         cell.shapes(self.m3).insert(pya.DBox(x0, y0, x1, y1))
 
     def _route(self, c, vs23, x0, y0, x1, y1, net_key: str, w: float = 0.5):
-        """Crossing-safe: M2 verticals at endpoints + M3 horizontal trunk.
+        """M2 verticals at unique X + M3 horizontal at unique Y (no long M2 H).
 
-        Verticals stay on M2 at the pin X; horizontals on M3 at a unique Y
-        so H/V crossings of different nets do not short.
+        Parent M1 is not used for signal joins; pins leave on M2.
         """
         x0, y0, x1, y1 = q(x0), q(y0), q(x1), q(y1)
         if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05:
@@ -124,16 +156,21 @@ class LnaLeaf(LeafBase):
             self.box_m2(c, min(x0, x1) - h, y0 - h, max(x0, x1) + h, y0 + h)
             return
         ty = self._track(net_key)
-        self.box_m2(c, x0 - h, min(y0, ty) - h, x0 + h, max(y0, ty) + h)
-        self.place(c, vs23, x0, ty)
-        self.box_m3(c, min(x0, x1) - h, ty - h, max(x0, x1) + h, ty + h)
-        self.place(c, vs23, x1, ty)
-        self.box_m2(c, x1 - h, min(y1, ty) - h, x1 + h, max(y1, ty) + h)
+        xs = []
+        for x, y in ((x0, y0), (x1, y1)):
+            xv = self._alloc_vert_x(net_key, x)
+            if abs(xv - x) >= 0.05:
+                self.box_m2(c, min(x, xv) - h, y - h, max(x, xv) + h, y + h)
+            self.box_m2(c, xv - h, min(y, ty) - h, xv + h, max(y, ty) + h)
+            self.place(c, vs23, xv, ty)
+            xs.append(xv)
+        self.box_m3(c, min(xs) - h, ty - h, max(xs) + h, ty + h)
 
     def build(self):
         self._out = OUT
         self._ls_pads = None  # (la_xy, lc_xy) for LVS black-box pads
         self._net_track = {}
+        self._vert_x = {}  # (net_key, ep) -> unique M2 vertical X
         self._track_base = 30.0
         c = self.ly.create_cell(CELL)
         vs12 = self.pcell("via_stack", {
@@ -319,7 +356,7 @@ class LnaLeaf(LeafBase):
         rbl_b, rbl_t = self._r_terms(rbleed, t_rbl)
         rout_b, rout_t = self._r_terms(rout, t_rout)
 
-        # --- Local routing: M2 verticals + M3 trunks (unique Y per net) ---
+        # --- Local routing: unique M2 V X + unique M3 trunk Y per net ---
         y_g = q(min(bb_ms.bottom, bb_ls.bottom) - 6.0)
         self._track_base = y_g - 4.0
         vs23 = self._vs23

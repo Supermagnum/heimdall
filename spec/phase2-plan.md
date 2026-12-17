@@ -1,11 +1,12 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29** / **P3.4–P3.8b** recorded. **P3.8b [MODEL+SCH+GDS+TOOL]:**
-CTSD remap chose NRZ k_eld=0 (model 106 dB); circuit still ~40.6 dB — MODEL↔SCH
-gap is OTA/swing not pulse/delay; LNA 0.1582 mm², DRC M1.b/M2.b and LVS open.
-**Next:** CTSD OTA/swing bisect or LNA M1 isolation→LVS→PEX (owner pick).
-D1–D31 in `decisions.md`.
+**P3.3f** / **D29** / **P3.4–P3.8c** recorded. **P3.8c [MODEL+SCH+GDS+TOOL]:**
+CTSD gap root cause = wrong R_fb2/R_fb3 (6.67×/2.5×) + continuous ideal cmp;
+fixed `_r_of(A·C)` + DFF; mid-period bit KA PASS; LNA unique-X M2 route partial
+(clusters remain), DRC M1.b/M2.b + LVS still open, area 0.1869 mm².
+**Next:** cycle-exact ideal DFF↔model + short SNDR≥60 dB / MOS bisect; or finish
+LNA LVS→PEX (owner pick). D1–D31 in `decisions.md`.
 
 ---
 

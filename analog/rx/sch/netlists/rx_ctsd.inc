@@ -41,8 +41,8 @@ subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)
   xdff (out outb clk d vdd vdd vss) sg13g2_dfrbp_1
 ends
 
-// rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.7)
-// fs=3.600e+07 Ci=14.47p R1/R2/R3=48k/12.8k/4.8k Rdac=48k cmp=dff
+// rx_ctsd — CIFB-3 + NRZ DAC + ELD (P3.8b)
+// fs=3.600e+07 Ci=14.47p a=0.04/0.15/0.4 c=0.15/0.4 k_eld=0.0 R1/R2/R3=48k/12.8k/4.8k cmp=dff
 subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   rin_p (ainp n1p) resistor r=48k
   rin_n (ainn n1n) resistor r=48k
@@ -68,7 +68,9 @@ subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   mbp (tap_n bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
   mbn2 (tap_n bitb vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
   mbp2 (tap_p bit vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
-  srz_p (n1p clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4
-  srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4
+  rfb2_p (tap_p n2p) resistor r=85.33k
+  rfb2_n (tap_n n2n) resistor r=85.33k
+  rfb3_p (tap_p n3p) resistor r=12k
+  rfb3_n (tap_n n3n) resistor r=12k
 ends
 

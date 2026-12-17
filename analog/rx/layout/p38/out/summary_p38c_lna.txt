@@ -1,0 +1,13 @@
+# P3.8c LNA prove (partial)
+
+| Check | Result | Tag |
+|---|---|---|
+| area | 0.1869 mm² | GDS |
+| DRC non-density | FAIL M1.b / M2.b / V2.* | TOOL |
+| Extract ports | `g0\|g1\|rf_out\|vr_ana2`, `iref\|rf_in`, `vcas`, `gnd` | TOOL |
+| KLayout LVS | FAIL net_mismatch≈17–20 | TOOL |
+| netgen unique | FAIL | TOOL |
+| PEX / RF / die | not run | — |
+
+Route change: unique M2 vertical X (≥1 µm) + M3 trunk Y; no long M2 H.
+Parent M1 remains gnd-only; signal pins on M2.

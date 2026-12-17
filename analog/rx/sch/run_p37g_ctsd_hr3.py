@@ -179,11 +179,12 @@ endc
 # Work 3 — long transient vs model
 # ---------------------------------------------------------------------------
 def _sample_bits(tr, n_cycles, tper, vdd) -> np.ndarray:
+    """Sample bitstream mid-period (phase=0.5). P3.8c KA: forced pulse PASS."""
     t = np.real(np.asarray(tr["time"]).ravel())
     bit = np.real(np.asarray(tr["bit"]).ravel())
     ys = []
     for i in range(n_cycles // 4, n_cycles):
-        ts = (i + 0.75) * tper
+        ts = (i + 0.5) * tper
         j = int(np.argmin(np.abs(t - ts)))
         ys.append(1.0 if bit[j] > vdd * 0.5 else -1.0)
     return np.asarray(ys, dtype=float)

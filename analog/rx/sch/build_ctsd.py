@@ -192,10 +192,11 @@ def _ota() -> str:
 
 def _leaf() -> str:
     """CIFB-3 + DAC (NRZ default P3.8b) + optional ELD into INT3."""
-    # Feedback weights c2/c3 via scaled Rdac taps to INT2/INT3 summing
-    # (CIFB): keep primary Rdac=R1 to INT1; ELD R from DAC taps to n3.
-    r_fb2 = _r_of(C2) if C2 > 1e-9 else None
-    r_fb3 = _r_of(C3) if C3 > 1e-9 else None
+    # Feedback weights c2/c3 via DAC taps to INT2/INT3 (CIFB).
+    # Model: dx2 = a2*(x1 - c2*dac) ⇒ DAC weight a2*c2 ⇒ R_fb2 = 1/(a2*c2*fs*Ci)
+    # = R2/c2. Same for INT3. (P3.8c: was wrongly _r_of(C2)=R of c2 alone.)
+    r_fb2 = _r_of(A2 * C2) if C2 > 1e-9 else None
+    r_fb3 = _r_of(A3 * C3) if C3 > 1e-9 else None
     lines = [
         f"// rx_ctsd — CIFB-3 + {PULSE.upper()} DAC + ELD (P3.8b)",
         f"// fs={FS:.3e} Ci={CINT_S} a={A1}/{A2}/{A3} c={C2}/{C3} "
