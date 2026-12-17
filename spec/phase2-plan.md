@@ -1,11 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29** / **P3.4–P3.8** recorded. **P3.8 [SCH+GDS+TOOL]:**
-CTSD short SNDR still ~27–41 dB (NRZ best) vs model ~100 — loop fault open;
-complementary RZ DAC locked; LNA leaf 0.1477 mm² GDS, DRC/LVS not clean.
-**Next:** CTSD OTA/Ci until short SNDR ≥ 60 dB; finish LNA LVS/PEX; mixer
-layout. D1–D31 in `decisions.md`.
+**P3.3f** / **D29** / **P3.4–P3.8b** recorded. **P3.8b [MODEL+SCH+GDS+TOOL]:**
+CTSD remap chose NRZ k_eld=0 (model 106 dB); circuit still ~40.6 dB — MODEL↔SCH
+gap is OTA/swing not pulse/delay; LNA 0.1582 mm², DRC M1.b/M2.b and LVS open.
+**Next:** CTSD OTA/swing bisect or LNA M1 isolation→LVS→PEX (owner pick).
+D1–D31 in `decisions.md`.
 
 ---
 

@@ -1,11 +1,10 @@
-# P3.8 rx_lna layout build
+# P3.8b rx_lna layout build
 
 | Item | Value | Tag |
 |---|---|---|
 | gds | `/foss/designs/analog/rx/layout/p38/out/rx_lna.gds` | GDS |
-| area | 0.1477 mm² | GDS |
-| bbox | (-132.03,26.07;306.15,363.13) | GDS |
-| faces | {'rf_in': (-131.68, 164.55), 'iref': (-131.68, 194.55), 'vcas': (-131.68, 224.55), 'rf_out': (305.8, 164.55), 'g0': (305.8, 194.55), 'g1': (305.8, 224.55), 'vr_ana2': (87.06, 362.73), 'gnd': (87.06, 26.37)} | GDS |
-| method | LeafBase p+ ring, M2 pins, pcells | |
-| Ls | inductor3 nr_r=4 d=60u (sch 8.2n) | HAND/SCH |
-| caps | rfcmim Cg/Cout 20p Cex 3.3p | SCH |
+| gds_lvs | `/foss/designs/analog/rx/layout/p38/out/rx_lna_lvs.gds` | GDS |
+| area | 0.1869 mm² | GDS |
+| bbox | (-97.03,-26.43;366.15,377.13) | GDS |
+| faces | {'rf_in': (-96.68, 176.275), 'iref': (-96.68, 206.275), 'vcas': (-96.68, 236.275), 'rf_out': (365.8, 176.275), 'g0': (365.8, 206.275), 'g1': (365.8, 236.275), 'vr_ana2': (124.56, 376.73), 'gnd': (144.56, 35.82)} | GDS |
+| Ls | fab inductor3; LVS black-box + IND labels stripped | HAND |

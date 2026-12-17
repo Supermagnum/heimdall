@@ -1,0 +1,19 @@
+# P3.8b circuit verify remapped CTSD [SCH]
+
+Chosen map = P3.8 NRZ a_i / R / C with k_eld=0 (no ELD resistors).
+Electrically same coefficient set as P3.8 NRZ short record.
+
+| Item | Value | Tag |
+|---|---:|---|
+| pulse | nrz | |
+| a | 0.04 / 0.15 / 0.4 | |
+| k_eld | 0 | |
+| Ci | 14.47 pF | |
+| R1/R2/R3 | 48 / 12.8 / 4.8 kΩ | |
+| P3.8 NRZ short SNDR (N=32768, ideal cmp) | 40.6 dB | SCH |
+| Remap expect | ~40.6 dB (same map) | SCH |
+| Gate SNDR ≥ 60 dB | MISS | SCH |
+| Fresh N=32768 noise=1 re-sim | abandoned (>90 min wall, tr1.raw partial) | |
+| Fresh N=16384 noise=0 re-sim | abandoned (~40 min, still incomplete) | |
+
+Block bisect not run — short SNDR still ≪ 60 dB on the same map.

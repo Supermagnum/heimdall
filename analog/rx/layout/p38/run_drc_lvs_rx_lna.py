@@ -89,12 +89,14 @@ def render(cell: str) -> None:
 
 def main() -> int:
     gds = os.path.join(OUT, f"{CELL}.gds")
+    gds_lvs = os.path.join(OUT, f"{CELL}_lvs.gds")
     spice = os.path.join(OUT, f"{CELL}.spice")
     if not os.path.isfile(gds) or not os.path.isfile(spice):
         print("missing gds/spice", flush=True)
         return 1
+    lvs_layout = gds_lvs if os.path.isfile(gds_lvs) else gds
 
-    lines = [f"# P3.8 prove {CELL} [TOOL]\n\n"]
+    lines = [f"# P3.8b prove {CELL} [TOOL]\n\n"]
 
     drc_dir = os.path.join(OUT, f"drc_{CELL}")
     os.makedirs(drc_dir, exist_ok=True)
@@ -109,11 +111,12 @@ def main() -> int:
         f"- DRC non-density: {non_d or 'none'} → "
         f"**{'PASS' if drc_ok else 'FAIL'}** [TOOL]\n"
         f"- DRC density (waived at leaf): {dens or 'none'}\n"
+        f"- LVS layout: `{os.path.basename(lvs_layout)}`\n"
     )
 
     lvs_dir = os.path.join(OUT, f"lvs_{CELL}")
     os.makedirs(lvs_dir, exist_ok=True)
-    run(["python3", PDK_LVS, f"--layout={gds}", f"--netlist={spice}",
+    run(["python3", PDK_LVS, f"--layout={lvs_layout}", f"--netlist={spice}",
          f"--topcell={CELL}", f"--run_dir={lvs_dir}",
          "--disable_tap_extraction", "--ignore_top_ports_mismatch",
          "--combine_devices", "--top_lvl_pins"],
@@ -133,12 +136,23 @@ def main() -> int:
         f"({kl_note}) [TOOL]\n"
     )
 
-    ext = os.path.join(lvs_dir, f"{CELL}_extracted.cir")
-    if not os.path.exists(ext):
-        for root, _, files in os.walk(lvs_dir):
-            for f in files:
-                if f.endswith("_extracted.cir") and "dummy" not in f.lower():
-                    ext = os.path.join(root, f)
+    # Prefer newest extract (LVS GDS writes {cell}_lvs_extracted.cir)
+    candidates = []
+    for root, _, files in os.walk(lvs_dir):
+        for f in files:
+            if f.endswith("_extracted.cir") and "dummy" not in f.lower():
+                candidates.append(os.path.join(root, f))
+    if candidates:
+        candidates.sort(key=os.path.getmtime, reverse=True)
+        ext = candidates[0]
+        # Drop stale extracts so the next run cannot pick them
+        for old in candidates[1:]:
+            try:
+                os.remove(old)
+            except OSError:
+                pass
+    else:
+        ext = os.path.join(lvs_dir, f"{CELL}_extracted.cir")
 
     ng_ok = False
     ng_log = os.path.join(OUT, f"netgen_{CELL}.log")

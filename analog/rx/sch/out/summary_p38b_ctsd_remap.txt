@@ -1,0 +1,76 @@
+# P3.8b CT Σ-Δ remap with ELD [MODEL]
+
+FS=36 MHz Ci=14.47 pF BW=12.5 kHz N=32768 (k_bw≥6)
+
+Old map a=(0.04, 0.15, 0.4) c_fb=(0.15, 0.4) delay=1 (DFF) [SCH/MODEL]
+
+## 1 — Reproduce circuit-class SNDR with CT behavioral [MODEL]
+
+| Case | SNDR | duty | tog | note | Tag |
+|---|---:|---:|---:|---|---|
+| DT CIFB (no ELD) | 106.0 | 0.500 | 16587 | NTF class | MODEL |
+| CT old map nrz dly=0 | 106.0 | 0.500 | 16606 | valid | MODEL |
+| CT old map nrz dly=1 | 106.0 | 0.500 | 7047 | valid | MODEL |
+| CT old map rz dly=0 | 47.4 | 0.497 | 115 | valid | MODEL |
+| CT old map rz dly=1 | 45.6 | 0.498 | 110 | valid | MODEL |
+
+Reproduce gate: **MISS vs SCH**. Behavioral NRZ+dly1 stays 106 dB while circuit
+NRZ was 40.6 dB [MODEL vs SCH]. Delay+pulse alone do not explain the 34–41 dB
+circuit class; MOS OTA / swing / implementation remain suspects.
+
+RZ dly=1 model 45.6 dB is closer to circuit RZ 27.3 but still not a match.
+
+## 2 — Remap with ELD compensation [MODEL]
+
+Scout optimizer returned saturated SNDR (~350 dB) — FFT floor artifact when
+the bitstream is near-ideal; **not used for choice**.
+
+Forced owner-default NRZ with original a_i and ELD trial:
+
+| Case | SNDR | tog | Tag |
+|---|---:|---:|---|
+| nrz a_old k_eld=0 | 106.0 | 7047 | MODEL |
+| nrz a_old k_eld=0.15 | 59.5 | 229 | MODEL |
+
+**Chosen pulse: nrz** a=(0.04, 0.15, 0.4) c=(0.15, 0.4) k_eld=0 delay=1
+model SNDR=106.0 dB [MODEL]. Mild ELD into INT3 hurts NRZ at this map.
+
+### Jitter sensitivity (rms edge / Ts) [MODEL]
+
+| pulse | jrms | SNDR | valid | tog | Tag |
+|---|---:|---:|---|---:|---|
+| nrz | 0.000 | 106.0 | True | 7047 | MODEL |
+| nrz | 0.001 | 107.9 | True | 7054 | MODEL |
+| nrz | 0.002 | 101.6 | True | 7040 | MODEL |
+| nrz | 0.005 | 91.3 | True | 7057 | MODEL |
+| nrz | 0.010 | 87.9 | True | 7062 | MODEL |
+| rz | 0.000 | 45.6 | True | 110 | MODEL |
+| rz | 0.001 | 45.6 | True | 110 | MODEL |
+| rz | 0.002 | 45.6 | True | 110 | MODEL |
+| rz | 0.005 | 45.6 | True | 110 | MODEL |
+| rz | 0.010 | 45.6 | True | 110 | MODEL |
+
+NRZ loses ~18 dB from 0→1 % Ts rms edge jitter; RZ stays flat but ~45 dB class.
+
+## Emit for build_ctsd
+
+```
+# P3.8b remap env (nrz, delay=1)
+CTSD_FS=36000000.0
+CTSD_CINT=1.44676e-11
+CTSD_A1=0.04
+CTSD_A2=0.15
+CTSD_A3=0.4
+CTSD_C2=0.15
+CTSD_C3=0.4
+CTSD_K_ELD=0
+CTSD_PULSE=nrz
+CTSD_DAC_DELAY=1
+R1=48000
+R2=12800
+R3=4800
+RDAC=48000
+R_ELD=inf
+```
+
+Scripts: `run_p38b_ctsd_remap.py`, `run_p38b_choose_nrz.py`.

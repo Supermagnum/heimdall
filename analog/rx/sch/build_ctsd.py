@@ -25,19 +25,35 @@ FS = float(os.environ.get("CTSD_FS", "36e6"))
 CINT = float(os.environ.get("CTSD_CINT", "2e-12"))
 # Default ideal vcvs (P3.7 StrongARM stuck); set CTSD_CMP=mos to try latch
 CMP = os.environ.get("CTSD_CMP", "ideal").strip().lower()
-A1, A2, A3 = 0.04, 0.15, 0.4
+# P3.8b: pulse nrz|rz; ELD path weight k_eld (1/(R_eld Ci)=k_eld·fs)
+PULSE = os.environ.get("CTSD_PULSE", "nrz").strip().lower()
+A1 = float(os.environ.get("CTSD_A1", "0.04"))
+A2 = float(os.environ.get("CTSD_A2", "0.15"))
+A3 = float(os.environ.get("CTSD_A3", "0.4"))
+C2 = float(os.environ.get("CTSD_C2", "0.15"))
+C3 = float(os.environ.get("CTSD_C3", "0.4"))
+K_ELD = float(os.environ.get("CTSD_K_ELD", "0.15"))
 
 
 def _refresh_map() -> None:
-    """Re-read FS/CINT/CMP from env (P3.6b resize / P3.7 cmp)."""
-    global FS, CINT, CMP, R1, R2, R3, RDAC, CINT_S
+    """Re-read FS/CINT/CMP/pulse/coeffs from env (P3.8b remap)."""
+    global FS, CINT, CMP, PULSE, A1, A2, A3, C2, C3, K_ELD
+    global R1, R2, R3, RDAC, R_ELD, CINT_S
     FS = float(os.environ.get("CTSD_FS", "36e6"))
     CINT = float(os.environ.get("CTSD_CINT", "2e-12"))
     CMP = os.environ.get("CTSD_CMP", "ideal").strip().lower()
+    PULSE = os.environ.get("CTSD_PULSE", "nrz").strip().lower()
+    A1 = float(os.environ.get("CTSD_A1", "0.04"))
+    A2 = float(os.environ.get("CTSD_A2", "0.15"))
+    A3 = float(os.environ.get("CTSD_A3", "0.4"))
+    C2 = float(os.environ.get("CTSD_C2", "0.15"))
+    C3 = float(os.environ.get("CTSD_C3", "0.4"))
+    K_ELD = float(os.environ.get("CTSD_K_ELD", "0.15"))
     R1 = _r_of(A1)
     R2 = _r_of(A2)
     R3 = _r_of(A3)
     RDAC = R1
+    R_ELD = _r_of(K_ELD) if K_ELD > 1e-9 else None
     CINT_S = f"{CINT*1e12:.4g}p"
 
 
@@ -112,6 +128,7 @@ R1 = _r_of(A1)
 R2 = _r_of(A2)
 R3 = _r_of(A3)
 RDAC = R1  # CIFB input DAC weight ≈ a1
+R_ELD = _r_of(K_ELD) if K_ELD > 1e-9 else None
 CINT_S = f"{CINT*1e12:.4g}p"
 
 L_OTA = "1.0u"
@@ -174,10 +191,15 @@ def _ota() -> str:
 
 
 def _leaf() -> str:
-    """CIFB-3: Rin → INT1 → R2 → INT2 → R3 → INT3 → comparator; RZ DAC to INT1."""
+    """CIFB-3 + DAC (NRZ default P3.8b) + optional ELD into INT3."""
+    # Feedback weights c2/c3 via scaled Rdac taps to INT2/INT3 summing
+    # (CIFB): keep primary Rdac=R1 to INT1; ELD R from DAC taps to n3.
+    r_fb2 = _r_of(C2) if C2 > 1e-9 else None
+    r_fb3 = _r_of(C3) if C3 > 1e-9 else None
     lines = [
-        "// rx_ctsd — one channel CT Σ-Δ CIFB-3 + RZ DAC (P3.7)",
-        f"// fs={FS:.3e} Ci={CINT_S} R1/R2/R3={R1}/{R2}/{R3} Rdac={RDAC} cmp={CMP}",
+        f"// rx_ctsd — CIFB-3 + {PULSE.upper()} DAC + ELD (P3.8b)",
+        f"// fs={FS:.3e} Ci={CINT_S} a={A1}/{A2}/{A3} c={C2}/{C3} "
+        f"k_eld={K_ELD} R1/R2/R3={R1}/{R2}/{R3} cmp={CMP}",
         "subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)",
         f"  rin_p (ainp n1p) resistor r={R1}",
         f"  rin_n (ainn n1n) resistor r={R1}",
@@ -199,29 +221,49 @@ def _leaf() -> str:
         lines.append("  xcmp (x3p x3n bit bitb clk vdd vss) rx_ctsd_cmp")
     else:
         lines += [
-            "  ecmp (bit 0 x3p x3n) vcvs gain=1000",
-            "  rclip_p (bit vdd) resistor r=100k",
-            "  rclip_n (bit vss) resistor r=100k",
+            "  ecmp (cmp_raw 0 x3p x3n) vcvs gain=1e4",
+            "  rclip_p (cmp_raw vdd) resistor r=10k",
+            "  rclip_n (cmp_raw vss) resistor r=10k",
+            "  inv1_p (bit_n cmp_raw vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
+            "  inv1_n (bit_n cmp_raw vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
+            "  inv2_p (bit bit_n vdd vdd) sg13_lv_pmos w=8u l=0.13u ng=1",
+            "  inv2_n (bit bit_n vss vss) sg13_lv_nmos w=4u l=0.13u ng=1",
             "  invb_p (bitb bit vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1",
             "  invb_n (bitb bit vss vss) sg13_lv_nmos w=2u l=0.13u ng=1",
         ]
     lines += [
-        # RZ DAC negative feedback; clkb returns summing nodes to mid
         f"  rdac_p (tap_p n1p) resistor r={RDAC}",
         f"  rdac_n (tap_n n1n) resistor r={RDAC}",
         "  rmid_p (vrefp vmid) resistor r=10k",
         "  rmid_n (vrefn vmid) resistor r=10k",
-        # bit=1: tap_p→vrefn, tap_n→vrefp; bit=0: tap_p→vrefp, tap_n→vrefn
-        # (P3.8: prior mbn2/mbp2 gates used bit/bitb swapped → vref short)
         "  mbn (tap_p bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4",
         "  mbp (tap_n bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4",
         "  mbn2 (tap_n bitb vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4",
         "  mbp2 (tap_p bit vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4",
-        "  srz_p (n1p clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
-        "  srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
-        "ends",
-        "",
     ]
+    if PULSE == "rz":
+        lines += [
+            "  srz_p (n1p clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
+            "  srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
+        ]
+    # CIFB feedback to INT2/INT3 (c2/c3) from same DAC taps
+    if r_fb2:
+        lines += [
+            f"  rfb2_p (tap_p n2p) resistor r={r_fb2}",
+            f"  rfb2_n (tap_n n2n) resistor r={r_fb2}",
+        ]
+    if r_fb3:
+        lines += [
+            f"  rfb3_p (tap_p n3p) resistor r={r_fb3}",
+            f"  rfb3_n (tap_n n3n) resistor r={r_fb3}",
+        ]
+    # Excess-loop-delay compensation into INT3
+    if R_ELD:
+        lines += [
+            f"  reld_p (tap_p n3p) resistor r={R_ELD}",
+            f"  reld_n (tap_n n3n) resistor r={R_ELD}",
+        ]
+    lines += ["ends", ""]
     return "\n".join(lines) + "\n"
 
 
@@ -233,8 +275,10 @@ def build() -> None:
     open(nl, "w").write(body)
     print(f"wrote {nl}")
     print(
-        f"  map: fs={FS/1e6:.0f} MHz Ci={CINT_S} R1={R1} R2={R2} R3={R3} "
-        f"cmp={CMP} ota ng={NG_TAIL}/{NG_IN}/{NG_LOAD} Rbias={RBIAS_OTA}"
+        f"  map: fs={FS/1e6:.0f} MHz Ci={CINT_S} pulse={PULSE} "
+        f"a={A1}/{A2}/{A3} k_eld={K_ELD} R1={R1} R2={R2} R3={R3} "
+        f"Reld={R_ELD} cmp={CMP} ota ng={NG_TAIL}/{NG_IN}/{NG_LOAD} "
+        f"Rbias={RBIAS_OTA}"
     )
 
     path = os.path.join(HERE, "rx_ctsd.sch")

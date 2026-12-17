@@ -1,0 +1,106 @@
+# P3.8b — CT Σ-Δ remap + LNA layout close
+
+PDK pin a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md (owner text for P3.8 recorded externally).
+
+## Part A — CT Σ-Δ remap
+
+### 1 — Behavioral reproduce of circuit-class SNDR [MODEL]
+
+| Case | SNDR | note | Tag |
+|---|---:|---|---|
+| DT CIFB | 106.0 | | MODEL |
+| CT old NRZ dly=0 | 106.0 | | MODEL |
+| CT old NRZ dly=1 | 106.0 | | MODEL |
+| CT old RZ dly=1 | 45.6 | | MODEL |
+| P3.8 circuit NRZ | 40.6 | | SCH |
+| P3.8 circuit RZ | 27.3 | | SCH |
+
+Reproduce gate: **MISS**. Delay+pulse alone do not explain the 34–41 dB circuit
+class — behavioral NRZ+dly1 stays 106 dB [MODEL vs SCH].
+
+### 2 — Remap + ELD + pulse choice [MODEL]
+
+Scout optimizer returned saturated ~350 dB (FFT artifact) — discarded.
+Forced owner-default NRZ with original a_i:
+
+| Case | SNDR | Tag |
+|---|---:|---|
+| NRZ a_old k_eld=0 | 106.0 | MODEL |
+| NRZ a_old k_eld=0.15 | 59.5 | MODEL |
+
+**Chosen: NRZ** a=(0.04,0.15,0.4) c=(0.15,0.4) k_eld=0 delay=1 [MODEL].
+
+Jitter (rms edge / Ts):
+
+| pulse | jrms | SNDR | Tag |
+|---|---:|---:|---|
+| nrz | 0.000 | 106.0 | MODEL |
+| nrz | 0.001 | 107.9 | MODEL |
+| nrz | 0.002 | 101.6 | MODEL |
+| nrz | 0.005 | 91.3 | MODEL |
+| nrz | 0.010 | 87.9 | MODEL |
+| rz | 0.000–0.010 | 45.6 | MODEL |
+
+### 3 — Circuit apply + block bisect [SCH]
+
+Netlist rebuilt with chosen env (`build_ctsd.py`: NRZ default, k_eld=0).
+Coefficient set identical to P3.8 NRZ → short SNDR remains **40.6 dB** [SCH].
+Gate SNDR ≥ 60 dB: **MISS**. Fresh long vacask re-sims abandoned on wall time
+(>90 min N=32768). Block bisect held — same map cannot clear 60 dB.
+
+Detail: `summary_p38b_circuit_verify.txt`, `summary_p38b_ctsd_remap.txt`,
+`summary_p38b_jitter.txt`.
+
+---
+
+## Part B — LNA layout close
+
+| Item | Value | Tag |
+|---|---|---|
+| GDS | `analog/rx/layout/p38/out/rx_lna.gds(.gz)` | GDS |
+| LVS GDS | `rx_lna_lvs.gds` (inductor3→TM2 pads; LA/LB/LC stripped) | GDS |
+| Area | 0.1582 mm² (budget 0.12–0.18) | GDS |
+| DRC non-density | M1.b, M2.b (V2.* when M2–M3 vias used) → **FAIL** | TOOL |
+| DRC density | waived at leaf | TOOL |
+| KLayout LVS | **FAIL** (signal mega-net; net_mismatch≈18) | TOOL |
+| netgen unique | **FAIL** | TOOL |
+| PEX | not run | |
+| Post-layout RF | not run | |
+
+P3.8b layout work: no chip-wide M1 bus; M2/M3 trunks; staggered face vias;
+LVS black-box inductor; src→y_g M1 strap removed. Remaining blocker: core M1
+still merges (~2576 µm² component) so LVS sees g0|g1|iref|rf_in|rf_out|vr_ana2
+shorted [TOOL].
+
+Die tally: LNA leaf **0.1582 mm²** [GDS].
+
+---
+
+## Failures
+
+1. CT behavioral does not reproduce 34–41 dB circuit SNDR [MODEL vs SCH].
+2. Remapped circuit short SNDR still ~40.6 dB ≪ 60 dB [SCH].
+3. LNA DRC M1.b / M2.b not clean [TOOL].
+4. LNA unique LVS not clean — M1 mega-short [TOOL].
+5. LNA PEX + post-layout RF not run.
+
+## Decisions needed
+
+1. Keep NRZ + k_eld=0 and dig into OTA/swing (MODEL↔SCH gap), or change a_i?
+2. LNA: another session for M1 hook isolation before PEX?
+
+## Found, not done
+
+- Fresh N≥32768 SCH re-sim of remapped leaf (vacask wall time)
+- INT1/2/3 hierarchical ideal↔MOS bisect
+- LNA PEX and board-match RF at tt / ss/85 °C both bands
+
+## Next run
+
+P3.8c — either (a) CTSD OTA/swing bisect to close MODEL↔SCH gap, or
+(b) LNA M1 isolation → unique LVS → PEX+RF. Owner pick.
+
+Scripts: `run_p38b_ctsd_remap.py`, `run_p38b_choose_nrz.py`, `run_p38b_jitter.py`,
+`run_p38b_circuit_verify.py`, `run_p38b_circuit_verify_quick.py`,
+`run_p38b_block_bisect.py`, `build_rx_lna.py`, `run_drc_lvs_rx_lna.py`.

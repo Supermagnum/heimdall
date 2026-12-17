@@ -1,4 +1,32 @@
 
+Circuit 1 cell rppd and Circuit 2 cell rppd are black boxes.
+Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
+Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: rppd                            |Circuit 2: rppd                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rppd and rppd are equivalent.
+
+Circuit 1 cell rhigh and Circuit 2 cell rhigh are black boxes.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: rhigh                           |Circuit 2: rhigh                           
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rhigh and rhigh are equivalent.
+
 Cell sg13_lv_nmos (0) disconnected node: drain
 Cell sg13_lv_nmos (0) disconnected node: gate
 Cell sg13_lv_nmos (0) disconnected node: source
@@ -48,65 +76,78 @@ bulk                                       |(no matching pin)
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes sg13_lv_pmos and sg13_lv_pmos are equivalent.
+Flattening unmatched subcell inductor3 in circuit rx_lna (1)(1 instance)
 
-Class rx_lna (0):  Merged 2 parallel devices.
+Cell rx_lna (0) disconnected node: vcas
+Class rx_lna (0):  Merged 8 parallel devices.
+Cell rx_lna (0) disconnected node: vcas
 Subcircuit summary:
 Circuit 1: rx_lna                          |Circuit 2: rx_lna                          
 -------------------------------------------|-------------------------------------------
 sg13_lv_nmos (2->1)                        |sg13_lv_nmos (13) **Mismatch**             
 sg13_lv_pmos (2->1)                        |sg13_lv_pmos (2) **Mismatch**              
-LA|LB|LC|g0|g1|gnd|iref|rf_in|rf_out|vcas| |(no matching element)                      
-(no matching element)                      |rppd (5)                                   
-(no matching element)                      |rhigh (3)                                  
-(no matching element)                      |inductor3 (1)                              
+rppd (5->1)                                |rppd (5) **Mismatch**                      
+rhigh (3->1)                               |rhigh (3) **Mismatch**                     
+gnd (3->2)                                 |(no matching element)                      
 (no matching element)                      |cap_rfcmim (3)                             
-Number of devices: 13 **Mismatch**         |Number of devices: 27 **Mismatch**         
-Number of nets: 9 **Mismatch**             |Number of nets: 23 **Mismatch**            
+Number of devices: 6 **Mismatch**          |Number of devices: 26 **Mismatch**         
+Number of nets: 10 **Mismatch**            |Number of nets: 23 **Mismatch**            
 ---------------------------------------------------------------------------------------
 Class sg13_lv_nmos does not have pin sg13_lv_nmos.
-Class sg13_lv_nmos does not have pin À«pµ^.
+Class sg13_lv_nmos does not have pin sg13_lv_nmos.
 NET mismatches: Class fragments follow (with fanout counts):
 Circuit 1: rx_lna                          |Circuit 2: rx_lna                          
 
 ---------------------------------------------------------------------------------------
-Net: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf_out| |Net: iref                                  
-  LA|LB|LC|g0|g1|gnd|iref|rf_in|rf_out|vca |  rppd/1 = 1                               
-  LA|LB|LC|g0|g1|gnd|iref|rf_in|rf_out|vca |                                           
+Net: g0|g1|iref|rf_in|rf_out|vr_ana2       |Net: cas                                   
+  rppd/1 = 1                               |  sg13_lv_nmos/1 = 1                       
+  rppd/2 = 1                               |  sg13_lv_nmos/3 = 1                       
+  rhigh/1 = 1                              |                                           
+  rhigh/2 = 1                              |                                           
+  gnd/top = 2                              |                                           
+  gnd/bottom = 2                           |                                           
                                            |                                           
-Net: dummy_5                               |Net: rf_in                                 
-  sg13_lv_nmos/proxy1 = 1                  |  cap_rfcmim/1 = 1                         
+Net: gnd                                   |Net: gnd                                   
+  rppd/3 = 1                               |  rppd/3 = 5                               
+  rhigh/3 = 1                              |  rhigh/3 = 3                              
+                                           |  sg13_lv_nmos/4 = 13                      
+                                           |  sg13_lv_nmos/3 = 3                       
+                                           |  cap_rfcmim/3 = 3                         
+                                           |  rhigh/2 = 2                              
                                            |                                           
-Net: dummy_7                               |Net: cas                                   
+Net: dummy_6                               |Net: mid01                                 
+  sg13_lv_nmos/proxy1 = 1                  |  sg13_lv_nmos/1 = 1                       
+                                           |  sg13_lv_nmos/3 = 1                       
+                                           |                                           
+Net: dummy_8                               |Net: mid10                                 
   sg13_lv_nmos/proxy3 = 1                  |  sg13_lv_nmos/1 = 1                       
                                            |  sg13_lv_nmos/3 = 1                       
                                            |                                           
-Net: dummy_8                               |Net: mid00                                 
+Net: dummy_9                               |Net: mid11                                 
   sg13_lv_nmos/proxy4 = 1                  |  sg13_lv_nmos/1 = 1                       
                                            |  sg13_lv_nmos/3 = 1                       
                                            |                                           
-Net: dummy_13                              |Net: mid01                                 
-  sg13_lv_pmos/proxy1 = 1                  |  sg13_lv_nmos/1 = 1                       
+Net: dummy_14                              |Net: src                                   
+  sg13_lv_pmos/proxy1 = 1                  |  sg13_lv_nmos/3 = 1                       
+                                           |  cap_rfcmim/2 = 1                         
+                                           |                                           
+Net: dummy_15                              |Net: n6                                    
+  sg13_lv_pmos/proxy2 = 1                  |  rppd/2 = 1                               
                                            |  sg13_lv_nmos/3 = 1                       
                                            |                                           
-Net: dummy_14                              |Net: mid10                                 
-  sg13_lv_pmos/proxy2 = 1                  |  sg13_lv_nmos/1 = 1                       
+Net: dummy_16                              |Net: n12                                   
+  sg13_lv_pmos/proxy3 = 1                  |  rppd/2 = 1                               
                                            |  sg13_lv_nmos/3 = 1                       
                                            |                                           
-Net: dummy_15                              |Net: mid11                                 
-  sg13_lv_pmos/proxy3 = 1                  |  sg13_lv_nmos/1 = 1                       
-                                           |  sg13_lv_nmos/3 = 1                       
-                                           |                                           
-Net: dummy_16                              |Net: n6                                    
+Net: dummy_17                              |Net: n24                                   
   sg13_lv_pmos/proxy4 = 1                  |  rppd/2 = 1                               
                                            |  sg13_lv_nmos/3 = 1                       
                                            |                                           
-(no matching net)                          |Net: n12                                   
-                                           |  rppd/2 = 1                               
-                                           |  sg13_lv_nmos/3 = 1                       
+(no matching net)                          |Net: iref                                  
+                                           |  rppd/1 = 1                               
                                            |                                           
-(no matching net)                          |Net: n24                                   
-                                           |  rppd/2 = 1                               
-                                           |  sg13_lv_nmos/3 = 1                       
+(no matching net)                          |Net: rf_in                                 
+                                           |  cap_rfcmim/1 = 1                         
                                            |                                           
 (no matching net)                          |Net: gate                                  
                                            |  sg13_lv_nmos/2 = 1                       
@@ -138,25 +179,14 @@ Net: dummy_16                              |Net: n6
                                            |  sg13_lv_pmos/2 = 1                       
                                            |  sg13_lv_nmos/2 = 3                       
                                            |                                           
-(no matching net)                          |Net: src                                   
+(no matching net)                          |Net: mid00                                 
+                                           |  sg13_lv_nmos/1 = 1                       
                                            |  sg13_lv_nmos/3 = 1                       
-                                           |  inductor3/1 = 1                          
-                                           |  cap_rfcmim/2 = 1                         
                                            |                                           
 (no matching net)                          |Net: drain                                 
                                            |  sg13_lv_nmos/1 = 1                       
                                            |  rppd/2 = 1                               
                                            |  cap_rfcmim/1 = 1                         
-                                           |                                           
-(no matching net)                          |Net: gnd                                   
-                                           |  sg13_lv_nmos/4 = 13                      
-                                           |  sg13_lv_nmos/3 = 3                       
-                                           |  rppd/3 = 5                               
-                                           |  rhigh/3 = 3                              
-                                           |  inductor3/2 = 1                          
-                                           |  inductor3/3 = 1                          
-                                           |  cap_rfcmim/3 = 3                         
-                                           |  rhigh/2 = 2                              
                                            |                                           
 (no matching net)                          |Net: vr_ana2                               
                                            |  rppd/1 = 1                               
@@ -180,74 +210,74 @@ Circuit 1: rx_lna                          |Circuit 2: rx_lna
 Instance: sg13_lv_pmos:$172                |Instance: sg13_lv_nmos:ms                  
   proxy1 = 1                               |  1 = 2                                    
   proxy2 = 1                               |  2 = 4                                    
-  proxy3 = 1                               |  3 = 3                                    
-  proxy4 = 1                               |  4 = 31                                   
+  proxy3 = 1                               |  3 = 2                                    
+  proxy4 = 1                               |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:mref                
-  end_a = 22                               |  1 = 4                                    
-  end_b = 22                               |  2 = 4                                    
-                                           |  3 = 31                                   
-                                           |  4 = 31                                   
+Instance: rppd:$174                        |Instance: sg13_lv_nmos:mref                
+  1 = 8                                    |  1 = 4                                    
+  2 = 8                                    |  2 = 4                                    
+  3 = 2                                    |  3 = 29                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:inv0n               
-  end_a = 22                               |  1 = 4                                    
-  end_b = 22                               |  2 = 4                                    
-                                           |  3 = 31                                   
-                                           |  4 = 31                                   
+Instance: rhigh:$179                       |Instance: sg13_lv_nmos:inv0n               
+  1 = 8                                    |  1 = 4                                    
+  2 = 8                                    |  2 = 4                                    
+  3 = 2                                    |  3 = 29                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:inv1n               
-  end_a = 22                               |  1 = 4                                    
-  end_b = 22                               |  2 = 4                                    
-                                           |  3 = 31                                   
-                                           |  4 = 31                                   
+Instance: gnd:$182                         |Instance: sg13_lv_nmos:inv1n               
+  top = 8                                  |  1 = 4                                    
+  bottom = 8                               |  2 = 4                                    
+                                           |  3 = 29                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p00a                
-  end_a = 22                               |  1 = 2                                    
-  end_b = 22                               |  2 = 4                                    
+Instance: gnd:$183                         |Instance: sg13_lv_nmos:p00a                
+  top = 8                                  |  1 = 2                                    
+  bottom = 8                               |  2 = 4                                    
                                            |  3 = 6                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p00b                
-  end_a = 22                               |  1 = 5                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p00b                
+                                           |  1 = 5                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p01a                
-  end_a = 22                               |  1 = 2                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p01a                
+                                           |  1 = 2                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p01b                
-  end_a = 22                               |  1 = 5                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p01b                
+                                           |  1 = 5                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p10a                
-  end_a = 22                               |  1 = 2                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p10a                
+                                           |  1 = 2                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p10b                
-  end_a = 22                               |  1 = 5                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p10b                
+                                           |  1 = 5                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p11a                
-  end_a = 22                               |  1 = 2                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p11a                
+                                           |  1 = 2                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
-Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p11b                
-  end_a = 22                               |  1 = 5                                    
-  end_b = 22                               |  2 = 4                                    
+(no matching instance)                     |Instance: sg13_lv_nmos:p11b                
+                                           |  1 = 5                                    
+                                           |  2 = 4                                    
                                            |  3 = 2                                    
-                                           |  4 = 31                                   
+                                           |  4 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: sg13_lv_pmos:inv0p               
                                            |  1 = 4                                    
@@ -264,62 +294,57 @@ Instance: LA|LB|LC|g0|g1|gnd|iref|rf_in|rf |Instance: sg13_lv_nmos:p11b
 (no matching instance)                     |Instance: rppd:r_iref_tie                  
                                            |  1 = 1                                    
                                            |  2 = 4                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rppd:rload                       
                                            |  1 = 5                                    
                                            |  2 = 3                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rppd:rs6                         
                                            |  1 = 6                                    
                                            |  2 = 2                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rppd:rs12                        
                                            |  1 = 6                                    
                                            |  2 = 2                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rppd:rs24                        
                                            |  1 = 6                                    
                                            |  2 = 2                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rhigh:rbias                      
                                            |  1 = 4                                    
                                            |  2 = 4                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rhigh:rbleed                     
                                            |  1 = 6                                    
-                                           |  2 = 31                                   
-                                           |  3 = 31                                   
+                                           |  2 = 29                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: rhigh:rout_dc                    
                                            |  1 = 5                                    
-                                           |  2 = 31                                   
-                                           |  3 = 31                                   
-                                           |                                           
-(no matching instance)                     |Instance: inductor3:ls                     
-                                           |  1 = 3                                    
-                                           |  2 = 31                                   
-                                           |  3 = 31                                   
+                                           |  2 = 29                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: cap_rfcmim:cg                    
                                            |  1 = 1                                    
                                            |  2 = 4                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: cap_rfcmim:cex                   
                                            |  1 = 4                                    
-                                           |  2 = 3                                    
-                                           |  3 = 31                                   
+                                           |  2 = 2                                    
+                                           |  3 = 29                                   
                                            |                                           
 (no matching instance)                     |Instance: cap_rfcmim:cout                  
                                            |  1 = 3                                    
                                            |  2 = 6                                    
-                                           |  3 = 31                                   
+                                           |  3 = 29                                   
 ---------------------------------------------------------------------------------------
 Netlists do not match.
 Port matching may fail to disambiguate symmetries.
@@ -327,14 +352,17 @@ Port matching may fail to disambiguate symmetries.
 Subcircuit pins:
 Circuit 1: rx_lna                          |Circuit 2: rx_lna                          
 -------------------------------------------|-------------------------------------------
-LA|LB|LC|g0|g1|gnd|iref|rf_in|rf_out|vcas| |iref **Mismatch**                          
-(no pin, node is dummy_16)                 |rf_in                                      
-(no pin, node is dummy_16)                 |rf_out                                     
-(no pin, node is dummy_16)                 |vr_ana2                                    
-(no pin, node is dummy_6)                  |vcas                                       
-(no pin, node is dummy_16)                 |g0                                         
-(no pin, node is dummy_16)                 |g1                                         
-(no pin, node is dummy_16)                 |gnd                                        
+g0|g1|iref|rf_in|rf_out|vr_ana2            |(no pin, node is cas)                      
+gnd                                        |(no pin, node is mid00)                    
+(no pin, node is dummy_17)                 |rf_in                                      
+(no pin, node is dummy_17)                 |rf_out                                     
+(no pin, node is dummy_17)                 |vr_ana2                                    
+(no pin, node is dummy_17)                 |iref                                       
+(no pin, node is dummy_7)                  |vcas                                       
+(no pin, node is dummy_17)                 |g0                                         
+(no pin, node is dummy_17)                 |g1                                         
+(no pin, node is dummy_17)                 |gnd                                        
+vcas                                       |(no matching pin)                          
 ---------------------------------------------------------------------------------------
 Cell pin lists for rx_lna and rx_lna altered to match.
 Device classes rx_lna and rx_lna are equivalent.

@@ -1,4 +1,4 @@
-* rx_lna P3.8 leaf [SCH build_lna.py]
+* rx_lna P3.8b leaf [SCH]
 .subckt rx_lna rf_in rf_out vr_ana2 iref vcas g0 g1 gnd
 Xms cas gate src gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
 Xmc drain vcas cas gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
@@ -27,4 +27,8 @@ Xp10b rf_out g1 mid10 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
 Xp11a mid11 g0 n24 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
 Xp11b rf_out g1 mid11 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
 Rrout_dc rf_out gnd gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
+.ends
+
+* LVS black-box for spiral (metal pads only in _lvs.gds)
+.subckt inductor3 LA LC LB
 .ends
