@@ -1,0 +1,155 @@
+# P3.7g — CT Σ-Δ validation + HR3 with FD Miller TIA
+
+P3.7f committed; decisions.md not edited.
+
+## 1 — INT1 noise factor from transistor integrator [SCH]
+
+| Quantity | Value | Tag |
+|---|---:|---|
+| OTA vn (open) | 14.57 nV/√Hz | SCH |
+| n_OTA (1× vn² BW) | 2.654e-12 V² | SCH |
+| n_R1 HAND | 9.946e-12 V² | HAND |
+| n_DAC HAND (0.5 RZ) | 4.973e-12 V² | HAND |
+| INT1 vn (R1+OTA) | 42.97 nV/√Hz | SCH |
+| INT1 vn (R1+OTA+Rdac) | 63.84 nV/√Hz | SCH |
+| n_R1+OTA SCH | 2.308e-11 V² | SCH |
+| n_R1+OTA+Rdac SCH | 5.094e-11 V² | SCH |
+| n_OTA_eff (R1+OTA − n_R1) | 1.314e-11 V² | SCH |
+| **INT1 mult** = n_OTA_eff / (vn² BW) | **4.95** | SCH |
+
+Model uses INT1 mult = 4.95 (SCH: (n_R1+OTA − n_R1)/ (vn² BW) = 4.95 @ 100 kHz). Replaces P3.7f provisional ×1.5. Always-on Rdac SCH is not used in the fit (RZ → 0.5× HAND).
+
+## 2 — Model vs long transistor transient [SCH+MODEL]
+
+Model DR≈100.5 dB @ Vfs=0.792 (mult=4.95) [MODEL]
+
+DAC refs mid±0.396 V (span=0.792 V = Vfs); prior mid±Vfs put vrefn below 0 at Vfs=0.79 [SCH fix].
+
+  in-band tone f=3296 Hz (must be < 12500 Hz)
+  noise-on: SNDR≈8.4 dB duty=0.509 n_ib≈5.019e-05 V² N=32768 k_bw=11
+Small-tone SCH (Vdiff=0.079 V, N=32768, bin=1099 Hz): SNDR_on≈8.4 / SNDR_off≈nan dB → DR_est≈28.4 dB; DR_Δ(on−off)≈nan dB; I+Q≈2.74 mA [SCH]
+
+|ΔDR_est − model|≈72.1 dB (MISS within ≈1–1.5 dB).
+
+Disagreement >1.5 dB — report both; do not silently retune mult without owner review. Model stands for gate until SCH floor is credible; transistor CTSD may be loop/DAC limited.
+
+## 3 — DR / peak SNDR / blocker / jitter / corners [SCH+MODEL]
+
+  peak-SNDR tone f=3296 Hz
+  SNDR @ Vdiff=0.25 V ≈ 16.8 dB (duty=0.514)
+  SNDR @ Vdiff=0.40 V ≈ 21.0 dB (duty=0.503)
+  SNDR @ Vdiff=0.55 V ≈ 7.8 dB (duty=0.561)
+Peak SNDR≈21.0 dB at ampl=0.40 V [SCH]
+
+R1 blocker (0.7·Vfs step): toggles=91 duty=0.46 PASS [SCH]
+
+DAC jitter HAND: σ_t=1.0 ps → SNR_j≈150 dB @ 5 kHz [HAND] (≫ DR; not limiting).
+
+| Corner | vn nV | Model DR | I+Q proxy | Gate |
+|---|---:|---:|---:|---|
+| tt/-40 | 11.9 | 101.2 | 2.74 | PASS |
+| tt/27 | 14.6 | 100.5 | 2.74 | MISS |
+| tt/85 | 17.1 | 99.8 | 2.74 | MISS |
+| ss/-40 | 12.3 | 101.1 | 2.74 | PASS |
+| ss/27 | 15.0 | 100.4 | 2.74 | MISS |
+| ss/85 | 17.5 | 99.7 | 2.74 | MISS |
+| ff/-40 | 11.6 | 101.3 | 2.74 | PASS |
+| ff/27 | 14.2 | 100.6 | 2.74 | MISS |
+| ff/85 | 16.8 | 99.9 | 2.74 | MISS |
+
+## 4 — VHF HR3/HR5 with FD Miller TIA [SCH]
+
+Prior on-chip budget 24.9 dB (ss/−40) used VCVS A0=500 TIA [SCH P3.4].
+
+| Corner | T | VDD | HR3 | HR5 |
+|---|---:|---:|---:|---:|
+  HR corner tt/27 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| tt | 27 | 1.20 | nan | nan |
+  HR corner tt/-40 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| tt | -40 | 1.20 | nan | nan |
+  HR corner tt/85 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| tt | 85 | 1.20 | nan | nan |
+  HR corner ss/27 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| ss | 27 | 1.08 | nan | nan |
+  HR corner ss/-40 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| ss | -40 | 1.08 | nan | nan |
+  HR corner ss/85 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| ss | 85 | 1.08 | nan | nan |
+  HR corner ff/27 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| ff | 27 | 1.32 | nan | nan |
+  HR corner ff/-40 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| ff | -40 | 1.32 | nan | nan |
+  HR corner ff/85 FAIL ansient analysis aborted.
+Analysis 'tr1' aborted.
+
+| ff | 85 | 1.32 | nan | nan |
+
+### MC (phase error)
+
+  MC 10/20 HR3 med≈22.9 min≈22.5
+  MC 20/20 HR3 med≈22.9 min≈22.5
+MC15: HR3 min=22.5 med=22.9; HR5 min=24.0 med=24.2 [SCH]
+
+HR3 corners failed — budget not updated.
+
+
+## 5 — Chain NF / gain vs PGA [SCH+HAND]
+
+| PGA | Band | Corner | Av_LNA | g_mix | NF_chip | Gate |
+|---|---|---|---:|---:|---:|---|
+| 00 | vhf | tt/27 | 18.9 | 6.6 | 1.52 | PASS |  (Rf=4000)
+| 00 | uhf | tt/27 | 10.8 | 6.7 | 2.88 | PASS |  (Rf=4000)
+| 10 | vhf | tt/27 | 18.9 | 6.6 | 1.97 | PASS |  (Rf=2000)
+| 10 | uhf | tt/27 | 10.8 | 6.7 | 5.17 | MISS |  (Rf=2000)
+| 01 | vhf | tt/27 | 18.9 | 6.6 | 3.04 | PASS |  (Rf=1000)
+| 01 | uhf | tt/27 | 10.8 | 6.7 | 9.50 | MISS |  (Rf=1000)
+| 11 | vhf | tt/27 | 18.9 | 6.6 | 6.49 | MISS |  (Rf=380)
+| 11 | uhf | tt/27 | 10.8 | 6.7 | 16.70 | MISS |  (Rf=380)
+
+η-hand: mixer conversion independent of TIA PGA; BB Av scales with Rf (4000/2000/1000/380). Friis NF remains LNA-limited [HAND+SCH].
+
+
+## 6 — Exports
+
+xschem SVG/PDF refreshed.
+
+Appended P3.7g note to /foss/designs/spec/rx-topology.md
+
+
+## Gates
+
+| CTSD DR model ≥101 / I+Q≤4 | MISS |
+| Blocker toggle | PASS |
+| HR3 budget recorded | MISS |
+
+### Found, not done
+- Full MC200 with transistor TIA (used MC20)
+- Separate INT1-only OTA in netlist (all three OTAs still same size)
+- PAC HR3 cross-check
+
+### Decisions needed
+- Accept INT1 mult=4.95 and model DR≈100.5 dB after SCH floor compare
+- Accept new on-chip HR3 budget≈nan dB
+- Proceed to Phase 3 layout (LNA, mixers, TIA/AAF; CTSD after DR accepted)
+
+### Next run
+- Phase 3 layout: LNA, mixers, TIA/AAF (CTSD after validation sign-off)
+
+Ask before commit P3.7g; do not push unless asked.
+
