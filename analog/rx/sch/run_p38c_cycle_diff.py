@@ -143,22 +143,23 @@ xcmp (x3p x3n bit bitb clk vdd 0) rx_ctsd_cmp
 def sample_at(tr, name: str, times: np.ndarray) -> np.ndarray:
     t = np.real(np.asarray(tr["time"]).ravel())
     v = np.real(np.asarray(tr[name]).ravel())
-    out = np.empty(len(times), dtype=float)
-    for i, ts in enumerate(times):
-        j = int(np.argmin(np.abs(t - ts)))
-        out[i] = v[j]
-    return out
+    # searchsorted O(n log N) — argmin-per-sample was O(n·N) and hung on N=32k
+    idx = np.searchsorted(t, times, side="left")
+    idx = np.clip(idx, 1, len(t) - 1)
+    left = idx - 1
+    pick = np.where(np.abs(t[idx] - times) < np.abs(t[left] - times), idx, left)
+    return v[pick]
 
 
 def sample_bits_phase(tr, n_cycles, tper, vdd, phase: float) -> np.ndarray:
     t = np.real(np.asarray(tr["time"]).ravel())
     bit = np.real(np.asarray(tr["bit"]).ravel())
-    ys = np.empty(n_cycles, dtype=float)
-    for i in range(n_cycles):
-        ts = (i + phase) * tper
-        j = int(np.argmin(np.abs(t - ts)))
-        ys[i] = 1.0 if bit[j] > vdd * 0.5 else -1.0
-    return ys
+    times = (np.arange(n_cycles) + phase) * tper
+    idx = np.searchsorted(t, times, side="left")
+    idx = np.clip(idx, 1, len(t) - 1)
+    left = idx - 1
+    pick = np.where(np.abs(t[idx] - times) < np.abs(t[left] - times), idx, left)
+    return np.where(bit[pick] > vdd * 0.5, 1.0, -1.0)
 
 
 def run_flat(

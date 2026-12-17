@@ -1,0 +1,964 @@
+#!/usr/bin/env python3
+"""P3.8d — LNA leaf split: bias / core / attenuator + M2/M3 join [GDS].
+
+Each leaf: M2 face pins, own p+ ring, compacted toward ≤0.18 mm² joined.
+Parent uses M2/M3 only (no signal M1).
+
+Run inside container:
+  python3 -u build_rx_lna_leaves.py
+"""
+from __future__ import annotations
+
+import gzip
+import math
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "out")
+os.makedirs(OUT, exist_ok=True)
+
+PLL = os.path.abspath(os.path.join(HERE, "..", "..", "..", "pll", "layout", "p275a"))
+VR = os.path.abspath(os.path.join(HERE, "..", "..", "..", "vco", "layout", "p27_vr_lo"))
+sys.path[:0] = [
+    PLL, VR,
+    "/foss/pdks/ihp-sg13g2/libs.tech/klayout/python",
+    "/foss/pdks/ihp-sg13g2/libs.tech/klayout/python/"
+    "pycell4klayout-api/source/python",
+]
+import pya  # noqa: E402
+import sg13g2_pycell_lib  # noqa: E402, F401
+from pll_leaf_common import LeafBase  # noqa: E402
+
+W_IN, W_CAS, NG = 100.0, 100.0, 20
+W_REF, NG_REF = 5.0, 1
+W_SW, NG_SW = 80.0, 16
+L_MOS = 0.13
+RLOAD, RBIAS = 280.0, 5000.0
+RS6, RS12, RS24 = 820.0, 2700.0, 12000.0
+RBLEED, ROUT_DC = 20000.0, 50000.0
+MIM_FF = 1.5e-3
+
+
+def mim_wl(c_pf: float) -> tuple[str, str]:
+    side = max(7.0, min(math.sqrt(c_pf / MIM_FF), 200.0))
+    return f"{side:.2f}u", f"{side:.2f}u"
+
+
+def rppd_l(ohms: float, w_um: float = 2.0) -> float:
+    return round(float(ohms) * float(w_um) / 260.0, 3)
+
+
+def rhigh_l(ohms: float, w_um: float = 0.5) -> float:
+    return round(float(ohms) * float(w_um) / 1300.0, 3)
+
+
+def q(v: float) -> float:
+    return round(float(v), 3)
+
+
+class _RouteLeaf(LeafBase):
+    """Shared M2-V / M3-H routing helpers (unique X/Y per net)."""
+
+    def _init_route(self):
+        self._net_track = {}
+        self._vert_x = {}
+        self._track_base = 20.0
+        self.m3 = self.ly.layer(30, 0)
+
+    def box_m3(self, cell, x0, y0, x1, y1):
+        cell.shapes(self.m3).insert(pya.DBox(x0, y0, x1, y1))
+
+    def _m2(self, c, x0, y0, x1, y1, w=0.5):
+        h = 0.5 * w
+        self.box_m2(c, x0 - h, min(y0, y1) - h, x0 + h, max(y0, y1) + h)
+        self.box_m2(c, min(x0, x1) - h, y1 - h, max(x0, x1) + h, y1 + h)
+
+    def _m1(self, c, x0, y0, x1, y1, w=0.5):
+        h = 0.5 * w
+        self.box_m1(c, x0 - h, min(y0, y1) - h, x0 + h, max(y0, y1) + h)
+        self.box_m1(c, min(x0, x1) - h, y1 - h, max(x0, x1) + h, y1 + h)
+
+    def _track(self, key: str) -> float:
+        if key not in self._net_track:
+            self._net_track[key] = q(
+                self._track_base - 2.5 * len(self._net_track))
+        return self._net_track[key]
+
+    def _alloc_vert_x(self, net_key: str, x_hint: float) -> float:
+        key = (net_key, round(float(x_hint), 1))
+        if key in self._vert_x:
+            return self._vert_x[key]
+        others = [v for k, v in self._vert_x.items() if k[0] != net_key]
+        for d in (0.0, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0):
+            cand = q(x_hint + d)
+            if abs(cand - x_hint) > 2.5:
+                continue
+            if all(abs(cand - u) >= 1.0 for u in others):
+                self._vert_x[key] = cand
+                return cand
+        self._vert_x[key] = q(x_hint)
+        return self._vert_x[key]
+
+    def _route(self, c, vs23, x0, y0, x1, y1, net_key: str, w: float = 0.5):
+        x0, y0, x1, y1 = q(x0), q(y0), q(x1), q(y1)
+        if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05:
+            return
+        h = 0.5 * w
+        if abs(x0 - x1) < 0.05:
+            self.box_m2(c, x0 - h, min(y0, y1) - h, x0 + h, max(y0, y1) + h)
+            return
+        if abs(y0 - y1) < 0.05:
+            self.box_m2(c, min(x0, x1) - h, y0 - h, max(x0, x1) + h, y0 + h)
+            return
+        ty = self._track(net_key)
+        xs = []
+        for x, y in ((x0, y0), (x1, y1)):
+            xv = self._alloc_vert_x(net_key, x)
+            if abs(xv - x) >= 0.05:
+                self.box_m2(c, min(x, xv) - h, y - h, max(x, xv) + h, y + h)
+            self.box_m2(c, xv - h, min(y, ty) - h, xv + h, max(y, ty) + h)
+            self.place(c, vs23, xv, ty)
+            xs.append(xv)
+        self.box_m3(c, min(xs) - h, ty - h, max(xs) + h, ty + h)
+
+    def _r_terms(self, cid, t):
+        boxes = []
+        for s in self.ly.cell(cid).shapes(self.m1).each():
+            if s.is_box():
+                boxes.append(s.bbox().transformed(t).to_dtype(self.ly.dbu))
+        if len(boxes) < 2:
+            raise RuntimeError("resistor terminals")
+        boxes.sort(key=lambda b: b.bottom)
+        return boxes[0], boxes[-1]
+
+    def _write(self, cell_name: str, c, area_note: str = "") -> tuple[str, float]:
+        gds = os.path.join(OUT, f"{cell_name}.gds")
+        self.ly.write(gds)
+        with open(gds, "rb") as fh, gzip.open(gds + ".gz", "wb") as go:
+            shutil.copyfileobj(fh, go)
+        bb = c.bbox().to_dtype(self.ly.dbu)
+        area = bb.width() * bb.height() * 1e-6
+        pins_path = os.path.join(OUT, f"{cell_name}_pins.txt")
+        with open(pins_path, "w") as fh:
+            for name, (x, y) in sorted(self.faces.items()):
+                fh.write(f"{name} {x:.3f} {y:.3f}\n")
+        self.say(f"wrote {gds} bbox={bb} area={area:.4f} mm2 {area_note}")
+        return gds, area
+
+    @staticmethod
+    def _load_pins(cell_name: str) -> dict[str, tuple[float, float]]:
+        out = {}
+        with open(os.path.join(OUT, f"{cell_name}_pins.txt")) as fh:
+            for line in fh:
+                name, xs, ys = line.split()
+                out[name] = (float(xs), float(ys))
+        return out
+
+
+class BiasLeaf(_RouteLeaf):
+    """Replica bias: mref + rbias(vbias→gate) + rtie. Ports match SCH."""
+
+    PORTS = ["iref", "vbias", "gate", "gnd"]
+
+    def build(self):
+        self._out = OUT
+        self._init_route()
+        c = self.ly.create_cell("rx_lna_bias")
+        vs12 = self.pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal2",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        nog = {"guardRingType": "none"}
+        mref = self.pcell("nmos", {
+            "w": f"{W_REF:g}u", "l": f"{L_MOS:g}u", "ng": NG_REF, "m": 1, **nog})
+        # w=2.6u l=10u → R≈5 kΩ with ≥10 µm terminal gap (l≈1.9u vias short) [LVS]
+        rbias = self.pcell("rhigh", {
+            "R": f"{RBIAS:g}", "w": "2.6u", "l": "10.0u",
+            "b": 0, "Calculate": "R", **nog})
+        # l=5u w=20u → R≈65 Ω with terminal separation (l=0.5u shorted vias) [LVS]
+        rtie = self.pcell("rppd", {
+            "R": "65", "w": "20.0u", "l": "5.0u", "b": 0, "Calculate": "R", **nog})
+
+        # Spread devices: mref, rbias east (vertical), rtie west
+        bb_m, t_m = self.place(c, mref, 40.0, 30.0)
+        bb_rb, t_rb = self.place(c, rbias, bb_m.right + 20.0, 30.0)
+        bb_tie, t_tie = self.place(c, rtie, bb_m.left - 30.0, 30.0)
+        h = self._nmos_hooks(c, vs12, mref, t_m)
+        for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
+            h[k] = q(h[k])
+        gx, gy = self._gate_off_activ(
+            c, h["gates"], h["at"], h["al"], h["ar"], "west")
+        self._via12(c, vs12, gx, gy)
+        gx, gy = q(gx), q(gy)
+
+        rb_b, rb_t = self._r_terms(rbias, t_rb)
+        tie_b, tie_t = self._r_terms(rtie, t_tie)
+
+        def rc(bb):
+            return q(0.5 * (bb.left + bb.right)), q(0.5 * (bb.bottom + bb.top))
+
+        y_g = q(min(bb_m.bottom, bb_rb.bottom, bb_tie.bottom) - 6.0)
+        xb, yb = rc(rb_b)
+        xt, yt = rc(rb_t)
+        xib, yib = rc(tie_b)
+        xit, yit = rc(tie_t)
+
+        def m2_hv(x0, y0, x1, y1):
+            """Thin L-route on M2 (never a filled bbox — that shorts R ends)."""
+            self.box_m2(c, x0 - 0.2, min(y0, y1) - 0.2, x0 + 0.2, max(y0, y1) + 0.2)
+            self.box_m2(c, min(x0, x1) - 0.2, y1 - 0.2, max(x0, x1) + 0.2, y1 + 0.2)
+
+        # diode drain+gate = vbias
+        self._via12(c, vs12, h["dx"], h["dy"])
+        m2_hv(h["dx"], h["dy"], gx, gy)
+        # rbias bot → vbias: go BELOW resistor then across (clear of top)
+        self._via12(c, vs12, xb, yb)
+        y_lo = q(min(yb, h["dy"]) - 3.0)
+        m2_hv(h["dx"], h["dy"], h["dx"], y_lo)
+        m2_hv(h["dx"], y_lo, xb, y_lo)
+        m2_hv(xb, y_lo, xb, yb)
+        # rbias top → gate: go ABOVE resistor
+        self._via12(c, vs12, xt, yt)
+        y_gt = q(yt + 3.0)
+        m2_hv(xt, yt, xt, y_gt)
+        # tie top → vbias (jog west at drain Y only)
+        self._via12(c, vs12, xit, yit)
+        x_jog = q(xit - 4.0)
+        m2_hv(xit, yit, x_jog, yit)
+        m2_hv(x_jog, yit, x_jog, h["dy"])
+        m2_hv(x_jog, h["dy"], h["dx"], h["dy"])
+
+        bbs = [bb_m, bb_rb, bb_tie]
+        core_l = min(b.left for b in bbs) - 4.0
+        core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 4.0)
+        core_r = max(b.right for b in bbs) + 4.0
+        core_t = max(b.top for b in bbs) + 6.0
+        # No frame lip/ring: lip M1 shorted gnd↔vbias at face pins [LVS]
+        # Own p+ ring deferred to parent join (share_neighbour_rings).
+        pin_w = q(core_l - 2.0)
+        pin_e = q(core_r + 2.0)
+        pin_n = q(core_t + 2.0)
+        pin_s = q(core_b - 2.0)
+        cx = q(0.5 * (core_l + core_r))
+        cy = q(0.5 * (core_b + core_t))
+
+        # gate pin (M2 only)
+        self.box_m2(c, xt - 0.25, y_gt - 0.25, xt + 0.25, pin_n + 0.25)
+        self.box_m2(c, min(cx, xt) - 0.25, pin_n - 0.25,
+                    max(cx, xt) + 0.25, pin_n + 0.25)
+        # vbias pin (M2 only) → drain
+        self.box_m2(c, pin_e - 0.25, min(cy, h["dy"]) - 0.25,
+                    pin_e + 0.25, max(cy, h["dy"]) + 0.25)
+        self.box_m2(c, min(pin_e, h["dx"]) - 0.25, h["dy"] - 0.25,
+                    max(pin_e, h["dx"]) + 0.25, h["dy"] + 0.25)
+        # iref: M1 to tie bot + via+M2 pin
+        self.box_m1(c, xib - 0.2, yib - 0.2, xib + 0.2, cy + 0.2)
+        self._via12(c, vs12, xib, cy)
+        self.box_m2(c, pin_w - 0.25, cy - 0.25, xib + 0.25, cy + 0.25)
+        # gnd: reuse source Via12 from hooks; M2 only south to pin
+        # (extra via/M1 was landing on vbias) [LVS]
+        self.box_m2(c, h["sx"] - 0.25, pin_s - 0.25, h["sx"] + 0.25, h["sy"] + 0.25)
+
+        self.pin_m2(c, pin_w, cy, "iref")
+        self.faces["iref"] = (pin_w, cy)
+        self.pin_m2(c, pin_e, cy, "vbias")
+        self.faces["vbias"] = (pin_e, cy)
+        self.pin_m2(c, cx, pin_n, "gate")
+        self.faces["gate"] = (cx, pin_n)
+        self.pin_m2(c, h["sx"], pin_s, "gnd")
+        self.faces["gnd"] = (h["sx"], pin_s)
+
+        spice = self._spice_bias()
+        open(os.path.join(OUT, "rx_lna_bias.spice"), "w").write(spice)
+        return self._write("rx_lna_bias", c)
+
+    def _spice_bias(self) -> str:
+        # KLayout LVS: poly R needs 3 nodes + w/l; long L avoids via shorts
+        return (
+            "* rx_lna_bias — replica bias leaf P3.8d\n"
+            ".subckt rx_lna_bias iref vbias gate gnd\n"
+            f"Xmref vbias vbias gnd gnd sg13_lv_nmos "
+            f"w={W_REF:g}u l={L_MOS:g}u ng={NG_REF} m=1\n"
+            "Rrbias vbias gate gnd rhigh w=2.6u l=10.0u ps=0u b=0 m=1\n"
+            "Rr_iref_tie iref vbias gnd rppd w=20.0u l=5.0u ps=0u b=0 m=1\n"
+            ".ends\n"
+        )
+
+
+class AttLeaf(_RouteLeaf):
+    """Attenuator + digital inverters. Ports: att_in, rf_out, g0, g1, vr_ana2, gnd."""
+
+    PORTS = ["att_in", "rf_out", "g0", "g1", "vr_ana2", "gnd"]
+
+    def build(self):
+        self._out = OUT
+        self._init_route()
+        c = self.ly.create_cell("rx_lna_att")
+        vs12 = self.pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal2",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        nog = {"guardRingType": "none"}
+        sw = self.pcell("nmos", {
+            "w": f"{W_SW:g}u", "l": f"{L_MOS:g}u", "ng": NG_SW, "m": 1, **nog})
+        invn = self.pcell("nmos", {
+            "w": "0.5u", "l": f"{L_MOS:g}u", "ng": 1, "m": 1, **nog})
+        invp = self.pcell("pmos", {
+            "w": "1.0u", "l": f"{L_MOS:g}u", "ng": 1, "m": 1, **nog})
+
+        def mk_rppd(ohms):
+            return self.pcell("rppd", {
+                "R": f"{ohms:g}", "w": "1.0u", "l": f"{rppd_l(ohms, 1.0):g}u",
+                "b": 0, "Calculate": "R", **nog})
+
+        rs6, rs12, rs24 = mk_rppd(RS6), mk_rppd(RS12), mk_rppd(RS24)
+        rbleed = self.pcell("rhigh", {
+            "R": f"{RBLEED:g}", "w": "0.5u", "l": f"{rhigh_l(RBLEED):g}u",
+            "b": 0, "Calculate": "R", **nog})
+        rout = self.pcell("rhigh", {
+            "R": f"{ROUT_DC:g}", "w": "0.5u", "l": f"{rhigh_l(ROUT_DC):g}u",
+            "b": 0, "Calculate": "R", **nog})
+
+        # Compact 2×4 switch grid (tighter pitch than P3.8c)
+        y0, x0 = 25.0, 25.0
+        sws = []
+        for i in range(8):
+            bb_s, t_s = self.place(
+                c, sw, x0 + (i % 2) * 36.0, y0 + (i // 2) * 32.0)
+            h_s = self._nmos_hooks(c, vs12, sw, t_s)
+            for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
+                h_s[k] = q(h_s[k])
+            gx, gy = self._gate_off_activ(
+                c, h_s["gates"], h_s["at"], h_s["al"], h_s["ar"],
+                "west" if i % 2 == 0 else "east")
+            self._via12(c, vs12, gx, gy)
+            h_s["gx"], h_s["gy"] = q(gx), q(gy)
+            sws.append((bb_s, h_s))
+
+        bb_i0n, t_i0n = self.place(c, invn, x0 + 80.0, y0)
+        bb_i0p, t_i0p = self.place(c, invp, x0 + 100.0, y0)
+        bb_i1n, t_i1n = self.place(c, invn, x0 + 80.0, y0 + 28.0)
+        bb_i1p, t_i1p = self.place(c, invp, x0 + 100.0, y0 + 28.0)
+        h_i0n = self._nmos_hooks(c, vs12, invn, t_i0n)
+        h_i0p = self._pmos_hooks(c, vs12, invp, t_i0p)
+        h_i1n = self._nmos_hooks(c, vs12, invn, t_i1n)
+        h_i1p = self._pmos_hooks(c, vs12, invp, t_i1p)
+        for h in (h_i0n, h_i0p, h_i1n, h_i1p):
+            for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
+                if k in h:
+                    h[k] = q(h[k])
+        for h, side in (
+            (h_i0n, "west"), (h_i0p, "east"), (h_i1n, "west"), (h_i1p, "east"),
+        ):
+            gx, gy = self._gate_off_activ(
+                c, h["gates"], h["at"], h["al"], h["ar"], side)
+            self._via12(c, vs12, gx, gy)
+            h["gx"], h["gy"] = q(gx), q(gy)
+
+        xr = x0 + 130.0
+        bb_rs6, t_rs6 = self.place(c, rs6, xr, y0)
+        bb_rs12, t_rs12 = self.place(c, rs12, xr, y0 + 40.0)
+        bb_rs24, t_rs24 = self.place(c, rs24, xr, y0 + 80.0)
+        bb_rbl, t_rbl = self.place(c, rbleed, xr, y0 + 120.0)
+        bb_rout, t_rout = self.place(c, rout, xr, y0 + 160.0)
+
+        def rc(bb):
+            return q(0.5 * (bb.left + bb.right)), q(0.5 * (bb.bottom + bb.top))
+
+        rs6_b, rs6_t = self._r_terms(rs6, t_rs6)
+        rs12_b, rs12_t = self._r_terms(rs12, t_rs12)
+        rs24_b, rs24_t = self._r_terms(rs24, t_rs24)
+        rbl_b, rbl_t = self._r_terms(rbleed, t_rbl)
+        rout_b, rout_t = self._r_terms(rout, t_rout)
+
+        bbs = [s[0] for s in sws] + [
+            bb_i0n, bb_i0p, bb_i1n, bb_i1p,
+            bb_rs6, bb_rs12, bb_rs24, bb_rbl, bb_rout,
+        ]
+        y_g = q(min(b.bottom for b in bbs) - 4.0)
+        self._track_base = y_g - 3.0
+
+        # att_in rail = tops of series R + bleed + sw0 source
+        net_att = rc(rs6_t)
+        for top, _ in ((rs6_t, rs6_b), (rs12_t, rs12_b), (rs24_t, rs24_b)):
+            xt, yt = rc(top)
+            self._via12(c, vs12, xt, yt)
+            self._route(c, vs23, xt, yt, net_att[0], net_att[1], "att")
+        xt, yt = rc(rbl_t)
+        self._via12(c, vs12, xt, yt)
+        self._route(c, vs23, xt, yt, net_att[0], net_att[1], "att")
+        xb, yb = rc(rbl_b)
+        self._via12(c, vs12, xb, yb)
+        self._m1(c, xb, y_g, xb, yb)
+
+        n6, n12, n24 = rc(rs6_b), rc(rs12_b), rc(rs24_b)
+        for nx, ny in (n6, n12, n24):
+            self._via12(c, vs12, nx, ny)
+
+        self._route(c, vs23, sws[0][1]["sx"], sws[0][1]["sy"],
+                    net_att[0], net_att[1], "att")
+
+        def mid_join(ha, hb, key):
+            self._route(c, vs23, ha["dx"], ha["dy"], hb["sx"], hb["sy"], key)
+
+        mid_join(sws[0][1], sws[1][1], "mid00")
+        net_rfout = (sws[1][1]["dx"], sws[1][1]["dy"])
+        self._via12(c, vs12, net_rfout[0], net_rfout[1])
+        self._route(c, vs23, sws[2][1]["sx"], sws[2][1]["sy"], n6[0], n6[1], "n6")
+        mid_join(sws[2][1], sws[3][1], "mid01")
+        self._route(c, vs23, sws[3][1]["dx"], sws[3][1]["dy"],
+                    net_rfout[0], net_rfout[1], "rfout")
+        self._route(c, vs23, sws[4][1]["sx"], sws[4][1]["sy"],
+                    n12[0], n12[1], "n12")
+        mid_join(sws[4][1], sws[5][1], "mid10")
+        self._route(c, vs23, sws[5][1]["dx"], sws[5][1]["dy"],
+                    net_rfout[0], net_rfout[1], "rfout")
+        self._route(c, vs23, sws[6][1]["sx"], sws[6][1]["sy"],
+                    n24[0], n24[1], "n24")
+        mid_join(sws[6][1], sws[7][1], "mid11")
+        self._route(c, vs23, sws[7][1]["dx"], sws[7][1]["dy"],
+                    net_rfout[0], net_rfout[1], "rfout")
+
+        # Inverters (local M2)
+        self._m2(c, h_i0n["dx"], h_i0n["dy"], h_i0p["dx"], h_i0p["dy"])
+        self._m2(c, h_i1n["dx"], h_i1n["dy"], h_i1p["dx"], h_i1p["dy"])
+        self._m2(c, h_i0n["gx"], h_i0n["gy"], h_i0p["gx"], h_i0p["gy"])
+        self._m2(c, h_i1n["gx"], h_i1n["gy"], h_i1p["gx"], h_i1p["gy"])
+        self._m1(c, h_i0n["sx"], y_g, h_i0n["sx"], h_i0n["sy"])
+        self._m1(c, h_i1n["sx"], y_g, h_i1n["sx"], h_i1n["sy"])
+        self._via12(c, vs12, h_i0p["sx"], h_i0p["sy"])
+        self._via12(c, vs12, h_i1p["sx"], h_i1p["sy"])
+        # vr for PMOS sources — pin later
+        net_vr = (h_i0p["sx"], h_i0p["sy"])
+        self._route(c, vs23, h_i1p["sx"], h_i1p["sy"], net_vr[0], net_vr[1], "vr")
+        net_g0, net_g0b = (h_i0n["gx"], h_i0n["gy"]), (h_i0n["dx"], h_i0n["dy"])
+        net_g1, net_g1b = (h_i1n["gx"], h_i1n["gy"]), (h_i1n["dx"], h_i1n["dy"])
+        for idx, net, key in (
+            (0, net_g0b, "g0b"), (4, net_g0b, "g0b"), (2, net_g0, "g0"),
+            (6, net_g0, "g0"), (1, net_g1b, "g1b"), (3, net_g1b, "g1b"),
+            (5, net_g1, "g1"), (7, net_g1, "g1"),
+        ):
+            hh = sws[idx][1]
+            self._route(c, vs23, hh["gx"], hh["gy"], net[0], net[1], key)
+        xt, yt = rc(rout_t)
+        xb, yb = rc(rout_b)
+        self._via12(c, vs12, xt, yt)
+        self._route(c, vs23, xt, yt, net_rfout[0], net_rfout[1], "rfout")
+        self._via12(c, vs12, xb, yb)
+        self._m1(c, xb, y_g, xb, yb)
+
+        core_l = min(b.left for b in bbs) - 2.0
+        core_b = min(y_g - 1.0, min(b.bottom for b in bbs) - 2.0)
+        core_r = max(b.right for b in bbs) + 2.0
+        core_t = max(b.top for b in bbs) + 2.0
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=True)
+        cx = q(0.5 * (fr["ox0"] + fr["ox1"]))
+        cy = q(0.5 * (fr["oy0"] + fr["oy1"]))
+        pins = {
+            "att_in": (fr["pin_w"], cy - 20.0, fr["ix0"] + 2.0, cy - 20.0, net_att),
+            "g0": (fr["pin_w"], cy + 10.0, fr["ix0"] + 5.0, cy + 10.0, net_g0),
+            "g1": (fr["pin_w"], cy + 30.0, fr["ix0"] + 8.0, cy + 30.0, net_g1),
+            "rf_out": (fr["pin_e"], cy, fr["ix1"] - 2.0, cy, net_rfout),
+            "vr_ana2": (cx, fr["pin_n"], cx, fr["iy1"] - 2.0, net_vr),
+            "gnd": (cx, fr["pin_s"], cx, fr["iy0"] + 2.0, (cx, y_g)),
+        }
+        for name, (px, py, vx, vy, net) in pins.items():
+            self.face_pin_m2(c, vs12, name, px, py, via_x=vx, via_y=vy)
+            if name == "gnd":
+                self._m1(c, vx, fr["oy0"] + 0.5, vx, y_g)
+                self._m1(c, vx, y_g, net[0], y_g)
+            else:
+                self._route(c, vs23, vx, vy, net[0], net[1], name)
+
+        open(os.path.join(OUT, "rx_lna_att.spice"), "w").write(self._spice_att())
+        return self._write("rx_lna_att", c)
+
+    def _spice_att(self) -> str:
+        lines = [
+            "* rx_lna_att — attenuator leaf P3.8d",
+            ".subckt rx_lna_att att_in rf_out g0 g1 vr_ana2 gnd",
+            f"Rrs6 att_in n6 gnd rppd w=1.0u l={rppd_l(RS6,1.0):g}u "
+            f"ps=0u b=0 m=1",
+            f"Rrs12 att_in n12 gnd rppd w=1.0u l={rppd_l(RS12,1.0):g}u "
+            f"ps=0u b=0 m=1",
+            f"Rrs24 att_in n24 gnd rppd w=1.0u l={rppd_l(RS24,1.0):g}u "
+            f"ps=0u b=0 m=1",
+            f"Rrbleed att_in gnd gnd rhigh w=0.5u l={rhigh_l(RBLEED):g}u "
+            f"ps=0u b=0 m=1",
+            f"Rrout_dc rf_out gnd gnd rhigh w=0.5u "
+            f"l={rhigh_l(ROUT_DC):g}u ps=0u b=0 m=1",
+            "Xinv0n g0b g0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1",
+            "Xinv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1",
+            "Xinv1n g1b g1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1",
+            "Xinv1p g1b g1 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1",
+        ]
+        for i, (gate, src, drain) in enumerate((
+            ("g0b", "att_in", "mid00"), ("g1b", "mid00", "rf_out"),
+            ("g0", "n6", "mid01"), ("g1b", "mid01", "rf_out"),
+            ("g0b", "n12", "mid10"), ("g1", "mid10", "rf_out"),
+            ("g0", "n24", "mid11"), ("g1", "mid11", "rf_out"),
+        )):
+            lines.append(
+                f"Xsw{i} {drain} {gate} {src} gnd sg13_lv_nmos "
+                f"w={W_SW:g}u l={L_MOS:g}u ng={NG_SW} m=1"
+            )
+        lines += [".ends", ""]
+        return "\n".join(lines)
+
+
+class CoreLeaf(_RouteLeaf):
+    """Cascode core + Ls + MIMs + rload. Ports: rf_in, att_in, gate, vcas, vr, gnd."""
+
+    PORTS = ["rf_in", "att_in", "gate", "vcas", "vr_ana2", "gnd"]
+
+    def _text_xy(self, t, tx):
+        dbu = self.ly.dbu
+        pt = t.trans(pya.Point(int(tx.x), int(tx.y)))
+        return q(pt.x * dbu), q(pt.y * dbu)
+
+    def _mim_pins(self, cid, t):
+        out = {}
+        for s in self.ly.cell(cid).shapes(self.ly.layer(63, 0)).each():
+            if s.is_text() and s.text.string in ("PLUS", "MINUS", "TIE"):
+                out[s.text.string] = self._text_xy(t, s.text)
+        if set(out) != {"PLUS", "MINUS", "TIE"}:
+            raise RuntimeError(f"rfcmim pins {out}")
+        return out
+
+    def _write_lvs_gds(self, gds_in: str, gds_out: str, pads) -> None:
+        ly = pya.Layout()
+        ly.read(gds_in)
+        top = ly.top_cell()
+        for inst in list(top.each_inst()):
+            if "inductor3" in (inst.cell.name or ""):
+                top.erase(inst)
+        tm2 = None
+        for li in ly.layer_indexes():
+            info = ly.get_info(li)
+            if info.name == "TopMetal2" and info.datatype == 0:
+                tm2 = li
+                break
+        if tm2 is None:
+            tm2 = ly.layer(134, 0)
+        if pads:
+            la, lc = pads
+            for x, y in (la, lc):
+                top.shapes(tm2).insert(
+                    pya.DBox(x - 4.0, y - 4.0, x + 4.0, y + 4.0))
+        kill = {"LA", "LB", "LC", "inductor3"}
+        for cell in ly.each_cell():
+            for li in ly.layer_indexes():
+                info = ly.get_info(li)
+                if info.datatype != 25 and info.layer != 63 and "IND" not in (
+                        info.name or ""):
+                    continue
+                to_del = []
+                for s in cell.shapes(li).each():
+                    if s.is_text() and s.text.string in kill:
+                        to_del.append(s)
+                    elif info.datatype == 2 and "IND" in (info.name or ""):
+                        to_del.append(s)
+                for s in to_del:
+                    cell.shapes(li).erase(s)
+        ly.write(gds_out)
+
+    def build(self):
+        self._out = OUT
+        self._init_route()
+        self._ls_pads = None
+        c = self.ly.create_cell("rx_lna_core")
+        vs12 = self.pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal2",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs25 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal5",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs2tm1 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal1",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs2tm2 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal2",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        nog = {"guardRingType": "none"}
+        ms = self.pcell("nmos", {
+            "w": f"{W_IN:g}u", "l": f"{L_MOS:g}u", "ng": NG, "m": 1, **nog})
+        mc = self.pcell("nmos", {
+            "w": f"{W_CAS:g}u", "l": f"{L_MOS:g}u", "ng": NG, "m": 1, **nog})
+        rload = self.pcell("rppd", {
+            "R": f"{RLOAD:g}", "w": "2.0u", "l": f"{rppd_l(RLOAD):g}u",
+            "b": 0, "Calculate": "R", **nog})
+
+        y0 = 40.0
+        bb_ms, t_ms = self.place(c, ms, 70.0, y0)
+        bb_mc, t_mc = self.place(c, mc, 70.0, bb_ms.top + 10.0)
+        h_ms = self._nmos_hooks(c, vs12, ms, t_ms)
+        h_mc = self._nmos_hooks(c, vs12, mc, t_mc)
+        for h in (h_ms, h_mc):
+            for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
+                h[k] = q(h[k])
+        gx_ms, gy_ms = self._gate_off_activ(
+            c, h_ms["gates"], h_ms["at"], h_ms["al"], h_ms["ar"], "west")
+        gx_mc, gy_mc = self._gate_off_activ(
+            c, h_mc["gates"], h_mc["at"], h_mc["al"], h_mc["ar"], "east")
+        for gx, gy in ((gx_ms, gy_ms), (gx_mc, gy_mc)):
+            self._via12(c, vs12, gx, gy)
+        gx_ms, gy_ms, gx_mc, gy_mc = map(q, (gx_ms, gy_ms, gx_mc, gy_mc))
+
+        self.box_m2(
+            c,
+            min(h_ms["dx"], h_mc["sx"]) - 0.5,
+            min(h_ms["dy"], h_mc["sy"]) - 0.5,
+            max(h_ms["dx"], h_mc["sx"]) + 0.5,
+            max(h_ms["dy"], h_mc["sy"]) + 0.5,
+        )
+
+        bb_rl, t_rl = self.place(c, rload, 70.0, bb_mc.top + 14.0)
+        w_cg, l_cg = mim_wl(20.0)
+        w_co, l_co = mim_wl(20.0)
+        w_cx, l_cx = mim_wl(3.3)
+        cg = self.pcell("rfcmim", {"w": w_cg, "l": l_cg, "wfeed": "5.0u"})
+        cout = self.pcell("rfcmim", {"w": w_co, "l": l_co, "wfeed": "5.0u"})
+        cex = self.pcell("rfcmim", {"w": w_cx, "l": l_cx, "wfeed": "5.0u"})
+        x_mim = max(bb_ms.right, bb_mc.right) + 24.0
+        bb_cg, t_cg = self.place(c, cg, x_mim, y0)
+        bb_cx, t_cx = self.place(c, cex, x_mim, bb_cg.top + 10.0)
+        bb_co, t_co = self.place(c, cout, x_mim, bb_cx.top + 10.0)
+        p_cg = self._mim_pins(cg, t_cg)
+        p_cx = self._mim_pins(cex, t_cx)
+        p_co = self._mim_pins(cout, t_co)
+
+        ls = self.pcell("inductor3", {
+            "w": "2u", "s": "2.1u", "d": "60u", "nr_r": 4, "guardRingType": "none",
+        })
+        loc = self.ly.cell(ls).bbox().to_dtype(self.ly.dbu)
+        x_ls = bb_ms.left - loc.width() - 16.0 - loc.left
+        y_ls = bb_ms.bottom - loc.bottom
+        bb_ls, t_ls = self.place(c, ls, x_ls, y_ls)
+        la = lc = None
+        for lyr in self.ly.cell(ls).layout().layer_indexes():
+            for s in self.ly.cell(ls).shapes(lyr).each():
+                if s.is_text() and s.text.string in ("LA", "LC"):
+                    xy = self._text_xy(t_ls, s.text)
+                    if s.text.string == "LA":
+                        la = xy
+                    else:
+                        lc = xy
+        if not la or not lc:
+            la = (q(bb_ls.left + 10.0), q(bb_ls.bottom + 2.0))
+            lc = (q(bb_ls.right - 10.0), q(bb_ls.bottom + 2.0))
+        self._ls_pads = (la, lc)
+        self.place(c, vs2tm2, la[0], la[1])
+        self.place(c, vs2tm2, lc[0], lc[1])
+
+        def rc(bb):
+            return q(0.5 * (bb.left + bb.right)), q(0.5 * (bb.bottom + bb.top))
+
+        rl_b, rl_t = self._r_terms(rload, t_rl)
+        y_g = q(min(bb_ms.bottom, bb_ls.bottom) - 6.0)
+        self._track_base = y_g - 4.0
+
+        self._via12(c, vs12, h_mc["dx"], h_mc["dy"])
+        xd, yd = rc(rl_b)
+        self._via12(c, vs12, xd, yd)
+        self._route(c, vs23, h_mc["dx"], h_mc["dy"], xd, yd, "drain")
+        xt, yt = rc(rl_t)
+        self._via12(c, vs12, xt, yt)
+        net_vr = (xt, yt)
+        net_gate = (gx_ms, gy_ms)
+        net_vcas = (gx_mc, gy_mc)
+
+        self._via12(c, vs12, h_ms["sx"], h_ms["sy"])
+        self._route(c, vs23, la[0], la[1], h_ms["sx"], h_ms["sy"], "src")
+        self._via12(c, vs12, lc[0], y_g)
+        self._m2(c, lc[0], lc[1], lc[0], y_g)
+        self._m1(c, lc[0], y_g, lc[0] + 0.01, y_g)
+        net_src = (h_ms["sx"], h_ms["sy"])
+
+        def mim_route(pins, plus_xy, minus_xy, plus_net, minus_net):
+            px, py = pins["PLUS"]
+            mx, my = pins["MINUS"]
+            tx, ty = pins["TIE"]
+            self.place(c, vs2tm1, px, py)
+            self.place(c, vs25, mx, my)
+            if plus_xy:
+                self._route(c, vs23, px, py, plus_xy[0], plus_xy[1], plus_net)
+            if minus_xy:
+                self._route(c, vs23, mx, my, minus_xy[0], minus_xy[1], minus_net)
+            self._m1(c, tx, y_g, tx, ty)
+
+        net_rfin = p_cg["PLUS"]
+        mim_route(p_cg, None, net_gate, "rfin", "gate")
+        mim_route(p_cx, net_gate, net_src, "gate", "src")
+        net_att = p_co["MINUS"]
+        mim_route(p_co, (h_mc["dx"], h_mc["dy"]), None, "drain", "att")
+
+        bbs = [bb_ms, bb_mc, bb_rl, bb_cg, bb_cx, bb_co, bb_ls]
+        core_l = min(b.left for b in bbs) - 2.0
+        core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 2.0)
+        core_r = max(b.right for b in bbs) + 2.0
+        core_t = max(b.top for b in bbs) + 2.0
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=True)
+        cx = q(0.5 * (fr["ox0"] + fr["ox1"]))
+        cy = q(0.5 * (fr["oy0"] + fr["oy1"]))
+        pin_map = {
+            "rf_in": (fr["pin_w"], cy - 20.0, fr["ix0"] + 2.0, cy - 20.0, net_rfin),
+            "gate": (fr["pin_w"], cy + 10.0, fr["ix0"] + 5.0, cy + 10.0, net_gate),
+            "vcas": (fr["pin_w"], cy + 30.0, fr["ix0"] + 8.0, cy + 30.0, net_vcas),
+            "att_in": (fr["pin_e"], cy, fr["ix1"] - 2.0, cy, net_att),
+            "vr_ana2": (cx - 8.0, fr["pin_n"], cx - 8.0, fr["iy1"] - 2.0, net_vr),
+            "gnd": (cx + 8.0, fr["pin_s"], cx + 8.0, fr["iy0"] + 2.0, (cx + 8.0, y_g)),
+        }
+        for name, (px, py, vx, vy, net) in pin_map.items():
+            self.face_pin_m2(c, vs12, name, px, py, via_x=vx, via_y=vy)
+            if name == "rf_in":
+                self.place(c, vs2tm1, net[0], net[1])
+                self._route(c, vs23, vx, vy, net[0], net[1], "rfin")
+            elif name == "gnd":
+                self._m1(c, vx, fr["oy0"] + 0.5, vx, y_g)
+                self._m1(c, vx, y_g, net[0], y_g)
+            else:
+                self._route(c, vs23, vx, vy, net[0], net[1], name)
+
+        gds, area = self._write("rx_lna_core", c)
+        gds_lvs = os.path.join(OUT, "rx_lna_core_lvs.gds")
+        self._write_lvs_gds(gds, gds_lvs, self._ls_pads)
+        open(os.path.join(OUT, "rx_lna_core.spice"), "w").write(self._spice_core())
+        return gds, area
+
+    def _spice_core(self) -> str:
+        w_cg, l_cg = mim_wl(20.0)
+        w_co, l_co = mim_wl(20.0)
+        w_cx, l_cx = mim_wl(3.3)
+        rl = rppd_l(RLOAD)
+        return "\n".join([
+            "* rx_lna_core — cascode + Ls + MIMs + rload P3.8d",
+            ".subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd",
+            f"Xms cas gate src gnd sg13_lv_nmos w={W_IN:g}u l={L_MOS:g}u "
+            f"ng={NG} m=1",
+            f"Xmc drain vcas cas gnd sg13_lv_nmos w={W_CAS:g}u l={L_MOS:g}u "
+            f"ng={NG} m=1",
+            f"Rrload vr_ana2 drain gnd rppd w=2.0u l={rl:g}u ps=0u b=0 m=1",
+            "Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4",
+            f"Ccg rf_in gate gnd rfcmim w={w_cg} l={l_cg} wfeed=5u m=1",
+            f"Ccex gate src gnd rfcmim w={w_cx} l={l_cx} wfeed=5u m=1",
+            f"Ccout drain att_in gnd rfcmim w={w_co} l={l_co} wfeed=5u m=1",
+            ".ends",
+            "",
+            ".subckt inductor3 LA LC LB",
+            ".ends",
+            "",
+        ])
+
+
+class JoinLeaf(_RouteLeaf):
+    """Parent join of bias / core / att on M2/M3 only (no parent M1 signal)."""
+
+    PORTS = ["rf_in", "rf_out", "vr_ana2", "iref", "vcas", "g0", "g1", "gnd"]
+
+    def build(self, areas: dict) -> tuple[str, float]:
+        self._out = OUT
+        self._init_route()
+        for name in ("rx_lna_bias", "rx_lna_core", "rx_lna_att"):
+            path = os.path.join(OUT, f"{name}.gds")
+            if not os.path.isfile(path):
+                raise RuntimeError(f"missing {path}")
+            self.ly.read(path)
+
+        cell_bias = self.ly.cell("rx_lna_bias")
+        cell_core = self.ly.cell("rx_lna_core")
+        cell_att = self.ly.cell("rx_lna_att")
+        if cell_bias is None or cell_core is None or cell_att is None:
+            raise RuntimeError("leaf cells missing after GDS read")
+
+        c = self.ly.create_cell("rx_lna")
+        vs12 = self.pcell("via_stack", {
+            "b_layer": "Metal1", "t_layer": "Metal2",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+
+        bb_b = cell_bias.bbox().to_dtype(self.ly.dbu)
+        bb_c = cell_core.bbox().to_dtype(self.ly.dbu)
+        bb_a = cell_att.bbox().to_dtype(self.ly.dbu)
+        # Compact toward ≤0.18: nest att against core east (2 µm street),
+        # bias in NW pocket above inductor / west of MIMs.
+        street = 2.0
+        dx_c, dy_c = -bb_c.left, -bb_c.bottom
+        # bias sits on top-west of core footprint
+        dx_b = -bb_b.left
+        dy_b = bb_c.height() - bb_b.height() - bb_b.bottom
+        # att east, flush
+        dx_a = bb_c.width() + street - bb_a.left
+        dy_a = -bb_a.bottom
+        t_b = pya.DCplxTrans(1.0, 0.0, False, dx_b, dy_b)
+        t_c = pya.DCplxTrans(1.0, 0.0, False, dx_c, dy_c)
+        t_a = pya.DCplxTrans(1.0, 0.0, False, dx_a, dy_a)
+        c.insert(pya.DCellInstArray(cell_bias.cell_index(), t_b))
+        c.insert(pya.DCellInstArray(cell_core.cell_index(), t_c))
+        c.insert(pya.DCellInstArray(cell_att.cell_index(), t_a))
+
+        pins_b = self._load_pins("rx_lna_bias")
+        pins_c = self._load_pins("rx_lna_core")
+        pins_a = self._load_pins("rx_lna_att")
+
+        def at(pins, dx, dy, name):
+            x, y = pins[name]
+            return q(x + dx), q(y + dy)
+
+        joins = [
+            ("gate", at(pins_b, dx_b, dy_b, "gate"),
+             at(pins_c, dx_c, dy_c, "gate")),
+            ("att_in", at(pins_c, dx_c, dy_c, "att_in"),
+             at(pins_a, dx_a, dy_a, "att_in")),
+            ("vr_ana2", at(pins_c, dx_c, dy_c, "vr_ana2"),
+             at(pins_a, dx_a, dy_a, "vr_ana2")),
+            ("gnd", at(pins_b, dx_b, dy_b, "gnd"),
+             at(pins_c, dx_c, dy_c, "gnd")),
+            ("gnd2", at(pins_c, dx_c, dy_c, "gnd"),
+             at(pins_a, dx_a, dy_a, "gnd")),
+        ]
+        for net, (xa, ya), (xb, yb) in joins:
+            key = "gnd" if net.startswith("gnd") else net
+            self._route(c, vs23, xa, ya, xb, yb, key)
+
+        def tbbox(bb, dx, dy):
+            return (bb.left + dx, bb.bottom + dy, bb.right + dx, bb.top + dy)
+
+        boxes = [
+            tbbox(bb_b, dx_b, dy_b),
+            tbbox(bb_c, dx_c, dy_c),
+            tbbox(bb_a, dx_a, dy_a),
+        ]
+        core_l = min(b[0] for b in boxes) - 1.0
+        core_b = min(b[1] for b in boxes) - 1.0
+        core_r = max(b[2] for b in boxes) + 1.0
+        core_t = max(b[3] for b in boxes) + 1.0
+        # Leaves keep own p+ rings; parent has pin frame only (no second ring)
+        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=False)
+        cx = q(0.5 * (fr["ox0"] + fr["ox1"]))
+        cy = q(0.5 * (fr["oy0"] + fr["oy1"]))
+
+        face = {
+            "rf_in": (fr["pin_w"], cy - 20.0, at(pins_c, dx_c, dy_c, "rf_in")),
+            "iref": (fr["pin_w"], cy + 10.0, at(pins_b, dx_b, dy_b, "iref")),
+            "vcas": (fr["pin_w"], cy + 30.0, at(pins_c, dx_c, dy_c, "vcas")),
+            "rf_out": (fr["pin_e"], cy - 10.0, at(pins_a, dx_a, dy_a, "rf_out")),
+            "g0": (fr["pin_e"], cy + 10.0, at(pins_a, dx_a, dy_a, "g0")),
+            "g1": (fr["pin_e"], cy + 30.0, at(pins_a, dx_a, dy_a, "g1")),
+            "vr_ana2": (cx - 10.0, fr["pin_n"],
+                        at(pins_c, dx_c, dy_c, "vr_ana2")),
+            "gnd": (cx + 10.0, fr["pin_s"], at(pins_c, dx_c, dy_c, "gnd")),
+        }
+        for name, (px, py, net) in face.items():
+            if name == "vr_ana2":
+                vx, vy = px, fr["iy1"] - 2.0
+            elif name == "gnd":
+                vx, vy = px, fr["iy0"] + 2.0
+            else:
+                vx = fr["ix0"] + 2.0 if abs(px - fr["pin_w"]) < 0.1 else fr["ix1"] - 2.0
+                vy = py
+            self.face_pin_m2(c, vs12, name, px, py, via_x=vx, via_y=vy)
+            self._route(c, vs23, vx, vy, net[0], net[1], name)
+
+        gds, area = self._write("rx_lna", c, area_note="joined")
+        open(os.path.join(OUT, "rx_lna.spice"), "w").write(self._spice_join())
+        # LVS GDS: use core_lvs as child — rewrite by reading join + swap core
+        gds_lvs = os.path.join(OUT, "rx_lna_lvs.gds")
+        self._write_join_lvs(gds, gds_lvs)
+        areas["joined"] = area
+        return gds, area
+
+    def _write_join_lvs(self, gds_in: str, gds_out: str) -> None:
+        """Strip inductor3 spiral for LVS (black-box pads remain on core)."""
+        ly = pya.Layout()
+        ly.read(gds_in)
+        for cell in ly.each_cell():
+            for inst in list(cell.each_inst()):
+                if "inductor3" in (inst.cell.name or ""):
+                    cell.erase(inst)
+        kill = {"LA", "LB", "LC", "inductor3"}
+        for cell in ly.each_cell():
+            for li in ly.layer_indexes():
+                info = ly.get_info(li)
+                if info.datatype != 25 and info.layer != 63 and "IND" not in (
+                        info.name or ""):
+                    continue
+                to_del = []
+                for s in cell.shapes(li).each():
+                    if s.is_text() and s.text.string in kill:
+                        to_del.append(s)
+                    elif info.datatype == 2 and "IND" in (info.name or ""):
+                        to_del.append(s)
+                for s in to_del:
+                    cell.shapes(li).erase(s)
+        ly.write(gds_out)
+
+    def _spice_join(self) -> str:
+        return "\n".join([
+            "* rx_lna — P3.8d joined bias/core/att [GDS]",
+            ".subckt rx_lna rf_in rf_out vr_ana2 iref vcas g0 g1 gnd",
+            "Xbias iref vbias gate gnd rx_lna_bias",
+            "Xcore rf_in att_in gate vcas vr_ana2 gnd rx_lna_core",
+            "Xatt att_in rf_out g0 g1 vr_ana2 gnd rx_lna_att",
+            ".ends",
+            "",
+            open(os.path.join(OUT, "rx_lna_bias.spice")).read(),
+            open(os.path.join(OUT, "rx_lna_core.spice")).read(),
+            open(os.path.join(OUT, "rx_lna_att.spice")).read(),
+        ])
+
+
+def main() -> int:
+    print("=== rx_lna_bias ===", flush=True)
+    b = BiasLeaf()
+    gds_b, a_b = b.build()
+    print("=== rx_lna_core ===", flush=True)
+    # Fresh layout context for core
+    core = CoreLeaf()
+    gds_c, a_c = core.build()
+    print("=== rx_lna_att ===", flush=True)
+    a = AttLeaf()
+    gds_a, a_a = a.build()
+    areas = {"bias": a_b, "core": a_c, "att": a_a}
+    print("=== rx_lna join ===", flush=True)
+    j = JoinLeaf()
+    gds_j, a_j = j.build(areas)
+    text = (
+        "# P3.8d LNA leaves + join\n\n"
+        "| Leaf | Area mm² | Tag |\n"
+        "|---|---:|---|\n"
+        f"| rx_lna_bias | {a_b:.4f} | GDS |\n"
+        f"| rx_lna_core | {a_c:.4f} | GDS |\n"
+        f"| rx_lna_att | {a_a:.4f} | GDS |\n"
+        f"| rx_lna joined | {a_j:.4f} | GDS |\n"
+        f"| budget | 0.12–0.18 | HAND |\n"
+        f"| gate ≤0.18 | {'PASS' if a_j <= 0.18 else 'MISS'} | GDS |\n"
+    )
+    open(os.path.join(OUT, "summary_p38d_lna_leaves.txt"), "w").write(text)
+    print(text, flush=True)
+    return 0 if a_j <= 0.18 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,68 @@
+# P3.8d — CT Σ-Δ SNDR + LNA leaf split
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md. P3.8c decision recorded externally.
+
+## Part A — CT Σ-Δ SNDR (N = 32768)
+
+| Case | SNDR | notes | Tag |
+|---|---:|---|---|
+| MODEL NRZ dly1 k_eld=0 | 106.0 dB | duty=0.500 Nfft=16384 | MODEL |
+| SCH ideal INT + DFF + fix R_fb | 84.4 dB | Δ=21.6 dB; swings peak \|v1\|/\|v2\|/\|v3\|=0.101/0.187/0.280 V; clip=False | SCH |
+
+Ideal gate (≤≈3 dB of model, no clip): **MISS** on Δ (21.6 dB), **PASS** on no-clip.
+Ideal SCH still ≫ 60 dB. Judged on SNDR / spectrum / swings (not cycle-exact bits) per P3.8c.
+
+### Real-block bisect
+
+Hybrid leaf fixed (single `rx_ctsd_cmp`; OTA slice only). Steps at N=32768:
+
+| Step | SNDR | duty | tog | ≥60 | Tag |
+|---|---:|---:|---:|---|---|
+| ideal_all (cached ≈ flat SCH) | 84.4 dB | — | — | PASS | SCH |
+| mos_int1 | 13.3 dB | 0.332 | 2 | MISS | SCH |
+| mos_int12 | running | — | — | — | SCH |
+| mos_int123 | Found, not done | — | — | — | — |
+| mos_all | Found, not done | — | — | — | — |
+
+**Drop:** INT1 MOS OTA collapses SNDR 84.4 → 13.3 dB (only 2 toggles). Fix INT1 before later stages matter.
+Smoke N=2048: ideal hybrid OK; mos_int1/all-MOS stuck (duty 1/0, tog 0) [SCH].
+Target ≥60 dB with all real blocks: open.
+
+## Part B — LNA leaf split
+
+| Leaf | Area mm² | DRC non-density | unique LVS | Tag |
+|---|---:|---|---|---|
+| rx_lna_bias | 0.0024 | PASS (latest) | FAIL (net shorts under debug) | GDS/TOOL |
+| rx_lna_core | 0.1175 | Found, not done | Found, not done | GDS |
+| rx_lna_att | 0.0345 | Found, not done | Found, not done | GDS |
+| rx_lna joined | 0.1735 | Found, not done | Found, not done | GDS |
+| budget | 0.12–0.18 | — | — | HAND |
+| join ≤0.18 | **PASS** | — | — | GDS |
+
+Join: bias north of core, att east; parent pin frame without second p+ ring; M2/M3 joins only.
+Bias spice uses 3-terminal rhigh/rppd with w/l. LVS extract still merges ports (Via12/M1 vs ring Cont, filled-bbox M2 on resistors) — iteration in progress.
+PEX, post-layout S11/NF/gain/IIP3, die re-total: Found, not done.
+
+## Failures
+
+1. Ideal vs model Δ=21.6 dB > ≈3 dB gate (no clip).
+2. **INT1 MOS OTA:** SNDR 13.3 dB, toggles=2 — primary bisect fail; must fix OTA/INT1 hybrid.
+3. Bias leaf unique LVS FAIL — gnd still merged with vbias in extract; DRC PASS without ring; own p+ ring deferred.
+4. att/core/join DRC/LVS, PEX, RF, die re-total not run.
+
+## Decisions needed
+
+1. Ideal Δ≈21.6 dB: accept SCH 84.4 floor and chase ≥60 all-real, or require closer model match?
+2. INT1 fix direction: OTA bias/Rbias/ng, Ci, CMFB, or hybrid wiring?
+3. Bias: finish LVS with deferred ring + parent shared ring, or keep bias inside core?
+
+## Found, not done
+
+- Fix INT1 MOS; re-bisect INT2/INT3/cmp; land ≥60 dB all-real.
+- Bias unique LVS (gnd↔vbias); restore own p+ ring without shorts; att+core+join DRC/LVS.
+- PEX; post-layout RF tt and ss/85 °C both bands with board match; die re-total.
+
+## Next run
+
+P3.8e: fix CTSD INT1 MOS (13.3 dB); resume bisect to ≥60; close bias LVS; DRC/LVS remaining leaves+join; PEX+RF; die re-total.

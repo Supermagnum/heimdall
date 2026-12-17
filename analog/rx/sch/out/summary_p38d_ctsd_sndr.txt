@@ -1,0 +1,30 @@
+# P3.8d — CT Σ-Δ SNDR N=32768 (ideal vs model + bisect)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md.
+
+## 1 — Ideal blocks vs model, N=32768 [SCH/MODEL]
+
+Tone f=2197 Hz, Vdiff=0.4 V, mid-period sample [SCH]
+
+| Case | SNDR | notes | Tag |
+|---|---:|---|---|
+| MODEL NRZ dly1 | 106.0 dB | duty=0.500 Nfft=16384 | MODEL |
+| SCH ideal INT+DFF+fix R_fb | 84.4 dB | Δ=21.6; swings 0.101/0.187/0.280 V clip=False | SCH |
+
+Ideal gate (≤3 dB, no clip): MISS (Δ=21.6 dB, clip=False)
+
+## 2 — Real-block bisect at N=32768 [SCH]
+
+| Step | SNDR | duty | tog | ≥60 | Tag |
+|---|---:|---:|---:|---|---|
+| mos_int1 | 13.3 | 0.332 | 2 | MISS | SCH |
+| mos_int12 | aborted (INT1 already failed) | — | — | — | SCH |
+
+Smoke N=2048 [SCH]: hybrid ideal toggles OK (duty≈0.5); mos_int1 duty=1 tog=0;
+all-MOS duty=0 tog=0. MOS OTA path not yet functional in this TB.
+
+## Gates
+
+| Ideal ≤3 dB + no clip | MISS |
+| All-real SNDR ≥60 dB | MISS |
