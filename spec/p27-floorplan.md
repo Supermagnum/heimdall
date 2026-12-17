@@ -508,3 +508,8 @@ shared keep-out, or moving peaking off-chip / active. Detail:
 MOS ≈ **0.056 mm²** (TIA Cf + 2-pole AAF). Die total stays **6.2367**,
 margin ≈ **7.7 %**. Series R–L ≤25 nH would add ≈0.06–0.10 mm² bbox and
 only ≈0.6 dB UHF Av — not used. Detail: `summary_p34d_nf_aa.txt`.
+
+**P3.8 LNA leaf (2026-12-17) [GDS]:** `rx_lna` bbox **0.1477 mm²** (D30
+budget 0.12–0.18). Inside RX **0.90** HAND row; no die re-total until
+mixer/TIA placed and LVS/PEX close. Detail:
+`analog/rx/layout/p38/out/summary_build_rx_lna.txt`.

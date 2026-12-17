@@ -1,0 +1,17 @@
+# P3.8 DAC NRZ vs RZ vs clk-gated [SCH]
+
+N=32768, Vdiff=0.4 V, CTSD_CMP=ideal, tt/27.
+
+| Variant | SNDR | DR_est | duty | tog | k_bw | valid | Tag |
+|---|---:|---:|---:|---:|---:|---|---|
+  running nrz…
+| nrz | 40.6 | 46.6 | 0.494 | 1750 | 6 | yes | SCH |
+  running rz_fix…
+| rz_fix | 27.3 | 33.2 | 0.504 | 2047 | 6 | yes | SCH |
+  running rz_gated…
+| rz_gated | 25.5 | 31.5 | 0.486 | 1907 | 6 | yes | SCH |
+
+Best valid: nrz SNDR=40.6 [SCH]
+Netlist left as nrz.
+NOTE: build_ctsd.py still emits rz_fix; promote winner into build_ctsd if accepted.
+DONE

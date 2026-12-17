@@ -1,0 +1,19 @@
+17-Dec-2026 13:02:11 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+17-Dec-2026 13:02:11 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/rx/layout/p38/out/rx_lna.gds on cell rx_lna
+17-Dec-2026 13:02:14 | INFO    | ==============================================================================
+17-Dec-2026 13:02:14 | INFO    | Important Summary
+17-Dec-2026 13:02:14 | INFO    | +------------------+--------------------------------------------------------------+
+17-Dec-2026 13:02:14 | INFO    | | Status           | FAIL                                                         |
+17-Dec-2026 13:02:14 | INFO    | | Mode             | COMPARE                                                      |
+17-Dec-2026 13:02:14 | INFO    | | Outcome          | Comparison mode: FAIL (netlists do not match).               |
+17-Dec-2026 13:02:14 | INFO    | | Layout           | rx_lna.gds                                                   |
+17-Dec-2026 13:02:14 | INFO    | | Top Cell         | rx_lna                                                       |
+17-Dec-2026 13:02:14 | INFO    | | Results Dir      | /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna            |
+17-Dec-2026 13:02:14 | INFO    | | Warnings         | 0                                                            |
+17-Dec-2026 13:02:14 | INFO    | | Errors           | 2                                                            |
+17-Dec-2026 13:02:14 | INFO    | | Run Time (s)     | 3.338                                                        |
+17-Dec-2026 13:02:14 | INFO    | +------------------+--------------------------------------------------------------+
+17-Dec-2026 13:02:14 | ERROR   | Key errors:
+17-Dec-2026 13:02:14 | ERROR   |   - 2026-12-17 11:15:09 +0100: Memory Usage (507220K) : ERROR : Netlists don't match
+17-Dec-2026 13:02:14 | ERROR   |   - 2026-12-17 13:02:14 +0100: Memory Usage (508328K) : ERROR : Netlists don't match
+17-Dec-2026 13:02:14 | INFO    | ==============================================================================

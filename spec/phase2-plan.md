@@ -1,11 +1,11 @@
 # Phase 2 plan — LO and synthesizer
 
 Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
-**P3.3f** / **D29** / **P3.4–P3.4d** recorded. **P3.4d [SCH+HAND+MODEL]:**
-peaking rejected; TIA Cf + 2-pole low-R AAF + STF AA **PASS**; Friis UHF
-tt **3.19** PASS / worst **4.52** (ss/85) MISS; no ≤25 nH coil (Av help
-too small); RX ≈ 10.5 mA; die margin ≈ 7.7 %. **Next:** CT Σ-Δ leaf
-sizing; owner call on UHF corner NF. D1–D31 in `decisions.md`.
+**P3.3f** / **D29** / **P3.4–P3.8** recorded. **P3.8 [SCH+GDS+TOOL]:**
+CTSD short SNDR still ~27–41 dB (NRZ best) vs model ~100 — loop fault open;
+complementary RZ DAC locked; LNA leaf 0.1477 mm² GDS, DRC/LVS not clean.
+**Next:** CTSD OTA/Ci until short SNDR ≥ 60 dB; finish LNA LVS/PEX; mixer
+layout. D1–D31 in `decisions.md`.
 
 ---
 

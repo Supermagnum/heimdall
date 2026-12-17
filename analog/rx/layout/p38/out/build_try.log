@@ -1,0 +1,34 @@
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+Technology SG13_dev is loaded.
+GRID : 0.01
+GRID inverse : 100.0
+EPSILON1  : 0.001
+EPSILON2  : 1e-9
+Success.
+Traceback (most recent call last):
+  File "/foss/designs/analog/rx/layout/p38/build_rx_lna.py", line 649, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/foss/designs/analog/rx/layout/p38/build_rx_lna.py", line 628, in main
+    gds, area, bb = b.build()
+                    ^^^^^^^^^
+  File "/foss/designs/analog/rx/layout/p38/build_rx_lna.py", line 263, in build
+    p_cg = self._mim_pins(cg, t_cg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/foss/designs/analog/rx/layout/p38/build_rx_lna.py", line 93, in _mim_pins
+    tr = pya.DCplxTrans(t)
+         ^^^^^^^^^^^^^^^^^
+TypeError: Ambiguous overload variants - multiple method declarations match arguments. Variants are:
+  static new DCplxTrans ptr new(const DCplxTrans c, double mag = 1, double x = 0, double y = 0) [match candidate]
+  static new DCplxTrans ptr new(double mag = 1, double rot = 0, bool mirrx = false, const DVector u = 0,0) [match candidate]
+  static new DCplxTrans ptr {new|from_itrans}(const CplxTrans trans, double dbu = 1) [match candidate]
+  static new DCplxTrans ptr new(double mag = 1, double rot = 0, bool mirrx = false, double x = 0, double y = 0) [match candidate]
+  static new DCplxTrans ptr new(double x, double y) [no value given for argument #2]
+  static new DCplxTrans ptr new(const ICplxTrans trans, double dbu = 1) [match candidate]
+  static new DCplxTrans ptr new(const DVector u) [match candidate]
+  static new DCplxTrans ptr new(const DTrans t, double mag = 1) [match candidate]
+  static new DCplxTrans ptr new(const DCplxTrans c, double mag = 1, const DVector u = 0,0) [match candidate]
+  static new DCplxTrans ptr new() [0 argument(s) expected, but 1 given]
+  static new DCplxTrans ptr new(const VCplxTrans trans, double dbu = 1) [match candidate]
+ in DCplxTrans.__init__

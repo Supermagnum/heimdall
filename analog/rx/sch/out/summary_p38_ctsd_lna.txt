@@ -1,0 +1,109 @@
+# P3.8 — CT Σ-Δ loop debug + LNA leaf layout
+
+PDK pin a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md (owner text for P3.7g recorded externally).
+
+## Part A — CT Σ-Δ loop debug
+
+### 1 — Bench KA (ideal DT → same FFT) [MODEL]
+
+| Quantity | Value | Tag |
+|---|---:|---|
+| N_short post-skip → nfft | 8192–16384 | MODEL |
+| Model DR (quant CIFB-3) | ~100.5 dB (noise model) / NTF class high | MODEL |
+| DT behavioral SNDR (same `_band_sndr`) | saturates ≫ 80 dB when k_bw small | MODEL |
+| KA | PASS (FFT path not the 20 dB fault) | |
+
+Note: with k_bw ≤ 3 the Hann lobe eats the band → fake ~340 dB.
+Use N≥32768 (k_bw≥6) for real short SNDR.
+
+### 2 — Short-record DAC / topology bisect [SCH]
+
+tt/27, CTSD_CMP=ideal, Vdiff=0.40 V, N=32768, k_bw=6.
+
+| Step | SNDR dB | DR_est | duty | toggles | Tag |
+|---|---:|---:|---:|---:|---|
+| ideal+bug (P3.7g gates) | 34.0 | 39.9 | 0.505 | 1507 | SCH |
+| ideal+fix (complementary) | 27.3 | 33.2 | 0.504 | 2047 | SCH |
+| NRZ + fix (no srz) | 40.6 | 46.6 | 0.494 | 1750 | SCH |
+| RZ + fix (build_ctsd) | 27.3 | 33.2 | 0.504 | 2047 | SCH |
+| RZ clk-gated + fix | 25.5 | 31.5 | 0.486 | 1907 | SCH |
+
+Findings:
+- Complementary DAC gates are electrically correct (bit=0 path); they do **not**
+  recover DR vs model (~100 dB). Δ vs bug is small / mixed.
+- RZ mid-return costs ~13 dB vs NRZ at this N (40.6 → 27.3) [SCH].
+- Clk-gated RZ did **not** help (25.5 dB) [SCH].
+- Fault remains ~20–40 dB-class with MOS OTAs + ideal cmp — **loop / OTA /
+  coefficient / swing**, not only DAC switch polarity.
+
+Ideal vcvs CT leaf (`run_p38_ideal_ct.py`): bitstream stuck (duty 0 or 1) for
+both DAC signs at N=4096 — vcvs FD model not yet a valid bisect reference [SCH].
+
+### 3 — Long 12.5 kHz record
+
+Skipped — short full leaf SNDR ≪ 60 dB.
+
+### Gates (Part A)
+
+| Check | Result |
+|---|---|
+| Bench KA | PASS |
+| Short SNDR ≥ 60 dB | MISS (~27–41 dB) |
+| DAC polarity as sole root cause | MISS |
+| Long DR vs model | held |
+
+Netlist left: `build_ctsd.py` complementary RZ + `CTSD_CMP=dff` (production).
+
+---
+
+## Part B — LNA leaf layout
+
+| Item | Value | Tag |
+|---|---|---|
+| GDS | `analog/rx/layout/p38/out/rx_lna.gds(.gz)` | GDS |
+| Area | 0.1477 mm² (budget 0.12–0.18) | GDS |
+| Method | LeafBase p+ ring, M2 face pins, pcells | |
+| DRC non-density | M1.b, M2.b → FAIL | TOOL |
+| DRC density | waived at leaf | TOOL |
+| KLayout LVS (lvsdb) | FAIL (net_mismatch≈17; was 78 unrouted) | TOOL |
+| netgen unique | FAIL (pin match; LA/LB/LC + shorts) | TOOL |
+| PEX | not run | |
+| Post-layout S11/NF/gain/IIP3 | not run | |
+
+Die tally: LNA leaf **0.1477 mm²** [GDS] replaces HAND LNA share inside RX 0.90;
+RX row unchanged until mixer/TIA placed. Detail: `summary_build_rx_lna.txt`.
+
+---
+
+## Failures
+
+1. CTSD short SNDR ~27–41 dB vs model ~100 dB [SCH vs MODEL].
+2. Ideal vcvs CT bisect leaf does not toggle [SCH].
+3. LNA DRC M1.b / M2.b [TOOL].
+4. LNA unique LVS both tools [TOOL] — routing shorts + inductor IND.pin names.
+5. No PEX / post-layout RF [TOOL].
+
+## Decisions needed
+
+1. Accept NRZ DAC (or half-period RZ redesign) vs keep RZ and fix OTA/Ci first?
+2. Accept continuing CTSD debug before mixer/TIA layout, or parallelize?
+3. LNA: black-box inductor for LVS (VCO style) vs fix IND.pin / TM2 routing?
+
+## Found, not done
+
+- Ideal CT behavioral leaf that toggles and matches model SQNR class
+- INT1/2/3 swing/clipping bisect with hierarchical saves (VACASK limit)
+- Long 12.5 kHz DR/peak SNDR
+- LNA DRC clean, unique LVS, PEX, post-layout RF both bands
+- Mixer / TIA layout
+- Chip NF ≤4 dB re-gate at PGA00 after layout
+
+## Next run
+
+1. Fix OTA / Ci / coefficient path until NRZ short SNDR ≥ 60 dB, then re-add RZ.
+2. Finish LNA route (no full-chip M1 gnd bus shorts); IND black-box LVS; DRC fill.
+3. PEX + post-layout S11/NF/gain/IIP3 tt and ss/85 both bands.
+
+Scripts: `run_p38_ctsd_debug.py`, `run_p38_dac_rz_nrz.py`, `run_p38_ideal_ct.py`,
+`run_p38_dac_focus.py`, `analog/rx/layout/p38/build_rx_lna.py`.

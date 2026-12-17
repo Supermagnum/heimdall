@@ -211,10 +211,12 @@ def _leaf() -> str:
         f"  rdac_n (tap_n n1n) resistor r={RDAC}",
         "  rmid_p (vrefp vmid) resistor r=10k",
         "  rmid_n (vrefn vmid) resistor r=10k",
+        # bit=1: tap_p→vrefn, tap_n→vrefp; bit=0: tap_p→vrefp, tap_n→vrefn
+        # (P3.8: prior mbn2/mbp2 gates used bit/bitb swapped → vref short)
         "  mbn (tap_p bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4",
         "  mbp (tap_n bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4",
-        "  mbn2 (tap_n bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4",
-        "  mbp2 (tap_p bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4",
+        "  mbn2 (tap_n bitb vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4",
+        "  mbp2 (tap_p bit vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4",
         "  srz_p (n1p clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
         "  srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4",
         "ends",

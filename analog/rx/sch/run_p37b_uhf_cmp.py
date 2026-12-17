@@ -477,8 +477,8 @@ subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   rmid_n (vrefn vmid) resistor r=10k
   mbn (tap_p bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
   mbp (tap_n bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
-  mbn2 (tap_n bit vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
-  mbp2 (tap_p bitb vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
+  mbn2 (tap_n bitb vrefn vss) sg13_lv_nmos w=12u l=0.13u ng=4
+  mbp2 (tap_p bit vrefp vdd) sg13_lv_pmos w=12u l=0.13u ng=4
   srz_p (n1p clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4
   srz_n (n1n clkb vmid vss) sg13_lv_nmos w=12u l=0.13u ng=4
 ends

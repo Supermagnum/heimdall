@@ -1,6 +1,7 @@
-# RX-chain topology memo (P3.0 … / P3.7b)
+# RX-chain topology memo (P3.0 … / P3.8)
 
-Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.7 recorded.**
+Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
+**P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
 StrongARM KA still MISS (ideal vcvs). TIA step/Id open. DR 101 [MODEL].
@@ -307,3 +308,11 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - INT1 noise mult≈4.95 (SCH: (n_R1+OTA − n_R1)/ (vn² BW) = 4.95 @ 100 kHz).
 - Model DR≈100.5 dB @ Vfs=0.79 V; long SCH floor/SNDR recorded [SCH+MODEL].
 - On-chip VHF HR3 budget with FD Miller TIA≈nan dB [SCH] (was 24.9 dB with VCVS).
+
+### P3.8 — CTSD loop debug; LNA leaf layout start
+- Bench KA (ideal DT → same FFT): PASS [MODEL]. Use N≥32768 for k_bw≥6.
+- Complementary RZ DAC gates locked in `build_ctsd.py` (bit=0 path). Not sole
+  root cause: short SNDR ideal-cmp N=32768 — NRZ 40.6 / RZ 27.3 / gated 25.5 dB
+  vs model ~100 dB [SCH]. Long record held.
+- LNA leaf GDS 0.1477 mm² [GDS]; DRC M1.b/M2.b FAIL; LVS FAIL (routing);
+  PEX/post-layout RF not run. Detail: `summary_p38_ctsd_lna.txt`.

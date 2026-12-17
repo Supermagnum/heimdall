@@ -1,0 +1,146 @@
+# P3.8 Part A — CT Σ-Δ loop debug [SCH+MODEL]
+
+PDK pin a49358cc; container hpretl/iic-osic-tools:2026.10.
+
+Hypothesis: RZ DAC mbn2/mbp2 gate polarity shorted vrefp↔vrefn each cycle (P3.5–P3.7g). Fix: mbn2 gate=bitb, mbp2 gate=bit.
+
+## 1 — Bench KA (ideal DT → same FFT) [MODEL]
+
+| Quantity | Value | Tag |
+|---|---:|---|
+| N (post-skip → nfft) | 8192 | MODEL |
+| Tone | 8789 Hz | MODEL |
+| Model DR (quant) | 199.3 dB | MODEL |
+| Model SNDR @ 0.5 FS | 193.2 dB | MODEL |
+| Measured SNDR (same FFT) | 361.2 dB | MODEL |
+| Duty | 0.500 | MODEL |
+| KA | PASS | |
+
+
+## 2 — Short-record bisect (N=16384, Vdiff=0.40 V) [SCH]
+
+| Step | SNDR dB | duty | toggles | swings | ok | Tag |
+|---|---:|---:|---:|---|---|---|
+  running ideal_all…
+| ideal_all | nan | nan | 0 | — | MISS | SCH |
+  err: processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'tr1'.
+  Elapsed time: 0.000124364
+Node 'x1p' not found.
+Failed to bind analysis outputs.
+
+  running ideal_bug_dac…
+| ideal_bug_dac | nan | nan | 0 | — | MISS | SCH |
+  err: processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'tr1'.
+  Elapsed time: 0.000110528
+Node 'x1p' not found.
+Failed to bind analysis outputs.
+
+  running mos_int1…
+| mos_int1 | nan | nan | 0 | — | MISS | SCH |
+  err: processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'tr1'.
+  Elapsed time: 0.000160061
+Node 'x1p' not found.
+Failed to bind analysis outputs.
+
+  running mos_int12…
+| mos_int12 | nan | nan | 0 | — | MISS | SCH |
+  err: processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'tr1'.
+  Elapsed time: 0.000233139
+Node 'x1p' not found.
+Failed to bind analysis outputs.
+
+  running mos_int123…
+| mos_int123 | nan | nan | 0 | — | MISS | SCH |
+  err: processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'tr1'.
+  Elapsed time: 0.000273846
+Node 'x1p' not found.
+Failed to bind analysis outputs.
+
+  running mos_cmp_dac…
+| mos_cmp_dac | nan | nan | 0 | — | MISS | SCH |
+  err:  processing
+
+OpenMP CPUs:        1
+OpenBLAS CPUs:      1
+
+Simulating: parameters title="P3.3"
+Running analysis 'tr1'.
+  Elapsed time: 0.00045665
+Node 'x1p' not found.
+Failed to bind analysis outputs.
+
+  running full_fixed…
+| full_fixed (rx_ctsd) | nan | nan | 0 | — | MISS | SCH |
+  err: ntax error, unexpected string.
+    save v(bit) v(xadc.x1p) v(xadc.x1n) v(xadc.x2p) v(xadc.x2n) v(xadc.x ...
+                      ^
+31:21 (0x46d) in /foss/designs/analog/rx/sch/out/p38_full_16384.sim
+
+
+First ≥15 dB SNDR drop vs prior step: **none (or gradual)**.
+
+
+## 3 — Long record tt/27 (if short SNDR ≥ 60 dB) [SCH]
+
+Skipped long record — short full_fixed SNDR=nan dB < 60 dB.
+
+
+## Gates
+
+| Check | Result |
+|---|---|
+| Bench KA | PASS |
+| Short full_fixed SNDR ≥ 60 dB | MISS |
+| Long DR vs model | held |
+
+
+### Found, not done
+
+- Part B LNA layout (parallel workstream)
+
+- Full corner / blocker / jitter re-gate after DR match
+
+
+### Decisions needed
+
+- Accept DAC gate-polarity fix as root cause if bisect confirms
+
+- Accept SCH DR vs model after long record
+
+
+### Next run
+
+- LNA leaf layout DRC/LVS/PEX + post-layout RF if not closed here
+
+- Mixer / TIA layout after LNA
+

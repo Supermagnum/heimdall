@@ -1,0 +1,31 @@
+# P3.8 DAC switch variants [SCH]
+
+N=8192, Vdiff=0.4 V, CTSD_CMP=ideal, tt/27.
+
+| Variant | SNDR dB | duty | toggles | nfft | k_bw | f_tone | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+  running bug…
+| bug | 346.1 | 0.506 | 378 | 4096 | 2 | 8789 | SCH |
+  running fix…
+| fix | 340.6 | 0.502 | 509 | 4096 | 2 | 8789 | SCH |
+  running fix_inv…
+| fix_inv | 360.2 | 0.000 | 0 | 4096 | 2 | 8789 | SCH |
+  running two…
+| two | 360.0 | 0.866 | 74 | 4096 | 2 | 8789 | SCH |
+
+Best usable: {'kind': 'two', 'sndr_db': 359.95890775870373, 'duty': 0.86572265625, 'toggles': 74, 'nfft': 4096, 'k_bw': 2, 'f_tone': 8789.0625, 'bin_hz': 8789.0625, 'tag': 'SCH'}
+
+Selected variant for build_ctsd: two
+
+| fix | 105.9 | 1.000 | 0 | 16384 | 6 | 4395 | SCH |
+  running fix_inv…
+| fix_inv | FAIL | — | — | — | — | — | p38_dac_fix_inv failed:
+ |
+  running two…
+| two | FAIL | — | — | — | — | — | p38_dac_two failed:
+ |
+
+Best usable: {'kind': 'fix', 'sndr_db': 105.87118717139688, 'duty': 1.0, 'toggles': 0, 'nfft': 16384, 'k_bw': 6, 'f_tone': 4394.53125, 'bin_hz': 2197.265625, 'tag': 'SCH'}
+
+Selected variant for build_ctsd: fix
+

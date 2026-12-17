@@ -1,0 +1,30 @@
+* rx_lna P3.8 leaf [SCH build_lna.py]
+.subckt rx_lna rf_in rf_out vr_ana2 iref vcas g0 g1 gnd
+Xms cas gate src gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
+Xmc drain vcas cas gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
+Xmref vbias vbias gnd gnd sg13_lv_nmos w=5u l=0.13u ng=1 m=1
+Rr_iref_tie iref vbias gnd rppd w=2.0u l=0.50u ps=0u b=0 m=1
+Rrbias vbias gate gnd rhigh w=0.5u l=1.923u ps=0u b=0 m=1
+Rrload vr_ana2 drain gnd rppd w=2.0u l=2.154u ps=0u b=0 m=1
+Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4
+Ccg rf_in gate gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
+Ccex gate src gnd rfcmim w=46.90u l=46.90u wfeed=5u m=1
+Ccout drain att_in gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
+Rrbleed att_in gnd gnd rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+Rrs6 att_in n6 gnd rppd w=1.0u l=3.154u ps=0u b=0 m=1
+Rrs12 att_in n12 gnd rppd w=1.0u l=10.385u ps=0u b=0 m=1
+Rrs24 att_in n24 gnd rppd w=1.0u l=46.154u ps=0u b=0 m=1
+Xinv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1
+Xinv0n g0b g0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+Xinv1p g1b g1 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1
+Xinv1n g1b g1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+Xp00a mid00 g0b att_in gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp00b rf_out g1b mid00 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp01a mid01 g0 n6 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp01b rf_out g1b mid01 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp10a mid10 g0b n12 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp10b rf_out g1 mid10 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp11a mid11 g0 n24 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Xp11b rf_out g1 mid11 gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Rrout_dc rf_out gnd gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
+.ends
