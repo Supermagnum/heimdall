@@ -1,0 +1,7 @@
+* rx_lna_att_inv — att control inverters [P3.8k]
+.subckt rx_lna_att_inv g0 g0b g1 g1b vr_ana2 gnd
+Minv0n g0b g0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+Minv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+Minv1n g1b g1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+Minv1p g1b g1 vr_ana2 vr_ana2 sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+.ends

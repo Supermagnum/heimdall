@@ -119,35 +119,36 @@ class _RouteLeaf(LeafBase):
         key = (net_key, round(float(x_hint), 1))
         if key in self._vert_x:
             return self._vert_x[key]
+        pitch = float(getattr(self, "_vert_pitch", 2.0))
         same = [v for k, v in self._vert_x.items() if k[0] == net_key]
         for v in same:
-            if abs(float(x_hint) - v) < 2.0 and not self._in_forbidden_x(v):
+            if abs(float(x_hint) - v) < pitch and not self._in_forbidden_x(v):
                 self._vert_x[key] = v
                 return v
         others = [v for k, v in self._vert_x.items() if k[0] != net_key]
         reserved = list(getattr(self, "_reserved_x", []))
         deltas = [0.0]
         for step in range(1, 40):
-            deltas.extend((2.0 * step, -2.0 * step))
+            deltas.extend((pitch * step, -pitch * step))
         for d in deltas:
             cand = q(x_hint + d)
             if self._in_forbidden_x(cand):
                 continue
             # Own escape/hint may be in _reserved_x; still allow it [P3.8j]
             on_hint = abs(cand - float(x_hint)) < 0.1
-            if all(abs(cand - u) >= 2.0 for u in others) and \
-                    (on_hint or all(abs(cand - u) >= 2.0 for u in reserved)):
+            if all(abs(cand - u) >= pitch for u in others) and \
+                    (on_hint or all(abs(cand - u) >= pitch for u in reserved)):
                 self._vert_x[key] = cand
                 return cand
         # Prefer just outside the first forbidden range west edge
         forbids = list(getattr(self, "_forbidden_x_ranges", []))
         if forbids:
-            cand = q(forbids[0][0] - 2.0)
+            cand = q(forbids[0][0] - pitch)
             if not self._in_forbidden_x(cand):
                 self._vert_x[key] = cand
                 return cand
         base = max(others + reserved + [float(x_hint)], default=float(x_hint))
-        cand = q(base + 2.0)
+        cand = q(base + pitch)
         self._vert_x[key] = cand
         return cand
 
@@ -168,7 +169,13 @@ class _RouteLeaf(LeafBase):
             self.box_m2(c, x0 - h, min(y0, y1) - h, x0 + h, max(y0, y1) + h)
             return
         if abs(y0 - y1) < 0.05:
-            self.box_m2(c, min(x0, x1) - h, y0 - h, max(x0, x1) + h, y0 + h)
+            # M2 horizontal across a corridor shorts other nets' M2 verticals
+            # (vr hub M2 crossed rf_in/vcas columns) — use M3 + Via2 [P3.8k]
+            for x in (x0, x1):
+                self.box_m2(c, x - max(h, 0.40), y0 - max(h, 0.40),
+                            x + max(h, 0.40), y0 + max(h, 0.40))
+                self.place(c, vs23, x, y0)
+            self.box_m3(c, min(x0, x1) - h, y0 - h, max(x0, x1) + h, y0 + h)
             return
         if ty is None:
             ty = self._track(net_key)
@@ -1123,14 +1130,13 @@ class JoinLeaf(_RouteLeaf):
         bb_b = cell_bias.bbox().to_dtype(self.ly.dbu)
         bb_c = cell_core.bbox().to_dtype(self.ly.dbu)
         bb_a = cell_att.bbox().to_dtype(self.ly.dbu)
-        # Compact toward ≤0.18: nest att against core east (2 µm street),
-        # bias in NW pocket above inductor / west of MIMs.
-        street = 2.0
+        # Street wide enough for M2.b escape columns (6 µm pitch) [P3.8k]
+        street = 48.0
         dx_c, dy_c = -bb_c.left, -bb_c.bottom
         # bias sits on top-west of core footprint
         dx_b = -bb_b.left
         dy_b = bb_c.height() - bb_b.height() - bb_b.bottom
-        # att east, flush
+        # att east of core + street
         dx_a = bb_c.width() + street - bb_a.left
         dy_a = -bb_a.bottom
         t_b = pya.DCplxTrans(1.0, 0.0, False, dx_b, dy_b)
@@ -1148,79 +1154,274 @@ class JoinLeaf(_RouteLeaf):
             x, y = pins[name]
             return q(x + dx), q(y + dy)
 
-        joins = [
-            ("gate", at(pins_b, dx_b, dy_b, "gate"),
-             at(pins_c, dx_c, dy_c, "gate")),
-            ("att_in", at(pins_c, dx_c, dy_c, "att_in"),
-             at(pins_a, dx_a, dy_a, "att_in")),
-            ("vr_ana2", at(pins_c, dx_c, dy_c, "vr_ana2"),
-             at(pins_a, dx_a, dy_a, "vr_ana2")),
-            ("gnd", at(pins_b, dx_b, dy_b, "gnd"),
-             at(pins_c, dx_c, dy_c, "gnd")),
-            ("gnd2", at(pins_c, dx_c, dy_c, "gnd"),
-             at(pins_a, dx_a, dy_a, "gnd")),
-        ]
-        for net, (xa, ya), (xb, yb) in joins:
-            key = "gnd" if net.startswith("gnd") else net
-            self._route(c, vs23, xa, ya, xb, yb, key)
-
         def tbbox(bb, dx, dy):
-            return (bb.left + dx, bb.bottom + dy, bb.right + dx, bb.top + dy)
+            return (
+                q(bb.left + dx), q(bb.bottom + dy),
+                q(bb.right + dx), q(bb.top + dy),
+            )
 
-        boxes = [
-            tbbox(bb_b, dx_b, dy_b),
-            tbbox(bb_c, dx_c, dy_c),
-            tbbox(bb_a, dx_a, dy_a),
-        ]
-        core_l = min(b[0] for b in boxes) - 1.0
-        core_b = min(b[1] for b in boxes) - 1.0
-        core_r = max(b[2] for b in boxes) + 1.0
-        core_t = max(b[3] for b in boxes) + 1.0
-        # Leaves keep own p+ rings; parent has pin frame only (no second ring)
-        fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=False)
+        box_b = tbbox(bb_b, dx_b, dy_b)
+        box_c = tbbox(bb_c, dx_c, dy_c)
+        box_a = tbbox(bb_a, dx_a, dy_a)
+        # No parent M2 verticals through leaf footprints [P3.8k / P3.8j]
+        for box in (box_b, box_c, box_a):
+            self._forbid_vert_x_range(box[0], box[2])
+
+        core_l = min(box_b[0], box_c[0], box_a[0])
+        core_b = min(box_b[1], box_c[1], box_a[1])
+        core_r = max(box_b[2], box_c[2], box_a[2])
+        core_t = max(box_b[3], box_c[3], box_a[3])
+        street_l, street_r = box_c[2], box_a[0]
+
+        # Escape columns outside leaves (6 µm pitch for M2.b) [P3.8k]
+        # Signal escapes in alley; gnd/vr west of frame pin_w (no cross) [P3.8k]
+        esc_w = {
+            "rf_in": q(core_l - 6.0),
+            "gate": q(core_l - 12.0),
+            "vcas": q(core_l - 18.0),
+            "iref": q(core_l - 24.0),
+            "gnd": q(core_l - 72.0),
+            "vr_ana2": q(core_l - 78.0),
+        }
+        esc_s = {
+            "att_in": q(0.5 * (street_l + street_r)),
+            "vr_ana2": q(street_l + 6.0),
+            "gnd": q(street_l + 12.0),
+            # g0/g1 leave att on west (street); never M3 through att [P3.8k]
+            "g0": q(street_l + 18.0),
+            "g1": q(street_l + 24.0),
+        }
+        esc_e = {
+            "rf_out": q(core_r + 6.0),
+            "g0": q(core_r + 12.0),
+            "g1": q(core_r + 18.0),
+            "gnd": q(core_r + 24.0),
+        }
+        self._reserve_x(*esc_w.values(), *esc_s.values(), *esc_e.values())
+
+        # Unique hub Y per net; 8 µm pitch keeps 0.5 µm M3 tracks clear [P3.8k]
+        hub_y = {
+            "att_in": q(core_t + 8.0),
+            "gate": q(core_t + 16.0),
+            "vr_ana2": q(core_t + 24.0),
+            "rf_in": q(core_t + 32.0),
+            "vcas": q(core_t + 40.0),
+            "iref": q(core_t + 48.0),
+            "rf_out": q(core_t + 56.0),
+            "g0": q(core_t + 64.0),
+            "g1": q(core_t + 72.0),
+            "gnd": q(core_b - 8.0),
+        }
+
+        self._stub_y = {}
+        self._stub_y_base = q(core_b - 12.0)
+        self._stub_y_north = q(core_t + 4.0)
+        # Via2 pad ~1.5 µm; 2 µm pitch shorts M2 — match att 6 µm [P3.8k]
+        self._vert_pitch = 6.0
+
+        def stub_y_for(net: str, north: bool = False) -> float:
+            key = ("n" if north else "s", net)
+            if key not in self._stub_y:
+                n = sum(1 for k in self._stub_y if k[0] == key[0])
+                base = self._stub_y_north if north else self._stub_y_base
+                step = 3.0 if not north else 3.0
+                self._stub_y[key] = q(base + (step if north else -step) * n)
+            return self._stub_y[key]
+
+        def stub_m3_face(pin, ex):
+            """M3 at pin Y only (face → corridor); no M2 through leaf."""
+            x, y = pin
+            ex = q(ex)
+            for px, py in ((x, y), (ex, y)):
+                self.box_m2(c, px - 0.40, py - 0.40, px + 0.40, py + 0.40)
+                self.place(c, vs23, px, py)
+            h = 0.25
+            self.box_m3(c, min(x, ex) - h, y - h, max(x, ex) + h, y + h)
+            return (ex, y)
+
+        def stub_m3_jog(pin, ex, net: str, north: bool = False):
+            """Pin → N/S corridor on escape-X only, then M3 at unique Y.
+
+            Never M3 across a leaf at pin Y; never pin-X vertical through
+            the leaf (vr north must not run south through core) [P3.8k].
+            """
+            x, y = pin
+            ex, yj = q(ex), stub_y_for(net, north=north)
+            # Face pad + short M3 to escape at pin Y (escape must be outside)
+            for px, py in ((x, y), (ex, y)):
+                self.box_m2(c, px - 0.40, py - 0.40, px + 0.40, py + 0.40)
+                self.place(c, vs23, px, py)
+            h = 0.25
+            self.box_m3(c, min(x, ex) - h, y - h, max(x, ex) + h, y + h)
+            if abs(y - yj) >= 0.05:
+                self.box_m2(
+                    c, ex - 0.30, min(y, yj) - 0.30,
+                    ex + 0.30, max(y, yj) + 0.30)
+            self.box_m2(c, ex - 0.40, yj - 0.40, ex + 0.40, yj + 0.40)
+            self.place(c, vs23, ex, yj)
+            return (ex, yj)
+
+        def hub(net, ex):
+            return (q(ex), hub_y[net])
+
+        def link(a, b, net):
+            """Route on this net's hub Y only (never mid-leaf _track) [P3.8k]."""
+            self._route(c, vs23, a[0], a[1], b[0], b[1], net, ty=hub_y[net])
+
+        def stub_gnd_south(pin, box, ex, net: str):
+            x, y = pin
+            ex, yj = q(ex), stub_y_for(net)
+            y_edge = q(box[1] - 2.0)
+            self.box_m2(c, x - 0.40, y - 0.40, x + 0.40, y + 0.40)
+            self.place(c, vs23, x, y)
+            self.box_m2(
+                c, x - 0.30, min(y, y_edge) - 0.30,
+                x + 0.30, max(y, y_edge) + 0.30)
+            self.box_m2(c, x - 0.40, y_edge - 0.40, x + 0.40, y_edge + 0.40)
+            self.place(c, vs23, x, y_edge)
+            if abs(y_edge - yj) >= 0.05:
+                self.box_m2(
+                    c, x - 0.30, min(y_edge, yj) - 0.30,
+                    x + 0.30, max(y_edge, yj) + 0.30)
+            self.box_m2(c, x - 0.40, yj - 0.40, x + 0.40, yj + 0.40)
+            self.place(c, vs23, x, yj)
+            self.box_m2(c, ex - 0.40, yj - 0.40, ex + 0.40, yj + 0.40)
+            self.place(c, vs23, ex, yj)
+            h = 0.25
+            self.box_m3(c, min(x, ex) - h, yj - h, max(x, ex) + h, yj + h)
+            return (ex, yj)
+
+        def stub_north_then_esc(pin, ex, net: str):
+            """Pin-X M2 north out of leaf, then M3 at north Y to escape."""
+            x, y = pin
+            ex, yj = q(ex), stub_y_for(net, north=True)
+            self.box_m2(c, x - 0.40, y - 0.40, x + 0.40, y + 0.40)
+            self.place(c, vs23, x, y)
+            self.box_m2(
+                c, x - 0.30, min(y, yj) - 0.30,
+                x + 0.30, max(y, yj) + 0.30)
+            for px in (x, ex):
+                self.box_m2(c, px - 0.40, yj - 0.40, px + 0.40, yj + 0.40)
+                self.place(c, vs23, px, yj)
+            h = 0.25
+            self.box_m3(c, min(x, ex) - h, yj - h, max(x, ex) + h, yj + h)
+            return (ex, yj)
+
+        # Leaf face → escape → north/south hub; join only on hubs [P3.8k]
+        # bias gate is on north edge @ y≈342 — north-out (not face M3 on that band)
+        p_gate_b = stub_north_then_esc(
+            at(pins_b, dx_b, dy_b, "gate"), esc_w["gate"], "gate")
+        p_gate_c = stub_m3_face(at(pins_c, dx_c, dy_c, "gate"), esc_w["gate"])
+        link(p_gate_b, hub("gate", esc_w["gate"]), "gate")
+        link(p_gate_c, hub("gate", esc_w["gate"]), "gate")
+
+        p_att_c = stub_m3_face(at(pins_c, dx_c, dy_c, "att_in"), esc_s["att_in"])
+        p_att_a = stub_m3_face(at(pins_a, dx_a, dy_a, "att_in"), esc_s["att_in"])
+        link(p_att_c, hub("att_in", esc_s["att_in"]), "att_in")
+        link(p_att_a, hub("att_in", esc_s["att_in"]), "att_in")
+
+        # core vr north face — north-out (avoid bias-gate M3 band) [P3.8k]
+        p_vr_c = stub_north_then_esc(
+            at(pins_c, dx_c, dy_c, "vr_ana2"), esc_w["vr_ana2"], "vr_ana2")
+        p_vr_a = stub_m3_face(at(pins_a, dx_a, dy_a, "vr_ana2"), esc_s["vr_ana2"])
+        link(p_vr_c, hub("vr_ana2", esc_w["vr_ana2"]), "vr_ana2")
+        link(p_vr_a, hub("vr_ana2", esc_s["vr_ana2"]), "vr_ana2")
+
+        # bias overlaps core in Y — north out, then west (no through-core M3)
+        p_gnd_b = stub_north_then_esc(
+            at(pins_b, dx_b, dy_b, "gnd"), esc_w["gnd"], "gnd")
+        # core/att gnd near south — short south margin vertical OK
+        p_gnd_c = stub_gnd_south(at(pins_c, dx_c, dy_c, "gnd"), box_c, esc_w["gnd"], "gnd")
+        p_gnd_a = stub_gnd_south(at(pins_a, dx_a, dy_a, "gnd"), box_a, esc_e["gnd"], "gnd")
+        link(p_gnd_b, hub("gnd", esc_w["gnd"]), "gnd")
+        link(p_gnd_c, hub("gnd", esc_w["gnd"]), "gnd")
+        link(p_gnd_a, hub("gnd", esc_e["gnd"]), "gnd")
+        link(hub("gnd", esc_w["gnd"]), hub("gnd", esc_e["gnd"]), "gnd")
+
+        p_rfin = stub_m3_face(at(pins_c, dx_c, dy_c, "rf_in"), esc_w["rf_in"])
+        p_iref = stub_m3_face(at(pins_b, dx_b, dy_b, "iref"), esc_w["iref"])
+        p_vcas = stub_m3_face(at(pins_c, dx_c, dy_c, "vcas"), esc_w["vcas"])
+        p_rfout = stub_m3_face(at(pins_a, dx_a, dy_a, "rf_out"), esc_e["rf_out"])
+        # g0/g1 are on att west face — escape into street, then north to east hub
+        p_g0 = stub_m3_face(at(pins_a, dx_a, dy_a, "g0"), esc_s["g0"])
+        p_g1 = stub_m3_face(at(pins_a, dx_a, dy_a, "g1"), esc_s["g1"])
+        link(p_rfin, hub("rf_in", esc_w["rf_in"]), "rf_in")
+        link(p_iref, hub("iref", esc_w["iref"]), "iref")
+        link(p_vcas, hub("vcas", esc_w["vcas"]), "vcas")
+        link(p_rfout, hub("rf_out", esc_e["rf_out"]), "rf_out")
+        link(p_g0, hub("g0", esc_e["g0"]), "g0")
+        link(p_g1, hub("g1", esc_e["g1"]), "g1")
+        link(hub("vr_ana2", esc_s["vr_ana2"]), hub("vr_ana2", esc_w["vr_ana2"]), "vr_ana2")
+
+        # pin_w ≈ core_l - margin_w - 0.9; keep gnd/vr west of pin_w [P3.8k]
+        margin_w = 66.0
+        margin_e = 30.0
+        margin_n = 80.0
+        margin_s = 20.0
+        fr = self.frame_pins(
+            c,
+            core_l - margin_w, core_b - margin_s,
+            core_r + margin_e, core_t + margin_n,
+            ring=False,
+        )
         cx = q(0.5 * (fr["ox0"] + fr["ox1"]))
         cy = q(0.5 * (fr["oy0"] + fr["oy1"]))
 
-        face = {
-            "rf_in": (fr["pin_w"], cy - 20.0, at(pins_c, dx_c, dy_c, "rf_in")),
-            "iref": (fr["pin_w"], cy + 10.0, at(pins_b, dx_b, dy_b, "iref")),
-            "vcas": (fr["pin_w"], cy + 30.0, at(pins_c, dx_c, dy_c, "vcas")),
-            "rf_out": (fr["pin_e"], cy - 10.0, at(pins_a, dx_a, dy_a, "rf_out")),
-            "g0": (fr["pin_e"], cy + 10.0, at(pins_a, dx_a, dy_a, "g0")),
-            "g1": (fr["pin_e"], cy + 30.0, at(pins_a, dx_a, dy_a, "g1")),
-            "vr_ana2": (cx - 10.0, fr["pin_n"],
-                        at(pins_c, dx_c, dy_c, "vr_ana2")),
-            "gnd": (cx + 10.0, fr["pin_s"], at(pins_c, dx_c, dy_c, "gnd")),
-        }
-        for name, (px, py, net) in face.items():
-            if name == "vr_ana2":
-                vx, vy = px, fr["iy1"] - 2.0
-            elif name == "gnd":
-                vx, vy = px, fr["iy0"] + 2.0
-            else:
-                vx = fr["ix0"] + 2.0 if abs(px - fr["pin_w"]) < 0.1 else fr["ix1"] - 2.0
-                vy = py
-            self.face_pin_m2(c, vs12, name, px, py, via_x=vx, via_y=vy)
-            self._route(c, vs23, vx, vy, net[0], net[1], name)
+        def face_m3(name, px, py, ex, hub_pt):
+            """Pin text + M3 at pin Y to escape (no M2 across alley) [P3.8k]."""
+            self.pin_m2(c, px, py, name)
+            self.faces[name] = (px, py)
+            for x in (px, ex):
+                self.box_m2(c, x - 0.40, py - 0.40, x + 0.40, py + 0.40)
+                self.place(c, vs23, x, py)
+            h = 0.25
+            self.box_m3(c, min(px, ex) - h, py - h, max(px, ex) + h, py + h)
+            link((ex, py), hub_pt, name)
+
+        # E/W: M3 face stubs. N/S: via under pin, M3 to hub.
+        face_m3("rf_in", fr["pin_w"], cy - 20.0, esc_w["rf_in"], hub("rf_in", esc_w["rf_in"]))
+        face_m3("iref", fr["pin_w"], cy + 10.0, esc_w["iref"], hub("iref", esc_w["iref"]))
+        face_m3("vcas", fr["pin_w"], cy + 30.0, esc_w["vcas"], hub("vcas", esc_w["vcas"]))
+        face_m3("rf_out", fr["pin_e"], cy - 10.0, esc_e["rf_out"], hub("rf_out", esc_e["rf_out"]))
+        face_m3("g0", fr["pin_e"], cy + 10.0, esc_e["g0"], hub("g0", esc_e["g0"]))
+        face_m3("g1", fr["pin_e"], cy + 30.0, esc_e["g1"], hub("g1", esc_e["g1"]))
+        # north vr: M2/M3 only (Via12 onto M1 lip would short vr→gnd) [P3.8k]
+        face_m3(
+            "vr_ana2", cx - 10.0, fr["pin_n"],
+            esc_w["vr_ana2"], hub("vr_ana2", esc_w["vr_ana2"]))
+        # south gnd: Via12 onto M1 lip is intentional substrate tie
+        self.face_pin_m2(
+            c, vs12, "gnd", cx + 10.0, fr["pin_s"],
+            via_x=cx + 10.0, via_y=fr["iy0"] + 2.0)
+        link(
+            (cx + 10.0, fr["iy0"] + 2.0),
+            hub("gnd", esc_w["gnd"]), "gnd")
 
         gds, area = self._write("rx_lna", c, area_note="joined")
         open(os.path.join(OUT, "rx_lna.spice"), "w").write(self._spice_join())
-        # LVS GDS: use core_lvs as child — rewrite by reading join + swap core
         gds_lvs = os.path.join(OUT, "rx_lna_lvs.gds")
         self._write_join_lvs(gds, gds_lvs)
         areas["joined"] = area
         return gds, area
 
     def _write_join_lvs(self, gds_in: str, gds_out: str) -> None:
-        """Strip inductor3 spiral for LVS (black-box pads remain on core)."""
+        """Strip inductor + child pin texts for flatten extract [P3.8k]."""
         ly = pya.Layout()
         ly.read(gds_in)
         for cell in ly.each_cell():
             for inst in list(cell.each_inst()):
                 if "inductor3" in (inst.cell.name or ""):
                     cell.erase(inst)
-        kill = {"LA", "LB", "LC", "inductor3"}
+        kill_ind = {"LA", "LB", "LC", "inductor3"}
+        # Child face-pin labels merge same-name nets across leaves [P3.8i/k]
+        kill_pins = {
+            "rin", "out", "ga", "gb", "g0b", "g1b", "mid00", "mid01",
+            "mid10", "mid11", "n6", "n12", "n24", "vbias", "gate",
+            "att_in", "rf_in", "rf_out", "iref", "vcas", "g0", "g1",
+            "vr_ana2", "gnd",
+        }
         for cell in ly.each_cell():
+            keep_top = cell.name == "rx_lna"
             for li in ly.layer_indexes():
                 info = ly.get_info(li)
                 if info.datatype != 25 and info.layer != 63 and "IND" not in (
@@ -1228,13 +1429,20 @@ class JoinLeaf(_RouteLeaf):
                     continue
                 to_del = []
                 for s in cell.shapes(li).each():
-                    if s.is_text() and s.text.string in kill:
+                    if s.is_text() and s.text.string in kill_ind:
+                        to_del.append(s)
+                    elif (
+                        s.is_text()
+                        and not keep_top
+                        and s.text.string in kill_pins
+                    ):
                         to_del.append(s)
                     elif info.datatype == 2 and "IND" in (info.name or ""):
                         to_del.append(s)
                 for s in to_del:
                     cell.shapes(li).erase(s)
         ly.write(gds_out)
+        print(f"wrote LVS gds {gds_out} (inductor + child pins stripped)", flush=True)
 
     def _spice_join(self) -> str:
         return "\n".join([

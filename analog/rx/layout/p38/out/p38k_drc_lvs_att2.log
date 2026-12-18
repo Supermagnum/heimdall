@@ -1,0 +1,17 @@
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/drc/run_drc.py --path=/foss/designs/analog/rx/layout/p38/out/rx_lna_att.gds --topcell=rx_lna_att --minimum_drc --run_dir=/foss/designs/analog/rx/layout/p38/out/drc_rx_lna_att --mp=2
+  exit 1; log /foss/designs/analog/rx/layout/p38/out/drc_rx_lna_att.log
++ python3 /foss/pdks/ihp-sg13g2/libs.tech/klayout/tech/lvs/run_lvs.py --layout=/foss/designs/analog/rx/layout/p38/out/rx_lna_att_lvs.gds --netlist=/foss/designs/analog/rx/layout/p38/out/rx_lna_att.spice --topcell=rx_lna_att --run_dir=/foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_att --disable_tap_extraction --ignore_top_ports_mismatch --combine_devices --top_lvl_pins
+  exit 0; log /foss/designs/analog/rx/layout/p38/out/lvs_klayout_rx_lna_att.log
++ netgen -batch source /foss/designs/analog/rx/layout/p38/out/netgen_rx_lna_att.tcl
+  exit 0; log /foss/designs/analog/rx/layout/p38/out/netgen_rx_lna_att_wrap.log
++ klayout -b -r /foss/designs/analog/rx/layout/p38/out/_klayout_shot_rx_lna_att.py -rd out=/foss/designs/analog/rx/layout/p38/out -rd name=rx_lna_att
+  exit 0; log /foss/designs/analog/rx/layout/p38/out/render_rx_lna_att.log
+# P3.8b prove rx_lna_att [TOOL]
+
+- DRC non-density: none → **PASS** [TOOL]
+- DRC density (waived at leaf): ['AFil.g', 'GFil.g', 'M1.j', 'M2.j', 'M3.j', 'M4.j', 'M5.j', 'TM1.c', 'TM2.c']
+- LVS layout: `rx_lna_att_lvs.gds`
+- KLayout LVS (lvsdb): **FAIL** (rx_lna_att_lvs.lvsdb: circuit=NoMatch net_mismatch=5) [TOOL]
+- netgen unique: **FAIL** [TOOL]
+- render: `rx_lna_att.png` / `rx_lna_att.svg` [TOOL]
+

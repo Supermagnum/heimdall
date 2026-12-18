@@ -1,0 +1,78 @@
+# P3.8k — Attenuator inverters + LNA join (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+decisions.md "2026-12-18 — Attenuator merge cause; inverters and wells (P3.8j)" recorded by owner.
+
+## Part A — attenuator leaf + LNA join
+
+### 1) Inv leaf `rx_lna_att_inv`
+
+| Check | Result | Tag |
+|---|---|---|
+| Area | 0.0040 mm² | GDS |
+| DRC non-density | **PASS** | TOOL |
+| KLayout LVS (lvsdb) | **PASS** Match net_mismatch=0 | TOOL |
+| netgen unique | **PASS** | TOOL |
+| Drawn n-tap → vr | yes (own ring, wider S/D M2, M2 face pins) | GDS |
+
+### 2) Attenuator hier (west-island inv)
+
+| Check | Result | Tag |
+|---|---|---|
+| Area | 0.0663 mm² (was 0.0758) | GDS |
+| DRC non-density | **PASS** | TOOL |
+| Cont..M3 / M2+Via2+M3 top ports | isolated (probe_att_merge) | TOOL |
+| KLayout LVS / netgen | **PASS** / **PASS** | TOOL |
+
+### 3) Join bias + core + att
+
+| Check | Result | Tag |
+|---|---|---|
+| Joined area | 0.3450 mm² (budget 0.12–0.18) | GDS |
+| Leaf areas | bias 0.0020 + core 0.1154 + att 0.0663 | GDS |
+| M2 port isolation | **PASS** (8 ports) | TOOL |
+| M2+Via2+M3 port isolation | **PASS** (8 ports) | TOOL |
+| Cont..M3 flood | still merges (M1 lip / leaf Cont paths) | TOOL |
+| DRC non-density | **FAIL** M2.b | TOOL |
+| KLayout LVS (lvsdb) | **FAIL** NoMatch net_mismatch=11 | TOOL |
+| netgen unique | **FAIL** (layout 20 vs sch 23 nets; missing gate/vbias/att_in match) | TOOL |
+| PEX | not run (LVS gate) | — |
+| Post-layout S11/NF/gain/IIP3 | not run | — |
+| Die re-total | joined 0.345 mm² alone already >0.18 | GDS |
+
+Join routing fixes landed this run: corridor escapes, unique hub Y, M3 (not M2) same-Y spans, 6 µm Via2 pitch, no through-leaf M3, vr/gate north-out, strip child pin texts on LVS GDS [GDS].
+
+## Part B — CT Σ-Δ corners N=32768
+
+| Corner | mos | T | Vdd | SNDR | duty | tog | I+Q mA | ≥60 / ≤4 mA | Tag |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| ss/85 | mos_ss | 85 | 1.08 | 90.4 | 0.500 | 10161 | n/a | PASS | SCH |
+| ff/−40 | mos_ff | −40 | 1.32 | RUNNING | — | — | — | — | SCH |
+| tt/−40 | mos_tt | −40 | 1.20 | queued | — | — | — | — | SCH |
+| tt/85 | mos_tt | 85 | 1.20 | queued | — | — | — | — | SCH |
+
+Gate: ≥60 dB, no clip, I+Q ≤4 mA. Current probe returns n/a (array truth-value warn). Integrator swings not yet tabulated.
+
+## Failures
+
+- Joined LNA: M2.b DRC; unique LVS open (net_mismatch=11); area 0.345 ≫ 0.18 [TOOL].
+- PEX / post-layout RF / die re-total blocked on LVS + area [TOOL].
+- CTSD corners: only ss/85 complete; I+Q and swings incomplete [SCH].
+
+## Decisions needed
+
+- Accept joined area ≫0.18 until corridor pitch can shrink after LVS, or restack bias/core/att more tightly once M2.b clear.
+- Whether Cont..M3 merge via M1 lip / substrate is waived for LVS (`--disable_tap_extraction` already on) once M2+Via2+M3 stays isolated.
+
+## Found, not done
+
+- Clear M2.b on join; close unique LVS (gate/vbias/att_in net match); compact ≤0.18.
+- PEX; post-layout S11/NF/gain/IIP3 tt + ss/85 °C both bands board match; die re-total.
+- Finish ff/−40, tt/−40, tt/85 corners; report swings + I+Q.
+
+## Next run
+
+1. Fix join M2.b + remaining LVS nets; compact joined LNA.
+2. PEX + RF + die re-total.
+3. Complete CT Σ-Δ corner table.
+4. Then mixer and TIA/AAF layout.
