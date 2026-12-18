@@ -21,7 +21,7 @@ import run_p31d_lna as L  # noqa: E402
 PEX = os.path.abspath(os.path.join(
     HERE, "..", "layout", "p38", "out", "pex_rx_lna", "rx_lna.pex.spice"))
 INC = os.path.join(HERE, "netlists", "rx_lna_pex.inc")
-OUT = os.path.join(HERE, "out", "summary_p38l_lna_pex.txt")
+OUT = os.path.join(HERE, "out", "summary_p38m_lna_pex.txt")
 LS = 8.2e-9
 
 CORNERS = [
@@ -318,10 +318,10 @@ def metrics(band, vdd, mos, temp) -> dict:
 
 def main() -> int:
     open(OUT, "w").write(
-        "# P3.8l post-layout LNA RF\n\n"
+        "# P3.8m post-layout LNA RF\n\n"
         "Magic RC extract. Inductor layer is non-electrical in Magic; "
         "schematic Ls=8.2 nH stitched from the source finger mesh to ground [PEX-RC].\n"
-        "Ccex plate terminal is not the stitch node (about 96 ohm off the mesh).\n"
+        "Ccex plate terminal is the stitch check node; the coil returns on the source mesh.\n"
         "Board match: run_p31d two-section, Q=35 VHF / 40 UHF.\n\n"
     )
     if not os.path.isfile(PEX):

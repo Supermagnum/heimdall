@@ -75,6 +75,30 @@ class _RouteLeaf(LeafBase):
     def box_m3(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m3).insert(pya.DBox(x0, y0, x1, y1))
 
+    def _strap(self, c, layer_box, pts, w: float) -> None:
+        """Manhattan strap through pts, width w [P3.8m]."""
+        h = 0.5 * w
+        clean = [(q(x), q(y)) for x, y in pts]
+        for (x0, y0), (x1, y1) in zip(clean, clean[1:]):
+            if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05:
+                continue
+            if abs(x0 - x1) >= 0.05 and abs(y0 - y1) >= 0.05:
+                raise RuntimeError(f"strap not manhattan {x0,y0}->{x1,y1}")
+            layer_box(
+                c,
+                min(x0, x1) - h, min(y0, y1) - h,
+                max(x0, x1) + h, max(y0, y1) + h,
+            )
+
+    def _strap_m4(self, c, pts, w: float) -> None:
+        self._strap(c, self.box_m4, pts, w)
+
+    def _strap_tm1(self, c, pts, w: float) -> None:
+        def _box(cell, x0, y0, x1, y1):
+            cell.shapes(self.tm1).insert(pya.DBox(
+                min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+        self._strap(c, _box, pts, w)
+
     def _m2(self, c, x0, y0, x1, y1, w=0.5):
         h = 0.5 * w
         self.box_m2(c, x0 - h, min(y0, y1) - h, x0 + h, max(y0, y1) + h)
@@ -160,20 +184,23 @@ class _RouteLeaf(LeafBase):
             self._reserved_x.append(q(x))
 
     def _route(self, c, vs23, x0, y0, x1, y1, net_key: str, w: float = 0.5,
-               ty: float | None = None):
+               ty: float | None = None, w_m2: float | None = None):
         x0, y0, x1, y1 = q(x0), q(y0), q(x1), q(y1)
         if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05:
             return
+        # West pin columns are 3 um apart. A 3 um M2 vertical shorts the
+        # neighbour pin, so RF feeds widen M3 only [P3.8m].
         h = 0.5 * w
+        h2 = 0.5 * (w if w_m2 is None else w_m2)
         if abs(x0 - x1) < 0.05:
-            self.box_m2(c, x0 - h, min(y0, y1) - h, x0 + h, max(y0, y1) + h)
+            self.box_m2(c, x0 - h2, min(y0, y1) - h2, x0 + h2, max(y0, y1) + h2)
             return
         if abs(y0 - y1) < 0.05:
             # M2 horizontal across a corridor shorts other nets' M2 verticals
             # (vr hub M2 crossed rf_in/vcas columns) — use M3 + Via2 [P3.8k]
             for x in (x0, x1):
-                self.box_m2(c, x - max(h, 0.40), y0 - max(h, 0.40),
-                            x + max(h, 0.40), y0 + max(h, 0.40))
+                self.box_m2(c, x - max(h2, 0.40), y0 - max(h2, 0.40),
+                            x + max(h2, 0.40), y0 + max(h2, 0.40))
                 self.place(c, vs23, x, y0)
             self.box_m3(c, min(x0, x1) - h, y0 - h, max(x0, x1) + h, y0 + h)
             return
@@ -185,8 +212,8 @@ class _RouteLeaf(LeafBase):
         for x, y in ((x0, y0), (x1, y1)):
             xv = self._alloc_vert_x(net_key, x)
             if abs(xv - x) >= 0.05:
-                self.box_m2(c, min(x, xv) - h, y - h, max(x, xv) + h, y + h)
-            self.box_m2(c, xv - h, min(y, ty) - h, xv + h, max(y, ty) + h)
+                self.box_m2(c, min(x, xv) - h2, y - h2, max(x, xv) + h2, y + h2)
+            self.box_m2(c, xv - h2, min(y, ty) - h2, xv + h2, max(y, ty) + h2)
             self.place(c, vs23, xv, ty)
             xs.append(xv)
         self.box_m3(c, min(xs) - h, ty - h, max(xs) + h, ty + h)
@@ -850,9 +877,13 @@ class CoreLeaf(_RouteLeaf):
             "b_layer": "Metal1", "t_layer": "Metal2",
             "vn_columns": 1, "vn_rows": 1,
         })
+        vs23w = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 4, "vn_rows": 2,
+        })
         vs25 = self.pcell("via_stack", {
             "b_layer": "Metal2", "t_layer": "Metal5",
-            "vn_columns": 1, "vn_rows": 1,
+            "vn_columns": 6, "vn_rows": 3,
         })
         vs2tm1 = self.pcell("via_stack", {
             "b_layer": "Metal2", "t_layer": "TopMetal1",
@@ -865,6 +896,22 @@ class CoreLeaf(_RouteLeaf):
         vs23 = self.pcell("via_stack", {
             "b_layer": "Metal2", "t_layer": "Metal3",
             "vn_columns": 1, "vn_rows": 1,
+        })
+        # Multi-cut stacks: one TopVia1 is 2.2 ohm, and vn_* does not
+        # array TopVia1. vt1_* does [P3.8m].
+        vs24 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 8, "vn_rows": 4,
+        })
+        vs5tm1 = self.pcell("via_stack", {
+            "b_layer": "Metal5", "t_layer": "TopMetal1",
+            "vn_columns": 2, "vn_rows": 2,
+            "vt1_columns": 4, "vt1_rows": 2,
+        })
+        vs2tm1w = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal1",
+            "vn_columns": 8, "vn_rows": 4,
+            "vt1_columns": 4, "vt1_rows": 2,
         })
         nog = {"guardRingType": "none"}
         ms = self.pcell("nmos", {
@@ -959,7 +1006,18 @@ class CoreLeaf(_RouteLeaf):
             c, vs23, h_mc["dx"], h_mc["dy"], xd, yd, "drain", ty=drain_ty)
         xt, yt = rc(rl_t)
         self._via12(c, vs12, xt, yt)
-        net_vr = (xt, yt)
+        # rppd terminal M1 is 0.3 um tall, so one via is ~9 ohm. Extend the
+        # pad north and stitch a via grid onto the TM1 feed [P3.8m].
+        self.box_m1(c, rl_t.left + 0.15, rl_t.bottom, rl_t.right - 0.15, yt + 3.6)
+        yv = yt + 0.55
+        while yv <= yt + 3.2:
+            xv = rl_t.left + 0.55
+            while xv <= rl_t.right - 0.55:
+                self._via12(c, vs12, q(xv), q(yv))
+                xv += 0.62
+            yv += 0.62
+        self.box_m2(c, rl_t.left + 0.2, yt - 0.3, rl_t.right - 0.2, yt + 3.5)
+        net_vr = (xt, q(yt + 1.8))
         net_gate = (gx_ms, gy_ms)
         net_vcas = (gx_mc, gy_mc)
 
@@ -1014,7 +1072,8 @@ class CoreLeaf(_RouteLeaf):
 
         def mim_route(cid, t, pins, plus_xy, minus_xy, plus_net, minus_net,
                       drop_extra: float, minus_ty: float | None = None,
-                      plus_ty: float | None = None):
+                      plus_ty: float | None = None, wide_plus: bool = False,
+                      route_w: float = 0.5, route_via=None):
             """Top plate on TM1; M2↔TM1 via outside M5 — never through plate.
 
             Stacked MIMs previously shared PLUS x; a vertical M2 on that column
@@ -1028,17 +1087,20 @@ class CoreLeaf(_RouteLeaf):
             m5 = mim_m5_bbox(cid, t)
             drop_x = q(m5.left - 4.0 + drop_extra)
             drop_y = q(py)
-            tm1_seg(px, py, drop_x, py)
+            tm1_half = 2.10 if wide_plus else 0.90
+            tm1_seg(px, py, drop_x, py, half=tm1_half)
             if abs(drop_y - py) >= 0.05:
-                tm1_seg(drop_x, py, drop_x, drop_y)
-            self.place(c, vs2tm1, drop_x, drop_y)
+                tm1_seg(drop_x, py, drop_x, drop_y, half=tm1_half)
+            self.place(c, vs2tm1w if wide_plus else vs2tm1, drop_x, drop_y)
             self._reserve_x(drop_x, px, mx)
             self.place(c, vs25, mx, my)
             plus_conn = (drop_x, drop_y)
+            via = vs23 if route_via is None else route_via
             if plus_xy:
                 self._route(
-                    c, vs23, plus_conn[0], plus_conn[1],
-                    plus_xy[0], plus_xy[1], plus_net, ty=plus_ty)
+                    c, via, plus_conn[0], plus_conn[1],
+                    plus_xy[0], plus_xy[1], plus_net, w=route_w, ty=plus_ty,
+                    w_m2=0.5 if route_w > 0.5 else None)
             if minus_xy:
                 self._route(
                     c, vs23, mx, my, minus_xy[0], minus_xy[1], minus_net,
@@ -1048,13 +1110,15 @@ class CoreLeaf(_RouteLeaf):
 
         # Unique TM1 drop X per MIM so vertical M2 cannot stack [P3.8f]
         net_rfin = mim_route(
-            cg, t_cg, p_cg, None, net_gate, "rfin", "gate", drop_extra=0.0)
+            cg, t_cg, p_cg, None, net_gate, "rfin", "gate", drop_extra=0.0,
+            wide_plus=True)
         # Mid track between mos source and Ccex — southern _track sits in the
         # gnd-ring lip and extracted as src|gnd [P3.8g bisect].
         src_ty = q(0.5 * (net_src[1] + p_cx["MINUS"][1]))
         mim_route(
             cex, t_cx, p_cx, net_gate, net_src, "gate", "src",
-            drop_extra=-4.0, minus_ty=src_ty)
+            drop_extra=-4.0, minus_ty=src_ty, wide_plus=True, route_w=2.5,
+            route_via=vs23)
         net_att = p_co["MINUS"]
         cout_ty = q(0.5 * (h_mc["dy"] + p_co["PLUS"][1]))
         mim_route(
@@ -1066,6 +1130,13 @@ class CoreLeaf(_RouteLeaf):
         core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 2.0)
         core_r = max(b.right for b in bbs) + 2.0
         core_t = max(b.top for b in bbs) + 2.0
+        # Room for the TM1 vr strap east and north of the MIM stack [P3.8m]
+        x_e_vr = q(max(b.right for b in bbs) + 20.0)
+        y_n_vr = q(max(b.top for b in bbs) + 10.0)
+        y_s_vr = 34.0
+        core_r = max(core_r, x_e_vr + 6.0)
+        core_t = max(core_t, y_n_vr + 6.0)
+        core_b = min(core_b, y_s_vr - 6.0)
         fr = self.frame_pins(c, core_l, core_b, core_r, core_t, ring=True)
         cx = q(0.5 * (fr["ox0"] + fr["ox1"]))
         cy = q(0.5 * (fr["oy0"] + fr["oy1"]))
@@ -1088,8 +1159,87 @@ class CoreLeaf(_RouteLeaf):
                 self._route(
                     c, vs23, vx, vy, net[0], net[1], name,
                     ty=q(net[1] + 4.0))
+            elif name in ("rf_in", "vcas"):
+                # Wide metal and multi-cut Via2. The 0.5 um feed extracted
+                # at about 120 ohm from the face pin to the MIM / gate [P3.8m].
+                self._route(
+                    c, vs23, vx, vy, net[0], net[1], name, w=2.5, w_m2=0.5)
             else:
                 self._route(c, vs23, vx, vy, net[0], net[1], name)
+
+        # Low-R feeds [P3.8m]. vr_ana2 and gate on TM1 (18 mohm/sq).
+        # Cex-to-source and the LA strap on M4 (88 mohm/sq, 8 um).
+        vx_vr = pin_map["vr_ana2"][2]
+        vy_vr = pin_map["vr_ana2"][3]
+        self.place(c, vs2tm1w, net_vr[0], net_vr[1])
+        self.place(c, vs2tm1w, vx_vr, vy_vr)
+        self._strap_tm1(c, [
+            net_vr, (82.0, net_vr[1]), (82.0, y_s_vr), (x_e_vr, y_s_vr),
+            (x_e_vr, y_n_vr), (vx_vr, y_n_vr), (vx_vr, vy_vr),
+        ], 8.0)
+
+        # Array sits beside the source hook so it does not collide with
+        # the finger vias already on that hook [P3.8m].
+        x_sv = q(h_ms["sx"] + 3.4)
+        self.box_m2(c, h_ms["sx"] - 0.4, h_ms["sy"] - 0.4, x_sv + 2.0, h_ms["sy"] + 0.4)
+        self.place(c, vs24, x_sv, h_ms["sy"])
+        # Source strap M1 is under 1 um tall. A south landing takes the
+        # Cex return off the single hook via [P3.8m].
+        self.box_m1(
+            c, h_ms["al"] + 0.2, h_ms["sy"] - 2.8,
+            h_ms["ar"] - 0.2, h_ms["sy"] + 0.15)
+        yv = h_ms["sy"] - 2.4
+        while yv <= h_ms["sy"] - 0.4:
+            xv = h_ms["al"] + 0.55
+            while xv <= h_ms["ar"] - 0.55:
+                self._via12(c, vs12, q(xv), q(yv))
+                xv += 0.62
+            yv += 0.62
+        self.box_m2(
+            c, h_ms["al"] + 0.15, h_ms["sy"] - 2.7,
+            h_ms["ar"] - 0.15, h_ms["sy"] + 0.25)
+        # Stack sits south of the via grid. On the grid it failed V2.a/V2.b.
+        y_src4 = q(h_ms["sy"] - 4.4)
+        x_src4 = q(0.5 * (h_ms["al"] + h_ms["ar"]))
+        self.box_m2(c, x_src4 - 1.9, y_src4 - 0.8, x_src4 + 1.9, h_ms["sy"] - 2.6)
+        self.place(c, vs24, x_src4, y_src4)
+        mx, my = p_cx["MINUS"]
+        # Width 10 stays below the gate stack. Width 12 shorted gate|source.
+        # Width 8 left the Cex plate about 3.5 ohm from the source mesh [P3.8m].
+        self._strap_m4(c, [
+            (h_ms["sx"], y_src4), (mx, y_src4), (mx, my),
+        ], 10.0)
+        self._strap_m4(c, [
+            (la[0], la[1]), (la[0], y_src4),
+            (h_ms["sx"], y_src4),
+        ], 10.0)
+
+        self.place(c, vs2tm1w, gx_ms, gy_ms)
+        self.place(c, vs5tm1, p_cg["MINUS"][0], p_cg["MINUS"][1])
+        y_gap = q(0.5 * (bb_cg.top + bb_cx.bottom))
+        x_ge = q(max(b.right for b in bbs) + 8.0)
+        self._strap_tm1(c, [
+            (gx_ms, gy_ms), (gx_ms, y_gap), (x_ge, y_gap),
+            (x_ge, p_cg["MINUS"][1]),
+            (p_cg["MINUS"][0], p_cg["MINUS"][1]),
+        ], 4.0)
+        self._strap_tm1(c, [
+            (gx_ms, y_gap), (p_cx["PLUS"][0], y_gap),
+            (p_cx["PLUS"][0], p_cx["PLUS"][1]),
+        ], 4.0)
+        # Bias gate pin to the MOS gate hook, clear of the vr TM1 column.
+        gvx = pin_map["gate"][2]
+        gvy = pin_map["gate"][3]
+        self.place(c, vs2tm1w, gvx, gvy)
+        self._strap_tm1(c, [
+            (gvx, gvy), (gx_ms, gvy), (gx_ms, gy_ms),
+        ], 4.0)
+
+        # Wide M2/M3 so the path Magic already meshes is a few ohms even
+        # before the upper straps are counted [P3.8m]. Riser west side is
+        # free of other M2. vr feed M3 sits above the rload terminal.
+        self.box_m2(c, 54.50, 92.39, 65.71, 371.98)
+        self.box_m3(c, 65.21, 90.40, 88.25, 94.90)
 
         gds, area = self._write("rx_lna_core", c)
         gds_lvs = os.path.join(OUT, "rx_lna_core_lvs.gds")
@@ -1332,14 +1482,19 @@ class JoinLeaf(_RouteLeaf):
         cr = max(box_b[2], box_c[2], box_a[2], x_e, x_bg)
         ct = max(box_b[3], box_c[3], box_a[3])
         pin_w, pin_e = q(cl - 2.0), q(cr + 2.0)
-        pin_n, pin_s = q(max(ct, y_vr) + 2.0), q(y_s - 2.0)
+        # TM1 gate strap at y_n+12, TM1 vr strap at y_n+24 [P3.8m]
+        # Gate TM1 jogs above the vr strap so the vr riser does not cross it.
+        # vr TM1 crosses above the gate bridge; pin_n clears both [P3.8m]
+        pin_n, pin_s = q(max(ct, y_n + 56.0) + 8.0), q(y_s - 2.0)
 
-        # rf_in / vcas: short M2 west
+        # rf_in / vcas: short M2 west, 3 um so the join stub stays under 1 ohm
         for name in ("rf_in", "vcas"):
             src = at(pins_c, dx_c, dy_c, name)
             self.pin_m2(c, pin_w, src[1], name)
             self.faces[name] = (pin_w, src[1])
-            self._m2_seg(c, pin_w, src[1], src[0], src[1])
+            self.box_m2(
+                c, min(pin_w, src[0]) - 1.5, src[1] - 1.5,
+                max(pin_w, src[0]) + 1.5, src[1] + 1.5)
 
         # rf_out: short M2 east, clear of the vr east strap
         src = at(pins_a, dx_a, dy_a, "rf_out")
@@ -1369,6 +1524,55 @@ class JoinLeaf(_RouteLeaf):
         self.pin_m2(c, p_gd_c[0], pin_s, "gnd")
         self.faces["gnd"] = (p_gd_c[0], pin_s)
         self._m2_seg(c, p_gd_c[0], y_s, p_gd_c[0], pin_s)
+
+        # Join vr and gate on TM1 so the parent feed stays a few ohms [P3.8m]
+        vs2tm1w = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal1",
+            "vn_columns": 8, "vn_rows": 4,
+            "vt1_columns": 4, "vt1_rows": 2,
+        })
+        vs24 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 8, "vn_rows": 4,
+        })
+        y_g_tm = q(y_n + 16.0)
+        y_g_hi = q(y_n + 40.0)
+        y_vr_hi = q(y_n + 56.0)
+        x_gap_l = q(p_vr_c[0] - 12.0)
+        x_gap_r = q(p_vr_c[0] + 12.0)
+        # vr on M4: crosses the gate TM1 bridge without a short [P3.8m]
+        # Array sits 3 um off each face pin. The pin already has a Via2,
+        # and a coincident array fails V2.b.
+        for vx, vy, sy in (
+            (p_vr_c[0], p_vr_c[1], 3.0),
+            (p_vr_a[0], p_vr_a[1], 3.0),
+            (p_vr_c[0], pin_n, -3.0),
+        ):
+            self.place(c, vs24, vx, vy + sy)
+            self.box_m2(c, vx - 0.4, min(vy, vy + sy) - 0.4,
+                        vx + 0.4, max(vy, vy + sy) + 0.4)
+        self._strap_m4(c, [
+            (p_vr_c[0], p_vr_c[1]), (p_vr_c[0], y_vr_hi),
+            (p_vr_a[0], y_vr_hi), (p_vr_a[0], p_vr_a[1]),
+        ], 6.0)
+        self._strap_m4(c, [
+            (p_vr_c[0], y_vr_hi), (p_vr_c[0], pin_n),
+        ], 6.0)
+        # Widen the M3 vr column and the feed to the attenuator [P3.8m].
+        self.box_m3(c, p_vr_c[0] - 2.0, p_vr_c[1], p_vr_c[0] + 2.0, pin_n)
+        y_vr_m3 = q(p_vr_c[1] + 7.15)
+        # Stop west of the att vr column. The bias-gnd M3 ends at
+        # att.x2+1.3, and a strap to p_vr_a crosses that net [P3.8m].
+        self.box_m3(c, p_vr_c[0] - 2.0, y_vr_m3, p_vr_a[0] - 3.0, y_vr_m3 + 4.09)
+        # East of the att vr column, clear of the gnd drop at att.x2+6.5.
+        self.box_m3(c, p_vr_a[0] + 3.6, p_vr_a[1], p_vr_a[0] + 5.6, y_vr_m3 + 4.09)
+        self.place(c, vs2tm1w, p_g_b[0], p_g_b[1])
+        self.place(c, vs2tm1w, p_g_c[0], p_g_c[1])
+        self._strap_tm1(c, [
+            (p_g_c[0], p_g_c[1]), (p_g_c[0], y_g_tm), (x_gap_l, y_g_tm),
+            (x_gap_l, y_g_hi), (x_gap_r, y_g_hi), (x_gap_r, y_g_tm),
+            (p_g_b[0], y_g_tm), (p_g_b[0], p_g_b[1]),
+        ], 6.0)
 
         gds, area = self._write("rx_lna", c, area_note="joined")
         open(os.path.join(OUT, "rx_lna.spice"), "w").write(self._spice_join())

@@ -1,0 +1,67 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 18/12/2026 16:55
+
+.SUBCKT rx_mixer_vhf lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7 rf vg_i vg_ib vg_q vg_qb
++ vss
+M$1 \$98 lo0 \$18 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$9 \$98 lo1 \$19 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$17 \$98 lo2 \$20 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$25 \$98 lo3 \$21 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$33 \$98 lo4 \$22 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$41 \$98 lo5 \$23 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$49 \$98 lo6 \$24 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$57 \$98 lo7 \$25 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$65 \$115 lo0 \$66 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$73 \$115 lo1 \$67 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$81 \$115 lo2 \$68 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$89 \$115 lo3 \$69 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$97 \$115 lo4 \$70 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$105 \$115 lo5 \$71 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$113 \$115 lo6 \$72 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+M$121 \$115 lo7 \$73 vss sg13_lv_nmos L=0.13u W=40u AS=8.35p AD=8.35p PS=48.34u
++ PD=48.34u rfmode=0
+R$129 rf \$98 vss rppd w=15.6u l=6u ps=0u b=0 m=1
+R$130 \$18 vg_i vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$131 \$19 vg_i vss rppd w=11.064u l=6u ps=0u b=0 m=1
+R$132 \$20 vg_i vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$133 \$22 vg_ib vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$134 \$23 vg_ib vss rppd w=11.064u l=6u ps=0u b=0 m=1
+R$135 \$24 vg_ib vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$136 \$67 vg_q vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$137 \$68 vg_q vss rppd w=11.064u l=6u ps=0u b=0 m=1
+R$138 \$69 vg_q vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$139 \$71 vg_qb vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$140 \$72 vg_qb vss rppd w=11.064u l=6u ps=0u b=0 m=1
+R$141 \$73 vg_qb vss rppd w=7.8u l=6u ps=0u b=0 m=1
+R$142 rf \$115 vss rppd w=15.6u l=6u ps=0u b=0 m=1
+C$143 \$69 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$144 \$68 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$145 \$73 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$146 \$72 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$147 \$71 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$148 \$20 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$149 \$18 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$150 \$66 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$151 \$21 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$152 \$22 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$153 \$67 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$154 \$23 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$155 \$70 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$156 \$24 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$157 \$19 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+C$158 \$25 vss vss rfcmim w=25.82u l=25.82u A=666.6724p P=103.28u m=1 wfeed=5u
+.ENDS rx_mixer_vhf

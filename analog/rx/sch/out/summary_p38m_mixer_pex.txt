@@ -1,0 +1,16 @@
+# P3.8m post-layout VHF mixer HR and conversion [PEX-RC]
+
+TIA omitted from the layout. Load is VCVS A0=500 with 2 kohm, as in the P3.4 correlation decks.
+LO: CMOS 3u/1.5u plus lo_vhf_top phase R and C [PEX-RC]. Switch gate C is in the mixer extract.
+f_LO=146.0 MHz, f_IF=2.0 MHz, source ampl=0.05 V, step=T_LO/12. IF amplitude by native-grid correlation.
+
+| Item | Value | Tag |
+|---|---:|---|
+| Wanted IF diff amp | 1.1332e-01 V | PEX-RC |
+| HR3 IF diff amp | 5.1091e-03 V | PEX-RC |
+| HR5 IF diff amp | 3.2026e-03 V | PEX-RC |
+| HR3 | 26.9 dB | PEX-RC |
+| HR5 | 31.0 dB | PEX-RC |
+| Conversion gain IF/source | 7.1 dB | PEX-RC |
+
+Schematic CMOS+PEX reference [SCH]: HR3 31.7 dB, HR5 24.6 dB (summary_p34_mixer_mc.txt). HR3 limit 40 dB is the mixer-plus-board split; the on-chip number is reported as measured.

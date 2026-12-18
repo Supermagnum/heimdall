@@ -1,0 +1,152 @@
+
+Circuit 1 cell rppd and Circuit 2 cell rppd are black boxes.
+Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
+Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: rppd                            |Circuit 2: rppd                            
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rppd and rppd are equivalent.
+
+Circuit 1 cell sg13_lv_nmos and Circuit 2 cell sg13_lv_nmos are black boxes.
+Warning: Equate pins:  cell sg13_lv_nmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sg13_lv_nmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_lv_nmos                    |Circuit 2: sg13_lv_nmos                    
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_lv_nmos and sg13_lv_nmos are equivalent.
+
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
+Flattening unmatched subcell rx_mix_r100 in circuit rx_mixer_vhf (1)(2 instances)
+Flattening unmatched subcell rx_mix_sw in circuit rx_mixer_vhf (1)(16 instances)
+Flattening unmatched subcell rx_mix_c1 in circuit rx_mixer_vhf (1)(16 instances)
+Flattening unmatched subcell rx_mix_r200 in circuit rx_mixer_vhf (1)(8 instances)
+Flattening unmatched subcell rx_mix_r141 in circuit rx_mixer_vhf (1)(4 instances)
+
+Subcircuit summary:
+Circuit 1: rx_mixer_vhf                    |Circuit 2: rx_mixer_vhf                    
+-------------------------------------------|-------------------------------------------
+sg13_lv_nmos (16)                          |sg13_lv_nmos (16)                          
+rppd (14)                                  |rppd (14)                                  
+cap_rfcmim (16)                            |cap_rfcmim (16)                            
+Number of devices: 46                      |Number of devices: 46                      
+Number of nets: 32                         |Number of nets: 32                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+cap_rfcmim:$158 vs. rx_mix_c1:ci7/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$158 vs. rx_mix_c1:ci7/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$155 vs. rx_mix_c1:cq4/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$155 vs. rx_mix_c1:cq4/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$151 vs. rx_mix_c1:ci3/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$151 vs. rx_mix_c1:ci3/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$150 vs. rx_mix_c1:cq0/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$150 vs. rx_mix_c1:cq0/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$156 vs. rx_mix_c1:ci6/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$156 vs. rx_mix_c1:ci6/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$153 vs. rx_mix_c1:cq1/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$153 vs. rx_mix_c1:cq1/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$148 vs. rx_mix_c1:ci2/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$148 vs. rx_mix_c1:ci2/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$147 vs. rx_mix_c1:cq5/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$147 vs. rx_mix_c1:cq5/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$157 vs. rx_mix_c1:ci1/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$157 vs. rx_mix_c1:ci1/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$154 vs. rx_mix_c1:ci5/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$154 vs. rx_mix_c1:ci5/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$146 vs. rx_mix_c1:cq6/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$146 vs. rx_mix_c1:cq6/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$144 vs. rx_mix_c1:cq2/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$144 vs. rx_mix_c1:cq2/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$152 vs. rx_mix_c1:ci4/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$152 vs. rx_mix_c1:ci4/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$149 vs. rx_mix_c1:ci0/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$149 vs. rx_mix_c1:ci0/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$145 vs. rx_mix_c1:cq7/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$145 vs. rx_mix_c1:cq7/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$143 vs. rx_mix_c1:cq3/cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$143 vs. rx_mix_c1:cq3/cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+
+Subcircuit pins:
+Circuit 1: rx_mixer_vhf                    |Circuit 2: rx_mixer_vhf                    
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+vg_qb                                      |vg_qb                                      
+vg_q                                       |vg_q                                       
+vg_ib                                      |vg_ib                                      
+vg_i                                       |vg_i                                       
+rf                                         |rf                                         
+lo6                                        |lo6                                        
+lo5                                        |lo5                                        
+lo2                                        |lo2                                        
+lo1                                        |lo1                                        
+lo7                                        |lo7                                        
+lo4                                        |lo4                                        
+lo3                                        |lo3                                        
+lo0                                        |lo0                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rx_mixer_vhf and rx_mixer_vhf are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ rx_mixer_vhf

@@ -518,3 +518,9 @@ mixer/TIA placed and LVS/PEX close. Detail:
 **0.2288 mm²** (target ≈ 0.21; was 0.3450). Still inside the RX **0.90**
 HAND row. Die total stays **6.2367 mm²**, margin ≈ **7.7 %**. Post-layout
 RF is not closed. Detail: `analog/rx/layout/p38/out/summary_p38l.txt`.
+
+**P3.8m LNA straps + mixer start (2026-12-18) [GDS]:** joined `rx_lna`
+**0.2874 mm²**. `rx_mixer_vhf` **0.2295 mm²**, `rx_mixer_uhf` **0.1110 mm²**.
+Laid sum **0.6279 mm²**, inside the RX **0.90** HAND row. Mixers are not
+placed. Die total stays **6.2367 mm²**, margin ≈ **7.7 %**. Detail:
+`analog/rx/layout/p38/out/summary_p38m.txt`.

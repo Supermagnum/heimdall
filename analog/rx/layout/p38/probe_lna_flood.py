@@ -23,9 +23,20 @@ LAYERS = {
     "M2": (10, 0),
     "Via2": (29, 0),
     "M3": (30, 0),
+    "Via3": (49, 0),
+    "M4": (50, 0),
+    "Via4": (66, 0),
+    "M5": (67, 0),
+    "TopVia1": (125, 0),
+    "TM1": (126, 0),
+    "TopVia2": (133, 0),
+    "TM2": (134, 0),
 }
-STACK = ["Activ", "Poly", "Cont", "M1", "Via1", "M2", "Via2", "M3"]
-METALS = {"Activ", "Poly", "M1", "M2", "M3"}
+STACK = [
+    "Activ", "Poly", "Cont", "M1", "Via1", "M2", "Via2", "M3",
+    "Via3", "M4", "Via4", "M5", "TopVia1", "TM1", "TopVia2", "TM2",
+]
+METALS = {"Activ", "Poly", "M1", "M2", "M3", "M4", "M5", "TM1", "TM2"}
 
 
 def load_pins(path: str) -> dict[str, tuple[float, float]]:
@@ -55,8 +66,9 @@ def flood(ly, top, pins: dict) -> dict[str, list[str]]:
     for pname, (px, py) in pins.items():
         cur = {n: pya.Region() for n in STACK}
         seed = seed_box(dbu, px, py)
-        for n in METALS:
-            cur[n] = regs[n].interacting(seed)
+        # Face pins are M2. A seed box on every metal also hits a strap
+        # that only crosses above the pin [P3.8m].
+        cur["M2"] = regs["M2"].interacting(seed)
         for _ in range(400):
             changed = False
             cont = regs["Cont"].interacting(cur["Activ"] + cur["Poly"] + cur["M1"])
@@ -78,8 +90,18 @@ def flood(ly, top, pins: dict) -> dict[str, list[str]]:
                 changed = True
             m2 = regs["M2"].interacting(m2 + v2)
             m3 = regs["M3"].interacting(cur["M3"] + v2)
+            v3 = regs["Via3"].interacting(m3 + cur["M4"])
+            m4 = regs["M4"].interacting(cur["M4"] + v3)
+            v4 = regs["Via4"].interacting(m4 + cur["M5"])
+            m5 = regs["M5"].interacting(cur["M5"] + v4)
+            tv1 = regs["TopVia1"].interacting(m5 + cur["TM1"])
+            tm1 = regs["TM1"].interacting(cur["TM1"] + tv1)
+            tv2 = regs["TopVia2"].interacting(tm1 + cur["TM2"])
+            tm2 = regs["TM2"].interacting(cur["TM2"] + tv2)
             for key, val in (
                 ("Activ", a), ("Poly", p), ("M1", m1), ("M2", m2), ("M3", m3),
+                ("Via3", v3), ("M4", m4), ("Via4", v4), ("M5", m5),
+                ("TopVia1", tv1), ("TM1", tm1), ("TopVia2", tv2), ("TM2", tm2),
             ):
                 if val.area() != cur[key].area():
                     cur[key] = val
@@ -89,7 +111,7 @@ def flood(ly, top, pins: dict) -> dict[str, list[str]]:
         hit = []
         for qn, (qx, qy) in pins.items():
             s = seed_box(dbu, qx, qy)
-            if any(cur[n].interacting(s).area() > 0 for n in METALS):
+            if cur["M2"].interacting(s).area() > 0:
                 hit.append(qn)
         results[pname] = sorted(hit)
     return results
@@ -103,7 +125,7 @@ def main() -> int:
     top = ly.cell("rx_lna")
     got = flood(ly, top, pins)
     bad = False
-    print("Cont..M3 flood, Activ cut under Poly [TOOL]")
+    print("Cont..TM2 flood, Activ cut under Poly [TOOL]")
     for name in sorted(pins):
         hit = got[name]
         ok = hit == [name]

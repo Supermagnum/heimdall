@@ -1,0 +1,74 @@
+* rx_mixer_vhf P3.8m — TIA omitted, vg_* are pins
+.subckt rx_mixer_vhf rf vg_i vg_ib vg_q vg_qb vss lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7
+Xri rf rf_i vss rx_mix_r100
+Xrq rf rf_q vss rx_mix_r100
+Xsi0 rf_i lo0 bbi0 vss rx_mix_sw
+Xci0 bbi0 vss vss rx_mix_c1
+Xsq0 rf_q lo0 bbq0 vss rx_mix_sw
+Xcq0 bbq0 vss vss rx_mix_c1
+Xsi1 rf_i lo1 bbi1 vss rx_mix_sw
+Xci1 bbi1 vss vss rx_mix_c1
+Xsq1 rf_q lo1 bbq1 vss rx_mix_sw
+Xcq1 bbq1 vss vss rx_mix_c1
+Xsi2 rf_i lo2 bbi2 vss rx_mix_sw
+Xci2 bbi2 vss vss rx_mix_c1
+Xsq2 rf_q lo2 bbq2 vss rx_mix_sw
+Xcq2 bbq2 vss vss rx_mix_c1
+Xsi3 rf_i lo3 bbi3 vss rx_mix_sw
+Xci3 bbi3 vss vss rx_mix_c1
+Xsq3 rf_q lo3 bbq3 vss rx_mix_sw
+Xcq3 bbq3 vss vss rx_mix_c1
+Xsi4 rf_i lo4 bbi4 vss rx_mix_sw
+Xci4 bbi4 vss vss rx_mix_c1
+Xsq4 rf_q lo4 bbq4 vss rx_mix_sw
+Xcq4 bbq4 vss vss rx_mix_c1
+Xsi5 rf_i lo5 bbi5 vss rx_mix_sw
+Xci5 bbi5 vss vss rx_mix_c1
+Xsq5 rf_q lo5 bbq5 vss rx_mix_sw
+Xcq5 bbq5 vss vss rx_mix_c1
+Xsi6 rf_i lo6 bbi6 vss rx_mix_sw
+Xci6 bbi6 vss vss rx_mix_c1
+Xsq6 rf_q lo6 bbq6 vss rx_mix_sw
+Xcq6 bbq6 vss vss rx_mix_c1
+Xsi7 rf_i lo7 bbi7 vss rx_mix_sw
+Xci7 bbi7 vss vss rx_mix_c1
+Xsq7 rf_q lo7 bbq7 vss rx_mix_sw
+Xcq7 bbq7 vss vss rx_mix_c1
+Xri0 bbi0 vg_i vss rx_mix_r200
+Xri1 bbi1 vg_i vss rx_mix_r141
+Xri2 bbi2 vg_i vss rx_mix_r200
+Xri4 bbi4 vg_ib vss rx_mix_r200
+Xri5 bbi5 vg_ib vss rx_mix_r141
+Xri6 bbi6 vg_ib vss rx_mix_r200
+Xrq1 bbq1 vg_q vss rx_mix_r200
+Xrq2 bbq2 vg_q vss rx_mix_r141
+Xrq3 bbq3 vg_q vss rx_mix_r200
+Xrq5 bbq5 vg_qb vss rx_mix_r200
+Xrq6 bbq6 vg_qb vss rx_mix_r141
+Xrq7 bbq7 vg_qb vss rx_mix_r200
+.ends
+* rx_mix_sw P3.8m
+.subckt rx_mix_sw rf lo bb gnd
+Msw rf lo bb gnd sg13_lv_nmos w=40u l=0.13u ng=8 m=1
+.ends
+
+* rx_mix_r100 P3.8m
+.subckt rx_mix_r100 a b gnd
+Rr a b gnd rppd w=15.6u l=6u ps=0u b=0 m=1
+.ends
+
+* rx_mix_r141 P3.8m
+.subckt rx_mix_r141 a b gnd
+Rr a b gnd rppd w=11.064u l=6u ps=0u b=0 m=1
+.ends
+
+* rx_mix_r200 P3.8m
+.subckt rx_mix_r200 a b gnd
+Rr a b gnd rppd w=7.8u l=6u ps=0u b=0 m=1
+.ends
+
+* rx_mix_c1 P3.8m
+.subckt rx_mix_c1 plus minus gnd
+Cc plus minus gnd rfcmim w=25.82u l=25.82u wfeed=5u m=1
+.ends
+

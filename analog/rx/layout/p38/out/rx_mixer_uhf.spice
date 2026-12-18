@@ -1,0 +1,40 @@
+* rx_mixer_uhf P3.8m — TIA omitted, vg_* are the 5 pF far plates
+.subckt rx_mixer_uhf rf vg_i vg_ib vg_q vg_qb vdd vss lo0 lo1 lo2 lo3
+Xd0 lo0 loc0 vdd vss rx_mix_inv
+Xs0 rf loc0 mix_ip vss rx_mix_sw
+Xc10 mix_ip vss vss rx_mix_c1
+Xc50 mix_ip vg_i vss rx_mix_c5
+Xd1 lo1 loc1 vdd vss rx_mix_inv
+Xs1 rf loc1 mix_qp vss rx_mix_sw
+Xc11 mix_qp vss vss rx_mix_c1
+Xc51 mix_qp vg_q vss rx_mix_c5
+Xd2 lo2 loc2 vdd vss rx_mix_inv
+Xs2 rf loc2 mix_in vss rx_mix_sw
+Xc12 mix_in vss vss rx_mix_c1
+Xc52 mix_in vg_ib vss rx_mix_c5
+Xd3 lo3 loc3 vdd vss rx_mix_inv
+Xs3 rf loc3 mix_qn vss rx_mix_sw
+Xc13 mix_qn vss vss rx_mix_c1
+Xc53 mix_qn vg_qb vss rx_mix_c5
+.ends
+* rx_mix_sw P3.8m
+.subckt rx_mix_sw rf lo bb gnd
+Msw rf lo bb gnd sg13_lv_nmos w=40u l=0.13u ng=8 m=1
+.ends
+
+* rx_mix_inv P3.8m
+.subckt rx_mix_inv in out vdd gnd
+Mp out in vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+Mn out in gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends
+
+* rx_mix_c1 P3.8m
+.subckt rx_mix_c1 plus minus gnd
+Cc plus minus gnd rfcmim w=25.82u l=25.82u wfeed=5u m=1
+.ends
+
+* rx_mix_c5 P3.8m
+.subckt rx_mix_c5 plus minus gnd
+Cc plus minus gnd rfcmim w=57.74u l=57.74u wfeed=5u m=1
+.ends
+

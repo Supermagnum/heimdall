@@ -1,0 +1,117 @@
+# P3.8m — LNA supply / input-loop R + mixer layout start (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+Owner text "2026-12-18 — LNA joined; post-layout fix list; CT Σ-Δ corners (P3.8l)" is the recorded decision. This file does not repeat it into decisions.md.
+
+## Part A — LNA post-layout
+
+Joined `rx_lna` bbox (−4.35, −6.40; 658.02, 427.56) µm, area **0.2874 mm²** [GDS]. Core bbox (−103.03, 20.57; 257.95, 377.13) µm, **0.1287 mm²** [GDS]. The accepted P3.8l join was 0.2288 mm².
+
+| Check | Result | Tag |
+|---|---|---|
+| DRC non-density, core and join | PASS (density waived) | TOOL |
+| Cont..TM2 flood, Activ cut under Poly | ISOLATED, 8 ports | TOOL |
+| KLayout LVS, core and join | PASS Match net_mismatch=0 | TOOL |
+| netgen unique, core and join | PASS | TOOL |
+| PEX | Magic RC, X=184 R=6108 C=424; inductor not extracted | TOOL |
+
+The flood probe walks Cont through TM2. Density stays deferred to Phase 5 fill.
+
+### Resistance after the strap edits
+
+| Path | Req | Tag |
+|---|---:|---|
+| vr_ana2 pin to rload terminal `vr_ana2.t4` | 5.96 ohm | PEX-RC |
+| Cex plate `a_34700_3886.t0` to source mesh `a_34700_3886.n0` | 3.02 ohm | PEX-RC |
+| Cex plate to worst source finger `a_34700_3886.t7` | 5.63 ohm | PEX-RC |
+| rf_in pin to MIM plus `rf_in.t0` | 66.0 ohm | PEX-RC |
+| vcas pin to cascode-gate mesh | 92.5 ohm | PEX-RC |
+| Gate net `rx_lna_bias_0.gate` | not meshed | TOOL |
+
+Magic resistance extract covered 22 of 31 nets. The gate net was considered and then left unmeshed; every input-device gate still terminates on the lumped gate node. The other eight nets left unmeshed are resistor-body nodes. The source net `a_34700_3886` was meshed. Target was a few ohms on the vr_ana2 feed and 1–2 ohm in the input loop.
+
+tt/27 loaded OP [PEX-RC]: vr_ana2 port 1.200 V, rload top 1.182 V (drop 18 mV), cascode drain terminal 0.396 V, cascode-source mesh 0.143 V, source mesh 0 V, gate 0.660 V, cascode gate 0.950 V. At 152.5 MHz, |v(gate)| 1.300, |v(cascode drain)| 2.248, core |drain|/|gate| 1.73, |v(rf_out)| 0.971, Av −0.25 dB. Cascode-gate AC is 0.038 V. Load-terminal AC is 0.049 V.
+
+### Post-layout RF, board match from run_p31d
+
+Schematic tt/27 reference [SCH]: Id 3.360 mA; VHF Av 15.20, worst S11 −3.99, NF 1.86, IIP3 −14.4; UHF Av 7.08, worst S11 −10.29, NF 2.79, IIP3 −7.0.
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | IIP3 dBm | Tag |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/27 | VHF | 3.151 | −0.25 | −3.17 | 8.38 | −9.0 | PEX-RC |
+| tt/27 | UHF | 3.151 | −6.61 | −14.84 | 12.43 | −7.9 | PEX-RC |
+| ss/85 | VHF | 2.854 | −3.74 | −3.00 | 11.12 | −12.3 | PEX-RC |
+| ss/85 | UHF | 2.854 | −9.36 | −13.20 | 14.82 | −8.5 | PEX-RC |
+
+tt/27 spot values [PEX-RC]: VHF 152.5 MHz S11 −4.14, Av −0.25, NF 7.10; UHF 400 MHz S11 −17.16, Av −5.78, NF 11.16.
+
+Gate: NF within about 1 dB of the schematic, and S11 < −10 dB in the windows. IIP3 stays above −20 dBm. NF misses by about 5–10 dB. VHF worst S11 stays above −10 dB, as the schematic VHF S11 also does. UHF worst S11 is below −10 dB. RF gate open.
+
+Ls remains the schematic 8.2 nH stitch from the source mesh to ground. Detail: `analog/rx/sch/out/summary_p38m_lna_pex.txt`.
+
+## Part B — VHF / UHF mixer layout
+
+TIA is omitted. VHF `vg_*` pins are the weight-network outputs. UHF `vg_*` pins are the 5 pF far plates.
+
+| Cell | Area mm² | DRC non-density | KLayout LVS | netgen unique | Tag |
+|---|---:|---|---|---|---|
+| rx_mix_sw | 0.0004 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mix_inv | 0.0007 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mix_c1 | 0.0028 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mix_c5 | 0.0071 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mix_r100 | 0.0006 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mix_r141 | 0.0005 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mix_r200 | 0.0004 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mixer_vhf | 0.2295 | PASS | PASS | PASS | GDS/TOOL |
+| rx_mixer_uhf | 0.1110 | PASS | PASS | PASS | GDS/TOOL |
+
+VHF bbox (3.70, 1.40; 497.68, 465.91) µm. UHF bbox (16.07, 1.40; 431.67, 268.40) µm. Density waived on every cell. LVS layouts for the parents are the pin-stripped `*_lvs.gds` copies.
+
+| Extract | Devices | Nets resistance-extracted | Tag |
+|---|---|---|---|
+| rx_mixer_vhf | X=158 R=15501 C=476 | 32 / 46 | TOOL |
+| rx_mixer_uhf | X=48 R=8434 C=140 | 19 / 19 | TOOL |
+
+VHF nets left unmeshed are internal capacitor-only coupling nets. The HR deck adds bleeds on those nodes.
+
+### Post-layout VHF HR and conversion
+
+LO: CMOS 3u/1.5u plus `lo_vhf_top` phase R and C [PEX-RC]. Load: VCVS A0=500 with 2 kohm. f_LO=146.0 MHz, f_IF=2.0 MHz, source 0.05 V. Correlation method.
+
+| Item | Value | Tag |
+|---|---:|---|
+| HR3 | 26.9 dB | PEX-RC |
+| HR5 | 31.0 dB | PEX-RC |
+| Conversion gain IF/source | 7.1 dB | PEX-RC |
+
+Schematic CMOS+PEX reference [SCH]: HR3 31.7 dB, HR5 24.6 dB. HR3 limit 40 dB is the mixer-plus-board split. Detail: `analog/rx/sch/out/summary_p38m_mixer_pex.txt`.
+
+Mixers are not placed against the LO faces. Laid RX blocks so far: LNA 0.2874 + VHF mixer 0.2295 + UHF mixer 0.1110 = 0.6279 mm² [GDS], still inside the RX 0.90 HAND row. Die total stays **6.2367 mm²**, margin ≈ **7.7 %** [HAND].
+
+## Failures
+
+- LNA area 0.2874 mm² is above the accepted 0.2288 mm² join [GDS].
+- vr_ana2 drop is 18 mV; the feed is 5.96 ohm, above a few ohms and above the 15 mV drop [PEX-RC].
+- Cex plate to source mesh is 3.02 ohm, above 1–2 ohm [PEX-RC].
+- rf_in feed is 66.0 ohm and vcas feed is 92.5 ohm [PEX-RC].
+- Gate net was not resistance-extracted [TOOL].
+- Post-layout NF and VHF S11 miss the RF gate [PEX-RC].
+- VHF HR3 26.9 dB is below the schematic 31.7 dB [PEX-RC].
+
+## Decisions needed
+
+- Accept the wider LNA join at 0.2874 mm², or return toward the accepted 0.2288 mm² outline after the resistance edits.
+- Post-layout LNA RF is still open. The next LNA edit has to cut rf_in and vcas feeds, finish the vr_ana2 and Cex drops, and get the gate net into the resistance extract.
+- VHF post-layout HR3 26.9 dB: keep the correlation result as the on-chip number, or rework the LO and switch routing before TIA layout.
+
+## Found, not done
+
+- Mixers are not placed on the `lo_vhf_top` west face or beside `lo_uhf_top` (D28).
+- TIA is not in either mixer layout. UHF post-layout conversion was not run.
+- Inductor remains a schematic stitch. Magic does not extract L. No EM Q.
+- VHF resistance extract covered 32 of 46 nets.
+- Density fill is still Phase 5.
+
+## Next run
+
+TIA / AAF layout. LNA post-layout RF and mixer placement are still open.

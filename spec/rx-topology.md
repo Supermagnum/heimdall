@@ -1,7 +1,7 @@
 # RX-chain topology memo (P3.0 … / P3.8)
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
-**P3.8l WIP:** compact LNA join 0.2288 mm², DRC/LVS/flood PASS; post-layout RF gain/NF miss; CT Σ-Δ ff/−40 I+Q 4.25 mA miss. See `analog/rx/layout/p38/out/summary_p38l.txt`.
+**P3.8m WIP:** LNA join 0.2874 mm², DRC/LVS/flood PASS; post-layout NF/S11 miss; mixer parents DRC/LVS PASS, VHF HR3 26.9 dB. See `analog/rx/layout/p38/out/summary_p38m.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -317,3 +317,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
   vs model ~100 dB [SCH]. Long record held.
 - LNA leaf GDS 0.1477 mm² [GDS]; DRC M1.b/M2.b FAIL; LVS FAIL (routing);
   PEX/post-layout RF not run. Detail: `summary_p38_ctsd_lna.txt`.
+
+### P3.8m — LNA supply / input-loop R; mixer layout start
+- Joined LNA 0.2874 mm² [GDS]. DRC non-density, Cont..TM2 flood, KLayout LVS, and netgen unique PASS [TOOL].
+- vr_ana2 pin to rload 5.96 ohm, drop 18 mV; Cex plate to source mesh 3.02 ohm; rf_in pin to MIM 66.0 ohm; vcas pin to cascode gate 92.5 ohm; gate net not meshed, 22/31 nets [PEX-RC/TOOL].
+- Post-layout tt/27 [PEX-RC]: VHF Av −0.25, worst S11 −3.17, worst NF 8.38, IIP3 −9.0; UHF Av −6.61, worst S11 −14.84, worst NF 12.43, IIP3 −7.9. NF and VHF S11 miss.
+- Switch leaf and VHF/UHF mixers DRC non-density and unique LVS PASS [TOOL]. VHF 0.2295 mm², UHF 0.1110 mm² [GDS]. TIA omitted.
+- VHF post-layout HR3 26.9 dB, HR5 31.0 dB, conversion gain 7.1 dB [PEX-RC]. Mixers not placed. Die stays 6.2367 mm². Detail: `summary_p38m.txt`.

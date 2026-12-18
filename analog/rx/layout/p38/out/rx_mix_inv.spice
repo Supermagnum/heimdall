@@ -1,0 +1,5 @@
+* rx_mix_inv P3.8m
+.subckt rx_mix_inv in out vdd gnd
+Mp out in vdd vdd sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+Mn out in gnd gnd sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends
