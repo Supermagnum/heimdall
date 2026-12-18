@@ -17,3 +17,15 @@ INT2/INT3: same rx_ctsd_ota as INT1 [SCH]
 
 | Step | SNDR | duty | tog | ≥60 | Tag |
 |---|---:|---:|---:|---|---|
+| p38g_mos_int1 | 77.0 | 0.500 | 16467 | PASS | SCH |
+| p38g_mos_int2 (Δ=-0.6) | 76.4 | 0.500 | 16360 | PASS | SCH |
+| p38g_mos_int3 (Δ=+16.1) | 92.5 | 0.500 | 13473 | PASS | SCH |
+| p38g_mos_int123_ideal_cmp (Δ=+13.4) | 105.9 | 1.000 | 0 | MISS | SCH |
+| p38g_mos_all (Δ=-19.4) | 86.4 | 0.500 | 13714 | PASS | SCH |
+
+## Gate
+
+| INT1 KA | PASS |
+| All-real SNDR ≥ 60 dB | PASS |
+
+wrote /foss/designs/analog/rx/sch/out/summary_p38g_mos_bisect.txt

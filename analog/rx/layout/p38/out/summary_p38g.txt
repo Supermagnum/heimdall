@@ -26,15 +26,24 @@ PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
 - Not started (att LVS gate open).
 
 ## Part B — CT Sigma-Delta bisect
+
+| Step | SNDR dB | duty | tog | gate | Tag |
+|---|---:|---:|---:|---|---|
+| INT1 KA | — | — | — | PASS | SCH |
+| p38g_mos_int1 | 77.0 | 0.500 | 16467 | PASS | SCH |
+| p38g_mos_int2 | 76.4 | 0.500 | 16360 | PASS | SCH |
+| p38g_mos_int3 | 92.5 | 0.500 | 13473 | PASS | SCH |
+| p38g_mos_int123_ideal_cmp | 105.9 | 1.000 | 0 | MISS (invalid duty/toggles) | SCH |
+| p38g_mos_all | 86.4 | 0.500 | 13714 | PASS (>=60) | SCH |
+
 - build_ctsd.py: prepend sg13g2_dfrbp_1 when CTSD_CMP=dff [SCH].
-- run_p38g_mos_bisect.py launched (N=32768, one-block steps, unique raws) — see out/summary_p38g_mos_bisect.txt.
+- All-real SNDR >= 60 dB: PASS [SCH].
 
 ## Found, not done
 - Att unique LVS; join M2/M3 LVS; PEX; post-layout S11/NF/gain/IIP3 tt+ss/85C both bands; die re-total.
-- MOS bisect results + fix of any block that drops SNDR below 60 dB.
 - g0/g1/rf_out pin metal on att.
+- ideal_cmp step invalid (duty=1, toggles=0) — not used for the all-real gate.
 
 ## Next run (P3.8h)
 1. Finish att LVS (resistor tap / spine isolation).
 2. Join + PEX + RF + die.
-3. Close MOS bisect >=60 all-real (or name the failing block).
