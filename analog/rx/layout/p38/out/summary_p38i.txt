@@ -1,0 +1,57 @@
+# P3.8i — Hierarchical att tile + CT Σ-Δ corners (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+decisions.md "2026-12-18 — CT Σ-Δ transistor loop; attenuator unit cell (P3.8h)" recorded by owner.
+
+## Part A — attenuator hierarchical tile + LNA join
+
+| Cell | area mm2 | DRC non-density | KLayout LVS | netgen | Tag |
+|---|---:|---|---|---|---|
+| rx_lna_att_unit (rs6) | 0.0034 | PASS (P3.8h) | PASS | PASS | TOOL |
+| rx_lna_att_unit_rs12 | 0.0035 | — | — | — | GDS |
+| rx_lna_att_unit_rs24 | 0.0089 | — | — | — | GDS |
+| rx_lna_att_sw2 | 0.0015 | — | — | — | GDS |
+| rx_lna_att (hier) | 0.0651 | FAIL (M2.b) | FAIL (net_mismatch) | FAIL | TOOL |
+| joined LNA | — | not run | not run | not run | — |
+
+### Hierarchical tile (work item 1)
+- Instances of proven units; parent M2/M3 `_route` + per-net west/east escapes; child pin texts stripped for LVS GDS [GDS].
+- Lessons: shared corridor X / shared face-pin X / M2 inv n–p ties at nearby Y / `_route` verticals under tiles all caused mega-shorts; fixed to per-net escape X and M3 inv ties [TOOL].
+- M2/Via2/M3 flood from top pins: att_in, g0, g1, gnd, rf_out, vr_ana2 each isolated [TOOL].
+- KLayout extract still reports one port mega-net (att_in|g0|g1|gnd|rf_out|vr_ana2) despite flood isolation — extract path (M1/diff/via1 or pin recognition) still open [TOOL].
+- Area 0.0651 mm2 (target ≈0.035–0.04); packing deferred until LVS clean [GDS].
+
+### Join / PEX / RF / die (work item 2)
+- Blocked on att unique LVS.
+
+## Part B — CT Σ-Δ corners N=32768
+
+| Corner | mos | T | Vdd | SNDR | duty | tog | I+Q mA | gate | Tag |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| ss/85 | mos_ss | 85 | 1.08 | RUNNING | — | — | — | — | SCH |
+| ff/−40 | mos_ff | −40 | 1.32 | queued | — | — | — | — | SCH |
+| tt/−40 | mos_tt | −40 | 1.20 | queued | — | — | — | — | SCH |
+| tt/85 | mos_tt | 85 | 1.20 | queued | — | — | — | — | SCH |
+
+- Runner: `analog/rx/sch/run_p38i_ctsd_corners.py` (own vacask aname/raw per corner) [SCH].
+- Gate: ≥60 dB, no clip, I+Q ≤4 mA.
+
+## Failures
+- rx_lna_att: M2.b DRC; KLayout/netgen unique LVS still FAIL while pin-flood shows isolation [TOOL].
+- Join / PEX / RF / die not started.
+
+## Decisions needed
+- Accept hier att area >0.04 until LVS extract path is understood, or flatten with proven spine lessons only.
+- Whether child gnd pin texts should also be stripped for LVS GDS.
+
+## Found, not done
+- Root-cause KLayout extract mega-net vs M2/M3 flood isolation (likely M1/via1/diff or pin-layer).
+- M2.b cleanup; att area ≤0.04.
+- Join bias+core+att; PEX; post-layout S11/NF/gain/IIP3 tt+ss/85°C both bands board match; die re-total.
+- Finish CT Σ-Δ corner table.
+
+## Next run
+1. Close att unique LVS (extract vs flood discrepancy) + M2.b; compact.
+2. Join LNA M2/M3 unique LVS; PEX; RF; die re-total.
+3. Complete CT Σ-Δ corners if still open.
+4. Then mixer and TIA/AAF layout.
