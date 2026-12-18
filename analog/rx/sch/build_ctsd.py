@@ -274,11 +274,21 @@ def _leaf() -> str:
     return "\n".join(lines) + "\n"
 
 
+def _dff_subckt() -> str:
+    """sg13g2_dfrbp_1 body from rx_ctsd_cmp.inc (required when CMP=dff)."""
+    path = os.path.join(HERE, "netlists", "rx_ctsd_cmp.inc")
+    text = open(path).read()
+    start = text.index("subckt sg13g2_dfrbp_1")
+    end = text.index("ends", start) + 4
+    return text[start:end] + "\n\n"
+
+
 def build() -> None:
     _refresh_map()
     _refresh_ota_size()
     nl = os.path.join(HERE, "netlists", "rx_ctsd.inc")
-    body = _ota() + (_cmp() if CMP in ("mos", "dff") else "") + _leaf()
+    head = _dff_subckt() if CMP == "dff" else ""
+    body = head + _ota() + (_cmp() if CMP in ("mos", "dff") else "") + _leaf()
     open(nl, "w").write(body)
     print(f"wrote {nl}")
     print(

@@ -1,0 +1,40 @@
+# P3.8g — LNA join + CT Σ-Δ bisect (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+
+## Part A — LNA
+
+| Cell | area mm2 | DRC non-density | KLayout LVS | netgen | XOR outside Ls | Tag |
+|---|---:|---|---|---|---|---|
+| rx_lna_bias | 0.0020 | PASS | (prior) | (prior) | — | TOOL |
+| rx_lna_core | 0.1154 | PASS | PASS | PASS | PASS (0 um2) | TOOL/GDS |
+| rx_lna_att | 0.0528 | PASS | FAIL (net_mismatch=18) | FAIL | — | TOOL |
+| joined LNA | — | not run | not run | not run | — | — |
+
+### Core (src|gnd closed)
+- Root cause: Ccex MINUS->src _route used the southern M3 channel in the gnd-ring lip -> src|gnd [TOOL bisect].
+- Fix: mid-height minus_ty for Ccex; mid drain_ty / cout plus_ty; vr_ana2 pin track above rload [GDS].
+- Pin-only Ls: _write_lvs_gds erases inductor3; XOR vs fab outside inductor3 footprint empty [TOOL].
+- Extract: Mms/Mmc/R/Cg/Ccex/Cout nets unique; Ccex = gate-src [TOOL].
+
+### Attenuator
+- DRC M1.b/M2.b/V2.b cleared (spread pitch, fat M1 fill, Via2 same-net snap, far vias) [TOOL].
+- LVS still mega-shorts signal nets; short rppd + route spine under investigation [TOOL].
+- g0/g1/rf_out face pins: labels only (corridor route deferred) [GDS].
+
+### Join / PEX / RF / die
+- Not started (att LVS gate open).
+
+## Part B — CT Sigma-Delta bisect
+- build_ctsd.py: prepend sg13g2_dfrbp_1 when CTSD_CMP=dff [SCH].
+- run_p38g_mos_bisect.py launched (N=32768, one-block steps, unique raws) — see out/summary_p38g_mos_bisect.txt.
+
+## Found, not done
+- Att unique LVS; join M2/M3 LVS; PEX; post-layout S11/NF/gain/IIP3 tt+ss/85C both bands; die re-total.
+- MOS bisect results + fix of any block that drops SNDR below 60 dB.
+- g0/g1/rf_out pin metal on att.
+
+## Next run (P3.8h)
+1. Finish att LVS (resistor tap / spine isolation).
+2. Join + PEX + RF + die.
+3. Close MOS bisect >=60 all-real (or name the failing block).

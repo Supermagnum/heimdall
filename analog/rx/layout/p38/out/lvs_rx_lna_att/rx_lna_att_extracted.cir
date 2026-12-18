@@ -1,0 +1,21 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 18/12/2026 04:35
+
+.SUBCKT rx_lna_att att_in|g0|gnd|vr_ana2
+M$1 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2
++ att_in|g0|gnd|vr_ana2 sg13_lv_nmos L=0.13u W=641u AS=127.94p AD=127.94p
++ PS=734.4u PD=734.4u rfmode=0
+M$131 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 \$5
++ sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u PD=2.68u rfmode=0
+M$132 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 \$9
++ sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u PD=2.68u rfmode=0
+R$133 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 rppd
++ w=1u l=3.154u ps=0u b=0 m=1
+R$134 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 rppd
++ w=1u l=10.385u ps=0u b=0 m=1
+R$135 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 rppd
++ w=1u l=46.154u ps=0u b=0 m=1
+R$136 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 rhigh
++ w=0.5u l=7.692u ps=0u b=0 m=1
+R$137 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 att_in|g0|gnd|vr_ana2 rhigh
++ w=0.5u l=19.231u ps=0u b=0 m=1
+.ENDS rx_lna_att
