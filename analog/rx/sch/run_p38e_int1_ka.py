@@ -39,7 +39,7 @@ def append(s: str = "") -> None:
         f.write(s + "\n")
 
 
-def build_deck(swap_inputs: bool = False) -> str:
+def build_deck(swap_inputs: bool = False, aname: str = "int1_ka") -> str:
     D.setup_env(cmp="dff")
     BLD.build()
     ota = open(os.path.join(HERE, "netlists", "rx_ctsd.inc")).read()
@@ -81,7 +81,7 @@ control
   abort always
   options temp=27 reltol=1e-3 rawfile="binary" strictsave=1
   save v(x1p) v(x1n) v(n1p) v(n1n) v(ainp) v(ainn)
-  analysis tr1 tran stop={T_SETTLE + T_RAMP:.6e} step=2e-9 maxstep=5e-9
+  analysis {aname}_tr tran stop={T_SETTLE + T_RAMP:.6e} step=2e-9 maxstep=5e-9
 endc
 """
     )
@@ -124,10 +124,10 @@ def measure(tr) -> dict:
 
 
 def run_one(tag: str, swap: bool) -> dict:
-    text = build_deck(swap_inputs=swap)
+    text = build_deck(swap_inputs=swap, aname=tag)
     append(f"  vacask {tag}…")
     B.run_vacask(f"p38e_{tag}", text)
-    tr = B.raw("tr1")
+    tr = B.raw(f"{tag}_tr")
     return measure(tr)
 
 

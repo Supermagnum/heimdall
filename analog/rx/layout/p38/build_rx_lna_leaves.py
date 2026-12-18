@@ -64,8 +64,13 @@ class _RouteLeaf(LeafBase):
     def _init_route(self):
         self._net_track = {}
         self._vert_x = {}
+        self._reserved_x = []
         self._track_base = 20.0
         self.m3 = self.ly.layer(30, 0)
+        if not hasattr(self, "tm1") or self.tm1 is None:
+            self.tm1 = self.ly.layer(126, 0)
+        if not hasattr(self, "m5") or self.m5 is None:
+            self.m5 = self.ly.layer(67, 0)
 
     def box_m3(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m3).insert(pya.DBox(x0, y0, x1, y1))
@@ -81,25 +86,34 @@ class _RouteLeaf(LeafBase):
         self.box_m1(c, min(x0, x1) - h, y1 - h, max(x0, x1) + h, y1 + h)
 
     def _track(self, key: str) -> float:
+        # 3.0 µm pitch keeps Via2 stacks ≥ V2.b (0.22 µm) [P3.8f]
         if key not in self._net_track:
             self._net_track[key] = q(
-                self._track_base - 2.5 * len(self._net_track))
+                self._track_base - 3.0 * len(self._net_track))
         return self._net_track[key]
 
     def _alloc_vert_x(self, net_key: str, x_hint: float) -> float:
+        """Unique vertical M2 column per net; ≥2 µm from other nets [P3.8f]."""
         key = (net_key, round(float(x_hint), 1))
         if key in self._vert_x:
             return self._vert_x[key]
         others = [v for k, v in self._vert_x.items() if k[0] != net_key]
-        for d in (0.0, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0):
+        reserved = list(getattr(self, "_reserved_x", []))
+        for d in (0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 10.0, -10.0):
             cand = q(x_hint + d)
-            if abs(cand - x_hint) > 2.5:
-                continue
-            if all(abs(cand - u) >= 1.0 for u in others):
+            if all(abs(cand - u) >= 2.0 for u in others) and \
+                    all(abs(cand - u) >= 2.0 for u in reserved):
                 self._vert_x[key] = cand
                 return cand
         self._vert_x[key] = q(x_hint)
         return self._vert_x[key]
+
+    def _reserve_x(self, *xs: float) -> None:
+        """Keep via columns clear of other nets' vertical M2 [P3.8f]."""
+        if not hasattr(self, "_reserved_x"):
+            self._reserved_x = []
+        for x in xs:
+            self._reserved_x.append(q(x))
 
     def _route(self, c, vs23, x0, y0, x1, y1, net_key: str, w: float = 0.5):
         x0, y0, x1, y1 = q(x0), q(y0), q(x1), q(y1)
@@ -441,10 +455,11 @@ class AttLeaf(_RouteLeaf):
             h_s["gx"], h_s["gy"] = q(gx), q(gy)
             sws.append((bb_s, h_s))
 
+        # Extra east pitch: M1.b notch 0.16 µm between invn/invp stubs [P3.8f]
         bb_i0n, t_i0n = self.place(c, invn, x0 + 80.0, y0)
-        bb_i0p, t_i0p = self.place(c, invp, x0 + 100.0, y0)
-        bb_i1n, t_i1n = self.place(c, invn, x0 + 80.0, y0 + 28.0)
-        bb_i1p, t_i1p = self.place(c, invp, x0 + 100.0, y0 + 28.0)
+        bb_i0p, t_i0p = self.place(c, invp, x0 + 112.0, y0)
+        bb_i1n, t_i1n = self.place(c, invn, x0 + 80.0, y0 + 32.0)
+        bb_i1p, t_i1p = self.place(c, invp, x0 + 112.0, y0 + 32.0)
         h_i0n = self._nmos_hooks(c, vs12, invn, t_i0n)
         h_i0p = self._pmos_hooks(c, vs12, invp, t_i0p)
         h_i1n = self._nmos_hooks(c, vs12, invn, t_i1n)
@@ -456,12 +471,24 @@ class AttLeaf(_RouteLeaf):
         for h, side in (
             (h_i0n, "west"), (h_i0p, "east"), (h_i1n, "west"), (h_i1p, "east"),
         ):
+            # 4 µm jog: 2.5 µm left M1.b notch vs SD stub on ng=1 [P3.8f]
             gx, gy = self._gate_off_activ(
                 c, h["gates"], h["at"], h["al"], h["ar"], side)
+            if side == "west":
+                gx2 = q(h["al"] - 4.0)
+                self.box_m1(c, min(gx, gx2) - 0.30, gy - 0.30,
+                            max(gx, gx2) + 0.30, gy + 0.30)
+                gx = gx2
+            else:
+                gx2 = q(h["ar"] + 4.0)
+                self.box_m1(c, min(gx, gx2) - 0.30, gy - 0.30,
+                            max(gx, gx2) + 0.30, gy + 0.30)
+                gx = gx2
             self._via12(c, vs12, gx, gy)
             h["gx"], h["gy"] = q(gx), q(gy)
 
-        xr = x0 + 130.0
+        # Resistors further east so Via2 columns clear inv vias (V2.b) [P3.8f]
+        xr = x0 + 150.0
         bb_rs6, t_rs6 = self.place(c, rs6, xr, y0)
         bb_rs12, t_rs12 = self.place(c, rs12, xr, y0 + 40.0)
         bb_rs24, t_rs24 = self.place(c, rs24, xr, y0 + 80.0)
@@ -698,8 +725,9 @@ class CoreLeaf(_RouteLeaf):
             "w": f"{W_IN:g}u", "l": f"{L_MOS:g}u", "ng": NG, "m": 1, **nog})
         mc = self.pcell("nmos", {
             "w": f"{W_CAS:g}u", "l": f"{L_MOS:g}u", "ng": NG, "m": 1, **nog})
+        # rppd l≈2.15 µm shorts both ends under Via12 — force ≥10 µm [P3.8f]
         rload = self.pcell("rppd", {
-            "R": f"{RLOAD:g}", "w": "2.0u", "l": f"{rppd_l(RLOAD):g}u",
+            "R": f"{RLOAD:g}", "w": "10.0u", "l": "10.0u",
             "b": 0, "Calculate": "R", **nog})
 
         y0 = 40.0
@@ -718,15 +746,15 @@ class CoreLeaf(_RouteLeaf):
             self._via12(c, vs12, gx, gy)
         gx_ms, gy_ms, gx_mc, gy_mc = map(q, (gx_ms, gy_ms, gx_mc, gy_mc))
 
-        self.box_m2(
-            c,
-            min(h_ms["dx"], h_mc["sx"]) - 0.5,
-            min(h_ms["dy"], h_mc["sy"]) - 0.5,
-            max(h_ms["dx"], h_mc["sx"]) + 0.5,
-            max(h_ms["dy"], h_mc["sy"]) + 0.5,
-        )
+        # Cascode "cas": thin _route with S/D X reserved (filled bbox and
+        # east/west M2 jogs both made $22 or gnd shorts) [P3.8f].
+        self._via12(c, vs12, h_ms["dx"], h_ms["dy"])
+        self._via12(c, vs12, h_mc["sx"], h_mc["sy"])
+        self._reserve_x(h_ms["dx"], h_ms["sx"], h_mc["dx"], h_mc["sx"])
+        self._route(
+            c, vs23, h_ms["dx"], h_ms["dy"], h_mc["sx"], h_mc["sy"], "cas")
 
-        bb_rl, t_rl = self.place(c, rload, 70.0, bb_mc.top + 14.0)
+        bb_rl, t_rl = self.place(c, rload, 85.0, bb_mc.top + 18.0)
         w_cg, l_cg = mim_wl(20.0)
         w_co, l_co = mim_wl(20.0)
         w_cx, l_cx = mim_wl(3.3)
@@ -761,8 +789,9 @@ class CoreLeaf(_RouteLeaf):
             la = (q(bb_ls.left + 10.0), q(bb_ls.bottom + 2.0))
             lc = (q(bb_ls.right - 10.0), q(bb_ls.bottom + 2.0))
         self._ls_pads = (la, lc)
-        self.place(c, vs2tm2, la[0], la[1])
-        self.place(c, vs2tm2, lc[0], lc[1])
+        # No vs2tm2 on LA/LC: full M2↔TM2 stack through the inductor TM2
+        # shorted src|gnd in extract. LVS GDS places TM2 pads; SCH black-box
+        # inductor is flattened. Src stays on M2/M3 only [P3.8f].
 
         def rc(bb):
             return q(0.5 * (bb.left + bb.right)), q(0.5 * (bb.bottom + bb.top))
@@ -782,29 +811,71 @@ class CoreLeaf(_RouteLeaf):
         net_vcas = (gx_mc, gy_mc)
 
         self._via12(c, vs12, h_ms["sx"], h_ms["sy"])
-        self._route(c, vs23, la[0], la[1], h_ms["sx"], h_ms["sy"], "src")
-        self._via12(c, vs12, lc[0], y_g)
-        self._m2(c, lc[0], lc[1], lc[0], y_g)
-        self._m1(c, lc[0], y_g, lc[0] + 0.01, y_g)
+        # Stop M2 short of LA (do not enter inductor TM2)
+        x_src_tap = q(max(la[0], h_ms["al"]) + 4.0)
+        if x_src_tap > h_ms["sx"] - 2.0:
+            x_src_tap = q(h_ms["sx"] - 4.0)
+        self._reserve_x(x_src_tap, la[0], lc[0])
+        self._route(
+            c, vs23, x_src_tap, h_ms["sy"], h_ms["sx"], h_ms["sy"], "src")
         net_src = (h_ms["sx"], h_ms["sy"])
 
-        def mim_route(pins, plus_xy, minus_xy, plus_net, minus_net):
+        def mim_m5_bbox(cid, t):
+            boxes = []
+            for s in self.ly.cell(cid).shapes(self.m5).each():
+                if s.is_box() or s.is_polygon() or s.is_path():
+                    boxes.append(s.bbox().transformed(t).to_dtype(self.ly.dbu))
+            if not boxes:
+                raise RuntimeError("rfcmim Metal5 missing")
+            bb = boxes[0]
+            for b in boxes[1:]:
+                bb = bb + b
+            return bb
+
+        def tm1_seg(x0, y0, x1, y1, half=0.90):
+            c.shapes(self.tm1).insert(pya.DBox(
+                min(x0, x1) - half, min(y0, y1) - half,
+                max(x0, x1) + half, max(y0, y1) + half))
+
+        def mim_route(cid, t, pins, plus_xy, minus_xy, plus_net, minus_net,
+                      drop_extra: float):
+            """Top plate on TM1; M2↔TM1 via outside M5 — never through plate.
+
+            Stacked MIMs previously shared PLUS x; a vertical M2 on that column
+            shorted rf_in|gate (and cascaded into $22) [P3.8f / LVS].
+            """
             px, py = pins["PLUS"]
             mx, my = pins["MINUS"]
             tx, ty = pins["TIE"]
-            self.place(c, vs2tm1, px, py)
+            m5 = mim_m5_bbox(cid, t)
+            drop_x = q(m5.left - 4.0 + drop_extra)
+            drop_y = q(py)
+            tm1_seg(px, py, drop_x, py)
+            if abs(drop_y - py) >= 0.05:
+                tm1_seg(drop_x, py, drop_x, drop_y)
+            self.place(c, vs2tm1, drop_x, drop_y)
+            self._reserve_x(drop_x, px, mx)
             self.place(c, vs25, mx, my)
+            plus_conn = (drop_x, drop_y)
             if plus_xy:
-                self._route(c, vs23, px, py, plus_xy[0], plus_xy[1], plus_net)
+                self._route(
+                    c, vs23, plus_conn[0], plus_conn[1],
+                    plus_xy[0], plus_xy[1], plus_net)
             if minus_xy:
-                self._route(c, vs23, mx, my, minus_xy[0], minus_xy[1], minus_net)
+                self._route(
+                    c, vs23, mx, my, minus_xy[0], minus_xy[1], minus_net)
             self._m1(c, tx, y_g, tx, ty)
+            return plus_conn
 
-        net_rfin = p_cg["PLUS"]
-        mim_route(p_cg, None, net_gate, "rfin", "gate")
-        mim_route(p_cx, net_gate, net_src, "gate", "src")
+        # Unique TM1 drop X per MIM so vertical M2 cannot stack [P3.8f]
+        net_rfin = mim_route(
+            cg, t_cg, p_cg, None, net_gate, "rfin", "gate", drop_extra=0.0)
+        mim_route(
+            cex, t_cx, p_cx, net_gate, net_src, "gate", "src", drop_extra=-4.0)
         net_att = p_co["MINUS"]
-        mim_route(p_co, (h_mc["dx"], h_mc["dy"]), None, "drain", "att")
+        mim_route(
+            cout, t_co, p_co, (h_mc["dx"], h_mc["dy"]), None,
+            "drain", "att", drop_extra=-8.0)
 
         bbs = [bb_ms, bb_mc, bb_rl, bb_cg, bb_cx, bb_co, bb_ls]
         core_l = min(b.left for b in bbs) - 2.0
@@ -824,10 +895,7 @@ class CoreLeaf(_RouteLeaf):
         }
         for name, (px, py, vx, vy, net) in pin_map.items():
             self.face_pin_m2(c, vs12, name, px, py, via_x=vx, via_y=vy)
-            if name == "rf_in":
-                self.place(c, vs2tm1, net[0], net[1])
-                self._route(c, vs23, vx, vy, net[0], net[1], "rfin")
-            elif name == "gnd":
+            if name == "gnd":
                 self._m1(c, vx, fr["oy0"] + 0.5, vx, y_g)
                 self._m1(c, vx, y_g, net[0], y_g)
             else:
@@ -843,15 +911,15 @@ class CoreLeaf(_RouteLeaf):
         w_cg, l_cg = mim_wl(20.0)
         w_co, l_co = mim_wl(20.0)
         w_cx, l_cx = mim_wl(3.3)
-        rl = rppd_l(RLOAD)
         return "\n".join([
-            "* rx_lna_core — cascode + Ls + MIMs + rload P3.8d",
+            "* rx_lna_core — cascode + Ls + MIMs + rload P3.8f",
             ".subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd",
             f"Mms cas gate src gnd sg13_lv_nmos w={W_IN:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
             f"Mmc drain vcas cas gnd sg13_lv_nmos w={W_CAS:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
-            f"Rrload vr_ana2 drain gnd rppd w=2.0u l={rl:g}u ps=0u b=0 m=1",
+            # w/l ≥10 µm: short rppd vias at l≈2 µm [P3.8f LVS]
+            f"Rrload vr_ana2 drain gnd rppd w=10.0u l=10.0u ps=0u b=0 m=1",
             "Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4",
             f"Ccg rf_in gate gnd rfcmim w={w_cg} l={l_cg} wfeed=5u m=1",
             f"Ccex gate src gnd rfcmim w={w_cx} l={l_cx} wfeed=5u m=1",

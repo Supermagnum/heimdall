@@ -1,0 +1,59 @@
+# P3.8f — LNA core/att + CT Σ-Δ bisect (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md (owner records).
+
+## Part A — LNA
+
+| Leaf | Area mm² | DRC non-density | KLayout LVS | netgen unique | Tag |
+|---|---:|---|---|---|---|
+| bias | 0.0020 | PASS (P3.8e) | PASS | PASS | GDS/TOOL |
+| core | 0.1185 | PASS | FAIL (cas $22 / shorts) | FAIL | GDS/TOOL |
+| att | 0.0414 | FAIL M1.b/M2.b/V2.b | FAIL | FAIL | GDS/TOOL |
+| joined | 0.1840 | — | — | — | GDS |
+| budget ≤0.18 | MISS (+0.004) | — | — | — | HAND |
+
+### Core LVS diagnosis [TOOL]
+
+| Issue | Status | Notes |
+|---|---|---|
+| gate\|rf_in (shared PLUS column / via through plate) | FIXED | TM1 drop outside M5; unique drop X; Ccg = `rf_in`/`gate` |
+| rload both ends short (l≈2.15 µm + Via12) | FIXED | rppd w=l=10 µm |
+| cascode src\|cas\|drain ($22) | FIXED | cas=`$6`, drain=`$25` separate; SCH node `cas` |
+| src\|gnd | OPEN | Remains after removing LA/LC vs2tm2; Ccex extracts `gate`/`gnd` (MINUS≡gnd). Suspect Ccex MINUS↔TIE or source M1↔ring |
+| Named net `cas` in SCH | YES | spice uses `cas` |
+
+### Attenuator [TOOL]
+
+M1.b / M2.b / V2.b still fail after inverter pitch and track spacing. LVS open.
+
+### Join / PEX / RF / die
+
+Not started (core + att gates open).
+
+## Part B — CT Σ-Δ
+
+| Item | Result | Tag |
+|---|---|---|
+| Unique vacask raw per analysis | DONE (`{tag}_tr` / `aname=…`) | TOOL |
+| Ideal tighter tol N=32768 | 86.8 dB (P3.8e; Δ=19.3 vs model 106.0) | SCH |
+| INT1 gain → model | a1_scale=0.89165 → a1=0.03567; model SNDR 106.0 dB FS; DR_est(small)=132.1 dB | MODEL/SCH |
+| INT1/2/3 KA | INT1 PASS (slope 6.42e4, CM 0.604); INT2/3 same OTA | SCH |
+| MOS bisect N=32768 | RUNNING (unique raw `p38f_mos_ideal_cmp.raw`) | SCH |
+
+## Failures / decisions needed
+
+1. Core: how to route cascode `cas` without merging src/drain (or to gnd). Filled bbox, east jog, and west jog all failed differently.
+2. Att: clear M1.b/M2.b/V2.b without blowing the ≤0.18 mm² join budget (now 0.184).
+3. Join area 0.184 > 0.18 — compact after LVS, or waive +0.004?
+
+## Found, not done
+
+- Join unique LVS, PEX, post-layout S11/NF/gain/IIP3 (tt + ss/85 °C, both bands, board match)
+- Die re-total
+- Finish MOS bisect all-real ≥60 dB (in progress)
+- Comparator / DAC one-at-a-time hybrid steps beyond ideal_cmp / dff_cmp
+
+## Next run
+
+P3.8g — finish core `$22` (cas) + att DRC/LVS; then join LVS/PEX/RF; collect bisect SNDR table.

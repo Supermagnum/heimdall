@@ -12,11 +12,11 @@ Rrbias vbias gate gnd rhigh w=2.6u l=10.0u ps=0u b=0 m=1
 Rr_iref_tie iref vbias gnd rppd w=20.0u l=5.0u ps=0u b=0 m=1
 .ends
 
-* rx_lna_core — cascode + Ls + MIMs + rload P3.8d
+* rx_lna_core — cascode + Ls + MIMs + rload P3.8f
 .subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd
 Mms cas gate src gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
 Mmc drain vcas cas gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
-Rrload vr_ana2 drain gnd rppd w=2.0u l=2.154u ps=0u b=0 m=1
+Rrload vr_ana2 drain gnd rppd w=10.0u l=10.0u ps=0u b=0 m=1
 Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4
 Ccg rf_in gate gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
 Ccex gate src gnd rfcmim w=46.90u l=46.90u wfeed=5u m=1

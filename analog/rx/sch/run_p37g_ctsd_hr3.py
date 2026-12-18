@@ -227,8 +227,12 @@ def _band_sndr(ys: np.ndarray, f_tone: float) -> dict:
     )
 
 
-def _ctsd_deck(mos, temp, vdd, ampl_se, f_tone, n_cycles, noise=True) -> str:
-    """ampl_se = single-ended sine amp; differential peak = 2·ampl_se."""
+def _ctsd_deck(mos, temp, vdd, ampl_se, f_tone, n_cycles, noise=True,
+               aname: str = "tr1") -> str:
+    """ampl_se = single-ended sine amp; differential peak = 2·ampl_se.
+
+    aname: unique analysis name → unique .raw (no shared tr1.raw) [P3.8f].
+    """
     tper = 1.0 / FS
     tstop = n_cycles * tper
     tstep = tper / 8.0
@@ -263,7 +267,7 @@ control
   abort always
   options temp={temp} reltol=1e-3 rawfile="binary" strictsave=1
   save v(bit) i(vsup)
-  analysis tr1 tran stop={tstop:.6e} step={tstep:.6e} maxstep={tstep:.6e} icmode="uic"
+  analysis {aname} tran stop={tstop:.6e} step={tstep:.6e} maxstep={tstep:.6e} icmode="uic"
 endc
 """
     )
@@ -284,11 +288,13 @@ def long_noise_floor(n_cycles=N_LONG, mos="mos_tt", temp=27.0, vdd=1.2) -> dict:
     ampl_se = 0.5 * vdiff
     append(f"  in-band tone f={f_tone:.0f} Hz (must be < {BW:.0f} Hz)")
     # noise-on only (noise-off doubles wall-clock; thermal delta buried under NTF)
+    aname = f"p37g_floor_{mos}_{int(temp)}"
     text = _ctsd_deck(
-        mos, temp, vdd, ampl_se=ampl_se, f_tone=f_tone, n_cycles=n_cycles, noise=True
+        mos, temp, vdd, ampl_se=ampl_se, f_tone=f_tone, n_cycles=n_cycles,
+        noise=True, aname=aname,
     )
     B.run_vacask(f"p37g_floor_on_{mos}_{int(temp)}", text)
-    tr = B.raw("tr1")
+    tr = B.raw(aname)
     ys = _sample_bits(tr, n_cycles, tper, vdd)
     on = _band_sndr(ys, f_tone)
     id_ma = abs(float(np.mean(np.real(np.asarray(tr["vsup:flow(br)"]).ravel())))) * 1e3

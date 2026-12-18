@@ -1,0 +1,19 @@
+# P3.8f — behavioral model with measured INT1 gain
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+
+a1_scale = slope_meas/slope_ideal = 6.4199e+04/7.2000e+04 = 0.89165 [SCH]
+
+A_ideal = (0.04, 0.15, 0.4)
+A_meas  = (0.035666111111111114, 0.15, 0.4)
+
+| Case | SNDR | notes | Tag |
+|---|---:|---|---|
+| MODEL a1=0.0400 (ideal) | 106.0 dB | N=32768 | MODEL |
+| MODEL a1=0.03567 (meas INT1) | 106.0 dB | N=32768 scale=0.8917 | MODEL |
+| MODEL meas-a1 small-tone | SNDR=106.0 dB | amp=0.05 → DR_est=132.1 dB | MODEL |
+
+Model DR (meas INT1 a1): 106.0 dB at FS amp; DR_est(small)=132.1 dB [MODEL]
+
+wrote /foss/designs/analog/rx/sch/out/p38f_a1_meas.txt
+wrote /foss/designs/analog/rx/sch/out/summary_p38f_model_int1.txt

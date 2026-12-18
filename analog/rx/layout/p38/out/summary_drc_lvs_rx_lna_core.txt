@@ -1,8 +1,8 @@
 # P3.8b prove rx_lna_core [TOOL]
 
 - DRC non-density: none → **PASS** [TOOL]
-- DRC density (waived at leaf): none
+- DRC density (waived at leaf): ['AFil.g', 'GFil.g', 'M1.j', 'M2.j', 'M3.j', 'M4.j', 'M5.j', 'TM1.c', 'TM2.c']
 - LVS layout: `rx_lna_core_lvs.gds`
-- KLayout LVS (lvsdb): **FAIL** (rx_lna_core_lvs.lvsdb: circuit=NoMatch net_mismatch=8) [TOOL]
+- KLayout LVS (lvsdb): **FAIL** (rx_lna_core_lvs.lvsdb: circuit=NoMatch net_mismatch=4) [TOOL]
 - netgen unique: **FAIL** [TOOL]
 - render: `rx_lna_core.png` / `rx_lna_core.svg` [TOOL]

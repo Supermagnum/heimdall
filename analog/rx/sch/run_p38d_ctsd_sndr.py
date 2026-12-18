@@ -243,13 +243,13 @@ control
   abort always
   options temp=27 reltol=1e-3 rawfile="binary" strictsave=1
   save v(bit)
-  analysis tr1 tran stop={tstop:.6e} step={tstep:.6e} maxstep={tstep:.6e} icmode="uic"
+  analysis {tag}_tr tran stop={tstop:.6e} step={tstep:.6e} maxstep={tstep:.6e} icmode="uic"
 endc
 """
     )
     append(f"  vacask {tag}…")
     B.run_vacask(f"p38d_{tag}", text)
-    tr = B.raw("tr1")
+    tr = B.raw(f"{tag}_tr")
     ys = G._sample_bits(tr, N, tper, VDD)
     m = G._band_sndr(ys, f_tone)
     tog = int(np.sum(np.abs(np.diff(ys)) > 0.5))
