@@ -127,6 +127,7 @@ class AttHierLeaf(_RouteLeaf):
             "g0b": q(tile_r + 12.0),
             "g1": q(tile_r + 16.0),
             "g1b": q(tile_r + 20.0),
+            "gnd": q(tile_r + 24.0),  # never share rf_out escape [P3.8j]
         }
         hub_att = (esc_w["att_in"], q(tile_t + 8.0))
         hub_rf = (esc_e["rf_out"], q(tile_t + 12.0))
@@ -139,6 +140,8 @@ class AttHierLeaf(_RouteLeaf):
         hub_g0, hub_g0b = hubs_g["g0"], hubs_g["g0b"]
         hub_g1, hub_g1b = hubs_g["g1"], hubs_g["g1b"]
         self._reserve_x(*esc_w.values(), *esc_e.values())
+        # No parent M2 verticals through tile footprint (shorts unit M2) [P3.8j]
+        self._forbid_vert_x_range(tile_l, tile_r)
 
         gate_map = {
             "direct": ("g0b", "g1b"),
@@ -169,17 +172,23 @@ class AttHierLeaf(_RouteLeaf):
             return (ex, y)
 
         def stub_m3_south(pin, ex, net: str):
-            """From inv/R (south of tiles): M2 to unique Y, M3 to corridor."""
+            """Face M3 at pin Y to escape, then M2 vertical on escape only.
+
+            A vertical at pin X through the inv band shorted local n–p ties
+            into vr/gnd (P3.8j). Keep pin-column M2 to a pad; jog on corridor.
+            """
             x, y = pin
             ex, yj = q(ex), stub_y_for(net)
-            self.box_m2(c, x - 0.40, y - 0.40, x + 0.40, y + 0.40)
-            self.box_m2(c, x - 0.30, min(y, yj) - 0.30,
-                        x + 0.30, max(y, yj) + 0.30)
-            for px, py in ((x, yj), (ex, yj)):
+            for px, py in ((x, y), (ex, y)):
                 self.box_m2(c, px - 0.40, py - 0.40, px + 0.40, py + 0.40)
                 self.place(c, vs23, px, py)
             h = 0.25
-            self.box_m3(c, min(x, ex) - h, yj - h, max(x, ex) + h, yj + h)
+            self.box_m3(c, min(x, ex) - h, y - h, max(x, ex) + h, y + h)
+            if abs(y - yj) >= 0.05:
+                self.box_m2(c, ex - 0.30, min(y, yj) - 0.30,
+                            ex + 0.30, max(y, yj) + 0.30)
+                self.box_m2(c, ex - 0.40, yj - 0.40, ex + 0.40, yj + 0.40)
+                self.place(c, vs23, ex, yj)
             return (ex, yj)
 
         # Tile face pins → escape X → hubs
@@ -194,7 +203,9 @@ class AttHierLeaf(_RouteLeaf):
             e_gb = stub_m3_face(p["pins"]["gb"], esc_e[gb_n])
             self._link(c, vs23, e_gb, hubs_g[gb_n], gb_n)
 
-        # Inverters south of tiles
+        # Inverters south of tiles (y < 0); X under tile footprint OK —
+        # face stubs at inv Y stay below tiles; forbid_vert blocks north
+        # _route through tile M2 [P3.8j]
         nog = {"guardRingType": "none"}
         invn = self.pcell("nmos", {
             "w": "0.5u", "l": f"{L_MOS:g}u", "ng": 1, "m": 1, **nog})
@@ -231,23 +242,36 @@ class AttHierLeaf(_RouteLeaf):
         ):
             gate_via(h, side)
 
-        # Inv n–p ties on M3 (M2 strips at nearby Y shorted g0↔g0b) [P3.8i]
-        def tie_m3(a, b, net: str):
-            self._link(c, vs23, a, b, net)
+        # Local n–p ties: unique NORTH jog Y (below tile_b). Port flood
+        # isolates; LVS still sees g0b↔vr on pmos S/D column (open) [P3.8j]
+        _tie_n = [0]
 
-        tie_m3((h_i0n["dx"], h_i0n["dy"]), (h_i0p["dx"], h_i0p["dy"]), "g0b")
-        tie_m3((h_i1n["dx"], h_i1n["dy"]), (h_i1p["dx"], h_i1p["dy"]), "g1b")
-        tie_m3((h_i0n["gx"], h_i0n["gy"]), (h_i0p["gx"], h_i0p["gy"]), "g0")
-        tie_m3((h_i1n["gx"], h_i1n["gy"]), (h_i1p["gx"], h_i1p["gy"]), "g1")
-        # vr: both PMOS sources — M3 with unique track
-        tie_m3((h_i0p["sx"], h_i0p["sy"]), (h_i1p["sx"], h_i1p["sy"]), "vr_ana2")
+        def tie_m3_local(a, b) -> float:
+            (x0, y0), (x1, y1) = a, b
+            yj = q(max(y0, y1) + 3.0 + 3.0 * _tie_n[0])
+            if yj > tile_b - 1.0:
+                yj = q(tile_b - 1.0 - 3.0 * _tie_n[0])
+            _tie_n[0] += 1
+            h = 0.25
+            for x, y in ((x0, y0), (x1, y1)):
+                self.box_m2(c, x - 0.40, y - 0.40, x + 0.40, y + 0.40)
+                self.box_m2(c, x - 0.30, min(y, yj) - 0.30,
+                            x + 0.30, max(y, yj) + 0.30)
+                self.box_m2(c, x - 0.40, yj - 0.40, x + 0.40, yj + 0.40)
+                self.place(c, vs23, x, yj)
+            self.box_m3(c, min(x0, x1) - h, yj - h, max(x0, x1) + h, yj + h)
+            return yj
+
+        tie_m3_local((h_i0n["dx"], h_i0n["dy"]), (h_i0p["dx"], h_i0p["dy"]))
+        tie_m3_local((h_i1n["dx"], h_i1n["dy"]), (h_i1p["dx"], h_i1p["dy"]))
+        tie_m3_local((h_i0n["gx"], h_i0n["gy"]), (h_i0p["gx"], h_i0p["gy"]))
+        tie_m3_local((h_i1n["gx"], h_i1n["gy"]), (h_i1p["gx"], h_i1p["gy"]))
+        tie_m3_local((h_i0p["sx"], h_i0p["sy"]), (h_i1p["sx"], h_i1p["sy"]))
         net_vr = (h_i0p["sx"], h_i0p["sy"])
         net_g0 = (h_i0n["gx"], h_i0n["gy"])
         net_g0b = (h_i0n["dx"], h_i0n["dy"])
         net_g1 = (h_i1n["gx"], h_i1n["gy"])
         net_g1b = (h_i1n["dx"], h_i1n["dy"])
-
-        # Inv nets → west escape at native Y (no M2 jog — shared X shorts) 
         for net_pt, key, hub in (
             (net_g0, "g0", hub_g0), (net_g0b, "g0b", hub_g0b),
             (net_g1, "g1", hub_g1), (net_g1b, "g1b", hub_g1b),
@@ -262,8 +286,11 @@ class AttHierLeaf(_RouteLeaf):
         rout = self.pcell("rhigh", {
             "R": f"{ROUT_DC:g}", "w": "0.5u", "l": "19.231u",
             "b": 0, "Calculate": "R", **nog})
-        bb_rbl, t_rbl = self.place(c, rbleed, hub_att[0] - 25.0, hub_att[1] - 40.0)
-        bb_rout, t_rout = self.place(c, rout, hub_rf[0] + 15.0, hub_rf[1] - 40.0)
+        # Keep bleed/rout X clear of escape columns (stub Via2 on foreign M2) [P3.8j]
+        bb_rbl, t_rbl = self.place(
+            c, rbleed, q(esc_w["vr_ana2"] - 20.0), hub_att[1] - 40.0)
+        bb_rout, t_rout = self.place(
+            c, rout, q(esc_e["gnd"] + 12.0), hub_rf[1] - 40.0)
 
         def r_terms(cid, t):
             boxes = []
@@ -287,20 +314,28 @@ class AttHierLeaf(_RouteLeaf):
         self._link(c, vs23, rbl_tc, hub_att, "att_in")
         self._link(c, vs23, rout_tc, hub_rf, "rf_out")
 
-        # gnd: ptap + unit pins → south hub
-        tap_y = q(min(h_i0n["ab"], h_i1n["ab"], bb_rbl.bottom, bb_rout.bottom) - 4.0)
-        tap_x0 = q(min(bb_i0n.left, bb_rbl.left) - 2.0)
-        tap_x1 = q(max(bb_i1p.right, bb_rout.right) + 2.0)
+        # gnd: ptap under invs only (not spanning to east rout — wide M2
+        # bar shorted corridors) [P3.8j]
+        tap_y = q(min(h_i0n["ab"], h_i1n["ab"]) - 4.0)
+        tap_x0 = q(min(bb_i0n.left, bb_i1n.left) - 2.0)
+        tap_x1 = q(max(bb_i0p.right, bb_i1p.right) + 2.0)
         self.ptap_bar(c, tap_x0, tap_y - 0.4, tap_x1, tap_y + 0.4)
         tap_cx = q(0.5 * (tap_x0 + tap_x1))
         self._via12(c, vs12, tap_cx, tap_y)
         self.box_m2(c, tap_cx - 0.50, tap_y - 0.50, tap_cx + 0.50, tap_y + 0.50)
-        hub_gnd = (esc_w["gnd"], tap_y)
+        # Bring tap to west gnd escape on M3 (no M2 through inv columns)
+        esc_tap = stub_m3_face((tap_cx, tap_y), esc_w["gnd"])
+        hub_gnd = (esc_w["gnd"], q(tap_y - 6.0))
+        self._link(c, vs23, esc_tap, hub_gnd, "gnd")
+        # Face stub at source Y (south jog M2 vertical shorted into local
+        # north-tie Via2 on same nmos column) [P3.8j]
         for h in (h_i0n, h_i1n):
             esc = stub_m3_face((h["sx"], h["sy"]), esc_w["gnd"])
             self._link(c, vs23, esc, hub_gnd, "gnd")
         self._link(c, vs23, stub_m3_face(rbl_bc, esc_w["gnd"]), hub_gnd, "gnd")
-        self._link(c, vs23, stub_m3_face(rout_bc, esc_e["rf_out"]), hub_gnd, "gnd")
+        # rout bottom → own east gnd escape → west hub (not rf_out col) [P3.8j]
+        e_rout_g = stub_m3_face(rout_bc, esc_e["gnd"])
+        self._link(c, vs23, e_rout_g, hub_gnd, "gnd")
         for p in placements:
             gx, gy = p["pins"]["gnd"]
             y_st = q(p["bb"][1] - 2.0)
@@ -310,12 +345,16 @@ class AttHierLeaf(_RouteLeaf):
             self._link(c, vs23, e_g, hub_gnd, "gnd")
 
         hub_vr = (esc_w["vr_ana2"], q(tile_t + 40.0))
-        self._link(c, vs23, stub_m3_face(net_vr, esc_w["vr_ana2"]), hub_vr, "vr_ana2")
+        # Escape-only vertical (stub_m3_south): pin-X vertical shorted ties
+        self._link(
+            c, vs23,
+            stub_m3_south(net_vr, esc_w["vr_ana2"], "vr_ana2"),
+            hub_vr, "vr_ana2")
 
         # Face pins: one X per net (shared pin_w shorted att/g0/g1) [P3.8i]
         pin_e = q(esc_e["rf_out"] + 2.0)
         pin_n = q(hub_vr[1] + 2.0)
-        pin_s = q(tap_y - 4.0)
+        pin_s = q(hub_gnd[1] - 4.0)
 
         def face(name, hub, px, py):
             self._link(c, vs23, hub, (px, py), name)
@@ -328,8 +367,6 @@ class AttHierLeaf(_RouteLeaf):
         face("rf_out", hub_rf, pin_e, hub_rf[1])
         face("vr_ana2", hub_vr, hub_vr[0], pin_n)
         face("gnd", hub_gnd, q(esc_w["gnd"] - 2.0), pin_s)
-        self.box_m2(c, min(tap_cx, esc_w["gnd"]) - 0.30, tap_y - 0.30,
-                    max(tap_cx, esc_w["gnd"]) + 0.30, tap_y + 0.30)
 
         open(os.path.join(OUT, "rx_lna_att.spice"), "w").write(self._spice())
         gds, area = self._write("rx_lna_att", c)

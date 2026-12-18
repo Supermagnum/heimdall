@@ -94,6 +94,19 @@ class _RouteLeaf(LeafBase):
                 self._track_base + d * 3.0 * len(self._net_track))
         return self._net_track[key]
 
+    def _forbid_vert_x_range(self, x0: float, x1: float) -> None:
+        """Block vertical M2/Via2 columns inside [x0, x1] (tile footprint) [P3.8j]."""
+        if not hasattr(self, "_forbidden_x_ranges"):
+            self._forbidden_x_ranges = []
+        lo, hi = (float(x0), float(x1)) if x0 <= x1 else (float(x1), float(x0))
+        self._forbidden_x_ranges.append((lo, hi))
+
+    def _in_forbidden_x(self, x: float) -> bool:
+        for lo, hi in getattr(self, "_forbidden_x_ranges", []):
+            if lo - 0.05 <= float(x) <= hi + 0.05:
+                return True
+        return False
+
     def _alloc_vert_x(self, net_key: str, x_hint: float) -> float:
         """Vertical M2/Via2 column; ≥2 µm from other nets + same-net snap.
 
@@ -101,24 +114,36 @@ class _RouteLeaf(LeafBase):
         apart → V2.b. Snap nearby same-net hints to one column. Separation
         is vs other nets only — vs-all offset the drain column off the rload
         terminal and let a long vertical short both ends [P3.8g].
+        Forbidden ranges (tile interiors) push columns to corridors [P3.8j].
         """
         key = (net_key, round(float(x_hint), 1))
         if key in self._vert_x:
             return self._vert_x[key]
         same = [v for k, v in self._vert_x.items() if k[0] == net_key]
         for v in same:
-            if abs(float(x_hint) - v) < 2.0:
+            if abs(float(x_hint) - v) < 2.0 and not self._in_forbidden_x(v):
                 self._vert_x[key] = v
                 return v
         others = [v for k, v in self._vert_x.items() if k[0] != net_key]
         reserved = list(getattr(self, "_reserved_x", []))
         deltas = [0.0]
-        for step in range(1, 16):
+        for step in range(1, 40):
             deltas.extend((2.0 * step, -2.0 * step))
         for d in deltas:
             cand = q(x_hint + d)
+            if self._in_forbidden_x(cand):
+                continue
+            # Own escape/hint may be in _reserved_x; still allow it [P3.8j]
+            on_hint = abs(cand - float(x_hint)) < 0.1
             if all(abs(cand - u) >= 2.0 for u in others) and \
-                    all(abs(cand - u) >= 2.0 for u in reserved):
+                    (on_hint or all(abs(cand - u) >= 2.0 for u in reserved)):
+                self._vert_x[key] = cand
+                return cand
+        # Prefer just outside the first forbidden range west edge
+        forbids = list(getattr(self, "_forbidden_x_ranges", []))
+        if forbids:
+            cand = q(forbids[0][0] - 2.0)
+            if not self._in_forbidden_x(cand):
                 self._vert_x[key] = cand
                 return cand
         base = max(others + reserved + [float(x_hint)], default=float(x_hint))

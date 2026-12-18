@@ -1,0 +1,33 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 18/12/2026 08:49
+
+.SUBCKT rx_lna_att att_in g0 g1 gnd rf_out vr_ana2
+M$1 vr_ana2 g1 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$2 vr_ana2 g0 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$3 \$11 vr_ana2 att_in gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
++ PS=91.38u PD=91.38u rfmode=0
+M$19 rf_out vr_ana2 \$11 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
++ PS=91.38u PD=91.38u rfmode=0
+M$35 \$16 g0 \$15 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
++ PD=91.38u rfmode=0
+M$51 rf_out vr_ana2 \$16 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
++ PS=91.38u PD=91.38u rfmode=0
+M$67 \$21 vr_ana2 \$20 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
++ PS=91.38u PD=91.38u rfmode=0
+M$83 rf_out g1 \$21 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
++ PS=91.38u PD=91.38u rfmode=0
+M$99 \$27 g0 \$26 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
++ PD=91.38u rfmode=0
+M$115 rf_out g1 \$27 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
++ PS=91.38u PD=91.38u rfmode=0
+M$131 vr_ana2 g1 vr_ana2 \$5 sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
++ PS=2.68u PD=2.68u rfmode=0
+M$132 vr_ana2 g0 vr_ana2 \$9 sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
++ PS=2.68u PD=2.68u rfmode=0
+R$133 \$15 att_in gnd rppd w=3.171u l=10u ps=0u b=0 m=1
+R$134 \$20 att_in gnd rppd w=1u l=10.385u ps=0u b=0 m=1
+R$135 \$26 att_in gnd rppd w=1u l=46.154u ps=0u b=0 m=1
+R$136 gnd att_in gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
+R$137 gnd rf_out gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
+.ENDS rx_lna_att

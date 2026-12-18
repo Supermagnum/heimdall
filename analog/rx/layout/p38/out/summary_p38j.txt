@@ -1,0 +1,77 @@
+# P3.8j — Attenuator merge cause + LNA join (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+decisions.md "2026-12-18 — Attenuator extract vs flood (P3.8i)" recorded by owner.
+
+## Part A — attenuator merge diagnosis + fix
+
+### 1) All-layer flood (pre-fix GDS from P3.8i)
+
+| Check | Result | Tag |
+|---|---|---|
+| M2 only | ports isolated (6 comps) | TOOL |
+| Cont+M1+Via1+M2 (no Via2/M3) | ports isolated | TOOL |
+| M2+Via2(29)+M3 | all six ports one net | TOOL |
+| Activ/Poly/Cont/M1/Via1/M2/Via2/M3 | all six ports one net | TOOL |
+| Tile abutment (STREET=6 µm) | no lower-layer path between ports | TOOL |
+
+P3.8i "M2/Via2/M3 isolation" used Via2 layer 19 (Via1) — false negative [TOOL].
+
+### 2) Root cause (geometry, not labels)
+
+| Mechanism | Evidence | Tag |
+|---|---|---|
+| Parent `_route` M2 verticals through tile X | tile∩parent_vert overlap 16.7 µm²; forbid_vert_x_range(tile_l,tile_r) | TOOL |
+| gnd stub onto `esc_e["rf_out"]` | M3@y=218 Via2 on gnd and rf_out M2 comps | TOOL |
+| `_reserve_x` blocked own escape → Via2 on neighbour columns | `_alloc_vert_x` now allows on-hint reserved X | TOOL |
+| Wide gnd M2 tap bar to rout | tap limited to inv bbox; rout via esc_e["gnd"] | TOOL |
+| Child label strip / uniquify | does **not** remove merge (geometry) | TOOL |
+| STREET=2 µm | not required; abutment not the cause | TOOL |
+
+### 3) Post-fix prove
+
+| Cell | area mm2 | DRC non-density | Cont..M3 flood | KLayout LVS | netgen | Tag |
+|---|---:|---|---|---|---|---|
+| rx_lna_att (hier) | 0.0758 | **PASS** (M2.b cleared) | **isolated** | FAIL (net_mismatch=9) | FAIL | TOOL |
+
+LVS extract still merges inv **g0b/g1b ↔ vr_ana2** (pmos S/D M2 columns <1.5 µm; local-tie verticals) and leaves pmos bulk floating ($4/$7) with `--disable_tap_extraction` [TOOL]. Top-port Cont..M3 flood is clean.
+
+### 4) Join / PEX / RF / die
+
+Blocked on unique LVS of attenuator (g0b↔vr + nwell tap). Not started.
+
+## Part B — CT Σ-Δ corners N=32768
+
+| Corner | mos | T | Vdd | SNDR | duty | tog | I+Q mA | gate | Tag |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|
+| ss/85 | mos_ss | 85 | 1.08 | RUNNING | — | — | — | — | SCH |
+| ff/−40 | mos_ff | −40 | 1.32 | queued | — | — | — | — | SCH |
+| tt/−40 | mos_tt | −40 | 1.20 | queued | — | — | — | — | SCH |
+| tt/85 | mos_tt | 85 | 1.20 | queued | — | — | — | — | SCH |
+
+- Runner restarted: `analog/rx/sch/run_p38i_ctsd_corners.py` [SCH].
+- Gate: ≥60 dB, no clip, I+Q ≤4 mA.
+
+## Failures
+
+- rx_lna_att unique LVS: g0b/g1b shorted to vr_ana2 in extract; floating pmos bulk nets [TOOL].
+- Join / PEX / RF / die / compact not started.
+- CT Σ-Δ corners not yet collected.
+
+## Decisions needed
+
+- Accept hier att area ~0.076 mm² (>0.04) until LVS clean, or place invs in a dedicated west island with ≥2 µm S/D metal separation.
+- Whether to enable tap extraction / add explicit nwell→vr ntap for inv pmos.
+
+## Found, not done
+
+- Close inv g0b↔vr and nwell→vr; unique LVS; compact ≤0.04 if possible.
+- Join bias+core+att; PEX; post-layout S11/NF/gain/IIP3 tt+ss/85°C both bands board match; die re-total.
+- Finish CT Σ-Δ corner table.
+
+## Next run
+
+1. Fix inv pmos S/D / vr metal separation + nwell tap; unique LVS att; compact.
+2. Join LNA M2/M3 unique LVS; PEX; RF; die re-total.
+3. Complete CT Σ-Δ corners if still open.
+4. Then mixer and TIA/AAF layout.

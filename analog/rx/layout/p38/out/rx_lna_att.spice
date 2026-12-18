@@ -1,6 +1,6 @@
-* rx_lna_att — tiled R+SW unit [P3.8h]
+* rx_lna_att — hierarchical tile, flat sch [P3.8i]
 .subckt rx_lna_att att_in rf_out g0 g1 vr_ana2 gnd
-Rrs6 att_in n6 gnd rppd w=3.17u l=10u ps=0u b=0 m=1
+Rrs6 att_in n6 gnd rppd w=3.171u l=10u ps=0u b=0 m=1
 Rrs12 att_in n12 gnd rppd w=1u l=10.385u ps=0u b=0 m=1
 Rrs24 att_in n24 gnd rppd w=1u l=46.154u ps=0u b=0 m=1
 Rrbleed att_in gnd gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
