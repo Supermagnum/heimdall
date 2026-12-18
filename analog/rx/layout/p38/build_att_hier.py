@@ -313,22 +313,52 @@ class AttHierLeaf(_RouteLeaf):
             e_g = stub_m3_face((gx, y_st), esc_w["gnd"])
             self._link(c, vs23, e_g, hub_gnd, "gnd")
 
-        # Face pins: one X per net (shared pin_w shorted att/g0/g1) [P3.8i]
-        pin_e = q(esc_e["rf_out"] + 2.0)
-        pin_n = q(hub_vr[1] + 2.0)
-        pin_s = q(hub_gnd[1] - 4.0)
+        # Face pins on bbox edges so a parent 2 µm street can stub pin-to-pin
+        # without crossing west M2 columns [P3.8l]. M3 from hub to the edge;
+        # Via2 only at hub and edge pad.
+        bb0 = c.bbox().to_dtype(self.ly.dbu)
+        pin_w = q(bb0.left)
+        pin_e = q(bb0.right)
+        pin_n = q(bb0.top)
+        pin_s = q(bb0.bottom)
 
-        def face(name, hub, px, py):
-            self._link(c, vs23, hub, (px, py), name)
+        def _via2_near(x, y, tol=0.35):
+            reg = pya.Region(c.begin_shapes_rec(self.ly.layer(29, 0)))
+            box = pya.Box(
+                pya.DBox(x - tol, y - tol, x + tol, y + tol).to_itype(
+                    self.ly.dbu))
+            return not (reg & pya.Region(box)).is_empty()
+
+        def face_edge(name, hub, px, py):
+            hx, hy = hub
+            # Hub M2 column is not on the M3 strap. Via2 at hub and edge.
+            # Skip a second stack on an existing via (V2.b) [P3.8l].
+            self.box_m2(c, hx - 0.40, hy - 0.40, hx + 0.40, hy + 0.40)
+            self.box_m2(c, px - 0.40, py - 0.40, px + 0.40, py + 0.40)
+            if not _via2_near(hx, hy):
+                self.place(c, vs23, hx, hy)
+            if not _via2_near(px, py):
+                self.place(c, vs23, px, py)
+            h = 0.25
+            if abs(hy - py) < 0.05:
+                self.box_m3(c, min(hx, px) - h, hy - h, max(hx, px) + h, hy + h)
+            elif abs(hx - px) < 0.05:
+                self.box_m3(c, hx - h, min(hy, py) - h, hx + h, max(hy, py) + h)
+            else:
+                self.box_m3(c, min(hx, px) - h, hy - h, max(hx, px) + h, hy + h)
+                self.box_m3(c, px - h, min(hy, py) - h, px + h, max(hy, py) + h)
             self.pin_m2(c, px, py, name)
             self.faces[name] = (px, py)
 
-        face("att_in", hub_att, q(esc_w["att_in"] - 2.0), hub_att[1])
-        face("g0", hub_g0, q(esc_w["g0"] - 2.0), hub_g0[1])
-        face("g1", hub_g1, q(esc_w["g1"] - 2.0), hub_g1[1])
-        face("rf_out", hub_rf, pin_e, hub_rf[1])
-        face("vr_ana2", hub_vr, hub_vr[0], pin_n)
-        face("gnd", hub_gnd, q(esc_w["gnd"] - 2.0), pin_s)
+        # att_in/g0/g1 west face the core street. vr exits east so a bias
+        # cell above the attenuator is not crossed [P3.8l].
+        face_edge("att_in", hub_att, pin_w, hub_att[1])
+        face_edge("g0", hub_g0, pin_w, hub_g0[1])
+        face_edge("g1", hub_g1, pin_w, hub_g1[1])
+        face_edge("rf_out", hub_rf, pin_e, hub_rf[1])
+        # East bbox already carries a tall rf_out M2. vr pad sits outside it.
+        face_edge("vr_ana2", hub_vr, q(pin_e + 3.0), hub_vr[1])
+        face_edge("gnd", hub_gnd, hub_gnd[0], pin_s)
 
         open(os.path.join(OUT, "rx_lna_att.spice"), "w").write(self._spice())
         gds, area = self._write("rx_lna_att", c)

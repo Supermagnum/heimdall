@@ -1,6 +1,7 @@
 # RX-chain topology memo (P3.0 … / P3.8)
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
+**P3.8l WIP:** compact LNA join 0.2288 mm², DRC/LVS/flood PASS; post-layout RF gain/NF miss; CT Σ-Δ ff/−40 I+Q 4.25 mA miss. See `analog/rx/layout/p38/out/summary_p38l.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).

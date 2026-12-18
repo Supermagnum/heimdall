@@ -1,21 +1,28 @@
-# P3.8i — All-MOS CT Σ-Δ corners N=32768
+# P3.8i / P3.8l — All-MOS CT Σ-Δ corners N=32768
 
 PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
 Do not edit decisions.md.
+Current probe: vacask `vsup:flow(br)`. I+Q = 2 × |mean i(vsup)| [HAND].
+Integrator nodes saved as `xadc:x1p` … `xadc:x3n`.
 
 Using measured CTSD_A1=0.035666111 [SCH/MODEL]
 Tone f=4395 Hz, Vdiff=0.4 V, N=32768 [SCH]
 
 ## Corners
 
-| Corner | mos | T | Vdd | SNDR | duty | tog | I+Q mA | ≥60 / ≤4 mA | Tag |
-|---|---|---:|---:|---:|---:|---:|---:|---|---|
-Using measured CTSD_A1=0.035666111 [SCH/MODEL]
-  vacask p38i_ss_85…
-| ss_85 | mos_ss | 85 | 1.08 | FAIL alid literal for int() with base 10: b'' | — | — | — | MISS | SCH |
-Using measured CTSD_A1=0.035666111 [SCH/MODEL]
-  vacask p38i_ff_m40…
-  current probe warn: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
-| ss_85 | mos_ss | 85 | 1.08 | 90.4 | 0.500 | 10161 | n/a | PASS | SCH |
-Using measured CTSD_A1=0.035666111 [SCH/MODEL]
-  vacask p38i_ff_m40…
+| Corner | mos | T | Vdd | SNDR | duty | tog | I+Q mA | s1/s2/s3 V | ≥60 / ≤4 mA | Tag |
+|---|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| ss_85 | mos_ss | 85 | 1.08 | 83.0 | 0.500 | 10252 | 2.46 | 0.161/0.193/0.268 | PASS | SCH |
+| ff_m40 | mos_ff | -40 | 1.32 | 64.7 | 0.500 | 14369 | 4.25 | 0.165/0.221/0.250 | MISS | SCH |
+| tt_m40 | mos_tt | -40 | 1.2 | 78.2 | 0.500 | 13890 | 3.33 | 0.137/0.195/0.258 | PASS | SCH |
+| tt_85 | mos_tt | 85 | 1.2 | 91.9 | 0.500 | 13061 | 3.46 | 0.138/0.180/0.250 | PASS | SCH |
+
+## Gate
+
+| Check | Result |
+|---|---|
+| All corners SNDR ≥ 60 dB, duty OK, I+Q ≤ 4 mA | MISS |
+
+Clip gate: integrator |xp-xn| peak ≤ 1.05 V. No corner clips.
+ff/−40 misses I+Q ≤ 4 mA (4.25 mA). SNDR ≥ 60 dB on all four corners.
+Prior ss/85 SNDR 90.4 dB was the raw before this rerun; this rerun is 83.0 dB [SCH].

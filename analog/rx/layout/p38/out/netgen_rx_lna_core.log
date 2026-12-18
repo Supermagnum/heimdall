@@ -50,38 +50,37 @@ sg13_lv_nmos (2)                           |sg13_lv_nmos (2)
 rppd (1)                                   |rppd (1)                                   
 cap_rfcmim (3)                             |cap_rfcmim (3)                             
 Number of devices: 6                       |Number of devices: 6                       
-Number of nets: 8 **Mismatch**             |Number of nets: 9 **Mismatch**             
+Number of nets: 9                          |Number of nets: 9                          
 ---------------------------------------------------------------------------------------
-NET mismatches: Class fragments follow (with fanout counts):
-Circuit 1: rx_lna_core                     |Circuit 2: rx_lna_core                     
-
----------------------------------------------------------------------------------------
-Net: gnd                                   |Net: gnd                                   
-  sg13_lv_nmos/4 = 2                       |  sg13_lv_nmos/4 = 2                       
-  rppd/3 = 1                               |  rppd/3 = 1                               
-  cap_rfcmim/3 = 3                         |  cap_rfcmim/3 = 3                         
-  sg13_lv_nmos/(1|3) = 1                   |                                           
-  cap_rfcmim/2 = 1                         |                                           
-                                           |                                           
-(no matching net)                          |Net: src                                   
-                                           |  sg13_lv_nmos/(1|3) = 1                   
-                                           |  cap_rfcmim/2 = 1                         
----------------------------------------------------------------------------------------
-Netlists do not match.
-Port matching may fail to disambiguate symmetries.
+Netlists match uniquely with property errors.
+cap_rfcmim:$42 vs. cap_rfcmim:cg:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$42 vs. cap_rfcmim:cg:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$43 vs. cap_rfcmim:cex:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$43 vs. cap_rfcmim:cex:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$44 vs. cap_rfcmim:cout:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$44 vs. cap_rfcmim:cout:
+Property A in circuit1 has no matching property in circuit2
 
 Subcircuit pins:
 Circuit 1: rx_lna_core                     |Circuit 2: rx_lna_core                     
 -------------------------------------------|-------------------------------------------
-gnd                                        |(no pin, node is src)                      
 vcas                                       |vcas                                       
 vr_ana2                                    |vr_ana2                                    
 rf_in                                      |rf_in                                      
 att_in                                     |att_in                                     
+gnd                                        |gnd                                        
 gate                                       |gate                                       
-(no pin, node is gnd)                      |gnd                                        
 ---------------------------------------------------------------------------------------
-Cell pin lists for rx_lna_core and rx_lna_core altered to match.
+Cell pin lists are equivalent.
 Device classes rx_lna_core and rx_lna_core are equivalent.
 
-Final result: Top level cell failed pin matching.
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ rx_lna_core

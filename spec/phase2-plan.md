@@ -5,8 +5,9 @@ Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
 CTSD gap root cause = wrong R_fb2/R_fb3 (6.67×/2.5×) + continuous ideal cmp;
 fixed `_r_of(A·C)` + DFF; mid-period bit KA PASS; LNA unique-X M2 route partial
 (clusters remain), DRC M1.b/M2.b + LVS still open, area 0.1869 mm².
-**Next:** cycle-exact ideal DFF↔model + short SNDR≥60 dB / MOS bisect; or finish
-LNA LVS→PEX (owner pick). D1–D31 in `decisions.md`.
+**P3.8l WIP (2026-12-18):** compact LNA join 0.2288 mm², DRC + unique LVS +
+Cont..M3 flood PASS; post-layout gain/NF miss; CT Σ-Δ ff/−40 I+Q 4.25 mA miss.
+**Next:** mixer and TIA/AAF layout. D1–D31 in `decisions.md`.
 
 ---
 

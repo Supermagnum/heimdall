@@ -1,0 +1,75 @@
+# P3.8l — Compact LNA join + CT Σ-Δ corners (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+decisions.md "2026-12-18 — LNA leaves clean; compact join (P3.8k)" is the owner record.
+
+## Part A — compact LNA join
+
+Leaves unchanged in area class: bias 0.0020, core 0.1154, attenuator 0.0662, inverters 0.0040 mm² [GDS].
+
+| Check | Result | Tag |
+|---|---|---|
+| Joined area | 0.2288 mm² (target ≈ 0.21; was 0.3450) | GDS |
+| Join bbox | (−4.35, −6.40; 634.02, 351.96) µm | GDS |
+| DRC non-density | PASS (density waived) | TOOL |
+| Cont..M3 flood, Activ cut under Poly | ISOLATED, 8 ports | TOOL |
+| KLayout LVS (lvsdb) | PASS Match net_mismatch=0 | TOOL |
+| netgen unique | PASS (MIM A/P property errors only) | TOOL |
+| PEX | Magic RC, X=184 R=10244 C=386; inductor not extracted | TOOL |
+| Die re-total | LNA 0.2288 inside RX 0.90 HAND; die stays 6.2367 mm², margin ≈ 7.7 % | HAND |
+
+Join: 2 µm gaps, shared rings, short M2 pin-to-pin stubs, parent metal on M2 face pins, clear of leaf rings.
+
+Magic treats the inductor drawing layer as non-electrical. The RF deck stitches schematic Ls = 8.2 nH from the source finger mesh to ground. The Ccex plate terminal is about 96 ohm off that mesh and is not the stitch node [PEX-RC].
+
+### Post-layout RF, board match from run_p31d
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | IIP3 dBm | Tag |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/27 | VHF | 2.676 | −7.49 | −5.60 | 14.30 | −14.9 | PEX-RC |
+| tt/27 | UHF | 2.676 | −13.40 | −9.31 | 18.31 | −9.6 | PEX-RC |
+| ss/85 | VHF | 2.410 | −10.29 | −5.56 | 16.84 | −14.6 | PEX-RC |
+| ss/85 | UHF | 2.410 | −15.80 | −9.35 | 20.52 | −8.6 | PEX-RC |
+
+Schematic tt/27 reference [SCH]: Id 3.360 mA; VHF Av 15.20, worst S11 −3.99, NF 1.86, IIP3 −14.4; UHF Av 7.08, worst S11 −10.29, NF 2.79, IIP3 −7.0.
+
+Deck limits: S11 ≤ −10 dB, NF ≤ 2.5 dB, IIP3 ≥ −20 dBm. IIP3 passes. Gain, NF, and VHF S11 miss. UHF worst S11 misses −10 dB at the low edge (−9.31 / −9.35).
+
+tt/27 loaded OP [PEX-RC]: vr_ana2 port 1.200 V, rload top terminal 0.951 V, cascode drain mesh 0.187 V, cascode source 0.098 V, input source mesh 0 V, gate 0.661 V. Extracted resistance from the vr mesh to the rload terminal is 91.4 ohm. At 152.5 MHz, gate AC 1.13 and cascode-drain AC 1.04, so the core voltage gain is about 0 dB. Both cascode devices sit near triode.
+
+Detail: `analog/rx/sch/out/summary_p38l_lna_pex.txt`.
+
+## Part B — CT Σ-Δ corners N=32768
+
+| Corner | SNDR dB | I+Q mA | s1/s2/s3 V | Gate | Tag |
+|---|---:|---:|---|---|---|
+| ss/85 | 83.0 | 2.46 | 0.161/0.193/0.268 | PASS | SCH |
+| ff/−40 | 64.7 | 4.25 | 0.165/0.221/0.250 | MISS | SCH |
+| tt/−40 | 78.2 | 3.33 | 0.137/0.195/0.258 | PASS | SCH |
+| tt/85 | 91.9 | 3.46 | 0.138/0.180/0.250 | PASS | SCH |
+
+Gate ≥ 60 dB, no clip, I+Q ≤ 4 mA: MISS on ff/−40 current only. Detail: `analog/rx/sch/out/summary_p38i_ctsd_corners.txt`.
+
+## Failures
+
+- Joined area 0.2288 mm² misses the ≈ 0.21 mm² target [GDS].
+- Post-layout gain, NF, and S11 miss the schematic deck limits [PEX-RC].
+- CT Σ-Δ ff/−40 I+Q 4.25 mA misses ≤ 4 mA [SCH].
+
+## Decisions needed
+
+- Accept joined LNA at 0.2288 mm², or compact again toward 0.21.
+- Widen or shorten the vr_ana2 feed to rload before treating post-layout RF as closed.
+- ff/−40 I+Q 4.25 mA: raise the 4 mA gate, or cut modulator current.
+
+## Found, not done
+
+- vr_ana2 feed to rload is 91.4 ohm and drops the load terminal to 0.951 V [PEX-RC].
+- Magic resistance extract covered 22 of 31 nets; the gate net was not meshed.
+- Source resistance mesh does not include the LA strap.
+- Inductor remains a schematic stitch; Magic does not extract L.
+- Mixer and TIA/AAF layout not started.
+
+## Next run
+
+Mixer and TIA/AAF layout. LNA post-layout RF and the ff/−40 current gate are still open.

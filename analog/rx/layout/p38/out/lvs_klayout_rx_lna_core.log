@@ -1,472 +1,472 @@
-18-Dec-2026 01:45:54 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
-18-Dec-2026 01:45:54 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/rx/layout/p38/out/rx_lna_core_lvs.gds on cell rx_lna_core
+18-Dec-2026 04:34:39 | INFO    | Your Klayout version is: KLayout 0.30.12 (required >= 0.30.5)
+18-Dec-2026 04:34:39 | INFO    | Running SG13G2 LVS checks on design /foss/designs/analog/rx/layout/p38/out/rx_lna_core_lvs.gds on cell rx_lna_core
 Warning: Not a known parameter for circuit 'INDUCTOR3': 'D' in /foss/designs/analog/rx/layout/p38/out/rx_lna_core.spice, line 6
 Warning: Not a known parameter for circuit 'INDUCTOR3': 'NR_R' in /foss/designs/analog/rx/layout/p38/out/rx_lna_core.spice, line 6
 Warning: Not a known parameter for circuit 'INDUCTOR3': 'S' in /foss/designs/analog/rx/layout/p38/out/rx_lna_core.spice, line 6
 Warning: Not a known parameter for circuit 'INDUCTOR3': 'W' in /foss/designs/analog/rx/layout/p38/out/rx_lna_core.spice, line 6
-2026-12-18 01:45:55 +0100: Memory Usage (453912K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/rx/layout/p38/out/rx_lna_core_lvs.gds
-2026-12-18 01:45:55 +0100: Memory Usage (453912K) : Ruby Version for klayout: 3.2.3
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Loading database to memory is complete.
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_core/rx_lna_core_lvs.lvsdb
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Evaluate switches.
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Extracted netlist with net names: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Extracted netlist with comments in details: false
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected NET_ONLY option: false
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected LAYOUT_NETLIST option: (none)
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected IMPLICIT_NETS option: (none)
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected TOP_LVL_PINS option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected COMBINE DEVICES option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected PURGE option: false
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected PURGE_NETS option: false
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected SIMPLIFY option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected SERIES_RES option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected PARALLEL_RES option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : Selected DISABLE_TAP_EXTRACTION option: true
-2026-12-18 01:45:55 +0100: Memory Usage (454888K) : flat  mode is enabled.
-2026-12-18 01:45:55 +0100: Memory Usage (456020K) : Netlist file: /foss/designs/analog/rx/layout/p38/out/rx_lna_core.spice
-2026-12-18 01:45:55 +0100: Memory Usage (456020K) : LVS extracted netlist at: /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_core/rx_lna_core_lvs_extracted.cir
-2026-12-18 01:45:55 +0100: Memory Usage (456020K) : Applying SRAM integration support.
-2026-12-18 01:45:55 +0100: Memory Usage (456212K) : Starting SG13G2 LVS runset
-2026-12-18 01:45:55 +0100: Memory Usage (456212K) : Read in polygons from layers.
-2026-12-18 01:45:55 +0100: Memory Usage (457520K) : activ_drw has 6 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457520K) : activ_filler has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457520K) : activ has 6 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457520K) : activ_pin has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457520K) : activ_mask has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457520K) : activ_nofill has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457712K) : activ_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (457904K) : activ_iOPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458288K) : activ_noqrc has 3 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458288K) : biwind_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458288K) : biwind_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458480K) : gatpoly_drw has 4 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458480K) : gatpoly_filler has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458672K) : gatpoly has 4 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (458672K) : gatpoly_pin has 2 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (459056K) : gatpoly_nofill has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (459056K) : gatpoly_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (459248K) : gatpoly_iOPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (459440K) : gatpoly_noqrc has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : cont_drw has 15986 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : cont_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : nsd_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : nsd_block has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1_drw has 15 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1_filler has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1_slit has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1 has 15 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1_pin has 9 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1_mask has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463280K) : metal1_nofill has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463472K) : metal1_text has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463472K) : metal1_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463472K) : metal1_noqrc has 3 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463472K) : metal1_res has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463472K) : metal1_iprobe has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463856K) : metal1_diffprb has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463856K) : passiv_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463856K) : passiv_pin has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (463856K) : passiv_sbump has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464048K) : passiv_pillar has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464240K) : passiv_pdl has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464432K) : metal2_drw has 18 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464432K) : metal2_filler has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464624K) : metal2_slit has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464816K) : metal2 has 18 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (464816K) : metal2_pin has 6 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465200K) : metal2_mask has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465200K) : metal2_nofill has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465392K) : metal2_text has 6 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465392K) : metal2_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465392K) : metal2_noqrc has 3 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465584K) : metal2_res has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465584K) : metal2_iprobe has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465776K) : metal2_diffprb has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465776K) : baspoly_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465776K) : baspoly_pin has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (465968K) : psd_drw has 5 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466160K) : nldb_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466160K) : digibnd_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466352K) : via1_drw has 14 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466544K) : backmetal1_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466736K) : backmetal1_pin has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466736K) : backmetal1_mask has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (466928K) : backmetal1_filler has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467120K) : backmetal1_nofill has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467120K) : backmetal1_slit has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467312K) : backmetal1_text has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467312K) : backmetal1_OPC has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467504K) : backmetal1_noqrc has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467696K) : backmetal1_res has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467888K) : backmetal1_iprobe has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467888K) : backmetal1_diffprb has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (467888K) : backpassiv_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468080K) : res_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468080K) : sram_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468272K) : trans_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468464K) : ind_drw has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468656K) : ind_pin has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468656K) : ind_text has 0 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468848K) : salblock_drw has 1 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (468848K) : via2_drw has 23 polygons
-2026-12-18 01:45:55 +0100: Memory Usage (469040K) : metal3_drw has 13 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (469232K) : metal3_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (469232K) : metal3_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (469424K) : metal3 has 13 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (469616K) : metal3_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (469808K) : metal3_mask has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (469808K) : metal3_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470000K) : metal3_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470000K) : metal3_OPC has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470192K) : metal3_noqrc has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470384K) : metal3_res has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470384K) : metal3_iprobe has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470576K) : metal3_diffprb has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470768K) : nwell_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470768K) : nwell_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470768K) : nwell_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470960K) : nbulay_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (470960K) : nbulay_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471152K) : nbulay_block has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471152K) : emwind_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471344K) : emwind_OPC has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471536K) : deepco_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471536K) : mim_drw has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471728K) : edgeseal_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471920K) : substrate_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (471920K) : substrate_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472112K) : dfpad_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472304K) : dfpad_pillar has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472304K) : dfpad_sbump has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472496K) : thickgateox_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472688K) : pldb_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472880K) : pwell_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (472880K) : pwell_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473072K) : pwell_block has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473072K) : ic_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473264K) : via3_drw has 6 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473456K) : metal4_drw has 6 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473456K) : metal4_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473648K) : metal4_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473840K) : metal4 has 6 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (473840K) : metal4_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474032K) : metal4_mask has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474224K) : metal4_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474224K) : metal4_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474416K) : metal4_OPC has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474608K) : metal4_noqrc has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474608K) : metal4_res has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474800K) : metal4_iprobe has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474992K) : metal4_diffprb has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (474992K) : heattrans_drw has 40 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475184K) : heatres_drw has 1 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475376K) : fbe_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475568K) : empoly_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475568K) : digisub_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475760K) : text_drw has 18 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475760K) : via4_drw has 6 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475760K) : metal5_drw has 6 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475952K) : metal5_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (475952K) : metal5_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476144K) : metal5 has 6 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476336K) : metal5_pin has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476336K) : metal5_mask has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476528K) : metal5_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476528K) : metal5_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476720K) : metal5_OPC has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (476912K) : metal5_noqrc has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477104K) : metal5_res has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477104K) : metal5_iprobe has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477296K) : metal5_diffprb has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477488K) : radhard_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477488K) : memcap_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477680K) : varicap_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (477872K) : intbondvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478064K) : intbondmet_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478064K) : devbondvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478256K) : devbondmet_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478448K) : devtrench_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478640K) : redist_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478640K) : graphbot_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (478832K) : graphtop_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479024K) : antvia1_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479024K) : antmetal2_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479216K) : graphcont_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479408K) : siwg_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479600K) : siwg_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479600K) : siwg_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479792K) : sigrating_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479984K) : singrating_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (479984K) : graphpas_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (480176K) : emwind3_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (480368K) : emwihv3_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (480560K) : redbulay_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (480560K) : smos_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (480752K) : graphpad_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (480944K) : polimide_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481136K) : polimide_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481136K) : recog_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481328K) : recog_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481520K) : recog_esd has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481520K) : recog_diode has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481712K) : recog_tsv has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (481904K) : recog_iprobe has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_diffprb has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_pillar has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_sbump has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_otp has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_pdiode has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_mom has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_momf has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : recog_pcm has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : colopen_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : graphmetal1_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : graphmetal1_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482096K) : graphmetal1_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmetal1_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmetal1_OPC has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmet1l_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmet1l_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmet1l_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmet1l_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphmet1l_OPC has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : extblock_drw has 1 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : nldd_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : pldd_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : next_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : pext_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : nexthv_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : pexthv_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : graphgate_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : sinwg_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : sinwg_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : sinwg_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : mempad_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topvia1_drw has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1_drw has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1 has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1_pin has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1_mask has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482288K) : topmetal1_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482480K) : topmetal1_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482480K) : topmetal1_noqrc has 3 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482672K) : topmetal1_res has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (482864K) : topmetal1_iprobe has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (483056K) : topmetal1_diffprb has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (483056K) : inldpwl_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (483248K) : polyres_drw has 1 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (483440K) : polyres_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : vmim_drw has 39908 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : nbulaycut_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : antmetal1_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topvia2_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_drw has 2 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_filler has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_slit has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2 has 2 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_mask has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_nofill has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_noqrc has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_res has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_iprobe has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : topmetal2_diffprb has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : snsring_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : sensor_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : snsarms_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : snscmosvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : colwind_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : flm_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : hafniumox_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : memvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : thinfilmres_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : rfmem_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m2m3 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m2m4 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m2m5 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m2tm1 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m2tm2 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m3m4 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m3m5 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m3tm1 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m3tm2 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m4m5 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m4tm1 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m4tm2 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m5tm1 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m5tm2 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_tm1tm2 has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m1sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m2sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m3sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m4sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_m5sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_tm1sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : norcx_tm2sub has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : snsbotvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : snstopvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : deepvia_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : fgetch_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : ctrgat_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : fgimp_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : emwihv_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : lbe_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : alcustop_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : nometfiller_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : prboundary_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange0_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange0_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange0_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange1_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange1_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange1_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange2_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange2_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange2_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange3_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange3_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange3_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange4_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange4_pin has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : exchange4_text has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : isonwell_drw has 0 polygons
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : Total no. of polygons in the design is 56142
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : Starting base layers derivations
-2026-12-18 01:45:56 +0100: Memory Usage (490928K) : Starting general LVS derivations
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting MOSFET DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting NMOS DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting PMOS DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting RF-MOSFET DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting RF-NMOS DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting RF-PMOS DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting BJT DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting NPN-BJT DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492192K) : Starting PNP-BJT DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492396K) : Starting DIODE DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492396K) : Starting RESISTOR DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (492396K) : Starting CAP DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (498924K) : Starting CAP_CMOM DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (498924K) : Starting CAP_CMOMF DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (498924K) : Starting ESD DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (500652K) : Starting Inductor DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (500652K) : Starting Taps DERIVATIONS
-2026-12-18 01:45:56 +0100: Memory Usage (500652K) : Starting SG13G2 LVS connectivity setup
-2026-12-18 01:45:56 +0100: Memory Usage (500652K) : Starting SG13G2 LVS connectivity setup (Inter-layer)
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting SG13G2 LVS connectivity setup (Global)
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting LVS MOSFET CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting LVS RF-MOSFET CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting LVS BJT CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting LVS DIODE CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting RESISTOR CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting LVS CAP CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting CAP_CMOM CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting CAP_CMOMF CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting ESD CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting Inductor CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting LVS Taps CONNECTIONS
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting SG13G2 LVS DEVICES EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting MOSFET EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Starting NMOS EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501088K) : Extraction of NMOS-LV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of NMOS-HV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting PMOS EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of PMOS-LV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of PMOS-HV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting RF-MOSFET EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of RF-NMOS-LV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of RF-NMOS-HV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of RF-PMOS-LV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of RF-PMOS-HV transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting BJT EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting NPN-BJT EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of npn13G2 BJT transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of npn13G2L BJT transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extraction of npn13G2V BJT transistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting PNP-BJT EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting pnpMPA BJT
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting DIODE EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting dantenna diode
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting dpantenna diode
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting schottky_nbl1 diode
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting isolbox diode
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Starting RESISTOR EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting rsil resistor
-2026-12-18 01:45:56 +0100: Memory Usage (501784K) : Extracting rppd resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting rhigh resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_metal1 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_metal2 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_metal3 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_metal4 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_metal5 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_topmetal1 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting res_topmetal2 resistor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Starting CAP EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting cap_cmim device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting rfcmim device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting sg13_hv_svaricap varactor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting cap_cmomi device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting cap_cmomf device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting sg13_moscap_n capacitor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting sg13_moscap_p capacitor
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Starting ESD EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting diodevdd_2kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting diodevdd_4kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting diodevss_2kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting diodevss_4kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting idiodevdd_2kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting idiodevdd_4kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting idiodevss_2kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting idiodevss_4kv ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting nmoscl_2 ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting nmoscl_4 ESD device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Starting Inductor EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting Inductor2 device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Extracting Inductor3 device
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Starting Taps EXTRACTION
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : DISABLE_TAP_EXTRACTION is enabled: skipping ntap1/ptap1 device extraction.
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Starting SG13G2 LVS Options Preparations
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : SG13G2 LVS flow: extraction -> alignment -> option preparation -> comparison.
-2026-12-18 01:45:56 +0100: Memory Usage (502424K) : Starting SG13G2 LVS Alignment
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : Starting SG13G2 LVS Simplification
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [layout_netlist] simplify: ENABLED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [layout_netlist] make_top_level_pins: ENABLED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [layout_netlist] combine_devices: ENABLED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [layout_netlist] purge: SKIPPED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [layout_netlist] purge_nets: SKIPPED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [layout_netlist] purge_devices: SKIPPED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [schematic_netlist] simplify: ENABLED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [schematic_netlist] make_top_level_pins: ENABLED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [schematic_netlist] combine_devices: ENABLED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [schematic_netlist] purge: SKIPPED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [schematic_netlist] purge_nets: SKIPPED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : [schematic_netlist] purge_devices: SKIPPED
-2026-12-18 01:45:57 +0100: Memory Usage (503988K) : Starting SG13G2 LVS Comparison
-2026-12-18 01:45:57 +0100: Memory Usage (504180K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-2026-12-18 01:45:57 +0100: Memory Usage (504180K) : ERROR : Netlists don't match
-2026-12-18 01:45:57 +0100: Memory Usage (504180K) : xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-2026-12-18 01:45:57 +0100: Memory Usage (504180K) : LVS Total Run time 1.220226 seconds
-18-Dec-2026 01:45:57 | INFO    | ==============================================================================
-18-Dec-2026 01:45:57 | INFO    | Important Summary
-18-Dec-2026 01:45:57 | INFO    | +------------------+--------------------------------------------------------------+
-18-Dec-2026 01:45:57 | INFO    | | Status           | FAIL                                                         |
-18-Dec-2026 01:45:57 | INFO    | | Mode             | COMPARE                                                      |
-18-Dec-2026 01:45:57 | INFO    | | Outcome          | Comparison mode: FAIL (netlists do not match).               |
-18-Dec-2026 01:45:57 | INFO    | | Layout           | rx_lna_core_lvs.gds                                          |
-18-Dec-2026 01:45:57 | INFO    | | Top Cell         | rx_lna_core                                                  |
-18-Dec-2026 01:45:57 | INFO    | | Results Dir      | /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_core       |
-18-Dec-2026 01:45:57 | INFO    | | Warnings         | 0                                                            |
-18-Dec-2026 01:45:57 | INFO    | | Errors           | 5                                                            |
-18-Dec-2026 01:45:57 | INFO    | | Run Time (s)     | 3.279                                                        |
-18-Dec-2026 01:45:57 | INFO    | +------------------+--------------------------------------------------------------+
-18-Dec-2026 01:45:57 | ERROR   | Key errors:
-18-Dec-2026 01:45:57 | ERROR   |   - 2026-12-17 23:58:20 +0100: Memory Usage (504976K) : ERROR : Netlists don't match
-18-Dec-2026 01:45:57 | ERROR   |   - 2026-12-18 00:02:35 +0100: Memory Usage (503624K) : ERROR : Netlists don't match
-18-Dec-2026 01:45:57 | ERROR   |   - 2026-12-18 00:08:48 +0100: Memory Usage (505396K) : ERROR : Netlists don't match
-18-Dec-2026 01:45:57 | ERROR   |   - 2026-12-18 01:38:20 +0100: Memory Usage (504756K) : ERROR : Netlists don't match
-18-Dec-2026 01:45:57 | ERROR   |   - 2026-12-18 01:40:40 +0100: Memory Usage (505304K) : ERROR : Netlists don't match
-18-Dec-2026 01:45:57 | INFO    | ==============================================================================
+2026-12-18 04:34:40 +0100: Memory Usage (454300K) : Starting running SG13G2 Klayout LVS runset on /foss/designs/analog/rx/layout/p38/out/rx_lna_core_lvs.gds
+2026-12-18 04:34:40 +0100: Memory Usage (454300K) : Ruby Version for klayout: 3.2.3
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Loading database to memory is complete.
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : SG13G2 Klayout LVS runset output at: /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_core/rx_lna_core_lvs.lvsdb
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Evaluate switches.
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Extracted netlist with net names: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Extracted netlist with comments in details: false
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected NET_ONLY option: false
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected LAYOUT_NETLIST option: (none)
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected IGNORE_TOP_PORTS_MISMATCH option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected IMPLICIT_NETS option: (none)
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected TOP_LVL_PINS option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected COMBINE DEVICES option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected PURGE option: false
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected PURGE_NETS option: false
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected SIMPLIFY option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected SERIES_RES option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected PARALLEL_RES option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : Selected DISABLE_TAP_EXTRACTION option: true
+2026-12-18 04:34:40 +0100: Memory Usage (455420K) : flat  mode is enabled.
+2026-12-18 04:34:40 +0100: Memory Usage (456544K) : Netlist file: /foss/designs/analog/rx/layout/p38/out/rx_lna_core.spice
+2026-12-18 04:34:40 +0100: Memory Usage (456544K) : LVS extracted netlist at: /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_core/rx_lna_core_lvs_extracted.cir
+2026-12-18 04:34:40 +0100: Memory Usage (456544K) : Applying SRAM integration support.
+2026-12-18 04:34:40 +0100: Memory Usage (456544K) : Starting SG13G2 LVS runset
+2026-12-18 04:34:40 +0100: Memory Usage (456544K) : Read in polygons from layers.
+2026-12-18 04:34:40 +0100: Memory Usage (458044K) : activ_drw has 6 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458044K) : activ_filler has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458044K) : activ has 6 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458044K) : activ_pin has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458044K) : activ_mask has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458236K) : activ_nofill has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458236K) : activ_OPC has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458428K) : activ_iOPC has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (458812K) : activ_noqrc has 3 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459004K) : biwind_drw has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459004K) : biwind_OPC has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459004K) : gatpoly_drw has 4 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459196K) : gatpoly_filler has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459196K) : gatpoly has 4 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459388K) : gatpoly_pin has 2 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459580K) : gatpoly_nofill has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459772K) : gatpoly_OPC has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459772K) : gatpoly_iOPC has 0 polygons
+2026-12-18 04:34:40 +0100: Memory Usage (459964K) : gatpoly_noqrc has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : cont_drw has 15986 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : cont_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : nsd_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : nsd_block has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1_drw has 15 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1 has 15 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1_pin has 9 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463804K) : metal1_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463996K) : metal1_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463996K) : metal1_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463996K) : metal1_noqrc has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463996K) : metal1_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (463996K) : metal1_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464380K) : metal1_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464380K) : passiv_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464380K) : passiv_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464572K) : passiv_sbump has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464572K) : passiv_pillar has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464764K) : passiv_pdl has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (464956K) : metal2_drw has 19 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465148K) : metal2_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465148K) : metal2_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465340K) : metal2 has 19 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465532K) : metal2_pin has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465724K) : metal2_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465916K) : metal2_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (465916K) : metal2_text has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466108K) : metal2_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466108K) : metal2_noqrc has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466108K) : metal2_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466300K) : metal2_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466300K) : metal2_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466492K) : baspoly_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466492K) : baspoly_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466492K) : psd_drw has 5 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466684K) : nldb_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466876K) : digibnd_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (466876K) : via1_drw has 14 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467068K) : backmetal1_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467260K) : backmetal1_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467452K) : backmetal1_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467452K) : backmetal1_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467644K) : backmetal1_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467836K) : backmetal1_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (467836K) : backmetal1_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468028K) : backmetal1_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468220K) : backmetal1_noqrc has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468220K) : backmetal1_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468412K) : backmetal1_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468604K) : backmetal1_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468604K) : backpassiv_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468604K) : res_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468796K) : sram_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468796K) : trans_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (468988K) : ind_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469180K) : ind_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469180K) : ind_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469372K) : salblock_drw has 1 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469564K) : via2_drw has 24 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469564K) : metal3_drw has 14 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469756K) : metal3_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (469948K) : metal3_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470140K) : metal3 has 14 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470140K) : metal3_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470332K) : metal3_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470524K) : metal3_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470524K) : metal3_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470716K) : metal3_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470716K) : metal3_noqrc has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (470908K) : metal3_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471100K) : metal3_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471292K) : metal3_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471292K) : nwell_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471484K) : nwell_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471484K) : nwell_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471484K) : nbulay_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471676K) : nbulay_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471676K) : nbulay_block has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471868K) : emwind_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (471868K) : emwind_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472060K) : deepco_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472252K) : mim_drw has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472252K) : edgeseal_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472444K) : substrate_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472636K) : substrate_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472636K) : dfpad_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (472828K) : dfpad_pillar has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473020K) : dfpad_sbump has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473020K) : thickgateox_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473212K) : pldb_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473404K) : pwell_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473596K) : pwell_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473596K) : pwell_block has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473788K) : ic_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473788K) : via3_drw has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473980K) : metal4_drw has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (473980K) : metal4_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474172K) : metal4_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474364K) : metal4 has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474556K) : metal4_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474556K) : metal4_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474748K) : metal4_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474748K) : metal4_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (474940K) : metal4_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475132K) : metal4_noqrc has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475132K) : metal4_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475324K) : metal4_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475516K) : metal4_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475708K) : heattrans_drw has 40 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475708K) : heatres_drw has 1 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (475900K) : fbe_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476092K) : empoly_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476284K) : digisub_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476284K) : text_drw has 18 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476476K) : via4_drw has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476476K) : metal5_drw has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476476K) : metal5_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476668K) : metal5_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476668K) : metal5 has 6 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (476860K) : metal5_pin has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477052K) : metal5_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477052K) : metal5_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477244K) : metal5_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477244K) : metal5_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477436K) : metal5_noqrc has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477628K) : metal5_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477628K) : metal5_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (477820K) : metal5_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478012K) : radhard_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478204K) : memcap_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478204K) : varicap_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478396K) : intbondvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478588K) : intbondmet_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478780K) : devbondvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478780K) : devbondmet_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (478972K) : devtrench_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479164K) : redist_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479164K) : graphbot_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479356K) : graphtop_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479548K) : antvia1_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479740K) : antmetal2_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479740K) : graphcont_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (479932K) : siwg_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480124K) : siwg_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480124K) : siwg_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480316K) : sigrating_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480508K) : singrating_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480700K) : graphpas_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480700K) : emwind3_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (480892K) : emwihv3_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481084K) : redbulay_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481276K) : smos_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481276K) : graphpad_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481468K) : polimide_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481660K) : polimide_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481660K) : recog_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (481852K) : recog_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482044K) : recog_esd has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482236K) : recog_diode has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482236K) : recog_tsv has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482428K) : recog_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482620K) : recog_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_pillar has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_sbump has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_otp has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_pdiode has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_mom has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_momf has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : recog_pcm has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : colopen_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : graphmetal1_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : graphmetal1_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : graphmetal1_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (482812K) : graphmetal1_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphmetal1_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphmet1l_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphmet1l_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphmet1l_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphmet1l_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphmet1l_OPC has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : extblock_drw has 1 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : nldd_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : pldd_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : next_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : pext_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : nexthv_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : pexthv_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : graphgate_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : sinwg_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : sinwg_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : sinwg_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : mempad_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topvia1_drw has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_drw has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1 has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_pin has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483004K) : topmetal1_noqrc has 3 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483196K) : topmetal1_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483388K) : topmetal1_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483388K) : topmetal1_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483580K) : inldpwl_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483772K) : polyres_drw has 1 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (483772K) : polyres_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : vmim_drw has 39908 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : nbulaycut_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : antmetal1_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topvia2_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_drw has 2 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_filler has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_slit has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2 has 2 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_mask has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_nofill has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_noqrc has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_res has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_iprobe has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : topmetal2_diffprb has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : snsring_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : sensor_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : snsarms_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : snscmosvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : colwind_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : flm_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : hafniumox_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : memvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : thinfilmres_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : rfmem_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m2m3 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m2m4 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m2m5 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m2tm1 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m2tm2 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m3m4 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m3m5 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m3tm1 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m3tm2 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m4m5 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m4tm1 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m4tm2 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m5tm1 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m5tm2 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_tm1tm2 has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m1sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m2sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m3sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m4sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_m5sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_tm1sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : norcx_tm2sub has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : snsbotvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : snstopvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : deepvia_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : fgetch_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : ctrgat_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : fgimp_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : emwihv_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : lbe_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : alcustop_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : nometfiller_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : prboundary_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange0_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange0_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange0_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange1_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange1_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange1_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange2_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange2_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange2_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange3_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange3_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange3_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange4_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange4_pin has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : exchange4_text has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : isonwell_drw has 0 polygons
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : Total no. of polygons in the design is 56145
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : Starting base layers derivations
+2026-12-18 04:34:41 +0100: Memory Usage (493756K) : Starting general LVS derivations
+2026-12-18 04:34:41 +0100: Memory Usage (494940K) : Starting MOSFET DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting NMOS DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting PMOS DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting RF-MOSFET DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting RF-NMOS DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting RF-PMOS DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting BJT DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting NPN-BJT DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting PNP-BJT DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting DIODE DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting RESISTOR DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (495132K) : Starting CAP DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (501852K) : Starting CAP_CMOM DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (501852K) : Starting CAP_CMOMF DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (501852K) : Starting ESD DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502044K) : Starting Inductor DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502044K) : Starting Taps DERIVATIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502044K) : Starting SG13G2 LVS connectivity setup
+2026-12-18 04:34:41 +0100: Memory Usage (502044K) : Starting SG13G2 LVS connectivity setup (Inter-layer)
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting SG13G2 LVS connectivity setup (Global)
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting LVS MOSFET CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting LVS RF-MOSFET CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting LVS BJT CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting LVS DIODE CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting RESISTOR CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting LVS CAP CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting CAP_CMOM CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting CAP_CMOMF CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting ESD CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting Inductor CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting LVS Taps CONNECTIONS
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting SG13G2 LVS DEVICES EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting MOSFET EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Starting NMOS EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (502720K) : Extraction of NMOS-LV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of NMOS-HV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting PMOS EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of PMOS-LV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of PMOS-HV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting RF-MOSFET EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of RF-NMOS-LV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of RF-NMOS-HV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of RF-PMOS-LV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of RF-PMOS-HV transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting BJT EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting NPN-BJT EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of npn13G2 BJT transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of npn13G2L BJT transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extraction of npn13G2V BJT transistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting PNP-BJT EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting pnpMPA BJT
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting DIODE EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting dantenna diode
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting dpantenna diode
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting schottky_nbl1 diode
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting isolbox diode
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Starting RESISTOR EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting rsil resistor
+2026-12-18 04:34:41 +0100: Memory Usage (503164K) : Extracting rppd resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting rhigh resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_metal1 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_metal2 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_metal3 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_metal4 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_metal5 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_topmetal1 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting res_topmetal2 resistor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Starting CAP EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting cap_cmim device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting rfcmim device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting sg13_hv_svaricap varactor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting cap_cmomi device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting cap_cmomf device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting sg13_moscap_n capacitor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting sg13_moscap_p capacitor
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Starting ESD EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting diodevdd_2kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting diodevdd_4kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting diodevss_2kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting diodevss_4kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting idiodevdd_2kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting idiodevdd_4kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting idiodevss_2kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting idiodevss_4kv ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting nmoscl_2 ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting nmoscl_4 ESD device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Starting Inductor EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting Inductor2 device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Extracting Inductor3 device
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Starting Taps EXTRACTION
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : DISABLE_TAP_EXTRACTION is enabled: skipping ntap1/ptap1 device extraction.
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Starting SG13G2 LVS Options Preparations
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : SG13G2 LVS flow: extraction -> alignment -> option preparation -> comparison.
+2026-12-18 04:34:41 +0100: Memory Usage (504468K) : Starting SG13G2 LVS Alignment
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : Starting SG13G2 LVS Simplification
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [layout_netlist] simplify: ENABLED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [layout_netlist] make_top_level_pins: ENABLED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [layout_netlist] combine_devices: ENABLED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [layout_netlist] purge: SKIPPED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [schematic_netlist] simplify: ENABLED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [schematic_netlist] make_top_level_pins: ENABLED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [schematic_netlist] combine_devices: ENABLED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [schematic_netlist] purge: SKIPPED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-18 04:34:42 +0100: Memory Usage (505428K) : Starting SG13G2 LVS Comparison
+2026-12-18 04:34:42 +0100: Memory Usage (505620K) : ==========================================
+2026-12-18 04:34:42 +0100: Memory Usage (505620K) : INFO : Congratulations! Netlists match.
+2026-12-18 04:34:42 +0100: Memory Usage (505620K) : ==========================================
+2026-12-18 04:34:42 +0100: Memory Usage (505620K) : LVS Total Run time 1.167922 seconds
+18-Dec-2026 04:34:42 | INFO    | ==============================================================================
+18-Dec-2026 04:34:42 | INFO    | Important Summary
+18-Dec-2026 04:34:42 | INFO    | +------------------+--------------------------------------------------------------+
+18-Dec-2026 04:34:42 | INFO    | | Status           | PASS                                                         |
+18-Dec-2026 04:34:42 | INFO    | | Mode             | COMPARE                                                      |
+18-Dec-2026 04:34:42 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                      |
+18-Dec-2026 04:34:42 | INFO    | | Layout           | rx_lna_core_lvs.gds                                          |
+18-Dec-2026 04:34:42 | INFO    | | Top Cell         | rx_lna_core                                                  |
+18-Dec-2026 04:34:42 | INFO    | | Results Dir      | /foss/designs/analog/rx/layout/p38/out/lvs_rx_lna_core       |
+18-Dec-2026 04:34:42 | INFO    | | Warnings         | 0                                                            |
+18-Dec-2026 04:34:42 | INFO    | | Errors           | 5                                                            |
+18-Dec-2026 04:34:42 | INFO    | | Run Time (s)     | 3.149                                                        |
+18-Dec-2026 04:34:42 | INFO    | +------------------+--------------------------------------------------------------+
+18-Dec-2026 04:34:42 | ERROR   | Key errors:
+18-Dec-2026 04:34:42 | ERROR   |   - 2026-12-17 23:58:20 +0100: Memory Usage (504976K) : ERROR : Netlists don't match
+18-Dec-2026 04:34:42 | ERROR   |   - 2026-12-18 00:02:35 +0100: Memory Usage (503624K) : ERROR : Netlists don't match
+18-Dec-2026 04:34:42 | ERROR   |   - 2026-12-18 00:08:48 +0100: Memory Usage (505396K) : ERROR : Netlists don't match
+18-Dec-2026 04:34:42 | ERROR   |   - 2026-12-18 01:38:20 +0100: Memory Usage (504756K) : ERROR : Netlists don't match
+18-Dec-2026 04:34:42 | ERROR   |   - 2026-12-18 01:40:40 +0100: Memory Usage (505304K) : ERROR : Netlists don't match
+18-Dec-2026 04:34:42 | INFO    | ==============================================================================

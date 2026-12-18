@@ -53,7 +53,7 @@ def setup() -> None:
                 kv[k] = v
         if "a1" in kv:
             os.environ["CTSD_A1"] = kv["a1"]
-            append(f"Using measured CTSD_A1={kv['a1']} [SCH/MODEL]")
+            print(f"Using measured CTSD_A1={kv['a1']} [SCH/MODEL]", flush=True)
     os.environ["CTSD_CMP"] = "dff"
     BLD.build()
 
@@ -102,12 +102,12 @@ def run_corner(tag: str, mos: str, temp: float, vdd: float,
 control
   abort always
   options temp={temp:g} reltol=1e-3 rawfile="binary" strictsave=1
-  save v(bit) i(vsup)
+  save v(bit) i(vsup) v("xadc:x1p") v("xadc:x1n") v("xadc:x2p") v("xadc:x2n") v("xadc:x3p") v("xadc:x3n")
   analysis {aname}_tr tran stop={tstop:.6e} step={tstep:.6e} maxstep={tstep:.6e} icmode="uic"
 endc
 """
     )
-    append(f"  vacask {aname}…")
+    print(f"  vacask {aname}…", flush=True)
     B.run_vacask(aname, text)
     tr = B.raw(f"{aname}_tr")
     ys = G._sample_bits(tr, N, tper, vdd)
@@ -118,9 +118,10 @@ endc
     id_iq_ma = float("nan")
     try:
         key = "vsup:flow(br)"
-        if key not in tr:
-            for k in tr:
-                if "vsup" in k.lower() and "flow" in k.lower():
+        names = list(getattr(tr, "names", []) or [])
+        if key not in names:
+            for k in names:
+                if "vsup" in str(k).lower() and "flow" in str(k).lower():
                     key = k
                     break
         iv = np.asarray(tr[key], dtype=float).ravel()
@@ -132,12 +133,32 @@ endc
 
     s1 = s2 = s3 = float("nan")
     clip = False
+    names = list(getattr(tr, "names", []) or [])
+
+    def _swing(np_name: str, nn_name: str) -> float:
+        if np_name not in names or nn_name not in names:
+            return float("nan")
+        vp = np.asarray(tr[np_name], dtype=float).ravel()
+        vn = np.asarray(tr[nn_name], dtype=float).ravel()
+        n0 = len(vp) // 4
+        return float(np.max(np.abs(vp[n0:] - vn[n0:])))
+
+    s1 = _swing("xadc:x1p", "xadc:x1n")
+    s2 = _swing("xadc:x2p", "xadc:x2n")
+    s3 = _swing("xadc:x3p", "xadc:x3n")
+    if not math.isfinite(s1):
+        s1 = _swing("xadc.x1p", "xadc.x1n")
+        s2 = _swing("xadc.x2p", "xadc.x2n")
+        s3 = _swing("xadc.x3p", "xadc.x3n")
+    clip = any(math.isfinite(s) and s > CLIP_V for s in (s1, s2, s3))
     ok = (
         math.isfinite(m["sndr_db"])
         and m["sndr_db"] >= 60.0
         and 0.2 <= m["duty"] <= 0.8
         and tog >= 8
-        and (not math.isfinite(id_iq_ma) or id_iq_ma <= IQ_LIM_MA)
+        and math.isfinite(id_iq_ma)
+        and id_iq_ma <= IQ_LIM_MA
+        and math.isfinite(s1) and math.isfinite(s2) and math.isfinite(s3)
         and not clip
     )
     return dict(
@@ -159,9 +180,9 @@ def main() -> int:
     append("## Corners\n")
     append(
         "| Corner | mos | T | Vdd | SNDR | duty | tog | "
-        "I+Q mA | ≥60 / ≤4 mA | Tag |"
+        "I+Q mA | s1/s2/s3 V | ≥60 / ≤4 mA | Tag |"
     )
-    append("|---|---|---:|---:|---:|---:|---:|---:|---|---|")
+    append("|---|---|---:|---:|---:|---:|---:|---:|---|---|---|")
     rows = []
     all_ok = True
     for tag, mos, temp, vdd in CORNERS:
@@ -175,7 +196,7 @@ def main() -> int:
             )
             append(
                 f"| {tag} | {mos} | {temp} | {vdd} | FAIL {str(e)[-40:]} | "
-                f"— | — | — | MISS | SCH |"
+                f"— | — | — | — | MISS | SCH |"
             )
             rows.append(r)
             all_ok = False
@@ -185,7 +206,8 @@ def main() -> int:
         gate = "PASS" if r["ok"] else "MISS"
         append(
             f"| {tag} | {mos} | {temp} | {vdd} | {r['sndr_db']:.1f} | "
-            f"{r['duty']:.3f} | {r['toggles']} | {iq_s} | {gate} | SCH |"
+            f"{r['duty']:.3f} | {r['toggles']} | {iq_s} | "
+            f"{r['s1']:.3f}/{r['s2']:.3f}/{r['s3']:.3f} | {gate} | SCH |"
         )
         rows.append(r)
         all_ok = all_ok and r["ok"]
@@ -198,8 +220,8 @@ def main() -> int:
         f"{'PASS' if all_ok else 'MISS'} |\n"
     )
     append(
-        "Note: integrator swings not re-probed this run (bit+i(vsup) save); "
-        "tt/27 baseline swings were non-clipping at 86.4 dB [SCH].\n"
+        "Clip gate: integrator |xp-xn| peak ≤ 1.05 V. "
+        "I+Q = 2 × |mean i(vsup)| [HAND].\n"
     )
     print(f"wrote {OUT}", flush=True)
     return 0 if all_ok else 1

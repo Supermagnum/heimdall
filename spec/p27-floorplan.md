@@ -513,3 +513,8 @@ only ≈0.6 dB UHF Av — not used. Detail: `summary_p34d_nf_aa.txt`.
 budget 0.12–0.18). Inside RX **0.90** HAND row; no die re-total until
 mixer/TIA placed and LVS/PEX close. Detail:
 `analog/rx/layout/p38/out/summary_build_rx_lna.txt`.
+
+**P3.8l compact LNA join (2026-12-18) [GDS]:** joined `rx_lna` bbox
+**0.2288 mm²** (target ≈ 0.21; was 0.3450). Still inside the RX **0.90**
+HAND row. Die total stays **6.2367 mm²**, margin ≈ **7.7 %**. Post-layout
+RF is not closed. Detail: `analog/rx/layout/p38/out/summary_p38l.txt`.
