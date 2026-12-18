@@ -1,14 +1,10 @@
 # P3.8d LNA leaves + join
 
-| Leaf | Area mm2 | DRC | unique LVS | Tag |
-|---|---:|---|---|---|
-| rx_lna_bias | 0.0024 | PASS | FAIL (shorts) | GDS/TOOL |
-| rx_lna_core | 0.1175 | not run | not run | GDS |
-| rx_lna_att | 0.0345 | not run | not run | GDS |
-| rx_lna joined | 0.1735 | not run | not run | GDS |
-| budget | 0.12-0.18 | — | — | HAND |
-| join <=0.18 | PASS | — | — | GDS |
-
-Join: M2/M3 only; parent pin frame no second ring; bias north, att east.
-Bias LVS: 3-terminal R spice OK; layout net shorts still open.
-PEX / post-layout RF / die re-total: Found, not done.
+| Leaf | Area mm² | Tag |
+|---|---:|---|
+| rx_lna_bias | 0.0020 | GDS |
+| rx_lna_core | 0.1175 | GDS |
+| rx_lna_att | 0.0345 | GDS |
+| rx_lna joined | 0.1735 | GDS |
+| budget | 0.12–0.18 | HAND |
+| gate ≤0.18 | PASS | GDS |

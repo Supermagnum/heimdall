@@ -1,0 +1,14 @@
+# P3.8e — ideal CTSD tighter tol vs model
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+
+| Case | SNDR | notes | Tag |
+|---|---:|---|---|
+| MODEL NRZ dly1 | 106.0 dB | N=32768 | MODEL |
+| SCH ideal reltol=1e-3 (P3.8d) | 84.4 dB | cached | SCH |
+  vacask ideal_tol reltol=0.0001 abstol=1e-12…
+| SCH ideal reltol=1e-4 abstol=1e-12 | 86.8 dB | Δ=19.3 duty=0.500 |v1|_pk=0.093 | SCH |
+
+Toward model: YES (84.4 → 86.8; model 106.0)
+
+wrote /foss/designs/analog/rx/sch/out/summary_p38e_ideal_tol.txt

@@ -1,0 +1,8 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 17/12/2026 23:57
+
+.SUBCKT rx_lna_bias gate gnd iref vbias
+X$1 vbias vbias gnd gnd sg13_lv_nmos L=0.13u W=5u AS=1.7p AD=1.7p PS=10.68u
++ PD=10.68u rfmode=0
+X$2 iref vbias gnd rppd w=20u l=5u ps=0u b=0 m=1
+X$3 vbias gate gnd rhigh w=2.6u l=10u ps=0u b=0 m=1
+.ENDS rx_lna_bias

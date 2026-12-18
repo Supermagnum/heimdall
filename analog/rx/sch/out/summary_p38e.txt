@@ -1,0 +1,35 @@
+# P3.8e — INT1 OTA KA + LNA leaf LVS (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Do not edit decisions.md.
+
+## Part A — CT Σ-Δ INT1 OTA [SCH]
+
+| Case | Result | Tag |
+|---|---|---|
+| Ideal tighter reltol=1e-4 abstol=1e-12 N=32768 | running (>30 min) | SCH |
+| INT1 KA (non-inv OTA + crossed C) | PASS slope 6.42e4 / 7.20e4; CM 0.604±0.004 | SCH |
+| Root cause | MOS OTA inverting + crossed Cfb = +feedback (P3.8d stuck) | SCH |
+| Fix | minp←inn / minn←inp; CMFB Rsense 20k | SCH |
+| MOS bisect N=32768 | mos_int1 running | SCH |
+
+## Part B — LNA leaves [GDS/TOOL]
+
+| Leaf | Area mm² | DRC | unique LVS | Tag |
+|---|---:|---|---|---|
+| rx_lna_bias | 0.0020 | PASS | PASS (KLayout+netgen) | GDS/TOOL |
+| rx_lna_core | 0.1175 | PASS | FAIL (extract shorts gate\|rf_in, cascode $22) | GDS/TOOL |
+| rx_lna_att | 0.0345 | FAIL M1.b×16 V2.b×1 | FAIL | GDS/TOOL |
+| rx_lna joined | 0.1735 ≤0.18 | — | — | GDS |
+
+Bias: M2 no longer drops through source stub; p+ tap→gnd; M/R spice for KLayout;
+netgen M→X. Core: via-bridge fixed M1.b. Att: M1.b/V2.b remain.
+
+## Found, not done
+
+- Ideal tol + MOS bisect results (sims still running).
+- Core LVS shorts; att DRC/LVS; join LVS; PEX; post-layout RF; die re-total.
+
+## Next run
+
+P3.8f — core/att connectivity + DRC; join LVS/PEX/RF; finish bisect; die tally.

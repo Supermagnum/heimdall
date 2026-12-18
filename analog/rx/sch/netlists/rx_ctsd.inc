@@ -5,8 +5,8 @@ subckt rx_ctsd_ota (inp inn outp outn vdd vss)
   mref (nbias nbias vss vss) sg13_lv_nmos w=4u l=1.0u ng=1
   rbias (vdd nbias) resistor r=8k
   mtail (tail nbias vss vss) sg13_lv_nmos w=20u l=1.0u ng=8
-  minp (xip inp tail vss) sg13_lv_nmos w=60u l=1.0u ng=16
-  minn (xin inn tail vss) sg13_lv_nmos w=60u l=1.0u ng=16
+  minp (xip inn tail vss) sg13_lv_nmos w=60u l=1.0u ng=16
+  minn (xin inp tail vss) sg13_lv_nmos w=60u l=1.0u ng=16
   rnd1 (vdd vncas) resistor r=10k
   mnd1 (n1 n1 vss vss) sg13_lv_nmos w=4u l=1.0u ng=1
   mnd2 (vncas vncas n1 vss) sg13_lv_nmos w=4u l=1.0u ng=1
@@ -14,15 +14,15 @@ subckt rx_ctsd_ota (inp inn outp outn vdd vss)
   mcn_n (outn vncas xin vss) sg13_lv_nmos w=60u l=1.0u ng=16
   mlp (outp vcmfb vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
   mln (outn vcmfb vdd vdd) sg13_lv_pmos w=40u l=1.0u ng=4
-  rcm1 (outp vsense) resistor r=100k
-  rcm2 (outn vsense) resistor r=100k
-  mct (ctail nbias vss vss) sg13_lv_nmos w=8u l=1.0u ng=1
-  mep (nplus vsense ctail vss) sg13_lv_nmos w=8u l=1.0u ng=1
-  men (nminus vcm ctail vss) sg13_lv_nmos w=8u l=1.0u ng=1
-  mpd (nplus nplus vdd vdd) sg13_lv_pmos w=8u l=1.0u ng=1
-  mpm (nminus nplus vdd vdd) sg13_lv_pmos w=8u l=1.0u ng=1
+  rcm1 (outp vsense) resistor r=20k
+  rcm2 (outn vsense) resistor r=20k
+  mct (ctail nbias vss vss) sg13_lv_nmos w=8u l=1.0u ng=2
+  mep (nplus vsense ctail vss) sg13_lv_nmos w=8u l=1.0u ng=2
+  men (nminus vcm ctail vss) sg13_lv_nmos w=8u l=1.0u ng=2
+  mpd (nplus nplus vdd vdd) sg13_lv_pmos w=8u l=1.0u ng=2
+  mpm (nminus nplus vdd vdd) sg13_lv_pmos w=8u l=1.0u ng=2
   rcmfb (nminus vcmfb) resistor r=1k
-  ccmfb (vcmfb vss) capacitor c=0.5p
+  ccmfb (vcmfb vss) capacitor c=0.2p
 ends
 
 // rx_ctsd_cmp — PMOS preamp + sg13g2_dfrbp_1 (P3.7c)

@@ -1,0 +1,8 @@
+# P3.8b prove rx_lna_att [TOOL]
+
+- DRC non-density: ['M1.b', 'V2.b'] → **FAIL** [TOOL]
+- DRC density (waived at leaf): ['AFil.g', 'GFil.g', 'M1.j', 'M2.j', 'M3.j', 'M4.j', 'M5.j', 'TM1.c', 'TM2.c']
+- LVS layout: `rx_lna_att.gds`
+- KLayout LVS (lvsdb): **FAIL** (rx_lna_att.lvsdb: circuit=NoMatch net_mismatch=18) [TOOL]
+- netgen unique: **FAIL** [TOOL]
+- render: `rx_lna_att.png` / `rx_lna_att.svg` [TOOL]

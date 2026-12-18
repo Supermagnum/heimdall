@@ -49,6 +49,9 @@ def _for_netgen(txt: str) -> str:
         pad = ln[: len(ln) - len(s)]
         if s.startswith("R") and (" rhigh " in f" {s} " or " rppd " in f" {s} "):
             ln = pad + "X" + s[1:]
+        elif s.startswith("M") and " sg13_lv_" in f" {s} ":
+            # Extract emits M$… primitives; sch + netgen setup use X subckts
+            ln = pad + "X" + s[1:]
         elif s.startswith("C") and " rfcmim " in f" {s} ":
             # extract often uses rfcmim; netgen wants cap_rfcmim + X prefix
             ln = pad + "X" + s[1:].replace(" rfcmim ", " cap_rfcmim ")

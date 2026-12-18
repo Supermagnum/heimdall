@@ -133,6 +133,92 @@ class _RouteLeaf(LeafBase):
         boxes.sort(key=lambda b: b.bottom)
         return boxes[0], boxes[-1]
 
+    @staticmethod
+    def _m1_col_box(col, y0, y1, min_w=0.20):
+        """M1 stub with enforced min width (M1.b) [P3.8e]."""
+        cx = 0.5 * (col.left + col.right)
+        half = max(0.5 * min_w, 0.5 * (col.right - col.left))
+        return cx - half, y0, cx + half, y1
+
+    def _nmos_hooks(self, c, vs12, cid, t):
+        """Like LeafBase but S/D M1 stubs meet M1.b (≥0.20 µm) [P3.8e]."""
+        cols = self.m1_cols(cid, t)
+        dr, sr = self._route_mos_sd(c, cols, True)
+        at = self.activ_top(cid, t)
+        ab = self.activ_bottom(cid, t)
+        al = self.activ_left(cid, t)
+        ar = max(col.right for col in cols)
+        y_sstub = ab - 1.20
+        for col in sr:
+            x0, y0, x1, y1 = self._m1_col_box(col, y_sstub, col.bottom + 0.05)
+            self.box_m1(c, x0, y0, x1, y1)
+        x0, _, x1, _ = self._m1_col_box(sr[0], 0, 0)
+        x0b, _, x1b, _ = self._m1_col_box(sr[-1], 0, 0)
+        s_lo, s_hi = min(x0, x0b), max(x1, x1b)
+        self.box_m1(c, s_lo, y_sstub, s_hi, y_sstub + 0.40)
+        sx = 0.5 * (s_lo + s_hi)
+        sy = y_sstub + 0.20
+        self._via12(c, vs12, sx, sy)
+        # Bridge via pad to outer finger stubs (0.07 µm neck → M1.b) [P3.8e]
+        self.box_m1(c, s_lo - 0.05, sy - 0.35, s_hi + 0.05, sy + 0.35)
+        y_dstub = at + 1.20
+        for col in dr:
+            x0, y0, x1, y1 = self._m1_col_box(col, col.top - 0.05, y_dstub + 0.40)
+            self.box_m1(c, x0, y0, x1, y1)
+        x0, _, x1, _ = self._m1_col_box(dr[0], 0, 0)
+        x0b, _, x1b, _ = self._m1_col_box(dr[-1], 0, 0)
+        d_lo, d_hi = min(x0, x0b), max(x1, x1b)
+        self.box_m1(c, d_lo, y_dstub, d_hi, y_dstub + 0.40)
+        dx = 0.5 * (d_lo + d_hi)
+        dy = y_dstub + 0.20
+        self._via12(c, vs12, dx, dy)
+        self.box_m1(c, d_lo - 0.05, dy - 0.35, d_hi + 0.05, dy + 0.35)
+        return {
+            "sx": sx, "sy": sy,
+            "dx": dx, "dy": dy,
+            "al": al, "ar": ar, "at": at, "ab": ab,
+            "gates": self.poly_gates(cid, t),
+        }
+
+    def _pmos_hooks(self, c, vs12, cid, t):
+        """PMOS hooks with M1.b-safe stubs + via bridge [P3.8e]."""
+        cols = self.m1_cols(cid, t)
+        dr, sr = self._route_mos_sd(c, cols, True)
+        at = self.activ_top(cid, t)
+        ab = self.activ_bottom(cid, t)
+        al = self.activ_left(cid, t)
+        ar = max(col.right for col in cols)
+        y_sstub = at + 1.20
+        for col in sr:
+            x0, y0, x1, y1 = self._m1_col_box(col, col.top - 0.05, y_sstub + 0.40)
+            self.box_m1(c, x0, y0, x1, y1)
+        x0, _, x1, _ = self._m1_col_box(sr[0], 0, 0)
+        x0b, _, x1b, _ = self._m1_col_box(sr[-1], 0, 0)
+        s_lo, s_hi = min(x0, x0b), max(x1, x1b)
+        self.box_m1(c, s_lo, y_sstub, s_hi, y_sstub + 0.40)
+        sx = 0.5 * (s_lo + s_hi)
+        sy = y_sstub + 0.20
+        self._via12(c, vs12, sx, sy)
+        self.box_m1(c, s_lo - 0.05, sy - 0.35, s_hi + 0.05, sy + 0.35)
+        y_dstub = ab - 1.20
+        for col in dr:
+            x0, y0, x1, y1 = self._m1_col_box(col, y_dstub, col.bottom + 0.05)
+            self.box_m1(c, x0, y0, x1, y1)
+        x0, _, x1, _ = self._m1_col_box(dr[0], 0, 0)
+        x0b, _, x1b, _ = self._m1_col_box(dr[-1], 0, 0)
+        d_lo, d_hi = min(x0, x0b), max(x1, x1b)
+        self.box_m1(c, d_lo, y_dstub, d_hi, y_dstub + 0.40)
+        dx = 0.5 * (d_lo + d_hi)
+        dy = y_dstub + 0.20
+        self._via12(c, vs12, dx, dy)
+        self.box_m1(c, d_lo - 0.05, dy - 0.35, d_hi + 0.05, dy + 0.35)
+        return {
+            "sx": sx, "sy": sy,
+            "dx": dx, "dy": dy,
+            "al": al, "ar": ar, "at": at, "ab": ab,
+            "gates": self.poly_gates(cid, t),
+        }
+
     def _write(self, cell_name: str, c, area_note: str = "") -> tuple[str, float]:
         gds = os.path.join(OUT, f"{cell_name}.gds")
         self.ly.write(gds)
@@ -217,26 +303,35 @@ class BiasLeaf(_RouteLeaf):
         # diode drain+gate = vbias
         self._via12(c, vs12, h["dx"], h["dy"])
         m2_hv(h["dx"], h["dy"], gx, gy)
-        # rbias bot → vbias: go BELOW resistor then across (clear of top)
+        # rbias bot → vbias: stay EAST of the device — never drop M2 through
+        # the south source stub (that merged source↔drain on M2) [LVS]
         self._via12(c, vs12, xb, yb)
-        y_lo = q(min(yb, h["dy"]) - 3.0)
-        m2_hv(h["dx"], h["dy"], h["dx"], y_lo)
-        m2_hv(h["dx"], y_lo, xb, y_lo)
-        m2_hv(xb, y_lo, xb, yb)
+        x_east = q(max(h["dx"] + 4.0, min(xb, h["dx"]) + 4.0, bb_m.right + 2.0))
+        m2_hv(h["dx"], h["dy"], x_east, h["dy"])
+        m2_hv(x_east, h["dy"], x_east, yb)
+        m2_hv(x_east, yb, xb, yb)
         # rbias top → gate: go ABOVE resistor
         self._via12(c, vs12, xt, yt)
         y_gt = q(yt + 3.0)
         m2_hv(xt, yt, xt, y_gt)
-        # tie top → vbias (jog west at drain Y only)
+        # tie top → vbias (jog west at drain Y only; keep north of source)
         self._via12(c, vs12, xit, yit)
         x_jog = q(xit - 4.0)
         m2_hv(xit, yit, x_jog, yit)
         m2_hv(x_jog, yit, x_jog, h["dy"])
         m2_hv(x_jog, h["dy"], h["dx"], h["dy"])
 
+        # Local p+ tap south of source stub → merge bulk/$1 into gnd [LVS]
+        # Gap ≥ 2.5 µm from activ so tap M1 does not hit S/D stubs.
+        tap_x, tap_y = self._nmos_ptap_strip(c, bb_m, gap=2.8, w=0.8)
+        self.box_m1(c, min(h["sx"], tap_x) - 0.2, tap_y - 0.2,
+                    max(h["sx"], tap_x) + 0.2, tap_y + 0.2)
+        self.box_m1(c, h["sx"] - 0.2, min(h["sy"], tap_y) - 0.2,
+                    h["sx"] + 0.2, max(h["sy"], tap_y) + 0.2)
+
         bbs = [bb_m, bb_rb, bb_tie]
         core_l = min(b.left for b in bbs) - 4.0
-        core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 4.0)
+        core_b = min(y_g - 2.0, tap_y - 2.0, min(b.bottom for b in bbs) - 4.0)
         core_r = max(b.right for b in bbs) + 4.0
         core_t = max(b.top for b in bbs) + 6.0
         # No frame lip/ring: lip M1 shorted gnd↔vbias at face pins [LVS]
@@ -261,8 +356,8 @@ class BiasLeaf(_RouteLeaf):
         self.box_m1(c, xib - 0.2, yib - 0.2, xib + 0.2, cy + 0.2)
         self._via12(c, vs12, xib, cy)
         self.box_m2(c, pin_w - 0.25, cy - 0.25, xib + 0.25, cy + 0.25)
-        # gnd: reuse source Via12 from hooks; M2 only south to pin
-        # (extra via/M1 was landing on vbias) [LVS]
+        # gnd: source Via12 already from hooks (south stub); M2 south to pin.
+        # Path stays south of activ — clear of drain/vbias M2 to the north.
         self.box_m2(c, h["sx"] - 0.25, pin_s - 0.25, h["sx"] + 0.25, h["sy"] + 0.25)
 
         self.pin_m2(c, pin_w, cy, "iref")
@@ -279,12 +374,13 @@ class BiasLeaf(_RouteLeaf):
         return self._write("rx_lna_bias", c)
 
     def _spice_bias(self) -> str:
-        # KLayout LVS: poly R needs 3 nodes + w/l; long L avoids via shorts
+        # KLayout wants M/R primitives (X-subckt left schematic empty).
+        # netgen path maps M→X and R→X in _for_netgen [P3.8e].
         return (
-            "* rx_lna_bias — replica bias leaf P3.8d\n"
+            "* rx_lna_bias replica bias leaf P3.8e\n"
             ".subckt rx_lna_bias iref vbias gate gnd\n"
-            f"Xmref vbias vbias gnd gnd sg13_lv_nmos "
-            f"w={W_REF:g}u l={L_MOS:g}u ng={NG_REF} m=1\n"
+            f"Mmref vbias vbias gnd gnd sg13_lv_nmos "
+            f"w={W_REF:g}u l={L_MOS:g}u m=1\n"
             "Rrbias vbias gate gnd rhigh w=2.6u l=10.0u ps=0u b=0 m=1\n"
             "Rr_iref_tie iref vbias gnd rppd w=20.0u l=5.0u ps=0u b=0 m=1\n"
             ".ends\n"
@@ -497,10 +593,10 @@ class AttLeaf(_RouteLeaf):
             f"ps=0u b=0 m=1",
             f"Rrout_dc rf_out gnd gnd rhigh w=0.5u "
             f"l={rhigh_l(ROUT_DC):g}u ps=0u b=0 m=1",
-            "Xinv0n g0b g0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1",
-            "Xinv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1",
-            "Xinv1n g1b g1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1",
-            "Xinv1p g1b g1 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1",
+            "Minv0n g0b g0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1",
+            "Minv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1",
+            "Minv1n g1b g1 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1",
+            "Minv1p g1b g1 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1",
         ]
         for i, (gate, src, drain) in enumerate((
             ("g0b", "att_in", "mid00"), ("g1b", "mid00", "rf_out"),
@@ -509,7 +605,7 @@ class AttLeaf(_RouteLeaf):
             ("g0", "n24", "mid11"), ("g1", "mid11", "rf_out"),
         )):
             lines.append(
-                f"Xsw{i} {drain} {gate} {src} gnd sg13_lv_nmos "
+                f"Msw{i} {drain} {gate} {src} gnd sg13_lv_nmos "
                 f"w={W_SW:g}u l={L_MOS:g}u ng={NG_SW} m=1"
             )
         lines += [".ends", ""]
@@ -751,9 +847,9 @@ class CoreLeaf(_RouteLeaf):
         return "\n".join([
             "* rx_lna_core — cascode + Ls + MIMs + rload P3.8d",
             ".subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd",
-            f"Xms cas gate src gnd sg13_lv_nmos w={W_IN:g}u l={L_MOS:g}u "
+            f"Mms cas gate src gnd sg13_lv_nmos w={W_IN:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
-            f"Xmc drain vcas cas gnd sg13_lv_nmos w={W_CAS:g}u l={L_MOS:g}u "
+            f"Mmc drain vcas cas gnd sg13_lv_nmos w={W_CAS:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
             f"Rrload vr_ana2 drain gnd rppd w=2.0u l={rl:g}u ps=0u b=0 m=1",
             "Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4",

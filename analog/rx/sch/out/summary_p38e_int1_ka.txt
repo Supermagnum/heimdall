@@ -1,0 +1,17 @@
+# P3.8e — INT1 standalone KA (polarity / CMFB / CM)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+
+Vin_step=0.05 V R=4.8e+04 Ci=1.447e-11 expect_slope=7.2000e+04 V/s (non-inv OTA + crossed C)
+
+| Case | slope V/s | expect | CM mean | CM pkdev | pol | slope | CM | Tag |
+|---|---:|---:|---:|---:|---|---|---|---|
+OTA already non-inv (minp←inn) in build_ctsd.py [SCH]
+  vacask int1_nom…
+| nominal | 6.4199e+04 | 7.2000e+04 | 0.604 | 0.004 | PASS | PASS | PASS | SCH |
+
+## Gate
+
+| INT1 KA | PASS |
+
+wrote /foss/designs/analog/rx/sch/out/summary_p38e_int1_ka.txt

@@ -1,8 +1,8 @@
 # P3.8b prove rx_lna_bias [TOOL]
 
-- DRC non-density: ['M2.b'] → **FAIL** [TOOL]
+- DRC non-density: none → **PASS** [TOOL]
 - DRC density (waived at leaf): ['AFil.g', 'GFil.g', 'M1.j', 'M2.j', 'M3.j', 'M4.j', 'M5.j', 'TM1.c', 'TM2.c']
 - LVS layout: `rx_lna_bias.gds`
-- KLayout LVS (lvsdb): **FAIL** (rx_lna_bias.lvsdb: circuit=NoMatch net_mismatch=2) [TOOL]
-- netgen unique: **FAIL** [TOOL]
+- KLayout LVS (lvsdb): **PASS** (rx_lna_bias.lvsdb: circuit=Match net_mismatch=0) [TOOL]
+- netgen unique: **PASS** [TOOL]
 - render: `rx_lna_bias.png` / `rx_lna_bias.svg` [TOOL]

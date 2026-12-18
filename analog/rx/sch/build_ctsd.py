@@ -139,13 +139,15 @@ NG_IN = 4
 W_LOAD = "40u"
 NG_LOAD = 4
 W_CM = "8u"
+NG_CM = 2
 # Optional bias R: lower → more tail current (P3.7f INT1 noise lever)
 RBIAS_OTA = "20k"
 
 
 def _refresh_ota_size() -> None:
     """P3.7f: CTSD_NG_* / CTSD_RBIAS scale first-integrator OTA current/noise."""
-    global NG_TAIL, NG_IN, NG_LOAD, W_TAIL, W_IN, W_LOAD, W_CM, RBIAS_OTA, L_OTA
+    global NG_TAIL, NG_IN, NG_LOAD, NG_CM, W_TAIL, W_IN, W_LOAD, W_CM
+    global RBIAS_OTA, L_OTA
     L_OTA = os.environ.get("CTSD_LOTA", "1.0u")
     W_TAIL = os.environ.get("CTSD_WTAIL", "20u")
     W_IN = os.environ.get("CTSD_WIN", "40u")
@@ -154,6 +156,7 @@ def _refresh_ota_size() -> None:
     NG_TAIL = int(os.environ.get("CTSD_NG_TAIL", "2"))
     NG_IN = int(os.environ.get("CTSD_NG_IN", "4"))
     NG_LOAD = int(os.environ.get("CTSD_NG_LOAD", "4"))
+    NG_CM = int(os.environ.get("CTSD_NG_CM", "2"))
     RBIAS_OTA = os.environ.get("CTSD_RBIAS", "20k")
 
 
@@ -167,8 +170,10 @@ def _ota() -> str:
         "  mref (nbias nbias vss vss) sg13_lv_nmos w=4u l=1.0u ng=1",
         f"  rbias (vdd nbias) resistor r={RBIAS_OTA}",
         f"  mtail (tail nbias vss vss) sg13_lv_nmos w={W_TAIL} l={L_OTA} ng={NG_TAIL}",
-        f"  minp (xip inp tail vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
-        f"  minn (xin inn tail vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
+        # Gate swap: MOS OTA open-loop is inverting; crossed Cfb (out→inn) needs
+        # non-inverting OTA to match ideal VCVS + verified CIFB loop sign [P3.8e].
+        f"  minp (xip inn tail vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
+        f"  minn (xin inp tail vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
         "  rnd1 (vdd vncas) resistor r=10k",
         "  mnd1 (n1 n1 vss vss) sg13_lv_nmos w=4u l=1.0u ng=1",
         "  mnd2 (vncas vncas n1 vss) sg13_lv_nmos w=4u l=1.0u ng=1",
@@ -176,15 +181,16 @@ def _ota() -> str:
         f"  mcn_n (outn vncas xin vss) sg13_lv_nmos w={W_IN} l={L_OTA} ng={NG_IN}",
         f"  mlp (outp vcmfb vdd vdd) sg13_lv_pmos w={W_LOAD} l={L_OTA} ng={NG_LOAD}",
         f"  mln (outn vcmfb vdd vdd) sg13_lv_pmos w={W_LOAD} l={L_OTA} ng={NG_LOAD}",
-        "  rcm1 (outp vsense) resistor r=100k",
-        "  rcm2 (outn vsense) resistor r=100k",
-        f"  mct (ctail nbias vss vss) sg13_lv_nmos w={W_CM} l={L_OTA} ng=1",
-        f"  mep (nplus vsense ctail vss) sg13_lv_nmos w={W_CM} l={L_OTA} ng=1",
-        f"  men (nminus vcm ctail vss) sg13_lv_nmos w={W_CM} l={L_OTA} ng=1",
-        f"  mpd (nplus nplus vdd vdd) sg13_lv_pmos w={W_CM} l={L_OTA} ng=1",
-        f"  mpm (nminus nplus vdd vdd) sg13_lv_pmos w={W_CM} l={L_OTA} ng=1",
+        "  rcm1 (outp vsense) resistor r=20k",
+        "  rcm2 (outn vsense) resistor r=20k",
+        f"  mct (ctail nbias vss vss) sg13_lv_nmos w={W_CM} l={L_OTA} ng={NG_CM}",
+        # CMFB: vsense high → mep on → vcmfb up → weaken PMOS loads (restore CM)
+        f"  mep (nplus vsense ctail vss) sg13_lv_nmos w={W_CM} l={L_OTA} ng={NG_CM}",
+        f"  men (nminus vcm ctail vss) sg13_lv_nmos w={W_CM} l={L_OTA} ng={NG_CM}",
+        f"  mpd (nplus nplus vdd vdd) sg13_lv_pmos w={W_CM} l={L_OTA} ng={NG_CM}",
+        f"  mpm (nminus nplus vdd vdd) sg13_lv_pmos w={W_CM} l={L_OTA} ng={NG_CM}",
         "  rcmfb (nminus vcmfb) resistor r=1k",
-        "  ccmfb (vcmfb vss) capacitor c=0.5p",
+        "  ccmfb (vcmfb vss) capacitor c=0.2p",
         "ends",
         "",
     ]) + "\n"
