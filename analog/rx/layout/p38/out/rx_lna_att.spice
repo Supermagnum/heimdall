@@ -1,9 +1,9 @@
-* rx_lna_att — attenuator leaf P3.8d
+* rx_lna_att — tiled R+SW unit [P3.8h]
 .subckt rx_lna_att att_in rf_out g0 g1 vr_ana2 gnd
-Rrs6 att_in n6 gnd rppd w=1.0u l=3.154u ps=0u b=0 m=1
-Rrs12 att_in n12 gnd rppd w=1.0u l=10.385u ps=0u b=0 m=1
-Rrs24 att_in n24 gnd rppd w=1.0u l=46.154u ps=0u b=0 m=1
-Rrbleed att_in gnd gnd rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+Rrs6 att_in n6 gnd rppd w=3.17u l=10u ps=0u b=0 m=1
+Rrs12 att_in n12 gnd rppd w=1u l=10.385u ps=0u b=0 m=1
+Rrs24 att_in n24 gnd rppd w=1u l=46.154u ps=0u b=0 m=1
+Rrbleed att_in gnd gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
 Rrout_dc rf_out gnd gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
 Minv0n g0b g0 gnd gnd sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
 Minv0p g0b g0 vr_ana2 vr_ana2 sg13_lv_pmos w=1.0u l=0.13u ng=1 m=1

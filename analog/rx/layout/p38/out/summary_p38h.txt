@@ -1,0 +1,55 @@
+# P3.8h — LNA attenuator unit + tile; CT Σ-Δ collect (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. Do not edit decisions.md.
+decisions.md "2026-12-18 — LNA core clean; attenuator (P3.8g)" recorded by owner.
+
+## Part A — LNA attenuator
+
+| Cell | area mm2 | DRC non-density | KLayout LVS | netgen | Tag |
+|---|---:|---|---|---|---|
+| rx_lna_att_unit | 0.0034 | PASS | PASS | PASS | TOOL |
+| rx_lna_att (tiled) | 0.0526 | PASS | FAIL (net_mismatch=19) | FAIL | TOOL |
+| joined LNA | — | not run | not run | not run | — |
+
+### Resistor recognition (work item 1)
+- Extract vs sch: 3 rppd + 2 rhigh present (5/5). Shorts are interconnect, not missing R [TOOL].
+- Short rppd (l≈3.15 µm) Via12-on-pad merges ends → unit uses l≥10 µm with w for same R (rs6 w=3.17 l=10) [GDS].
+
+### Unit cell (work item 2 — proven)
+- One rppd + 2 series nmos; M2-only signals; Via12 on R pads; no p+ frame ring [GDS].
+- Lessons folded into AttLeaf helpers: `_m2_strip` L-bend (never filled diagonal bbox), gate/out Y separation, ptap gnd not through device columns [TOOL].
+
+### Tiled attenuator (work item 2 — open)
+- Flat tile of direct SW pair + 3×(R+2SW) + bleed/rout + invs; DRC PASS [TOOL].
+- LVS still mega-shorts port nets. Bisect (rx_lna_att_t2): att_in spine crossing ga horizontals; mid|rf_out on second tile [TOOL].
+- Area 0.0526 mm² (target ≈0.035–0.04); packing not closed while LVS open [GDS].
+
+### Join / PEX / RF / die (work item 3)
+- Blocked on att unique LVS.
+
+## Part B — CT Σ-Δ bisect (collect)
+
+| Step | SNDR dB | duty | tog | gate | Tag |
+|---|---:|---:|---:|---|---|
+| p38g_mos_int1 | 77.0 | 0.500 | 16467 | PASS | SCH |
+| p38g_mos_int2 | 76.4 | 0.500 | 16360 | PASS | SCH |
+| p38g_mos_int3 | 92.5 | 0.500 | 13473 | PASS | SCH |
+| p38g_mos_all | 86.4 | 0.500 | 13714 | PASS (≥60) | SCH |
+
+- All-real SNDR ≥ 60 dB: PASS (from P3.8g; no drop to fix) [SCH].
+
+## Failures
+- rx_lna_att unique LVS: port mega-short after tile; corridor crossings under debug [TOOL].
+
+## Decisions needed
+- Accept unit-cell R geometry (rs6 w=3.17/l=10 vs prior w=1/l=3.15) in sch/spec, or keep sch and force layout to match with far vias only.
+- Att area: allow >0.04 until LVS corridors are proven, then compact.
+
+## Found, not done
+- Att unique LVS (KLayout + netgen); area ≤0.04.
+- Join bias+core+att M2/M3 unique LVS; PEX; post-layout S11/NF/gain/IIP3 tt+ss/85°C both bands board match; die re-total.
+- Hierarchical tile (instantiate LVS-clean unit cells) vs flat route — next bisect.
+
+## Next run (P3.8i)
+1. Hierarchical tile: place proven `rx_lna_att_unit` instances; connect only at face pins with west-of-pin att spine and east rf spine (bisect lessons).
+2. Unique LVS att → join → PEX → RF → die re-total.
