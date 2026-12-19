@@ -1,0 +1,44 @@
+# P3.9b mixer pnoise
+
+vhf tt/27 onoise 2.5572e-15 gain 1.0464e+01 switch PSD 1.8430e-16 share 7.2 %
+
+| Instance | PSD | share |
+|---|---:|---:|
+| xm:xti:mlp:nsg13_lv_pmos | 9.9401e-16 | 38.9 % |
+| xm:xti:mln:nsg13_lv_pmos | 9.8507e-16 | 38.5 % |
+| xm:swi0:nsg13_lv_nmos | 1.0371e-16 | 4.1 % |
+| xm:riso_i | 8.5888e-17 | 3.4 % |
+| xm:xti:rcm1 | 6.3179e-17 | 2.5 % |
+| xm:xti:rcm2 | 4.0851e-17 | 1.6 % |
+| xm:xti:rfn | 3.8772e-17 | 1.5 % |
+| xm:ri2 | 3.0610e-17 | 1.2 % |
+| xm:xti:rfp | 2.8004e-17 | 1.1 % |
+| xm:swi2:nsg13_lv_nmos | 1.8422e-17 | 0.7 % |
+| xm:swi7:nsg13_lv_nmos | 1.8364e-17 | 0.7 % |
+| xm:xti:mpm:nsg13_lv_pmos | 1.6903e-17 | 0.7 % |
+| xm:swi1:nsg13_lv_nmos | 1.5413e-17 | 0.6 % |
+| xm:xti:mpd:nsg13_lv_pmos | 1.4242e-17 | 0.6 % |
+| xm:xti:men:nsg13_lv_nmos | 1.4043e-17 | 0.5 % |
+
+uhf tt/27 onoise 1.6765e-16 gain 9.1496e-07 switch PSD 2.8948e-23 share 0.0 %
+UHF conversion did not occur. A second deck drove 75 % high at the pins so the cell inverters would present 25 % at the switches. That deck gave gain 1.837e-05 and switch share 0.0 %. The UHF switch contribution is not measured.
+The mixer cell TIA is rx_tia_core, not the P3.9 rx_tia_aaf.
+
+| Instance | PSD | share |
+|---|---:|---:|
+| xm:xti:rfp | 3.1761e-17 | 18.9 % |
+| xm:xti:rfn | 3.1761e-17 | 18.9 % |
+| xm:xti:mlp:nsg13_lv_pmos | 2.7454e-17 | 16.4 % |
+| xm:xti:mln:nsg13_lv_pmos | 2.7454e-17 | 16.4 % |
+| xm:xti:minn:nsg13_lv_nmos | 2.4523e-17 | 14.6 % |
+| xm:xti:minp:nsg13_lv_nmos | 2.4523e-17 | 14.6 % |
+| xm:xti:rcm1 | 6.5766e-20 | 0.0 % |
+| xm:xti:rcm2 | 6.5765e-20 | 0.0 % |
+| xm:xti:mcn_p:nsg13_lv_nmos | 1.7598e-20 | 0.0 % |
+| xm:xti:mcn_n:nsg13_lv_nmos | 1.7598e-20 | 0.0 % |
+| xm:xti:mtail:nsg13_lv_nmos | 3.7117e-21 | 0.0 % |
+| xm:xti:mref:nsg13_lv_nmos | 6.5009e-22 | 0.0 % |
+| xm:xti:mct:nsg13_lv_nmos | 1.6731e-22 | 0.0 % |
+| xm:xti:rbias | 1.6136e-22 | 0.0 % |
+| xm:s2:nsg13_lv_nmos | 1.4476e-23 | 0.0 % |
+

@@ -3,6 +3,7 @@
 Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.8n WIP:** LNA join 0.3464 mm², DRC/LVS/flood PASS; rf_in 4.69 ohm; post-layout NF/S11 miss. TIA/AAF DRC/LVS PASS; post-layout Id misses schematic. RX does not fit 0.90 mm². See `analog/rx/layout/p38/out/summary_p38n.txt`.
 **P3.9 WIP:** baseband schematic re-plan. I+Q TIA/AAF MIM plate 0.1434 mm². AA pass. Chip NF miss. LNA board match on PEX; post-layout S11/NF miss. See `analog/rx/layout/p38/out/summary_p39.txt`.
+**P3.9b WIP:** AAF R is the largest TIA/AAF noise share. Chip NF recheck miss. Post-layout LNA gain loss is drain to att_in and the attenuator. See `analog/rx/layout/p38/out/summary_p39b.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -342,3 +343,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Gate poly in the R extract. rf_in to MIM 4.69 Ω; input-gate fingers 140.83 Ω; cascode-gate fingers 145.52 Ω [PEX-RC].
 - Board match on the PEX Zin, Q 35 / 40. tt/27 VHF Av 4.11, worst S11 −4.99, worst NF 5.14, IIP3 −7.2; UHF Av −3.22, worst S11 −9.76, worst NF 9.39, IIP3 −8.7 [PEX-RC]. S11 and NF miss.
 - LNA area stays 0.3464 mm². Die total stays 6.2367 mm². Detail: `summary_p39.txt`.
+
+### P3.9b — noise breakdown; LNA post-layout gain
+- TIA/AAF 100 kHz shares, tt/27: AAF R 39.3 %, input pair 27.0 %, NMOS load 21.5 %, Rf 11.9 % [SCH]. VHF mixer switches 7.2 %. UHF mixer pnoise did not convert.
+- Legal AAF 14230 ohm / 0.1500 mm² leaves chip NF tt/27 4.54 / 9.34. Netlist unchanged. Recheck chip NF tt/27 4.65 / 9.50, ss/85 6.50 / 11.49, miss [SCH+HAND]. AA, steps, current, and plate area still pass.
+- PEX drain hub to Cout plus 89.2 ohm; att_in to Cout minus 126.1 ohm; gate fingers 140.8 ohm [PEX-RC]. Stage probe: loss is drain to att_in and the attenuator.
+- Post-layout tt/27 VHF Av 4.61, worst S11 −5.13, worst NF 4.92; UHF Av −2.87, worst S11 −10.24, worst NF 9.13 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes.
+- RX sum 0.9463 mm². Die total 6.2899 mm², margin 7.0 % [HAND]. Detail: `summary_p39b.txt`.

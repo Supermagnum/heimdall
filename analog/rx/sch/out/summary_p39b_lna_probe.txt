@@ -1,0 +1,54 @@
+# P3.9b LNA stage probe, tt/27
+
+|V| is the AC magnitude referred to the RF source. The probe deck has the mixer load and does not add the 500 ohm S-parameter port used by the window Av deck. Schematic match is the P3.1d match. PEX match is the P3.9b match: VHF 68 nH / 15 pF / 330 nH / 0.30 pF, UHF 3.9 nH / 0.05 pF / 27 nH.
+
+## sch vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 8.71 |
+| gate | 7.29 |
+| source | -8.69 |
+| cascode | 14.02 |
+| drain | 18.06 |
+| att_in | 17.61 |
+| rf_out | 17.33 |
+
+## sch uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 0.32 |
+| gate | -1.00 |
+| source | -6.14 |
+| cascode | 5.90 |
+| drain | 9.75 |
+| att_in | 9.46 |
+| rf_out | 9.14 |
+
+## pex vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 8.45 |
+| gate | 6.68 |
+| gate_finger | 6.65 |
+| source | -14.42 |
+| cascode | 11.84 |
+| drain | 13.77 |
+| att_in | 9.73 |
+| rf_out | 7.49 |
+
+## pex uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 0.62 |
+| gate | -1.46 |
+| gate_finger | -1.49 |
+| source | -8.49 |
+| cascode | 5.55 |
+| drain | 7.22 |
+| att_in | 2.14 |
+| rf_out | -0.32 |
+

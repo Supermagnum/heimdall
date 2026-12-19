@@ -1,0 +1,163 @@
+# P3.9b noise breakdown
+
+Netlist rx_tia_aaf.inc, PGA00. TIA frequency 100 kHz.
+LNA frequency is the window centre. Match is the P3.9 schematic match.
+
+## TIA/AAF tt/27 at 100 kHz
+
+onoise 2.535495e-15 [SCH]
+
+| Instance | PSD | share | group |
+|---|---:|---:|---|
+| xt:xtia:mp_p:nsg13_lv_pmos | 3.4250e-16 | 13.5 % | TIA input pair |
+| xt:xtia:mp_n:nsg13_lv_pmos | 3.4250e-16 | 13.5 % | TIA input pair |
+| xt:xtia:mn_l1:nsg13_lv_nmos | 2.7295e-16 | 10.8 % | TIA NMOS load |
+| xt:xtia:mn_l2:nsg13_lv_nmos | 2.7295e-16 | 10.8 % | TIA NMOS load |
+| xt:xaaf:rs2p | 2.5031e-16 | 9.9 % | AAF R |
+| xt:xaaf:rs2n | 2.5031e-16 | 9.9 % | AAF R |
+| xt:xaaf:rs1p | 2.4784e-16 | 9.8 % | AAF R |
+| xt:xaaf:rs1n | 2.4784e-16 | 9.8 % | AAF R |
+| xt:xtia:r0p | 1.5138e-16 | 6.0 % | Rf |
+| xt:xtia:r0n | 1.5138e-16 | 6.0 % | Rf |
+| xt:xtia:mp2_n:nsg13_lv_pmos | 7.8024e-19 | 0.0 % | other |
+| xt:xtia:mp2_p:nsg13_lv_pmos | 7.8024e-19 | 0.0 % | other |
+
+| Group | PSD | share |
+|---|---:|---:|
+| AAF R | 9.9630e-16 | 39.3 % |
+| TIA input pair | 6.8501e-16 | 27.0 % |
+| TIA NMOS load | 5.4590e-16 | 21.5 % |
+| Rf | 3.0277e-16 | 11.9 % |
+| other | 5.5213e-18 | 0.2 % |
+
+## LNA tt/27 vhf at 152.5 MHz
+
+onoise 5.145751e-17 [SCH]
+
+| Instance | PSD | share | group |
+|---|---:|---:|---|
+| rser | 3.6737e-17 | 71.4 % | match R |
+| xlna:rbias | 4.0376e-18 | 7.8 % | other |
+| xlna:ms:nsg13_lv_nmos | 3.8376e-18 | 7.5 % | LNA core FET |
+| r2 | 3.3711e-18 | 6.6 % | match R |
+| xlna:rload | 1.0649e-18 | 2.1 % | LNA Rload |
+| r1 | 9.4541e-19 | 1.8 % | match R |
+| rtia | 5.8021e-19 | 1.1 % | other |
+| xlna:mref:nsg13_lv_nmos | 4.2080e-19 | 0.8 % | other |
+| rmix | 1.4638e-19 | 0.3 % | other |
+| xlna:inv1p:nsg13_lv_pmos | 6.3532e-20 | 0.1 % | other |
+| xlna:p00b:nsg13_lv_nmos | 6.1314e-20 | 0.1 % | other |
+| xlna:p00a:nsg13_lv_nmos | 5.9280e-20 | 0.1 % | other |
+
+| Group | PSD | share |
+|---|---:|---:|
+| match R | 4.1054e-17 | 79.8 % |
+| other | 5.4665e-18 | 10.6 % |
+| LNA core FET | 3.8721e-18 | 7.5 % |
+| LNA Rload | 1.0649e-18 | 2.1 % |
+
+## LNA tt/27 uhf at 440.0 MHz
+
+onoise 1.129623e-17 [SCH]
+
+| Instance | PSD | share | group |
+|---|---:|---:|---|
+| rser | 7.2134e-18 | 63.9 % | match R |
+| xlna:ms:nsg13_lv_nmos | 1.5630e-18 | 13.8 % | LNA core FET |
+| xlna:rload | 9.1513e-19 | 8.1 % | LNA Rload |
+| rtia | 4.8420e-19 | 4.3 % | other |
+| xlna:inv1p:nsg13_lv_pmos | 1.8717e-19 | 1.7 % | other |
+| xlna:rbias | 1.8206e-19 | 1.6 % | other |
+| r2 | 1.6023e-19 | 1.4 % | match R |
+| r1 | 1.4957e-19 | 1.3 % | match R |
+| rmix | 1.3030e-19 | 1.2 % | other |
+| xlna:inv0p:nsg13_lv_pmos | 8.5213e-20 | 0.8 % | other |
+| xlna:p00b:nsg13_lv_nmos | 5.6438e-20 | 0.5 % | other |
+| xlna:p00a:nsg13_lv_nmos | 5.2102e-20 | 0.5 % | other |
+
+| Group | PSD | share |
+|---|---:|---:|
+| match R | 7.5232e-18 | 66.6 % |
+| LNA core FET | 1.5849e-18 | 14.0 % |
+| other | 1.2730e-18 | 11.3 % |
+| LNA Rload | 9.1513e-19 | 8.1 % |
+
+## TIA/AAF ss/85 at 100 kHz
+
+onoise 2.967432e-15 [SCH]
+
+| Instance | PSD | share | group |
+|---|---:|---:|---|
+| xt:xtia:mp_p:nsg13_lv_pmos | 4.1822e-16 | 14.1 % | TIA input pair |
+| xt:xtia:mp_n:nsg13_lv_pmos | 4.1822e-16 | 14.1 % | TIA input pair |
+| xt:xaaf:rs2p | 2.9867e-16 | 10.1 % | AAF R |
+| xt:xaaf:rs2n | 2.9867e-16 | 10.1 % | AAF R |
+| xt:xaaf:rs1p | 2.9572e-16 | 10.0 % | AAF R |
+| xt:xaaf:rs1n | 2.9572e-16 | 10.0 % | AAF R |
+| xt:xtia:mn_l1:nsg13_lv_nmos | 2.8503e-16 | 9.6 % | TIA NMOS load |
+| xt:xtia:mn_l2:nsg13_lv_nmos | 2.8503e-16 | 9.6 % | TIA NMOS load |
+| xt:xtia:r0p | 1.8020e-16 | 6.1 % | Rf |
+| xt:xtia:r0n | 1.8020e-16 | 6.1 % | Rf |
+| xt:xtia:mnc_p:nsg13_lv_nmos | 1.9764e-18 | 0.1 % | other |
+| xt:xtia:mnc_n:nsg13_lv_nmos | 1.9764e-18 | 0.1 % | other |
+
+| Group | PSD | share |
+|---|---:|---:|
+| AAF R | 1.1888e-15 | 40.1 % |
+| TIA input pair | 8.3644e-16 | 28.2 % |
+| TIA NMOS load | 5.7006e-16 | 19.2 % |
+| Rf | 3.6039e-16 | 12.1 % |
+| other | 1.1755e-17 | 0.4 % |
+
+## LNA ss/85 vhf at 152.5 MHz
+
+onoise 3.680228e-17 [SCH]
+
+| Instance | PSD | share | group |
+|---|---:|---:|---|
+| rser | 2.5127e-17 | 68.3 % | match R |
+| xlna:ms:nsg13_lv_nmos | 3.5265e-18 | 9.6 % | LNA core FET |
+| xlna:rbias | 2.7115e-18 | 7.4 % | other |
+| r2 | 2.3057e-18 | 6.3 % | match R |
+| xlna:rload | 9.8131e-19 | 2.7 % | LNA Rload |
+| r1 | 6.4662e-19 | 1.8 % | match R |
+| rtia | 5.8398e-19 | 1.6 % | other |
+| xlna:mref:nsg13_lv_nmos | 3.2070e-19 | 0.9 % | other |
+| rmix | 1.4734e-19 | 0.4 % | other |
+| xlna:p00b:nsg13_lv_nmos | 1.0927e-19 | 0.3 % | other |
+| xlna:p00a:nsg13_lv_nmos | 1.0614e-19 | 0.3 % | other |
+| xlna:mc:nsg13_lv_nmos | 7.2397e-20 | 0.2 % | LNA core FET |
+
+| Group | PSD | share |
+|---|---:|---:|
+| match R | 2.8079e-17 | 76.3 % |
+| other | 4.1428e-18 | 11.3 % |
+| LNA core FET | 3.5989e-18 | 9.8 % |
+| LNA Rload | 9.8131e-19 | 2.7 % |
+
+## LNA ss/85 uhf at 440.0 MHz
+
+onoise 1.023966e-17 [SCH]
+
+| Instance | PSD | share | group |
+|---|---:|---:|---|
+| rser | 5.9577e-18 | 58.2 % | match R |
+| xlna:ms:nsg13_lv_nmos | 1.6963e-18 | 16.6 % | LNA core FET |
+| xlna:rload | 9.2872e-19 | 9.1 % | LNA Rload |
+| rtia | 5.3192e-19 | 5.2 % | other |
+| xlna:inv1p:nsg13_lv_pmos | 1.6942e-19 | 1.7 % | other |
+| xlna:rbias | 1.4764e-19 | 1.4 % | other |
+| rmix | 1.4314e-19 | 1.4 % | other |
+| r2 | 1.3234e-19 | 1.3 % | match R |
+| r1 | 1.2353e-19 | 1.2 % | match R |
+| xlna:p00b:nsg13_lv_nmos | 1.0020e-19 | 1.0 % | other |
+| xlna:p00a:nsg13_lv_nmos | 9.4503e-20 | 0.9 % | other |
+| xlna:inv0p:nsg13_lv_pmos | 7.7678e-20 | 0.8 % | other |
+
+| Group | PSD | share |
+|---|---:|---:|
+| match R | 6.2136e-18 | 60.7 % |
+| LNA core FET | 1.7416e-18 | 17.0 % |
+| other | 1.3557e-18 | 13.2 % |
+| LNA Rload | 9.2872e-19 | 9.1 % |
+

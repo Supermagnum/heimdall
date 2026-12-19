@@ -1,0 +1,158 @@
+# P3.9b — noise breakdown and LNA post-layout gain (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-19 — Baseband re-plan; LNA post-layout gain (P3.9)" is not a heading in decisions.md.
+P3.9 is committed as ceadc5e.
+
+## Part A — chip NF noise breakdown
+
+TIA/AAF noise is at 100 kHz, PGA00, max gain. LNA noise is at the window centre, because the LNA does not operate at 100 kHz. The mixer cell is the schematic mixer with its internal rx_tia_core, not the P3.9 TIA/AAF.
+
+### TIA/AAF at 100 kHz [SCH]
+
+| Group | tt/27 share | ss/85 share |
+|---|---:|---:|
+| AAF R | 39.3 % | 40.1 % |
+| TIA input pair | 27.0 % | 28.2 % |
+| TIA NMOS load | 21.5 % | 19.2 % |
+| Rf | 11.9 % | 12.1 % |
+| other | 0.2 % | 0.4 % |
+
+tt/27 onoise 2.535495e-15. ss/85 onoise 2.967432e-15. Detail: `analog/rx/sch/out/summary_p39b_noise.txt`.
+
+### LNA at the window centre [SCH]
+
+| Group | tt/27 VHF | tt/27 UHF | ss/85 VHF | ss/85 UHF |
+|---|---:|---:|---:|---:|
+| match R | 79.8 % | 66.6 % | 76.3 % | 60.7 % |
+| LNA core FET | 7.5 % | 14.0 % | 9.8 % | 17.0 % |
+| LNA Rload | 2.1 % | 8.1 % | 2.7 % | 9.1 % |
+| other | 10.6 % | 11.3 % | 11.3 % | 13.2 % |
+
+### Mixer switches [SCH]
+
+VHF tt/27 pnoise converted. Gain 10.464. Switch share 7.2 % of mixer output noise. The largest terms are the internal TIA PMOS loads, 38.9 % and 38.5 %.
+
+UHF tt/27 pnoise did not convert. Gain 9.15e-07 with 25 % pin drive, and 1.84e-05 with 75 % pin drive. Switch share is not measured. Detail: `analog/rx/sch/out/summary_p39b_mix_noise.txt`.
+
+### Fix trials
+
+The dominant listed baseband term is AAF R. The area spare under 0.15 mm^2 holds AAF 14230 ohm / 11.1843 pF, fc still 1.00 MHz. That trial stays inside the current cap and does not close chip NF. Raising TIA current does not lower NF_tia. The netlist is unchanged: Rf 10 kOhm, Cf 19.89 pF, AAF 16 kOhm / 9.947 pF, rref 1.875 kOhm.
+
+| Trial | MIM mm^2 | Id tt / ff mA | NF_tia tt dB | chip NF tt VHF / UHF | Tag |
+|---|---:|---:|---:|---:|---|
+| P3.9 netlist | 0.1434 | 1.814 / 2.803 | 9.23 | 4.65 / 9.50 | SCH+HAND |
+| AAF 14230 ohm | 0.1500 | 1.814 / 2.803 | 9.04 | 4.54 / 9.34 | SCH+HAND |
+| rref 1.60k | 0.1434 | 1.911 / 2.934 | 9.24 | 4.65 / 9.51 | SCH+HAND |
+| rref 1.40k | 0.1434 | 1.999 / 3.053 | 9.25 | 4.66 / 9.52 | SCH+HAND |
+
+rref 1.40k exceeds 3 mA at ff/27. Detail: `analog/rx/sch/out/summary_p39b_bb_trials.txt`.
+
+### Recheck of the unchanged netlist
+
+Schematic LNA centre numbers from this recheck differ from the P3.9 summary. P3.9 listed tt/27 Av 15.16 / 7.17 and chip NF 4.16 / 9.73. This recheck measures Av 14.27 / 7.40 and chip NF 4.65 / 9.50. NF_tia is unchanged at 9.23 dB.
+
+| Gate | Result | Tag |
+|---|---|---|
+| AA at every PGA | PASS. Worst total 48.7 / 110.5 dB | SCH+MODEL |
+| Baseband steps | 0 / -6.01 / -12.03 / -24.11 dB | SCH |
+| TIA+AAF current | tt 1.814, ss 1.119, ff 2.803 mA | SCH |
+| I+Q MIM plate | 0.1434 mm^2 | HAND |
+| Chip NF <= 4 dB | MISS. tt 4.65 / 9.50; ss 6.50 / 11.49 | SCH+HAND |
+| R1 headroom | VHF 509.6 mV, 5.9 dB; UHF 517.4 mV, 5.7 dB | HAND+SCH |
+
+Detail: `analog/rx/sch/out/summary_p39b_bb.txt`.
+
+## Part B — LNA post-layout gain
+
+Joined rx_lna stays 0.3464 mm^2 [GDS]. Core is 0.1773 mm^2. DRC non-density PASS. KLayout LVS unique PASS. netgen unique PASS. Cont..TM2 flood ISOLATED [TOOL]. The hierarchical attenuator was kept.
+
+The drain terminal of rload has a via grid, and the drain M3 is 2.5 um wide. Source-side gate contacts were not drawn: the source stubs leave no legal Metal1 window, and a poly return did not lower the extracted finger resistance. A wide att_in join is in the GDS. The Cout-minus path is still 126 ohm.
+
+### Resistance extract [PEX-RC]
+
+Magic reports 23 of 32 nets. The nine nets not extracted are eight resistor-body nets and one floating M2 net. Meshing those resistor bodies while keeping the resistor devices would double-count. The written att_in mesh is one component.
+
+| Path | Resistance |
+|---|---:|
+| rf_in pin to MIM | 4.688 ohm |
+| input-gate net to farthest finger | 140.825 ohm |
+| vcas pin to cascode-gate finger | 145.517 ohm |
+| drain hub n4 to rload terminal | 22.651 ohm |
+| drain hub n4 to Cout plus | 89.177 ohm |
+| att_in net to Cout minus | 126.115 ohm |
+
+Magic still logs att_in maxres 1073741.82 ohm. That value is not the written spice path.
+
+### Stage probe, tt/27 [SCH / PEX-RC]
+
+| Node | sch VHF | PEX VHF | sch UHF | PEX UHF |
+|---|---:|---:|---:|---:|
+| rf_in | 8.71 | 8.45 | 0.32 | 0.62 |
+| gate | 7.29 | 6.68 | -1.00 | -1.46 |
+| gate finger | — | 6.65 | — | -1.49 |
+| source | -8.69 | -14.42 | -6.14 | -8.49 |
+| cascode | 14.02 | 11.84 | 5.90 | 5.55 |
+| drain | 18.06 | 13.77 | 9.75 | 7.22 |
+| att_in | 17.61 | 9.73 | 9.46 | 2.14 |
+| rf_out | 17.33 | 7.49 | 9.14 | -0.32 |
+
+The stage that loses the gain is the path from the cascode drain through Cout to att_in, then the attenuator. VHF PEX drain to att_in is -4.04 dB, against -0.45 dB on the schematic. att_in to rf_out is -2.23 dB, against -0.28 dB. Gate finger AC equals the gate node. Probe |V| is not the window Av: the window deck adds a 500 ohm port. Detail: `analog/rx/sch/out/summary_p39b_lna_probe.txt`.
+
+### Post-layout windows after board-match re-tune [PEX-RC]
+
+Match: VHF L1 68 nH, C1 15 pF, L2 330 nH, C2 0.30 pF. UHF L1 3.9 nH, C1 0.05 pF, L2 27 nH, C2 omitted. Q 35 / 40.
+
+Schematic window centre, same 500 ohm port [SCH]: tt/27 Av 14.27 / 7.40, NF 1.52 / 2.18; ss/85 Av 12.01 / 5.86, NF 1.74 / 2.63. P3.1d recorded tt/27 Av 15.20 / 7.08.
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 3.192 | 4.61 | -5.13 | 4.92 | -8.4 |
+| tt/27 | UHF | 3.192 | -2.87 | -10.24 | 9.13 | -7.7 |
+| ss/85 | VHF | 2.895 | 1.26 | -4.66 | 6.74 | -8.3 |
+| ss/85 | UHF | 2.895 | -5.35 | -8.16 | 11.17 | -9.8 |
+
+IIP3 passes >= -20 dBm. Gain and NF are not within 1 dB of the schematic window numbers. S11 <= -10 dB holds only for the UHF tt/27 window. NF <= 2.5 dB misses at every listed corner. Detail: `analog/rx/sch/out/summary_p39b_lna_pex.txt`.
+
+## Die re-total
+
+| Block | Area mm^2 | Tag |
+|---|---:|---|
+| rx_lna | 0.3464 | GDS |
+| rx_mixer_vhf | 0.2295 | GDS |
+| rx_mixer_uhf | 0.1110 | GDS |
+| TIA/AAF MIM plate I+Q | 0.1434 | HAND |
+| CT Sigma-Delta MIM plate I+Q | 0.1160 | HAND |
+| RX sum | 0.9463 | GDS+HAND |
+
+The LNA and mixer bboxes are the laid cells. The re-plan plates are not laid, so their ring area is not measured. The old rx_tia_aaf_iq GDS is 22.1314 mm^2 and is the previous capacitor set.
+
+Replacing the 0.90 mm^2 RX row with 0.9463 mm^2 gives block sum 5.46947 mm^2, routing 0.8204 mm^2, die total 6.2899 mm^2. Margin against 6.76 mm^2 is 7.0 % [HAND]. The RX row itself is over 0.90 mm^2.
+
+## Failures
+
+- Chip NF misses 4 dB at max gain, both bands, tt/27 and ss/85.
+- The legal AAF and current trials do not close that gate.
+- UHF mixer pnoise did not convert, so the UHF switch share is not measured.
+- Post-layout gain and NF are not within 1 dB of the schematic.
+- Input-gate and cascode-gate finger resistance stay 140.8 ohm and 145.5 ohm.
+- Cout plus is 89.2 ohm from the drain hub. att_in to Cout minus is 126.1 ohm.
+- Joined LNA area is still 0.3464 mm^2.
+
+## Decisions needed
+
+- Chip NF <= 4 dB is still missed after the legal baseband trials. A topology or gate change is an owner choice.
+- Post-layout LNA gain is 4.61 dB VHF and -2.87 dB UHF at tt/27. The loss is after the cascode drain.
+- The RX sum with the re-plan plates is 0.9463 mm^2, over the 0.90 mm^2 row.
+
+## Found, not done
+
+- Magic 32/32 was not forced. The skipped nets are resistor bodies and one floating M2.
+- Gate double-ended contacts and attenuator compaction were not closed.
+- TIA/AAF layout was not redrawn for the P3.9 capacitors.
+- CT Sigma-Delta is not laid out.
+- decisions.md has no 2026-12-19 heading. This run did not add one.
+
+## Next run
+
+Owner decision on the chip NF miss, the post-layout LNA gain, and the RX area. The next layout step is the drain-to-Cout and Cout-to-att_in path, then the gate fingers.

@@ -1048,6 +1048,10 @@ class CoreLeaf(_RouteLeaf):
         # brings the gate hook under 2 ohm [P3.8n].
         self._gate_comb(c, h_ms["gates"], h_ms["at"], gx_ms)
         self._gate_comb(c, h_mc["gates"], h_mc["at"], gx_mc)
+        # Source-side finger contacts are not drawn. The source stubs and
+        # the source strap leave no Metal1 window that clears M1.b, and a
+        # poly return to an off-array contact does not lower the extracted
+        # finger resistance. The drain-side comb stays the gate contact.
 
         # Cascode "cas": thin _route with S/D X reserved (filled bbox and
         # east/west M2 jogs both made $22 or gnd shorts) [P3.8f].
@@ -1119,6 +1123,19 @@ class CoreLeaf(_RouteLeaf):
         drain_ty = q(0.5 * (h_mc["dy"] + yd))
         self._route(
             c, vs23, h_mc["dx"], h_mc["dy"], xd, yd, "drain", ty=drain_ty)
+        # rload drain terminal is 0.30 um of M1 and one via, 31.5 ohm [P3.9].
+        # A via grid south of the terminal stays west of the M4 strap at X 96.9.
+        self.box_m1(c, rl_b.left + 0.2, rl_b.bottom - 3.0,
+                    rl_b.right - 0.2, rl_b.top)
+        yv = q(rl_b.bottom - 2.6)
+        while yv <= rl_b.bottom - 0.35:
+            xv = q(rl_b.left + 1.3)
+            while xv <= rl_b.right - 1.3:
+                self._via12(c, vs12, xv, yv)
+                xv = q(xv + 0.95)
+            yv = q(yv + 0.95)
+        self.box_m2(c, rl_b.left + 0.3, rl_b.bottom - 2.9,
+                    rl_b.right - 0.3, rl_b.bottom + 0.15)
         xt, yt = rc(rl_t)
         self._via12(c, vs12, xt, yt)
         # rppd terminal M1 is 0.3 um tall, so one via is ~9 ohm. Extend the
@@ -1450,6 +1467,9 @@ class CoreLeaf(_RouteLeaf):
         # free of other M2. vr feed M3 sits above the rload terminal.
         self.box_m2(c, 54.50, 92.39, 65.71, 371.98)
         self.box_m3(c, 65.21, 90.40, 88.25, 94.90)
+        # Drain to Cout plus is a 0.50 um M3. Cout minus reaches att_in on a
+        # 0.50 um M2 drop, a 0.50 um south M3, and a 0.50 um pin riser.
+        self.box_m3(c, 87.70, 93.40, 138.30, 95.90)
         self._finish_gate_combs()
 
         gds, area = self._write("rx_lna_core", c)
@@ -1618,7 +1638,15 @@ class JoinLeaf(_RouteLeaf):
         # Internal joins. Face pins only. M3 where a straight M2 would cross.
         p_att_c = at(pins_c, dx_c, dy_c, "att_in")
         p_att_a = at(pins_a, dx_a, dy_a, "att_in")
-        self._m2_seg(c, p_att_c[0], p_att_c[1], p_att_a[0], p_att_a[1])
+        # Wide att_in join. The 0.50 um stub was 126 ohm to the Cout plate.
+        h_att = 1.0
+        self.box_m2(
+            c,
+            min(p_att_c[0], p_att_a[0]) - h_att,
+            p_att_c[1] - h_att,
+            max(p_att_c[0], p_att_a[0]) + h_att,
+            p_att_c[1] + h_att,
+        )
 
         # gate on M2 above the core. vr/iref rise on M3 and may cross it.
         p_g_b = at(pins_b, dx_b, dy_b, "gate")
@@ -1858,8 +1886,26 @@ def main() -> int:
     core = CoreLeaf()
     gds_c, a_c = core.build()
     print("=== rx_lna_att ===", flush=True)
-    a = AttLeaf()
-    gds_a, a_a = a.build()
+    # The signed-off attenuator is the hierarchical tile. AttLeaf rebuilds
+    # the older flat cell and breaks join LVS.
+    att_spice = os.path.join(OUT, "rx_lna_att.spice")
+    att_gds = os.path.join(OUT, "rx_lna_att.gds")
+    hier = os.path.isfile(att_spice) and "hierarchical" in open(att_spice).read()
+    if hier:
+        if not os.path.isfile(att_gds):
+            gz = att_gds + ".gz"
+            if not os.path.isfile(gz):
+                raise RuntimeError("hierarchical rx_lna_att GDS missing")
+            with gzip.open(gz, "rb") as fh, open(att_gds, "wb") as out:
+                out.write(fh.read())
+        ly_a = pya.Layout()
+        ly_a.read(att_gds)
+        bb_a = ly_a.cell("rx_lna_att").bbox().to_dtype(ly_a.dbu)
+        a_a = bb_a.width() * bb_a.height() * 1e-6
+        print(f"keep hierarchical rx_lna_att area={a_a:.4f} mm2", flush=True)
+    else:
+        a = AttLeaf()
+        gds_a, a_a = a.build()
     areas = {"bias": a_b, "core": a_c, "att": a_a}
     print("=== rx_lna join ===", flush=True)
     j = JoinLeaf()

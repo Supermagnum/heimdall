@@ -1,9 +1,9 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 18/12/2026 21:30
+* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 06:55
 
 .SUBCKT rx_lna g0 g1 gnd iref rf_in rf_out vcas vr_ana2
-M$1 \$8 \$57 \$3 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p PS=112.9u
+M$1 \$7 \$57 \$2 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p PS=112.9u
 + PD=112.9u rfmode=0
-M$21 \$64 vcas \$8 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
+M$21 \$64 vcas \$7 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
 + PS=112.9u PD=112.9u rfmode=0
 M$41 \$16 \$12 \$15 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
@@ -43,7 +43,7 @@ C$182 rf_in \$57 gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
 C$183 vcas gnd gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
-C$184 \$57 \$3 gnd rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
+C$184 \$57 \$2 gnd rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
 C$185 \$64 \$15 gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
 .ENDS rx_lna

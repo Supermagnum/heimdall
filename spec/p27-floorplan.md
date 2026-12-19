@@ -531,3 +531,10 @@ plate I+Q **0.1434 mm²**; CT Σ-Δ MIM plate I+Q **0.1160 mm²**. Those plates
 are not laid. The RX row stays the **0.90 mm²** HAND budget. Die total stays
 **6.2367 mm²**, margin ≈ **7.7 %**. Detail:
 `analog/rx/layout/p38/out/summary_p39.txt`.
+
+**P3.9b RX re-total (2026-12-19) [GDS/HAND]:** joined `rx_lna` **0.3464 mm²**.
+Laid LNA plus both mixers **0.6869 mm²**. Re-plan TIA/AAF MIM plate
+**0.1434 mm²** and CT Σ-Δ MIM plate **0.1160 mm²** are not laid, so plate
+rings are not measured. RX sum **0.9463 mm²**, over the **0.90 mm²** row.
+Die total **6.2899 mm²**, margin **7.0 %**. Detail:
+`analog/rx/layout/p38/out/summary_p39b.txt`.

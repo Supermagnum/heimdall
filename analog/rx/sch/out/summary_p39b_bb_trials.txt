@@ -1,0 +1,48 @@
+# P3.9b baseband noise trials
+
+Chip NF uses the P3.9 schematic LNA match inside run_p39_bb, Q 35 / 40.
+Legal AAF change holds fc at 1.00 MHz and stays inside the 0.15 mm^2 I+Q cap.
+
+## Schematic LNA used for chip NF [SCH]
+
+| Corner | Band | Av ctr dB | NF ctr dB |
+|---|---|---:|---:|
+| tt/27 | vhf | 14.27 | 1.52 |
+| tt/27 | uhf | 7.40 | 2.18 |
+| ss/85 | vhf | 12.01 | 1.74 |
+| ss/85 | uhf | 5.86 | 2.63 |
+
+## baseline P3.9 netlist
+
+One-channel capacitors 107.57 pF; I+Q 215.14 pF; MIM 0.1434 mm^2 [HAND].
+tt/27 NF_tia 9.23 dB; Zt 9554.0 ohm; Id tt 1.814 mA; Id ff 2.803 mA [SCH].
+tt/27 vhf chip NF 4.65 dB; NF_rest 16.12 dB [SCH+HAND].
+tt/27 uhf chip NF 9.50 dB; NF_rest 16.12 dB [SCH+HAND].
+ss/85 NF_tia 9.93 dB [SCH].
+ss/85 vhf chip NF 6.50 dB; NF_rest 16.84 dB [SCH+HAND].
+ss/85 uhf chip NF 11.49 dB; NF_rest 16.84 dB [SCH+HAND].
+
+## AAF 14230 ohm / 11.1843 pF
+
+One-channel capacitors 112.52 pF; I+Q 225.03 pF; MIM 0.1500 mm^2 [HAND].
+tt/27 NF_tia 9.04 dB; Zt 9553.9 ohm; Id tt 1.814 mA; Id ff 2.803 mA [SCH].
+tt/27 vhf chip NF 4.54 dB; NF_rest 15.93 dB [SCH+HAND].
+tt/27 uhf chip NF 9.34 dB; NF_rest 15.93 dB [SCH+HAND].
+ss/85 NF_tia 9.73 dB [SCH].
+ss/85 vhf chip NF 6.37 dB; NF_rest 16.64 dB [SCH+HAND].
+ss/85 uhf chip NF 11.31 dB; NF_rest 16.64 dB [SCH+HAND].
+
+## rref 1.60k
+
+One-channel capacitors 107.57 pF; I+Q 215.14 pF; MIM 0.1434 mm^2 [HAND].
+tt/27 NF_tia 9.24 dB; Zt 9554.6 ohm; Id tt 1.911 mA; Id ff 2.934 mA [SCH].
+tt/27 vhf chip NF 4.65 dB; NF_rest 16.14 dB [SCH+HAND].
+tt/27 uhf chip NF 9.51 dB; NF_rest 16.14 dB [SCH+HAND].
+
+## rref 1.40k
+
+One-channel capacitors 107.57 pF; I+Q 215.14 pF; MIM 0.1434 mm^2 [HAND].
+tt/27 NF_tia 9.25 dB; Zt 9555.1 ohm; Id tt 1.999 mA; Id ff 3.053 mA [SCH].
+tt/27 vhf chip NF 4.66 dB; NF_rest 16.14 dB [SCH+HAND].
+tt/27 uhf chip NF 9.52 dB; NF_rest 16.14 dB [SCH+HAND].
+

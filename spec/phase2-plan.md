@@ -15,7 +15,14 @@ baseband share pass. Chip NF tt/27 4.16 VHF / 9.73 UHF, miss. LNA PEX includes
 gate poly. Board match re-optimized on that Zin. Post-layout tt/27 VHF Av 4.11,
 worst S11 −4.99, worst NF 5.14; UHF Av −3.22, worst S11 −9.76, worst NF 9.39.
 IIP3 passes. Die total stays 6.2367 mm².
-**Next:** owner decision on the chip NF miss and the post-layout LNA gain.
+**P3.9b WIP (2026-12-19):** TIA/AAF noise at 100 kHz is AAF R 39.3 %,
+input pair 27.0 %, NMOS load 21.5 %, Rf 11.9 % [SCH]. Legal AAF and
+current trials do not close chip NF. Recheck chip NF tt/27 4.65 VHF /
+9.50 UHF, miss. LNA loss is drain to att_in and the attenuator. Post-layout
+tt/27 VHF Av 4.61, worst NF 4.92; UHF Av −2.87, worst NF 9.13 [PEX-RC].
+Gain and NF are not within 1 dB of schematic. RX sum with plates 0.9463 mm².
+Die total 6.2899 mm², margin 7.0 % [HAND].
+**Next:** owner decision on the chip NF miss, the post-layout LNA gain, and the RX area.
 D1–D31 in `decisions.md`.
 
 ---
