@@ -225,13 +225,17 @@ class Sw2UnitLeaf(_RouteLeaf):
         # rin → SW_a source
         pin_w = q(min(bb_a.left, bb_b.left) - 6.0)
         pin_e = q(max(bb_a.right, bb_b.right) + 6.0)
-        m2_strip([(ha["sx"], ha["sy"]), (pin_w, ha["sy"])], w=2.0)
+        # 0 dB straps. 2.0 um extracted 21.3 ohm on the mid strap.
+        # Clearance to the next M2 is 1.75 um, so 2.8 um stays clear.
+        # Gate straps stay 0.50 / 0.60 um. A 3.0 um strap with a 4.0 um
+        # parent strap shorted g1 to gnd.
+        m2_strip([(ha["sx"], ha["sy"]), (pin_w, ha["sy"])], w=2.8)
         self.pin_m2(c, pin_w, ha["sy"], "rin")
         self.faces["rin"] = (pin_w, ha["sy"])
 
         mid_y = q(0.5 * (ha["dy"] + hb["sy"]))
         m2_strip([(ha["dx"], ha["dy"]), (ha["dx"], mid_y),
-                  (hb["sx"], mid_y), (hb["sx"], hb["sy"])], w=2.0)
+                  (hb["sx"], mid_y), (hb["sx"], hb["sy"])], w=2.8)
 
         m2_strip([(ha["gx"], ha["gy"]), (pin_w, ha["gy"])], w=0.50)
         self.pin_m2(c, pin_w, ha["gy"], "ga")
@@ -243,7 +247,7 @@ class Sw2UnitLeaf(_RouteLeaf):
 
         y_out = q(hb["dy"] + 2.5)
         m2_strip([(hb["dx"], hb["dy"]), (hb["dx"], y_out),
-                  (pin_e + 0.40, y_out)], w=2.0)
+                  (pin_e + 0.40, y_out)], w=2.8)
         self.pin_m2(c, pin_e, y_out, "out")
         self.faces["out"] = (pin_e, y_out)
 

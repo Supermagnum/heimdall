@@ -199,10 +199,12 @@ class AttHierLeaf(_RouteLeaf):
 
         # Tile face pins → escape X → hubs
         for p in placements:
-            e_att = stub_m3_face(p["pins"]["rin"], esc_w["att_in"], w=2.4)
-            self._link(c, vs23, e_att, hub_att, "att_in", w=2.4)
-            e_rf = stub_m3_face(p["pins"]["out"], esc_e["rf_out"], w=2.4)
-            self._link(c, vs23, e_rf, hub_rf, "rf_out", w=2.4)
+            # 0 dB parent straps. 2.4 um stays. 3.2 um keeps 1.6 um of the
+            # measured 2.0 um M3 gap. 4.0 um shorted g1 to gnd.
+            e_att = stub_m3_face(p["pins"]["rin"], esc_w["att_in"], w=3.2)
+            self._link(c, vs23, e_att, hub_att, "att_in", w=3.2)
+            e_rf = stub_m3_face(p["pins"]["out"], esc_e["rf_out"], w=3.2)
+            self._link(c, vs23, e_rf, hub_rf, "rf_out", w=3.2)
             ga_n, gb_n = gate_map[p["tag"]]
             e_ga = stub_m3_face(p["pins"]["ga"], esc_w[ga_n])
             self._link(c, vs23, e_ga, hubs_g[ga_n], ga_n)

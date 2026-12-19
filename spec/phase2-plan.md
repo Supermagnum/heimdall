@@ -36,6 +36,14 @@ worst NF 3.03; UHF Av 2.30, worst NF 5.19 [PEX-RC]. Gain and NF are not
 within 1 dB of schematic. Laid TIA I+Q 6.5003 mm² and one CTSD channel
 2.8027 mm². TIA post-layout Id tt/27 1.197 mA. CTSD SNDR not finished.
 Detail: `analog/rx/layout/p38/out/summary_p39d.txt`.
+**P3.9e WIP (2026-12-19):** TIA I+Q 2.6810 mm² and one CTSD channel
+1.3409 mm². DRC and unique LVS PASS. The +30% area target misses.
+Laid RX with both CTSD channels 6.0448 mm². Die margin -79.8% [HAND].
+TIA post-layout Id tt/27 1.344 mA. CTSD N=8192 SNDR is at the FFT floor.
+Input gate contacts are connected. Gate-to-cascode gain is 2.19 dB short.
+Post-layout tt/27 VHF Av 9.74, worst NF 3.02; UHF Av 2.34, worst NF 5.15
+[PEX-RC]. Gain is not within 1 dB of schematic.
+Detail: `analog/rx/layout/p38/out/summary_p39e.txt`.
 **Next:** RX assembly, after the laid baseband area is decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 

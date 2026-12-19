@@ -1,0 +1,42 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 16:00
+
+.SUBCKT rx_ctsd_ota inn inp outn outp vdd vss
+X$1 \$8 \$8 vss vss sg13_lv_nmos L=1u W=4u AS=1.36p AD=1.36p PS=8.68u PD=8.68u
++ rfmode=0
+X$2 \$5 \$8 vss vss sg13_lv_nmos L=1u W=20u AS=4.175p AD=4.175p PS=25.84u
++ PD=25.84u rfmode=0
+X$10 \$9 inn \$5 vss sg13_lv_nmos L=1u W=60u AS=11.9625p AD=11.9625p PS=70.13u
++ PD=70.13u rfmode=0
+X$26 \$10 inp \$5 vss sg13_lv_nmos L=1u W=60u AS=11.9625p AD=11.9625p PS=70.13u
++ PD=70.13u rfmode=0
+X$42 \$11 \$11 vss vss sg13_lv_nmos L=1u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+X$43 \$12 \$12 \$11 vss sg13_lv_nmos L=1u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+X$44 outp \$12 \$9 vss sg13_lv_nmos L=1u W=60u AS=11.9625p AD=11.9625p
++ PS=70.13u PD=70.13u rfmode=0
+X$60 outn \$12 \$10 vss sg13_lv_nmos L=1u W=60u AS=11.9625p AD=11.9625p
++ PS=70.13u PD=70.13u rfmode=0
+X$76 \$15 \$8 vss vss sg13_lv_nmos L=1u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+X$78 \$16 \$122 \$15 vss sg13_lv_nmos L=1u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+X$80 \$17 \$2 \$15 vss sg13_lv_nmos L=1u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+X$82 \$16 \$16 vdd vdd sg13_lv_pmos L=1u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+X$84 \$17 \$16 vdd vdd sg13_lv_pmos L=1u W=8u AS=2.12p AD=2.12p PS=13.06u
++ PD=13.06u rfmode=0
+X$86 outp \$89 vdd vdd sg13_lv_pmos L=1u W=40u AS=9.1p AD=9.1p PS=51.82u
++ PD=51.82u rfmode=0
+X$90 outn \$89 vdd vdd sg13_lv_pmos L=1u W=40u AS=9.1p AD=9.1p PS=51.82u
++ PD=51.82u rfmode=0
+X$94 \$17 \$89 vss rppd w=2u l=7.692u ps=0u b=0 m=1
+X$95 vdd \$2 vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X$96 \$2 vss vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X$97 vdd \$8 vss rhigh w=0.975u l=6u ps=0u b=0 m=1
+X$98 vdd \$12 vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+X$99 outp \$122 vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X$100 outn \$122 vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X$101 \$89 vss vss cap_rfcmim w=11.55u l=11.55u A=133.4025p P=46.2u m=1 wfeed=5u
+.ENDS rx_ctsd_ota

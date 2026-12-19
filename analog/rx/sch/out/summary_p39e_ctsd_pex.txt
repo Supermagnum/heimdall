@@ -1,0 +1,15 @@
+# P3.9e post-layout CT Sigma-Delta
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+One channel. N=8192. tt/27. VDD 1.20.
+The N=8192 record uses the same FFT floor as the P3.8c ideal short record.
+Tone is the P3.8b in-band tone. Vdiff 0.40 V.
+
+vacask p39d_ctsd_pex f=8789.1 Hz
+
+| Src | SNDR dB | duty | toggles | Id mA | I+Q mA | Tag |
+|---|---:|---:|---:|---:|---:|---|
+| PEX-RC tt/27 | 354.6 | 0.501 | 1803 | 1.322 | 2.643 | PEX-RC |
+
+I+Q is 2 times the one-channel supply current [HAND].
+wrote /foss/designs/analog/rx/sch/out/summary_p39e_ctsd_pex.txt

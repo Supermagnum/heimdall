@@ -1,0 +1,85 @@
+# P3.9e LNA stage probe, tt/27, layout after the attenuator widen
+
+Schematic uses the P3.9 schematic match. PEX uses the same schematic match
+and the retuned PEX match. Probe |V| is not the window Av.
+
+## sch vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 8.71 |
+| gate | 7.29 |
+| source | -8.69 |
+| cascode | 14.02 |
+| drain | 18.06 |
+| att_in | 17.61 |
+| rf_out | 17.33 |
+
+## pex_schmatch vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 7.88 |
+| gate | 6.11 |
+| gate_finger | 6.08 |
+| source | -13.06 |
+| ls | -13.00 |
+| cascode | 10.65 |
+| drain | 13.59 |
+| att_in | 12.63 |
+| rf_out | 11.44 |
+
+## pex_retune vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 8.24 |
+| gate | 6.47 |
+| gate_finger | 6.44 |
+| source | -12.70 |
+| ls | -12.64 |
+| cascode | 11.01 |
+| drain | 13.95 |
+| att_in | 12.99 |
+| rf_out | 11.80 |
+
+## sch uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 0.32 |
+| gate | -1.00 |
+| source | -6.14 |
+| cascode | 5.90 |
+| drain | 9.75 |
+| att_in | 9.46 |
+| rf_out | 9.14 |
+
+## pex_schmatch uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | -0.46 |
+| gate | -2.44 |
+| gate_finger | -2.47 |
+| source | -8.63 |
+| ls | -8.59 |
+| cascode | 3.24 |
+| drain | 5.63 |
+| att_in | 4.75 |
+| rf_out | 3.43 |
+
+## pex_retune uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 0.42 |
+| gate | -1.56 |
+| gate_finger | -1.59 |
+| source | -7.75 |
+| ls | -7.71 |
+| cascode | 4.12 |
+| drain | 6.51 |
+| att_in | 5.63 |
+| rf_out | 4.31 |
+

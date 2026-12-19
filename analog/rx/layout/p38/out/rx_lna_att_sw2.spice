@@ -1,0 +1,5 @@
+* rx_lna_att_sw2 — 2 series SW [P3.8i]
+.subckt rx_lna_att_sw2 rin out ga gb gnd
+Msw_a mid ga rin gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Msw_b out gb mid gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+.ends

@@ -1,0 +1,70 @@
+* rx_ctsd_ota P3.9e
+.subckt rx_ctsd_ota inp inn outp outn vdd vss
+Xrcmh vdd vcm vss rx_tia_r_20000
+Xrcml vcm vss vss rx_tia_r_20000
+Xmref nbias nbias vss vss rx_tia_n_4_1p0_1
+Xrbias vdd nbias vss rx_tia_r_8000
+Xmtail tail nbias vss vss rx_tia_n_20_1p0_8
+Xminp xip inn tail vss rx_tia_n_60_1p0_16
+Xminn xin inp tail vss rx_tia_n_60_1p0_16
+Xrnd1 vdd vncas vss rx_tia_r_10000
+Xmnd1 n1 n1 vss vss rx_tia_n_4_1p0_1
+Xmnd2 vncas vncas n1 vss rx_tia_n_4_1p0_1
+Xmcn_p outp vncas xip vss rx_tia_n_60_1p0_16
+Xmcn_n outn vncas xin vss rx_tia_n_60_1p0_16
+Xmlp outp vcmfb vdd vdd rx_tia_p_40_1p0_4
+Xmln outn vcmfb vdd vdd rx_tia_p_40_1p0_4
+Xrcm1 outp vsense vss rx_tia_r_20000
+Xrcm2 outn vsense vss rx_tia_r_20000
+Xmct ctail nbias vss vss rx_tia_n_8_1p0_2
+Xmep nplus vsense ctail vss rx_tia_n_8_1p0_2
+Xmen nminus vcm ctail vss rx_tia_n_8_1p0_2
+Xmpd nplus nplus vdd vdd rx_tia_p_8_1p0_2
+Xmpm nminus nplus vdd vdd rx_tia_p_8_1p0_2
+Xrcmfb nminus vcmfb vss rx_tia_r_1000
+Xccmfb vcmfb vss vss rx_tia_c_0p2
+.ends
+* rx_tia_r_20000 P3.8n
+.subckt rx_tia_r_20000 a b gnd
+Xr a b gnd rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+.ends
+* rx_tia_n_4_1p0_1 P3.8n
+.subckt rx_tia_n_4_1p0_1 d g s b
+Xm d g s b sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+.ends
+* rx_tia_r_8000 P3.8n
+.subckt rx_tia_r_8000 a b gnd
+Xr a b gnd rhigh w=0.975u l=6u ps=0u b=0 m=1
+.ends
+* rx_tia_n_20_1p0_8 P3.8n
+.subckt rx_tia_n_20_1p0_8 d g s b
+Xm d g s b sg13_lv_nmos w=20u l=1.0u ng=8 m=1
+.ends
+* rx_tia_n_60_1p0_16 P3.8n
+.subckt rx_tia_n_60_1p0_16 d g s b
+Xm d g s b sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+.ends
+* rx_tia_r_10000 P3.8n
+.subckt rx_tia_r_10000 a b gnd
+Xr a b gnd rhigh w=0.78u l=6u ps=0u b=0 m=1
+.ends
+* rx_tia_p_40_1p0_4 P3.8n
+.subckt rx_tia_p_40_1p0_4 d g s b
+Xm d g s b sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+.ends
+* rx_tia_n_8_1p0_2 P3.8n
+.subckt rx_tia_n_8_1p0_2 d g s b
+Xm d g s b sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+.ends
+* rx_tia_p_8_1p0_2 P3.8n
+.subckt rx_tia_p_8_1p0_2 d g s b
+Xm d g s b sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+.ends
+* rx_tia_r_1000 P3.8n
+.subckt rx_tia_r_1000 a b gnd
+Xr a b gnd rppd w=2u l=7.692u ps=0u b=0 m=1
+.ends
+* rx_tia_c_0p2 P3.8n
+.subckt rx_tia_c_0p2 plus minus gnd
+Xc plus minus gnd cap_rfcmim w=11.55u l=11.55u wfeed=5u m=1
+.ends

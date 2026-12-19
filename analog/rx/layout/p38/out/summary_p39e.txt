@@ -1,0 +1,161 @@
+# P3.9e — layout area audit and LNA input stage (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-19 — Baseband / CT Sigma-Delta area audit; LNA input stage (P3.9d)" is not a heading in decisions.md.
+The P3.9d N=32768 CT Sigma-Delta transient was stopped before this audit. No SNDR was taken from that partial record.
+
+## Part A — area audit
+
+Drawn area is the sum, over every GDS layer, of the merged polygon area. MIM area is layer 36/0. Instance lists are in `analog/rx/layout/p38/out/p39e_inst/`.
+
+### P3.9d layout that this run replaces [GDS]
+
+| Cell | Area mm^2 | Instances | Leaf bbox sum | Device bbox | Plate bbox | MIM 36 | Drawn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rx_tia_core | 2.1580 | 1291 | 0.1327 | 0.0572 | 0.0752 | 0.0452 | 1.1170 |
+| rx_tia_aaf_iq | 6.5003 | 119 | 4.4629 | — | — | 0.1117 | 2.7828 |
+| rx_ctsd | 2.8027 | 389 | 1.1206 | 0.0084 | 0.0937 | 0.0583 | 1.5724 |
+
+rx_tia_aaf_iq instances are two rx_tia_core, two rx_aaf, and via stacks. The core leaf bbox sum is 0.1327 mm^2 against a cell of 2.1580 mm^2. Every leaf gap on the core was 56.00 um. Every core row gap was 128.80 um. The fixed leaf gap and the row-track channel made the cells large.
+
+### Generator change
+
+`build_rx_tia.py` now sizes each leaf gap from the signal and supply columns that leaf needs. North supply pins rise on M2. The north supply rise is 2.4 um, because the north pins are 6 um apart. Row gaps follow the track stack. A cell whose children fit stays on one row, and the one-row width is capped at 2500 um so the I+Q cell fits the 2.6 mm die. `build_rx_ctsd.py` uses the same parent builder.
+
+### P3.9e layout [GDS]
+
+| Cell | Area mm^2 | Instances | Bbox sum | Target +30% | MIM 36 | Drawn | DRC | KLayout | netgen |
+|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| rx_tia_core | 0.8140 | 1068 | 0.1546 | 0.2010 | 0.0452 | 0.8618 | PASS | Match | unique PASS |
+| rx_aaf | 0.0520 | — | — | — | — | — | PASS | Match | unique PASS |
+| rx_tia_aaf | 1.1962 | — | — | — | — | — | PASS | Match | unique PASS |
+| rx_tia_aaf_iq | 2.6810 | 119 | 1.7320 | 2.2516 | 0.1117 | 2.1671 | PASS | Match | unique PASS |
+| sg13g2_dfrbp_1 | — | — | — | — | — | — | PASS | Match | unique PASS |
+| rx_ctsd_ota | 0.1499 | — | — | — | — | — | PASS | Match | unique PASS |
+| rx_ctsd_cmp | 0.0736 | — | — | — | — | — | PASS | Match | unique PASS |
+| rx_ctsd | 1.3409 | 341 | 0.6325 | 0.8222 | 0.0583 | 1.2279 | PASS | Match | unique PASS |
+
+DRC is the non-density result. Density is waived. KLayout is the lvsdb arbiter. The second CT Sigma-Delta channel is the same signed rx_ctsd cell. It was not laid as a second GDS.
+
+Core leaf gaps are 7.00 to 8.80 um. Core row gaps are 56.20, 59.79, 58.61 and 61.00 um. The band above the last core row is about 99 um. The +30% target misses on the core, the I+Q cell, and one CT Sigma-Delta channel. The remaining area is the row-track channel, the port-strap band, and the leaf row stack.
+
+### Post-layout TIA / RC, one channel rx_tia_aaf [SCH / PEX-RC]
+
+Flattened Magic RC extract. Converted netlist has 571 MOS devices.
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 9934.6 | 8887.0 | 637.0 | 379.1 | 1.900e-15 | 7.58 |
+| PEX-RC | tt/27 | 1.344 | 11241.8 | 9678.0 | 544.9 | 320.9 | 1.937e-15 | 8.98 |
+| SCH | ss/85 | 1.106 | 9899.0 | 8853.5 | 638.3 | 382.9 | 2.278e-15 | 7.45 |
+| PEX-RC | ss/85 | 0.904 | 9816.2 | 8721.7 | 609.5 | 366.4 | 2.278e-15 | 3.94 |
+
+Zt at 100 kHz is within 1 dB of the schematic. Post-layout current is below the schematic at both corners. tt/27 overshoot is 8.98%. Detail: `analog/rx/sch/out/summary_p39e_tia_pex.txt`.
+
+### Post-layout CT Sigma-Delta, N=8192, tt/27 [PEX-RC]
+
+Converted netlist has 342 MOS devices. The transient reached 227.56 us.
+
+| Src | SNDR dB | duty | toggles | Id mA | I+Q mA | Tag |
+|---|---:|---:|---:|---:|---:|---|
+| PEX-RC tt/27 | 354.6 | 0.501 | 1803 | 1.322 | 2.643 | PEX-RC |
+
+The P3.8c ideal N=8192 record was 354.5 dB [SCH]. That value is the FFT floor of the short record. This PEX record is at the same floor. It does not measure SNDR below that floor. The bitstream toggles. Detail: `analog/rx/sch/out/summary_p39e_ctsd_pex.txt`.
+
+## Die re-total
+
+| Block | Area mm^2 | Tag |
+|---|---:|---|
+| rx_lna | 0.3415 | GDS |
+| rx_mixer_vhf | 0.2295 | GDS |
+| rx_mixer_uhf | 0.1110 | GDS |
+| rx_tia_aaf_iq | 2.6810 | GDS |
+| rx_ctsd, two channels | 2.6818 | GDS+HAND |
+| RX sum | 6.0448 | GDS+HAND |
+
+Other blocks stay 4.52317 mm^2. Block sum 10.56797 mm^2. Routing 15% is 1.5852 mm^2. Die total 12.1532 mm^2. Margin against 6.76 mm^2 is -79.8% [HAND]. One CT Sigma-Delta channel gives RX 4.7038 mm^2 and die margin -57.0% [HAND]. The accepted P3.9c estimate remains RX 0.9058 mm^2, die 6.2433 mm^2, margin 7.6% [HAND].
+
+## Part B — LNA input stage
+
+Join bbox 0.3415 mm^2 [GDS]. Attenuator straps: sw2 signal straps 2.8 um, parent 0 dB straps 3.2 um. The earlier 3.0 / 4.0 um widen shorted g1 to gnd and was not reused. DRC non-density PASS, KLayout lvsdb Match, netgen unique PASS on the attenuator and the join. Cont..TM2 flood ISOLATED [TOOL].
+
+### Gate contacts [GDS / PEX-RC]
+
+20 input fingers. Each finger has one south contact on the poly extension, y 47.48 um. The north strap has 10 gap contacts, y 60.50 um. All 64 poly contacts have Via1. The gate mesh is continuous.
+
+Mesh resistance from res:drive to the 20 gate terminals shorted together is 16.12 ohm. Resistance to each gate terminal is 86.97 to 87.29 ohm. The old 142 ohm figure was one extracted poly resistor, not the mesh resistance. The contacts are connected. The mesh resistance is 16 ohm, above a few ohm, because of the poly run. No gate layout change was made. The AC probe below shows the gate node and the finger within 0.03 dB.
+
+Ls stitch a_34830_3686.n3 to the shorted source terminals is 0.28 ohm. Stitch to each source terminal is 2.53 to 2.69 ohm.
+
+### Stage probe, tt/27, same schematic match [SCH / PEX-RC]
+
+Probe |V| is not the window Av.
+
+| Node | sch VHF | PEX VHF | sch UHF | PEX UHF |
+|---|---:|---:|---:|---:|
+| rf_in | 8.71 | 7.88 | 0.32 | -0.46 |
+| gate | 7.29 | 6.11 | -1.00 | -2.44 |
+| gate finger | — | 6.08 | — | -2.47 |
+| source | -8.69 | -13.06 | -6.14 | -8.63 |
+| Ls | — | -13.00 | — | -8.59 |
+| cascode | 14.02 | 10.65 | 5.90 | 3.24 |
+| drain | 18.06 | 13.59 | 9.75 | 5.63 |
+| att_in | 17.61 | 12.63 | 9.46 | 4.75 |
+| rf_out | 17.33 | 11.44 | 9.14 | 3.43 |
+
+VHF gate to cascode is 6.73 dB on the schematic and 4.54 dB on the PEX. The input-stage loss is that 2.19 dB short. UHF gate to cascode is 6.90 dB against 5.68 dB. The gate finger tracks the gate node. The Ls node tracks the source finger within 0.06 dB. The source swing is lower, and the loss that remains inside the input stage is the input-device gain from the gate to the cascode node. Detail: `analog/rx/sch/out/summary_p39e_lna_probe.txt`.
+
+### Attenuator 0 dB path [PEX-RC]
+
+Mesh resistance from att_in to rf_out, with the g0b and g1b switch channels on that path shorted. Same method on the saved P3.9d extract and on this extract.
+
+| Extract | R ohm |
+|---|---:|
+| P3.9d saved extract | 57.01 |
+| P3.9e | 53.78 |
+
+The largest remaining mid-strap resistor is 20.35 ohm, nodes a_149702_n6033.n10 to n9. The drawn 2.8 um strap did not remove that extracted resistor. Flood and LVS show g0 and g1 are not shorted to gnd.
+
+### Windows after board-match re-tune [PEX-RC]
+
+Match: VHF L1 68 nH, C1 15 pF, L2 330 nH, C2 0.30 pF, worst S11 -5.72 dB. UHF L1 4.7 nH, C1 0.20 pF, L2 27 nH, C2 omitted, worst S11 -11.86 dB. Q 35 / 40 [HAND].
+
+Schematic window centre, from the P3.9b recheck [SCH]: tt/27 Av 14.27 / 7.40, NF 1.52 / 2.18; ss/85 Av 12.01 / 5.86, NF 1.74 / 2.63.
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 3.298 | 9.74 | -5.55 | 3.02 | -11.2 |
+| tt/27 | UHF | 3.298 | 2.34 | -11.81 | 5.15 | -4.7 |
+| ss/85 | VHF | 3.006 | 6.55 | -4.96 | 3.81 | -5.5 |
+| ss/85 | UHF | 3.006 | 0.05 | -9.32 | 6.41 | -7.4 |
+
+IIP3 passes >= -20 dBm. Gain is 4.53 to 5.81 dB below the schematic window. The 1 dB gate misses at every listed corner. S11 <= -10 dB holds only for the UHF tt/27 window. NF <= 2.5 dB misses at every listed corner. Detail: `analog/rx/sch/out/summary_p39e_lna_pex.txt`.
+
+## Failures
+
+- Core, TIA I+Q, and one CT Sigma-Delta channel miss cell area ≈ device + plate bbox + 30%.
+- Laid RX with both CT Sigma-Delta channels does not fit the 6.76 mm^2 die.
+- Post-layout TIA current is 1.344 mA at tt/27 against schematic 1.795 mA. tt/27 overshoot is 8.98%.
+- The N=8192 CT Sigma-Delta record is at the FFT floor. SNDR below that floor was not measured.
+- Post-layout LNA gain and NF are not within 1 dB of the schematic.
+- Gate mesh resistance is 16.12 ohm. The contacts are connected.
+- The attenuator 0 dB metal path is 53.78 ohm with the switches shorted.
+- VHF S11 and the schematic NF <= 2.5 dB limit still miss after the board-match re-tune.
+
+## Decisions needed
+
+- The laid baseband area is smaller than P3.9d and still does not fit the die. RX assembly needs an area decision.
+- Post-layout LNA gain is 9.74 dB VHF and 2.34 dB UHF at tt/27. The 1 dB schematic gate is still open. The input-stage short is 2.19 dB from the gate to the cascode node.
+- A CT Sigma-Delta SNDR number needs a record longer than N=8192.
+
+## Found, not done
+
+- The second CT Sigma-Delta channel was not laid as its own cell. The die sum counts two copies of the signed cell.
+- TIA I+Q PEX was not run. Post-layout TIA is one channel.
+- The gate poly run was not strapped. The measured contacts are connected.
+- Chip NF was not re-simulated. The P3.9c schematic values remain tt/27 3.91 / 8.27 dB and ss/85 5.61 / 10.28 dB [SCH+HAND].
+- decisions.md has no 2026-12-19 heading. This run did not add one.
+
+## Next run
+
+RX assembly. The laid baseband area and the open LNA gain gate have to be decided first.

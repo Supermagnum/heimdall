@@ -1,19 +1,14 @@
-* rx_aaf P3.8n
+* rx_aaf P3.9e
 .subckt rx_aaf inp inn outp outn vss
-Xrs1p inp n1p vss rx_tia_r_2000
-Xrs1n inn n1n vss rx_tia_r_2000
-Xc1p n1p vss vss rx_tia_c_99p47
-Xc1n n1n vss vss rx_tia_c_99p47
-Xrs2p n1p outp vss rx_tia_r_2000
-Xrs2n n1n outn vss rx_tia_r_2000
-Xc2p outp vss vss rx_tia_c_99p47
-Xc2n outn vss vss rx_tia_c_99p47
+Xrs1p inp outp vss rx_tia_r_24000
+Xrs1n inn outn vss rx_tia_r_24000
+Xcd1 outp outn vss rx_tia_c_16
 .ends
-* rx_tia_r_2000 P3.8n
-.subckt rx_tia_r_2000 a b gnd
-Xr a b gnd rppd w=2u l=15.385u ps=0u b=0 m=1
+* rx_tia_r_24000 P3.8n
+.subckt rx_tia_r_24000 a b gnd
+Xr a b gnd rhigh w=0.5u l=9.231u ps=0u b=0 m=1
 .ends
-* rx_tia_c_99p47 P3.8n
-.subckt rx_tia_c_99p47 plus minus gnd
-Xc plus minus gnd cap_rfcmim w=257.51u l=257.51u wfeed=5u m=1
+* rx_tia_c_16 P3.8n
+.subckt rx_tia_c_16 plus minus gnd
+Xc plus minus gnd cap_rfcmim w=103.28u l=103.28u wfeed=5u m=1
 .ends

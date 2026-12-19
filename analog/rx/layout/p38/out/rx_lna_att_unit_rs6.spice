@@ -1,0 +1,6 @@
+* rx_lna_att_unit_rs6 — R + 2 series SW [P3.8i]
+.subckt rx_lna_att_unit_rs6 rin out ga gb gnd
+Rr rin ntap gnd rppd w=3.171u l=10u ps=0u b=0 m=1
+Msw_a mid ga ntap gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+Msw_b out gb mid gnd sg13_lv_nmos w=80u l=0.13u ng=16 m=1
+.ends

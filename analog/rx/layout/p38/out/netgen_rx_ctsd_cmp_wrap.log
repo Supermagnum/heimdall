@@ -1,0 +1,92 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Call to undefined subcircuit sg13_lv_nmos
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_lv_pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_p_2_1p0_1
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_r_40000
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_p_4_0p5_2
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_p_4_0p13_2
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_n_2_0p5_1
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_p_2_0p13_1
+Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_n_1_0p13_1
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13g2_dfrbp_1
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_lv_pmos
+Creating placeholder cell definition.
+Call to undefined subcircuit rhigh
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13_lv_nmos
+Creating placeholder cell definition.
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+Model rhigh pin 1 == 2
+Model rhigh pin 1 == 2
+Model sg13_lv_nmos pin 1 == 3
+No property ng found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+Model sg13_lv_nmos pin 1 == 3
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property rfmode found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+Model sg13_lv_pmos pin 1 == 3
+No property ng found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+Model sg13_lv_pmos pin 1 == 3
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property rfmode found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+Comparison output logged to file /foss/designs/analog/rx/layout/p38/out/netgen_rx_ctsd_cmp.log
+Logging to file "/foss/designs/analog/rx/layout/p38/out/netgen_rx_ctsd_cmp.log" enabled
+Circuit sg13_lv_pmos contains no devices.
+Circuit rhigh contains no devices.
+Circuit sg13_lv_nmos contains no devices.
+
+Contents of circuit 1:  Circuit: 'rx_ctsd_cmp'
+Circuit rx_ctsd_cmp contains 45 device instances.
+  Class: rhigh                 instances:   1
+  Class: sg13_lv_pmos          instances:  23
+  Class: sg13_lv_nmos          instances:  21
+Circuit contains 28 nets.
+Contents of circuit 2:  Circuit: 'rx_ctsd_cmp'
+Circuit rx_ctsd_cmp contains 45 device instances.
+  Class: rhigh                 instances:   1
+  Class: sg13_lv_pmos          instances:  23
+  Class: sg13_lv_nmos          instances:  21
+Circuit contains 28 nets.
+
+Circuit 1 contains 45 devices, Circuit 2 contains 45 devices.
+Circuit 1 contains 28 nets,    Circuit 2 contains 28 nets.
+
+
+Final result: 
+Circuits match uniquely.
+.
+Logging to file "/foss/designs/analog/rx/layout/p38/out/netgen_rx_ctsd_cmp.log" disabled
+LVS Done.

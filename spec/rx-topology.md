@@ -6,6 +6,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9b WIP:** AAF R is the largest TIA/AAF noise share. Chip NF recheck miss. Post-layout LNA gain loss is drain to att_in and the attenuator. See `analog/rx/layout/p38/out/summary_p39b.txt`.
 **P3.9c WIP:** passive RC fallback and low-gm TIA loads. VHF tt chip NF 3.91 passes. UHF chip NF and post-layout LNA gain still miss. See `analog/rx/layout/p38/out/summary_p39c.txt`.
 **P3.9d WIP:** LNA rload and att_in paths are a few ohm. Post-layout tt/27 VHF Av 9.69, worst NF 3.03. Laid TIA I+Q is 6.5003 mm². CTSD SNDR is not finished. See `analog/rx/layout/p38/out/summary_p39d.txt`.
+**P3.9e WIP:** TIA I+Q is 2.6810 mm² and one CTSD channel is 1.3409 mm². The +30% area target misses. Post-layout tt/27 VHF Av 9.74. N=8192 CTSD SNDR is at the FFT floor. See `analog/rx/layout/p38/out/summary_p39e.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -366,3 +367,10 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Post-layout tt/27 VHF Av 9.69, worst S11 −5.54, worst NF 3.03; UHF Av 2.30, worst S11 −11.80, worst NF 5.19 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes.
 - TIA/RC I+Q and one CTSD channel laid. DRC and unique LVS PASS. TIA I+Q 6.5003 mm². CTSD 2.8027 mm² [GDS]. TIA post-layout Id tt/27 1.197 mA against schematic 1.795 mA [PEX-RC/SCH]. CTSD SNDR not finished.
 - Laid RX sum with one CTSD channel 9.9846 mm². Detail: `summary_p39d.txt`.
+
+### P3.9e — layout area audit and LNA input stage
+- P3.9d core leaf gaps were 56 um and row gaps 128.80 um. The generator now sizes gaps from the route columns. Core 0.8140 mm², TIA I+Q 2.6810 mm², one CTSD channel 1.3409 mm² [GDS]. DRC and unique LVS PASS. The +30% area target misses.
+- TIA post-layout Zt at 100 kHz stays within 1 dB of the schematic. Id tt/27 1.344 mA against schematic 1.795 mA [PEX-RC/SCH]. CTSD N=8192 tt/27 current 1.322 mA. SNDR 354.6 dB is the short-record FFT floor [PEX-RC].
+- Laid RX sum with both CTSD channels 6.0448 mm². Die total 12.1532 mm², margin -79.8% [HAND].
+- Input gate contacts are connected. Gate mesh 16.12 ohm. VHF gate-to-cascode gain is 2.19 dB short of the schematic on the same match [PEX-RC/SCH]. Attenuator 0 dB metal 53.78 ohm with the switches shorted.
+- Post-layout tt/27 VHF Av 9.74, worst S11 -5.55, worst NF 3.02; UHF Av 2.34, worst S11 -11.81, worst NF 5.15 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes. Detail: `summary_p39e.txt`.
