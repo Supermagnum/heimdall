@@ -866,6 +866,93 @@ class CoreLeaf(_RouteLeaf):
         print(f"gate comb {len(xs)} contacts stubs {len(stubs)} "
               f"y {yc:.2f}", flush=True)
 
+    def _gate_comb_source(self, c, gates, ab, hook_x, hook_y):
+        """Contact each finger on the source end, south of the source strap.
+
+        Metal above M1 is drawn after routing. The cascode-node column and
+        the source column cross this row, and an early M2 pad shorted vcas
+        to both nets.
+        """
+        # Source strap occupies about ab-3.7 to ab-0.75. The hook pad ends
+        # near ab-6.2. The contact row sits below that pad.
+        yc = q(ab - 7.7)
+        xs = []
+        for g in gates:
+            x = q(0.5 * (g.left + g.right))
+            xs.append(x)
+            half = q(0.5 * (g.right - g.left))
+            # The stem keeps the finger width. A 0.30 um stem over Activ
+            # extracted W 101.7 um and L 0.1285 um, and KLayout LVS failed.
+            # The 0.30 um landing stays south of Activ and encloses Cont.
+            c.shapes(self.ly.layer(5, 0)).insert(
+                pya.DBox(x - half, yc + 0.10, x + half, ab + 0.05))
+            c.shapes(self.ly.layer(5, 0)).insert(
+                pya.DBox(x - 0.15, yc - 0.20, x + 0.15, yc + 0.20))
+            c.shapes(self.cont).insert(
+                pya.DBox(x - 0.08, yc - 0.08, x + 0.08, yc + 0.08))
+            self.box_m1(c, x - 0.15, yc - 0.16, x + 0.15, yc + 0.16)
+        if not hasattr(self, "_gate_source_combs"):
+            self._gate_source_combs = []
+        self._gate_source_combs.append((c, xs, yc, hook_x, hook_y))
+        print(f"gate source comb {len(xs)} contacts y {yc:.2f}", flush=True)
+
+    def _m2_boxes(self, c):
+        boxes = []
+        it = c.begin_shapes_rec(self.m2)
+        while not it.at_end():
+            s = it.shape()
+            if s.is_box() or s.is_polygon() or s.is_path():
+                boxes.append(s.bbox().transformed(it.trans()).to_dtype(self.ly.dbu))
+            it.next()
+        return boxes
+
+    def _m2_clear(self, boxes, x0, y0, x1, y1, gap=0.21):
+        for b in boxes:
+            if b.right <= x0 - gap or b.left >= x1 + gap:
+                continue
+            if b.top <= y0 - gap or b.bottom >= y1 + gap:
+                continue
+            return False
+        return True
+
+    def _finish_gate_source_combs(self):
+        """Tie source-end gate contacts on M3, skipping fingers over foreign M2."""
+        via1 = self.ly.layer(19, 0)
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        for c, xs, yc, hook_x, hook_y in getattr(self, "_gate_source_combs", []):
+            boxes = self._m2_boxes(c)
+            tied = []
+            for x in xs:
+                pad = (x - 0.145, yc - 0.145, x + 0.145, yc + 0.145)
+                if not self._m2_clear(boxes, *pad):
+                    continue
+                c.shapes(via1).insert(
+                    pya.DBox(x - 0.095, yc - 0.095, x + 0.095, yc + 0.095))
+                self.box_m2(c, *pad)
+                self.place(c, vs23, x, yc)
+                tied.append(x)
+                boxes.append(pya.DBox(*pad))
+            if not tied:
+                raise RuntimeError("source gate comb has no clear finger")
+            # The gate route already drops M2 on the hook x. Only a column
+            # beside that drop is a blockage.
+            y_lo = q(min(hook_y, yc) - 0.22)
+            y_hi = q(max(hook_y, yc) - 0.55)
+            beside = [b for b in boxes if b.right < hook_x - 0.30 or b.left > hook_x + 0.30]
+            if not self._m2_clear(beside, hook_x - 0.22, y_lo, hook_x + 0.22, y_hi):
+                raise RuntimeError(f"source gate hook blocked at x {hook_x}")
+            self.box_m2(c, hook_x - 0.22, min(hook_y, yc) - 0.22,
+                        hook_x + 0.22, max(hook_y, yc) + 0.22)
+            self.place(c, vs23, hook_x, yc)
+            x_lo = q(min(tied + [hook_x]))
+            x_hi = q(max(tied + [hook_x]))
+            self.box_m3(c, x_lo - 0.20, yc - 0.20, x_hi + 0.20, yc + 0.20)
+            print(f"gate source tie y {yc:.2f} fingers {len(tied)}/{len(xs)}",
+                  flush=True)
+
     def _finish_gate_combs(self):
         """Tie each gate comb on M2, jogging on M3 around foreign M2 columns."""
         vs23 = self.pcell("via_stack", {
@@ -1048,10 +1135,10 @@ class CoreLeaf(_RouteLeaf):
         # brings the gate hook under 2 ohm [P3.8n].
         self._gate_comb(c, h_ms["gates"], h_ms["at"], gx_ms)
         self._gate_comb(c, h_mc["gates"], h_mc["at"], gx_mc)
-        # Source-side finger contacts are not drawn. The source stubs and
-        # the source strap leave no Metal1 window that clears M1.b, and a
-        # poly return to an off-array contact does not lower the extracted
-        # finger resistance. The drain-side comb stays the gate contact.
+        # Second contact on the source end of each finger. The poly drops
+        # under the source strap; the contact sits south of that strap.
+        self._gate_comb_source(c, h_ms["gates"], h_ms["ab"], gx_ms, gy_ms)
+        self._gate_comb_source(c, h_mc["gates"], h_mc["ab"], gx_mc, gy_mc)
 
         # Cascode "cas": thin _route with S/D X reserved (filled bbox and
         # east/west M2 jogs both made $22 or gnd shorts) [P3.8f].
@@ -1073,9 +1160,13 @@ class CoreLeaf(_RouteLeaf):
         x_mim = max(bb_ms.right, bb_mc.right) + 24.0
         bb_cg, t_cg = self.place(c, cg, x_mim, y0)
         bb_cx, t_cx = self.place(c, cex, x_mim, bb_cg.top + 10.0)
-        bb_co, t_co = self.place(c, cout, x_mim, bb_cx.top + 10.0)
-        # Local cascode-gate bypass, east of the Ccg plate [P3.8n].
+        # Local cascode-gate bypass stays east of Ccg. Its gnd drop must not
+        # cross the Ccg minus column [P3.8n].
         bb_cv, t_cv = self.place(c, cvcas, bb_cg.right + 16.0, y0)
+        # Cout sits east of that bypass, next to the cascode drain row and
+        # the east att_in pin [P3.9c].
+        # 24 um gap keeps the Cout plus drop off the Cvcas minus column.
+        bb_co, t_co = self.place(c, cout, bb_cv.right + 24.0, y0 + 8.0)
         p_cg = self._mim_pins(cg, t_cg)
         p_cx = self._mim_pins(cex, t_cx)
         p_co = self._mim_pins(cout, t_co)
@@ -1255,7 +1346,8 @@ class CoreLeaf(_RouteLeaf):
         cout_ty = q(0.5 * (h_mc["dy"] + p_co["PLUS"][1]))
         mim_route(
             cout, t_co, p_co, (h_mc["dx"], h_mc["dy"]), None,
-            "drain", "att", drop_extra=-8.0, plus_ty=cout_ty)
+            "drain", "att", drop_extra=0.0, plus_ty=cout_ty,
+            wide_plus=True, route_w=6.0)
         # MINUS of the bypass returns to the south gnd bar. PLUS is tied
         # later on M4 so the west 0.5 um column is not the RF path [P3.8n].
         mim_route(
@@ -1305,6 +1397,12 @@ class CoreLeaf(_RouteLeaf):
                 # vertical crosses the gate-strap M2 bars and shorts gate
                 # to vcas [P3.8n].
                 pass
+            elif name == "att_in":
+                # Wide strap from the east pin to the Cout minus plate.
+                # The default south track added a long drop and extracted
+                # 23 ohm. Stay on the pin height, then down to the plate.
+                self._route(
+                    c, vs23, vx, vy, net[0], net[1], name, w=6.0, ty=vy)
             else:
                 self._route(c, vs23, vx, vy, net[0], net[1], name)
 
@@ -1374,8 +1472,11 @@ class CoreLeaf(_RouteLeaf):
         gvx = pin_map["gate"][2]
         gvy = pin_map["gate"][3]
         self.place(c, vs2tm1w, gvx, gvy)
+        # The shorter core drops the gate pin into the inductor TM1.
+        # Take the strap north of that metal, then down to the hook.
+        y_gate_tm1 = q(max(gvy, 172.0))
         self._strap_tm1(c, [
-            (gvx, gvy), (gx_ms, gvy), (gx_ms, gy_ms),
+            (gvx, gvy), (gvx, y_gate_tm1), (gx_ms, y_gate_tm1), (gx_ms, gy_ms),
         ], 4.0)
         # Magic named the gate node on poly and skipped resistance extract.
         # A TM1 label on the gate strap makes the net a metal node [P3.8n].
@@ -1456,8 +1557,8 @@ class CoreLeaf(_RouteLeaf):
             [
                 ([(-48.0, q(vc_y - 6.0)), (-48.0, vc_land_y), (gx_mc, vc_land_y)],
                  gx_mc, gy_mc, 12.0),
-                ([(-48.0, q(vc_y - 6.0)), (-48.0, 220.0),
-                  (p_cv["PLUS"][0], 220.0), (p_cv["PLUS"][0], cv_land_y)],
+                ([(-48.0, q(vc_y - 6.0)), (-48.0, q(bb_cx.top + 8.0)),
+                  (p_cv["PLUS"][0], q(bb_cx.top + 8.0)), (p_cv["PLUS"][0], cv_land_y)],
                  p_cv["PLUS"][0], p_cv["PLUS"][1], 10.0),
             ],
             "vcas", 12.0)
@@ -1465,11 +1566,11 @@ class CoreLeaf(_RouteLeaf):
         # Wide M2/M3 so the path Magic already meshes is a few ohms even
         # before the upper straps are counted [P3.8m]. Riser west side is
         # free of other M2. vr feed M3 sits above the rload terminal.
-        self.box_m2(c, 54.50, 92.39, 65.71, 371.98)
+        self.box_m2(c, 54.50, 92.39, 65.71, y_n_vr)
         self.box_m3(c, 65.21, 90.40, 88.25, 94.90)
-        # Drain to Cout plus is a 0.50 um M3. Cout minus reaches att_in on a
-        # 0.50 um M2 drop, a 0.50 um south M3, and a 0.50 um pin riser.
+        # Drain hub stays 2.5 um M3. Cout plus and minus use the 6 um routes.
         self.box_m3(c, 87.70, 93.40, 138.30, 95.90)
+        self._finish_gate_source_combs()
         self._finish_gate_combs()
 
         gds, area = self._write("rx_lna_core", c)

@@ -538,3 +538,10 @@ Laid LNA plus both mixers **0.6869 mm²**. Re-plan TIA/AAF MIM plate
 rings are not measured. RX sum **0.9463 mm²**, over the **0.90 mm²** row.
 Die total **6.2899 mm²**, margin **7.0 %**. Detail:
 `analog/rx/layout/p38/out/summary_p39b.txt`.
+
+**P3.9c RX re-total (2026-12-19) [GDS/HAND]:** joined `rx_lna` **0.3376 mm²**.
+Laid LNA plus both mixers **0.6781 mm²**. TIA/RC MIM plate **0.1117 mm²**
+and CT Σ-Δ MIM plate **0.1160 mm²** are not laid, so plate rings are not
+measured. RX sum **0.9058 mm²**, over the **0.90 mm²** row. Die total
+**6.2433 mm²**, margin **7.6 %**. Detail:
+`analog/rx/layout/p38/out/summary_p39c.txt`.

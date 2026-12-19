@@ -47,16 +47,23 @@ CASCODE = TOPO == "cascode"
 IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "400" if FDMILLER else "600"))
 CM_F = float(os.environ.get("TIA_CM_F", "12e-12" if FDMILLER else "5e-12"))
 RM_OHM = float(os.environ.get("TIA_RM_OHM", "500" if FDMILLER else "0"))
-# P3.9: Rf0 10 kΩ, Cf held, AAF 16 kΩ / 1.0 MHz. Lower PGA Rf raises the pole.
+# P3.9c: Rf0 10 kΩ, Cf held, one passive RC pole. The series feedback
+# pole did not close every PGA inside the area cap. Lower PGA Rf raises
+# the TIA pole. Load L and ng are separate from the input pair so the
+# NMOS load can run at lower gm.
 RF0 = os.environ.get("TIA_RF0", "10000")
 RF6 = os.environ.get("TIA_RF6", "5000")
 RF12 = os.environ.get("TIA_RF12", "2500")
 RF24 = os.environ.get("TIA_RF24", "631")
 _fp = float(os.environ.get("TIA_FP_MHZ", "0.8")) * 1e6
 _tau = 1.0 / (2.0 * math.pi * _fp)
-AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
-_aaf_r = float(os.environ.get("AAF_R_OHM", "16000"))
-_aaf_fc = float(os.environ.get("AAF_FC_MHZ", "1.0")) * 1e6
+AAF_POLES = int(os.environ.get("AAF_POLES", "1"))
+_aaf_r = float(os.environ.get("AAF_R_OHM", "24000"))
+_aaf_fc = float(os.environ.get("AAF_FC_MHZ", "0.207")) * 1e6
+L_LOAD = os.environ.get("TIA_LLOAD", "2.0u")
+NG_LOAD = int(os.environ.get("TIA_NGLOAD", "16"))
+# Differential capacitor. Each side sees 2*C, so 16 pF matches 32 pF to vss.
+AAF_CDIFF = os.environ.get("AAF_CDIFF", "16p")
 CF_HOLD = os.environ.get("TIA_CF_HOLD", "1") == "1"
 _aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
 R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
@@ -93,7 +100,7 @@ def _refresh() -> None:
     global STARVED2, STARVED3, FDMILLER, TOPO
     global RF0, RF6, RF12, RF24, IBIAS_UA, CM_F, RM_OHM
     global _fp, _tau, CF0, CF6, CF12, CF24, AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
-    global _aaf_fc, CF_HOLD
+    global _aaf_fc, CF_HOLD, L_LOAD, NG_LOAD, AAF_CDIFF
     TOPO = os.environ.get("TIA_TOPO", "fdmiller").strip().lower()
     FDMILLER = TOPO in ("fdmiller", "fd", "miller")
     W_P = os.environ.get("TIA_WP", "40u")
@@ -118,15 +125,18 @@ def _refresh() -> None:
     _fp = float(os.environ.get("TIA_FP_MHZ", "0.8")) * 1e6
     _tau = 1.0 / (2.0 * math.pi * _fp)
     CF_HOLD = os.environ.get("TIA_CF_HOLD", "1") == "1"
-    _aaf_fc = float(os.environ.get("AAF_FC_MHZ", "1.0")) * 1e6
+    _aaf_fc = float(os.environ.get("AAF_FC_MHZ", "0.207")) * 1e6
     CF0, CF6, CF12, CF24 = (
         _cf(float(RF0)),
         _cf(float(RF6)),
         _cf(float(RF12)),
         _cf(float(RF24)),
     )
-    AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
-    _aaf_r = float(os.environ.get("AAF_R_OHM", "16000"))
+    AAF_POLES = int(os.environ.get("AAF_POLES", "1"))
+    _aaf_r = float(os.environ.get("AAF_R_OHM", "24000"))
+    L_LOAD = os.environ.get("TIA_LLOAD", "2.0u")
+    NG_LOAD = int(os.environ.get("TIA_NGLOAD", "16"))
+    AAF_CDIFF = os.environ.get("AAF_CDIFF", "16p")
     _aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
     R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
     C_P = f"{_aaf_c_f * 1e12:.4g}p"
@@ -159,8 +169,8 @@ def _fd_miller_core() -> list[str]:
         f"  mp_n (d2 inn ptail vdd) sg13_lv_pmos w={W_P} l={L_INV} ng={ng1}",
         f"  mnc_p (d1 ncas s1p vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
         f"  mnc_n (d2 ncas s1n vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
-        f"  mn_l1 (s1p vcmfb1 vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
-        f"  mn_l2 (s1n vcmfb1 vss vss) sg13_lv_nmos w={W_N} l={L_INV} ng={ng1}",
+        f"  mn_l1 (s1p vcmfb1 vss vss) sg13_lv_nmos w={W_N} l={L_LOAD} ng={NG_LOAD}",
+        f"  mn_l2 (s1n vcmfb1 vss vss) sg13_lv_nmos w={W_N} l={L_LOAD} ng={NG_LOAD}",
         "  rcas_h (vdd ncas) resistor r=30k",
         "  rcas_l (ncas vss) resistor r=40k",
         # Stage2 PMOS CS crossed + NMOS CMFB loads (size ng2 for ff Id budget)
@@ -470,6 +480,18 @@ def _tia_sw_rf() -> str:
 def _aaf() -> str:
     if AAF_POLES <= 0:
         return ""
+    if AAF_POLES == 1:
+        # One differential pole. Caps to vss that close ss/85 AA do not
+        # fit the 0.15 mm^2 plate. The differential cap does not shunt CM.
+        return "\n".join([
+            f"// rx_aaf — 1× differential passive RC (R={R_P}, C={AAF_CDIFF})",
+            "subckt rx_aaf (inp inn outp outn vdd vss)",
+            f"  rs1p (inp outp) resistor r={R_P} noisy=1",
+            f"  rs1n (inn outn) resistor r={R_P} noisy=1",
+            f"  cd1 (outp outn) capacitor c={AAF_CDIFF}",
+            "ends",
+            "",
+        ]) + "\n"
     lines = [
         f"// rx_aaf — {AAF_POLES}× real-pole passive RC "
         f"(fc≈{_aaf_fc/1e6:.2f} MHz, R={R_P})",
@@ -532,7 +554,7 @@ def _top() -> str:
             "",
         ]) + "\n"
     return "\n".join([
-        f"// rx_tia_aaf — {tag} + AAF{AAF_POLES}",
+        f"// rx_tia_aaf — {tag} + passive RC{AAF_POLES}",
         "subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)",
         cac.rstrip("\n"),
         f"  xtia ({ip} {inn} tp tn vdd vss gain0 gain1) rx_tia_core",
@@ -558,7 +580,7 @@ def build() -> None:
     s = Sch("rx_tia_aaf", path)
     s.title(
         f"rx_tia_aaf_P37f_W{W_P}_ng{NG_INV}_ng2{NG2}_{TOPO}"
-        f"_I{IBIAS_UA:.0f}u_fp{_fp/1e6:.1f}M_AAF{AAF_POLES}"
+        f"_I{IBIAS_UA:.0f}u_fp{_fp/1e6:.1f}M_RC{AAF_POLES}_Lload{L_LOAD}"
     )
     ports = ["inp", "inn", "outp", "outn", "vdd", "vss", "gain0", "gain1"]
     for p in ports:
@@ -568,7 +590,7 @@ def build() -> None:
         )
     s.res("rfp", "outp", "inp", RF0)
     s.capa("cfp", "outp", "inp", CF0)
-    s.nmos("mn_p", "outp", "inp", "vss", "vss", W_N, L_INV, NG_INV)
+    s.nmos("mn_p", "outp", "inp", "vss", "vss", W_N, L_LOAD, NG_LOAD)
     s.pmos("mp_p", "outp", "inp", "vdd", "vdd", W_P, L_INV, NG_INV)
     s.write()
     write_sym(os.path.join(HERE, "rx_tia_aaf.sym"), "rx_tia_aaf", ports)

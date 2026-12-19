@@ -22,7 +22,15 @@ current trials do not close chip NF. Recheck chip NF tt/27 4.65 VHF /
 tt/27 VHF Av 4.61, worst NF 4.92; UHF Av −2.87, worst NF 9.13 [PEX-RC].
 Gain and NF are not within 1 dB of schematic. RX sum with plates 0.9463 mm².
 Die total 6.2899 mm², margin 7.0 % [HAND].
-**Next:** owner decision on the chip NF miss, the post-layout LNA gain, and the RX area.
+**P3.9c WIP (2026-12-19):** two-pole AAF removed. Signed AA pole is one
+passive RC, 24 kΩ / 16 pF differential, with TIA loads L 2.0 µm ng 16.
+Chip NF tt/27 3.91 VHF / 8.27 UHF; ss/85 5.61 / 10.28 [SCH+HAND]. VHF tt
+passes 4 dB. AA passes every PGA at tt/27 and ss/85. LNA join 0.3376 mm².
+Drain hub to Cout plus 1.85 Ω; att_in to Cout minus 20.69 Ω [PEX-RC].
+Post-layout tt/27 VHF Av 6.64, worst NF 3.88; UHF Av −0.44, worst NF 7.06.
+Gain and NF are not within 1 dB of schematic. Die total 6.2433 mm², margin
+7.6 % [HAND]. Detail: `analog/rx/layout/p38/out/summary_p39c.txt`.
+**Next:** owner decision on the UHF chip NF miss, the post-layout LNA gain, and the RX area.
 D1–D31 in `decisions.md`.
 
 ---

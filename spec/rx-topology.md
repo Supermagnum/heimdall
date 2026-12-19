@@ -4,6 +4,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.8n WIP:** LNA join 0.3464 mm², DRC/LVS/flood PASS; rf_in 4.69 ohm; post-layout NF/S11 miss. TIA/AAF DRC/LVS PASS; post-layout Id misses schematic. RX does not fit 0.90 mm². See `analog/rx/layout/p38/out/summary_p38n.txt`.
 **P3.9 WIP:** baseband schematic re-plan. I+Q TIA/AAF MIM plate 0.1434 mm². AA pass. Chip NF miss. LNA board match on PEX; post-layout S11/NF miss. See `analog/rx/layout/p38/out/summary_p39.txt`.
 **P3.9b WIP:** AAF R is the largest TIA/AAF noise share. Chip NF recheck miss. Post-layout LNA gain loss is drain to att_in and the attenuator. See `analog/rx/layout/p38/out/summary_p39b.txt`.
+**P3.9c WIP:** passive RC fallback and low-gm TIA loads. VHF tt chip NF 3.91 passes. UHF chip NF and post-layout LNA gain still miss. See `analog/rx/layout/p38/out/summary_p39c.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -350,3 +351,11 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - PEX drain hub to Cout plus 89.2 ohm; att_in to Cout minus 126.1 ohm; gate fingers 140.8 ohm [PEX-RC]. Stage probe: loss is drain to att_in and the attenuator.
 - Post-layout tt/27 VHF Av 4.61, worst S11 −5.13, worst NF 4.92; UHF Av −2.87, worst S11 −10.24, worst NF 9.13 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes.
 - RX sum 0.9463 mm². Die total 6.2899 mm², margin 7.0 % [HAND]. Detail: `summary_p39b.txt`.
+
+### P3.9c — TIA passive RC and LNA output path
+- Two-pole AAF removed. Signed pole is one passive differential RC, 24 kΩ / 16 pF. TIA NMOS loads L 2.0 µm, ng 16. A second-order feedback netlist was not signed.
+- AA PASS every PGA at tt/27 and ss/85. Steps 0 / −6.01 / −12.04 / −24.12 dB. Id tt/27 1.795 mA. I+Q MIM plate 0.1117 mm² [SCH+HAND].
+- Noise at 100 kHz, tt/27: passive RC R 41.2 %, input pair 38.0 %, Rf 16.8 %, NMOS load 3.7 % [SCH]. Chip NF tt/27 3.91 / 8.27, ss/85 5.61 / 10.28 [SCH+HAND]. VHF tt passes 4 dB.
+- Cout moved next to the drain side and the attenuator. Drain hub to Cout plus 1.847 Ω; att_in to Cout minus 20.691 Ω [PEX-RC]. Join 0.3376 mm². DRC, unique LVS, and flood PASS.
+- Post-layout tt/27 VHF Av 6.64, worst S11 −5.13, worst NF 3.88; UHF Av −0.44, worst S11 −10.35, worst NF 7.06 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes.
+- RX sum 0.9058 mm². Die total 6.2433 mm², margin 7.6 % [HAND]. Detail: `summary_p39c.txt`.

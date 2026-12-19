@@ -1,0 +1,23 @@
+# P3.9c ss reference
+
+P3.9b netlist ss/85
+  PGA00 tot8 66.1 tot9 68.7 tot32 129.6 tot36 131.8 droop 5.81 Zt 9835.9
+  PGA11 tot8 45.4 tot9 47.1 tot32 105.3 tot36 107.5 droop 4.38 Zt 601.9
+
+diff R 24000 C 16p load; cap 83.78 MIM 0.1117
+  tt PGA00 tot8 62.8 tot9 64.7 tot32 117.6 tot36 118.9 droop 9.50 Zt 9661.3
+  tt PGA11 tot8 43.6 tot9 44.7 tot32 93.7 tot36 94.9 droop 8.10 Zt 601.5
+  ss PGA00 tot8 61.0 tot9 62.5 tot32 112.6 tot36 113.8 droop 9.50 Zt 9632.6
+  ss PGA11 tot8 40.1 tot9 40.9 tot32 88.2 tot36 89.4 droop 8.07 Zt 584.2
+
+diff R 24000 C 18p load; cap 85.78 MIM 0.1144
+  tt PGA00 tot8 63.8 tot9 65.7 tot32 118.5 tot36 119.8 droop 10.33 Zt 9591.4
+  tt PGA11 tot8 44.6 tot9 45.6 tot32 94.6 tot36 95.8 droop 8.92 Zt 597.2
+  ss PGA00 tot8 61.9 tot9 63.5 tot32 113.5 tot36 114.7 droop 10.32 Zt 9562.8
+  ss PGA11 tot8 41.1 tot9 41.9 tot32 89.2 tot36 90.4 droop 8.89 Zt 580.0
+
+diff R 22000 C 18p load; cap 85.78 MIM 0.1144
+  tt PGA00 tot8 63.1 tot9 65.0 tot32 117.9 tot36 119.1 droop 9.72 Zt 9644.5
+  tt PGA11 tot8 43.8 tot9 44.9 tot32 93.9 tot36 95.2 droop 8.31 Zt 600.5
+  ss PGA00 tot8 61.2 tot9 62.8 tot32 112.9 tot36 114.1 droop 9.71 Zt 9615.8
+  ss PGA11 tot8 40.4 tot9 41.2 tot32 88.5 tot36 89.7 droop 8.28 Zt 583.2

@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_tia_aaf_P37f_W40u_ng32_ng22_fdmiller_I400u_fp0.8M_AAF2}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_tia_aaf_P37f_W40u_ng32_ng22_fdmiller_I400u_fp0.8M_RC1_Lload2.0u}
 C {devices/iopin.sym} -200 -40 0 0 {name=inp lab=inp}
 C {devices/iopin.sym} -200 -80 0 0 {name=inn lab=inn}
 C {devices/iopin.sym} 1200 -120 0 0 {name=outp lab=outp}
@@ -38,8 +38,8 @@ N 220 30 220 30 {lab=inp}
 C {devices/lab_pin.sym} 220 30 0 0 {name=p4 sig_type=std_logic lab=inp}
 C {sg13g2_pr/sg13_lv_nmos.sym} 440 0 0 0 {name=mn_p
 w=20u
-l=0.5u
-ng=32
+l=2.0u
+ng=16
 m=1
 model=sg13_lv_nmos
 spiceprefix=X

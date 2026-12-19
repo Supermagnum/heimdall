@@ -1,0 +1,54 @@
+# P3.9c LNA stage probe, tt/27
+
+PEX match is the P3.9b match, not the retuned match. Probe |V| is not the window Av.
+
+## sch vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 8.71 |
+| gate | 7.29 |
+| source | -8.69 |
+| cascode | 14.02 |
+| drain | 18.06 |
+| att_in | 17.61 |
+| rf_out | 17.33 |
+
+## sch uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 0.32 |
+| gate | -1.00 |
+| source | -6.14 |
+| cascode | 5.90 |
+| drain | 9.75 |
+| att_in | 9.46 |
+| rf_out | 9.14 |
+
+## pex vhf 152.5 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 8.46 |
+| gate | 6.68 |
+| gate_finger | 6.65 |
+| source | -14.34 |
+| cascode | 11.46 |
+| drain | 13.18 |
+| att_in | 11.33 |
+| rf_out | 9.09 |
+
+## pex uhf 440.0 MHz
+
+| Node | |V| dB re source |
+|---|---:|
+| rf_in | 0.54 |
+| gate | -1.54 |
+| gate_finger | -1.57 |
+| source | -8.18 |
+| cascode | 5.04 |
+| drain | 6.43 |
+| att_in | 4.41 |
+| rf_out | 1.94 |
+

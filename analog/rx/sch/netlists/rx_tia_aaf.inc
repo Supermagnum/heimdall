@@ -10,8 +10,8 @@ subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
   mp_n (d2 inn ptail vdd) sg13_lv_pmos w=40u l=0.5u ng=32
   mnc_p (d1 ncas s1p vss) sg13_lv_nmos w=20u l=0.5u ng=32
   mnc_n (d2 ncas s1n vss) sg13_lv_nmos w=20u l=0.5u ng=32
-  mn_l1 (s1p vcmfb1 vss vss) sg13_lv_nmos w=20u l=0.5u ng=32
-  mn_l2 (s1n vcmfb1 vss vss) sg13_lv_nmos w=20u l=0.5u ng=32
+  mn_l1 (s1p vcmfb1 vss vss) sg13_lv_nmos w=20u l=2.0u ng=16
+  mn_l2 (s1n vcmfb1 vss vss) sg13_lv_nmos w=20u l=2.0u ng=16
   rcas_h (vdd ncas) resistor r=30k
   rcas_l (ncas vss) resistor r=40k
   mp2_p (outp d2 vdd vdd) sg13_lv_pmos w=40u l=0.5u ng=2
@@ -108,19 +108,14 @@ subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
   msw24rnp (n24n en11b inn vdd) sg13_lv_pmos w=200u l=0.13u ng=20
 ends
 
-// rx_aaf — 2× real-pole passive RC (fc≈1.00 MHz, R=16000)
+// rx_aaf — 1× differential passive RC (R=24000, C=16p)
 subckt rx_aaf (inp inn outp outn vdd vss)
-  rs1p (inp n1p) resistor r=16000 noisy=1
-  rs1n (inn n1n) resistor r=16000 noisy=1
-  c1p (n1p vss) capacitor c=9.947p
-  c1n (n1n vss) capacitor c=9.947p
-  rs2p (n1p outp) resistor r=16000 noisy=1
-  rs2n (n1n outn) resistor r=16000 noisy=1
-  c2p (outp vss) capacitor c=9.947p
-  c2n (outn vss) capacitor c=9.947p
+  rs1p (inp outp) resistor r=24000 noisy=1
+  rs1n (inn outn) resistor r=24000 noisy=1
+  cd1 (outp outn) capacitor c=16p
 ends
 
-// rx_tia_aaf — P3.7f fdmiller + AAF2
+// rx_tia_aaf — P3.7f fdmiller + passive RC1
 subckt rx_tia_aaf (inp inn outp outn vdd vss gain0 gain1)
 
   xtia (inp inn tp tn vdd vss gain0 gain1) rx_tia_core
