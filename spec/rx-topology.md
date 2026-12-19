@@ -1,7 +1,7 @@
 # RX-chain topology memo (P3.0 … / P3.8)
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
-**P3.8m WIP:** LNA join 0.2874 mm², DRC/LVS/flood PASS; post-layout NF/S11 miss; mixer parents DRC/LVS PASS, VHF HR3 26.9 dB. See `analog/rx/layout/p38/out/summary_p38m.txt`.
+**P3.8n WIP:** LNA join 0.3464 mm², DRC/LVS/flood PASS; rf_in 4.69 ohm; post-layout NF/S11 miss. TIA/AAF DRC/LVS PASS; post-layout Id misses schematic. RX does not fit 0.90 mm². See `analog/rx/layout/p38/out/summary_p38n.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -324,3 +324,12 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Post-layout tt/27 [PEX-RC]: VHF Av −0.25, worst S11 −3.17, worst NF 8.38, IIP3 −9.0; UHF Av −6.61, worst S11 −14.84, worst NF 12.43, IIP3 −7.9. NF and VHF S11 miss.
 - Switch leaf and VHF/UHF mixers DRC non-density and unique LVS PASS [TOOL]. VHF 0.2295 mm², UHF 0.1110 mm² [GDS]. TIA omitted.
 - VHF post-layout HR3 26.9 dB, HR5 31.0 dB, conversion gain 7.1 dB [PEX-RC]. Mixers not placed. Die stays 6.2367 mm². Detail: `summary_p38m.txt`.
+
+### P3.8n — LNA input loop; TIA / AAF layout
+- Joined LNA 0.3464 mm² [GDS]. DRC non-density, Cont..TM2 flood, KLayout LVS, and netgen unique PASS [TOOL].
+- rf_in pin to MIM 4.69 ohm; vcas pin to cascode gate 10.90 ohm; gate .ext node 0.281 ohm, mesh not written, 22/32 nets [PEX-RC/TOOL]. Both route gates miss 2 ohm.
+- Post-layout [PEX-RC]: tt/27 VHF Av 0.26, worst S11 −1.60, worst NF 7.87; UHF Av −4.33, worst S11 −4.80, worst NF 10.41. ss/85 NF worse. NF and S11 miss.
+- TIA/AAF capacitor total I+Q 4338.2 pF; MIM plate 2.892 mm²; drawn cap leaves 3.350 mm² [HAND/GDS]. MOS AAF HD3 −80.0 dB vs ideal −86.9 dB [SCH]. Layout stays MIM.
+- Laid RX before TIA 0.6869 mm² [GDS]. RX row 0.90 mm². RX does not fit.
+- rx_tia_core 5.1138, rx_aaf 0.6305, rx_tia_aaf 6.3870, rx_tia_aaf_iq 22.1314 mm² [GDS]. DRC non-density and unique LVS PASS [TOOL].
+- Post-layout TIA Id 1.145 mA tt/27 and 0.795 mA ss/85 vs schematic 1.815 and 1.121 [PEX-RC/SCH]. Zt at 10 kHz stays near 4.2 kohm. Detail: `summary_p38n.txt`.

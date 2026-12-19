@@ -21,7 +21,7 @@ import run_p31d_lna as L  # noqa: E402
 PEX = os.path.abspath(os.path.join(
     HERE, "..", "layout", "p38", "out", "pex_rx_lna", "rx_lna.pex.spice"))
 INC = os.path.join(HERE, "netlists", "rx_lna_pex.inc")
-OUT = os.path.join(HERE, "out", "summary_p38m_lna_pex.txt")
+OUT = os.path.join(HERE, "out", "summary_p38n_lna_pex.txt")
 LS = 8.2e-9
 
 CORNERS = [
@@ -318,7 +318,7 @@ def metrics(band, vdd, mos, temp) -> dict:
 
 def main() -> int:
     open(OUT, "w").write(
-        "# P3.8m post-layout LNA RF\n\n"
+        "# P3.8n post-layout LNA RF\n\n"
         "Magic RC extract. Inductor layer is non-electrical in Magic; "
         "schematic Ls=8.2 nH stitched from the source finger mesh to ground [PEX-RC].\n"
         "Ccex plate terminal is the stitch check node; the coil returns on the source mesh.\n"

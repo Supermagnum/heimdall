@@ -1,0 +1,22 @@
+# P3.8n MOS capacitor C-V and AAF linearity
+
+sg13_moscap_n 30 um x 30 um, tt/27, AC 1 MHz [SCH].
+AAF: two 2 kohm poles. MOS case uses 9 x 30x30 per capacitor.
+Drive 0.20 Vpp differential at 200 kHz, CM 0.60 V.
+
+| Vgb V | C pF | Tag |
+|---:|---:|---|
+| 0.0 | 1.390 | SCH |
+| 0.2 | 7.506 | SCH |
+| 0.4 | 9.915 | SCH |
+| 0.5 | 10.358 | SCH |
+| 0.6 | 10.653 | SCH |
+| 0.7 | 10.865 | SCH |
+| 0.8 | 11.026 | SCH |
+| 1.0 | 11.248 | SCH |
+| 1.2 | 11.390 | SCH |
+
+| Cap | h1 | h3 | HD3 dB | out pp V | Tag |
+|---|---:|---:|---:|---:|---|
+| ideal | 41.61 | 0.001883 | -86.9 | 0.1665 | SCH |
+| MOS | 41.96 | 0.004182 | -80.0 | 0.1679 | SCH |

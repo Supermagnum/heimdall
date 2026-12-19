@@ -815,6 +815,111 @@ class AttLeaf(_RouteLeaf):
 class CoreLeaf(_RouteLeaf):
     """Cascode core + Ls + MIMs + rload. Ports: rf_in, att_in, gate, vcas, vr, gnd."""
 
+    def _gate_comb(self, c, gates, at, hook_x):
+        """Poly contacts in the gaps between the drain M1 stubs, tied on M2.
+
+        Drain stubs are 0.20 um wide and rise through the gate strap, so a
+        contact on a fixed pitch lands 0.04 um from a stub (M1.b). Source
+        M1 stops at the activ top; the contact M1 starts 0.19 um above it.
+        """
+        y0 = q(at + 0.08)
+        y1 = q(at + 0.55)
+        yc = q(0.5 * (y0 + y1))
+        via1 = self.ly.layer(19, 0)
+        stubs = []
+        probe = q(at + 0.40)
+        for s in c.shapes(self.m1).each():
+            if not (s.is_box() or s.is_polygon()):
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if b.bottom < probe < b.top and b.height() > 1.0 and b.width() < 0.40:
+                stubs.append(b)
+        stubs.sort(key=lambda b: b.left)
+        xs = []
+        for a, b in zip(stubs, stubs[1:]):
+            gap_l = q(a.right + 0.19)
+            gap_r = q(b.left - 0.19)
+            if gap_r - gap_l < 0.22:
+                continue
+            x = q(0.5 * (gap_l + gap_r))
+            # Hook contact already sits beside the array.
+            if abs(x - hook_x) < 0.45:
+                continue
+            xs.append((x, gap_l, gap_r))
+        # Drain via bridge starts near at+1.05. Keep 0.18 um M1 space.
+        y_m1_0 = q(at + 0.19)
+        y_m1_1 = q(at + 0.78)
+        for x, gap_l, gap_r in xs:
+            c.shapes(self.cont).insert(
+                pya.DBox(x - 0.08, yc - 0.08, x + 0.08, yc + 0.08))
+            self.box_m1(c, gap_l, y_m1_0, gap_r, y_m1_1)
+            c.shapes(via1).insert(
+                pya.DBox(x - 0.095, yc - 0.095, x + 0.095, yc + 0.095))
+            self.box_m2(c, x - 0.20, yc - 0.22, x + 0.20, yc + 0.22)
+        x_lo = q(min(gates[0].left, hook_x) - 0.10)
+        x_hi = q(max(gates[-1].right, hook_x) + 0.10)
+        # The tie bar is drawn after routing. A source or cascode M2 column
+        # that crosses the strap would otherwise short the gate [P3.8n].
+        if not hasattr(self, "_gate_combs"):
+            self._gate_combs = []
+        self._gate_combs.append((c, yc, x_lo, x_hi))
+        print(f"gate comb {len(xs)} contacts stubs {len(stubs)} "
+              f"y {yc:.2f}", flush=True)
+
+    def _finish_gate_combs(self):
+        """Tie each gate comb on M2, jogging on M3 around foreign M2 columns."""
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        for c, yc, x_lo, x_hi in getattr(self, "_gate_combs", []):
+            yb0, yb1 = q(yc - 0.28), q(yc + 0.28)
+            cuts = []
+            for s in c.shapes(self.m2).each():
+                if not (s.is_box() or s.is_polygon()):
+                    continue
+                b = s.bbox().to_dtype(self.ly.dbu)
+                if b.height() < 2.0 or b.width() > 1.6:
+                    continue
+                if b.bottom < yb0 and b.top > yb1 and b.right > x_lo and b.left < x_hi:
+                    cuts.append((q(b.left - 0.22), q(b.right + 0.22)))
+            cuts.sort()
+            # Drop contact pads that sit inside a cut. The poly strap still
+            # ties those fingers to the hook contact.
+            doomed = []
+            for s in c.shapes(self.m2).each():
+                if not s.is_box():
+                    continue
+                b = s.bbox().to_dtype(self.ly.dbu)
+                if b.height() > 0.8 or b.width() > 0.8:
+                    continue
+                if b.bottom < yb0 - 0.05 or b.top > yb1 + 0.05:
+                    continue
+                if any(b.right > a and b.left < d for a, d in cuts):
+                    doomed.append(s)
+            for s in doomed:
+                c.shapes(self.m2).erase(s)
+            segs = []
+            cursor = x_lo
+            for a, d in cuts:
+                if a - cursor >= 0.40:
+                    segs.append((cursor, min(a, x_hi)))
+                cursor = max(cursor, d)
+            if x_hi - cursor >= 0.40:
+                segs.append((cursor, x_hi))
+            for a, d in segs:
+                self.box_m2(c, a, yb0, d, yb1)
+            for (a0, a1), (b0, b1) in zip(segs, segs[1:]):
+                xa = q(a1 - 0.30)
+                xb = q(b0 + 0.30)
+                self.box_m2(c, xa - 0.22, yc - 0.22, xa + 0.22, yc + 0.22)
+                self.box_m2(c, xb - 0.22, yc - 0.22, xb + 0.22, yc + 0.22)
+                self.place(c, vs23, xa, yc)
+                self.place(c, vs23, xb, yc)
+                self.box_m3(c, xa - 0.20, yc - 0.20, xb + 0.20, yc + 0.20)
+            print(f"gate comb tie y {yc:.2f} segs {len(segs)} cuts {len(cuts)}",
+                  flush=True)
+
     PORTS = ["rf_in", "att_in", "gate", "vcas", "vr_ana2", "gnd"]
 
     def _text_xy(self, t, tx):
@@ -872,6 +977,7 @@ class CoreLeaf(_RouteLeaf):
         self._out = OUT
         self._init_route()
         self._ls_pads = None
+        self._gate_combs = []
         c = self.ly.create_cell("rx_lna_core")
         vs12 = self.pcell("via_stack", {
             "b_layer": "Metal1", "t_layer": "Metal2",
@@ -938,6 +1044,10 @@ class CoreLeaf(_RouteLeaf):
         for gx, gy in ((gx_ms, gy_ms), (gx_mc, gy_mc)):
             self._via12(c, vs12, gx, gy)
         gx_ms, gy_ms, gx_mc, gy_mc = map(q, (gx_ms, gy_ms, gx_mc, gy_mc))
+        # One poly contact is 15 ohm. A row of contacts on the gate strap
+        # brings the gate hook under 2 ohm [P3.8n].
+        self._gate_comb(c, h_ms["gates"], h_ms["at"], gx_ms)
+        self._gate_comb(c, h_mc["gates"], h_mc["at"], gx_mc)
 
         # Cascode "cas": thin _route with S/D X reserved (filled bbox and
         # east/west M2 jogs both made $22 or gnd shorts) [P3.8f].
@@ -951,16 +1061,21 @@ class CoreLeaf(_RouteLeaf):
         w_cg, l_cg = mim_wl(20.0)
         w_co, l_co = mim_wl(20.0)
         w_cx, l_cx = mim_wl(3.3)
+        w_cv, l_cv = mim_wl(20.0)
         cg = self.pcell("rfcmim", {"w": w_cg, "l": l_cg, "wfeed": "5.0u"})
         cout = self.pcell("rfcmim", {"w": w_co, "l": l_co, "wfeed": "5.0u"})
         cex = self.pcell("rfcmim", {"w": w_cx, "l": l_cx, "wfeed": "5.0u"})
+        cvcas = self.pcell("rfcmim", {"w": w_cv, "l": l_cv, "wfeed": "5.0u"})
         x_mim = max(bb_ms.right, bb_mc.right) + 24.0
         bb_cg, t_cg = self.place(c, cg, x_mim, y0)
         bb_cx, t_cx = self.place(c, cex, x_mim, bb_cg.top + 10.0)
         bb_co, t_co = self.place(c, cout, x_mim, bb_cx.top + 10.0)
+        # Local cascode-gate bypass, east of the Ccg plate [P3.8n].
+        bb_cv, t_cv = self.place(c, cvcas, bb_cg.right + 16.0, y0)
         p_cg = self._mim_pins(cg, t_cg)
         p_cx = self._mim_pins(cex, t_cx)
         p_co = self._mim_pins(cout, t_co)
+        p_cv = self._mim_pins(cvcas, t_cv)
 
         ls = self.pcell("inductor3", {
             "w": "2u", "s": "2.1u", "d": "60u", "nr_r": 4, "guardRingType": "none",
@@ -1124,8 +1239,17 @@ class CoreLeaf(_RouteLeaf):
         mim_route(
             cout, t_co, p_co, (h_mc["dx"], h_mc["dy"]), None,
             "drain", "att", drop_extra=-8.0, plus_ty=cout_ty)
+        # MINUS of the bypass returns to the south gnd bar. PLUS is tied
+        # later on M4 so the west 0.5 um column is not the RF path [P3.8n].
+        mim_route(
+            cvcas, t_cv, p_cv, None, (p_cv["MINUS"][0], y_g),
+            "vcas", "gnd", drop_extra=0.0, wide_plus=True)
+        # MINUS drop ends on M2 above the south gnd bar. Via and M1
+        # close the bypass return [P3.8n LVS $17].
+        self._via12(c, vs12, p_cv["MINUS"][0], y_g)
+        self._m1(c, p_cv["MINUS"][0], y_g, p_cv["MINUS"][0], y_g - 12.0)
 
-        bbs = [bb_ms, bb_mc, bb_rl, bb_cg, bb_cx, bb_co, bb_ls]
+        bbs = [bb_ms, bb_mc, bb_rl, bb_cg, bb_cx, bb_co, bb_cv, bb_ls]
         core_l = min(b.left for b in bbs) - 2.0
         core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 2.0)
         core_r = max(b.right for b in bbs) + 2.0
@@ -1160,10 +1284,10 @@ class CoreLeaf(_RouteLeaf):
                     c, vs23, vx, vy, net[0], net[1], name,
                     ty=q(net[1] + 4.0))
             elif name in ("rf_in", "vcas"):
-                # Wide metal and multi-cut Via2. The 0.5 um feed extracted
-                # at about 120 ohm from the face pin to the MIM / gate [P3.8m].
-                self._route(
-                    c, vs23, vx, vy, net[0], net[1], name, w=2.5, w_m2=0.5)
+                # The M4 leave below replaces this feed. The old 0.5 um M2
+                # vertical crosses the gate-strap M2 bars and shorts gate
+                # to vcas [P3.8n].
+                pass
             else:
                 self._route(c, vs23, vx, vy, net[0], net[1], name)
 
@@ -1217,10 +1341,12 @@ class CoreLeaf(_RouteLeaf):
         self.place(c, vs2tm1w, gx_ms, gy_ms)
         self.place(c, vs5tm1, p_cg["MINUS"][0], p_cg["MINUS"][1])
         y_gap = q(0.5 * (bb_cg.top + bb_cx.bottom))
-        x_ge = q(max(b.right for b in bbs) + 8.0)
+        # Drop to Ccg MINUS in the gap west of Cvcas. A strap on the
+        # MINUS y east of Ccg crosses the bypass PLUS [P3.8n LVS].
+        x_cg_e = q(0.5 * (bb_cg.right + bb_cv.left))
         self._strap_tm1(c, [
-            (gx_ms, gy_ms), (gx_ms, y_gap), (x_ge, y_gap),
-            (x_ge, p_cg["MINUS"][1]),
+            (gx_ms, gy_ms), (gx_ms, y_gap), (x_cg_e, y_gap),
+            (x_cg_e, p_cg["MINUS"][1]),
             (p_cg["MINUS"][0], p_cg["MINUS"][1]),
         ], 4.0)
         self._strap_tm1(c, [
@@ -1234,12 +1360,97 @@ class CoreLeaf(_RouteLeaf):
         self._strap_tm1(c, [
             (gvx, gvy), (gx_ms, gvy), (gx_ms, gy_ms),
         ], 4.0)
+        # Magic named the gate node on poly and skipped resistance extract.
+        # A TM1 label on the gate strap makes the net a metal node [P3.8n].
+        c.shapes(self.tm1txt).insert(pya.DText("gate", pya.DTrans(gx_ms, gvy)))
+
+        # rf_in and vcas leave the pin on M4. Pin columns are 3 um apart,
+        # so the pin stack is 6x3 (2.34 um). M4 then runs to the MIM and
+        # the cascode gate. The earlier M3 leave added two Via2 hops and
+        # extracted at 5.6 ohm on rf_in [P3.8n].
+        vs24 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 8, "vn_rows": 4,
+        })
+        vs24pin = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 6, "vn_rows": 3,
+        })
+        vs45 = self.pcell("via_stack", {
+            "b_layer": "Metal4", "t_layer": "Metal5",
+            "vn_columns": 8, "vn_rows": 4,
+        })
+        def leave_west(vx, vy, land_x, straps, tag, width):
+            """M4 from the pin via, then a private M4 corridor.
+
+            rf_in and vcas use separate land X so the straps do not touch.
+            The rf_in horizontal stays at Y 78, south of the vr Via3 grid
+            at Y 89..92 [P3.8n].
+            """
+            land_x = q(land_x)
+            land_y = q(vy - 6.0)
+            # Pin columns are 3 um apart. A 2.6 um M4 pad on vcas overlaps
+            # the gate-pin M2-TM1 stack and shorts gate to vcas [P3.8n].
+            self.place(c, vs24pin, vx, vy)
+            self._strap_m4(c, [(vx, vy), (land_x, vy), (land_x, land_y)], width)
+            for pts, net_x, net_y, strap_w in straps:
+                path = [(q(x), q(y)) for x, y in pts]
+                self._strap_m4(c, path, strap_w if strap_w else width)
+                ax, ay = path[-1]
+                self.place(c, vs24, ax, ay)
+                # 3 um M2 jumper. A filled pad crossed the gate column
+                # at X 95.65 and the cascode column at X 75 [P3.8n].
+                if abs(ax - net_x) >= 0.05:
+                    self._m2(c, ax, ay, net_x, ay, w=3.0)
+                if abs(ay - net_y) >= 0.05:
+                    self._m2(c, net_x, ay, net_x, net_y, w=3.0)
+                print(f"M4 feed {tag} {land_x:.2f},{land_y:.2f} -> "
+                      f"{ax:.2f},{ay:.2f} net {net_x:.2f},{net_y:.2f}",
+                      flush=True)
+
+        # rf_in corridor X = -70. vcas corridor X = -48. The vcas M4
+        # vertical occupies the full height, so rf_in crosses it on M5.
+        rf_y = pin_map["rf_in"][3]
+        rf_land_y = q(net_rfin[1] + 8.0)
+        rf_xover = -66.0
+        leave_west(
+            pin_map["rf_in"][2], rf_y, -70.0,
+            [
+                ([(-70.0, q(rf_y - 6.0)), (-70.0, 78.0), (rf_xover, 78.0)],
+                 rf_xover, 78.0, 12.0),
+                ([(net_rfin[0], 78.0), (net_rfin[0], rf_land_y)],
+                 net_rfin[0], rf_land_y, 6.0),
+            ],
+            "rf_in", 12.0)
+        self.place(c, vs45, rf_xover, 78.0)
+        self.place(c, vs45, net_rfin[0], 78.0)
+        c.shapes(self.m5).insert(pya.DBox(
+            rf_xover - 2.0, 68.0, net_rfin[0] + 2.0, 88.0))
+        # Close the riser onto the MIM plus drop. The 6 um riser stops
+        # 8 um north of the drop so the stack misses the drop Via2.
+        self._m2(c, net_rfin[0], rf_land_y, net_rfin[0], net_rfin[1], w=3.0)
+        vc_y = pin_map["vcas"][3]
+        vc_land_y = q(gy_mc - 8.0)
+        cv_land_y = q(p_cv["PLUS"][1] + 8.0)
+        # Cascode hook stays south of the Cex M4 riser at X 151..161.
+        # Bypass plus is reached above the Cex plate, then down its east side.
+        leave_west(
+            pin_map["vcas"][2], vc_y, -48.0,
+            [
+                ([(-48.0, q(vc_y - 6.0)), (-48.0, vc_land_y), (gx_mc, vc_land_y)],
+                 gx_mc, gy_mc, 12.0),
+                ([(-48.0, q(vc_y - 6.0)), (-48.0, 220.0),
+                  (p_cv["PLUS"][0], 220.0), (p_cv["PLUS"][0], cv_land_y)],
+                 p_cv["PLUS"][0], p_cv["PLUS"][1], 10.0),
+            ],
+            "vcas", 12.0)
 
         # Wide M2/M3 so the path Magic already meshes is a few ohms even
         # before the upper straps are counted [P3.8m]. Riser west side is
         # free of other M2. vr feed M3 sits above the rload terminal.
         self.box_m2(c, 54.50, 92.39, 65.71, 371.98)
         self.box_m3(c, 65.21, 90.40, 88.25, 94.90)
+        self._finish_gate_combs()
 
         gds, area = self._write("rx_lna_core", c)
         gds_lvs = os.path.join(OUT, "rx_lna_core_lvs.gds")
@@ -1251,6 +1462,7 @@ class CoreLeaf(_RouteLeaf):
         w_cg, l_cg = mim_wl(20.0)
         w_co, l_co = mim_wl(20.0)
         w_cx, l_cx = mim_wl(3.3)
+        w_cv, l_cv = mim_wl(20.0)
         return "\n".join([
             "* rx_lna_core — cascode + Ls + MIMs + rload P3.8f",
             ".subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd",
@@ -1264,6 +1476,7 @@ class CoreLeaf(_RouteLeaf):
             f"Ccg rf_in gate gnd rfcmim w={w_cg} l={l_cg} wfeed=5u m=1",
             f"Ccex gate src gnd rfcmim w={w_cx} l={l_cx} wfeed=5u m=1",
             f"Ccout drain att_in gnd rfcmim w={w_co} l={l_co} wfeed=5u m=1",
+            f"Cvcas vcas gnd gnd rfcmim w={w_cv} l={l_cv} wfeed=5u m=1",
             ".ends",
             "",
             ".subckt inductor3 LA LC LB",
@@ -1493,8 +1706,8 @@ class JoinLeaf(_RouteLeaf):
             self.pin_m2(c, pin_w, src[1], name)
             self.faces[name] = (pin_w, src[1])
             self.box_m2(
-                c, min(pin_w, src[0]) - 1.5, src[1] - 1.5,
-                max(pin_w, src[0]) + 1.5, src[1] + 1.5)
+                c, min(pin_w, src[0]) - 1.5, src[1] - 2.2,
+                max(pin_w, src[0]) + 1.5, src[1] + 2.2)
 
         # rf_out: short M2 east, clear of the vr east strap
         src = at(pins_a, dx_a, dy_a, "rf_out")

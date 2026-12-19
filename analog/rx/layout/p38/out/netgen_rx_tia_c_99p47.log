@@ -1,0 +1,43 @@
+
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
+
+Subcircuit summary:
+Circuit 1: rx_tia_c_99p47                  |Circuit 2: rx_tia_c_99p47                  
+-------------------------------------------|-------------------------------------------
+cap_rfcmim (1)                             |cap_rfcmim (1)                             
+Number of devices: 1                       |Number of devices: 1                       
+Number of nets: 3                          |Number of nets: 3                          
+---------------------------------------------------------------------------------------
+Netlists match uniquely with property errors.
+cap_rfcmim:$1 vs. cap_rfcmim:c:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$1 vs. cap_rfcmim:c:
+Property A in circuit1 has no matching property in circuit2
+
+Subcircuit pins:
+Circuit 1: rx_tia_c_99p47                  |Circuit 2: rx_tia_c_99p47                  
+-------------------------------------------|-------------------------------------------
+plus                                       |plus                                       
+minus                                      |minus                                      
+gnd                                        |gnd                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rx_tia_c_99p47 and rx_tia_c_99p47 are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ rx_tia_c_99p47

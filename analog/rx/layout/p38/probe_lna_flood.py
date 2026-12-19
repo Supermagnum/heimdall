@@ -98,6 +98,13 @@ def flood(ly, top, pins: dict) -> dict[str, list[str]]:
             tm1 = regs["TM1"].interacting(cur["TM1"] + tv1)
             tv2 = regs["TopVia2"].interacting(tm1 + cur["TM2"])
             tm2 = regs["TM2"].interacting(cur["TM2"] + tv2)
+            # Vias conduct both ways. Stopping at the upper metal left an
+            # M4 short invisible to the pin-M2 hit test [P3.8n].
+            m5 = regs["M5"].interacting(m5 + tv1)
+            m4 = regs["M4"].interacting(m4 + regs["Via4"].interacting(m4 + m5))
+            m3 = regs["M3"].interacting(m3 + regs["Via3"].interacting(m3 + m4))
+            m2 = regs["M2"].interacting(m2 + regs["Via2"].interacting(m2 + m3))
+            m1 = regs["M1"].interacting(m1 + regs["Via1"].interacting(m1 + m2))
             for key, val in (
                 ("Activ", a), ("Poly", p), ("M1", m1), ("M2", m2), ("M3", m3),
                 ("Via3", v3), ("M4", m4), ("Via4", v4), ("M5", m5),

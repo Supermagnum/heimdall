@@ -128,6 +128,17 @@ N 440 90 440 90 {lab=drain}
 C {devices/lab_pin.sym} 440 90 0 0 {name=p23 sig_type=std_logic lab=drain}
 N 440 150 440 150 {lab=att_in}
 C {devices/lab_pin.sym} 440 150 0 0 {name=p24 sig_type=std_logic lab=att_in}
+C {devices/capa.sym} 660 0 0 0 {name=cvcas
+value=20p
+m=1
+footprint=1206
+device=capacitor
+sim_device=capacitor
+}
+N 660 -30 660 -30 {lab=vcas}
+C {devices/lab_pin.sym} 660 -30 0 0 {name=p25 sig_type=std_logic lab=vcas}
+N 660 30 660 30 {lab=0}
+C {devices/lab_pin.sym} 660 30 0 0 {name=p26 sig_type=std_logic lab=0}
 C {devices/res.sym} 660 120 0 0 {name=rbleed
 value=20k
 m=1

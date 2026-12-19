@@ -5,10 +5,11 @@ Status: **Phase 2 accepted 2026-12-13.** **D25–D31** / **P3.0d** /
 CTSD gap root cause = wrong R_fb2/R_fb3 (6.67×/2.5×) + continuous ideal cmp;
 fixed `_r_of(A·C)` + DFF; mid-period bit KA PASS; LNA unique-X M2 route partial
 (clusters remain), DRC M1.b/M2.b + LVS still open, area 0.1869 mm².
-**P3.8m WIP (2026-12-18):** LNA join 0.2874 mm², DRC + unique LVS + flood PASS;
-vr_ana2 feed 5.96 ohm, Cex plate 3.02 ohm, rf_in 66 ohm; post-layout NF/S11 miss.
-Mixer leaves and VHF/UHF parents DRC + unique LVS PASS; VHF HR3 26.9 dB [PEX-RC].
-**Next:** TIA / AAF layout. D1–D31 in `decisions.md`.
+**P3.8n WIP (2026-12-19):** LNA join 0.3464 mm², DRC + unique LVS + flood PASS;
+rf_in 4.69 ohm, vcas to cascode gate 10.90 ohm, gate mesh absent; post-layout
+NF/S11 miss. TIA/AAF parents DRC + unique LVS PASS; post-layout Id 1.145 mA
+tt/27 vs schematic 1.815 mA. I+Q MIM plates 2.892 mm²; RX does not fit 0.90 mm².
+**Next:** CT Σ-Δ layout, after the RX area decision. D1–D31 in `decisions.md`.
 
 ---
 

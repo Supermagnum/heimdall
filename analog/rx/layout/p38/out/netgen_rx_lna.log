@@ -82,8 +82,8 @@ sg13_lv_nmos (13)                          |sg13_lv_nmos (13)
 sg13_lv_pmos (2)                           |sg13_lv_pmos (2)                           
 rppd (5)                                   |rppd (5)                                   
 rhigh (3)                                  |rhigh (3)                                  
-cap_rfcmim (3)                             |cap_rfcmim (3)                             
-Number of devices: 26                      |Number of devices: 26                      
+cap_rfcmim (4)                             |cap_rfcmim (4)                             
+Number of devices: 27                      |Number of devices: 27                      
 Number of nets: 23                         |Number of nets: 23                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely with property errors.
@@ -93,30 +93,36 @@ cap_rfcmim:$182 vs. rx_lna_core:core/cap_rfcmim:cg:
 Property A in circuit1 has no matching property in circuit2
 cap_rfcmim:$182 vs. rx_lna_core:core/cap_rfcmim:cg:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:cex:
+cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cex:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:cex:
+cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cex:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:cex:
+cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cex:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cout:
+cap_rfcmim:$185 vs. rx_lna_core:core/cap_rfcmim:cout:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cout:
+cap_rfcmim:$185 vs. rx_lna_core:core/cap_rfcmim:cout:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cout:
+cap_rfcmim:$185 vs. rx_lna_core:core/cap_rfcmim:cout:
+Property area in circuit2 has no matching property in circuit1
+cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:vcas:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:vcas:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:vcas:
 Property area in circuit2 has no matching property in circuit1
 
 Subcircuit pins:
 Circuit 1: rx_lna                          |Circuit 2: rx_lna                          
 -------------------------------------------|-------------------------------------------
-vr_ana2                                    |vr_ana2                                    
-rf_out                                     |rf_out                                     
 iref                                       |iref                                       
 rf_in                                      |rf_in                                      
-vcas                                       |vcas                                       
+vr_ana2                                    |vr_ana2                                    
+rf_out                                     |rf_out                                     
 gnd                                        |gnd                                        
 g0                                         |g0                                         
 g1                                         |g1                                         
+vcas                                       |vcas                                       
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes rx_lna and rx_lna are equivalent.

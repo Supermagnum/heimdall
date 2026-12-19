@@ -1,0 +1,107 @@
+# P3.8n — LNA input loop + TIA / AAF layout (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+Owner text "2026-12-18 — LNA supply fixed; mixers laid out (P3.8m)" is the recorded decision.
+
+## Part A — LNA input loop
+
+Joined `rx_lna` bbox (−4.35, −6.40; 795.77, 426.56) um, area **0.3464 mm²** [GDS]. This GDS is the 2026-12-18 21:30 layout. The P3.8m join was 0.2874 mm².
+
+| Check | Result | Tag |
+|---|---|---|
+| DRC non-density, core and join | PASS (density waived) | TOOL |
+| Cont..TM2 flood, Activ cut under Poly | ISOLATED, 8 ports. Rechecked on the 21:30 GDS; `p38n_flood_rx_lna.txt` | TOOL |
+| KLayout LVS, core and join | PASS Match net_mismatch=0 | TOOL |
+| netgen unique, core and join | PASS | TOOL |
+| R extract | 22 of 32 nets meshed | TOOL |
+
+| Path | Resistance | Tag |
+|---|---:|---|
+| rf_in pin to MIM terminal rf_in.t0 | 4.69 ohm | PEX-RC |
+| vcas pin to cascode gate vcas.t1 | 10.90 ohm | PEX-RC |
+| gate net node resistance in the .ext | 0.281 ohm | TOOL |
+
+The gate net is named on poly. Magic skipped the mesh. `extresist force` and a cleared skip mask did not add gate resistors. The .ext node field is the lumped value, not a routed mesh.
+
+Cvcas is placed at the cascode gate [GDS].
+
+Board match is run_p31d, Q=35 VHF / 40 UHF. Coverage windows are 130 / 152.5 / 175 MHz and 400 / 440 / 480 MHz.
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | IIP3 dBm | Tag |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/27 | VHF | 3.146 | 0.26 | −1.60 | 7.87 | −8.4 | PEX-RC |
+| tt/27 | UHF | 3.146 | −4.33 | −4.80 | 10.41 | −8.3 | PEX-RC |
+| ss/85 | VHF | 2.849 | −3.24 | −1.44 | 10.70 | −12.1 | PEX-RC |
+| ss/85 | UHF | 2.849 | −6.98 | −3.85 | 12.71 | −10.1 | PEX-RC |
+
+Schematic tt/27 NF is 1.86 dB VHF and 2.79 dB UHF [SCH], from `summary_p31d_lna.txt`. The prompt gate is NF within about 1 dB of schematic and S11 < −10 dB in the windows. Both miss. Schematic VHF S11 is already −3.99 dB [SCH]. Detail: `analog/rx/sch/out/summary_p38n_lna_pex.txt`.
+
+## Part B — capacitor area and RX fit
+
+One TIA / AAF channel, from `rx_tia_aaf.inc` [HAND]:
+
+| Group | Capacitance | Drawn leaf area |
+|---|---:|---:|
+| TIA Cf, both sides, four codes | 1743.22 pF | 1.3170 mm² |
+| AAF, four 99.47 pF | 397.88 pF | 0.3232 mm² |
+| Miller, two 12 pF | 24 pF | 0.0270 mm² |
+| CMFB, two 2 pF | 4 pF | 0.0080 mm² |
+| One channel | 2169.1 pF | 1.6752 mm² |
+| I and Q | 4338.2 pF | 3.3504 mm² |
+
+MIM at 1.5 fF/um² needs 2.892 mm² of plate for I and Q before the leaf rings [HAND]. CT Σ-Δ is 6 × 14.47 pF plus 0.2 pF per channel, 174.04 pF for I and Q, MIM plate 0.116 mm² [HAND].
+
+MOS cap C-V, one 30 × 30 um sg13_moscap_n at 1 MHz tt/27: 10.653 pF at 0.6 V [SCH]. Nine of those are 95.88 pF against the 99.47 pF AAF target. AAF HD3 at 0.20 Vpp differential, 200 kHz, CM 0.60 V: ideal −86.9 dB, MOS −80.0 dB [SCH]. The layout keeps MIM. MOS area was not drawn.
+
+Laid RX before the TIA: LNA 0.3464 + VHF mixer 0.2295 + UHF mixer 0.1110 = **0.6869 mm²** [GDS]. The RX row is 0.90 mm², so 0.213 mm² remains [HAND]. The I+Q MIM plates alone are 2.892 mm². RX does not fit 0.90 mm². Die margin was not recomputed.
+
+## Part B — TIA / AAF layout
+
+North supply pins rise on 8 um M2 at the pin. The previous 0.5 um M3 jog across `rx_tia_core` extracted at 414 ohm from the channel vdd pin to the core supply column.
+
+| Cell | Area mm² | DRC non-density | KLayout LVS | netgen unique | Tag |
+|---|---:|---|---|---|---|
+| rx_tia_core | 5.1138 | PASS | PASS | PASS | GDS/TOOL |
+| rx_aaf | 0.6305 | PASS | PASS | PASS | GDS/TOOL |
+| rx_tia_aaf | 6.3870 | PASS | PASS | PASS | GDS/TOOL |
+| rx_tia_aaf_iq | 22.1314 | PASS | PASS | PASS | GDS/TOOL |
+
+The 34 TIA leaves refreshed in this run are DRC non-density PASS and unique LVS PASS [TOOL]. Density is waived at the leaf.
+
+PEX of `rx_tia_aaf`: X=869 R=147986 C=2482 [TOOL]. Source-terminal resistance after the rise edit: vdd median 141.7 ohm, vss median 147.3 ohm [PEX-RC]. The channel vdd pin to the core supply column is still 76.2 ohm. The 8 um M3 strap from the port to the east join is about 1.94 mm long.
+
+PGA00. Zt is differential |vout| / |iin|. Noise is onoise at 100 kHz. Stability is the 5 uA step overshoot.
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % | Tag |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| SCH | tt/27 | 1.815 | 3977.0 | 3747.1 | 305.6 | 164.1 | 1.631e-15 | 4.94 | SCH |
+| PEX-RC | tt/27 | 1.145 | 4171.9 | 3880.4 | 259.4 | 143.2 | 1.569e-15 | 4.75 | PEX-RC |
+| SCH | ss/85 | 1.121 | 3963.8 | 3733.9 | 310.9 | 170.1 | 1.879e-15 | 5.32 | SCH |
+| PEX-RC | ss/85 | 0.795 | 4193.6 | 3894.6 | 270.3 | 154.9 | 1.868e-15 | 7.98 | PEX-RC |
+
+Current misses the schematic at both corners. Detail: `analog/rx/sch/out/summary_p38n_tia_pex.txt`.
+
+## Failures
+
+- rf_in 4.69 ohm and vcas-to-gate 10.90 ohm miss the 2 ohm route gate.
+- Gate mesh is absent. R extract covers 22 of 32 nets.
+- LNA NF and S11 miss the RF gate at tt/27 and ss/85, both bands.
+- RX does not fit the 0.90 mm² row.
+- TIA / AAF post-layout current is 1.145 mA tt/27 and 0.795 mA ss/85, against schematic 1.815 and 1.121 mA.
+
+## Decisions needed
+
+- The 0.90 mm² RX row cannot hold the MIM TIA / AAF capacitors plus CT Σ-Δ. Area, capacitor type, or the row budget has to change before placement.
+- LNA post-layout NF / S11 and the input-loop resistance gates stay open.
+- TIA supply resistance and the current drop stay open.
+
+## Found, not done
+
+- On the 21:30 LNA PEX, att_in net to the farthest terminal rx_lna_att_0.att_in.t10 is 126.21 ohm. rload drain terminal a_34736_6722.t11 to the farthest drain terminal a_34736_6722.t12 is 120.73 ohm. vr_ana2 pin to rload terminal vr_ana2.t2 is 10.29 ohm [PEX-RC]. These paths were not re-routed in this run.
+- Local cascode bypass X150 is 115.47 um square MIM. vcas pin to its plate terminal vcas.t0 is 9.24 ohm; cascode gate vcas.t1 to that plate is 14.13 ohm [PEX-RC].
+- Die area and margin were not recomputed after the LNA grew to 0.3464 mm².
+- CT Σ-Δ is not laid out.
+
+## Next run
+
+CT Σ-Δ layout, after the RX area decision.

@@ -1,0 +1,33 @@
+# P3.8n post-layout LNA RF
+
+Magic RC extract. Inductor layer is non-electrical in Magic; schematic Ls=8.2 nH stitched from the source finger mesh to ground [PEX-RC].
+Ccex plate terminal is the stitch check node; the coil returns on the source mesh.
+Board match: run_p31d two-section, Q=35 VHF / 40 UHF.
+
+| Corner | T | VDD | Band | Id mA | Av ctr | worst S11 | worst NF | Tag |
+|---|---:|---:|---|---:|---:|---:|---:|---|
+| tt | 27 | 1.2 | vhf | 3.146 | 0.26 | -1.60 | 7.87 | PEX-RC |
+  vhf 130.0 MHz S11=-2.32 Av=1.32 NF=5.74
+  vhf 152.5 MHz S11=-2.21 Av=0.26 NF=6.45
+  vhf 175.0 MHz S11=-1.60 Av=-1.61 NF=7.87
+| tt | 27 | 1.2 | uhf | 3.146 | -4.33 | -4.80 | 10.41 | PEX-RC |
+  uhf 400.0 MHz S11=-6.00 Av=-3.28 NF=8.71
+  uhf 440.0 MHz S11=-5.51 Av=-4.33 NF=9.51
+  uhf 480.0 MHz S11=-4.80 Av=-5.45 NF=10.41
+| ss | 85 | 1.08 | vhf | 2.849 | -3.24 | -1.44 | 10.70 | PEX-RC |
+  vhf 130.0 MHz S11=-2.17 Av=-2.24 NF=8.31
+  vhf 152.5 MHz S11=-2.03 Av=-3.24 NF=9.11
+  vhf 175.0 MHz S11=-1.44 Av=-5.08 NF=10.70
+| ss | 85 | 1.08 | uhf | 2.849 | -6.98 | -3.85 | 12.71 | PEX-RC |
+  uhf 400.0 MHz S11=-4.81 Av=-5.99 NF=11.01
+  uhf 440.0 MHz S11=-4.42 Av=-6.98 NF=11.81
+  uhf 480.0 MHz S11=-3.85 Av=-8.06 NF=12.71
+
+| Corner | Band | IIP3 dBm | Tag |
+|---|---|---:|---|
+| tt/27 | vhf | -8.4 | PEX-RC |
+| tt/27 | uhf | -8.3 | PEX-RC |
+| ss/85 | vhf | -12.1 | PEX-RC |
+| ss/85 | uhf | -10.1 | PEX-RC |
+
+Limits [SCH deck]: S11 ≤ −10 dB, NF ≤ 2.5 dB, IIP3 ≥ −20 dBm.

@@ -1,0 +1,16 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 00:38
+
+.SUBCKT rx_aaf inn inp outn outp vss
+X$1 inp \$36 vss rppd w=2u l=15.385u ps=0u b=0 m=1
+X$2 inn \$37 vss rppd w=2u l=15.385u ps=0u b=0 m=1
+X$3 \$36 outp vss rppd w=2u l=15.385u ps=0u b=0 m=1
+X$4 \$37 outn vss rppd w=2u l=15.385u ps=0u b=0 m=1
+X$5 \$36 vss vss cap_rfcmim w=257.51u l=257.51u A=66311.4001p P=1030.04u m=1
++ wfeed=5u
+X$6 \$37 vss vss cap_rfcmim w=257.51u l=257.51u A=66311.4001p P=1030.04u m=1
++ wfeed=5u
+X$7 outp vss vss cap_rfcmim w=257.51u l=257.51u A=66311.4001p P=1030.04u m=1
++ wfeed=5u
+X$8 outn vss vss cap_rfcmim w=257.51u l=257.51u A=66311.4001p P=1030.04u m=1
++ wfeed=5u
+.ENDS rx_aaf
