@@ -5,6 +5,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9 WIP:** baseband schematic re-plan. I+Q TIA/AAF MIM plate 0.1434 mm². AA pass. Chip NF miss. LNA board match on PEX; post-layout S11/NF miss. See `analog/rx/layout/p38/out/summary_p39.txt`.
 **P3.9b WIP:** AAF R is the largest TIA/AAF noise share. Chip NF recheck miss. Post-layout LNA gain loss is drain to att_in and the attenuator. See `analog/rx/layout/p38/out/summary_p39b.txt`.
 **P3.9c WIP:** passive RC fallback and low-gm TIA loads. VHF tt chip NF 3.91 passes. UHF chip NF and post-layout LNA gain still miss. See `analog/rx/layout/p38/out/summary_p39c.txt`.
+**P3.9d WIP:** LNA rload and att_in paths are a few ohm. Post-layout tt/27 VHF Av 9.69, worst NF 3.03. Laid TIA I+Q is 6.5003 mm². CTSD SNDR is not finished. See `analog/rx/layout/p38/out/summary_p39d.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -359,3 +360,9 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Cout moved next to the drain side and the attenuator. Drain hub to Cout plus 1.847 Ω; att_in to Cout minus 20.691 Ω [PEX-RC]. Join 0.3376 mm². DRC, unique LVS, and flood PASS.
 - Post-layout tt/27 VHF Av 6.64, worst S11 −5.13, worst NF 3.88; UHF Av −0.44, worst S11 −10.35, worst NF 7.06 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes.
 - RX sum 0.9058 mm². Die total 6.2433 mm², margin 7.6 % [HAND]. Detail: `summary_p39c.txt`.
+
+### P3.9d — LNA losses and baseband / CT Sigma-Delta layout
+- Drain hub to rload 3.852 Ω. att pin to core att_in 4.178 Ω. Cascode hooks 24.128 Ω. Cascode south Via1 20/20 [PEX-RC/GDS]. Join 0.3411 mm². DRC, unique LVS, and flood PASS.
+- Post-layout tt/27 VHF Av 9.69, worst S11 −5.54, worst NF 3.03; UHF Av 2.30, worst S11 −11.80, worst NF 5.19 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes.
+- TIA/RC I+Q and one CTSD channel laid. DRC and unique LVS PASS. TIA I+Q 6.5003 mm². CTSD 2.8027 mm² [GDS]. TIA post-layout Id tt/27 1.197 mA against schematic 1.795 mA [PEX-RC/SCH]. CTSD SNDR not finished.
+- Laid RX sum with one CTSD channel 9.9846 mm². Detail: `summary_p39d.txt`.

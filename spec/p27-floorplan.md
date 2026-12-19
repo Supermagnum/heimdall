@@ -545,3 +545,9 @@ and CT Σ-Δ MIM plate **0.1160 mm²** are not laid, so plate rings are not
 measured. RX sum **0.9058 mm²**, over the **0.90 mm²** row. Die total
 **6.2433 mm²**, margin **7.6 %**. Detail:
 `analog/rx/layout/p38/out/summary_p39c.txt`.
+
+**P3.9d RX re-total (2026-12-19) [GDS/HAND]:** joined `rx_lna` **0.3411 mm²**.
+Laid TIA/RC I+Q **6.5003 mm²**. One CT Σ-Δ channel **2.8027 mm²**.
+RX sum with one CTSD channel **9.9846 mm²**. Die total **16.6839 mm²**,
+margin **−146.8 %**. The accepted P3.9c estimate stays RX **0.9058 mm²**
+and margin **7.6 %**. Detail: `analog/rx/layout/p38/out/summary_p39d.txt`.

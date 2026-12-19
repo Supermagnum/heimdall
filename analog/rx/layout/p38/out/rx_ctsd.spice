@@ -1,0 +1,213 @@
+* rx_ctsd P3.8n
+.subckt rx_ctsd ainp ainn bit bitb clk vrefp vrefn vdd vss
+Xrin_p ainp n1p vss rx_tia_r_48000
+Xrin_n ainn n1n vss rx_tia_r_48000
+Xx1 n1p n1n x1p x1n vdd vss rx_ctsd_ota
+Xc1p x1p n1n vss rx_tia_c_14p47
+Xc1n x1n n1p vss rx_tia_c_14p47
+Xr2p x1p n2p vss rx_tia_r_12800
+Xr2n x1n n2n vss rx_tia_r_12800
+Xx2 n2p n2n x2p x2n vdd vss rx_ctsd_ota
+Xc2p x2p n2n vss rx_tia_c_14p47
+Xc2n x2n n2p vss rx_tia_c_14p47
+Xr3p x2p n3p vss rx_tia_r_4800
+Xr3n x2n n3n vss rx_tia_r_4800
+Xx3 n3p n3n x3p x3n vdd vss rx_ctsd_ota
+Xc3p x3p n3n vss rx_tia_c_14p47
+Xc3n x3n n3p vss rx_tia_c_14p47
+Xxcmp x3p x3n bit bitb clk vdd vss rx_ctsd_cmp
+Xrdac_p tap_p n1p vss rx_tia_r_48000
+Xrdac_n tap_n n1n vss rx_tia_r_48000
+Xrmid_p vrefp vmid vss rx_tia_r_10000
+Xrmid_n vrefn vmid vss rx_tia_r_10000
+Xmbn tap_p bit vrefn vss rx_tia_n_12_0p13_4
+Xmbp tap_n bitb vrefp vdd rx_tia_p_12_0p13_4
+Xmbn2 tap_n bitb vrefn vss rx_tia_n_12_0p13_4
+Xmbp2 tap_p bit vrefp vdd rx_tia_p_12_0p13_4
+Xrfb2_p tap_p n2p vss rx_tia_r_85330
+Xrfb2_n tap_n n2n vss rx_tia_r_85330
+Xrfb3_p tap_p n3p vss rx_tia_r_12000
+Xrfb3_n tap_n n3n vss rx_tia_r_12000
+.ends
+* rx_tia_r_48000 P3.8n
+.subckt rx_tia_r_48000 a b gnd
+Rr a b gnd rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+.ends
+* rx_ctsd_ota P3.8n
+.subckt rx_ctsd_ota inp inn outp outn vdd vss
+Xrcmh vdd vcm vss rx_tia_r_20000
+Xrcml vcm vss vss rx_tia_r_20000
+Xmref nbias nbias vss vss rx_tia_n_4_1p0_1
+Xrbias vdd nbias vss rx_tia_r_8000
+Xmtail tail nbias vss vss rx_tia_n_20_1p0_8
+Xminp xip inn tail vss rx_tia_n_60_1p0_16
+Xminn xin inp tail vss rx_tia_n_60_1p0_16
+Xrnd1 vdd vncas vss rx_tia_r_10000
+Xmnd1 n1 n1 vss vss rx_tia_n_4_1p0_1
+Xmnd2 vncas vncas n1 vss rx_tia_n_4_1p0_1
+Xmcn_p outp vncas xip vss rx_tia_n_60_1p0_16
+Xmcn_n outn vncas xin vss rx_tia_n_60_1p0_16
+Xmlp outp vcmfb vdd vdd rx_tia_p_40_1p0_4
+Xmln outn vcmfb vdd vdd rx_tia_p_40_1p0_4
+Xrcm1 outp vsense vss rx_tia_r_20000
+Xrcm2 outn vsense vss rx_tia_r_20000
+Xmct ctail nbias vss vss rx_tia_n_8_1p0_2
+Xmep nplus vsense ctail vss rx_tia_n_8_1p0_2
+Xmen nminus vcm ctail vss rx_tia_n_8_1p0_2
+Xmpd nplus nplus vdd vdd rx_tia_p_8_1p0_2
+Xmpm nminus nplus vdd vdd rx_tia_p_8_1p0_2
+Xrcmfb nminus vcmfb vss rx_tia_r_1000
+Xccmfb vcmfb vss vss rx_tia_c_0p2
+.ends
+* rx_tia_r_20000 P3.8n
+.subckt rx_tia_r_20000 a b gnd
+Rr a b gnd rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+.ends
+* rx_tia_n_4_1p0_1 P3.8n
+.subckt rx_tia_n_4_1p0_1 d g s b
+Mm d g s b sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+.ends
+* rx_tia_r_8000 P3.8n
+.subckt rx_tia_r_8000 a b gnd
+Rr a b gnd rhigh w=0.975u l=6u ps=0u b=0 m=1
+.ends
+* rx_tia_n_20_1p0_8 P3.8n
+.subckt rx_tia_n_20_1p0_8 d g s b
+Mm d g s b sg13_lv_nmos w=20u l=1.0u ng=8 m=1
+.ends
+* rx_tia_n_60_1p0_16 P3.8n
+.subckt rx_tia_n_60_1p0_16 d g s b
+Mm d g s b sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+.ends
+* rx_tia_r_10000 P3.8n
+.subckt rx_tia_r_10000 a b gnd
+Rr a b gnd rhigh w=0.78u l=6u ps=0u b=0 m=1
+.ends
+* rx_tia_p_40_1p0_4 P3.8n
+.subckt rx_tia_p_40_1p0_4 d g s b
+Mm d g s b sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+.ends
+* rx_tia_n_8_1p0_2 P3.8n
+.subckt rx_tia_n_8_1p0_2 d g s b
+Mm d g s b sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+.ends
+* rx_tia_p_8_1p0_2 P3.8n
+.subckt rx_tia_p_8_1p0_2 d g s b
+Mm d g s b sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+.ends
+* rx_tia_r_1000 P3.8n
+.subckt rx_tia_r_1000 a b gnd
+Rr a b gnd rppd w=2u l=7.692u ps=0u b=0 m=1
+.ends
+* rx_tia_c_0p2 P3.8n
+.subckt rx_tia_c_0p2 plus minus gnd
+Cc plus minus gnd rfcmim w=11.55u l=11.55u wfeed=5u m=1
+.ends
+* rx_tia_c_14p47 P3.8n
+.subckt rx_tia_c_14p47 plus minus gnd
+Cc plus minus gnd rfcmim w=98.22u l=98.22u wfeed=5u m=1
+.ends
+* rx_tia_r_12800 P3.8n
+.subckt rx_tia_r_12800 a b gnd
+Rr a b gnd rhigh w=0.609u l=6u ps=0u b=0 m=1
+.ends
+* rx_tia_r_4800 P3.8n
+.subckt rx_tia_r_4800 a b gnd
+Rr a b gnd rppd w=2u l=36.923u ps=0u b=0 m=1
+.ends
+* rx_ctsd_cmp P3.8n
+.subckt rx_ctsd_cmp inp inn out outb clk vdd vss
+Xmbi pbias pbias vdd vdd rx_tia_p_2_1p0_1
+Xrbi pbias vss vss rx_tia_r_40000
+Xmtail tail pbias vdd vdd rx_tia_p_4_0p5_2
+Xmip dp inp tail vdd rx_tia_p_4_0p13_2
+Xmim dm inn tail vdd rx_tia_p_4_0p13_2
+Xmln dp dp vss vss rx_tia_n_2_0p5_1
+Xmlm dm dp vss vss rx_tia_n_2_0p5_1
+Xinv1p mid dm vdd vdd rx_tia_p_2_0p13_1
+Xinv1n mid dm vss vss rx_tia_n_1_0p13_1
+Xinv2p d mid vdd vdd rx_tia_p_2_0p13_1
+Xinv2n d mid vss vss rx_tia_n_1_0p13_1
+Xxdff out outb clk d vdd vdd vss sg13g2_dfrbp_1
+.ends
+* rx_tia_p_2_1p0_1 P3.8n
+.subckt rx_tia_p_2_1p0_1 d g s b
+Mm d g s b sg13_lv_pmos w=2u l=1.0u ng=1 m=1
+.ends
+* rx_tia_r_40000 P3.8n
+.subckt rx_tia_r_40000 a b gnd
+Rr a b gnd rhigh w=0.5u l=15.385u ps=0u b=0 m=1
+.ends
+* rx_tia_p_4_0p5_2 P3.8n
+.subckt rx_tia_p_4_0p5_2 d g s b
+Mm d g s b sg13_lv_pmos w=4u l=0.5u ng=2 m=1
+.ends
+* rx_tia_p_4_0p13_2 P3.8n
+.subckt rx_tia_p_4_0p13_2 d g s b
+Mm d g s b sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+.ends
+* rx_tia_n_2_0p5_1 P3.8n
+.subckt rx_tia_n_2_0p5_1 d g s b
+Mm d g s b sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+.ends
+* rx_tia_p_2_0p13_1 P3.8n
+.subckt rx_tia_p_2_0p13_1 d g s b
+Mm d g s b sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+.ends
+* rx_tia_n_1_0p13_1 P3.8n
+.subckt rx_tia_n_1_0p13_1 d g s b
+Mm d g s b sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+.subckt sg13g2_dfrbp_1 Q Q_N CLK D RESET_B VDD VSS
+MN11 net12 net2 VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN10 net5 clkneg net12 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN12 net2 net5 net11 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN13 net11 RESET_B VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN14 Q_N net5 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MN0 Db D net10 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN1 net10 RESET_B VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN4 Db clkneg net6 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN5 net6 clkpos net9 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN6 net9 net4 net8 VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN7 net8 RESET_B VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MN8 net4 net6 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MN2 clkneg CLK VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MN9 net4 clkpos net5 VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MN3 clkpos clkneg VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MN16 Q net1 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MN15 net1 net5 VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 ad=2.516e-13 as=2.516e-13 pd=2.16e-06 ps=2.16e-06 m=1
+MP11 net5 clkpos net3 VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP12 net2 net5 VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP13 net2 RESET_B VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP14 Q_N net5 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
+MP4 Db clkpos net6 VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP0 Db RESET_B VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP1 Db D VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP5 net7 net4 VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP6 net6 clkneg net7 VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP7 net6 RESET_B VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP2 clkneg CLK VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
+MP3 clkpos clkneg VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
+MP8 net4 net6 VDD VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 ad=3.4e-13 as=3.4e-13 pd=2.68e-06 ps=2.68e-06 m=1
+MP9 net4 clkneg net5 VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 ad=3.4e-13 as=3.4e-13 pd=2.68e-06 ps=2.68e-06 m=1
+MP16 Q net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
+MP10 net3 net2 VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
+MP15 net1 net5 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
+.ends
+* rx_tia_r_10000 P3.8n
+* rx_tia_n_12_0p13_4 P3.8n
+.subckt rx_tia_n_12_0p13_4 d g s b
+Mm d g s b sg13_lv_nmos w=12u l=0.13u ng=4 m=1
+.ends
+* rx_tia_p_12_0p13_4 P3.8n
+.subckt rx_tia_p_12_0p13_4 d g s b
+Mm d g s b sg13_lv_pmos w=12u l=0.13u ng=4 m=1
+.ends
+* rx_tia_r_85330 P3.8n
+.subckt rx_tia_r_85330 a b gnd
+Rr a b gnd rhigh w=0.5u l=32.819u ps=0u b=0 m=1
+.ends
+* rx_tia_r_12000 P3.8n
+.subckt rx_tia_r_12000 a b gnd
+Rr a b gnd rhigh w=0.65u l=6u ps=0u b=0 m=1
+.ends

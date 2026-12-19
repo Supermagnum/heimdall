@@ -1,16 +1,16 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 08:46
+* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 12:34
 
 .SUBCKT rx_lna_core att_in gate gnd rf_in vcas vr_ana2
 M$1 \$8 gate \$3 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p PS=112.9u
 + PD=112.9u rfmode=0
-M$21 \$17 vcas \$8 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
+M$21 \$16 vcas \$8 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
 + PS=112.9u PD=112.9u rfmode=0
-R$41 \$17 vr_ana2 gnd rppd w=10u l=10u ps=0u b=0 m=1
+R$41 \$16 vr_ana2 gnd rppd w=10u l=10u ps=0u b=0 m=1
 C$42 rf_in gate gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
 C$43 vcas gnd gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
-C$44 \$17 att_in gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
+C$44 \$16 att_in gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
 C$45 gate \$3 gnd rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
 .ENDS rx_lna_core

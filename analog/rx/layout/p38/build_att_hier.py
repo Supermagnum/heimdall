@@ -63,6 +63,9 @@ class AttHierLeaf(_RouteLeaf):
             "vn_columns": 1, "vn_rows": 1,
         })
 
+        # Rebuild units so the 0 dB strips pick up the wider metal.
+        build_all_units()
+
         tiles = [
             ("rx_lna_att_sw2", "direct"),
             ("rx_lna_att_unit_rs6", "rs6"),
@@ -160,14 +163,17 @@ class AttHierLeaf(_RouteLeaf):
                     self._stub_y_base - 3.0 * len(self._stub_y))
             return self._stub_y[net]
 
-        def stub_m3_face(pin, ex):
+        def stub_m3_face(pin, ex, w=0.50):
             """M3 at pin Y only (face → corridor); no M2 through tile."""
             x, y = pin
             ex = q(ex)
+            h = 0.5 * w
+            pad = max(0.40, h)
             for px, py in ((x, y), (ex, y)):
-                self.box_m2(c, px - 0.40, py - 0.40, px + 0.40, py + 0.40)
+                self.box_m2(c, px - pad, py - pad, px + pad, py + pad)
                 self.place(c, vs23, px, py)
-            h = 0.25
+                if w > 0.6:
+                    self._via2_array(c, px, py, 3, 3)
             self.box_m3(c, min(x, ex) - h, y - h, max(x, ex) + h, y + h)
             return (ex, y)
 
@@ -193,10 +199,10 @@ class AttHierLeaf(_RouteLeaf):
 
         # Tile face pins → escape X → hubs
         for p in placements:
-            e_att = stub_m3_face(p["pins"]["rin"], esc_w["att_in"])
-            self._link(c, vs23, e_att, hub_att, "att_in")
-            e_rf = stub_m3_face(p["pins"]["out"], esc_e["rf_out"])
-            self._link(c, vs23, e_rf, hub_rf, "rf_out")
+            e_att = stub_m3_face(p["pins"]["rin"], esc_w["att_in"], w=2.4)
+            self._link(c, vs23, e_att, hub_att, "att_in", w=2.4)
+            e_rf = stub_m3_face(p["pins"]["out"], esc_e["rf_out"], w=2.4)
+            self._link(c, vs23, e_rf, hub_rf, "rf_out", w=2.4)
             ga_n, gb_n = gate_map[p["tag"]]
             e_ga = stub_m3_face(p["pins"]["ga"], esc_w[ga_n])
             self._link(c, vs23, e_ga, hubs_g[ga_n], ga_n)
@@ -333,13 +339,18 @@ class AttHierLeaf(_RouteLeaf):
             hx, hy = hub
             # Hub M2 column is not on the M3 strap. Via2 at hub and edge.
             # Skip a second stack on an existing via (V2.b) [P3.8l].
-            self.box_m2(c, hx - 0.40, hy - 0.40, hx + 0.40, hy + 0.40)
-            self.box_m2(c, px - 0.40, py - 0.40, px + 0.40, py + 0.40)
+            wide = name in ("att_in", "rf_out")
+            pad = 1.30 if wide else 0.40
+            self.box_m2(c, hx - pad, hy - pad, hx + pad, hy + pad)
+            self.box_m2(c, px - pad, py - pad, px + pad, py + pad)
             if not _via2_near(hx, hy):
                 self.place(c, vs23, hx, hy)
             if not _via2_near(px, py):
                 self.place(c, vs23, px, py)
-            h = 0.25
+            if wide:
+                self._via2_array(c, hx, hy, 4, 3)
+                self._via2_array(c, px, py, 4, 3)
+            h = 1.20 if wide else 0.25
             if abs(hy - py) < 0.05:
                 self.box_m3(c, min(hx, px) - h, hy - h, max(hx, px) + h, hy + h)
             elif abs(hx - px) < 0.05:

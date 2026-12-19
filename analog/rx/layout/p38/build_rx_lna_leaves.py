@@ -75,6 +75,53 @@ class _RouteLeaf(LeafBase):
     def box_m3(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m3).insert(pya.DBox(x0, y0, x1, y1))
 
+    def _via2_array(self, c, x, y, cols=4, rows=3, pitch=0.42):
+        """Via2 grid. One cut is 9 ohm [DS extract contact via2 9000]."""
+        via2 = self.ly.layer(29, 0)
+        # The route via origin sits about 0.21 um off the pad centre. Leaving
+        # it beside the grid opens a 0.02 um gap and fails V2.b.
+        doomed_i = []
+        for inst in c.each_inst():
+            disp = inst.dtrans.disp
+            if abs(disp.x - x) < 0.40 and abs(disp.y - y) < 0.40:
+                doomed_i.append(inst)
+        for inst in doomed_i:
+            c.erase(inst)
+        doomed_s = []
+        for s in c.shapes(via2).each():
+            if not (s.is_box() or s.is_polygon()):
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            cx = 0.5 * (b.left + b.right)
+            cy = 0.5 * (b.bottom + b.top)
+            if abs(cx - x) < 0.40 and abs(cy - y) < 0.40:
+                doomed_s.append(s)
+        for s in doomed_s:
+            c.shapes(via2).erase(s)
+        x0 = q(x - 0.5 * (cols - 1) * pitch)
+        y0 = q(y - 0.5 * (rows - 1) * pitch)
+        for i in range(cols):
+            for j in range(rows):
+                vx = q(x0 + i * pitch)
+                vy = q(y0 + j * pitch)
+                c.shapes(via2).insert(
+                    pya.DBox(vx - 0.095, vy - 0.095, vx + 0.095, vy + 0.095))
+        hx = q(0.5 * (cols - 1) * pitch + 0.22)
+        hy = q(0.5 * (rows - 1) * pitch + 0.22)
+        self.box_m2(c, x - hx, y - hy, x + hx, y + hy)
+        self.box_m3(c, x - hx, y - hy, x + hx, y + hy)
+
+    def _via1_row(self, c, x0, x1, y, pitch=0.42):
+        """Via1 row on a drain or resistor bar. One cut is 9 ohm."""
+        via1 = self.ly.layer(19, 0)
+        x = q(x0)
+        while x <= x1 + 1e-6:
+            c.shapes(via1).insert(
+                pya.DBox(x - 0.095, y - 0.095, x + 0.095, y + 0.095))
+            x = q(x + pitch)
+        self.box_m1(c, x0 - 0.22, y - 0.22, x1 + 0.22, y + 0.22)
+        self.box_m2(c, x0 - 0.22, y - 0.22, x1 + 0.22, y + 0.22)
+
     def _strap(self, c, layer_box, pts, w: float) -> None:
         """Manhattan strap through pts, width w [P3.8m]."""
         h = 0.5 * w
@@ -184,7 +231,8 @@ class _RouteLeaf(LeafBase):
             self._reserved_x.append(q(x))
 
     def _route(self, c, vs23, x0, y0, x1, y1, net_key: str, w: float = 0.5,
-               ty: float | None = None, w_m2: float | None = None):
+               ty: float | None = None, w_m2: float | None = None,
+               pad_m2: bool = True):
         x0, y0, x1, y1 = q(x0), q(y0), q(x1), q(y1)
         if abs(x0 - x1) < 0.05 and abs(y0 - y1) < 0.05:
             return
@@ -192,8 +240,11 @@ class _RouteLeaf(LeafBase):
         # neighbour pin, so RF feeds widen M3 only [P3.8m].
         h = 0.5 * w
         h2 = 0.5 * (w if w_m2 is None else w_m2)
+        # A 2.4 um drain riser that extends below the hook lands on the
+        # vcas gate strap. The via pad already covers the endpoint.
+        ext = h2 if pad_m2 else 0.0
         if abs(x0 - x1) < 0.05:
-            self.box_m2(c, x0 - h2, min(y0, y1) - h2, x0 + h2, max(y0, y1) + h2)
+            self.box_m2(c, x0 - h2, min(y0, y1) - ext, x0 + h2, max(y0, y1) + ext)
             return
         if abs(y0 - y1) < 0.05:
             # M2 horizontal across a corridor shorts other nets' M2 verticals
@@ -213,7 +264,7 @@ class _RouteLeaf(LeafBase):
             xv = self._alloc_vert_x(net_key, x)
             if abs(xv - x) >= 0.05:
                 self.box_m2(c, min(x, xv) - h2, y - h2, max(x, xv) + h2, y + h2)
-            self.box_m2(c, xv - h2, min(y, ty) - h2, xv + h2, max(y, ty) + h2)
+            self.box_m2(c, xv - h2, min(y, ty) - ext, xv + h2, max(y, ty) + ext)
             self.place(c, vs23, xv, ty)
             xs.append(xv)
         self.box_m3(c, min(xs) - h, ty - h, max(xs) + h, ty + h)
@@ -915,6 +966,57 @@ class CoreLeaf(_RouteLeaf):
             return False
         return True
 
+    def _jog_m2_across_comb(self, c, yc, xs):
+        """Open a source-gate contact row under an M2 column.
+
+        The cascode columns at X 75.0 and X 77.0 covered four south gate
+        contacts. The column is cut clear of those pads. The two pieces
+        reconnect on an M3 detour outside the finger field. An M3 bridge
+        on the column shorted the gate tie, and an M4 bridge shorted the
+        M4 plate at Y 46.7.
+        """
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        doomed = []
+        for s in c.shapes(self.m2).each():
+            if not s.is_box():
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if b.height() < 2.0 or b.width() > 1.2:
+                continue
+            if not (b.bottom < yc - 0.40 and b.top > yc + 0.40):
+                continue
+            if not any(b.left < x + 0.20 and b.right > x - 0.20 for x in xs):
+                continue
+            doomed.append((s, b))
+        for s, b in doomed:
+            cx = q(0.5 * (b.left + b.right))
+            # Via2 pads stay 0.21 um outside the gate-pad clearance box.
+            y_lo = q(yc - 0.72)
+            y_hi = q(yc + 0.78)
+            c.shapes(self.m2).erase(s)
+            # Keep each piece under its Via2 and 0.21 um off the gate pad.
+            if b.bottom < y_lo - 0.05:
+                self.box_m2(c, b.left, b.bottom, b.right, q(y_lo + 0.25))
+            if b.top > y_hi + 0.05:
+                self.box_m2(c, b.left, q(y_hi - 0.25), b.right, b.top)
+            self.box_m2(c, cx - 0.30, y_lo - 0.30, cx + 0.30, y_lo + 0.30)
+            self.box_m2(c, cx - 0.30, y_hi - 0.30, cx + 0.30, y_hi + 0.30)
+            self.place(c, vs23, cx, y_lo)
+            self.place(c, vs23, cx, y_hi)
+            side = q(cx - 6.40) if cx < 76.2 else q(cx + 7.20)
+            h = 0.20
+            self.box_m3(c, min(cx, side) - h, y_lo - h,
+                        max(cx, side) + h, y_lo + h)
+            self.box_m3(c, side - h, min(y_lo, y_hi) - h,
+                        side + h, max(y_lo, y_hi) + h)
+            self.box_m3(c, min(cx, side) - h, y_hi - h,
+                        max(cx, side) + h, y_hi + h)
+            print(f"jog M2 column x {cx:.2f} across gate comb y {yc:.2f}",
+                  flush=True)
+
     def _finish_gate_source_combs(self):
         """Tie source-end gate contacts on M3, skipping fingers over foreign M2."""
         via1 = self.ly.layer(19, 0)
@@ -1147,6 +1249,40 @@ class CoreLeaf(_RouteLeaf):
         self._reserve_x(h_ms["dx"], h_ms["sx"], h_mc["dx"], h_mc["sx"])
         self._route(
             c, vs23, h_ms["dx"], h_ms["dy"], h_mc["sx"], h_mc["sy"], "cas")
+        # The 0.5 um cas column and its two jog Via2 cuts extract 40 ohm
+        # from the input drain hook to the cascode source hook. The M2
+        # strap at y 45.3 is the input gate comb, and the stack at
+        # 67.5,45.48 is the gate rise to TM1. The bypass stays west of
+        # that stack and lands on the two cas hooks.
+        cas_x = 62.00
+        y_lo = q(h_ms["dy"] + 0.40)
+        print(
+            f"cas bypass hooks drain {h_ms['dx']:.2f},{h_ms['dy']:.2f} "
+            f"source {h_mc['sx']:.2f},{h_mc['sy']:.2f}",
+            flush=True)
+        self.box_m2(
+            c, cas_x - 0.45, h_mc["sy"] - 0.32,
+            h_mc["sx"] + 0.30, h_mc["sy"] + 0.32)
+        self._via2_array(c, cas_x, h_mc["sy"], 2, 2)
+        self.box_m2(
+            c, cas_x - 0.45, y_lo - 0.30,
+            h_ms["dx"] + 0.30, y_lo + 0.30)
+        # The lower strap sits above the gate stack, so it meets the drain
+        # hook on only 0.24 um. A tab on the hook joins the full strap.
+        self.box_m2(
+            c, h_ms["dx"] - 0.34, h_ms["dy"] - 0.10,
+            h_ms["dx"] + 0.34, y_lo + 0.30)
+        self._via2_array(c, cas_x, y_lo, 2, 2)
+        for dx, dy in ((-0.21, -0.21), (-0.21, 0.21), (0.21, -0.21), (0.21, 0.21)):
+            self.place(c, vs23, cas_x + dx, h_mc["sy"] + dy)
+            self.place(c, vs23, cas_x + dx, y_lo + dy)
+        self.box_m2(c, cas_x - 0.55, h_mc["sy"] - 0.55, cas_x + 0.55, h_mc["sy"] + 0.55)
+        self.box_m3(c, cas_x - 0.55, h_mc["sy"] - 0.55, cas_x + 0.55, h_mc["sy"] + 0.55)
+        self.box_m2(c, cas_x - 0.55, y_lo - 0.55, cas_x + 0.55, y_lo + 0.55)
+        self.box_m3(c, cas_x - 0.55, y_lo - 0.55, cas_x + 0.55, y_lo + 0.55)
+        self.box_m3(
+            c, cas_x - 1.20, y_lo - 0.55,
+            cas_x + 1.20, h_mc["sy"] + 0.55)
 
         bb_rl, t_rl = self.place(c, rload, 85.0, bb_mc.top + 18.0)
         w_cg, l_cg = mim_wl(20.0)
@@ -1212,8 +1348,16 @@ class CoreLeaf(_RouteLeaf):
         # Mid ty between cascode drain and rload bottom — never the southern
         # channel (bridges rppd pads / gnd lip) [P3.8g].
         drain_ty = q(0.5 * (h_mc["dy"] + yd))
+        # 2.4 um stays 0.55 um from the M2 column at X 77.0. Both Via2
+        # ends of the old 0.50 um tap were one cut, 9 ohm each [P3.9d].
         self._route(
-            c, vs23, h_mc["dx"], h_mc["dy"], xd, yd, "drain", ty=drain_ty)
+            c, vs23, h_mc["dx"], h_mc["dy"], xd, yd, "drain", ty=drain_ty,
+            w=2.4, w_m2=2.4, pad_m2=False)
+        self._via2_array(c, h_mc["dx"], drain_ty, 3, 3)
+        self._via2_array(c, xd, drain_ty, 3, 3)
+        # Drain comb bar is about 0.6 um tall. A row of Via1 cuts the
+        # single 9 ohm hook. Stop west of the M2 column at X 77.0.
+        self._via1_row(c, h_mc["dx"] - 4.2, h_mc["dx"] + 1.2, h_mc["dy"])
         # rload drain terminal is 0.30 um of M1 and one via, 31.5 ohm [P3.9].
         # A via grid south of the terminal stays west of the M4 strap at X 96.9.
         self.box_m1(c, rl_b.left + 0.2, rl_b.bottom - 3.0,
@@ -1296,7 +1440,8 @@ class CoreLeaf(_RouteLeaf):
         def mim_route(cid, t, pins, plus_xy, minus_xy, plus_net, minus_net,
                       drop_extra: float, minus_ty: float | None = None,
                       plus_ty: float | None = None, wide_plus: bool = False,
-                      route_w: float = 0.5, route_via=None):
+                      route_w: float = 0.5, route_via=None,
+                      w_m2: float | None = None, pad_m2: bool = True):
             """Top plate on TM1; M2↔TM1 via outside M5 — never through plate.
 
             Stacked MIMs previously shared PLUS x; a vertical M2 on that column
@@ -1320,10 +1465,12 @@ class CoreLeaf(_RouteLeaf):
             plus_conn = (drop_x, drop_y)
             via = vs23 if route_via is None else route_via
             if plus_xy:
+                drop_w = w_m2 if w_m2 is not None else (
+                    0.5 if route_w > 0.5 else None)
                 self._route(
                     c, via, plus_conn[0], plus_conn[1],
                     plus_xy[0], plus_xy[1], plus_net, w=route_w, ty=plus_ty,
-                    w_m2=0.5 if route_w > 0.5 else None)
+                    w_m2=drop_w, pad_m2=pad_m2)
             if minus_xy:
                 self._route(
                     c, vs23, mx, my, minus_xy[0], minus_xy[1], minus_net,
@@ -1344,10 +1491,13 @@ class CoreLeaf(_RouteLeaf):
             route_via=vs23)
         net_att = p_co["MINUS"]
         cout_ty = q(0.5 * (h_mc["dy"] + p_co["PLUS"][1]))
-        mim_route(
+        cout_plus = mim_route(
             cout, t_co, p_co, (h_mc["dx"], h_mc["dy"]), None,
             "drain", "att", drop_extra=0.0, plus_ty=cout_ty,
-            wide_plus=True, route_w=6.0)
+            wide_plus=True, route_w=6.0, w_m2=2.4, pad_m2=False)
+        # The 6 um M3 feed met each M2 column on one Via2 cut [P3.9c].
+        self._via2_array(c, h_mc["dx"], cout_ty, 3, 3)
+        self._via2_array(c, cout_plus[0], cout_ty, 4, 3)
         # MINUS of the bypass returns to the south gnd bar. PLUS is tied
         # later on M4 so the west 0.5 um column is not the RF path [P3.8n].
         mim_route(
@@ -1403,6 +1553,10 @@ class CoreLeaf(_RouteLeaf):
                 # 23 ohm. Stay on the pin height, then down to the plate.
                 self._route(
                     c, vs23, vx, vy, net[0], net[1], name, w=6.0, ty=vy)
+                # Each end of the 6 um strap was one Via2 cut. Two cuts
+                # are the 20.69 ohm extract; the drawn strap is under 1 ohm.
+                self._via2_array(c, vx, vy, 4, 3)
+                self._via2_array(c, net[0], vy, 4, 3)
             else:
                 self._route(c, vs23, vx, vy, net[0], net[1], name)
 
@@ -1570,6 +1724,8 @@ class CoreLeaf(_RouteLeaf):
         self.box_m3(c, 65.21, 90.40, 88.25, 94.90)
         # Drain hub stays 2.5 um M3. Cout plus and minus use the 6 um routes.
         self.box_m3(c, 87.70, 93.40, 138.30, 95.90)
+        for _c, xs, yc, _hx, _hy in getattr(self, "_gate_source_combs", []):
+            self._jog_m2_across_comb(c, yc, xs)
         self._finish_gate_source_combs()
         self._finish_gate_combs()
 

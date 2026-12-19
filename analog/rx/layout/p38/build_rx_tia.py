@@ -421,7 +421,10 @@ class Parent(L._RouteLeaf):
             # An 8 um supply drop reaches 4 um past the pin, so the
             # north test uses 6 um. A 1.5 um test sent those pins south
             # and the column crossed the child.
-            north = py >= y0 + h - 6.0
+            # A leaf shorter than 6 um has every pin inside the 6 um
+            # north band. The 8 um supply rise then covers the neighbour
+            # pins. Those pins escape sideways, like a south pin.
+            north = h >= 6.0 and py >= y0 + h - 6.0
             ty = row_track[y0][net]
             if wide and north:
                 # A north supply pin rises on M2 at the pin. The east
@@ -450,6 +453,36 @@ class Parent(L._RouteLeaf):
             lane[key] = n_lane + 1
             east = px >= x0 + w - 1.5
             west = px <= x0 + 1.5
+            if h < 6.0:
+                # CLK and VSS of the DFF share one x. The nearest edge
+                # from CLK is south, and that escape crosses VSS. Skip a
+                # side whose straight escape passes another pin.
+                def blocked(side, px=px, py=py, net=net, x0=x0, y0=y0):
+                    for net2, qx, qy, ax, ay, _aw, _ah in pin_pts:
+                        if ax != x0 or ay != y0 or net2 == net:
+                            continue
+                        if abs(qx - px) < 0.01 and abs(qy - py) < 0.01:
+                            continue
+                        if side == "s" and qy < py - 0.01 and abs(qx - px) < 0.50:
+                            return True
+                        if side == "n" and qy > py + 0.01 and abs(qx - px) < 0.50:
+                            return True
+                        if side == "e" and qx > px + 0.01 and abs(qy - py) < 0.50:
+                            return True
+                        if side == "w" and qx < px - 0.01 and abs(qy - py) < 0.50:
+                            return True
+                    return False
+                sides = [
+                    (py - y0, "s"),
+                    (y0 + h - py, "n"),
+                    (x0 + w - px, "e"),
+                    (px - x0, "w"),
+                ]
+                sides.sort()
+                side = next(name for _d, name in sides if not blocked(name))
+                north = side == "n"
+                east = side == "e"
+                west = side == "w"
             if north:
                 jog = L.q(y0 + h + 2.0 + 0.85 * n_lane)
             else:

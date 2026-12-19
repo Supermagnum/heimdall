@@ -30,7 +30,13 @@ Drain hub to Cout plus 1.85 Ω; att_in to Cout minus 20.69 Ω [PEX-RC].
 Post-layout tt/27 VHF Av 6.64, worst NF 3.88; UHF Av −0.44, worst NF 7.06.
 Gain and NF are not within 1 dB of schematic. Die total 6.2433 mm², margin
 7.6 % [HAND]. Detail: `analog/rx/layout/p38/out/summary_p39c.txt`.
-**Next:** owner decision on the UHF chip NF miss, the post-layout LNA gain, and the RX area.
+**P3.9d WIP (2026-12-19):** rload path 3.85 Ω and att_in pin 4.18 Ω.
+Cascode south Via1 20/20. Join 0.3411 mm². Post-layout tt/27 VHF Av 9.69,
+worst NF 3.03; UHF Av 2.30, worst NF 5.19 [PEX-RC]. Gain and NF are not
+within 1 dB of schematic. Laid TIA I+Q 6.5003 mm² and one CTSD channel
+2.8027 mm². TIA post-layout Id tt/27 1.197 mA. CTSD SNDR not finished.
+Detail: `analog/rx/layout/p38/out/summary_p39d.txt`.
+**Next:** RX assembly, after the laid baseband area is decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 
 ---

@@ -107,7 +107,7 @@ class AttUnitLeaf(_RouteLeaf):
                   (ha["sx"], ha["sy"])], w=w_nt)
         mid_y = q(0.5 * (ha["dy"] + hb["sy"]))
         m2_strip([(ha["dx"], ha["dy"]), (ha["dx"], mid_y),
-                  (hb["sx"], mid_y), (hb["sx"], hb["sy"])])
+                  (hb["sx"], mid_y), (hb["sx"], hb["sy"])], w=2.0)
 
         bbs = [bb_r, bb_a, bb_b]
         ymax = max(b.top for b in bbs)
@@ -121,7 +121,7 @@ class AttUnitLeaf(_RouteLeaf):
         pin_s = q(core_b - 2.0)
 
         y_rin = q(yt + 3.0)
-        m2_strip([(xt, yt), (xt, y_rin), (pin_w, y_rin)])
+        m2_strip([(xt, yt), (xt, y_rin), (pin_w, y_rin)], w=2.0)
         self.pin_m2(c, pin_w, y_rin, "rin")
         self.faces["rin"] = (pin_w, y_rin)
 
@@ -135,7 +135,7 @@ class AttUnitLeaf(_RouteLeaf):
 
         y_out = q(hb["dy"] + 2.5)
         m2_strip([(hb["dx"], hb["dy"]), (hb["dx"], y_out),
-                  (pin_e + 0.40, y_out)], w=0.60)
+                  (pin_e + 0.40, y_out)], w=2.0)
         self.pin_m2(c, pin_e, y_out, "out")
         self.faces["out"] = (pin_e, y_out)
 
@@ -225,13 +225,13 @@ class Sw2UnitLeaf(_RouteLeaf):
         # rin → SW_a source
         pin_w = q(min(bb_a.left, bb_b.left) - 6.0)
         pin_e = q(max(bb_a.right, bb_b.right) + 6.0)
-        m2_strip([(ha["sx"], ha["sy"]), (pin_w, ha["sy"])], w=0.60)
+        m2_strip([(ha["sx"], ha["sy"]), (pin_w, ha["sy"])], w=2.0)
         self.pin_m2(c, pin_w, ha["sy"], "rin")
         self.faces["rin"] = (pin_w, ha["sy"])
 
         mid_y = q(0.5 * (ha["dy"] + hb["sy"]))
         m2_strip([(ha["dx"], ha["dy"]), (ha["dx"], mid_y),
-                  (hb["sx"], mid_y), (hb["sx"], hb["sy"])])
+                  (hb["sx"], mid_y), (hb["sx"], hb["sy"])], w=2.0)
 
         m2_strip([(ha["gx"], ha["gy"]), (pin_w, ha["gy"])], w=0.50)
         self.pin_m2(c, pin_w, ha["gy"], "ga")
@@ -243,7 +243,7 @@ class Sw2UnitLeaf(_RouteLeaf):
 
         y_out = q(hb["dy"] + 2.5)
         m2_strip([(hb["dx"], hb["dy"]), (hb["dx"], y_out),
-                  (pin_e + 0.40, y_out)], w=0.60)
+                  (pin_e + 0.40, y_out)], w=2.0)
         self.pin_m2(c, pin_e, y_out, "out")
         self.faces["out"] = (pin_e, y_out)
 

@@ -16,8 +16,8 @@ Xmp_p d1 inp ptail vdd rx_tia_p_40_0p5_32
 Xmp_n d2 inn ptail vdd rx_tia_p_40_0p5_32
 Xmnc_p d1 ncas s1p vss rx_tia_n_20_0p5_32
 Xmnc_n d2 ncas s1n vss rx_tia_n_20_0p5_32
-Xmn_l1 s1p vcmfb1 vss vss rx_tia_n_20_0p5_32
-Xmn_l2 s1n vcmfb1 vss vss rx_tia_n_20_0p5_32
+Xmn_l1 s1p vcmfb1 vss vss rx_tia_n_20_2p0_16
+Xmn_l2 s1n vcmfb1 vss vss rx_tia_n_20_2p0_16
 Xrcas_h vdd ncas vss rx_tia_r_30000
 Xrcas_l ncas vss vss rx_tia_r_40000
 Xmp2_p outp d2 vdd vdd rx_tia_p_40_0p5_2
@@ -86,54 +86,32 @@ Xi11p en11 n11 vdd vdd rx_tia_p_4_0p13_1
 Xi11n en11 n11 vss vss rx_tia_n_2_0p13_1
 Xi11bp en11b en11 vdd vdd rx_tia_p_4_0p13_1
 Xi11bn en11b en11 vss vss rx_tia_n_2_0p13_1
-Xr0p outp n0p vss rx_tia_r_4000
-Xr0n outn n0n vss rx_tia_r_4000
-Xc0p outp m0p vss rx_tia_c_49p74
-Xc0n outn m0n vss rx_tia_c_49p74
-Xr6p outp n6p vss rx_tia_r_2000
-Xr6n outn n6n vss rx_tia_r_2000
-Xc6p outp m6p vss rx_tia_c_99p47
-Xc6n outn m6n vss rx_tia_c_99p47
-Xr12p outp n12p vss rx_tia_r_1000
-Xr12n outn n12n vss rx_tia_r_1000
-Xc12p outp m12p vss rx_tia_c_198p9
-Xc12n outn m12n vss rx_tia_c_198p9
-Xr24p outp n24p vss rx_tia_r_380
-Xr24n outn n24n vss rx_tia_r_380
-Xc24p outp m24p vss rx_tia_c_523p5
-Xc24n outn m24n vss rx_tia_c_523p5
+Xr0p outp n0p vss rx_tia_r_10000
+Xr0n outn n0n vss rx_tia_r_10000
+Xc0p outp inp vss rx_tia_c_19p89
+Xc0n outn inn vss rx_tia_c_19p89
+Xr6p outp n6p vss rx_tia_r_5000
+Xr6n outn n6n vss rx_tia_r_5000
+Xr12p outp n12p vss rx_tia_r_2500
+Xr12n outn n12n vss rx_tia_r_2500
+Xr24p outp n24p vss rx_tia_r_631
+Xr24n outn n24n vss rx_tia_r_631
 Xmsw0rpn n0p en00 inp vss rx_tia_n_120_0p13_12
 Xmsw0rpp n0p en00b inp vdd rx_tia_p_120_0p13_12
 Xmsw0rnn n0n en00 inn vss rx_tia_n_120_0p13_12
 Xmsw0rnp n0n en00b inn vdd rx_tia_p_120_0p13_12
-Xmsw0cpn m0p en00 inp vss rx_tia_n_120_0p13_12
-Xmsw0cpp m0p en00b inp vdd rx_tia_p_120_0p13_12
-Xmsw0cnn m0n en00 inn vss rx_tia_n_120_0p13_12
-Xmsw0cnp m0n en00b inn vdd rx_tia_p_120_0p13_12
 Xmsw6rpn n6p en01 inp vss rx_tia_n_120_0p13_12
 Xmsw6rpp n6p en01b inp vdd rx_tia_p_120_0p13_12
 Xmsw6rnn n6n en01 inn vss rx_tia_n_120_0p13_12
 Xmsw6rnp n6n en01b inn vdd rx_tia_p_120_0p13_12
-Xmsw6cpn m6p en01 inp vss rx_tia_n_120_0p13_12
-Xmsw6cpp m6p en01b inp vdd rx_tia_p_120_0p13_12
-Xmsw6cnn m6n en01 inn vss rx_tia_n_120_0p13_12
-Xmsw6cnp m6n en01b inn vdd rx_tia_p_120_0p13_12
 Xmsw12rpn n12p en10 inp vss rx_tia_n_120_0p13_12
 Xmsw12rpp n12p en10b inp vdd rx_tia_p_120_0p13_12
 Xmsw12rnn n12n en10 inn vss rx_tia_n_120_0p13_12
 Xmsw12rnp n12n en10b inn vdd rx_tia_p_120_0p13_12
-Xmsw12cpn m12p en10 inp vss rx_tia_n_120_0p13_12
-Xmsw12cpp m12p en10b inp vdd rx_tia_p_120_0p13_12
-Xmsw12cnn m12n en10 inn vss rx_tia_n_120_0p13_12
-Xmsw12cnp m12n en10b inn vdd rx_tia_p_120_0p13_12
 Xmsw24rpn n24p en11 inp vss rx_tia_n_200_0p13_20
 Xmsw24rpp n24p en11b inp vdd rx_tia_p_200_0p13_20
 Xmsw24rnn n24n en11 inn vss rx_tia_n_200_0p13_20
 Xmsw24rnp n24n en11b inn vdd rx_tia_p_200_0p13_20
-Xmsw24cpn m24p en11 inp vss rx_tia_n_200_0p13_20
-Xmsw24cpp m24p en11b inp vdd rx_tia_p_200_0p13_20
-Xmsw24cnn m24n en11 inn vss rx_tia_n_200_0p13_20
-Xmsw24cnp m24n en11b inn vdd rx_tia_p_200_0p13_20
 .ends
 * rx_tia_r_1875 P3.8n
 .subckt rx_tia_r_1875 a b gnd
@@ -154,6 +132,10 @@ Mm d g s b sg13_lv_pmos w=40u l=0.5u ng=32 m=1
 * rx_tia_n_20_0p5_32 P3.8n
 .subckt rx_tia_n_20_0p5_32 d g s b
 Mm d g s b sg13_lv_nmos w=20u l=0.5u ng=32 m=1
+.ends
+* rx_tia_n_20_2p0_16 P3.8n
+.subckt rx_tia_n_20_2p0_16 d g s b
+Mm d g s b sg13_lv_nmos w=20u l=2.0u ng=16 m=1
 .ends
 * rx_tia_r_30000 P3.8n
 .subckt rx_tia_r_30000 a b gnd
@@ -227,33 +209,25 @@ Mm d g s b sg13_lv_pmos w=4u l=0.13u ng=1 m=1
 .subckt rx_tia_n_2_0p13_1 d g s b
 Mm d g s b sg13_lv_nmos w=2u l=0.13u ng=1 m=1
 .ends
-* rx_tia_r_4000 P3.8n
-.subckt rx_tia_r_4000 a b gnd
-Rr a b gnd rppd w=2u l=30.769u ps=0u b=0 m=1
+* rx_tia_r_10000 P3.8n
+.subckt rx_tia_r_10000 a b gnd
+Rr a b gnd rhigh w=0.78u l=6u ps=0u b=0 m=1
 .ends
-* rx_tia_c_49p74 P3.8n
-.subckt rx_tia_c_49p74 plus minus gnd
-Cc plus minus gnd rfcmim w=182.10u l=182.10u wfeed=5u m=1
+* rx_tia_c_19p89 P3.8n
+.subckt rx_tia_c_19p89 plus minus gnd
+Cc plus minus gnd rfcmim w=115.15u l=115.15u wfeed=5u m=1
 .ends
-* rx_tia_r_2000 P3.8n
-.subckt rx_tia_r_2000 a b gnd
-Rr a b gnd rppd w=2u l=15.385u ps=0u b=0 m=1
+* rx_tia_r_5000 P3.8n
+.subckt rx_tia_r_5000 a b gnd
+Rr a b gnd rhigh w=1.56u l=6u ps=0u b=0 m=1
 .ends
-* rx_tia_c_99p47 P3.8n
-.subckt rx_tia_c_99p47 plus minus gnd
-Cc plus minus gnd rfcmim w=257.51u l=257.51u wfeed=5u m=1
+* rx_tia_r_2500 P3.8n
+.subckt rx_tia_r_2500 a b gnd
+Rr a b gnd rppd w=2u l=19.231u ps=0u b=0 m=1
 .ends
-* rx_tia_c_198p9 P3.8n
-.subckt rx_tia_c_198p9 plus minus gnd
-Cc plus minus gnd rfcmim w=364.14u l=364.14u wfeed=5u m=1
-.ends
-* rx_tia_r_380 P3.8n
-.subckt rx_tia_r_380 a b gnd
-Rr a b gnd rppd w=4.105u l=6u ps=0u b=0 m=1
-.ends
-* rx_tia_c_523p5 P3.8n
-.subckt rx_tia_c_523p5 plus minus gnd
-Cc plus minus gnd rfcmim w=590.76u l=590.76u wfeed=5u m=1
+* rx_tia_r_631 P3.8n
+.subckt rx_tia_r_631 a b gnd
+Rr a b gnd rppd w=2.472u l=6u ps=0u b=0 m=1
 .ends
 * rx_tia_n_120_0p13_12 P3.8n
 .subckt rx_tia_n_120_0p13_12 d g s b
@@ -273,14 +247,15 @@ Mm d g s b sg13_lv_pmos w=200u l=0.13u ng=20 m=1
 .ends
 * rx_aaf P3.8n
 .subckt rx_aaf inp inn outp outn vss
-Xrs1p inp n1p vss rx_tia_r_2000
-Xrs1n inn n1n vss rx_tia_r_2000
-Xc1p n1p vss vss rx_tia_c_99p47
-Xc1n n1n vss vss rx_tia_c_99p47
-Xrs2p n1p outp vss rx_tia_r_2000
-Xrs2n n1n outn vss rx_tia_r_2000
-Xc2p outp vss vss rx_tia_c_99p47
-Xc2n outn vss vss rx_tia_c_99p47
+Xrs1p inp outp vss rx_tia_r_24000
+Xrs1n inn outn vss rx_tia_r_24000
+Xcd1 outp outn vss rx_tia_c_16
 .ends
-* rx_tia_r_2000 P3.8n
-* rx_tia_c_99p47 P3.8n
+* rx_tia_r_24000 P3.8n
+.subckt rx_tia_r_24000 a b gnd
+Rr a b gnd rhigh w=0.5u l=9.231u ps=0u b=0 m=1
+.ends
+* rx_tia_c_16 P3.8n
+.subckt rx_tia_c_16 plus minus gnd
+Cc plus minus gnd rfcmim w=103.28u l=103.28u wfeed=5u m=1
+.ends

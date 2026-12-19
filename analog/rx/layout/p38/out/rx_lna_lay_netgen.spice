@@ -1,4 +1,4 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 08:15
+* Extracted by KLayout with SG13G2 LVS runset on : 19/12/2026 12:35
 
 .SUBCKT rx_lna g0 g1 gnd iref rf_in rf_out vcas vr_ana2
 X$1 \$3 \$8 \$2 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
@@ -11,11 +11,11 @@ X$34 \$13 g0 \$12 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
 + PD=91.38u rfmode=0
 X$50 rf_out \$9 \$13 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
-X$66 \$26 \$64 \$20 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
+X$66 \$26 \$65 \$21 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
 + PS=112.9u PD=112.9u rfmode=0
-X$86 \$33 \$8 \$31 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
+X$86 \$32 \$8 \$31 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
 + PD=91.38u rfmode=0
-X$102 rf_out g1 \$33 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
+X$102 rf_out g1 \$32 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
 X$118 \$34 vcas \$26 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
 + PS=112.9u PD=112.9u rfmode=0
@@ -25,7 +25,7 @@ X$139 \$45 g0 \$44 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
 + PD=91.38u rfmode=0
 X$155 rf_out g1 \$45 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
-X$171 \$68 \$68 gnd gnd sg13_lv_nmos L=0.13u W=5u AS=1.7p AD=1.7p PS=10.68u
+X$171 \$69 \$69 gnd gnd sg13_lv_nmos L=0.13u W=5u AS=1.7p AD=1.7p PS=10.68u
 + PD=10.68u rfmode=0
 X$172 \$8 g0 vr_ana2 vr_ana2 sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
 + PS=2.68u PD=2.68u rfmode=0
@@ -35,15 +35,15 @@ X$174 \$12 \$2 gnd rppd w=3.171u l=10u ps=0u b=0 m=1
 X$175 \$31 \$2 gnd rppd w=1u l=10.385u ps=0u b=0 m=1
 X$176 \$44 \$2 gnd rppd w=1u l=46.154u ps=0u b=0 m=1
 X$177 \$34 vr_ana2 gnd rppd w=10u l=10u ps=0u b=0 m=1
-X$178 iref \$68 gnd rppd w=20u l=5u ps=0u b=0 m=1
+X$178 iref \$69 gnd rppd w=20u l=5u ps=0u b=0 m=1
 X$179 gnd \$2 gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
 X$180 gnd rf_out gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
-X$181 \$68 \$64 gnd rhigh w=2.6u l=10u ps=0u b=0 m=1
-X$182 rf_in \$64 gnd cap_rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
+X$181 \$69 \$65 gnd rhigh w=2.6u l=10u ps=0u b=0 m=1
+X$182 rf_in \$65 gnd cap_rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
 X$183 vcas gnd gnd cap_rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
 X$184 \$34 \$2 gnd cap_rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
-X$185 \$64 \$20 gnd cap_rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
+X$185 \$65 \$21 gnd cap_rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
 .ENDS rx_lna

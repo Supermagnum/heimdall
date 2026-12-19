@@ -1,0 +1,139 @@
+# P3.9d — LNA post-layout losses and baseband / CT Sigma-Delta layout (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-19 — Baseband RC pole; NF targets; LNA losses (P3.9c)" is not a heading in decisions.md.
+The owner accepted RX 0.9058 mm^2 and die margin 7.6 % from the P3.9c estimate. That estimate used HAND plates. The laid TIA and CT Sigma-Delta cells are larger than those plates.
+
+## Part A — LNA post-layout losses
+
+Join bbox 0.3411 mm^2. Core 0.1445 mm^2. Hierarchical attenuator 0.0667 mm^2 [GDS].
+DRC non-density PASS on core, attenuator, and join. KLayout lvsdb Match and netgen unique PASS. Cont..TM2 flood ISOLATED [TOOL].
+Cascode south Via1 is 20/20. Input south Via1 is 20/20 [GDS].
+
+### Path resistance [PEX-RC]
+
+Shortest resistor path in the written extract.
+
+| Path | P3.9c | P3.9d |
+|---|---:|---:|
+| drain hub to rload terminal | 51.345 ohm | 3.852 ohm |
+| att pin to core att_in | 20.691 ohm | 4.178 ohm |
+| input drain hook to cascode source hook | — | 24.128 ohm |
+| same cascode hooks, bypass omitted | — | 40.123 ohm |
+| drain hub n0 to Cout plus t12 | 1.847 ohm | 12.463 ohm |
+| drain finger t3 to Cout plus t12 | 44.063 ohm | 18.917 ohm |
+| input-gate net to farthest finger | 140.557 ohm | 142.060 ohm |
+| vcas net to farthest finger | 145.038 ohm | 145.037 ohm |
+| source mesh n0 to farthest finger | — | 3.738 ohm |
+
+The rload path and the att_in pin path are back to a few ohm. The cascode bypass lowers the hook path from 40.12 ohm to 24.13 ohm. Magic still logs att_in maxres 1073741.82 ohm. That value is not the written pin path.
+
+The 0 dB attenuator path has both 80 um switches. With those switch channels shorted, att_in to rf_out is 55.75 ohm of extracted metal [PEX-RC]. A widen of the unit straps to 3 um and the parent straps to 4 um shorted g1 to gnd. That layout was discarded. The signed attenuator is the 2.0 um / 2.4 um strap layout.
+
+### Stage probe, tt/27 [SCH / PEX-RC]
+
+The probe uses the P3.9b board match, not the retuned match. Probe |V| is not the window Av.
+
+| Node | sch VHF | PEX VHF | sch UHF | PEX UHF |
+|---|---:|---:|---:|---:|
+| rf_in | 8.71 | 8.25 | 0.32 | 0.43 |
+| gate | 7.29 | 6.47 | -1.00 | -1.56 |
+| gate finger | — | 6.49 | — | -1.49 |
+| source | -8.69 | -12.70 | -6.14 | -7.75 |
+| cascode | 14.02 | 11.03 | 5.90 | 4.15 |
+| drain | 18.06 | 13.96 | 9.75 | 6.53 |
+| att_in | 17.61 | 13.00 | 9.46 | 5.66 |
+| rf_out | 17.33 | 11.77 | 9.14 | 4.29 |
+
+VHF steps: cascode to drain +2.93 dB against schematic +4.04 dB. Drain to att_in -0.96 dB against -0.45 dB. att_in to rf_out -1.24 dB against -0.28 dB. UHF steps: +2.38 / -0.87 / -1.37 dB against schematic +3.85 / -0.29 / -0.31 dB. P3.9c VHF PEX rf_out was 9.09 dB. The current probe is 11.77 dB. Detail: `analog/rx/sch/out/summary_p39d_lna_probe.txt`.
+
+### Windows after board-match re-tune [PEX-RC]
+
+Match: VHF L1 68 nH, C1 15 pF, L2 330 nH, C2 0.30 pF, worst S11 -5.72 dB. UHF L1 4.7 nH, C1 0.20 pF, L2 27 nH, C2 omitted, worst S11 -11.84 dB. Q 35 / 40 [HAND].
+
+Schematic window centre, LNA schematic unchanged, from the P3.9b recheck [SCH]: tt/27 Av 14.27 / 7.40, NF 1.52 / 2.18; ss/85 Av 12.01 / 5.86, NF 1.74 / 2.63.
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 3.298 | 9.69 | -5.54 | 3.03 | -11.2 |
+| tt/27 | UHF | 3.298 | 2.30 | -11.80 | 5.19 | -5.0 |
+| ss/85 | VHF | 3.006 | 6.49 | -4.96 | 3.83 | -5.5 |
+| ss/85 | UHF | 3.006 | 0.00 | -9.31 | 6.46 | -7.4 |
+
+IIP3 passes >= -20 dBm. Gain is 4.58 to 5.86 dB below the schematic window. Worst NF is 1.51 to 3.83 dB above the schematic window. The 1 dB gate misses at every listed corner. S11 <= -10 dB holds only for the UHF tt/27 window. NF <= 2.5 dB misses at every listed corner. Detail: `analog/rx/sch/out/summary_p39d_lna_pex.txt`.
+
+Against P3.9c post-layout, tt/27 VHF Av rose from 6.64 to 9.69 and worst NF fell from 3.88 to 3.03. UHF Av rose from -0.44 to 2.30 and worst NF fell from 7.06 to 5.19.
+
+## Part B — baseband and CT Sigma-Delta layout
+
+Signed netlist: TIA Rf 10 / 5 / 2.5 / 0.631 kOhm, Cf 19.89 pF, passive RC 24 kOhm / 16 pF. CT Sigma-Delta Ci 14.47 pF, R1 48 kOhm, R2 12.8 kOhm, R_fb2 85.33 kOhm, R_fb3 12 kOhm, DFF comparator.
+
+| Cell | Area mm^2 | DRC non-density | KLayout | netgen |
+|---|---:|---|---|---|
+| rx_tia_core | 2.1580 | PASS | Match | unique PASS |
+| rx_aaf | 0.0734 | PASS | Match | unique PASS |
+| rx_tia_aaf | 3.0203 | PASS | Match | unique PASS |
+| rx_tia_aaf_iq | 6.5003 | PASS | Match | unique PASS |
+| sg13g2_dfrbp_1 | — | PASS | Match | unique PASS |
+| rx_ctsd_ota | 0.2929 | PASS | Match | unique PASS |
+| rx_ctsd_cmp | 0.1398 | PASS | Match | unique PASS |
+| rx_ctsd | 2.8027 | PASS | Match | unique PASS |
+
+The parent places leaves on a 56 um pitch. The laid I+Q TIA/RC is 6.5003 mm^2 against the HAND plate 0.1117 mm^2. One CT Sigma-Delta channel is 2.8027 mm^2 against the I+Q HAND plate 0.1160 mm^2. The second channel was not laid. Netgen unique match passes with resistor and capacitor property warnings.
+
+TIA PEX is one channel rx_tia_aaf. Converted netlist has 571 MOS devices [PEX-RC].
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 9934.6 | 8887.0 | 637.0 | 379.1 | 1.900e-15 | 7.58 |
+| PEX-RC | tt/27 | 1.197 | 11272.0 | 9679.3 | 538.9 | 318.5 | 1.940e-15 | 7.87 |
+| SCH | ss/85 | 1.106 | 9899.0 | 8853.5 | 638.3 | 382.9 | 2.278e-15 | 7.45 |
+| PEX-RC | ss/85 | 0.822 | 9853.6 | 8736.7 | 605.9 | 366.3 | 2.294e-15 | 6.28 |
+
+Post-layout TIA current is below the schematic at both corners. Zt at 100 kHz stays within 1 dB of the schematic. Overshoot stays below 8 %. Detail: `analog/rx/sch/out/summary_p39d_tia_pex.txt`.
+
+CT Sigma-Delta PEX finished. The converted netlist has 342 MOS devices. The N=32768 tt/27 transient was still running when this summary was written. At 13:44 the saved time was 62.72 us of 910.22 us, 6.9 % of the record, after 2 h 18 min. SNDR, duty, toggles, and current were not measured. `analog/rx/sch/out/summary_p39d_ctsd_pex.txt` has no result row.
+
+## Die re-total
+
+| Block | Area mm^2 | Tag |
+|---|---:|---|
+| rx_lna | 0.3411 | GDS |
+| rx_mixer_vhf | 0.2295 | GDS |
+| rx_mixer_uhf | 0.1110 | GDS |
+| rx_tia_aaf_iq | 6.5003 | GDS |
+| rx_ctsd, one channel | 2.8027 | GDS |
+| RX sum, one CTSD channel | 9.9846 | GDS |
+| RX sum, CTSD doubled for I+Q | 12.7873 | GDS+HAND |
+
+The accepted P3.9c estimate remains RX 0.9058 mm^2, die 6.2433 mm^2, margin 7.6 % [HAND]. Replacing that RX row with the laid sum 9.9846 mm^2 gives block sum 14.50777 mm^2, routing 2.1762 mm^2, die total 16.6839 mm^2. Margin against 6.76 mm^2 is -146.8 % [HAND]. Doubling the one-channel CTSD cell gives RX 12.7873 mm^2 and die 19.9070 mm^2.
+
+## Failures
+
+- Post-layout gain and NF are not within 1 dB of the schematic.
+- The attenuator 0 dB step is still about 1 dB worse than the schematic. The ideal-switch metal path is 55.75 ohm.
+- Cascode hook resistance is 24.13 ohm. Cascode to drain is still about 1.1 dB short of the schematic.
+- Drain hub to Cout plus is 12.46 ohm.
+- Gate and vcas finger resistance stay 142.1 ohm and 145.0 ohm.
+- VHF S11 and the schematic NF <= 2.5 dB limit still miss after the board-match re-tune.
+- Post-layout TIA current is 1.197 mA at tt/27 against schematic 1.795 mA.
+- Laid TIA and CT Sigma-Delta areas do not fit the 6.76 mm^2 die.
+- CT Sigma-Delta post-layout SNDR and current were not finished.
+
+## Decisions needed
+
+- The accepted RX estimate 0.9058 mm^2 used HAND plates. The laid TIA I+Q cell is 6.5003 mm^2 and one CTSD channel is 2.8027 mm^2. A packing change is needed before RX assembly.
+- Post-layout LNA gain is 9.69 dB VHF and 2.30 dB UHF at tt/27. The 1 dB schematic gate is still open.
+- Chip NF was not re-simulated. The P3.9c schematic values remain tt/27 3.91 / 8.27 dB and ss/85 5.61 / 10.28 dB [SCH+HAND].
+
+## Found, not done
+
+- The CT Sigma-Delta transient is still running. SNDR and current are not in this summary.
+- I+Q CT Sigma-Delta was not laid. TIA I+Q PEX was not run.
+- The attenuator strap widen shorted g1 to gnd and was reverted.
+- Magic 32/32 was not forced. The skipped nets were not rechecked on this extract.
+- decisions.md has no 2026-12-19 heading. This run did not add one.
+
+## Next run
+
+RX assembly. The laid baseband area has to be decided first. The open LNA gate is the cascode hook, the Cout plus path, and the attenuator 0 dB metal.
