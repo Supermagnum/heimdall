@@ -11,7 +11,10 @@ Target: A0 ≳ 100–300, |Zin| ≲ 40 Ω, OS ≲ 10 %, TIA+AAF ≤ 3 mA; Vin CM
 Env:
   TIA_TOPO, TIA_IBIAS_UA, TIA_NG2, TIA_CM_F, TIA_RM_OHM,
   TIA_NG / TIA_WP / TIA_WN / TIA_L / TIA_L2,
-  TIA_RF0/6/12/24, TIA_FP_MHZ, AAF_POLES, AAF_R_OHM, TIA_CAC_F.
+  TIA_RF0/6/12/24, TIA_FP_MHZ, AAF_POLES, AAF_R_OHM, AAF_FC_MHZ,
+  TIA_CF_HOLD, TIA_CAC_F.
+  TIA_CF_HOLD=1 keeps one Cf bank at the Rf0 value, so the pole moves up
+  when Rf is reduced.
 
 Run: python3 -u build_tia_aaf.py
 """
@@ -31,8 +34,8 @@ L_CS = os.environ.get("TIA_LCS", "1.0u")
 L2 = os.environ.get("TIA_L2", "0.5u")
 W_P = os.environ.get("TIA_WP", "40u")
 W_N = os.environ.get("TIA_WN", "20u")
-NG_INV = int(os.environ.get("TIA_NG", "6"))  # stage-1 (noise)
-NG2 = int(os.environ.get("TIA_NG2", "1"))  # stage-2 small
+NG_INV = int(os.environ.get("TIA_NG", "32"))  # stage-1 (noise)
+NG2 = int(os.environ.get("TIA_NG2", "2"))  # stage-2 small
 # fdmiller = P3.7f FD Miller; starved* = P3.7e interim
 TOPO = os.environ.get("TIA_TOPO", "fdmiller").strip().lower()
 FDMILLER = TOPO in ("fdmiller", "fd", "miller")
@@ -41,26 +44,29 @@ STARVED = TOPO in ("starved", "starved3")
 STARVED2 = TOPO == "starved"
 STARVED3 = TOPO == "starved3"
 CASCODE = TOPO == "cascode"
-IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "1000" if FDMILLER else "600"))
-CM_F = float(os.environ.get("TIA_CM_F", "25e-12" if FDMILLER else "5e-12"))
+IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "400" if FDMILLER else "600"))
+CM_F = float(os.environ.get("TIA_CM_F", "12e-12" if FDMILLER else "5e-12"))
 RM_OHM = float(os.environ.get("TIA_RM_OHM", "500" if FDMILLER else "0"))
-# P3.7: Rf0 stays 4 kΩ — raise did not scale Av (mixer η limits); Rpath bisect no-op
-RF0 = os.environ.get("TIA_RF0", "4000")
-RF6 = os.environ.get("TIA_RF6", "2000")
-RF12 = os.environ.get("TIA_RF12", "1000")
-RF24 = os.environ.get("TIA_RF24", "380")
+# P3.9: Rf0 10 kΩ, Cf held, AAF 16 kΩ / 1.0 MHz. Lower PGA Rf raises the pole.
+RF0 = os.environ.get("TIA_RF0", "10000")
+RF6 = os.environ.get("TIA_RF6", "5000")
+RF12 = os.environ.get("TIA_RF12", "2500")
+RF24 = os.environ.get("TIA_RF24", "631")
 _fp = float(os.environ.get("TIA_FP_MHZ", "0.8")) * 1e6
 _tau = 1.0 / (2.0 * math.pi * _fp)
 AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
-_aaf_r = float(os.environ.get("AAF_R_OHM", "2000"))
-_aaf_fc = 0.8e6
+_aaf_r = float(os.environ.get("AAF_R_OHM", "16000"))
+_aaf_fc = float(os.environ.get("AAF_FC_MHZ", "1.0")) * 1e6
+CF_HOLD = os.environ.get("TIA_CF_HOLD", "1") == "1"
 _aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
 R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
 C_P = f"{_aaf_c_f * 1e12:.4g}p"
 
 
 def _cf(rf_ohm: float) -> str:
-    c_f = _tau / rf_ohm
+    # Hold uses Rf0 so a lower PGA Rf raises the pole instead of growing Cf.
+    r_use = float(RF0) if CF_HOLD else rf_ohm
+    c_f = _tau / r_use
     return f"{c_f * 1e12:.4g}p"
 
 
@@ -87,29 +93,32 @@ def _refresh() -> None:
     global STARVED2, STARVED3, FDMILLER, TOPO
     global RF0, RF6, RF12, RF24, IBIAS_UA, CM_F, RM_OHM
     global _fp, _tau, CF0, CF6, CF12, CF24, AAF_POLES, _aaf_r, _aaf_c_f, R_P, C_P
+    global _aaf_fc, CF_HOLD
     TOPO = os.environ.get("TIA_TOPO", "fdmiller").strip().lower()
     FDMILLER = TOPO in ("fdmiller", "fd", "miller")
     W_P = os.environ.get("TIA_WP", "40u")
     W_N = os.environ.get("TIA_WN", "20u")
-    L_INV = os.environ.get("TIA_L", "1.0u" if FDMILLER else "0.5u")
+    L_INV = os.environ.get("TIA_L", "0.5u")
     L_CS = os.environ.get("TIA_LCS", "1.0u")
     L2 = os.environ.get("TIA_L2", "0.5u")
-    NG_INV = int(os.environ.get("TIA_NG", "20" if FDMILLER else "6"))
-    NG2 = int(os.environ.get("TIA_NG2", "10" if FDMILLER else "1"))
+    NG_INV = int(os.environ.get("TIA_NG", "32" if FDMILLER else "6"))
+    NG2 = int(os.environ.get("TIA_NG2", "2" if FDMILLER else "1"))
     TWOSTAGE = TOPO in ("twostage", "starved", "starved3")
     STARVED = TOPO in ("starved", "starved3")
     STARVED2 = TOPO == "starved"
     STARVED3 = TOPO == "starved3"
     CASCODE = TOPO == "cascode"
-    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "1000" if FDMILLER else "600"))
-    CM_F = float(os.environ.get("TIA_CM_F", "25e-12" if FDMILLER else "5e-12"))
+    IBIAS_UA = float(os.environ.get("TIA_IBIAS_UA", "400" if FDMILLER else "600"))
+    CM_F = float(os.environ.get("TIA_CM_F", "12e-12" if FDMILLER else "5e-12"))
     RM_OHM = float(os.environ.get("TIA_RM_OHM", "500" if FDMILLER else "0"))
-    RF0 = os.environ.get("TIA_RF0", "4000")
-    RF6 = os.environ.get("TIA_RF6", "2000")
-    RF12 = os.environ.get("TIA_RF12", "1000")
-    RF24 = os.environ.get("TIA_RF24", "380")
+    RF0 = os.environ.get("TIA_RF0", "10000")
+    RF6 = os.environ.get("TIA_RF6", "5000")
+    RF12 = os.environ.get("TIA_RF12", "2500")
+    RF24 = os.environ.get("TIA_RF24", "631")
     _fp = float(os.environ.get("TIA_FP_MHZ", "0.8")) * 1e6
     _tau = 1.0 / (2.0 * math.pi * _fp)
+    CF_HOLD = os.environ.get("TIA_CF_HOLD", "1") == "1"
+    _aaf_fc = float(os.environ.get("AAF_FC_MHZ", "1.0")) * 1e6
     CF0, CF6, CF12, CF24 = (
         _cf(float(RF0)),
         _cf(float(RF6)),
@@ -117,7 +126,7 @@ def _refresh() -> None:
         _cf(float(RF24)),
     )
     AAF_POLES = int(os.environ.get("AAF_POLES", "2"))
-    _aaf_r = float(os.environ.get("AAF_R_OHM", "2000"))
+    _aaf_r = float(os.environ.get("AAF_R_OHM", "16000"))
     _aaf_c_f = 1.0 / (2.0 * math.pi * _aaf_r * _aaf_fc)
     R_P = f"{_aaf_r:.0f}" if _aaf_r >= 100 else f"{_aaf_r:.4g}"
     C_P = f"{_aaf_c_f * 1e12:.4g}p"
@@ -303,7 +312,11 @@ def _tia_sw_rf() -> str:
     hardwire = os.environ.get("TIA_HARDWIRE_RF0", "0") not in ("0", "", "false", "False")
     if FDMILLER:
         kind = "FD 2-stage Miller PMOS-in + CMFB×2 (direct Rf)"
-        hdr = f"// rx_tia_core — {kind}, switched Rf/Cf PGA (P3.7f)"
+        hdr = (
+            f"// rx_tia_core — {kind}, switched Rf PGA, Cf held at Rf0 (P3.9)"
+            if CF_HOLD
+            else f"// rx_tia_core — {kind}, switched Rf/Cf PGA (P3.7f)"
+        )
     elif STARVED2:
         kind = "starved 2-stage Miller (crossed Rf)"
         hdr = f"// rx_tia_core — pseudo-diff {kind} TIA, switched Rf/Cf PGA (P3.7e)"
@@ -390,40 +403,66 @@ def _tia_sw_rf() -> str:
         lines += [
             f"  r0p (outp n0p) resistor r={RF0} noisy=1",
             f"  r0n (outn n0n) resistor r={RF0} noisy=1",
-            f"  c0p (outp m0p) capacitor c={CF0}",
-            f"  c0n (outn m0n) capacitor c={CF0}",
         ]
+        if CF_HOLD:
+            # One Cf bank stays on the feedback. Lower PGA Rf raises the pole.
+            lines += [
+                f"  c0p (outp {fb_p}) capacitor c={CF0}",
+                f"  c0n (outn {fb_n}) capacitor c={CF0}",
+            ]
+        else:
+            lines += [
+                f"  c0p (outp m0p) capacitor c={CF0}",
+                f"  c0n (outn m0n) capacitor c={CF0}",
+            ]
     lines += [
         f"  r6p (outp n6p) resistor r={RF6} noisy=1",
         f"  r6n (outn n6n) resistor r={RF6} noisy=1",
-        f"  c6p (outp m6p) capacitor c={CF6}",
-        f"  c6n (outn m6n) capacitor c={CF6}",
+    ]
+    if not CF_HOLD:
+        lines += [
+            f"  c6p (outp m6p) capacitor c={CF6}",
+            f"  c6n (outn m6n) capacitor c={CF6}",
+        ]
+    lines += [
         f"  r12p (outp n12p) resistor r={RF12} noisy=1",
         f"  r12n (outn n12n) resistor r={RF12} noisy=1",
-        f"  c12p (outp m12p) capacitor c={CF12}",
-        f"  c12n (outn m12n) capacitor c={CF12}",
+    ]
+    if not CF_HOLD:
+        lines += [
+            f"  c12p (outp m12p) capacitor c={CF12}",
+            f"  c12n (outn m12n) capacitor c={CF12}",
+        ]
+    lines += [
         f"  r24p (outp n24p) resistor r={RF24} noisy=1",
         f"  r24n (outn n24n) resistor r={RF24} noisy=1",
-        f"  c24p (outp m24p) capacitor c={CF24}",
-        f"  c24n (outn m24n) capacitor c={CF24}",
     ]
+    if not CF_HOLD:
+        lines += [
+            f"  c24p (outp m24p) capacitor c={CF24}",
+            f"  c24n (outn m24n) capacitor c={CF24}",
+        ]
     if not hardwire:
         lines += _tg("msw0rp", "n0p", fb_p, "en00", "en00b")
         lines += _tg("msw0rn", "n0n", fb_n, "en00", "en00b")
-        lines += _tg("msw0cp", "m0p", fb_p, "en00", "en00b")
-        lines += _tg("msw0cn", "m0n", fb_n, "en00", "en00b")
+        if not CF_HOLD:
+            lines += _tg("msw0cp", "m0p", fb_p, "en00", "en00b")
+            lines += _tg("msw0cn", "m0n", fb_n, "en00", "en00b")
     lines += _tg("msw6rp", "n6p", fb_p, "en01", "en01b")
     lines += _tg("msw6rn", "n6n", fb_n, "en01", "en01b")
-    lines += _tg("msw6cp", "m6p", fb_p, "en01", "en01b")
-    lines += _tg("msw6cn", "m6n", fb_n, "en01", "en01b")
+    if not CF_HOLD:
+        lines += _tg("msw6cp", "m6p", fb_p, "en01", "en01b")
+        lines += _tg("msw6cn", "m6n", fb_n, "en01", "en01b")
     lines += _tg("msw12rp", "n12p", fb_p, "en10", "en10b")
     lines += _tg("msw12rn", "n12n", fb_n, "en10", "en10b")
-    lines += _tg("msw12cp", "m12p", fb_p, "en10", "en10b")
-    lines += _tg("msw12cn", "m12n", fb_n, "en10", "en10b")
+    if not CF_HOLD:
+        lines += _tg("msw12cp", "m12p", fb_p, "en10", "en10b")
+        lines += _tg("msw12cn", "m12n", fb_n, "en10", "en10b")
     lines += _tg("msw24rp", "n24p", fb_p, "en11", "en11b", fat=True)
     lines += _tg("msw24rn", "n24n", fb_n, "en11", "en11b", fat=True)
-    lines += _tg("msw24cp", "m24p", fb_p, "en11", "en11b", fat=True)
-    lines += _tg("msw24cn", "m24n", fb_n, "en11", "en11b", fat=True)
+    if not CF_HOLD:
+        lines += _tg("msw24cp", "m24p", fb_p, "en11", "en11b", fat=True)
+        lines += _tg("msw24cn", "m24n", fb_n, "en11", "en11b", fat=True)
     lines += ["ends", ""]
     return "\n".join(lines) + "\n"
 
@@ -432,7 +471,8 @@ def _aaf() -> str:
     if AAF_POLES <= 0:
         return ""
     lines = [
-        f"// rx_aaf — {AAF_POLES}× real-pole passive RC (fc≈0.8 MHz, low-R P3.4d)",
+        f"// rx_aaf — {AAF_POLES}× real-pole passive RC "
+        f"(fc≈{_aaf_fc/1e6:.2f} MHz, R={R_P})",
         "subckt rx_aaf (inp inn outp outn vdd vss)",
     ]
     prev_p, prev_n = "inp", "inn"

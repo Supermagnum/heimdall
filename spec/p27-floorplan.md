@@ -524,3 +524,10 @@ RF is not closed. Detail: `analog/rx/layout/p38/out/summary_p38l.txt`.
 Laid sum **0.6279 mm²**, inside the RX **0.90** HAND row. Mixers are not
 placed. Die total stays **6.2367 mm²**, margin ≈ **7.7 %**. Detail:
 `analog/rx/layout/p38/out/summary_p38m.txt`.
+
+**P3.9 LNA area and baseband plates (2026-12-19) [GDS/HAND]:** joined `rx_lna`
+**0.3464 mm²**. Laid sum with both mixers **0.6869 mm²**. P3.9 TIA/AAF MIM
+plate I+Q **0.1434 mm²**; CT Σ-Δ MIM plate I+Q **0.1160 mm²**. Those plates
+are not laid. The RX row stays the **0.90 mm²** HAND budget. Die total stays
+**6.2367 mm²**, margin ≈ **7.7 %**. Detail:
+`analog/rx/layout/p38/out/summary_p39.txt`.

@@ -1,0 +1,91 @@
+# P3.9 — baseband re-plan and LNA board match on PEX (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-19 — Baseband capacitance re-plan; LNA match on PEX (P3.8n)" is not a heading in decisions.md.
+P3.8n is committed as 37f2d3d.
+
+## Part A — baseband schematic
+
+Choice: one Cf bank, no Cf scaling. Lower PGA Rf raises the TIA pole. The 24 dB gain share stays in the baseband. The LNA attenuator steps in `summary_p31d_lna.txt` are −1.95 / −4.58 / −12.38 dB, so that share cannot move to the LNA [SCH].
+
+Rf 10 / 5 / 2.5 / 0.631 kΩ. Cf 19.89 pF held. TIA pole 0.80 MHz at Rf0 [HAND]. AAF stays two poles, 16 kΩ and 9.947 pF, fc 1.00 MHz. With the AAF removed and the old 4 kΩ Cf-scaled PGA, PGA00 total AA is 28.9 / 66.9 dB at 8 / 32 MHz, which misses 40 / 70 dB [SCH+MODEL]. MIM stays. MOS AAF HD3 remains −80.0 dB against ideal −86.9 dB [SCH], from P3.8n.
+
+One channel: Cf 39.78 pF, Miller 24 pF, CMFB 4 pF, AAF 39.79 pF, total 107.57 pF. I+Q 215.14 pF. MIM plate at 1.5 fF/µm² is 0.1434 mm², against the 0.15 mm² cap [HAND]. CT Σ-Δ is separate: 174.04 pF I+Q, MIM plate 0.1160 mm² [HAND].
+
+| Gate | Result | Tag |
+|---|---|---|
+| AA ≥ 40 / 70 dB at 8/9 and 32/36 MHz, every PGA | PASS. Worst total 48.7 / 110.5 dB at PGA11 | SCH+MODEL |
+| Baseband share ≥ 24 dB | PASS. Steps 0 / −6.01 / −12.03 / −24.11 dB | SCH |
+| TIA+AAF ≤ 3 mA, one channel | PASS. tt/27 1.814, ss/85 1.119, ff/27 2.803 mA | SCH |
+| I+Q TIA/AAF MIM plate ≤ 0.15 mm² | PASS. 0.1434 mm² | HAND |
+| Chip NF ≤ 4 dB at max gain | MISS. tt/27 4.16 VHF / 9.73 UHF; ss/85 5.84 / 11.85 | SCH+HAND |
+| R1 headroom vs 1.0 Vpp | PASS. VHF 564.7 mV, 5.0 dB; UHF 503.7 mV, 6.0 dB | HAND+SCH |
+
+Chip NF uses the P3.1d schematic LNA and TIA spot NF at 100 kHz. tt/27 NF_tia is 9.23 dB and NF_rest is 16.12 dB. Droop at 0.5 MHz is 5.82 dB at PGA00. I+Q current at ff/27 is 5.606 mA. Detail: `analog/rx/sch/out/summary_p39_bb.txt`.
+
+The P3.8n TIA/AAF GDS is the old capacitor set. This run did not redraw it.
+
+## Part B — LNA PEX and board match
+
+Magic extract uses poly sheet resistance 7 Ω/square [DS] and a `res:drive@` mark on the input-gate net. PDK tech was not edited. Devices X=185 R=5557 C=497. Nets extracted: 23 of 32 [TOOL].
+
+| Path | Resistance | Tag |
+|---|---:|---|
+| rf_in pin to MIM terminal rf_in.t0 | 4.69 Ω | PEX-RC |
+| rx_lna_core_0.gate to each of 20 input-gate fingers | 140.83 Ω | PEX-RC |
+| vcas pin to each of 20 cascode-gate fingers | 145.52 Ω | PEX-RC |
+
+The P3.8n metal path from vcas to the cascode gate was 10.90 Ω. The 145.52 Ω path includes gate poly. rf_in 4.69 Ω is the accepted metal path.
+
+tt/27 Zin with no board match [PEX-RC]:
+
+| f MHz | Re Zin Ω | Im Zin Ω |
+|---:|---:|---:|
+| 130.0 | 34.57 | −324.79 |
+| 152.5 | 31.44 | −275.53 |
+| 175.0 | 29.52 | −238.71 |
+| 400.0 | 27.57 | −93.46 |
+| 440.0 | 28.26 | −82.39 |
+| 480.0 | 29.11 | −72.95 |
+
+Match is the two-section network with the lowest worst S11 at the three window frequencies [HAND]. Q 35 VHF, 40 UHF. VHF: L1 68 nH, C1 15 pF, L2 330 nH, C2 0.30 pF. UHF: L1 3.9 nH, C1 0.10 pF, L2 27 nH, C2 omitted.
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | IIP3 dBm | Tag |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/27 | VHF | 3.146 | 4.11 | −4.99 | 5.14 | −7.2 | PEX-RC |
+| tt/27 | UHF | 3.146 | −3.22 | −9.76 | 9.39 | −8.7 | PEX-RC |
+| ss/85 | VHF | 2.849 | 0.78 | −4.58 | 7.02 | −9.5 | PEX-RC |
+| ss/85 | UHF | 2.849 | −5.69 | −7.85 | 11.44 | −10.9 | PEX-RC |
+
+Limits: S11 ≤ −10 dB, NF ≤ 2.5 dB, IIP3 ≥ −20 dBm. IIP3 passes. S11 and NF miss at every listed corner. UHF tt/27 centre S11 is −12.08 dB; the window edges are −9.76 and −9.78 dB. Detail: `analog/rx/sch/out/summary_p39_lna_pex.txt`.
+
+Hand Friis from the post-layout centre Av and NF, with the schematic NF_rest above: tt/27 12.60 VHF / 19.60 UHF; ss/85 16.40 / 22.72 dB [HAND]. This is not the Part A schematic chip-NF number.
+
+## Die re-total
+
+Joined `rx_lna` stays 0.3464 mm² [GDS]. Laid sum before the TIA: 0.3464 + 0.2295 + 0.1110 = 0.6869 mm² [GDS]. Adding the TIA/AAF MIM plate 0.1434 mm² leaves 0.8303 mm². Adding the CT Σ-Δ MIM plate 0.1160 mm² as well gives 0.9463 mm², over the RX row 0.90 mm² [HAND]. Leaf rings and routing are not in that sum. The RX row stays the 0.90 mm² HAND budget, so the die total stays 6.2367 mm² and the margin stays ≈ 7.7 % [HAND].
+
+## Failures
+
+- Schematic chip NF misses 4 dB at max gain, both bands, tt/27 and ss/85.
+- Post-layout LNA S11 and NF miss the window limits at tt/27 and ss/85, both bands. UHF centre gain is negative.
+- Cascode-gate resistance with poly is 145.52 Ω. Input-gate finger resistance is 140.83 Ω.
+- TIA/AAF layout was not redrawn for the new capacitors. RX fit against 0.90 mm² is still open once CT Σ-Δ plates are counted.
+
+## Decisions needed
+
+- Chip NF ≤ 4 dB is missed. tt/27 NF_tia is 9.23 dB at 100 kHz, and UHF schematic LNA gain is 7.17 dB. A TIA noise change, more gain ahead of the TIA, or a relaxed NF gate is an owner choice.
+- Post-layout LNA gain is 4.11 dB VHF and −3.22 dB UHF at tt/27 after the PEX match. The board match alone does not close S11 or NF.
+- The 0.90 mm² RX row does not hold the laid LNA and mixers plus both MIM plate sums.
+
+## Found, not done
+
+- att_in maxres is 1073741.82 Ω in the Magic log. That net was not re-routed.
+- Nine of 32 nets are still not in the resistance extract.
+- TIA/AAF GDS, DRC, LVS, and post-layout current were not redone for the P3.9 schematic.
+- CT Σ-Δ is not laid out.
+- `decisions.md` has no 2026-12-19 heading. This run did not add one.
+
+## Next run
+
+Owner decision on the chip NF miss and the post-layout LNA gain. TIA/AAF redraw stays schematic-only until that choice, because the new capacitor set is not yet a layout.

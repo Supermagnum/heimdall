@@ -2,6 +2,7 @@
 
 Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.8n WIP:** LNA join 0.3464 mm², DRC/LVS/flood PASS; rf_in 4.69 ohm; post-layout NF/S11 miss. TIA/AAF DRC/LVS PASS; post-layout Id misses schematic. RX does not fit 0.90 mm². See `analog/rx/layout/p38/out/summary_p38n.txt`.
+**P3.9 WIP:** baseband schematic re-plan. I+Q TIA/AAF MIM plate 0.1434 mm². AA pass. Chip NF miss. LNA board match on PEX; post-layout S11/NF miss. See `analog/rx/layout/p38/out/summary_p39.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -333,3 +334,11 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Laid RX before TIA 0.6869 mm² [GDS]. RX row 0.90 mm². RX does not fit.
 - rx_tia_core 5.1138, rx_aaf 0.6305, rx_tia_aaf 6.3870, rx_tia_aaf_iq 22.1314 mm² [GDS]. DRC non-density and unique LVS PASS [TOOL].
 - Post-layout TIA Id 1.145 mA tt/27 and 0.795 mA ss/85 vs schematic 1.815 and 1.121 [PEX-RC/SCH]. Zt at 10 kHz stays near 4.2 kohm. Detail: `summary_p38n.txt`.
+
+### P3.9 — baseband re-plan; LNA board match on PEX
+- Cf held at the Rf0 value. Rf 10 / 5 / 2.5 / 0.631 kΩ. AAF two poles, 16 kΩ, 1.0 MHz. Gain share stays in the baseband [SCH].
+- I+Q TIA/AAF capacitors 215.14 pF; MIM plate 0.1434 mm² vs 0.15 mm² PASS [HAND]. AA PASS at every PGA. Baseband steps 0 / −6.01 / −12.03 / −24.11 dB [SCH].
+- One-channel Id tt/27 1.814 mA, ff/27 2.803 mA [SCH]. Chip NF tt/27 4.16 dB VHF / 9.73 dB UHF, miss vs ≤ 4 dB [SCH+HAND]. R1 headroom 5.0 / 6.0 dB PASS [HAND+SCH].
+- Gate poly in the R extract. rf_in to MIM 4.69 Ω; input-gate fingers 140.83 Ω; cascode-gate fingers 145.52 Ω [PEX-RC].
+- Board match on the PEX Zin, Q 35 / 40. tt/27 VHF Av 4.11, worst S11 −4.99, worst NF 5.14, IIP3 −7.2; UHF Av −3.22, worst S11 −9.76, worst NF 9.39, IIP3 −8.7 [PEX-RC]. S11 and NF miss.
+- LNA area stays 0.3464 mm². Die total stays 6.2367 mm². Detail: `summary_p39.txt`.

@@ -15,7 +15,7 @@ C {devices/iopin.sym} -200 -240 0 0 {name=vss lab=vss}
 C {devices/iopin.sym} -200 -280 0 0 {name=gain0 lab=gain0}
 C {devices/iopin.sym} -200 -320 0 0 {name=gain1 lab=gain1}
 C {devices/res.sym} 0 0 0 0 {name=rfp
-value=4000
+value=10000
 m=1
 footprint=1206
 device=resistor
@@ -26,7 +26,7 @@ C {devices/lab_pin.sym} 0 -30 0 0 {name=p1 sig_type=std_logic lab=outp}
 N 0 30 0 30 {lab=inp}
 C {devices/lab_pin.sym} 0 30 0 0 {name=p2 sig_type=std_logic lab=inp}
 C {devices/capa.sym} 220 0 0 0 {name=cfp
-value=49.74p
+value=19.89p
 m=1
 footprint=1206
 device=capacitor

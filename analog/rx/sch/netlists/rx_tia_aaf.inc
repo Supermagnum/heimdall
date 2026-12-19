@@ -1,4 +1,4 @@
-// rx_tia_core — FD 2-stage Miller PMOS-in + CMFB×2 (direct Rf), switched Rf/Cf PGA (P3.7f)
+// rx_tia_core — FD 2-stage Miller PMOS-in + CMFB×2 (direct Rf), switched Rf PGA, Cf held at Rf0 (P3.9)
 subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
   // FD Miller PMOS-in telescopic + PMOS-CS2 crossed; I≈400 µA
   rref (vdd nref) resistor r=1.875k
@@ -80,66 +80,44 @@ subckt rx_tia_core (inp inn outp outn vdd vss gain0 gain1)
   i11n (en11 n11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
   i11bp (en11b en11 vdd vdd) sg13_lv_pmos w=4u l=0.13u ng=1
   i11bn (en11b en11 vss vss) sg13_lv_nmos w=2u l=0.13u ng=1
-  r0p (outp n0p) resistor r=4000 noisy=1
-  r0n (outn n0n) resistor r=4000 noisy=1
-  c0p (outp m0p) capacitor c=49.74p
-  c0n (outn m0n) capacitor c=49.74p
-  r6p (outp n6p) resistor r=2000 noisy=1
-  r6n (outn n6n) resistor r=2000 noisy=1
-  c6p (outp m6p) capacitor c=99.47p
-  c6n (outn m6n) capacitor c=99.47p
-  r12p (outp n12p) resistor r=1000 noisy=1
-  r12n (outn n12n) resistor r=1000 noisy=1
-  c12p (outp m12p) capacitor c=198.9p
-  c12n (outn m12n) capacitor c=198.9p
-  r24p (outp n24p) resistor r=380 noisy=1
-  r24n (outn n24n) resistor r=380 noisy=1
-  c24p (outp m24p) capacitor c=523.5p
-  c24n (outn m24n) capacitor c=523.5p
+  r0p (outp n0p) resistor r=10000 noisy=1
+  r0n (outn n0n) resistor r=10000 noisy=1
+  c0p (outp inp) capacitor c=19.89p
+  c0n (outn inn) capacitor c=19.89p
+  r6p (outp n6p) resistor r=5000 noisy=1
+  r6n (outn n6n) resistor r=5000 noisy=1
+  r12p (outp n12p) resistor r=2500 noisy=1
+  r12n (outn n12n) resistor r=2500 noisy=1
+  r24p (outp n24p) resistor r=631 noisy=1
+  r24n (outn n24n) resistor r=631 noisy=1
   msw0rpn (n0p en00 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw0rpp (n0p en00b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw0rnn (n0n en00 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw0rnp (n0n en00b inn vdd) sg13_lv_pmos w=120u l=0.13u ng=12
-  msw0cpn (m0p en00 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
-  msw0cpp (m0p en00b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
-  msw0cnn (m0n en00 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
-  msw0cnp (m0n en00b inn vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw6rpn (n6p en01 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw6rpp (n6p en01b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw6rnn (n6n en01 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw6rnp (n6n en01b inn vdd) sg13_lv_pmos w=120u l=0.13u ng=12
-  msw6cpn (m6p en01 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
-  msw6cpp (m6p en01b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
-  msw6cnn (m6n en01 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
-  msw6cnp (m6n en01b inn vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw12rpn (n12p en10 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw12rpp (n12p en10b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw12rnn (n12n en10 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
   msw12rnp (n12n en10b inn vdd) sg13_lv_pmos w=120u l=0.13u ng=12
-  msw12cpn (m12p en10 inp vss) sg13_lv_nmos w=120u l=0.13u ng=12
-  msw12cpp (m12p en10b inp vdd) sg13_lv_pmos w=120u l=0.13u ng=12
-  msw12cnn (m12n en10 inn vss) sg13_lv_nmos w=120u l=0.13u ng=12
-  msw12cnp (m12n en10b inn vdd) sg13_lv_pmos w=120u l=0.13u ng=12
   msw24rpn (n24p en11 inp vss) sg13_lv_nmos w=200u l=0.13u ng=20
   msw24rpp (n24p en11b inp vdd) sg13_lv_pmos w=200u l=0.13u ng=20
   msw24rnn (n24n en11 inn vss) sg13_lv_nmos w=200u l=0.13u ng=20
   msw24rnp (n24n en11b inn vdd) sg13_lv_pmos w=200u l=0.13u ng=20
-  msw24cpn (m24p en11 inp vss) sg13_lv_nmos w=200u l=0.13u ng=20
-  msw24cpp (m24p en11b inp vdd) sg13_lv_pmos w=200u l=0.13u ng=20
-  msw24cnn (m24n en11 inn vss) sg13_lv_nmos w=200u l=0.13u ng=20
-  msw24cnp (m24n en11b inn vdd) sg13_lv_pmos w=200u l=0.13u ng=20
 ends
 
-// rx_aaf — 2× real-pole passive RC (fc≈0.8 MHz, low-R P3.4d)
+// rx_aaf — 2× real-pole passive RC (fc≈1.00 MHz, R=16000)
 subckt rx_aaf (inp inn outp outn vdd vss)
-  rs1p (inp n1p) resistor r=2000 noisy=1
-  rs1n (inn n1n) resistor r=2000 noisy=1
-  c1p (n1p vss) capacitor c=99.47p
-  c1n (n1n vss) capacitor c=99.47p
-  rs2p (n1p outp) resistor r=2000 noisy=1
-  rs2n (n1n outn) resistor r=2000 noisy=1
-  c2p (outp vss) capacitor c=99.47p
-  c2n (outn vss) capacitor c=99.47p
+  rs1p (inp n1p) resistor r=16000 noisy=1
+  rs1n (inn n1n) resistor r=16000 noisy=1
+  c1p (n1p vss) capacitor c=9.947p
+  c1n (n1n vss) capacitor c=9.947p
+  rs2p (n1p outp) resistor r=16000 noisy=1
+  rs2n (n1n outn) resistor r=16000 noisy=1
+  c2p (outp vss) capacitor c=9.947p
+  c2n (outn vss) capacitor c=9.947p
 ends
 
 // rx_tia_aaf — P3.7f fdmiller + AAF2

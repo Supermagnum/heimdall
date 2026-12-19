@@ -1,0 +1,52 @@
+# P3.9 post-layout LNA RF
+
+Magic RC extract with gate poly at 7 ohm/square [DS]. Inductor layer is non-electrical; schematic Ls=8.2 nH is stitched on the source mesh [PEX-RC].
+Board match is re-optimized on the tt/27 PEX input impedance for the worst S11 at the three window frequencies. Q=35 VHF / 40 UHF. Window points 130/152.5/175 and 400/440/480 MHz.
+
+## PEX input impedance, tt/27, no board match [PEX-RC]
+
+| f MHz | Re Zin ohm | Im Zin ohm |
+|---:|---:|---:|
+| 130.0 | 34.57 | -324.79 |
+| 152.5 | 31.44 | -275.53 |
+| 175.0 | 29.52 | -238.71 |
+| 400.0 | 27.57 | -93.46 |
+| 440.0 | 28.26 | -82.39 |
+| 480.0 | 29.11 | -72.95 |
+
+## Match optimized on that impedance [HAND]
+
+| Band | L1 nH | C1 pF | L2 nH | C2 pF | Q | worst S11 dB |
+|---|---:|---:|---:|---:|---:|---:|
+| vhf | 68.0 | 15.00 | 330.0 | 0.30 | 35 | -5.15 |
+| uhf | 3.9 | 0.10 | 27.0 | 0.00 | 40 | -9.77 |
+
+## Post-layout windows [PEX-RC]
+
+| Corner | T | VDD | Band | Id mA | Av ctr | worst S11 | worst NF | Tag |
+|---|---:|---:|---|---:|---:|---:|---:|---|
+| tt | 27 | 1.2 | vhf | 3.146 | 4.11 | -4.99 | 5.14 | PEX-RC |
+  vhf 130.0 MHz S11=-4.99 Av=4.03 NF=4.34
+  vhf 152.5 MHz S11=-7.37 Av=4.11 NF=4.31
+  vhf 175.0 MHz S11=-7.29 Av=2.86 NF=5.14
+| tt | 27 | 1.2 | uhf | 3.146 | -3.22 | -9.76 | 9.39 | PEX-RC |
+  uhf 400.0 MHz S11=-9.76 Av=-2.55 NF=8.20
+  uhf 440.0 MHz S11=-12.08 Av=-3.22 NF=8.63
+  uhf 480.0 MHz S11=-9.78 Av=-4.24 NF=9.39
+| ss | 85 | 1.08 | vhf | 2.849 | 0.78 | -4.58 | 7.02 | PEX-RC |
+  vhf 130.0 MHz S11=-4.58 Av=0.53 NF=6.35
+  vhf 152.5 MHz S11=-6.58 Av=0.78 NF=6.17
+  vhf 175.0 MHz S11=-6.76 Av=-0.31 NF=7.02
+| ss | 85 | 1.08 | uhf | 2.849 | -5.69 | -7.85 | 11.44 | PEX-RC |
+  uhf 400.0 MHz S11=-7.85 Av=-5.13 NF=10.29
+  uhf 440.0 MHz S11=-9.38 Av=-5.69 NF=10.67
+  uhf 480.0 MHz S11=-7.90 Av=-6.66 NF=11.44
+
+| Corner | Band | IIP3 dBm | Tag |
+|---|---|---:|---|
+| tt/27 | vhf | -7.2 | PEX-RC |
+| tt/27 | uhf | -8.7 | PEX-RC |
+| ss/85 | vhf | -9.5 | PEX-RC |
+| ss/85 | uhf | -10.9 | PEX-RC |
+
+Limits [SCH deck]: S11 ≤ −10 dB, NF ≤ 2.5 dB, IIP3 ≥ −20 dBm.

@@ -9,7 +9,14 @@ fixed `_r_of(A·C)` + DFF; mid-period bit KA PASS; LNA unique-X M2 route partial
 rf_in 4.69 ohm, vcas to cascode gate 10.90 ohm, gate mesh absent; post-layout
 NF/S11 miss. TIA/AAF parents DRC + unique LVS PASS; post-layout Id 1.145 mA
 tt/27 vs schematic 1.815 mA. I+Q MIM plates 2.892 mm²; RX does not fit 0.90 mm².
-**Next:** CT Σ-Δ layout, after the RX area decision. D1–D31 in `decisions.md`.
+**P3.9 WIP (2026-12-19):** baseband schematic re-plan. Cf held, Rf0 10 kΩ,
+AAF 2×16 kΩ / 1.0 MHz. I+Q TIA/AAF MIM plate 0.1434 mm². AA and the 24 dB
+baseband share pass. Chip NF tt/27 4.16 VHF / 9.73 UHF, miss. LNA PEX includes
+gate poly. Board match re-optimized on that Zin. Post-layout tt/27 VHF Av 4.11,
+worst S11 −4.99, worst NF 5.14; UHF Av −3.22, worst S11 −9.76, worst NF 9.39.
+IIP3 passes. Die total stays 6.2367 mm².
+**Next:** owner decision on the chip NF miss and the post-layout LNA gain.
+D1–D31 in `decisions.md`.
 
 ---
 

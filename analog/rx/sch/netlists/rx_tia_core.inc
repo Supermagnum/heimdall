@@ -1,4 +1,4 @@
-// rx_tia_core P3.7f — fixed Rf=4000 Cf=49.74p topo=fdmiller
+// rx_tia_core P3.7f — fixed Rf=10000 Cf=19.89p topo=fdmiller
 subckt rx_tia_core (inp inn outp outn vdd vss)
   // FD Miller PMOS-in telescopic + PMOS-CS2 crossed; I≈400 µA
   rref (vdd nref) resistor r=1.875k
@@ -44,9 +44,9 @@ subckt rx_tia_core (inp inn outp outn vdd vss)
   mp2m (n2n n2p vdd vdd) sg13_lv_pmos w=4u l=0.5u ng=1
   rcm2 (n2n vcmfb2) resistor r=1k
   cc2 (vcmfb2 vss) capacitor c=2p
-  rfp (outp inp) resistor r=4000 noisy=1
-  rfn (outn inn) resistor r=4000 noisy=1
-  cfp (outp inp) capacitor c=49.74p
-  cfn (outn inn) capacitor c=49.74p
+  rfp (outp inp) resistor r=10000 noisy=1
+  rfn (outn inn) resistor r=10000 noisy=1
+  cfp (outp inp) capacitor c=19.89p
+  cfn (outn inn) capacitor c=19.89p
 ends
 
