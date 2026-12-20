@@ -2,7 +2,7 @@
 """P3.1d / P3.4d — generate rx_lna.sch / .sym (D30 directed full-band).
 
 No source follower. C_eff = Cgs + Cex ≈ 5–6 pF (Bode–Fano [HAND]);
-Ls set for Re(Zin) = gm·Ls/C_eff ≈ 50 Ω. Resistive cascode load;
+Ls set for Re(Zin) = gm·Ls/C_eff ≈ 50 Ω. PMOS current-source cascode load, biased by a replica;
 optional small series shunt-peaking (VDD–R–L–drain) only if P3.4d
 NF corners need it (≤≈25 nH, ≤≈0.06 mm², away from L2n0). On-chip series attenuator
 0/−6/−12/−24 into the mixer/TIA load (testbench). Two-section board match
@@ -29,6 +29,14 @@ CG = "20p"
 COUT = "20p"
 RBIAS = "5k"
 RLOAD = os.environ.get("LNA_RLOAD", "280")
+# P3.9g PMOS load. Replica is 1/5 of the load. rrep sets the replica current.
+W_LOAD = "400u"
+NG_LOAD = 40
+W_REP = "80u"
+NG_REP = 8
+L_LOAD = "0.5u"
+RREP = "390"
+CVREP = "20p"
 LPEAK = os.environ.get("LNA_LPEAK", "").strip()
 W_REF = "5u"
 NG_REF = 1
@@ -56,7 +64,7 @@ def build() -> None:
     path = os.path.join(HERE, "rx_lna.sch")
     s = Sch("rx_lna", path)
     tag = f"L{LPEAK}" if _has_peak() else "noPeak"
-    s.title(f"rx_lna_P34d_R{RLOAD}_{tag}")
+    s.title(f"rx_lna_P39g_PMOSload_{tag}")
     ports = [
         "rf_in", "rf_out", "vr_ana2", "0",
         "iref", "vcas", "g0", "g1",
@@ -72,11 +80,14 @@ def build() -> None:
     s.ind("ls", "src", "0", LS)
     s.capa("cex", "gate", "src", CEX)
     s.capa("cg", "rf_in", "gate", CG)
+    # Load is a PMOS current source. The replica diode and rrep set vrep.
+    # cvrep holds vrep at AC ground so the load stays a current source.
+    s.pmos("mload", "drain", "vrep", "vr_ana2", "vr_ana2", W_LOAD, L_LOAD, NG_LOAD)
+    s.pmos("mrep", "vrep", "vrep", "vr_ana2", "vr_ana2", W_REP, L_LOAD, NG_REP)
+    s.res("rrep", "vrep", "0", RREP)
+    s.capa("cvrep", "vrep", "0", CVREP)
     if _has_peak():
-        s.res("rload", "vr_ana2", "n_ld", RLOAD)
-        s.ind("lpeak", "n_ld", "drain", LPEAK)
-    else:
-        s.res("rload", "vr_ana2", "drain", RLOAD)
+        s.ind("lpeak", "vr_ana2", "drain", LPEAK)
 
     s.capa("cout", "drain", "att_in", COUT)
     s.res("rbleed", "att_in", "0", "20k")
@@ -113,16 +124,18 @@ def build() -> None:
 
 
 def _vacask() -> str:
+    load = (
+        f"  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_LOAD} l={L_LOAD} ng={NG_LOAD}\n"
+        f"  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_REP} l={L_LOAD} ng={NG_REP}\n"
+        f"  rrep (vrep 0) resistor r={RREP} noisy=1\n"
+        f"  cvrep (vrep 0) capacitor c={CVREP}\n"
+    )
     if _has_peak():
-        load = (
-            f"  rload (vr_ana2 n_ld) resistor r={RLOAD} noisy=1\n"
-            f"  lpeak (n_ld drain) inductor l={LPEAK}\n"
-        )
-        note = f"Rload={RLOAD} + Lpeak={LPEAK} (series R–L, P3.4d)"
+        load += f"  lpeak (vr_ana2 drain) inductor l={LPEAK}\n"
+        note = f"PMOS load + Lpeak={LPEAK} (P3.9g)"
     else:
-        load = f"  rload (vr_ana2 drain) resistor r={RLOAD} noisy=1\n"
-        note = f"Rload={RLOAD} (resistive; no Lpeak)"
-    return f"""// rx_lna P3.4d — keep in sync with build_lna.py
+        note = "PMOS current-source load, replica bias (P3.9g)"
+    return f"""// rx_lna P3.9g — keep in sync with build_lna.py
 // {note}
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}

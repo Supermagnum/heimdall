@@ -42,20 +42,6 @@ Circuit 1: rppd                            |Circuit 2: rppd
 Cell pin lists are equivalent.
 Device classes rppd and rppd are equivalent.
 
-Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
-Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
-Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
-
-Subcircuit pins:
-Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
--------------------------------------------|-------------------------------------------
-1                                          |1                                          
-2                                          |2                                          
-3                                          |3                                          
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes cap_rfcmim and cap_rfcmim are equivalent.
-
 Circuit 1 cell sg13_lv_pmos and Circuit 2 cell sg13_lv_pmos are black boxes.
 Warning: Equate pins:  cell sg13_lv_pmos is a placeholder, treated as a black box.
 Warning: Equate pins:  cell sg13_lv_pmos is a placeholder, treated as a black box.
@@ -70,6 +56,20 @@ Circuit 1: sg13_lv_pmos                    |Circuit 2: sg13_lv_pmos
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes sg13_lv_pmos and sg13_lv_pmos are equivalent.
+
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
 Flattening unmatched subcell rx_lna_bias in circuit rx_lna (1)(1 instance)
 Flattening unmatched subcell rx_lna_core in circuit rx_lna (1)(1 instance)
 Flattening unmatched subcell inductor3 in circuit rx_lna (1)(1 instance)
@@ -79,37 +79,43 @@ Subcircuit summary:
 Circuit 1: rx_lna                          |Circuit 2: rx_lna                          
 -------------------------------------------|-------------------------------------------
 sg13_lv_nmos (13)                          |sg13_lv_nmos (13)                          
-sg13_lv_pmos (2)                           |sg13_lv_pmos (2)                           
+sg13_lv_pmos (4)                           |sg13_lv_pmos (4)                           
 rppd (5)                                   |rppd (5)                                   
 rhigh (3)                                  |rhigh (3)                                  
-cap_rfcmim (4)                             |cap_rfcmim (4)                             
-Number of devices: 27                      |Number of devices: 27                      
-Number of nets: 23                         |Number of nets: 23                         
+cap_rfcmim (5)                             |cap_rfcmim (5)                             
+Number of devices: 30                      |Number of devices: 30                      
+Number of nets: 24                         |Number of nets: 24                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely with property errors.
-cap_rfcmim:$182 vs. rx_lna_core:core/cap_rfcmim:cg:
+cap_rfcmim:$230 vs. rx_lna_core:core/cap_rfcmim:cg:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$182 vs. rx_lna_core:core/cap_rfcmim:cg:
+cap_rfcmim:$230 vs. rx_lna_core:core/cap_rfcmim:cg:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$182 vs. rx_lna_core:core/cap_rfcmim:cg:
+cap_rfcmim:$230 vs. rx_lna_core:core/cap_rfcmim:cg:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$185 vs. rx_lna_core:core/cap_rfcmim:cex:
+cap_rfcmim:$234 vs. rx_lna_core:core/cap_rfcmim:cex:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$185 vs. rx_lna_core:core/cap_rfcmim:cex:
+cap_rfcmim:$234 vs. rx_lna_core:core/cap_rfcmim:cex:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$185 vs. rx_lna_core:core/cap_rfcmim:cex:
+cap_rfcmim:$234 vs. rx_lna_core:core/cap_rfcmim:cex:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cout:
+cap_rfcmim:$233 vs. rx_lna_core:core/cap_rfcmim:cout:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cout:
+cap_rfcmim:$233 vs. rx_lna_core:core/cap_rfcmim:cout:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$184 vs. rx_lna_core:core/cap_rfcmim:cout:
+cap_rfcmim:$233 vs. rx_lna_core:core/cap_rfcmim:cout:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:vcas:
+cap_rfcmim:$231 vs. rx_lna_core:core/cap_rfcmim:vcas:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:vcas:
+cap_rfcmim:$231 vs. rx_lna_core:core/cap_rfcmim:vcas:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$183 vs. rx_lna_core:core/cap_rfcmim:vcas:
+cap_rfcmim:$231 vs. rx_lna_core:core/cap_rfcmim:vcas:
+Property area in circuit2 has no matching property in circuit1
+cap_rfcmim:$232 vs. rx_lna_core:core/cap_rfcmim:vrep:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$232 vs. rx_lna_core:core/cap_rfcmim:vrep:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$232 vs. rx_lna_core:core/cap_rfcmim:vrep:
 Property area in circuit2 has no matching property in circuit1
 
 Subcircuit pins:

@@ -1,4 +1,18 @@
 
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
+
 Circuit 1 cell rppd and Circuit 2 cell rppd are black boxes.
 Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
 Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
@@ -56,20 +70,9 @@ Circuit 1: rhigh                           |Circuit 2: rhigh
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes rhigh and rhigh are equivalent.
-
-Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
-Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
-Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
-
-Subcircuit pins:
-Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
--------------------------------------------|-------------------------------------------
-1                                          |1                                          
-2                                          |2                                          
-3                                          |3                                          
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes cap_rfcmim and cap_rfcmim are equivalent.
+Flattening unmatched subcell rx_tia_c_12 in circuit rx_tia_core (1)(2 instances)
+Flattening unmatched subcell rx_tia_c_2 in circuit rx_tia_core (1)(2 instances)
+Flattening unmatched subcell rx_tia_c_19p89 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_1875 in circuit rx_tia_core (1)(1 instance)
 Flattening unmatched subcell rx_tia_n_20_1p0_32 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_p_40_1p0_32 in circuit rx_tia_core (1)(2 instances)
@@ -81,7 +84,6 @@ Flattening unmatched subcell rx_tia_r_40000 in circuit rx_tia_core (1)(5 instanc
 Flattening unmatched subcell rx_tia_p_40_0p5_2 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_n_20_0p5_2 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_500 in circuit rx_tia_core (1)(2 instances)
-Flattening unmatched subcell rx_tia_c_12 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_34000 in circuit rx_tia_core (1)(1 instance)
 Flattening unmatched subcell rx_tia_r_20000 in circuit rx_tia_core (1)(1 instance)
 Flattening unmatched subcell rx_tia_n_4_1p0_1 in circuit rx_tia_core (1)(1 instance)
@@ -89,13 +91,11 @@ Flattening unmatched subcell rx_tia_r_60000 in circuit rx_tia_core (1)(1 instanc
 Flattening unmatched subcell rx_tia_n_4_0p5_1 in circuit rx_tia_core (1)(6 instances)
 Flattening unmatched subcell rx_tia_p_4_0p5_1 in circuit rx_tia_core (1)(4 instances)
 Flattening unmatched subcell rx_tia_r_1000 in circuit rx_tia_core (1)(2 instances)
-Flattening unmatched subcell rx_tia_c_2 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_p_2_0p13_1 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_n_1_0p13_1 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_p_4_0p13_1 in circuit rx_tia_core (1)(16 instances)
 Flattening unmatched subcell rx_tia_n_2_0p13_1 in circuit rx_tia_core (1)(16 instances)
 Flattening unmatched subcell rx_tia_r_10000 in circuit rx_tia_core (1)(2 instances)
-Flattening unmatched subcell rx_tia_c_19p89 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_5000 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_2500 in circuit rx_tia_core (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_631 in circuit rx_tia_core (1)(2 instances)
@@ -118,25 +118,25 @@ Number of nets: 56                         |Number of nets: 56
 Resolving symmetries by property value.
 Resolving symmetries by pin name.
 Netlists match uniquely with property errors.
-cap_rfcmim:$598 vs. rx_tia_c_12:cm_p/cap_rfcmim:c:
+cap_rfcmim:$597 vs. rx_tia_c_12:cm_n/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$598 vs. rx_tia_c_12:cm_p/cap_rfcmim:c:
+cap_rfcmim:$597 vs. rx_tia_c_12:cm_n/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$594 vs. rx_tia_c_12:cm_n/cap_rfcmim:c:
+cap_rfcmim:$596 vs. rx_tia_c_12:cm_p/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$594 vs. rx_tia_c_12:cm_n/cap_rfcmim:c:
+cap_rfcmim:$596 vs. rx_tia_c_12:cm_p/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$596 vs. rx_tia_c_2:cc2/cap_rfcmim:c:
+cap_rfcmim:$595 vs. rx_tia_c_2:cc2/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$596 vs. rx_tia_c_2:cc2/cap_rfcmim:c:
+cap_rfcmim:$595 vs. rx_tia_c_2:cc2/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$595 vs. rx_tia_c_2:cc1/cap_rfcmim:c:
+cap_rfcmim:$594 vs. rx_tia_c_2:cc1/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$595 vs. rx_tia_c_2:cc1/cap_rfcmim:c:
+cap_rfcmim:$594 vs. rx_tia_c_2:cc1/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$597 vs. rx_tia_c_19p89:c0p/cap_rfcmim:c:
+cap_rfcmim:$598 vs. rx_tia_c_19p89:c0p/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$597 vs. rx_tia_c_19p89:c0p/cap_rfcmim:c:
+cap_rfcmim:$598 vs. rx_tia_c_19p89:c0p/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
 cap_rfcmim:$599 vs. rx_tia_c_19p89:c0n/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
@@ -147,12 +147,12 @@ Subcircuit pins:
 Circuit 1: rx_tia_core                     |Circuit 2: rx_tia_core                     
 -------------------------------------------|-------------------------------------------
 vdd                                        |vdd                                        
-outn                                       |outn                                       
-outp                                       |outp                                       
-inn                                        |inn                                        
 inp                                        |inp                                        
+inn                                        |inn                                        
 gain0                                      |gain0                                      
 gain1                                      |gain1                                      
+outn                                       |outn                                       
+outp                                       |outp                                       
 vss                                        |vss                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.

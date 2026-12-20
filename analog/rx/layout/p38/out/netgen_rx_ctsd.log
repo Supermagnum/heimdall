@@ -1,4 +1,18 @@
 
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
+
 Circuit 1 cell rhigh and Circuit 2 cell rhigh are black boxes.
 Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
 Warning: Equate pins:  cell rhigh is a placeholder, treated as a black box.
@@ -56,22 +70,8 @@ Circuit 1: rppd                            |Circuit 2: rppd
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes rppd and rppd are equivalent.
-
-Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
-Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
-Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
-
-Subcircuit pins:
-Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
--------------------------------------------|-------------------------------------------
-1                                          |1                                          
-2                                          |2                                          
-3                                          |3                                          
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes cap_rfcmim and cap_rfcmim are equivalent.
-Flattening unmatched subcell rx_tia_r_48000 in circuit rx_ctsd (1)(4 instances)
 Flattening unmatched subcell rx_ctsd_ota in circuit rx_ctsd (1)(3 instances)
+Flattening unmatched subcell rx_tia_c_0p2 in circuit rx_ctsd (1)(3 instances)
 Flattening unmatched subcell rx_tia_r_20000 in circuit rx_ctsd (1)(12 instances)
 Flattening unmatched subcell rx_tia_n_4_1p0_1 in circuit rx_ctsd (1)(9 instances)
 Flattening unmatched subcell rx_tia_r_8000 in circuit rx_ctsd (1)(3 instances)
@@ -82,10 +82,7 @@ Flattening unmatched subcell rx_tia_p_40_1p0_4 in circuit rx_ctsd (1)(6 instance
 Flattening unmatched subcell rx_tia_n_8_1p0_2 in circuit rx_ctsd (1)(9 instances)
 Flattening unmatched subcell rx_tia_p_8_1p0_2 in circuit rx_ctsd (1)(6 instances)
 Flattening unmatched subcell rx_tia_r_1000 in circuit rx_ctsd (1)(3 instances)
-Flattening unmatched subcell rx_tia_c_0p2 in circuit rx_ctsd (1)(3 instances)
 Flattening unmatched subcell rx_tia_c_14p47 in circuit rx_ctsd (1)(6 instances)
-Flattening unmatched subcell rx_tia_r_12800 in circuit rx_ctsd (1)(2 instances)
-Flattening unmatched subcell rx_tia_r_4800 in circuit rx_ctsd (1)(2 instances)
 Flattening unmatched subcell rx_ctsd_cmp in circuit rx_ctsd (1)(1 instance)
 Flattening unmatched subcell rx_tia_p_2_1p0_1 in circuit rx_ctsd (1)(1 instance)
 Flattening unmatched subcell rx_tia_r_40000 in circuit rx_ctsd (1)(1 instance)
@@ -95,6 +92,9 @@ Flattening unmatched subcell rx_tia_n_2_0p5_1 in circuit rx_ctsd (1)(2 instances
 Flattening unmatched subcell rx_tia_p_2_0p13_1 in circuit rx_ctsd (1)(2 instances)
 Flattening unmatched subcell rx_tia_n_1_0p13_1 in circuit rx_ctsd (1)(2 instances)
 Flattening unmatched subcell sg13g2_dfrbp_1 in circuit rx_ctsd (1)(1 instance)
+Flattening unmatched subcell rx_tia_r_48000 in circuit rx_ctsd (1)(4 instances)
+Flattening unmatched subcell rx_tia_r_12800 in circuit rx_ctsd (1)(2 instances)
+Flattening unmatched subcell rx_tia_r_4800 in circuit rx_ctsd (1)(2 instances)
 Flattening unmatched subcell rx_tia_n_12_0p13_4 in circuit rx_ctsd (1)(2 instances)
 Flattening unmatched subcell rx_tia_p_12_0p13_4 in circuit rx_ctsd (1)(2 instances)
 Flattening unmatched subcell rx_tia_r_85330 in circuit rx_ctsd (1)(2 instances)
@@ -113,49 +113,49 @@ Number of devices: 137                     |Number of devices: 137
 Number of nets: 80                         |Number of nets: 80                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely with property errors.
-cap_rfcmim:$379 vs. rx_ctsd_ota:x1/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$382 vs. rx_ctsd_ota:x1/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$379 vs. rx_ctsd_ota:x1/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$382 vs. rx_ctsd_ota:x1/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$379 vs. rx_ctsd_ota:x1/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$382 vs. rx_ctsd_ota:x1/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$380 vs. rx_ctsd_ota:x2/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$383 vs. rx_ctsd_ota:x2/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$380 vs. rx_ctsd_ota:x2/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$383 vs. rx_ctsd_ota:x2/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$380 vs. rx_ctsd_ota:x2/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$383 vs. rx_ctsd_ota:x2/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$385 vs. rx_ctsd_ota:x3/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$384 vs. rx_ctsd_ota:x3/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$385 vs. rx_ctsd_ota:x3/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$384 vs. rx_ctsd_ota:x3/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$385 vs. rx_ctsd_ota:x3/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
+cap_rfcmim:$384 vs. rx_ctsd_ota:x3/rx_tia_c_0p2:ccmfb/cap_rfcmim:c:
 Property area in circuit2 has no matching property in circuit1
-cap_rfcmim:$386 vs. rx_tia_c_14p47:c3p/cap_rfcmim:c:
+cap_rfcmim:$385 vs. rx_tia_c_14p47:c3p/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$386 vs. rx_tia_c_14p47:c3p/cap_rfcmim:c:
+cap_rfcmim:$385 vs. rx_tia_c_14p47:c3p/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
 cap_rfcmim:$387 vs. rx_tia_c_14p47:c3n/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
 cap_rfcmim:$387 vs. rx_tia_c_14p47:c3n/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$383 vs. rx_tia_c_14p47:c2n/cap_rfcmim:c:
+cap_rfcmim:$386 vs. rx_tia_c_14p47:c1n/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$383 vs. rx_tia_c_14p47:c2n/cap_rfcmim:c:
+cap_rfcmim:$386 vs. rx_tia_c_14p47:c1n/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$382 vs. rx_tia_c_14p47:c2p/cap_rfcmim:c:
+cap_rfcmim:$380 vs. rx_tia_c_14p47:c1p/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$382 vs. rx_tia_c_14p47:c2p/cap_rfcmim:c:
+cap_rfcmim:$380 vs. rx_tia_c_14p47:c1p/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$384 vs. rx_tia_c_14p47:c1p/cap_rfcmim:c:
+cap_rfcmim:$381 vs. rx_tia_c_14p47:c2n/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$384 vs. rx_tia_c_14p47:c1p/cap_rfcmim:c:
+cap_rfcmim:$381 vs. rx_tia_c_14p47:c2n/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$381 vs. rx_tia_c_14p47:c1n/cap_rfcmim:c:
+cap_rfcmim:$379 vs. rx_tia_c_14p47:c2p/cap_rfcmim:c:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$381 vs. rx_tia_c_14p47:c1n/cap_rfcmim:c:
+cap_rfcmim:$379 vs. rx_tia_c_14p47:c2p/cap_rfcmim:c:
 Property A in circuit1 has no matching property in circuit2
-rhigh:$372 vs. rx_tia_r_10000:rmid_p/rhigh:r:
+rhigh:$373 vs. rx_tia_r_10000:rmid_p/rhigh:r:
  l circuit1: 1.2e-05   circuit2: 6e-06   (delta=66.7%, cutoff=1%)
  w circuit1: 7.8e-07   circuit2: 1.56e-06   (delta=66.7%, cutoff=1%)
 

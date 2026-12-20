@@ -8,6 +8,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9d WIP:** LNA rload and att_in paths are a few ohm. Post-layout tt/27 VHF Av 9.69, worst NF 3.03. Laid TIA I+Q is 6.5003 mm². CTSD SNDR is not finished. See `analog/rx/layout/p38/out/summary_p39d.txt`.
 **P3.9e WIP:** TIA I+Q is 2.6810 mm² and one CTSD channel is 1.3409 mm². The +30% area target misses. Post-layout tt/27 VHF Av 9.74. N=8192 CTSD SNDR is at the FFT floor. See `analog/rx/layout/p38/out/summary_p39e.txt`.
 **P3.9f WIP:** TIA I+Q is 1.5698 mm² and one CTSD channel is 0.8450 mm². Drawn MIM area already exceeds the core target. Post-layout tt/27 VHF Av 11.25. See `analog/rx/layout/p38/out/summary_p39f.txt`.
+**P3.9g WIP:** TIA I+Q is 0.7206 mm² and one CTSD channel is 0.4972 mm². The area targets still miss. LNA PMOS load passes the NMOS headroom gate. Post-layout LNA gain is outside 1 dB of schematic. See `analog/rx/layout/p38/out/summary_p39g.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -381,3 +382,9 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - TIA post-layout Id tt/27 1.237 mA against schematic 1.795 mA [PEX-RC/SCH]. Schematic CTSD SNDR over 200 kHz at N=8192 is 70.9 dB [SCH]. PEX SNDR was not finished.
 - Cascode mesh 4.12 ohm. Gate mesh 12.64 ohm. Input fingers remain in triode, mean Vds 0.187 V against schematic 0.223 V [PEX-RC/SCH].
 - Post-layout tt/27 VHF Av 11.25, worst S11 -6.13, worst NF 2.73; UHF Av 3.48, worst S11 -13.41, worst NF 4.52 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes. Detail: `summary_p39f.txt`.
+
+### P3.9g — over-the-cell compaction and LNA PMOS load
+- Core 0.2107 mm², TIA I+Q 0.7206 mm², one CTSD channel 0.4972 mm² [GDS]. DRC and unique LVS PASS. Drawn content times 1.3 is 0.0695 / 0.1756 / 0.0946 mm². The prompt targets still miss. VHF mixer 0.1949 mm² after a 70 um row slide. Die margin with both CTSD channels is -18.36% [HAND].
+- rref drawn leaf matches schematic 1.875 kOhm. TIA post-layout Id tt/27 0.924 mA against schematic 1.795 mA [PEX-RC/SCH]. Schematic CTSD SNDR over 200 kHz at N=8192 is 70.9 dB [SCH]. PEX SNDR was not finished.
+- LNA PMOS load 400u / 40, replica 80u / 8, vcas 1.05. Input and cascode Vds margins pass at tt/ss/ff and -40/27/85 [SCH]. Core Id stays at or below 4.5 mA. The load stays in triode. Schematic tt/27 VHF Av 9.24, worst S11 -5.91; UHF Av 1.18. VHF S11 misses -10 dB.
+- LNA core and join DRC, unique LVS and Cont-to-TM2 flood PASS. Join 0.4136 mm². Post-layout tt/27 VHF Av 13.64, worst NF 3.14; UHF Av 4.37, worst NF 6.59 [PEX-RC]. Not within 1 dB of schematic. Magic extract covered 24 of 36 nets. Detail: `summary_p39g.txt`.

@@ -12,16 +12,19 @@ Xrbias vbias gate gnd rhigh w=2.6u l=10.0u ps=0u b=0 m=1
 Xr_iref_tie iref vbias gnd rppd w=20.0u l=5.0u ps=0u b=0 m=1
 .ends
 
-* rx_lna_core — cascode + Ls + MIMs + rload P3.8f
+* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9g
 .subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd
 Xms cas gate src gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
 Xmc drain vcas cas gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
-Xrload vr_ana2 drain gnd rppd w=10.0u l=10.0u ps=0u b=0 m=1
+Xmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=400u l=0.5u ng=40 m=1
+Xmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w=80u l=0.5u ng=8 m=1
+Xrrep vrep gnd gnd rppd w=4.0u l=6.0u ps=0u b=0 m=1
 Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4
 Xcg rf_in gate gnd cap_rfcmim w=115.47u l=115.47u wfeed=5u m=1
 Xcex gate src gnd cap_rfcmim w=46.90u l=46.90u wfeed=5u m=1
 Xcout drain att_in gnd cap_rfcmim w=115.47u l=115.47u wfeed=5u m=1
 Xvcas vcas gnd gnd cap_rfcmim w=115.47u l=115.47u wfeed=5u m=1
+Xvrep vrep gnd gnd cap_rfcmim w=115.47u l=115.47u wfeed=5u m=1
 .ends
 
 .subckt inductor3 LA LC LB

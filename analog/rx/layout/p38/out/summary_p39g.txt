@@ -1,0 +1,186 @@
+# P3.9g — over-the-cell compaction and LNA PMOS load (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-20 — Over-the-cell routing; LNA headroom (P3.9f)" is not a heading in decisions.md.
+The 2026-12-19 headings are also absent. This run did not add them.
+
+P3.9f WIP was committed as 33167d7.
+
+## Part A — compaction
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS]. Fill is content divided by the cell bounding box.
+Leaves stay on M1–M3. Parent signal tracks sit on M4 over the clear leaves. Plate rows keep their tracks above the row. Supplies rise on M3 buses and one TopMetal2 join per row.
+
+### Parent areas [GDS / TOOL]
+
+| Cell | Box um | Area mm2 | Content mm2 | Fill | DRC | KLayout | netgen |
+|---|---|---:|---:|---:|---|---|---|
+| rx_tia_core | 453.96 x 464.06 | 0.2107 | 0.053497 | 0.254 | PASS | Match | unique PASS |
+| rx_aaf | 198.64 x 182.46 | 0.0362 | 0.012326 | 0.340 | PASS | Match | unique PASS |
+| rx_tia_aaf | 503.66 x 722.27 | 0.3638 | 0.068266 | 0.188 | PASS | Match | unique PASS |
+| rx_tia_aaf_iq | 711.70 x 1012.48 | 0.7206 | 0.135087 | 0.187 | PASS | Match | unique PASS |
+| rx_ctsd_ota | 385.57 x 119.62 | 0.0461 | 0.001918 | 0.042 | PASS | Match | unique PASS |
+| rx_ctsd_cmp | 313.14 x 82.92 | 0.0260 | 0.000849 | 0.033 | PASS | Match | unique PASS |
+| rx_ctsd | 669.72 x 742.42 | 0.4972 | 0.072769 | 0.146 | PASS | Match | unique PASS |
+| rx_mixer_vhf | 493.98 x 394.51 | 0.1949 | 0.021274 | 0.109 | PASS | Match | unique PASS |
+
+DRC is the non-density result. Density is waived at the leaf. KLayout is the lvsdb arbiter.
+
+P3.9f areas were core 0.5361, I+Q 1.5698, one CT Sigma-Delta channel 0.8450, VHF mixer 0.2295 mm2 [GDS].
+Drawn content times 1.3 is core 0.0695, I+Q 0.1756, one channel 0.0946 mm2 [HAND]. The prompt targets are about 0.09, 0.21 and 0.115 mm2. The bounding boxes miss both sets.
+Small leaves were not merged. Join columns still sit east of the rows.
+The VHF mixer upper rows moved 70 um toward the switches. The mixer router is still M2/M3. Over-the-cell M4/M5 routing was not applied to the mixer.
+
+### Bias resistor
+
+Schematic rx_tia_aaf rref is 1.875 kOhm [SCH]. Layout leaf rx_tia_r_1875 is rppd w=2u l=14.423u [GDS]. The drawn leaf matches the schematic value. Extracted resistance was not measured.
+
+### Post-layout TIA / RC, one channel rx_tia_aaf [SCH / PEX-RC]
+
+Flattened Magic RC extract, X=602 R=14076 C=2318 [PEX-RC]. The hierarchical extract dropped vdd and was not simulated.
+PGA00. Input CM 0.44 V. Zt is differential |vout|/|iin|. Noise is onoise at 100 kHz. Stability is the 5 uA step overshoot.
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 9934.6 | 8887.0 | 637.0 | 379.1 | 1.900e-15 | 7.58 |
+| PEX-RC | tt/27 | 0.924 | 11201.5 | 9658.1 | 551.9 | 327.7 | 1.888e-15 | 10.07 |
+| SCH | ss/85 | 1.106 | 9899.0 | 8853.5 | 638.3 | 382.9 | 2.278e-15 | 7.45 |
+| PEX-RC | ss/85 | 0.665 | 9754.9 | 8677.8 | 620.5 | 378.3 | 2.254e-15 | 9.04 |
+
+P3.9f post-layout tt/27 current was 1.237 mA. The Magic coverage log for this flattened extract is not in the extract directory. The current drop is not signed until a fuller resistance extract is compared.
+Detail: `analog/rx/sch/out/summary_p39g_tia_pex.txt`.
+
+### CT Sigma-Delta SNDR over 200 kHz [SCH / PEX-RC]
+
+N=8192, tt/27, tone 8789.1 Hz, band 200 kHz. Schematic SNDR is 70.9 dB, current 1.775 mA [SCH].
+The PEX transient was still running when this summary was written. No PEX SNDR was taken from the partial record.
+Detail: `analog/rx/sch/out/summary_p39f_ctsd_sndr.txt`.
+
+## Die re-total
+
+| Block | Area mm2 | Tag |
+|---|---:|---|
+| rx_lna | 0.4136 | GDS |
+| rx_mixer_vhf | 0.1949 | GDS |
+| rx_mixer_uhf | 0.1110 | GDS |
+| rx_tia_aaf_iq | 0.7206 | GDS |
+| rx_ctsd, two channels | 0.9944 | GDS+HAND |
+| RX sum | 2.4345 | GDS+HAND |
+
+The second CT Sigma-Delta channel is a copy of the signed cell. It was not laid as its own GDS.
+Other blocks stay 4.52317 mm2. Block sum 6.9576 mm2. Routing 15% is 1.0436 mm2. Die total 8.0013 mm2. Margin against 6.76 mm2 is -18.36% [HAND]. One channel gives RX 1.9373 mm2 and die margin -9.90% [HAND].
+
+## Part B — LNA PMOS current-source load
+
+Load 400u / 40, replica 80u / 8, L 0.5u, rrep 390 Ohm, cvrep 20 pF, vcas 1.05 [SCH].
+Window decks use that bias. Id in the schematic window table is supply current, including the replica.
+
+### Headroom [SCH]
+
+Gate: input and cascode Vds >= vdss + 0.1 V. The load is reported beside the gate.
+
+| Corner | Idsup | Idms | Vds ms | vdss ms | margin | Vds mc | vdss mc | margin | Vds load | vdss load |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| tt/27 | 4.858 | 3.575 | 0.377 | 0.220 | 0.157 | 0.661 | 0.213 | 0.449 | 0.162 | 0.343 |
+| tt/-40 | 4.823 | 3.516 | 0.352 | 0.208 | 0.143 | 0.708 | 0.200 | 0.508 | 0.140 | 0.304 |
+| tt/85 | 4.915 | 3.635 | 0.396 | 0.236 | 0.160 | 0.625 | 0.229 | 0.396 | 0.179 | 0.377 |
+| ss/27 | 4.421 | 3.417 | 0.326 | 0.212 | 0.114 | 0.518 | 0.208 | 0.310 | 0.236 | 0.305 |
+| ss/-40 | 4.404 | 3.384 | 0.305 | 0.201 | 0.104 | 0.572 | 0.195 | 0.377 | 0.202 | 0.267 |
+| ss/85 | 4.462 | 3.456 | 0.342 | 0.228 | 0.114 | 0.480 | 0.224 | 0.256 | 0.258 | 0.338 |
+| ff/27 | 5.352 | 3.767 | 0.428 | 0.223 | 0.205 | 0.756 | 0.215 | 0.542 | 0.136 | 0.378 |
+| ff/-40 | 5.305 | 3.689 | 0.402 | 0.210 | 0.191 | 0.800 | 0.202 | 0.598 | 0.118 | 0.337 |
+| ff/85 | 5.417 | 3.840 | 0.448 | 0.239 | 0.209 | 0.722 | 0.231 | 0.491 | 0.150 | 0.412 |
+
+Input and cascode margins pass at all nine corners. The tightest input margin is ss/-40, 0.104 V. Core Id stays at or below 4.5 mA. Supply current at ff is 5.305 to 5.417 mA. The PMOS load Vds is below vdss at every corner.
+
+### Schematic match and windows [SCH]
+
+Match search at tt/27, score of S11, NF and gain. VHF L1 56 nH, C1 10 pF, L2 330 nH, C2 0. UHF L1 12 nH, C1 1.0 pF, L2 22 nH, C2 0. Q 35 / 40.
+Chip NF uses NF_REST 8 dB [HAND].
+
+| Corner | Band | Idsup mA | Av ctr dB | worst S11 dB | worst NF dB | chip NF dB |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | vhf | 4.858 | 9.24 | -5.91 | 2.44 | 3.78 |
+| tt/27 | uhf | 4.858 | 1.18 | -10.07 | 5.21 | 8.67 |
+| tt/-40 | vhf | 4.823 | 8.51 | -6.05 | 2.49 | 4.02 |
+| tt/-40 | uhf | 4.823 | 0.41 | -9.98 | 5.38 | 9.18 |
+| tt/85 | vhf | 4.915 | 9.43 | -5.74 | 2.48 | 3.76 |
+| tt/85 | uhf | 4.915 | 1.46 | -10.14 | 5.24 | 8.53 |
+| ss/27 | vhf | 4.421 | 15.12 | -5.83 | 2.21 | 2.62 |
+| ss/27 | uhf | 4.421 | 6.72 | -10.21 | 4.47 | 5.94 |
+| ss/-40 | vhf | 4.404 | 14.35 | -5.98 | 2.24 | 2.72 |
+| ss/-40 | uhf | 4.404 | 5.94 | -10.12 | 4.60 | 6.27 |
+| ss/85 | vhf | 4.462 | 14.96 | -5.64 | 2.26 | 2.67 |
+| ss/85 | uhf | 4.462 | 6.66 | -10.24 | 4.53 | 6.00 |
+| ff/27 | vhf | 5.352 | 6.95 | -6.03 | 2.61 | 4.62 |
+| ff/27 | uhf | 5.352 | -1.11 | -9.94 | 5.71 | 10.24 |
+| ff/-40 | vhf | 5.305 | 6.26 | -6.16 | 2.66 | 4.92 |
+| ff/-40 | uhf | 5.305 | -1.84 | -9.82 | 5.88 | 10.78 |
+| ff/85 | vhf | 5.417 | 7.17 | -5.87 | 2.65 | 4.56 |
+| ff/85 | uhf | 5.417 | -0.80 | -10.07 | 5.73 | 10.05 |
+
+| Corner | VHF IIP3 dBm | UHF IIP3 dBm |
+|---|---:|---:|
+| tt/27 | -20.43 | -13.79 |
+| tt/-40 | -20.82 | -13.90 |
+| tt/85 | -20.09 | -13.76 |
+| ss/27 | -24.30 | -17.98 |
+| ss/-40 | -25.68 | -18.85 |
+| ss/85 | -24.03 | -17.86 |
+| ff/27 | -17.28 | -12.60 |
+| ff/-40 | -17.35 | -12.47 |
+| ff/85 | -16.61 | -12.39 |
+
+VHF S11 stays above -10 dB at every corner. VHF chip NF at tt/27 is 3.78 dB. ff VHF chip NF misses 4 dB. UHF gain at tt/27 is 1.18 dB. VHF IIP3 misses -20 dBm at tt and ss. UHF IIP3 passes.
+Detail: `analog/rx/sch/out/summary_p39g_lna_sch.txt`.
+
+### Layout and post-layout [GDS / TOOL / PEX-RC]
+
+Core 844.09 x 224.46 um, 0.1895 mm2, content 0.062596. Join 1147.78 x 360.37 um, 0.4136 mm2.
+Core and join DRC non-density PASS, KLayout lvsdb Match, netgen unique PASS. Cont to TM2 flood ISOLATED on both cells [TOOL].
+The core keeps the existing M2/M3 routes. Over-the-cell routing and a new gate-poly strap were not added. Gate mesh was not re-extracted.
+
+Magic RC extract X=234 R=3602 C=587, 50 PMOS fingers [PEX-RC]. The extract log reports 24 of 36 nets and a missing wire at 136207 41821.
+Match re-optimized on the tt/27 PEX Zin, vcas 1.05: VHF L1 68 nH, C1 12 pF, L2 330 nH, C2 0.20 pF, hand S11 -6.53 dB. UHF L1 3.3 nH, C1 1.00 pF, L2 27 nH, C2 0.30 pF, hand S11 -15.49 dB [HAND].
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | chip NF | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|---:|
+| tt/27 | vhf | 4.848 | 13.64 | -6.63 | 3.14 | 3.60 | -21.66 |
+| tt/27 | uhf | 4.848 | 4.37 | -13.23 | 6.59 | 8.13 | -14.72 |
+| ss/85 | vhf | 3.772 | 6.73 | -4.76 | 4.47 | 5.94 | -23.54 |
+| ss/85 | uhf | 3.772 | 0.58 | -8.32 | 7.85 | 10.31 | -15.27 |
+
+Id in this table is supply current. Centre gain differs from the schematic window by 3.19 to 8.23 dB. The 1 dB gate misses at every listed corner.
+Detail: `analog/rx/sch/out/summary_p39g_lna_pex.txt`.
+
+## Failures
+
+- Core 0.2107 mm2, I+Q 0.7206 mm2 and one CT Sigma-Delta channel 0.4972 mm2 miss the drawn-content targets.
+- Laid RX with both channels does not fit the 6.76 mm2 die. Margin -18.36%.
+- TIA post-layout current is 0.924 mA at tt/27 against schematic 1.795 mA. The extract coverage log is missing.
+- PEX CT Sigma-Delta SNDR over 200 kHz was not finished.
+- VHF schematic S11 stays above -10 dB. UHF schematic gain at tt/27 is 1.18 dB.
+- Post-layout LNA gain is not within 1 dB of the schematic.
+- The PMOS load is in triode at every corner.
+
+## Decisions needed
+
+- The laid baseband still misses the area targets. RX assembly needs an area decision.
+- The 4.5 mA LNA limit needs a choice between core current and supply current, because the replica sits on the supply pin.
+- The PMOS load passes the NMOS headroom gate and leaves UHF gain near 1 dB at tt/27. The load topology still needs an owner decision before RX assembly.
+- Post-layout LNA gain is outside 1 dB of the schematic, and the Magic extract covered 24 of 36 nets.
+
+## Found, not done
+
+- Small leaves were not merged.
+- The VHF mixer row slide is not over-the-cell M4/M5 routing.
+- The LNA core was not re-routed over the cell, and the gate mesh was not re-extracted.
+- The second CT Sigma-Delta channel was not laid as its own cell.
+- TIA I+Q PEX was not run. Post-layout TIA is one channel.
+- rref extracted resistance was not measured.
+- The PEX CT Sigma-Delta transient was left running.
+- decisions.md has no 2026-12-19 or 2026-12-20 heading. This run did not add one.
+
+## Next run
+
+RX assembly, after the laid baseband area and the LNA load are decided. LNA gain is still outside 1 dB of the schematic.

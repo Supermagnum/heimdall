@@ -1,5 +1,5 @@
-// rx_lna P3.4d — keep in sync with build_lna.py
-// Rload=280 (resistive; no Lpeak)
+// rx_lna P3.9g — keep in sync with build_lna.py
+// PMOS current-source load, replica bias (P3.9g)
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w=5u l=0.13u ng=1
   r_iref_tie (iref vbias) resistor r=1
@@ -9,7 +9,10 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   ls (src 0) inductor l=8.2n
   cex (gate src) capacitor c=3.3p
   cg (rf_in gate) capacitor c=20p
-  rload (vr_ana2 drain) resistor r=280 noisy=1
+  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w=400u l=0.5u ng=40
+  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w=80u l=0.5u ng=8
+  rrep (vrep 0) resistor r=390 noisy=1
+  cvrep (vrep 0) capacitor c=20p
   cout (drain att_in) capacitor c=20p
   rbleed (att_in 0) resistor r=20k
   rs6 (att_in n6) resistor r=820

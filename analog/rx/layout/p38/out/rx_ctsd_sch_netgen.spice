@@ -1,21 +1,21 @@
-* rx_ctsd P3.9f
+* rx_ctsd P3.9g
 .subckt rx_ctsd ainp ainn bit bitb clk vrefp vrefn vdd vss
-Xrin_p ainp n1p vss rx_tia_r_48000
-Xrin_n ainn n1n vss rx_tia_r_48000
 Xx1 n1p n1n x1p x1n vdd vss rx_ctsd_ota
 Xc1p x1p n1n vss rx_tia_c_14p47
 Xc1n x1n n1p vss rx_tia_c_14p47
-Xr2p x1p n2p vss rx_tia_r_12800
-Xr2n x1n n2n vss rx_tia_r_12800
 Xx2 n2p n2n x2p x2n vdd vss rx_ctsd_ota
 Xc2p x2p n2n vss rx_tia_c_14p47
 Xc2n x2n n2p vss rx_tia_c_14p47
-Xr3p x2p n3p vss rx_tia_r_4800
-Xr3n x2n n3n vss rx_tia_r_4800
 Xx3 n3p n3n x3p x3n vdd vss rx_ctsd_ota
 Xc3p x3p n3n vss rx_tia_c_14p47
 Xc3n x3n n3p vss rx_tia_c_14p47
 Xxcmp x3p x3n bit bitb clk vdd vss rx_ctsd_cmp
+Xrin_p ainp n1p vss rx_tia_r_48000
+Xrin_n ainn n1n vss rx_tia_r_48000
+Xr2p x1p n2p vss rx_tia_r_12800
+Xr2n x1n n2n vss rx_tia_r_12800
+Xr3p x2p n3p vss rx_tia_r_4800
+Xr3n x2n n3n vss rx_tia_r_4800
 Xrdac_p tap_p n1p vss rx_tia_r_48000
 Xrdac_n tap_n n1n vss rx_tia_r_48000
 Xrmid_p vrefp vmid vss rx_tia_r_10000
@@ -33,8 +33,9 @@ Xrfb3_n tap_n n3n vss rx_tia_r_12000
 .subckt rx_tia_r_48000 a b gnd
 Xr a b gnd rhigh w=0.5u l=18.462u ps=0u b=0 m=1
 .ends
-* rx_ctsd_ota P3.9f
+* rx_ctsd_ota P3.9g
 .subckt rx_ctsd_ota inp inn outp outn vdd vss
+Xccmfb vcmfb vss vss rx_tia_c_0p2
 Xrcmh vdd vcm vss rx_tia_r_20000
 Xrcml vcm vss vss rx_tia_r_20000
 Xmref nbias nbias vss vss rx_tia_n_4_1p0_1
@@ -57,7 +58,6 @@ Xmen nminus vcm ctail vss rx_tia_n_8_1p0_2
 Xmpd nplus nplus vdd vdd rx_tia_p_8_1p0_2
 Xmpm nminus nplus vdd vdd rx_tia_p_8_1p0_2
 Xrcmfb nminus vcmfb vss rx_tia_r_1000
-Xccmfb vcmfb vss vss rx_tia_c_0p2
 .ends
 * rx_tia_r_20000 P3.8n
 .subckt rx_tia_r_20000 a b gnd
@@ -115,7 +115,7 @@ Xr a b gnd rhigh w=0.609u l=6u ps=0u b=0 m=1
 .subckt rx_tia_r_4800 a b gnd
 Xr a b gnd rppd w=2u l=36.923u ps=0u b=0 m=1
 .ends
-* rx_ctsd_cmp P3.9f
+* rx_ctsd_cmp P3.9g
 .subckt rx_ctsd_cmp inp inn out outb clk vdd vss
 Xmbi pbias pbias vdd vdd rx_tia_p_2_1p0_1
 Xrbi pbias vss vss rx_tia_r_40000

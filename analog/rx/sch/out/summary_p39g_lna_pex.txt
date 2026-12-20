@@ -1,0 +1,49 @@
+# P3.9g post-layout LNA, PMOS load
+
+Magic RC extract, vcas 1.05, Ls stitch as in the PEX include [PEX-RC].
+Board match re-optimized on the tt/27 PEX Zin.
+
+## PEX Zin tt/27
+
+| f MHz | Re Zin | Im Zin |
+|---:|---:|---:|
+| 130.0 | 48.42 | -350.29 |
+| 152.5 | 45.28 | -295.01 |
+| 175.0 | 43.74 | -253.54 |
+| 400.0 | 50.82 | -89.80 |
+| 440.0 | 53.25 | -77.71 |
+| 480.0 | 55.80 | -67.60 |
+
+## Match on PEX Zin [HAND]
+
+vhf L1=68.0n C1=12.00p L2=330.0n C2=0.20p handS11=-6.53
+uhf L1=3.3n C1=1.00p L2=27.0n C2=0.30p handS11=-15.49
+
+## Windows
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | chip NF |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | vhf | 4.848 | 13.64 | -6.63 | 3.14 | 3.60 |
+  vhf 130.0 S11=-6.63 Av=14.16 NF=2.76
+  vhf 152.5 S11=-8.37 Av=13.64 NF=2.80
+  vhf 175.0 S11=-8.09 Av=12.49 NF=3.14
+| tt/27 | uhf | 4.848 | 4.37 | -13.23 | 6.59 | 8.13 |
+  uhf 400.0 S11=-13.23 Av=5.29 NF=6.00
+  uhf 440.0 S11=-26.71 Av=4.37 NF=6.22
+  uhf 480.0 S11=-17.71 Av=3.26 NF=6.59
+| ss/85 | vhf | 3.772 | 6.73 | -4.76 | 4.47 | 5.94 |
+  vhf 130.0 S11=-4.76 Av=6.73 NF=4.14
+  vhf 152.5 S11=-5.85 Av=6.73 NF=4.09
+  vhf 175.0 S11=-5.83 Av=5.99 NF=4.47
+| ss/85 | uhf | 3.772 | 0.58 | -8.32 | 7.85 | 10.31 |
+  uhf 400.0 S11=-8.32 Av=1.02 NF=7.48
+  uhf 440.0 S11=-12.56 Av=0.58 NF=7.54
+  uhf 480.0 S11=-12.07 Av=-0.27 NF=7.85
+
+| Corner | Band | IIP3 dBm |
+|---|---|---:|
+| tt/27 | vhf | -21.66 |
+| tt/27 | uhf | -14.72 |
+| ss/85 | vhf | -23.54 |
+| ss/85 | uhf | -15.27 |
+DONE

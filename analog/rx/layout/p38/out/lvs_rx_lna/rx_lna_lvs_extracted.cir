@@ -1,4 +1,4 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 20/12/2026 02:01
+* Extracted by KLayout with SG13G2 LVS runset on : 20/12/2026 04:05
 
 .SUBCKT rx_lna g0 g1 gnd iref rf_in rf_out vcas vr_ana2
 M$1 \$3 \$8 \$2 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
@@ -11,39 +11,45 @@ M$34 \$14 g0 \$13 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
 + PD=91.38u rfmode=0
 M$50 rf_out \$9 \$14 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
-M$66 \$25 \$65 \$20 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
+M$66 \$27 \$78 \$19 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
 + PS=112.9u PD=112.9u rfmode=0
-M$86 \$32 \$8 \$31 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
+M$86 \$35 \$8 \$34 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
 + PD=91.38u rfmode=0
-M$102 rf_out g1 \$32 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
+M$102 rf_out g1 \$35 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
-M$118 \$34 vcas \$25 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
+M$118 \$37 vcas \$27 gnd sg13_lv_nmos L=0.13u W=100u AS=19.75p AD=19.75p
 + PS=112.9u PD=112.9u rfmode=0
 M$138 \$9 g1 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
 + PD=1.68u rfmode=0
-M$139 \$45 g0 \$44 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
+M$139 \$48 g0 \$47 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p PS=91.38u
 + PD=91.38u rfmode=0
-M$155 rf_out g1 \$45 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
+M$155 rf_out g1 \$48 gnd sg13_lv_nmos L=0.13u W=80u AS=15.95p AD=15.95p
 + PS=91.38u PD=91.38u rfmode=0
-M$171 \$69 \$69 gnd gnd sg13_lv_nmos L=0.13u W=5u AS=1.7p AD=1.7p PS=10.68u
+M$171 \$82 \$82 gnd gnd sg13_lv_nmos L=0.13u W=5u AS=1.7p AD=1.7p PS=10.68u
 + PD=10.68u rfmode=0
 M$172 \$8 g0 vr_ana2 vr_ana2 sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
 + PS=2.68u PD=2.68u rfmode=0
 M$173 \$9 g1 vr_ana2 vr_ana2 sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
 + PS=2.68u PD=2.68u rfmode=0
-R$174 \$13 \$2 gnd rppd w=3.171u l=10u ps=0u b=0 m=1
-R$175 \$31 \$2 gnd rppd w=1u l=10.385u ps=0u b=0 m=1
-R$176 \$44 \$2 gnd rppd w=1u l=46.154u ps=0u b=0 m=1
-R$177 \$34 vr_ana2 gnd rppd w=10u l=10u ps=0u b=0 m=1
-R$178 iref \$69 gnd rppd w=20u l=5u ps=0u b=0 m=1
-R$179 gnd \$2 gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
-R$180 gnd rf_out gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
-R$181 \$69 \$65 gnd rhigh w=2.6u l=10u ps=0u b=0 m=1
-C$182 rf_in \$65 gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
+M$174 \$37 \$31 vr_ana2 vr_ana2 sg13_lv_pmos L=0.5u W=400u AS=77.5p AD=77.5p
++ PS=425.5u PD=425.5u rfmode=0
+M$214 \$31 \$31 vr_ana2 vr_ana2 sg13_lv_pmos L=0.5u W=80u AS=16.7p AD=16.7p
++ PS=93.34u PD=93.34u rfmode=0
+R$222 \$13 \$2 gnd rppd w=3.171u l=10u ps=0u b=0 m=1
+R$223 \$34 \$2 gnd rppd w=1u l=10.385u ps=0u b=0 m=1
+R$224 \$47 \$2 gnd rppd w=1u l=46.154u ps=0u b=0 m=1
+R$225 gnd \$31 gnd rppd w=4u l=6u ps=0u b=0 m=1
+R$226 iref \$82 gnd rppd w=20u l=5u ps=0u b=0 m=1
+R$227 gnd \$2 gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
+R$228 gnd rf_out gnd rhigh w=0.5u l=19.231u ps=0u b=0 m=1
+R$229 \$82 \$78 gnd rhigh w=2.6u l=10u ps=0u b=0 m=1
+C$230 rf_in \$78 gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
-C$183 vcas gnd gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
+C$231 vcas gnd gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
-C$184 \$34 \$2 gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
+C$232 \$31 gnd gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
 + wfeed=5u
-C$185 \$65 \$20 gnd rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
+C$233 \$37 \$2 gnd rfcmim w=115.47u l=115.47u A=13333.3209p P=461.88u m=1
++ wfeed=5u
+C$234 \$78 \$19 gnd rfcmim w=46.9u l=46.9u A=2199.61p P=187.6u m=1 wfeed=5u
 .ENDS rx_lna

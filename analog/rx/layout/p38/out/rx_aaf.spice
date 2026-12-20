@@ -1,8 +1,8 @@
-* rx_aaf P3.9f
+* rx_aaf P3.9g
 .subckt rx_aaf inp inn outp outn vss
+Xcd1 outp outn vss rx_tia_c_16
 Xrs1p inp outp vss rx_tia_r_24000
 Xrs1n inn outn vss rx_tia_r_24000
-Xcd1 outp outn vss rx_tia_c_16
 .ends
 * rx_tia_r_24000 P3.8n
 .subckt rx_tia_r_24000 a b gnd

@@ -377,12 +377,12 @@ class MixTop(L._RouteLeaf):
             bank, idx = key[0], int(key[1])
             # I weights sit above the LO tracks. Q weights sit above the vg
             # buses so the two banks do not share a column.
-            y_res = 318.0 if bank == "i" else 400.0
+            y_res = 248.0 if bank == "i" else 330.0
             res[key] = self._put(c, leaf, 36.0 + idx * 58.0, y_res)
         # Both isolators stay west of the LO risers. The Q drop used to
         # cross every LO M3 track and short lo0 to rf.
-        riso_i = self._put(c, "rx_mix_r100", 6.0, 318.0)
-        riso_q = self._put(c, "rx_mix_r100", 6.0, 440.0)
+        riso_i = self._put(c, "rx_mix_r100", 6.0, 248.0)
+        riso_q = self._put(c, "rx_mix_r100", 6.0, 370.0)
 
         # M2 is vertical and M3 is horizontal. A net changes layer only at a via.
         def v_m2(x, y0, y1):
@@ -534,7 +534,7 @@ class MixTop(L._RouteLeaf):
                 key = f"{bank}{i}"
                 if key in res:
                     rp = res[key]
-                    y_ra = 312.0 if bank == "i" else 394.0
+                    y_ra = 242.0 if bank == "i" else 324.0
                     via(xb, y_ch)
                     v_m2(xb, y_ch, y_ra)
                     via(xb, y_ra)
@@ -574,7 +574,7 @@ class MixTop(L._RouteLeaf):
 
         x_lo = L.q(max(sw[f"q{i}"]["bb"][0] for i in range(8)) + 18.0)
         for i in range(8):
-            y = L.q(286.0 + i * 2.2)
+            y = L.q(216.0 + i * 2.2)
             for bank in ("i", "q"):
                 lp = sw[f"{bank}{i}"]["lo"]
                 xl = L.q(lp[0] - (3.0 if bank == "i" else 6.0))
@@ -586,7 +586,7 @@ class MixTop(L._RouteLeaf):
             via(x_lo, y)
             self.pin_m2(c, x_lo, y, f"lo{i}")
 
-        vg_y = {"vg_i": 356.0, "vg_ib": 360.0, "vg_q": 364.0, "vg_qb": 368.0}
+        vg_y = {"vg_i": 286.0, "vg_ib": 290.0, "vg_q": 294.0, "vg_qb": 298.0}
         vg_x = x_lo + 10.0
         for key, (_ohms, vg) in weights.items():
             bp = res[key]["b"]
@@ -609,8 +609,8 @@ class MixTop(L._RouteLeaf):
             # Resistor gnd sits between the a riser and the cell edge. A
             # strap at that y crosses the a riser, so the drop rises above
             # the b risers first and then runs to a free column.
-            if 310.0 < py < 340.0 or 400.0 < py < 420.0:
-                y_hi = 374.0 if py < 340.0 else 436.0
+            if 240.0 < py < 270.0 or 330.0 < py < 350.0:
+                y_hi = 304.0 if py < 270.0 else 366.0
                 v_m2(px, py, y_hi)
                 gnd_boxes.append(pya.DBox(px - 0.3, py - 0.3, px + 0.3, y_hi + 0.3))
                 xd = free_x(px, py, y_top=y_hi, strap_y=y_hi, column=False)
@@ -648,7 +648,7 @@ class MixTop(L._RouteLeaf):
         gds, area = self._write("rx_mixer_vhf", c)
         self._write_lvs(gds, os.path.join(OUT, "rx_mixer_vhf_lvs.gds"))
         lines = [
-            "* rx_mixer_vhf P3.8m — TIA omitted, vg_* are pins",
+            "* rx_mixer_vhf P3.9g — TIA omitted, vg_* are pins",
             ".subckt rx_mixer_vhf rf vg_i vg_ib vg_q vg_qb vss "
             "lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7",
             "Xri rf rf_i vss rx_mix_r100",

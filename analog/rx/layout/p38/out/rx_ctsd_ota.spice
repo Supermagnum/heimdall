@@ -1,5 +1,6 @@
-* rx_ctsd_ota P3.9f
+* rx_ctsd_ota P3.9g
 .subckt rx_ctsd_ota inp inn outp outn vdd vss
+Xccmfb vcmfb vss vss rx_tia_c_0p2
 Xrcmh vdd vcm vss rx_tia_r_20000
 Xrcml vcm vss vss rx_tia_r_20000
 Xmref nbias nbias vss vss rx_tia_n_4_1p0_1
@@ -22,7 +23,6 @@ Xmen nminus vcm ctail vss rx_tia_n_8_1p0_2
 Xmpd nplus nplus vdd vdd rx_tia_p_8_1p0_2
 Xmpm nminus nplus vdd vdd rx_tia_p_8_1p0_2
 Xrcmfb nminus vcmfb vss rx_tia_r_1000
-Xccmfb vcmfb vss vss rx_tia_c_0p2
 .ends
 * rx_tia_r_20000 P3.8n
 .subckt rx_tia_r_20000 a b gnd

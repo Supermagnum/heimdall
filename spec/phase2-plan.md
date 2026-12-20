@@ -51,7 +51,14 @@ Detail: `analog/rx/layout/p38/out/summary_p39e.txt`.
 worst NF 4.52 [PEX-RC]. Gain is not within 1 dB of schematic. CTSD
 schematic SNDR over 200 kHz at N=8192 is 70.9 dB [SCH]. PEX SNDR was not
 finished. Detail: `analog/rx/layout/p38/out/summary_p39f.txt`.
-**Next:** RX assembly, after the laid baseband area is decided. LNA gain is still outside 1 dB of schematic.
+**P3.9g WIP (2026-12-20):** TIA I+Q 0.7206 mm² and one CTSD channel
+0.4972 mm². The area targets still miss. Die margin -18.36% with both
+CTSD channels [HAND]. TIA post-layout Id tt/27 0.924 mA [PEX-RC]. LNA
+PMOS load passes the NMOS headroom gate. Schematic tt/27 VHF Av 9.24,
+UHF Av 1.18 [SCH]. Post-layout tt/27 VHF Av 13.64, UHF Av 4.37 [PEX-RC].
+Gain is not within 1 dB of schematic. CTSD PEX SNDR was not finished.
+Detail: `analog/rx/layout/p38/out/summary_p39g.txt`.
+**Next:** RX assembly, after the laid baseband area and the LNA load are decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 
 ---

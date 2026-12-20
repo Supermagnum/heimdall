@@ -14,6 +14,21 @@ Circuit 1: sg13_lv_nmos                    |Circuit 2: sg13_lv_nmos
 Cell pin lists are equivalent.
 Device classes sg13_lv_nmos and sg13_lv_nmos are equivalent.
 
+Circuit 1 cell sg13_lv_pmos and Circuit 2 cell sg13_lv_pmos are black boxes.
+Warning: Equate pins:  cell sg13_lv_pmos is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sg13_lv_pmos is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sg13_lv_pmos                    |Circuit 2: sg13_lv_pmos                    
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sg13_lv_pmos and sg13_lv_pmos are equivalent.
+
 Circuit 1 cell rppd and Circuit 2 cell rppd are black boxes.
 Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
 Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
@@ -47,35 +62,40 @@ Subcircuit summary:
 Circuit 1: rx_lna_core                     |Circuit 2: rx_lna_core                     
 -------------------------------------------|-------------------------------------------
 sg13_lv_nmos (2)                           |sg13_lv_nmos (2)                           
+sg13_lv_pmos (2)                           |sg13_lv_pmos (2)                           
 rppd (1)                                   |rppd (1)                                   
-cap_rfcmim (4)                             |cap_rfcmim (4)                             
-Number of devices: 7                       |Number of devices: 7                       
-Number of nets: 9                          |Number of nets: 9                          
+cap_rfcmim (5)                             |cap_rfcmim (5)                             
+Number of devices: 10                      |Number of devices: 10                      
+Number of nets: 10                         |Number of nets: 10                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely with property errors.
-cap_rfcmim:$42 vs. cap_rfcmim:cg:
+cap_rfcmim:$90 vs. cap_rfcmim:cg:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$42 vs. cap_rfcmim:cg:
+cap_rfcmim:$90 vs. cap_rfcmim:cg:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$45 vs. cap_rfcmim:cex:
+cap_rfcmim:$94 vs. cap_rfcmim:cex:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$45 vs. cap_rfcmim:cex:
+cap_rfcmim:$94 vs. cap_rfcmim:cex:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$44 vs. cap_rfcmim:cout:
+cap_rfcmim:$93 vs. cap_rfcmim:cout:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$44 vs. cap_rfcmim:cout:
+cap_rfcmim:$93 vs. cap_rfcmim:cout:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$43 vs. cap_rfcmim:vcas:
+cap_rfcmim:$91 vs. cap_rfcmim:vcas:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$43 vs. cap_rfcmim:vcas:
+cap_rfcmim:$91 vs. cap_rfcmim:vcas:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$92 vs. cap_rfcmim:vrep:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$92 vs. cap_rfcmim:vrep:
 Property A in circuit1 has no matching property in circuit2
 
 Subcircuit pins:
 Circuit 1: rx_lna_core                     |Circuit 2: rx_lna_core                     
 -------------------------------------------|-------------------------------------------
-vr_ana2                                    |vr_ana2                                    
 rf_in                                      |rf_in                                      
 att_in                                     |att_in                                     
+vr_ana2                                    |vr_ana2                                    
 gnd                                        |gnd                                        
 gate                                       |gate                                       
 vcas                                       |vcas                                       

@@ -1,10 +1,16 @@
-* rx_tia_aaf P3.9f
+* rx_tia_aaf P3.9g
 .subckt rx_tia_aaf inp inn outp outn vdd vss gain0 gain1
 Xtia inp inn tp tn vdd vss gain0 gain1 rx_tia_core
 Xaaf tp tn outp outn vss rx_aaf
 .ends
-* rx_tia_core P3.9f
+* rx_tia_core P3.9g
 .subckt rx_tia_core inp inn outp outn vdd vss gain0 gain1
+Xcm_p cmn_p d2 vss rx_tia_c_12
+Xcm_n cmn_n d1 vss rx_tia_c_12
+Xcc1 vcmfb1 vss vss rx_tia_c_2
+Xcc2 vcmfb2 vss vss rx_tia_c_2
+Xc0p outp inp vss rx_tia_c_19p89
+Xc0n outn inn vss rx_tia_c_19p89
 Xrref vdd nref vss rx_tia_r_1875
 Xmref_n nref nref vss vss rx_tia_n_20_1p0_32
 Xmcopy_n nbias_p nref vss vss rx_tia_n_20_1p0_32
@@ -23,9 +29,7 @@ Xmp2_n outn d1 vdd vdd rx_tia_p_40_0p5_2
 Xmn2_p outp vcmfb2 vss vss rx_tia_n_20_0p5_2
 Xmn2_n outn vcmfb2 vss vss rx_tia_n_20_0p5_2
 Xrm_p outp cmn_p vss rx_tia_r_500
-Xcm_p cmn_p d2 vss rx_tia_c_12
 Xrm_n outn cmn_n vss rx_tia_r_500
-Xcm_n cmn_n d1 vss rx_tia_c_12
 Xrs1_p d1 cms1 vss rx_tia_r_40000
 Xrs1_n d2 cms1 vss rx_tia_r_40000
 Xrs2_p outp cms2 vss rx_tia_r_40000
@@ -40,14 +44,12 @@ Xme1n n1n vcmref ct1 vss rx_tia_n_4_0p5_1
 Xmp1d n1p n1p vdd vdd rx_tia_p_4_0p5_1
 Xmp1m n1n n1p vdd vdd rx_tia_p_4_0p5_1
 Xrcm1 n1n vcmfb1 vss rx_tia_r_1000
-Xcc1 vcmfb1 vss vss rx_tia_c_2
 Xmct2 ct2 nbias_c vss vss rx_tia_n_4_0p5_1
 Xme2p n2p cms2 ct2 vss rx_tia_n_4_0p5_1
 Xme2n n2n vcmref ct2 vss rx_tia_n_4_0p5_1
 Xmp2d n2p n2p vdd vdd rx_tia_p_4_0p5_1
 Xmp2m n2n n2p vdd vdd rx_tia_p_4_0p5_1
 Xrcm2 n2n vcmfb2 vss rx_tia_r_1000
-Xcc2 vcmfb2 vss vss rx_tia_c_2
 Xinv0p gain0b gain0 vdd vdd rx_tia_p_2_0p13_1
 Xinv0n gain0b gain0 vss vss rx_tia_n_1_0p13_1
 Xinv1p gain1b gain1 vdd vdd rx_tia_p_2_0p13_1
@@ -86,8 +88,6 @@ Xi11bp en11b en11 vdd vdd rx_tia_p_4_0p13_1
 Xi11bn en11b en11 vss vss rx_tia_n_2_0p13_1
 Xr0p outp n0p vss rx_tia_r_10000
 Xr0n outn n0n vss rx_tia_r_10000
-Xc0p outp inp vss rx_tia_c_19p89
-Xc0n outn inn vss rx_tia_c_19p89
 Xr6p outp n6p vss rx_tia_r_5000
 Xr6n outn n6n vss rx_tia_r_5000
 Xr12p outp n12p vss rx_tia_r_2500
@@ -243,11 +243,11 @@ Mm d g s b sg13_lv_nmos w=200u l=0.13u ng=20 m=1
 .subckt rx_tia_p_200_0p13_20 d g s b
 Mm d g s b sg13_lv_pmos w=200u l=0.13u ng=20 m=1
 .ends
-* rx_aaf P3.9f
+* rx_aaf P3.9g
 .subckt rx_aaf inp inn outp outn vss
+Xcd1 outp outn vss rx_tia_c_16
 Xrs1p inp outp vss rx_tia_r_24000
 Xrs1n inn outn vss rx_tia_r_24000
-Xcd1 outp outn vss rx_tia_c_16
 .ends
 * rx_tia_r_24000 P3.8n
 .subckt rx_tia_r_24000 a b gnd

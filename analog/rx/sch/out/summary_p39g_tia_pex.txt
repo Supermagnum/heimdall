@@ -1,0 +1,13 @@
+# P3.8n post-layout TIA / AAF
+
+One channel rx_tia_aaf. I and Q use the same cells.
+PGA00. Input CM 0.44 V. Zt is differential |vout|/|iin|.
+Noise is vacask onoise at 100 kHz with iin as the input source.
+Stability is the 5 uA step overshoot from the P3.7f deck.
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 9934.6 | 8887.0 | 637.0 | 379.1 | 1.900e-15 | 7.58 |
+| PEX-RC | tt/27 | 0.924 | 11201.5 | 9658.1 | 551.9 | 327.7 | 1.888e-15 | 10.07 |
+| SCH | ss/85 | 1.106 | 9899.0 | 8853.5 | 638.3 | 382.9 | 2.278e-15 | 7.45 |
+| PEX-RC | ss/85 | 0.665 | 9754.9 | 8677.8 | 620.5 | 378.3 | 2.254e-15 | 9.04 |

@@ -36,6 +36,10 @@ W_REF, NG_REF = 5.0, 1
 W_SW, NG_SW = 80.0, 16
 L_MOS = 0.13
 RLOAD, RBIAS = 280.0, 5000.0
+# P3.9g PMOS load. Replica is 1/5 of the load. rrep sets the replica current.
+W_LOAD, NG_LOAD, L_LOAD = 400.0, 40, 0.5
+W_REP, NG_REP = 80.0, 8
+RREP = 390.0
 RS6, RS12, RS24 = 820.0, 2700.0, 12000.0
 RBLEED, ROUT_DC = 20000.0, 50000.0
 MIM_FF = 1.5e-3
@@ -1276,10 +1280,21 @@ class CoreLeaf(_RouteLeaf):
             "w": f"{W_IN:g}u", "l": f"{L_MOS:g}u", "ng": NG, "m": 1, **nog})
         mc = self.pcell("nmos", {
             "w": f"{W_CAS:g}u", "l": f"{L_MOS:g}u", "ng": NG, "m": 1, **nog})
-        # rppd l≈2.15 µm shorts both ends under Via12 — force ≥10 µm [P3.8f]
-        rload = self.pcell("rppd", {
-            "R": f"{RLOAD:g}", "w": "10.0u", "l": "10.0u",
+        # PMOS current-source load and its replica. The old 10 um rppd
+        # sat in this slot; the 40-finger load is wider, so the MIM row
+        # moves east [P3.9g].
+        mload = self.pcell("pmos", {
+            "w": f"{W_LOAD:g}u", "l": f"{L_LOAD:g}u", "ng": NG_LOAD, "m": 1,
+            **nog})
+        mrep = self.pcell("pmos", {
+            "w": f"{W_REP:g}u", "l": f"{L_LOAD:g}u", "ng": NG_REP, "m": 1,
+            **nog})
+        # w=4 l=6 is 390 ohm on the 260 ohm/sq sheet and keeps the Via12
+        # pads off each other.
+        rrep = self.pcell("rppd", {
+            "R": f"{RREP:g}", "w": "4.0u", "l": "6.0u",
             "b": 0, "Calculate": "R", **nog})
+        ntap = self.pcell("ntap1", {"w": "1u", "l": "1u"})
 
         y0 = 40.0
         bb_ms, t_ms = self.place(c, ms, 70.0, y0)
@@ -1354,7 +1369,36 @@ class CoreLeaf(_RouteLeaf):
             c, cas_x - 0.90, y_lo - 0.30,
             cas_x + 1.40, h_mc["sy"] + 0.32)
 
-        bb_rl, t_rl = self.place(c, rload, 85.0, bb_mc.top + 18.0)
+        bb_ml, t_ml = self.place(c, mload, 84.0, bb_mc.top + 16.0)
+        bb_mr, t_mr = self.place(c, mrep, bb_ml.right + 8.0, bb_mc.top + 16.0)
+        bb_rr, t_rr = self.place(c, rrep, bb_mr.right + 12.0, bb_mc.top + 16.0)
+        h_ml = self._pmos_hooks(c, vs12, mload, t_ml)
+        h_mr = self._pmos_hooks(c, vs12, mrep, t_mr)
+        for h in (h_ml, h_mr):
+            for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
+                h[k] = q(h[k])
+        gx_ml, gy_ml = self._gate_off_activ(
+            c, h_ml["gates"], h_ml["at"], h_ml["al"], h_ml["ar"], "west")
+        gx_mr, gy_mr = self._gate_off_activ(
+            c, h_mr["gates"], h_mr["at"], h_mr["al"], h_mr["ar"], "west")
+        self._via12(c, vs12, gx_ml, gy_ml)
+        self._via12(c, vs12, gx_mr, gy_mr)
+        gx_ml, gy_ml, gx_mr, gy_mr = map(q, (gx_ml, gy_ml, gx_mr, gy_mr))
+        # Nwell taps sit east of each PMOS and return to the source, which
+        # is vr_ana2. The tap must not land on the p+ ring.
+        bb_tl, t_tl = self.place(c, ntap, bb_ml.right + 2.4, bb_ml.bottom)
+        bb_tr, t_tr = self.place(c, ntap, bb_mr.right + 2.4, bb_mr.bottom)
+        tx_l = q(0.5 * (bb_tl.left + bb_tl.right))
+        ty_l = q(0.5 * (bb_tl.bottom + bb_tl.top))
+        tx_r = q(0.5 * (bb_tr.left + bb_tr.right))
+        ty_r = q(0.5 * (bb_tr.bottom + bb_tr.top))
+        self._via12(c, vs12, tx_l, ty_l)
+        self._via12(c, vs12, tx_r, ty_r)
+        nwell = self.ly.layer(31, 0)
+        for bb, tap in ((bb_ml, bb_tl), (bb_mr, bb_tr)):
+            c.shapes(nwell).insert(pya.DBox(
+                bb.left - 0.4, min(bb.bottom, tap.bottom) - 0.4,
+                tap.right + 0.4, max(bb.top, tap.top) + 0.4))
         w_cg, l_cg = mim_wl(20.0)
         w_co, l_co = mim_wl(20.0)
         w_cx, l_cx = mim_wl(3.3)
@@ -1363,7 +1407,8 @@ class CoreLeaf(_RouteLeaf):
         cout = self.pcell("rfcmim", {"w": w_co, "l": l_co, "wfeed": "5.0u"})
         cex = self.pcell("rfcmim", {"w": w_cx, "l": l_cx, "wfeed": "5.0u"})
         cvcas = self.pcell("rfcmim", {"w": w_cv, "l": l_cv, "wfeed": "5.0u"})
-        x_mim = max(bb_ms.right, bb_mc.right) + 24.0
+        cvrep = self.pcell("rfcmim", {"w": w_cv, "l": l_cv, "wfeed": "5.0u"})
+        x_mim = max(bb_rr.right, bb_tr.right, bb_tl.right) + 16.0
         bb_cg, t_cg = self.place(c, cg, x_mim, y0)
         bb_cx, t_cx = self.place(c, cex, x_mim, bb_cg.top + 10.0)
         # Local cascode-gate bypass stays east of Ccg. Its gnd drop must not
@@ -1373,10 +1418,12 @@ class CoreLeaf(_RouteLeaf):
         # the east att_in pin [P3.9c].
         # 24 um gap keeps the Cout plus drop off the Cvcas minus column.
         bb_co, t_co = self.place(c, cout, bb_cv.right + 24.0, y0 + 8.0)
+        bb_cvr, t_cvr = self.place(c, cvrep, bb_co.right + 16.0, y0)
         p_cg = self._mim_pins(cg, t_cg)
         p_cx = self._mim_pins(cex, t_cx)
         p_co = self._mim_pins(cout, t_co)
         p_cv = self._mim_pins(cvcas, t_cv)
+        p_cvr = self._mim_pins(cvrep, t_cvr)
 
         ls = self.pcell("inductor3", {
             "w": "2u", "s": "2.1u", "d": "60u", "nr_r": 4, "guardRingType": "none",
@@ -1408,53 +1455,70 @@ class CoreLeaf(_RouteLeaf):
         def rc(bb):
             return q(0.5 * (bb.left + bb.right)), q(0.5 * (bb.bottom + bb.top))
 
-        rl_b, rl_t = self._r_terms(rload, t_rl)
         y_g = q(min(bb_ms.bottom, bb_ls.bottom) - 6.0)
         self._track_base = y_g - 4.0
 
         self._via12(c, vs12, h_mc["dx"], h_mc["dy"])
-        xd, yd = rc(rl_b)
-        self._via12(c, vs12, xd, yd)
-        # Mid ty between cascode drain and rload bottom — never the southern
-        # channel (bridges rppd pads / gnd lip) [P3.8g].
+        # Cascode drain to the PMOS load drain. The load drain hook is the
+        # south stub from _pmos_hooks.
+        xd, yd = h_ml["dx"], h_ml["dy"]
         drain_ty = q(0.5 * (h_mc["dy"] + yd))
-        # 2.4 um stays 0.55 um from the M2 column at X 77.0. Both Via2
-        # ends of the old 0.50 um tap were one cut, 9 ohm each [P3.9d].
         self._route(
             c, vs23, h_mc["dx"], h_mc["dy"], xd, yd, "drain", ty=drain_ty,
             w=2.4, w_m2=2.4, pad_m2=False)
         self._via2_array(c, h_mc["dx"], drain_ty, 3, 3)
         self._via2_array(c, xd, drain_ty, 3, 3)
-        # Drain comb bar is about 0.6 um tall. A row of Via1 cuts the
-        # single 9 ohm hook. Stop west of the M2 column at X 77.0.
         self._via1_row(c, h_mc["dx"] - 4.2, h_mc["dx"] + 1.2, h_mc["dy"])
-        # rload drain terminal is 0.30 um of M1 and one via, 31.5 ohm [P3.9].
-        # A via grid south of the terminal stays west of the M4 strap at X 96.9.
-        self.box_m1(c, rl_b.left + 0.2, rl_b.bottom - 3.0,
-                    rl_b.right - 0.2, rl_b.top)
-        yv = q(rl_b.bottom - 2.6)
-        while yv <= rl_b.bottom - 0.35:
-            xv = q(rl_b.left + 1.3)
-            while xv <= rl_b.right - 1.3:
-                self._via12(c, vs12, xv, yv)
-                xv = q(xv + 0.95)
-            yv = q(yv + 0.95)
-        self.box_m2(c, rl_b.left + 0.3, rl_b.bottom - 2.9,
-                    rl_b.right - 0.3, rl_b.bottom + 0.15)
-        xt, yt = rc(rl_t)
-        self._via12(c, vs12, xt, yt)
-        # rppd terminal M1 is 0.3 um tall, so one via is ~9 ohm. Extend the
-        # pad north and stitch a via grid onto the TM1 feed [P3.8m].
-        self.box_m1(c, rl_t.left + 0.15, rl_t.bottom, rl_t.right - 0.15, yt + 3.6)
-        yv = yt + 0.55
-        while yv <= yt + 3.2:
-            xv = rl_t.left + 0.55
-            while xv <= rl_t.right - 0.55:
-                self._via12(c, vs12, q(xv), q(yv))
-                xv += 0.62
-            yv += 0.62
-        self.box_m2(c, rl_t.left + 0.2, yt - 0.3, rl_t.right - 0.2, yt + 3.5)
-        net_vr = (xt, q(yt + 1.8))
+        # Load and replica sources, and both nwell taps, are vr_ana2.
+        self.box_m2(c, h_ml["sx"] - 0.3, h_ml["sy"] - 0.3,
+                    h_mr["sx"] + 0.3, h_ml["sy"] + 0.3)
+        self.box_m2(c, tx_l - 0.25, min(ty_l, h_ml["sy"]) - 0.25,
+                    tx_l + 0.25, max(ty_l, h_ml["sy"]) + 0.25)
+        self.box_m2(c, tx_r - 0.25, min(ty_r, h_mr["sy"]) - 0.25,
+                    tx_r + 0.25, max(ty_r, h_mr["sy"]) + 0.25)
+        self.box_m2(c, min(tx_l, h_ml["sx"]) - 0.25, h_ml["sy"] - 0.25,
+                    max(tx_l, h_ml["sx"]) + 0.25, h_ml["sy"] + 0.25)
+        self.box_m2(c, min(tx_r, h_mr["sx"]) - 0.25, h_mr["sy"] - 0.25,
+                    max(tx_r, h_mr["sx"]) + 0.25, h_mr["sy"] + 0.25)
+        net_vr = (h_ml["sx"], h_ml["sy"])
+        # Replica diode and load gate share vrep. The strap stays south of
+        # the devices so it does not cross the nwell-tap risers.
+        # Below the cascode-drain Metal2, which ends near y 68.5.
+        y_vrep = q(bb_ml.bottom - 10.4)
+        self.box_m2(c, gx_ml - 0.25, min(gy_ml, y_vrep) - 0.25,
+                    gx_ml + 0.25, max(gy_ml, y_vrep) + 0.25)
+        self.box_m2(c, min(gx_ml, gx_mr) - 0.25, y_vrep - 0.25,
+                    max(gx_ml, gx_mr) + 0.25, y_vrep + 0.25)
+        self.box_m2(c, gx_mr - 0.25, min(gy_mr, y_vrep) - 0.25,
+                    gx_mr + 0.25, max(gy_mr, y_vrep) + 0.25)
+        self.box_m2(c, h_mr["dx"] - 0.25, min(h_mr["dy"], y_vrep) - 0.25,
+                    h_mr["dx"] + 0.25, max(h_mr["dy"], y_vrep) + 0.25)
+        self.box_m2(c, min(h_mr["dx"], gx_mr) - 0.25, y_vrep - 0.25,
+                    max(h_mr["dx"], gx_mr) + 0.25, y_vrep + 0.25)
+        rr_b, rr_t = self._r_terms(rrep, t_rr)
+        rx_b, ry_b = rc(rr_b)
+        rx_t, ry_t = rc(rr_t)
+        self._via12(c, vs12, rx_b, ry_b)
+        self._via12(c, vs12, rx_t, ry_t)
+        # Both rppd terminals share one X. The bottom pad drops on that
+        # column to gnd. vrep reaches the top pad from the west, above
+        # the resistor, so the south strap never crosses the gnd column.
+        x_vw = q(bb_rr.left - 2.6)
+        y_vh = q(ry_t + 2.6)
+        self.box_m2(c, min(gx_mr, x_vw) - 0.25, y_vrep - 0.25,
+                    max(gx_mr, x_vw) + 0.25, y_vrep + 0.25)
+        self.box_m2(c, x_vw - 0.25, min(y_vrep, y_vh) - 0.25,
+                    x_vw + 0.25, max(y_vrep, y_vh) + 0.25)
+        self.box_m2(c, min(x_vw, rx_t) - 0.25, y_vh - 0.25,
+                    max(x_vw, rx_t) + 0.25, y_vh + 0.25)
+        self.box_m2(c, rx_t - 0.25, min(ry_t, y_vh) - 0.25,
+                    rx_t + 0.25, max(ry_t, y_vh) + 0.25)
+        # rrep bottom drops on its own terminal column and continues on
+        # Metal1 into the south gnd ring. A stub that stops at y_g misses
+        # the ring.
+        self.box_m2(c, rx_b - 0.25, y_g - 0.25, rx_b + 0.25, ry_b + 0.25)
+        self._via12(c, vs12, rx_b, y_g)
+        self._m1(c, rx_b, y_g, rx_b, y_g - 12.0)
         net_gate = (gx_ms, gy_ms)
         net_vcas = (gx_mc, gy_mc)
 
@@ -1577,8 +1641,16 @@ class CoreLeaf(_RouteLeaf):
         # close the bypass return [P3.8n LVS $17].
         self._via12(c, vs12, p_cv["MINUS"][0], y_g)
         self._m1(c, p_cv["MINUS"][0], y_g, p_cv["MINUS"][0], y_g - 12.0)
+        # cvrep holds vrep. Land on the west riser. A route onto the
+        # resistor terminal column drops south and shorts the gnd pad.
+        mim_route(
+            cvrep, t_cvr, p_cvr, (x_vw, y_vh), (p_cvr["MINUS"][0], y_g),
+            "vrep", "gnd", drop_extra=0.0)
+        self._via12(c, vs12, p_cvr["MINUS"][0], y_g)
+        self._m1(c, p_cvr["MINUS"][0], y_g, p_cvr["MINUS"][0], y_g - 12.0)
 
-        bbs = [bb_ms, bb_mc, bb_rl, bb_cg, bb_cx, bb_co, bb_cv, bb_ls]
+        bbs = [bb_ms, bb_mc, bb_ml, bb_mr, bb_rr, bb_cg, bb_cx, bb_co, bb_cv,
+               bb_cvr, bb_ls]
         core_l = min(b.left for b in bbs) - 2.0
         core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 2.0)
         core_r = max(b.right for b in bbs) + 2.0
@@ -1637,7 +1709,7 @@ class CoreLeaf(_RouteLeaf):
         self.place(c, vs2tm1w, net_vr[0], net_vr[1])
         self.place(c, vs2tm1w, vx_vr, vy_vr)
         self._strap_tm1(c, [
-            net_vr, (82.0, net_vr[1]), (82.0, y_s_vr), (x_e_vr, y_s_vr),
+            net_vr, (net_vr[0], y_s_vr), (x_e_vr, y_s_vr),
             (x_e_vr, y_n_vr), (vx_vr, y_n_vr), (vx_vr, vy_vr),
         ], 8.0)
 
@@ -1766,8 +1838,11 @@ class CoreLeaf(_RouteLeaf):
             "rf_in", 12.0)
         self.place(c, vs45, rf_xover, 78.0)
         self.place(c, vs45, net_rfin[0], 78.0)
+        # The 12 um strap sits at Y 78. The old plate ran to Y 88 and
+        # covered the vr Metal2-to-TM1 stack on the PMOS source, which
+        # shorted rf_in to vr_ana2.
         c.shapes(self.m5).insert(pya.DBox(
-            rf_xover - 2.0, 68.0, net_rfin[0] + 2.0, 88.0))
+            rf_xover - 2.0, 72.0, net_rfin[0] + 2.0, 84.0))
         # Close the riser onto the MIM plus drop. The 6 um riser stops
         # 8 um north of the drop so the stack misses the drop Via2.
         self._m2(c, net_rfin[0], rf_land_y, net_rfin[0], net_rfin[1], w=3.0)
@@ -1813,19 +1888,23 @@ class CoreLeaf(_RouteLeaf):
         w_cx, l_cx = mim_wl(3.3)
         w_cv, l_cv = mim_wl(20.0)
         return "\n".join([
-            "* rx_lna_core — cascode + Ls + MIMs + rload P3.8f",
+            "* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9g",
             ".subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd",
             f"Mms cas gate src gnd sg13_lv_nmos w={W_IN:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
             f"Mmc drain vcas cas gnd sg13_lv_nmos w={W_CAS:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
-            # w/l ≥10 µm: short rppd vias at l≈2 µm [P3.8f LVS]
-            f"Rrload vr_ana2 drain gnd rppd w=10.0u l=10.0u ps=0u b=0 m=1",
+            f"Mmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w={W_LOAD:g}u "
+            f"l={L_LOAD:g}u ng={NG_LOAD} m=1",
+            f"Mmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w={W_REP:g}u "
+            f"l={L_LOAD:g}u ng={NG_REP} m=1",
+            f"Rrrep vrep gnd gnd rppd w=4.0u l=6.0u ps=0u b=0 m=1",
             "Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4",
             f"Ccg rf_in gate gnd rfcmim w={w_cg} l={l_cg} wfeed=5u m=1",
             f"Ccex gate src gnd rfcmim w={w_cx} l={l_cx} wfeed=5u m=1",
             f"Ccout drain att_in gnd rfcmim w={w_co} l={l_co} wfeed=5u m=1",
             f"Cvcas vcas gnd gnd rfcmim w={w_cv} l={l_cv} wfeed=5u m=1",
+            f"Cvrep vrep gnd gnd rfcmim w={w_cv} l={l_cv} wfeed=5u m=1",
             ".ends",
             "",
             ".subckt inductor3 LA LC LB",
