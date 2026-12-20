@@ -15,11 +15,23 @@ Xmc drain vcas cas 0 sg13_lv_nmos w=150u l=0.13u ng=30 m=1 mm_ok=1
 ls src 0 8.2n
 cex gate src 3.3p
 cg rf_in gate 20p
-Xmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=1100u l=0.5u ng=110 m=1 mm_ok=1
+Xmload drain vgld vr_ana2 vr_ana2 sg13_lv_pmos w=1100u l=0.5u ng=110 m=1 mm_ok=1
 Xmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w=112u l=0.5u ng=11 m=1 mm_ok=1
 Xms_r cas_r gate 0 0 sg13_lv_nmos w=14.5u l=0.13u ng=2 m=1 mm_ok=1
 Xmc_r vrep vcas cas_r 0 sg13_lv_nmos w=14.5u l=0.13u ng=2 m=1 mm_ok=1
 cvrep vrep 0 20p
+rsns drain vsns 2Meg
+csns vsns 0 10p
+rref1 vr_ana2 vref 175k
+rref2 vref 0 425k
+cgate vgld 0 20p
+rtrim vrep vgld 100k
+Xmt_srv tail_s vbias 0 0 sg13_lv_nmos w=0.5u l=4u ng=1 m=1 mm_ok=1
+Xmn_sns n_sns vref tail_s 0 sg13_lv_nmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmn_ref n_ref vsns tail_s 0 sg13_lv_nmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmp_sns n_sns n_ref vr_ana2 vr_ana2 sg13_lv_pmos w=4u l=1u ng=1 m=1 mm_ok=1
+Xmp_ref n_ref n_ref vr_ana2 vr_ana2 sg13_lv_pmos w=4u l=1u ng=1 m=1 mm_ok=1
+rgdrv n_sns vgld 20k
 cout drain att_in 20p
 rbleed att_in 0 20k
 rs6 att_in n6 820

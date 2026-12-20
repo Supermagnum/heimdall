@@ -1,0 +1,135 @@
+# P3.9j — LNA DC servo, supply grid, CT Sigma-Delta buffer, leaf compaction (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+
+P3.9i WIP was committed as 785f348. This run is not committed.
+
+## Part A — LNA DC servo
+
+The servo senses the LNA drain through 2 Meg and 10 pF and trims the PMOS load gate. The reference is a supply-tracking divider, 0.85 V at 1.20 V. Load 1100u/110, replica 112u/11, vcas 1.00 V. Board match is the P3.9i PEX match: VHF 75 nH / 12 pF / 360 nH / 0, UHF 12 nH / 3.3 pF / 33 nH / 0.30 pF. Schematic S11 is not a gate.
+
+Schematic headroom and supply pass at tt/ss/ff and -40/27/85 [SCH]. Detail: analog/rx/sch/out/summary_p39j_lna_sch.txt.
+
+| Corner | Id mA | drain V | load margin V | cascode margin V | input margin V |
+|---|---:|---:|---:|---:|---:|
+| tt/27 | 3.786 | 0.842 | 0.161 | 0.282 | 0.179 |
+| ss/85 | 3.669 | 0.743 | 0.117 | 0.201 | 0.144 |
+
+| Corner | Band | Av ctr dB | chip NF dB | IIP3 dBm |
+|---|---|---:|---:|---:|
+| tt/27 | VHF | 20.10 | 2.25 | -10.09 |
+| tt/27 | UHF | 10.64 | 5.35 | -9.43 |
+| ss/85 | VHF | 19.50 | 2.29 | -13.21 |
+| ss/85 | UHF | 10.26 | 5.43 | -9.66 |
+
+Chip NF uses NF_rest 8 dB [HAND]. All schematic corners pass VHF chip NF 4 dB, UHF chip NF about 8.5 dB, and IIP3 -20 dBm.
+
+Layout: rx_lna_core and rx_lna DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL]. rx_lna_att stayed hierarchical. Join box 0.7118 mm2 against about 0.30 mm2 [GDS]. Core box 0.4629 mm2.
+
+IR from the pin to the device terminal [PEX-RC]:
+
+| Path | min ohm | mean ohm | max ohm |
+|---|---:|---:|---:|
+| vr_ana2 to PMOS load source | 27.04 | 42.18 | 57.44 |
+| vr_ana2 to replica source | 78.37 | 78.85 | 79.20 |
+
+Post-layout DC, vcas 1.00 [PEX-RC]:
+
+| Corner | Id mA | drain V | load Vds V | cascode Vds V | input Vds V |
+|---|---:|---:|---:|---:|---:|
+| tt/27 | 4.163 | 0.831 | 0.369 | 0.474 | 0.357 |
+| ss/85 | 3.992 | 0.701 | 0.379 | 0.372 | 0.328 |
+
+The P3.9i post-layout drain was 0.545 V. The servo holds the tt drain at 0.831 V. Supply current stays under 4.5 mA.
+
+Post-layout windows, same match, vcas 1.00 [PEX-RC]:
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | chip NF dB | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 4.163 | 16.25 | -7.27 | 3.32 | 3.57 | -13.08 |
+| tt/27 | UHF | 4.163 | 4.67 | -12.61 | 6.48 | 7.96 | -9.77 |
+| ss/85 | VHF | 3.992 | 15.59 | -6.89 | 3.49 | 3.77 | -14.44 |
+| ss/85 | UHF | 3.992 | 4.20 | -11.44 | 6.70 | 8.26 | -9.35 |
+
+Gain against schematic: tt VHF -3.85 dB, tt UHF -5.97 dB, ss/85 VHF -3.91 dB, ss/85 UHF -6.06 dB. The 1 dB gate misses. VHF chip NF passes 4 dB. UHF chip NF is under 8.5 dB. PEX VHF S11 misses -10 dB. PEX UHF S11 passes. IIP3 passes -20 dBm.
+
+## Part B — TIA parent supply
+
+rx_tia_aaf has a TopMetal strap from the core supply pins. DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL]. rx_tia_aaf_iq DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL]. The IQ strap shorted nets, so the IQ parent was rebuilt without that strap.
+
+IR on the strapped rx_tia_aaf extract [PEX-RC]: PMOS source 79.2 to 84.5 ohm, median 82.0. NMOS source 76.6 to 113.4 ohm, median 91.8. First vdd hop 44.2 ohm.
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise |
+|---|---|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 9934.6 | 8887.0 | 637.0 | 379.1 | 1.900e-15 |
+| PEX-RC | tt/27 | 1.424 | 11213.7 | 9669.3 | 549.0 | 323.7 | 1.922e-15 |
+| SCH | ss/85 | 1.106 | 9899.0 | 8853.5 | 638.3 | 382.9 | 2.278e-15 |
+| PEX-RC | ss/85 | 0.949 | 9783.2 | 8703.8 | 612.8 | 368.6 | 2.262e-15 |
+
+P3.9i parent tt current was 1.014 mA. Current rose and still misses the schematic. Overshoot was not remeasured. The owner accepted 7.26 % and 8.90 %.
+
+## Part C — CT Sigma-Delta output buffer
+
+The comparator schematic and layout now drive the DAC through two sg13g2_buf_16 cells. Clock, bit, out and outb routes are wider. rx_ctsd_ota, rx_ctsd_cmp and rx_ctsd DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL].
+
+| Path | SCH ns | PEX-RC ns |
+|---|---:|---:|
+| clk to buffer input | 0.193 | 0.477 |
+| clk to bit | 0.274 | 0.899 |
+| clk to DAC tap | 0.299 | 1.151 |
+| buffer input to bit | 0.082 | 0.422 |
+| bit to tap | 0.024 | 0.252 |
+
+Schematic clock-to-tap is 0.299 ns with the buffers [SCH]. Post-layout clock-to-tap is 1.151 ns [PEX-RC]. The 0.5 ns target misses. Buffer source resistance is 67 to 71 ohm on vdd and 139 to 156 ohm on vss [PEX-RC]. Clock pin to clk.t0 is 329 ohm. Bit pin to a DAC gate is 190 ohm. Excess-loop-delay compensation was not changed. k_eld in the signed netlist stays 0.0.
+
+Schematic 200 kHz SNDR, N=8192, tt/27, is 68.1 dB, duty 0.500, current 1.929 mA [SCH]. The earlier 70.9 dB schematic record was measured before the output buffers. The post-layout SNDR transient was started on this extract. That result is not available yet.
+
+## Part D — leaf compaction
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS].
+
+| Cell | Box um | Area mm2 | Content mm2 | Target mm2 |
+|---|---|---:|---:|---:|
+| rx_tia_core | 453.96 x 456.59 | 0.2073 | 0.0535 | |
+| rx_tia_aaf | 503.66 x 702.79 | 0.3540 | 0.0682 | |
+| rx_tia_aaf_iq | 711.70 x 991.52 | 0.7057 | 0.1350 | 0.27 |
+| rx_ctsd_ota | 453.21 x 109.54 | 0.0496 | 0.0020 | |
+| rx_ctsd_cmp | 360.50 x 82.12 | 0.0296 | 0.0010 | |
+| rx_ctsd | 787.88 x 544.30 | 0.4288 | 0.0731 | 0.15 |
+| rx_lna | 1220.04 x 583.43 | 0.7118 | 0.0895 | 0.30 |
+| mixers together | | 0.2488 | 0.0432 | 0.15 |
+
+A tighter row floor was tried. rx_ctsd fell only to 0.4092 mm2 and the clock-to-tap delay rose to 1.288 ns, so the 0.4288 mm2 layout was restored. TIA I+Q is 0.7057 mm2 against 0.27. One CTSD channel is 0.4288 mm2 against 0.15. Both miss about 2x content. Six rx_tia_c_14p47 boxes are 0.078 mm2 of the CTSD content. Small leaves were not merged.
+
+rx_tia_core, rx_tia_aaf, rx_tia_aaf_iq, rx_ctsd_ota, rx_ctsd_cmp and rx_ctsd DRC non-density PASS and unique LVS PASS [TOOL].
+
+RX area = LNA 0.7118 + mixers 0.2488 + TIA I+Q 0.7057 + two CTSD channels 0.8576 = 2.5239 mm2 [GDS/HAND]. Other blocks stay 4.52317 mm2. Block sum 7.04707 mm2. Routing 15% is 1.05706 mm2. Die total 8.10413 mm2. Margin against 6.76 mm2 is -19.88% [HAND].
+
+## Failures
+
+- Post-layout LNA gain is outside 1 dB of schematic on both bands at tt/27 and ss/85.
+- PEX VHF S11 misses -10 dB at tt/27 and ss/85.
+- LNA join is 0.7118 mm2 against about 0.30 mm2.
+- Replica supply resistance is 78.9 ohm. Load supply resistance is 42.2 ohm mean.
+- TIA parent post-layout current is 1.424 mA tt and 0.949 mA ss/85, against schematic 1.795 mA and 1.106 mA.
+- The IQ parent does not yet carry the core supply strap.
+- CT Sigma-Delta clock-to-tap delay is 1.151 ns against the 0.5 ns target.
+- TIA I+Q 0.7057 mm2 misses 0.27 mm2. CTSD 0.4288 mm2 misses 0.15 mm2. Die margin is -19.88%.
+- Schematic SNDR with the output buffers is 68.1 dB. Post-layout SNDR on this extract is not finished.
+
+## Decisions needed
+
+- Whether the LNA gain gate stays at 1 dB after the DC point is restored. The remaining loss is interconnect resistance and capacitance, not the drain DC.
+- Whether excess-loop-delay compensation may be set from the 1.151 ns delay. The 0.5 ns buffer target was not reached.
+
+## Found, not done
+
+- LNA join shrink toward 0.30 mm2, and a gate or drain strap for the remaining gain loss.
+- IQ core supply strap that passes LVS.
+- CT Sigma-Delta buffer supply strap, and compensation if the owner accepts it.
+- Leaf merge, and a pack that puts the CTSD capacitors and amplifiers near 2x content.
+- RX assembly.
+
+## Next run
+
+RX assembly stays blocked. Next is the LNA post-layout gain, the IQ supply strap, the CT Sigma-Delta delay or compensation, the unfinished SNDR, and the area targets.

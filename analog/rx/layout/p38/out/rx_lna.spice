@@ -1,7 +1,7 @@
 * rx_lna — P3.8l compact joined bias/core/att [GDS]
 .subckt rx_lna rf_in rf_out vr_ana2 iref vcas g0 g1 gnd
 Xbias iref vbias gate gnd rx_lna_bias
-Xcore rf_in att_in gate vcas vr_ana2 gnd rx_lna_core
+Xcore rf_in att_in gate vcas vr_ana2 gnd vbias rx_lna_core
 Xatt att_in rf_out g0 g1 vr_ana2 gnd rx_lna_att
 .ends
 
@@ -12,12 +12,12 @@ Rrbias vbias gate gnd rhigh w=2.6u l=10.0u ps=0u b=0 m=1
 Rr_iref_tie iref vbias gnd rppd w=20.0u l=5.0u ps=0u b=0 m=1
 .ends
 
-* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9h
-.subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd
+* rx_lna_core — cascode + Ls + MIMs + PMOS load + DC servo P3.9j
+.subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd vbias
 Mms cas gate src gnd sg13_lv_nmos w=150u l=0.13u ng=30 m=1
 Mmc drain vcas cas gnd sg13_lv_nmos w=150u l=0.13u ng=30 m=1
-Mmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=550u l=0.5u ng=55 m=1
-Mmload2 drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=550u l=0.5u ng=55 m=1
+Mmload drain vgld vr_ana2 vr_ana2 sg13_lv_pmos w=550u l=0.5u ng=55 m=1
+Mmload2 drain vgld vr_ana2 vr_ana2 sg13_lv_pmos w=550u l=0.5u ng=55 m=1
 Mmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w=112u l=0.5u ng=14 m=1
 Mms_r cas_r gate gnd gnd sg13_lv_nmos w=14.5u l=0.13u ng=2 m=1
 Mmc_r vrep vcas cas_r gnd sg13_lv_nmos w=14.5u l=0.13u ng=2 m=1
@@ -27,6 +27,53 @@ Ccex gate src gnd rfcmim w=46.90u l=46.90u wfeed=5u m=1
 Ccout drain att_in gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
 Cvcas vcas gnd gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
 Cvrep vrep gnd gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
+Rrsns_0 drain rsns_1 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_1 rsns_1 rsns_2 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_2 rsns_2 rsns_3 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_3 rsns_3 rsns_4 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_4 rsns_4 rsns_5 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_5 rsns_5 rsns_6 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_6 rsns_6 rsns_7 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_7 rsns_7 rsns_8 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_8 rsns_8 rsns_9 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_9 rsns_9 rsns_10 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_10 rsns_10 rsns_11 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_11 rsns_11 rsns_12 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_12 rsns_12 rsns_13 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_13 rsns_13 rsns_14 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_14 rsns_14 rsns_15 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_15 rsns_15 rsns_16 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_16 rsns_16 rsns_17 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_17 rsns_17 rsns_18 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_18 rsns_18 rsns_19 gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrsns_19 rsns_19 vsns gnd rhigh w=0.5u l=38.462u ps=0u b=0 m=1
+Rrref1_0 vr_ana2 rref1_1 gnd rhigh w=0.5u l=13.462u ps=0u b=0 m=1
+Rrref1_1 rref1_1 rref1_2 gnd rhigh w=0.5u l=13.462u ps=0u b=0 m=1
+Rrref1_2 rref1_2 rref1_3 gnd rhigh w=0.5u l=13.462u ps=0u b=0 m=1
+Rrref1_3 rref1_3 rref1_4 gnd rhigh w=0.5u l=13.462u ps=0u b=0 m=1
+Rrref1_4 rref1_4 vref gnd rhigh w=0.5u l=13.462u ps=0u b=0 m=1
+Rrref2_0 vref rref2_1 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_1 rref2_1 rref2_2 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_2 rref2_2 rref2_3 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_3 rref2_3 rref2_4 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_4 rref2_4 rref2_5 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_5 rref2_5 rref2_6 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_6 rref2_6 rref2_7 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_7 rref2_7 rref2_8 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_8 rref2_8 rref2_9 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_9 rref2_9 rref2_10 gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrref2_10 rref2_10 gnd gnd rhigh w=0.5u l=14.86u ps=0u b=0 m=1
+Rrtrim_0 vrep rtrim_1 gnd rhigh w=0.5u l=12.821u ps=0u b=0 m=1
+Rrtrim_1 rtrim_1 rtrim_2 gnd rhigh w=0.5u l=12.821u ps=0u b=0 m=1
+Rrtrim_2 rtrim_2 vgld gnd rhigh w=0.5u l=12.821u ps=0u b=0 m=1
+Rrgdrv_0 n_sns vgld gnd rhigh w=0.65u l=10u ps=0u b=0 m=1
+Ccsns vsns gnd gnd rfcmim w=81.65u l=81.65u wfeed=5u m=1
+Ccgate vgld gnd gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
+Mmt tail_s vbias gnd gnd sg13_lv_nmos w=0.5u l=4u ng=1 m=1
+Mmns n_sns vref tail_s gnd sg13_lv_nmos w=4u l=1u ng=1 m=1
+Mmnr n_ref vsns tail_s gnd sg13_lv_nmos w=4u l=1u ng=1 m=1
+Mmps n_sns n_ref vr_ana2 vr_ana2 sg13_lv_pmos w=4u l=1u ng=1 m=1
+Mmpr n_ref n_ref vr_ana2 vr_ana2 sg13_lv_pmos w=4u l=1u ng=1 m=1
 .ends
 
 .subckt inductor3 LA LC LB

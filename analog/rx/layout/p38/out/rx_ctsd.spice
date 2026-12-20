@@ -128,7 +128,9 @@ Xinv1p mid dm vdd vdd rx_tia_p_2_0p13_1
 Xinv1n mid dm vss vss rx_tia_n_1_0p13_1
 Xinv2p d mid vdd vdd rx_tia_p_2_0p13_1
 Xinv2n d mid vss vss rx_tia_n_1_0p13_1
-Xxdff out outb clk d vdd vdd vss sg13g2_dfrbp_1
+Xxdff dq dqb clk d vdd vdd vss sg13g2_dfrbp_1
+Xxbuf out dq vdd vss sg13g2_buf_16
+Xxbufb outb dqb vdd vss sg13g2_buf_16
 .ends
 * rx_tia_p_2_1p0_1 P3.8n
 .subckt rx_tia_p_2_1p0_1 d g s b
@@ -193,6 +195,12 @@ MP9 net4 clkneg net5 VDD sg13_lv_pmos w=1.000u l=130.00n ng=1 ad=3.4e-13 as=3.4e
 MP16 Q net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
 MP10 net3 net2 VDD VDD sg13_lv_pmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
 MP15 net1 net5 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 ad=3.808e-13 as=3.808e-13 pd=2.92e-06 ps=2.92e-06 m=1
+.ends
+.subckt sg13g2_buf_16 X A VDD VSS
+MN0 net1 A VSS VSS sg13_lv_nmos w=4.44u l=130.00n ng=6 ad=8.436e-13 as=1.066e-12 pd=6.72e-06 ps=8.8e-06 m=1
+MN1 X net1 VSS VSS sg13_lv_nmos w=11.84u l=130.00n ng=16 ad=2.25e-12 as=2.472e-12 pd=1.792e-05 ps=2e-05 m=1
+MP1 X net1 VDD VDD sg13_lv_pmos w=17.92u l=130.00n ng=16 ad=3.405e-12 as=3.741e-12 pd=2.4e-05 ps=2.684e-05 m=1
+MP0 net1 A VDD VDD sg13_lv_pmos w=6.72u l=130.00n ng=6 ad=1.277e-12 as=1.613e-12 pd=9e-06 ps=1.184e-05 m=1
 .ends
 * rx_tia_r_10000 P3.8n
 * rx_tia_n_12_0p13_4 P3.8n

@@ -72,6 +72,15 @@ and 4.35 UHF [PEX-RC]. Gain is not within 1 dB of schematic. TIA parent
 post-layout Id tt/27 1.014 mA [PEX-RC]. CTSD clock-to-tap delay is 3.197 ns
 against schematic 0.297 ns. Current-layout SNDR was not measured. Detail:
 `analog/rx/layout/p38/out/summary_p39i.txt`.
+**P3.9j WIP (2026-12-20):** LNA drain servo holds the post-layout tt/27
+drain at 0.831 V. Post-layout tt/27 Av is 16.25 dB VHF and 4.67 dB UHF
+[PEX-RC]. Gain is not within 1 dB of schematic. TIA parent post-layout
+Id tt/27 is 1.424 mA [PEX-RC]. CTSD clock-to-tap delay is 1.151 ns
+against the 0.5 ns target. TIA I+Q is 0.7057 mm² and one CTSD channel
+is 0.4288 mm². Die margin -19.88% with both CTSD channels [HAND].
+Schematic SNDR with the output buffers is 68.1 dB [SCH].
+Post-layout SNDR is not finished. Detail:
+`analog/rx/layout/p38/out/summary_p39j.txt`.
 **Next:** RX assembly, after the laid baseband area and the LNA load are decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 

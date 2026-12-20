@@ -26,6 +26,8 @@ STD_GDS = "/foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/gds/sg13g2_stdcell.gds"
 STD_SPI = "/foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/spice/sg13g2_stdcell.spice"
 DFF = "sg13g2_dfrbp_1"
 DFF_PINS = ["Q", "Q_N", "CLK", "D", "RESET_B", "VDD", "VSS"]
+BUF = "sg13g2_buf_16"
+BUF_PINS = ["X", "A", "VDD", "VSS"]
 
 PORTS = {
     "rx_ctsd_ota": ["inp", "inn", "outp", "outn", "vdd", "vss"],
@@ -35,19 +37,19 @@ PORTS = {
 }
 
 
-def build_dff() -> None:
+def build_stdcell(cell_name: str, pin_names: list[str], escape: dict[str, float]) -> None:
     leaf = L._RouteLeaf()
     leaf._out = OUT
     leaf._init_route()
     leaf.faces = {}
     src_ly = pya.Layout()
     src_ly.read(STD_GDS)
-    src = src_ly.cell(DFF)
+    src = src_ly.cell(cell_name)
     if src is None:
-        raise RuntimeError("stdcell DFF missing")
+        raise RuntimeError(f"stdcell {cell_name} missing")
     leaf.ly.read(STD_GDS)
-    raw = leaf.ly.cell(DFF)
-    c = leaf.ly.create_cell(DFF + "_m2")
+    raw = leaf.ly.cell(cell_name)
+    c = leaf.ly.create_cell(cell_name + "_m2")
     c.insert(pya.DCellInstArray(raw.cell_index(), pya.DTrans()))
     vs12 = leaf.pcell("via_stack", {
         "b_layer": "Metal1", "t_layer": "Metal2",
@@ -59,34 +61,19 @@ def build_dff() -> None:
         if info.layer != 8 or info.datatype != 25:
             continue
         for s in src.shapes(li).each():
-            if s.is_text() and s.text.string in DFF_PINS:
+            if s.is_text() and s.text.string in pin_names:
                 pins[s.text.string] = (
                     L.q(s.text.x * src_ly.dbu), L.q(s.text.y * src_ly.dbu))
-    if set(pins) != set(DFF_PINS):
-        raise RuntimeError(f"DFF pins {sorted(pins)}")
+    if set(pins) != set(pin_names):
+        raise RuntimeError(f"{cell_name} pins {sorted(pins)}")
     via1 = leaf.ly.layer(19, 0)
-    # The stdcell has no Metal2. CLK and VSS share an x, and RESET_B and
-    # VDD share an x, so a rise at the pin shorts the pair. Each pin jogs
-    # on Metal2 to its own column, then rises to a north pin. The parent
-    # treats a leaf under 6 um as having no north face, and one side
-    # column then shorted clk, vdd and vss.
-    # RESET_B is tied to vdd in the comparator. Both pins rise to a
-    # TopMetal1 pad 1.90 um wide. TM1.b needs 1.64 um, so the columns
-    # need 3.54 um. VDD moves left and RESET_B moves to 5.10. A column
-    # on the CLK or Q_N pad left 0.19 um of Metal2 and shorted out to outb.
-    escape = {
-        "D": 0.40,
-        "VDD": 1.40,
-        "RESET_B": 5.10,
-        "CLK": 7.60,
-        "VSS": 9.40,
-        "Q_N": 11.56,
-        "Q": 13.34,
-    }
+    # The stdcell has no Metal2. Pins that share an x short if each rises
+    # at the pin. Each pin jogs on Metal2 to its own column, then rises to
+    # a north pin. The parent treats a short leaf as having no north face.
     # Each north pin stays on its escape column. A channel jog crossed the
-    # next column and shorted Q to Q_N.
+    # next column.
     north_y = 11.20
-    for name in DFF_PINS:
+    for name in pin_names:
         x, y = pins[name]
         # The shared Via1 helper draws a 0.68 um M1 pad. That pad is
         # inside the 0.18 um M1 space of the stdcell metal. Draw the cut
@@ -96,14 +83,16 @@ def build_dff() -> None:
         leaf.box_m2(c, x - 0.28, y - 0.28, x + 0.28, y + 0.28)
         ex = escape[name]
         # The pin pad is 0.28 um. A 0.22 um jog left a 0.185 um notch
-        # beside the VDD column.
+        # beside the VDD column. Clock and data columns are wide enough
+        # for a 0.90 um escape. Supply columns stay narrow.
+        hw_esc = 0.22 if name in ("VDD", "VSS", "RESET_B") else 0.45
         leaf.box_m2(c, min(x, ex) - 0.30, y - 0.30, max(x, ex) + 0.30, y + 0.30)
-        leaf.box_m2(c, ex - 0.22, min(y, north_y) - 0.22, ex + 0.22, north_y + 0.22)
+        leaf.box_m2(c, ex - hw_esc, min(y, north_y) - hw_esc, ex + hw_esc, north_y + hw_esc)
         leaf.pin_m2(c, ex, north_y, name)
         leaf.faces[name] = (ex, north_y)
     # Keep the placed cell name equal to the schematic cell.
-    raw.name = DFF + "_core"
-    c.name = DFF
+    raw.name = cell_name + "_core"
+    c.name = cell_name
     # Reading the stdcell library leaves every unused cell as a top.
     keep = set()
 
@@ -122,7 +111,7 @@ def build_dff() -> None:
     take = False
     for line in open(STD_SPI):
         low = line.strip().lower()
-        if low.startswith(".subckt " + DFF):
+        if low.startswith(".subckt " + cell_name):
             take = True
         if take:
             raw_line = line.rstrip("\n")
@@ -137,9 +126,34 @@ def build_dff() -> None:
         if take and low.startswith(".ends"):
             break
     if not block:
-        raise RuntimeError("DFF spice missing")
-    open(os.path.join(OUT, f"{DFF}.spice"), "w").write("\n".join(block) + "\n")
-    leaf._write(DFF, c)
+        raise RuntimeError(f"{cell_name} spice missing")
+    open(os.path.join(OUT, f"{cell_name}.spice"), "w").write("\n".join(block) + "\n")
+    leaf._write(cell_name, c)
+
+
+def build_dff() -> None:
+    # RESET_B is tied to vdd in the comparator. CLK and VSS share an x,
+    # and RESET_B and VDD share an x. VDD moves left and RESET_B moves to
+    # 5.10. A column on the CLK or Q_N pad left 0.19 um of Metal2.
+    build_stdcell(DFF, DFF_PINS, {
+        "D": 0.40,
+        "VDD": 1.40,
+        "RESET_B": 5.10,
+        "CLK": 7.60,
+        "VSS": 9.40,
+        "Q_N": 11.56,
+        "Q": 13.34,
+    })
+
+
+def build_buf() -> None:
+    # VDD and VSS sit 0.23 um apart. A and X are on opposite sides.
+    build_stdcell(BUF, BUF_PINS, {
+        "X": 1.10,
+        "VDD": 3.80,
+        "VSS": 6.60,
+        "A": 9.60,
+    })
 
 
 def parent_insts(raw_insts):
@@ -161,6 +175,10 @@ def parent_insts(raw_insts):
             leaf = DFF
             pins = list(DFF_PINS)
             mapped = nodes
+        elif kind == BUF:
+            leaf = BUF
+            pins = list(BUF_PINS)
+            mapped = nodes
         elif kind in PORTS:
             leaf = kind
             pins = list(PORTS[kind])
@@ -178,9 +196,12 @@ def main() -> int:
     # The DFF body uses nanometre widths. The leaf builder reads microns.
     # The comparator places the PDK cell, not those transistors.
     cells.pop("sg13g2_dfrbp_1", None)
+    cells.pop("sg13g2_buf_16", None)
     T.build_leaves(cells)
     print("=== dff ===", flush=True)
     build_dff()
+    print("=== buf ===", flush=True)
+    build_buf()
     for cell in ("rx_ctsd_ota", "rx_ctsd_cmp", "rx_ctsd"):
         print("===", cell, "===", flush=True)
         insts = parent_insts(cells[cell])

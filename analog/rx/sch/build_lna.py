@@ -39,6 +39,15 @@ L_LOAD = "0.5u"
 W_STK = "14.5u"
 NG_STK = 2
 CVREP = "20p"
+# Slow drain servo. The divider sets 0.85 V at 1.20 V. A fixed 0.85 V
+# reference leaves the ss/85 load margin under 0.1 V.
+RSNS = "2Meg"
+CSNS = "10p"
+RREF1 = "175k"
+RREF2 = "425k"
+RTRIM = "100k"
+RGDRV = "20k"
+CGATE = "20p"
 VCAS = 1.00
 LPEAK = os.environ.get("LNA_LPEAK", "").strip()
 W_REF = "7.5u"
@@ -87,7 +96,7 @@ def build() -> None:
     path = os.path.join(HERE, "rx_lna.sch")
     s = Sch("rx_lna", path)
     tag = f"L{LPEAK}" if _has_peak() else "noPeak"
-    s.title(f"rx_lna_P39h_PMOSload_{tag}")
+    s.title(f"rx_lna_P39j_DCservo_{tag}")
     ports = [
         "rf_in", "rf_out", "vr_ana2", "0",
         "iref", "vcas", "g0", "g1",
@@ -105,13 +114,27 @@ def build() -> None:
     s.capa("cg", "rf_in", "gate", CG)
     # Load is a PMOS current source. The replica diode and a scaled
     # cascode stack set vrep. cvrep holds vrep at AC ground.
-    s.pmos("mload", "drain", "vrep", "vr_ana2", "vr_ana2", W_LOAD, L_LOAD, NG_LOAD,
+    s.pmos("mload", "drain", "vgld", "vr_ana2", "vr_ana2", W_LOAD, L_LOAD, NG_LOAD,
            **_j(J_LOAD))
     s.pmos("mrep", "vrep", "vrep", "vr_ana2", "vr_ana2", W_REP, L_LOAD, NG_REP,
            **_j(J_REP))
     s.nmos("ms_r", "cas_r", "gate", "0", "0", W_STK, L, NG_STK, **_j(J_STK))
     s.nmos("mc_r", "vrep", "vcas", "cas_r", "0", W_STK, L, NG_STK, **_j(J_STK))
     s.capa("cvrep", "vrep", "0", CVREP)
+    # Drain DC is sensed through rsns/csns. The servo trims vgld.
+    # n_sns falls when the sensed drain rises, which raises vgld.
+    s.res("rsns", "drain", "vsns", RSNS)
+    s.capa("csns", "vsns", "0", CSNS)
+    s.res("rref1", "vr_ana2", "vref", RREF1)
+    s.res("rref2", "vref", "0", RREF2)
+    s.capa("cgate", "vgld", "0", CGATE)
+    s.res("rtrim", "vrep", "vgld", RTRIM)
+    s.nmos("mt_srv", "tail_s", "vbias", "0", "0", "0.5u", "4u", 1)
+    s.nmos("mn_sns", "n_sns", "vref", "tail_s", "0", "4u", "1u", 1)
+    s.nmos("mn_ref", "n_ref", "vsns", "tail_s", "0", "4u", "1u", 1)
+    s.pmos("mp_sns", "n_sns", "n_ref", "vr_ana2", "vr_ana2", "4u", "1u", 1)
+    s.pmos("mp_ref", "n_ref", "n_ref", "vr_ana2", "vr_ana2", "4u", "1u", 1)
+    s.res("rgdrv", "n_sns", "vgld", RGDRV)
     if _has_peak():
         s.ind("lpeak", "vr_ana2", "drain", LPEAK)
 
@@ -151,18 +174,30 @@ def build() -> None:
 
 def _vacask() -> str:
     load = (
-        f"  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_LOAD} l={L_LOAD} ng={NG_LOAD}{_jtxt(J_LOAD)}\n"
+        f"  mload (drain vgld vr_ana2 vr_ana2) sg13_lv_pmos w={W_LOAD} l={L_LOAD} ng={NG_LOAD}{_jtxt(J_LOAD)}\n"
         f"  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_REP} l={L_LOAD} ng={NG_REP}{_jtxt(J_REP)}\n"
         f"  ms_r (cas_r gate 0 0) sg13_lv_nmos w={W_STK} l={L} ng={NG_STK}{_jtxt(J_STK)}\n"
         f"  mc_r (vrep vcas cas_r 0) sg13_lv_nmos w={W_STK} l={L} ng={NG_STK}{_jtxt(J_STK)}\n"
         f"  cvrep (vrep 0) capacitor c={CVREP}\n"
+        f"  rsns (drain vsns) resistor r={RSNS}\n"
+        f"  csns (vsns 0) capacitor c={CSNS}\n"
+        f"  rref1 (vr_ana2 vref) resistor r={RREF1}\n"
+        f"  rref2 (vref 0) resistor r={RREF2}\n"
+        f"  cgate (vgld 0) capacitor c={CGATE}\n"
+        f"  rtrim (vrep vgld) resistor r={RTRIM}\n"
+        f"  mt_srv (tail_s vbias 0 0) sg13_lv_nmos w=0.5u l=4u ng=1\n"
+        f"  mn_sns (n_sns vref tail_s 0) sg13_lv_nmos w=4u l=1u ng=1\n"
+        f"  mn_ref (n_ref vsns tail_s 0) sg13_lv_nmos w=4u l=1u ng=1\n"
+        f"  mp_sns (n_sns n_ref vr_ana2 vr_ana2) sg13_lv_pmos w=4u l=1u ng=1\n"
+        f"  mp_ref (n_ref n_ref vr_ana2 vr_ana2) sg13_lv_pmos w=4u l=1u ng=1\n"
+        f"  rgdrv (n_sns vgld) resistor r={RGDRV}\n"
     )
     if _has_peak():
         load += f"  lpeak (vr_ana2 drain) inductor l={LPEAK}\n"
         note = f"PMOS load + Lpeak={LPEAK} (P3.9h)"
     else:
-        note = "PMOS current-source load, stack replica (P3.9h)"
-    return f"""// rx_lna P3.9i — keep in sync with build_lna.py
+        note = "PMOS load, stack replica, drain DC servo (P3.9j)"
+    return f"""// rx_lna P3.9j — keep in sync with build_lna.py
 // {note}
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   mref (vbias vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}{_jtxt(J_REF)}

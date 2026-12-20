@@ -105,7 +105,10 @@ def _cmp_dff() -> str:
         "  inv1n (mid dm vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
         "  inv2p (d mid vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1",
         "  inv2n (d mid vss vss) sg13_lv_nmos w=1u l=0.13u ng=1",
-        "  xdff (out outb clk d vdd vdd vss) sg13g2_dfrbp_1",
+        "  xdff (dq dqb clk d vdd vdd vss) sg13g2_dfrbp_1",
+        # dfrbp_1 Q is 0.74u/1.12u. The DAC gates need a buffer.
+        "  xbuf (out dq vdd vss) sg13g2_buf_16",
+        "  xbufb (outb dqb vdd vss) sg13g2_buf_16",
         "ends",
         "",
     ]) + "\n"
@@ -275,11 +278,12 @@ def _leaf() -> str:
 
 
 def _dff_subckt() -> str:
-    """sg13g2_dfrbp_1 body from rx_ctsd_cmp.inc (required when CMP=dff)."""
+    """DFF and output-buffer bodies from rx_ctsd_cmp.inc (required when CMP=dff)."""
     path = os.path.join(HERE, "netlists", "rx_ctsd_cmp.inc")
     text = open(path).read()
     start = text.index("subckt sg13g2_dfrbp_1")
-    end = text.index("ends", start) + 4
+    # The buffer body follows the DFF body. Keep both.
+    end = text.index("ends", text.index("subckt sg13g2_buf_16")) + 4
     return text[start:end] + "\n\n"
 
 

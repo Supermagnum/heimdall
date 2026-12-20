@@ -62,7 +62,14 @@ subckt rx_ctsd_ota (inp inn outp outn vdd vss)
   ccmfb (vcmfb vss) capacitor c=0.2p
 ends
 
-// rx_ctsd_cmp — PMOS preamp + sg13g2_dfrbp_1 (P3.7c)
+subckt sg13g2_buf_16 (X A VDD VSS)
+  XN0 (net1 A VSS VSS) sg13_lv_nmos w=4.44u l=130.00n ng=6
+  XN1 (X net1 VSS VSS) sg13_lv_nmos w=11.84u l=130.00n ng=16
+  XP1 (X net1 VDD VDD) sg13_lv_pmos w=17.92u l=130.00n ng=16
+  XP0 (net1 A VDD VDD) sg13_lv_pmos w=6.72u l=130.00n ng=6
+ends
+
+// rx_ctsd_cmp — PMOS preamp + sg13g2_dfrbp_1 + sg13g2_buf_16
 subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)
   mbi (pbias pbias vdd vdd) sg13_lv_pmos w=2u l=1.0u ng=1
   rbi (pbias vss) resistor r=40k
@@ -75,7 +82,9 @@ subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)
   inv1n (mid dm vss vss) sg13_lv_nmos w=1u l=0.13u ng=1
   inv2p (d mid vdd vdd) sg13_lv_pmos w=2u l=0.13u ng=1
   inv2n (d mid vss vss) sg13_lv_nmos w=1u l=0.13u ng=1
-  xdff (out outb clk d vdd vdd vss) sg13g2_dfrbp_1
+  xdff (dq dqb clk d vdd vdd vss) sg13g2_dfrbp_1
+  xbuf (out dq vdd vss) sg13g2_buf_16
+  xbufb (outb dqb vdd vss) sg13g2_buf_16
 ends
 
 // rx_ctsd — CIFB-3 + NRZ DAC + ELD (P3.8b)

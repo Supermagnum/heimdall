@@ -5,7 +5,7 @@ V {}
 S {}
 E {}
 C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P2.7.1"}
-C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_ctsd_P35_CIFB3_RZ_fs36M}
+C {devices/lab_pin.sym} 200 40 0 0 {name=ttitle lab=rx_ctsd_P39j_buf16_fs36M}
 C {devices/iopin.sym} -200 -40 0 0 {name=ainp lab=ainp}
 C {devices/iopin.sym} -200 -80 0 0 {name=ainn lab=ainn}
 C {devices/iopin.sym} 1200 -120 0 0 {name=bit lab=bit}

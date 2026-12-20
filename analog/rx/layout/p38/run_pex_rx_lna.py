@@ -26,7 +26,7 @@ PDK_MAGIC = "/foss/pdks/ihp-sg13g2/libs.tech/magic"
 POLY_MOHM = 7000
 # Bias-cell gate label on Metal2 text, top-cell um. Magic skips a net
 # that has only FET gate terminals unless a res:drive@ attribute is present.
-GATE_DRIVE_UM = (681.035, 209.106)
+GATE_DRIVE_UM = (1.0, 235.641)
 
 
 def magic_overlay(dst: str) -> str:
