@@ -1,4 +1,4 @@
-* rx_ctsd P3.9e
+* rx_ctsd P3.9f
 .subckt rx_ctsd ainp ainn bit bitb clk vrefp vrefn vdd vss
 Xrin_p ainp n1p vss rx_tia_r_48000
 Xrin_n ainn n1n vss rx_tia_r_48000
@@ -33,7 +33,7 @@ Xrfb3_n tap_n n3n vss rx_tia_r_12000
 .subckt rx_tia_r_48000 a b gnd
 Xr a b gnd rhigh w=0.5u l=18.462u ps=0u b=0 m=1
 .ends
-* rx_ctsd_ota P3.9e
+* rx_ctsd_ota P3.9f
 .subckt rx_ctsd_ota inp inn outp outn vdd vss
 Xrcmh vdd vcm vss rx_tia_r_20000
 Xrcml vcm vss vss rx_tia_r_20000
@@ -115,7 +115,7 @@ Xr a b gnd rhigh w=0.609u l=6u ps=0u b=0 m=1
 .subckt rx_tia_r_4800 a b gnd
 Xr a b gnd rppd w=2u l=36.923u ps=0u b=0 m=1
 .ends
-* rx_ctsd_cmp P3.9e
+* rx_ctsd_cmp P3.9f
 .subckt rx_ctsd_cmp inp inn out outb clk vdd vss
 Xmbi pbias pbias vdd vdd rx_tia_p_2_1p0_1
 Xrbi pbias vss vss rx_tia_r_40000

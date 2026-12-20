@@ -7,6 +7,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9c WIP:** passive RC fallback and low-gm TIA loads. VHF tt chip NF 3.91 passes. UHF chip NF and post-layout LNA gain still miss. See `analog/rx/layout/p38/out/summary_p39c.txt`.
 **P3.9d WIP:** LNA rload and att_in paths are a few ohm. Post-layout tt/27 VHF Av 9.69, worst NF 3.03. Laid TIA I+Q is 6.5003 mm². CTSD SNDR is not finished. See `analog/rx/layout/p38/out/summary_p39d.txt`.
 **P3.9e WIP:** TIA I+Q is 2.6810 mm² and one CTSD channel is 1.3409 mm². The +30% area target misses. Post-layout tt/27 VHF Av 9.74. N=8192 CTSD SNDR is at the FFT floor. See `analog/rx/layout/p38/out/summary_p39e.txt`.
+**P3.9f WIP:** TIA I+Q is 1.5698 mm² and one CTSD channel is 0.8450 mm². Drawn MIM area already exceeds the core target. Post-layout tt/27 VHF Av 11.25. See `analog/rx/layout/p38/out/summary_p39f.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -374,3 +375,9 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - Laid RX sum with both CTSD channels 6.0448 mm². Die total 12.1532 mm², margin -79.8% [HAND].
 - Input gate contacts are connected. Gate mesh 16.12 ohm. VHF gate-to-cascode gain is 2.19 dB short of the schematic on the same match [PEX-RC/SCH]. Attenuator 0 dB metal 53.78 ohm with the switches shorted.
 - Post-layout tt/27 VHF Av 9.74, worst S11 -5.55, worst NF 3.02; UHF Av 2.34, worst S11 -11.81, worst NF 5.15 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes. Detail: `summary_p39e.txt`.
+
+### P3.9f — baseband compaction and LNA device operating point
+- Core 0.5361 mm², TIA I+Q 1.5698 mm², one CTSD channel 0.8450 mm² [GDS]. DRC and unique LVS PASS. Drawn content misses the TIA targets because the MIM plates are already larger. Die margin with both CTSD channels is -44.0% [HAND].
+- TIA post-layout Id tt/27 1.237 mA against schematic 1.795 mA [PEX-RC/SCH]. Schematic CTSD SNDR over 200 kHz at N=8192 is 70.9 dB [SCH]. PEX SNDR was not finished.
+- Cascode mesh 4.12 ohm. Gate mesh 12.64 ohm. Input fingers remain in triode, mean Vds 0.187 V against schematic 0.223 V [PEX-RC/SCH].
+- Post-layout tt/27 VHF Av 11.25, worst S11 -6.13, worst NF 2.73; UHF Av 3.48, worst S11 -13.41, worst NF 4.52 [PEX-RC]. Not within 1 dB of schematic. IIP3 passes. Detail: `summary_p39f.txt`.

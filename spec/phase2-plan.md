@@ -44,6 +44,13 @@ Input gate contacts are connected. Gate-to-cascode gain is 2.19 dB short.
 Post-layout tt/27 VHF Av 9.74, worst NF 3.02; UHF Av 2.34, worst NF 5.15
 [PEX-RC]. Gain is not within 1 dB of schematic.
 Detail: `analog/rx/layout/p38/out/summary_p39e.txt`.
+**P3.9f WIP (2026-12-20):** TIA I+Q 1.5698 mm² and one CTSD channel
+0.8450 mm². Drawn MIM area already exceeds the core target. Die margin
+-44.0% with both CTSD channels [HAND]. Gate mesh 12.64 ohm. Cascode mesh
+4.12 ohm. Post-layout tt/27 VHF Av 11.25, worst NF 2.73; UHF Av 3.48,
+worst NF 4.52 [PEX-RC]. Gain is not within 1 dB of schematic. CTSD
+schematic SNDR over 200 kHz at N=8192 is 70.9 dB [SCH]. PEX SNDR was not
+finished. Detail: `analog/rx/layout/p38/out/summary_p39f.txt`.
 **Next:** RX assembly, after the laid baseband area is decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 

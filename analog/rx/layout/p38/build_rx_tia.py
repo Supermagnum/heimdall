@@ -142,11 +142,12 @@ class MosLeaf(L._RouteLeaf):
                 bb_t.right + 0.4, max(bb.top, bb_t.top) + 0.4))
             self._via12(c, vs12, tx, ty)
             tap_right = bb_t.right
-        # Extra east room so the bulk pin and the source pin both sit
-        # far enough in for an 8 um parent rise.
+        # East room is the bulk tap plus the ring. The parent supply
+        # rise is on TopMetal2 at the pin, so the leaf does not need
+        # the old 12 um pad.
         fr = self.frame_pins(
             c, bb.left - 2.0, min(bb.bottom, h["dy"], gy) - 3.0,
-            tap_right + 12.0, max(bb.top, h["sy"], gy) + 3.0, ring=True)
+            tap_right + 8.0, max(bb.top, h["sy"], gy) + 3.0, ring=True)
         # Gate west, source north. Drain leaves on M3 so it does not
         # cross the source M2 riser.
         self.box_m2(c, fr["pin_w"] - 0.25, gy - 0.25, gx + 0.25, gy + 0.25)
@@ -176,9 +177,9 @@ class MosLeaf(L._RouteLeaf):
         self.faces["s"] = (sx_pin, fr["pin_n"])
         # Bulk on the north face. A south bulk pin took an 8 um supply
         # column in every parent gap.
-        bx = L.q(sx_pin + 6.0)
+        bx = L.q(sx_pin + 4.0)
         if bx > fr["ox1"] - 4.2:
-            bx = L.q(sx_pin - 6.0)
+            bx = L.q(sx_pin - 4.0)
         if bx < fr["ox0"] + 4.2 or bx > fr["ox1"] - 4.2:
             raise RuntimeError(f"{name} bulk pin {bx:.2f} misses the north face")
         by = L.q(0.5 * (fr["iy1"] + fr["oy1"]))
@@ -244,14 +245,18 @@ class ResLeaf(L._RouteLeaf):
         yt = L.q(0.5 * (top.bottom + top.top))
         self._via12(c, vs12, xb, yb)
         self._via12(c, vs12, xt, yt)
+        # Both terminals and the body pin sit on the north face. The
+        # old 17 um east pad was for an 8 um supply column.
+        # Three north pins at 4 um. The old 17 um pad held an 8 um
+        # supply column; the TopMetal2 rise does not need that pad.
         fr = self.frame_pins(
-            c, bb.left - 1.0, bb.bottom - 1.0, bb.right + 17.0, bb.top + 1.0,
+            c, bb.left - 1.0, bb.bottom - 1.0, bb.right + 10.0, bb.top + 1.0,
             ring=True)
         # Both terminals on the north face. A south terminal tied to a
         # supply took an 8 um column in the parent gap.
-        ax = L.q(xb - 6.0)
+        ax = L.q(xb - 4.0)
         if ax < fr["ox0"] + 4.2:
-            ax = L.q(xb + 12.0)
+            ax = L.q(xb + 8.0)
         self.box_m2(c, xb - 0.25, fr["pin_s"] - 0.25, xb + 0.25, yb + 0.25)
         self.box_m2(c, ax - 0.25, fr["pin_s"] - 0.25, xb + 0.25, fr["pin_s"] + 0.25)
         self.box_m2(c, ax - 0.25, fr["pin_s"] - 0.25, ax + 0.25, fr["pin_n"] + 0.25)
@@ -261,9 +266,9 @@ class ResLeaf(L._RouteLeaf):
         self.pin_m2(c, xt, fr["pin_n"], "b")
         self.faces["b"] = (xt, fr["pin_n"])
         # Body pin on the north face, clear of the a and b risers.
-        gx = L.q(xt + 6.0)
-        if gx > fr["ox1"] - 4.2 or abs(gx - ax) < 5.5:
-            gx = L.q(max(xt, ax) + 6.0)
+        gx = L.q(xt + 4.0)
+        if gx > fr["ox1"] - 4.2 or abs(gx - ax) < 3.5:
+            gx = L.q(max(xt, ax) + 4.0)
         if gx < fr["ox0"] + 4.2 or gx > fr["ox1"] - 4.2:
             raise RuntimeError(f"{name} gnd pin {gx:.2f} misses the north face")
         gy_n = L.q(0.5 * (fr["iy1"] + fr["oy1"]))
@@ -373,26 +378,41 @@ class Parent(L._RouteLeaf):
             "b_layer": "Metal2", "t_layer": "Metal3",
             "vn_columns": 4, "vn_rows": 2,
         })
+        vs24 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs2tm2 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "TopMetal2",
+            "vn_columns": 2, "vn_rows": 2,
+            "vt1_columns": 1, "vt1_rows": 1,
+        })
+        vs45 = self.pcell("via_stack", {
+            "b_layer": "Metal4", "t_layer": "Metal5",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        vs5tm2 = self.pcell("via_stack", {
+            "b_layer": "Metal5", "t_layer": "TopMetal2",
+            "vn_columns": 2, "vn_rows": 2,
+            "vt1_columns": 1, "vt1_rows": 1,
+        })
+        m4 = self.ly.layer(50, 0)
+        m5 = self.ly.layer(67, 0)
+        tm2 = self.ly.layer(134, 0)
+
+        def box_m4(x0, y0, x1, y1):
+            c.shapes(m4).insert(pya.DBox(min(x0, x1), min(y0, y1),
+                                        max(x0, x1), max(y0, y1)))
+
+        def box_m5(x0, y0, x1, y1):
+            c.shapes(m5).insert(pya.DBox(min(x0, x1), min(y0, y1),
+                                        max(x0, x1), max(y0, y1)))
+
+        def box_tm2(x0, y0, x1, y1):
+            c.shapes(tm2).insert(pya.DBox(min(x0, x1), min(y0, y1),
+                                         max(x0, x1), max(y0, y1)))
+
         supply = {"vdd", "vss"}
-        placed = []
-        x = 20.0
-        y = 20.0
-        row_h = 0.0
-        pin_pts = []  # (net, x, y, x0, y0, w, h)
-        nets = []
-        for _name, nodes, _leaf, _pins in insts:
-            for net in nodes:
-                if net not in nets:
-                    nets.append(net)
-        pitch = 1.2
-        n_sup = sum(1 for net in nets if net in supply)
-        # Each row keeps its own M3 tracks. A column to one top track
-        # crossed the rows above it and shorted rx_tia_core.
-        # vdd and vss use 8 um straps. A 0.4 um strap put every supply
-        # terminal more than 1 kohm from the pin.
-        # P3.9e: the old parent left 56 um after every leaf and sized
-        # every row gap from every net in the parent. Pack to the
-        # columns that leaf needs, and to the nets of that row.
         leaf_box = {}
         leaf_pin = {}
         for _name, _nodes, leaf, _pins in insts:
@@ -400,331 +420,259 @@ class Parent(L._RouteLeaf):
                 continue
             self.ly.read(os.path.join(OUT, f"{leaf}.gds"))
             bb = self.ly.cell(leaf).bbox().to_dtype(self.ly.dbu)
-            leaf_box[leaf] = (bb.width(), bb.height(), bb.bottom)
+            leaf_box[leaf] = (bb.width(), bb.height(), bb.bottom, bb.top)
             leaf_pin[leaf] = self._load_pins(leaf)
 
-        def route_gap(leaf, nodes, pin_names):
-            _w, h, bottom = leaf_box[leaf]
-            pins = leaf_pin[leaf]
-            n_sig = 0
-            n_sup = 0
-            for net, pin in zip(nodes, pin_names):
-                _px, py = pins[pin]
-                wide = net in supply
-                north = h >= 6.0 and (py - bottom) >= h - 6.0
-                if wide and north:
-                    continue
-                if wide:
-                    n_sup += 1
-                else:
-                    n_sig += 1
-            if n_sig == 0 and n_sup == 0:
-                return 4.0
-            # Columns are assigned signal first, then supply. A supply
-            # column steps by 12 um and must stay 6 um inside the gap.
-            used = []
-            last = 0.0
-            for wide, count in ((False, n_sig), (True, n_sup)):
-                step = 12.0 if wide else 0.9
-                for _i in range(count):
-                    col = 7.0 if wide else 2.4
-                    while any(abs(col - u) + 1e-6 < step for u in used):
-                        col = L.q(col + step)
-                    used.append(col)
-                    last = max(last, col + (6.0 if wide else 0.6))
-            # Half a supply strap past the last column. The placer uses
-            # the same column order, so the gap does not need a second step.
-            return L.q(max(4.0, last + 4.0))
+        def pin_is_north(leaf, pin):
+            _w, h, bottom, top = leaf_box[leaf]
+            _px, py = leaf_pin[leaf][pin]
+            return h >= 6.0 and (py - bottom) >= h - 6.0
 
-        def row_gap_for(y0):
-            row_nets = []
-            for net, _px, _py, _x0, py0, _w, _h in pin_pts:
-                if py0 == y0 and net not in row_nets:
-                    row_nets.append(net)
-            n_sig = sum(1 for net in row_nets if net not in supply)
-            n_sup = sum(1 for net in row_nets if net in supply)
-            # Tracks start 12 um above the row. Leave the next row a
-            # south-escape band under its own bottom edge.
-            stack = 12.0 + n_sig * pitch + 1.0
-            if n_sup:
-                stack += 0.40 + 4.0 + 4.0 + (n_sup - 1) * 12.0
-            return L.q(stack + 6.0)
+        # Gap holds one sideways escape. A leaf with pins off the north
+        # face needs a lane for each of those pins.
+        gaps = []
+        for _name, _nodes, leaf, pin_names in insts:
+            n_side = sum(1 for pin in pin_names if not pin_is_north(leaf, pin))
+            gaps.append(L.q(3.0 + 0.8 * n_side))
 
         sum_a = 0.0
         max_w = 0.0
-        gaps = []
-        for _name, nodes, leaf, pin_names in insts:
-            w, h, _bottom = leaf_box[leaf]
+        for (_n, _nodes, leaf, _pins), gap in zip(insts, gaps):
+            w, h, _b, _t = leaf_box[leaf]
             sum_a += w * h
             max_w = max(max_w, w)
-            gaps.append(route_gap(leaf, nodes, pin_names))
-        # A square near the leaf area made each row short and stacked
-        # the row-track gaps. Keep the row wide enough that those gaps
-        # are not repeated, and never cut the widest leaf.
-        # One row when the children fit. A core whose width sum does not
-        # fit wraps near 1000 um so the track channels are not repeated
-        # across a 1800 um row.
-        span = 40.0 + sum(
+        span = 32.0 + sum(
             leaf_box[leaf][0] + gap
             for (_n, _nodes, leaf, _pins), gap in zip(insts, gaps))
-        # 2.6 mm die. A one-row I+Q cell wider than the die cannot be placed.
-        if span <= 2500.0:
+        # Keep the row near a square of the leaf area, and inside the
+        # 2.6 mm die. A short row repeats the track channel.
+        target = max(max_w + 8.0, (sum_a ** 0.5) * 1.6)
+        if span <= 2500.0 and span <= max(target, 900.0):
             row_w_limit = max(max_w + 8.0, span)
         else:
-            row_w_limit = max(1000.0, max_w + 8.0)
-        gap_at = {}
-        spice = [f"* {cell_name} P3.9e", f".subckt {cell_name} " + " ".join(ports)]
+            row_w_limit = max(max_w + 8.0, min(2500.0, max(target, 700.0)))
+
+        # Simulate the rows so each row gap holds that row's Metal4 tracks.
+        sim_rows = []
+        x = 16.0
+        row = []
+        for (name, nodes, leaf, pin_names), gap in zip(insts, gaps):
+            w, h, _b, _t = leaf_box[leaf]
+            if row and x + w > row_w_limit:
+                sim_rows.append(row)
+                row = []
+                x = 16.0
+            row.append((name, nodes, leaf, pin_names, w, h, gap))
+            x = L.q(x + w + gap)
+        if row:
+            sim_rows.append(row)
+
+        pitch = 0.90
+        row_nets = []
+        row_gaps = []
+        for row in sim_rows:
+            nets = []
+            for _name, nodes, _leaf, _pins, _w, _h, _g in row:
+                for net in nodes:
+                    if net not in supply and net not in nets:
+                        nets.append(net)
+            row_nets.append(nets)
+            # Tracks sit above the row. The next row starts above the
+            # last track, both 4 um TopMetal2 supply straps, and 3 um
+            # of clearance. A 6 um reserve put the vss strap inside the
+            # next row and shorted the core.
+            stack = 2.2 + max(len(nets), 1) * pitch + 3.2 + 6.4 + 2.0 + 3.0
+            row_gaps.append(L.q(stack))
+
+        spice = [f"* {cell_name} P3.9f", f".subckt {cell_name} " + " ".join(ports)]
+        placed = []
+        pin_pts = []
+        x = 16.0
+        y = 16.0
+        row_h = 0.0
+        row_i = 0
+        in_row = 0
         for (name, nodes, leaf, pin_names), gap in zip(insts, gaps):
             pins = leaf_pin[leaf]
             w, h, dx, dy = self._put(c, leaf, x, y)
             for net, pin in zip(nodes, pin_names):
                 px, py = pins[pin]
                 pin_pts.append((
-                    net, L.q(px + dx), L.q(py + dy), x, y, w, h))
-            spice.append(
-                f"X{name} " + " ".join(nodes) + f" {leaf}")
+                    net, L.q(px + dx), L.q(py + dy), x, y, w, h, leaf, pin))
+            spice.append(f"X{name} " + " ".join(nodes) + f" {leaf}")
             placed.append((x, y, w, h))
-            gap_at[(x, y)] = gap
             x = L.q(x + w + gap)
             row_h = max(row_h, h)
-            if x > row_w_limit:
-                y0 = y
-                x = 20.0
-                y = L.q(y + row_h + row_gap_for(y0))
+            in_row += 1
+            if in_row == len(sim_rows[row_i]):
+                y = L.q(y + row_h + row_gaps[row_i])
+                x = 16.0
                 row_h = 0.0
-        core_r = max(px + w for px, py, w, h in placed) + 4.0
+                row_i += 1
+                in_row = 0
+
         row_top = {}
         for _x, y0, _w, h in placed:
             row_top[y0] = max(row_top.get(y0, 0.0), y0 + h)
+        # Map each placed row origin to the simulated net list, in order.
+        origins = []
+        for _x, y0, _w, _h in placed:
+            if y0 not in origins:
+                origins.append(y0)
         row_track = {}
-        for y0, top_y in row_top.items():
-            row_nets = []
-            for net, _px, _py, _x0, py0, _w, _h in pin_pts:
-                if py0 == y0 and net not in row_nets:
-                    row_nets.append(net)
-            track0 = L.q(top_y + 12.0)
-            sig = [net for net in row_nets if net not in supply]
-            sup = [net for net in row_nets if net in supply]
-            tracks = {
-                net: L.q(track0 + i * pitch) for i, net in enumerate(sig)
+        for y0, nets in zip(origins, row_nets):
+            track0 = L.q(row_top[y0] + 2.2)
+            row_track[y0] = {
+                net: L.q(track0 + i * pitch) for i, net in enumerate(nets)
             }
-            # Last signal track half-width 0.25, supply half-width 4,
-            # space 0.40. Next supply track is 12 um away.
-            if sig:
-                base = L.q(tracks[sig[-1]] + 0.25 + 0.40 + 4.0)
-            else:
-                base = L.q(track0 + 4.0)
-            for i, net in enumerate(sup):
-                tracks[net] = L.q(base + i * 12.0)
-            row_track[y0] = tracks
-        lane = {}
-        used_x = {}
-        row_cols = {y0: {} for y0 in row_top}
-        pin_pts.sort(key=lambda item: item[0] in supply)
-        for net, px, py, x0, y0, w, h in pin_pts:
-            # Escape outside the leaf, cross on M3, and rise on M2.
-            # An M2 horizontal in the east gap crossed the rising columns.
-            wide = net in supply
-            # An 8 um supply drop reaches 4 um past the pin, so the
-            # north test uses 6 um. A 1.5 um test sent those pins south
-            # and the column crossed the child.
-            # A leaf shorter than 6 um has every pin inside the 6 um
-            # north band. The 8 um supply rise then covers the neighbour
-            # pins. Those pins escape sideways, like a south pin.
-            north = h >= 6.0 and py >= y0 + h - 6.0
-            ty = row_track[y0][net]
-            if wide and north:
-                # A north supply pin rises on M2 at the pin. The east
-                # jog is 0.5 um M3 and crosses the whole leaf: on
-                # rx_tia_core that jog extracted at 414 ohm.
-                # North pins sit 6 um apart. An 8 um rise shorted vdd
-                # to vss on rx_tia_r_1875. The rise stays 2.4 um up to
-                # the track. The row strap above the leaf stays 8 um.
-                self.box_m2(c, px - 1.2, py - 0.3, px + 1.2, ty + 1.2)
-                self.place(c, vs23s, px, ty)
-                row_cols[y0].setdefault(net, []).append(px)
-                continue
-            # Pin escapes stay 0.4 um. Leaf pins are closer than an 8 um pad.
-            hw2 = 0.2
-            hw3 = 0.25
-            gap = 12.0 if wide else 0.9
-            col = L.q(x0 + w + (7.0 if wide else 2.4))
-            col_limit = L.q(x0 + w + gap_at[(x0, y0)] - (6.0 if wide else 0.6))
-            taken = used_x.setdefault((x0, y0), [])
-            while any(abs(col - u) + 1e-6 < gap for u in taken):
-                col = L.q(col + gap)
-            if col > col_limit:
-                raise RuntimeError(
-                    f"{cell_name} {net} column {col:.2f} leaves the gap "
-                    f"at {col_limit:.2f}")
-            taken.append(col)
-            row_cols[y0].setdefault(net, []).append(col)
-            key = (x0, y0)
-            n_lane = lane.get(key, 0)
-            lane[key] = n_lane + 1
-            east = px >= x0 + w - 1.5
-            west = px <= x0 + 1.5
-            if h < 6.0:
-                # CLK and VSS of the DFF share one x. The nearest edge
-                # from CLK is south, and that escape crosses VSS. Skip a
-                # side whose straight escape passes another pin.
-                def blocked(side, px=px, py=py, net=net, x0=x0, y0=y0):
-                    for net2, qx, qy, ax, ay, _aw, _ah in pin_pts:
-                        if ax != x0 or ay != y0 or net2 == net:
-                            continue
-                        if abs(qx - px) < 0.01 and abs(qy - py) < 0.01:
-                            continue
-                        if side == "s" and qy < py - 0.01 and abs(qx - px) < 0.50:
-                            return True
-                        if side == "n" and qy > py + 0.01 and abs(qx - px) < 0.50:
-                            return True
-                        if side == "e" and qx > px + 0.01 and abs(qy - py) < 0.50:
-                            return True
-                        if side == "w" and qx < px - 0.01 and abs(qy - py) < 0.50:
-                            return True
-                    return False
-                sides = [
-                    (py - y0, "s"),
-                    (y0 + h - py, "n"),
-                    (x0 + w - px, "e"),
-                    (px - x0, "w"),
-                ]
-                sides.sort()
-                side = next(name for _d, name in sides if not blocked(name))
-                north = side == "n"
-                east = side == "e"
-                west = side == "w"
-            if north:
-                jog = L.q(y0 + h + 2.0 + 0.85 * n_lane)
-            else:
-                jog = L.q(y0 - 2.0 - 0.85 * n_lane)
-            if east:
-                ex = L.q(x0 + w + 1.2)
-                self.box_m2(c, px - hw2, py - hw2, ex + hw2, py + hw2)
-                self.box_m2(c, ex - hw2, min(py, jog) - hw2, ex + hw2, max(py, jog) + hw2)
-            elif west:
-                ex = L.q(x0 - 1.2)
-                self.box_m2(c, ex - hw2, py - hw2, px + hw2, py + hw2)
-                self.box_m2(c, ex - hw2, min(py, jog) - hw2, ex + hw2, max(py, jog) + hw2)
-            else:
-                ex = px
-                self.box_m2(c, px - hw2, min(py, jog) - hw2, px + hw2, max(py, jog) + hw2)
-            self.place(c, vs23, ex, jog)
-            self.box_m3(c, min(ex, col) - hw3, jog - hw3, max(ex, col) + hw3, jog + hw3)
-            ty = row_track[y0][net]
-            if wide:
-                # Widen the M2 column and the row track. The jog stays
-                # 0.5 um: an 8 um pad there crossed the signal M3 jogs.
-                self.box_m2(c, col - 4.0, min(jog, ty) - 4.0, col + 4.0, max(jog, ty) + 4.0)
-                self.place(c, vs23, col, jog)
-                self.place(c, vs23s, col, ty)
-                self.box_m3(c, col - 4.0, ty - 4.0, col + 4.0, ty + 4.0)
-            else:
-                self.place(c, vs23, col, jog)
-                self.box_m2(c, col - hw2, min(jog, ty) - hw2, col + hw2, max(jog, ty) + hw2)
-                self.place(c, vs23, col, ty)
-                self.box_m3(c, col - hw3, ty - hw3, col + hw3, ty + hw3)
+
+        core_r = max(px + w for px, _py, w, _h in placed)
+        # One Metal4 column per signal net, east of the rows.
+        sig_nets = []
+        for _name, nodes, _leaf, _pins in insts:
+            for net in nodes:
+                if net not in supply and net not in sig_nets:
+                    sig_nets.append(net)
         join_x = {}
-        sig_nets = [net for net in nets if net not in supply]
-        sup_nets = [net for net in nets if net in supply]
-        # Joins sit east of every route column. A join inside the column
-        # field shorted the 8 um supply straps to the signal columns.
-        max_col = core_r
-        for cols in row_cols.values():
-            for xs in cols.values():
-                if xs:
-                    max_col = max(max_col, max(xs))
-        join0 = L.q(max_col + 8.0)
+        join0 = L.q(core_r + 4.0)
         for i, net in enumerate(sig_nets):
-            join_x[net] = L.q(join0 + i * 0.9)
-        if sig_nets:
-            base = L.q(join_x[sig_nets[-1]] + 0.20 + 0.40 + 4.0)
-        else:
-            base = L.q(join0 + 4.0)
-        for i, net in enumerate(sup_nets):
-            join_x[net] = L.q(base + i * 12.0)
-        for y0, tracks in row_track.items():
-            for net, ty in tracks.items():
-                cols = row_cols[y0].get(net, [])
-                if not cols:
-                    continue
-                gx = join_x[net]
-                hw3 = 4.0 if net in supply else 0.25
-                self.box_m3(
-                    c, min(min(cols), gx) - hw3, ty - hw3,
-                    max(max(cols), gx) + hw3, ty + hw3)
-                self.place(c, vs23s if net in supply else vs23, gx, ty)
+            join_x[net] = L.q(join0 + i * 1.2)
+
+        # Supply straps on TopMetal2, one y per row, above the signal tracks.
+        sup_y = {}
+        for y0 in origins:
+            tracks = row_track[y0]
+            top_sig = max(tracks.values()) if tracks else row_top[y0] + 2.2
+            sup_y[y0] = {
+                "vdd": L.q(top_sig + 3.2),
+                "vss": L.q(top_sig + 3.2 + 6.4),
+            }
+
+        hw_m2 = 0.20
+        hw_m4 = 0.20
+        for net, px, py, x0, y0, w, h, leaf, pin in pin_pts:
+            if net in supply:
+                continue
+            ty = row_track[y0][net]
+            north = h >= 6.0 and py >= y0 + h - 6.0
+            if north:
+                # The Metal4 stack pad is 0.29 by 0.20. A 0.40 um rise
+                # that stops on the pad edge left a 0.14 um Metal2 gap.
+                self.box_m2(c, px - 0.25, py - 0.25, px + 0.25, ty + 0.25)
+                self.place(c, vs24, px, ty)
+            else:
+                # Leave the leaf on the nearer side, then rise in the gap.
+                west = px <= x0 + w * 0.5
+                ex = L.q(x0 - 1.2) if west else L.q(x0 + w + 1.2)
+                self.box_m2(c, min(px, ex) - hw_m2, py - hw_m2,
+                            max(px, ex) + hw_m2, py + hw_m2)
+                self.box_m2(c, ex - hw_m2, min(py, ty) - hw_m2,
+                            ex + hw_m2, max(py, ty) + hw_m2)
+                self.place(c, vs24, ex, ty)
+                px = ex
+            gx = join_x[net]
+            # Stop on this net's column. A Metal4 vertical here crossed
+            # every other track and shorted the core.
+            box_m4(min(px, gx) - hw_m4, ty - hw_m4,
+                   max(px, gx) + hw_m4, ty + hw_m4)
+            self.place(c, vs45, gx, ty)
+
         for net, gx in join_x.items():
-            ys = [row_track[y0][net] for y0 in row_track if net in row_track[y0]]
-            hw2 = 4.0 if net in supply else 0.2
+            ys = [row_track[y0][net] for y0 in origins if net in row_track[y0]]
             if len(ys) >= 2:
-                self.box_m2(c, gx - hw2, min(ys) - hw2, gx + hw2, max(ys) + hw2)
+                box_m5(gx - 0.22, min(ys) - 0.22, gx + 0.22, max(ys) + 0.22)
             elif ys:
-                self.box_m2(c, gx - hw2, ys[0] - hw2, gx + hw2, ys[0] + hw2)
-        core_r = max(join_x.values()) + 8.0
-        top_track = max(
-            max(tracks.values()) for tracks in row_track.values())
-        # Port straps sit above the highest track metal, including the
-        # 4 um half-width of a supply track.
-        top = top_track + 12.0 + 1.2 * len(ports) + 16.0
-        fr = self.frame_pins(c, 8.0, 8.0, core_r, top, ring=True)
-        # Signal ports stay 6 um apart. A supply drop is 8 um, and vdd
-        # next to vss needs 12 um so the two drops keep M2 space.
+                box_m5(gx - 0.22, ys[0] - 0.22, gx + 0.22, ys[0] + 0.22)
+
+        # TopMetal2 supply. Each supply pin rises on its own stack.
+        sup_join = {
+            "vdd": L.q(join0 + len(sig_nets) * 1.2 + 6.0),
+            "vss": L.q(join0 + len(sig_nets) * 1.2 + 14.0),
+        }
+        for net, px, py, x0, y0, w, h, leaf, pin in pin_pts:
+            if net not in supply:
+                continue
+            sy = sup_y[y0][net]
+            north = h >= 6.0 and py >= y0 + h - 6.0
+            if north:
+                self.box_m2(c, px - 0.4, py - 0.3, px + 0.4, sy + 0.4)
+                self.place(c, vs2tm2, px, sy)
+                rx = px
+            else:
+                west = px <= x0 + w * 0.5
+                ex = L.q(x0 - 1.4) if west else L.q(x0 + w + 1.4)
+                self.box_m2(c, min(px, ex) - 0.3, py - 0.3,
+                            max(px, ex) + 0.3, py + 0.3)
+                self.box_m2(c, ex - 0.4, min(py, sy) - 0.3,
+                            ex + 0.4, max(py, sy) + 0.3)
+                self.place(c, vs2tm2, ex, sy)
+                rx = ex
+            jx = sup_join[net]
+            # Strap stops on its own join. A TopMetal2 vertical here
+            # crossed the other supply strap and shorted vdd to vss.
+            box_tm2(min(rx, jx) - 2.0, sy - 2.0, max(rx, jx) + 2.0, sy + 2.0)
+            self.place(c, vs5tm2, jx, sy)
+        for net, jx in sup_join.items():
+            ys = [sup_y[y0][net] for y0 in origins]
+            if len(ys) >= 2:
+                box_m5(jx - 1.0, min(ys) - 1.0, jx + 1.0, max(ys) + 1.0)
+            elif ys:
+                box_m5(jx - 1.0, ys[0] - 1.0, jx + 1.0, ys[0] + 1.0)
+
+        top_track = max(row_top.values())
+        for y0 in origins:
+            if row_track[y0]:
+                top_track = max(top_track, max(row_track[y0].values()))
+            top_track = max(top_track, sup_y[y0]["vss"])
+        core_r = max(core_r, max(join_x.values()) if join_x else core_r)
+        core_r = max(core_r, sup_join["vss"]) + 6.0
+        top = top_track + 8.0 + 1.1 * len(ports) + 16.0
+        fr = self.frame_pins(c, 6.0, 6.0, core_r, top, ring=True)
+
         port_x = []
         px = L.q(fr["ox0"] + 8.0)
         for i, port in enumerate(ports):
             if i:
                 prev = ports[i - 1]
-                pitch = 12.0 if (port in supply or prev in supply) else 6.0
-                px = L.q(px + pitch)
+                step = 10.0 if (port in supply or prev in supply) else 6.0
+                px = L.q(px + step)
             port_x.append(px)
         for i, port in enumerate(ports):
-            # North face. The port drops on M2 to a private M3 strap,
-            # then joins the net column east of the rows.
             px = port_x[i]
             self.pin_m2(c, px, fr["pin_n"], port)
             self.faces[port] = (px, fr["pin_n"])
+            if port in supply:
+                # Signal port straps sit just above top_track. A supply
+                # stack at top_track+4 landed on the outp strap and
+                # shorted outp to vdd and vss.
+                sy = L.q(top_track + 4.0 + 1.1 * len(ports) + 4.0
+                         + (0.0 if port == "vdd" else 6.4))
+                self.box_m2(c, px - 0.5, sy - 0.4, px + 0.5, fr["pin_n"] + 0.4)
+                self.place(c, vs2tm2, px, sy)
+                jx = sup_join[port]
+                box_tm2(min(px, jx) - 2.0, sy - 2.0, max(px, jx) + 2.0, sy + 2.0)
+                self.place(c, vs5tm2, jx, sy)
+                ys = [sup_y[y0][port] for y0 in origins]
+                if ys:
+                    box_m5(jx - 1.0, min(min(ys), sy) - 1.0,
+                           jx + 1.0, max(max(ys), sy) + 1.0)
+                continue
             if port not in join_x:
                 continue
-            ys = [row_track[y0][port] for y0 in row_track if port in row_track[y0]]
+            ys = [row_track[y0][port] for y0 in origins if port in row_track[y0]]
             if not ys:
                 continue
-            wide = port in supply
-            # The supply drop is the long path from the pin to the strap.
-            # A 0.5 um drop extracted near 500 ohm. Signal drops stay narrow.
-            hw2 = 4.0 if wide else 0.25
-            n_sig_ports = sum(1 for p in ports if p not in supply)
-            metal_top = top_track + (4.0 if n_sup else 0.25)
-            if wide:
-                strap = L.q(
-                    metal_top + 0.40 + 0.25
-                    + 1.2 * n_sig_ports
-                    + 0.40 + 4.0
-                    + 12.0 * (0 if port == "vdd" else 1))
-            else:
-                sig_i = sum(1 for p in ports[:i] if p not in supply)
-                strap = L.q(metal_top + 0.40 + 0.25 + 1.2 * sig_i)
-            self.box_m2(c, px - hw2, strap - hw2, px + hw2, fr["pin_n"] + hw2)
-            self.place(c, vs23s if wide else vs23, px, strap)
+            strap = L.q(top_track + 2.0 + 1.1 * i)
+            self.box_m2(c, px - 0.25, strap - 0.25, px + 0.25, fr["pin_n"] + 0.25)
+            self.place(c, vs24, px, strap)
             gx = join_x[port]
-            if wide:
-                self.box_m3(
-                    c, min(px, gx) - 4.0, strap - 4.0,
-                    max(px, gx) + 4.0, strap + 4.0)
-                self.place(c, vs23s, gx, strap)
-                self.box_m2(
-                    c, gx - 4.0, min(strap, max(ys)) - 4.0,
-                    gx + 4.0, max(strap, max(ys)) + 4.0)
-            else:
-                self.box_m3(
-                    c, min(px, gx) - 0.25, strap - 0.25,
-                    max(px, gx) + 0.25, strap + 0.25)
-                self.place(c, vs23, gx, strap)
-                self.box_m2(
-                    c, gx - 0.25, min(strap, max(ys)) - 0.25,
-                    gx + 0.25, max(strap, max(ys)) + 0.25)
+            box_m4(min(px, gx) - hw_m4, strap - hw_m4,
+                   max(px, gx) + hw_m4, strap + hw_m4)
+            self.place(c, vs45, gx, strap)
+            box_m5(gx - 0.22, min(min(ys), strap) - 0.22,
+                   gx + 0.22, max(max(ys), strap) + 0.22)
+
         spice.append(".ends")
-        # Append leaf subckts once.
         seen = []
         defined = set()
         for _n, _nodes, leaf, _pins in insts:
@@ -747,8 +695,6 @@ class Parent(L._RouteLeaf):
             spice.append("\n".join(block))
         open(os.path.join(OUT, f"{cell_name}.spice"), "w").write("\n".join(spice) + "\n")
         gds, area = self._write(cell_name, c)
-        # Child pin texts share names across instances. LVS reads the
-        # stripped copy so those labels do not merge the parent nets.
         ly = pya.Layout()
         ly.read(gds)
         for cell in ly.each_cell():

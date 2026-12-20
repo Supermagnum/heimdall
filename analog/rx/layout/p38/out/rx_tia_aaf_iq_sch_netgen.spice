@@ -1,11 +1,11 @@
-* rx_tia_aaf_iq P3.9e
+* rx_tia_aaf_iq P3.9f
 .subckt rx_tia_aaf_iq inpi inni outpi outni inpq innq outpq outnq vdd vss gain0 gain1
 Xtiai inpi inni tpi tni vdd vss gain0 gain1 rx_tia_core
 Xaafi tpi tni outpi outni vss rx_aaf
 Xtiaq inpq innq tpq tnq vdd vss gain0 gain1 rx_tia_core
 Xaafq tpq tnq outpq outnq vss rx_aaf
 .ends
-* rx_tia_core P3.9e
+* rx_tia_core P3.9f
 .subckt rx_tia_core inp inn outp outn vdd vss gain0 gain1
 Xrref vdd nref vss rx_tia_r_1875
 Xmref_n nref nref vss vss rx_tia_n_20_1p0_32
@@ -245,7 +245,7 @@ Xm d g s b sg13_lv_nmos w=200u l=0.13u ng=20 m=1
 .subckt rx_tia_p_200_0p13_20 d g s b
 Xm d g s b sg13_lv_pmos w=200u l=0.13u ng=20 m=1
 .ends
-* rx_aaf P3.9e
+* rx_aaf P3.9f
 .subckt rx_aaf inp inn outp outn vss
 Xrs1p inp outp vss rx_tia_r_24000
 Xrs1n inn outn vss rx_tia_r_24000

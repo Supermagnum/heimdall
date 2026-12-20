@@ -942,6 +942,12 @@ class CoreLeaf(_RouteLeaf):
             c.shapes(self.cont).insert(
                 pya.DBox(x - 0.08, yc - 0.08, x + 0.08, yc + 0.08))
             self.box_m1(c, x - 0.15, yc - 0.16, x + 0.15, yc + 0.16)
+        if xs:
+            # South finger ends are separate poly. The north ends already
+            # share a poly bar. Tie the south ends so the gate mesh is not
+            # the finger poly run.
+            c.shapes(self.ly.layer(5, 0)).insert(pya.DBox(
+                min(xs) - 0.15, yc - 0.20, max(xs) + 0.15, yc + 0.12))
         if not hasattr(self, "_gate_source_combs"):
             self._gate_source_combs = []
         self._gate_source_combs.append((c, xs, yc, hook_x, hook_y))
@@ -1055,6 +1061,63 @@ class CoreLeaf(_RouteLeaf):
             print(f"gate source tie y {yc:.2f} fingers {len(tied)}/{len(xs)}",
                   flush=True)
 
+    def _cut_m4(self, c, x0, y0, x1, y1):
+        """Open a window in Metal4 drawn on this cell."""
+        region = pya.Region()
+        doomed = []
+        for s in c.shapes(self.m4).each():
+            if s.is_box() or s.is_polygon() or s.is_path():
+                region.insert(s.polygon)
+                doomed.append(s)
+        for s in doomed:
+            c.shapes(self.m4).erase(s)
+        region -= pya.Region(pya.DBox(x0, y0, x1, y1).to_itype(self.ly.dbu))
+        region.merge()
+        for poly in region.each():
+            c.shapes(self.m4).insert(poly)
+
+    def _strap_cascode_m5(self, c, y_lo, y_hi):
+        """Join the cascode buses on Metal5, inside the finger field.
+
+        The west Metal2 and Metal3 bridges sit outside the resistance
+        mesh. The mesh keeps only the 0.5 um column, 21 ohm. The vcas
+        Metal4 plate covers this field, so the strap rises to Metal5
+        through windows in that plate.
+        """
+        vs25 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal5",
+            "vn_columns": 2, "vn_rows": 2,
+        })
+        # The 2 by 2 stack pad ends 0.16 um from the Metal2 column at
+        # x 75.0, and the lower pad ends 0.175 um from the gate Metal3 tie.
+        # One Via2 cut is 9 ohm. Stacks sit in the gaps beside the cascode
+        # columns at x 75.25 and x 77.25. The Metal2 bar overlaps those
+        # columns and the hook, so the hook does not climb one Via2.
+        # The column at x 77.25 is the source rise. A bar past x 76.74
+        # leaves under 0.21 um to that column and shorted cas to src.
+        xs = (72.20, 73.30, 76.30)
+        y_lo = y_lo - 0.10
+        for x in xs:
+            for y in (y_lo, y_hi):
+                self._cut_m4(c, x - 1.15, y - 1.15, x + 1.15, y + 1.15)
+                self.place(c, vs25, x, y)
+        self.box_m5(c, xs[0] - 0.80, y_lo - 0.80, xs[-1] + 0.80, y_hi + 0.80)
+        self.box_m2(c, xs[0] - 0.40, y_lo - 0.30, 76.74, y_lo + 0.31)
+        self.box_m2(c, xs[0] - 0.40, y_hi - 0.30, 76.74, y_hi + 0.30)
+        # Each strap climbed through one Via1 and one Via2, 9 ohm each.
+        # A Via1 row lands the Metal1 strap on the Metal2 bar. Skip the
+        # hook cut at x 75.25; a cut 0.11 um beside it fails V1.a.
+        via1 = self.ly.layer(19, 0)
+        for yv in (46.55, 54.18):
+            x = 72.00
+            while x <= 76.40 + 1e-6:
+                if abs(x - 75.25) >= 0.36:
+                    c.shapes(via1).insert(
+                        pya.DBox(x - 0.095, yv - 0.095, x + 0.095, yv + 0.095))
+                x = q(x + 0.42)
+        print(f"cascode M5 strap y {y_lo:.2f}..{y_hi:.2f} stacks {len(xs)}",
+              flush=True)
+
     def _finish_gate_combs(self):
         """Tie each gate comb on M2, jogging on M3 around foreign M2 columns."""
         vs23 = self.pcell("via_stack", {
@@ -1062,7 +1125,7 @@ class CoreLeaf(_RouteLeaf):
             "vn_columns": 1, "vn_rows": 1,
         })
         for c, yc, x_lo, x_hi in getattr(self, "_gate_combs", []):
-            yb0, yb1 = q(yc - 0.28), q(yc + 0.28)
+            yb0, yb1 = q(yc - 0.40), q(yc + 0.40)
             cuts = []
             for s in c.shapes(self.m2).each():
                 if not (s.is_box() or s.is_polygon()):
@@ -1283,6 +1346,13 @@ class CoreLeaf(_RouteLeaf):
         self.box_m3(
             c, cas_x - 1.20, y_lo - 0.55,
             cas_x + 1.20, h_mc["sy"] + 0.55)
+        # Magic joins this M3 bypass to the cascode net. The resistance
+        # extract drops it, and the mesh that remains is 24.9 ohm from the
+        # input drain to the cascode source. A Metal2 bridge on the same
+        # straps stays in that extract. The gate stack starts at x 67.25.
+        self.box_m2(
+            c, cas_x - 0.90, y_lo - 0.30,
+            cas_x + 1.40, h_mc["sy"] + 0.32)
 
         bb_rl, t_rl = self.place(c, rload, 85.0, bb_mc.top + 18.0)
         w_cg, l_cg = mim_wl(20.0)
@@ -1631,7 +1701,7 @@ class CoreLeaf(_RouteLeaf):
         y_gate_tm1 = q(max(gvy, 172.0))
         self._strap_tm1(c, [
             (gvx, gvy), (gvx, y_gate_tm1), (gx_ms, y_gate_tm1), (gx_ms, gy_ms),
-        ], 4.0)
+        ], 6.0)
         # Magic named the gate node on poly and skipped resistance extract.
         # A TM1 label on the gate strap makes the net a metal node [P3.8n].
         c.shapes(self.tm1txt).insert(pya.DText("gate", pya.DTrans(gx_ms, gvy)))
@@ -1716,6 +1786,8 @@ class CoreLeaf(_RouteLeaf):
                  p_cv["PLUS"][0], p_cv["PLUS"][1], 10.0),
             ],
             "vcas", 12.0)
+        # Upper cascode bus centre. The lower bus centre is y_lo.
+        self._strap_cascode_m5(c, y_lo, q(h_mc["sy"]))
 
         # Wide M2/M3 so the path Magic already meshes is a few ohms even
         # before the upper straps are counted [P3.8m]. Riser west side is
@@ -2071,6 +2143,11 @@ class JoinLeaf(_RouteLeaf):
             (x_gap_l, y_g_hi), (x_gap_r, y_g_hi), (x_gap_r, y_g_tm),
             (p_g_b[0], y_g_tm), (p_g_b[0], p_g_b[1]),
         ], 6.0)
+        # The bias stack ends at x 4.00 and the core stack starts at x 7.00.
+        # Without this bridge the gate drops to Metal2 and climbs again.
+        # One TopVia1 cut is 2.2 ohm.
+        self._init_route()
+        c.shapes(self.tm1).insert(pya.DBox(3.60, 121.20, 7.40, 123.30))
 
         gds, area = self._write("rx_lna", c, area_note="joined")
         open(os.path.join(OUT, "rx_lna.spice"), "w").write(self._spice_join())

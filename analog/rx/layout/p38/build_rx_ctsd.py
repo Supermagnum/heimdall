@@ -65,15 +65,42 @@ def build_dff() -> None:
     if set(pins) != set(DFF_PINS):
         raise RuntimeError(f"DFF pins {sorted(pins)}")
     via1 = leaf.ly.layer(19, 0)
-    for name, (x, y) in pins.items():
+    # The stdcell has no Metal2. CLK and VSS share an x, and RESET_B and
+    # VDD share an x, so a rise at the pin shorts the pair. Each pin jogs
+    # on Metal2 to its own column, then rises to a north pin. The parent
+    # treats a leaf under 6 um as having no north face, and one side
+    # column then shorted clk, vdd and vss.
+    # RESET_B is tied to vdd in the comparator. Both pins rise to a
+    # TopMetal1 pad 1.90 um wide. TM1.b needs 1.64 um, so the columns
+    # need 3.54 um. VDD moves left and RESET_B moves to 5.10. A column
+    # on the CLK or Q_N pad left 0.19 um of Metal2 and shorted out to outb.
+    escape = {
+        "D": 0.40,
+        "VDD": 1.40,
+        "RESET_B": 5.10,
+        "CLK": 7.60,
+        "VSS": 9.40,
+        "Q_N": 11.56,
+        "Q": 13.34,
+    }
+    # Each north pin stays on its escape column. A channel jog crossed the
+    # next column and shorted Q to Q_N.
+    north_y = 11.20
+    for name in DFF_PINS:
+        x, y = pins[name]
         # The shared Via1 helper draws a 0.68 um M1 pad. That pad is
         # inside the 0.18 um M1 space of the stdcell metal. Draw the cut
         # and a 0.05 um enclosure instead.
         c.shapes(via1).insert(pya.DBox(x - 0.095, y - 0.095, x + 0.095, y + 0.095))
         leaf.box_m1(c, x - 0.15, y - 0.15, x + 0.15, y + 0.15)
         leaf.box_m2(c, x - 0.28, y - 0.28, x + 0.28, y + 0.28)
-        leaf.pin_m2(c, x, y, name)
-        leaf.faces[name] = (x, y)
+        ex = escape[name]
+        # The pin pad is 0.28 um. A 0.22 um jog left a 0.185 um notch
+        # beside the VDD column.
+        leaf.box_m2(c, min(x, ex) - 0.30, y - 0.30, max(x, ex) + 0.30, y + 0.30)
+        leaf.box_m2(c, ex - 0.22, min(y, north_y) - 0.22, ex + 0.22, north_y + 0.22)
+        leaf.pin_m2(c, ex, north_y, name)
+        leaf.faces[name] = (ex, north_y)
     # Keep the placed cell name equal to the schematic cell.
     raw.name = DFF + "_core"
     c.name = DFF

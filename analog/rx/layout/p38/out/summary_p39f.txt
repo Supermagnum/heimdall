@@ -1,0 +1,211 @@
+# P3.9f — baseband / CT Sigma-Delta compaction and LNA device OP (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-20 — Area targets on drawn content; LNA device OP (P3.9e)" is not a heading in decisions.md.
+The 2026-12-19 headings are also absent. This run did not add them.
+
+## Part A — drawn content and compaction
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS]. Fill is content divided by the cell bounding box.
+
+### Leaf and parent content [GDS]
+
+| Cell | Box um | Bbox mm2 | Activ um2 | SalBlock um2 | MIM um2 | Content mm2 | Fill |
+|---|---|---:|---:|---:|---:|---:|---:|
+| rx_tia_aaf | 1063.37x754.62 | 0.802445 | 26286.6 | 413.9 | 55850.8 | 0.082551 | 0.103 |
+| rx_tia_aaf_iq | 1070.57x1466.30 | 1.569775 | 50384.1 | 827.8 | 111701.6 | 0.162913 | 0.104 |
+| rx_tia_c_0p2 | 39.41x37.16 | 0.001464 | 291.2 | 0.0 | 133.4 | 0.000425 | 0.290 |
+| rx_tia_c_12 | 117.30x115.05 | 0.013495 | 1225.9 | 0.0 | 7999.5 | 0.009225 | 0.684 |
+| rx_tia_c_14p47 | 126.08x123.83 | 0.015612 | 1331.3 | 0.0 | 9647.2 | 0.010978 | 0.703 |
+| rx_tia_c_16 | 131.14x128.89 | 0.016903 | 1392.0 | 0.0 | 10666.8 | 0.012059 | 0.713 |
+| rx_tia_c_198p9 | 392.00x389.75 | 0.152782 | 4522.3 | 0.0 | 132597.9 | 0.137120 | 0.897 |
+| rx_tia_c_19p89 | 143.01x140.76 | 0.020130 | 1534.4 | 0.0 | 13259.5 | 0.014794 | 0.735 |
+| rx_tia_c_2 | 64.37x62.12 | 0.003999 | 590.8 | 0.0 | 1333.0 | 0.001924 | 0.481 |
+| rx_tia_c_49p74 | 209.96x207.71 | 0.043611 | 2337.8 | 0.0 | 33160.4 | 0.035498 | 0.814 |
+| rx_tia_c_523p5 | 618.62x616.37 | 0.381299 | 7241.8 | 0.0 | 348997.4 | 0.356239 | 0.934 |
+| rx_tia_c_99p47 | 285.37x283.12 | 0.080794 | 3242.8 | 0.0 | 66311.4 | 0.069554 | 0.861 |
+| rx_tia_core | 784.63x683.27 | 0.536117 | 20288.7 | 397.3 | 45184.0 | 0.065870 | 0.123 |
+| rx_tia_n_120_0p13_12 | 29.02x27.01 | 0.000784 | 158.4 | 0.0 | 0.0 | 0.000158 | 0.202 |
+| rx_tia_n_12_0p13_4 | 24.94x20.01 | 0.000499 | 79.0 | 0.0 | 0.0 | 0.000079 | 0.158 |
+| rx_tia_n_1_0p13_1 | 23.41x18.01 | 0.000422 | 65.8 | 0.0 | 0.0 | 0.000066 | 0.156 |
+| rx_tia_n_200_0p13_20 | 33.10x27.01 | 0.000894 | 207.3 | 0.0 | 0.0 | 0.000207 | 0.232 |
+| rx_tia_n_20_0p5_2 | 24.66x27.01 | 0.000666 | 106.0 | 0.0 | 0.0 | 0.000106 | 0.159 |
+| rx_tia_n_20_0p5_32 | 51.06x17.64 | 0.000900 | 137.3 | 0.0 | 0.0 | 0.000137 | 0.152 |
+| rx_tia_n_20_1p0_32 | 67.06x17.64 | 0.001183 | 179.3 | 0.0 | 0.0 | 0.000179 | 0.152 |
+| rx_tia_n_20_1p0_8 | 33.94x19.51 | 0.000662 | 117.4 | 0.0 | 0.0 | 0.000117 | 0.177 |
+| rx_tia_n_20_2p0_16 | 60.98x18.26 | 0.001113 | 188.6 | 0.0 | 0.0 | 0.000189 | 0.169 |
+| rx_tia_n_2_0p13_1 | 23.41x19.01 | 0.000445 | 68.6 | 0.0 | 0.0 | 0.000069 | 0.154 |
+| rx_tia_n_2_0p5_1 | 23.78x19.01 | 0.000452 | 70.0 | 0.0 | 0.0 | 0.000070 | 0.155 |
+| rx_tia_n_4_0p5_1 | 23.78x21.01 | 0.000500 | 76.4 | 0.0 | 0.0 | 0.000076 | 0.153 |
+| rx_tia_n_4_1p0_1 | 24.28x21.01 | 0.000510 | 79.4 | 0.0 | 0.0 | 0.000079 | 0.156 |
+| rx_tia_n_60_1p0_16 | 44.98x20.76 | 0.000934 | 197.5 | 0.0 | 0.0 | 0.000198 | 0.212 |
+| rx_tia_n_8_1p0_2 | 25.66x21.01 | 0.000539 | 87.7 | 0.0 | 0.0 | 0.000088 | 0.163 |
+| rx_tia_p_120_0p13_12 | 35.03x28.75 | 0.001007 | 172.6 | 0.0 | 0.0 | 0.000173 | 0.171 |
+| rx_tia_p_12_0p13_4 | 30.95x21.75 | 0.000673 | 93.2 | 0.0 | 0.0 | 0.000093 | 0.138 |
+| rx_tia_p_200_0p13_20 | 39.11x28.75 | 0.001124 | 221.5 | 0.0 | 0.0 | 0.000221 | 0.197 |
+| rx_tia_p_2_0p13_1 | 29.42x20.75 | 0.000610 | 82.8 | 0.0 | 0.0 | 0.000083 | 0.136 |
+| rx_tia_p_2_1p0_1 | 30.29x20.75 | 0.000628 | 86.2 | 0.0 | 0.0 | 0.000086 | 0.137 |
+| rx_tia_p_40_0p5_2 | 32.43x28.75 | 0.000932 | 141.4 | 0.0 | 0.0 | 0.000141 | 0.152 |
+| rx_tia_p_40_0p5_32 | 57.07x20.00 | 0.001141 | 170.5 | 0.0 | 0.0 | 0.000170 | 0.149 |
+| rx_tia_p_40_1p0_32 | 73.07x20.00 | 0.001461 | 222.5 | 0.0 | 0.0 | 0.000222 | 0.152 |
+| rx_tia_p_40_1p0_4 | 34.43x28.75 | 0.000990 | 165.4 | 0.0 | 0.0 | 0.000165 | 0.167 |
+| rx_tia_p_4_0p13_1 | 29.42x22.75 | 0.000669 | 88.4 | 0.0 | 0.0 | 0.000088 | 0.132 |
+| rx_tia_p_4_0p13_2 | 29.93x20.75 | 0.000621 | 84.8 | 0.0 | 0.0 | 0.000085 | 0.137 |
+| rx_tia_p_4_0p5_1 | 29.79x22.75 | 0.000678 | 90.6 | 0.0 | 0.0 | 0.000091 | 0.134 |
+| rx_tia_p_4_0p5_2 | 30.67x20.75 | 0.000636 | 87.8 | 0.0 | 0.0 | 0.000088 | 0.138 |
+| rx_tia_p_8_1p0_2 | 31.67x22.75 | 0.000721 | 101.9 | 0.0 | 0.0 | 0.000102 | 0.141 |
+| rx_tia_r_1000 | 21.50x23.46 | 0.000504 | 76.6 | 18.5 | 0.0 | 0.000095 | 0.188 |
+| rx_tia_r_10000 | 20.28x21.77 | 0.000441 | 70.8 | 7.1 | 0.0 | 0.000078 | 0.176 |
+| rx_tia_r_12000 | 20.15x21.77 | 0.000439 | 70.5 | 6.3 | 0.0 | 0.000077 | 0.175 |
+| rx_tia_r_12800 | 20.11x21.77 | 0.000438 | 70.5 | 6.1 | 0.0 | 0.000077 | 0.175 |
+| rx_tia_r_1875 | 21.50x30.19 | 0.000649 | 90.1 | 34.6 | 0.0 | 0.000125 | 0.192 |
+| rx_tia_r_2000 | 14.75x31.21 | 0.000460 | 74.0 | 36.9 | 0.0 | 0.000111 | 0.241 |
+| rx_tia_r_20000 | 20.00x23.46 | 0.000469 | 73.6 | 6.9 | 0.0 | 0.000080 | 0.172 |
+| rx_tia_r_24000 | 20.00x25.00 | 0.000500 | 76.7 | 8.3 | 0.0 | 0.000085 | 0.170 |
+| rx_tia_r_2500 | 21.50x35.00 | 0.000752 | 99.7 | 46.2 | 0.0 | 0.000146 | 0.194 |
+| rx_tia_r_30000 | 20.00x27.31 | 0.000546 | 81.3 | 10.4 | 0.0 | 0.000092 | 0.168 |
+| rx_tia_r_34000 | 20.00x28.85 | 0.000577 | 84.4 | 11.8 | 0.0 | 0.000096 | 0.167 |
+| rx_tia_r_380 | 16.86x21.82 | 0.000368 | 59.5 | 27.0 | 0.0 | 0.000087 | 0.235 |
+| rx_tia_r_4000 | 14.75x46.59 | 0.000687 | 104.8 | 73.8 | 0.0 | 0.000179 | 0.260 |
+| rx_tia_r_40000 | 20.00x31.16 | 0.000623 | 89.0 | 13.8 | 0.0 | 0.000103 | 0.165 |
+| rx_tia_r_4800 | 21.50x52.69 | 0.001133 | 135.1 | 88.6 | 0.0 | 0.000224 | 0.197 |
+| rx_tia_r_48000 | 20.00x34.23 | 0.000685 | 95.2 | 16.6 | 0.0 | 0.000112 | 0.163 |
+| rx_tia_r_500 | 22.62x21.77 | 0.000492 | 75.5 | 21.1 | 0.0 | 0.000097 | 0.196 |
+| rx_tia_r_5000 | 21.06x21.77 | 0.000458 | 72.4 | 11.8 | 0.0 | 0.000084 | 0.183 |
+| rx_tia_r_60000 | 20.00x38.85 | 0.000777 | 104.4 | 20.8 | 0.0 | 0.000125 | 0.161 |
+| rx_tia_r_631 | 21.97x21.77 | 0.000478 | 74.2 | 17.2 | 0.0 | 0.000091 | 0.191 |
+| rx_tia_r_8000 | 20.48x21.77 | 0.000446 | 71.2 | 8.2 | 0.0 | 0.000079 | 0.178 |
+| rx_tia_r_85330 | 20.00x48.59 | 0.000972 | 123.9 | 29.5 | 0.0 | 0.000153 | 0.158 |
+| rx_ctsd | 1072.64x787.80 | 0.845028 | 29153.7 | 539.9 | 58283.2 | 0.087977 | 0.104 |
+| rx_ctsd_cmp | 412.74x104.11 | 0.042968 | 1918.4 | 13.8 | 0.0 | 0.001932 | 0.045 |
+| rx_ctsd_ota | 828.85x113.51 | 0.094082 | 4623.1 | 61.5 | 133.4 | 0.004818 | 0.051 |
+| rx_aaf | 224.04x193.34 | 0.043316 | 2371.1 | 16.6 | 10666.8 | 0.013054 | 0.301 |
+
+rx_tia_c_198p9 and rx_tia_c_523p5 are leftover cells from an older capacitor plan. They are not placed in the compacted parents.
+
+Core content is 0.065870 mm2. The MIM plates alone are 0.045184 mm2. The 0.02 mm2 core target is below the drawn MIM area.
+I+Q content is 0.162913 mm2. The MIM plates alone are 0.111702 mm2. The 0.15 mm2 I+Q target is below that drawn content plus the Activ and SalBlock.
+One CT Sigma-Delta channel content is 0.087977 mm2, under the 0.10 mm2 target. The bounding box is 0.8450 mm2.
+
+### Parent areas [GDS / TOOL]
+
+| Cell | Box um | Area mm2 | DRC | KLayout | netgen |
+|---|---|---:|---|---|---|
+| rx_tia_core | 784.63 x 683.27 | 0.5361 | PASS | Match | unique PASS |
+| rx_aaf | 224.04 x 193.34 | 0.0433 | PASS | Match | unique PASS |
+| rx_tia_aaf | 1063.37 x 754.62 | 0.8024 | PASS | Match | unique PASS |
+| rx_tia_aaf_iq | 1070.57 x 1466.30 | 1.5698 | PASS | Match | unique PASS |
+| rx_ctsd_ota | 828.85 x 113.51 | 0.0941 | PASS | Match | unique PASS |
+| rx_ctsd_cmp | 412.74 x 104.11 | 0.0430 | PASS | Match | unique PASS |
+| rx_ctsd | 1072.64 x 787.80 | 0.8450 | PASS | Match | unique PASS |
+
+DRC is the non-density result. Density is waived at the leaf. KLayout is the lvsdb arbiter.
+
+Core row origins are y 16.0, 72.9, 216.4, 309.8, 362.8, 533.9 and 603.7 um. Row gaps are 26.7, 28.5, 31.2, 30.3, 30.3 and 34.8 um [GDS]. P3.9e row gaps were 56 to 61 um.
+Supply pins rise on TopMetal2 [GDS]. Small leaves were not merged. Resistor leaves stay about 20 um on a side. The capacitor array pitch was not closed beyond the parent gap change.
+
+### Post-layout TIA / RC, one channel rx_tia_aaf [SCH / PEX-RC]
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 9934.6 | 8887.0 | 637.0 | 379.1 | 1.900e-15 | 7.58 |
+| PEX-RC | tt/27 | 1.237 | 11213.5 | 9669.9 | 549.6 | 324.3 | 1.925e-15 | 11.25 |
+| SCH | ss/85 | 1.106 | 9899.0 | 8853.5 | 638.3 | 382.9 | 2.278e-15 | 7.45 |
+| PEX-RC | ss/85 | 0.846 | 9782.9 | 8704.3 | 615.4 | 371.1 | 2.270e-15 | 2.52 |
+
+Detail: `analog/rx/sch/out/summary_p38n_tia_pex.txt`.
+
+### CT Sigma-Delta SNDR over 200 kHz [SCH / PEX-RC]
+
+N=8192, tt/27, Vdiff 0.40 V, tone 8789.1 Hz. SNDR integrates to 200 kHz. nfft 4096, 23 bins in the band.
+
+| Src | SNDR dB | duty | toggles | Id mA | Tag |
+|---|---:|---:|---:|---:|---|
+| SCH tt/27 | 70.9 | 0.500 | 3428 | 1.775 | SCH |
+| PEX-RC tt/27 | — | — | — | — | PEX-RC |
+
+The PEX transient was still running when this summary was written. No PEX SNDR was taken from the partial record. Detail: `analog/rx/sch/out/summary_p39f_ctsd_sndr.txt`.
+
+## Die re-total
+
+| Block | Area mm2 | Tag |
+|---|---:|---|
+| rx_lna | 0.3415 | GDS |
+| rx_mixer_vhf | 0.2295 | GDS |
+| rx_mixer_uhf | 0.1110 | GDS |
+| rx_tia_aaf_iq | 1.5698 | GDS |
+| rx_ctsd, two channels | 1.6900 | GDS+HAND |
+| RX sum | 3.9418 | GDS+HAND |
+
+The second CT Sigma-Delta channel is a copy of the signed cell. It was not laid as its own GDS.
+Other blocks stay 4.52317 mm2. Block sum 8.46497 mm2. Routing 15% is 1.2697 mm2. Die total 9.7347 mm2. Margin against 6.76 mm2 is -44.0% [HAND]. One channel gives RX 3.0968 mm2 and die margin -29.6% [HAND].
+
+## Part B — LNA operating point and straps
+
+Window bias vcas 0.95. PSP vdss is the saturation voltage. PEX fingers are summed [SCH / PEX-RC].
+
+| Src | Corner | Dev | gm S | gds S | ids mA | Vds V | vdss V | triode |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| SCH | tt/27 | ms | 0.027176 | 0.003683 | 3.156 | 0.2229 | 0.2196 | 0/1 |
+| SCH | tt/27 | mc | 0.019329 | 0.021373 | 3.156 | 0.0936 | 0.2502 | 1/1 |
+| PEX-RC | tt/27 | ms | 0.026846 | 0.005381 | 3.286 | 0.1871 | 0.2254 | 20/20 |
+| PEX-RC | tt/27 | mc | 0.017816 | 0.028860 | 3.286 | 0.0807 | 0.2638 | 20/20 |
+| SCH | ss/85 | ms | 0.022919 | 0.005219 | 2.927 | 0.1809 | 0.2275 | 1/1 |
+| SCH | ss/85 | mc | 0.015287 | 0.026229 | 2.927 | 0.0796 | 0.2630 | 1/1 |
+| PEX-RC | ss/85 | ms | 0.021962 | 0.007691 | 2.988 | 0.1523 | 0.2328 | 20/20 |
+| PEX-RC | ss/85 | mc | 0.014384 | 0.031055 | 2.988 | 0.0726 | 0.2717 | 20/20 |
+
+The schematic cascode is already in triode at vcas 0.95. On the P3.9e extract every input finger was also in triode, mean Vds 0.156 V. The extracted cascode mesh was 21.10 ohm. That drop is what lowered the gate-to-cascode gain. Source mesh resistance is 0.299 ohm and is not the DC cause.
+
+Cascode-node interconnect capacitance on the signed extract is 6281 aF, 6.281 fF. Source-mesh interconnect capacitance is 154066 aF [PEX-RC]. Device capacitances stay in the models.
+
+The cascode straps climbed through one Via1 and one Via2, 9 ohm each [DS extract contact 9000 mohm]. A Metal2 bar, a Via1 row, and three Metal2-to-Metal5 stacks bring the shorted cascode mesh to 4.116 ohm [PEX-RC]. Input Vds rises from 0.156 V to 0.187 V and the fingers stay in triode.
+
+South gate poly ends are tied. The gate TM1 bridge between the bias stack and the core stack, and a 6 um gate pin strap, bring the gate mesh from 16.11 ohm to 12.64 ohm [PEX-RC]. A few ohms is not reached. Widening the other gate TM1 straps to 6 um failed TM1.b.
+
+Join 0.3415 mm2. Core and join DRC non-density PASS, KLayout lvsdb Match, netgen unique PASS. Cont to TM2 flood ISOLATED [TOOL].
+
+### Windows after board-match re-tune [PEX-RC]
+
+Match: VHF L1 68 nH, C1 15 pF, L2 330 nH, C2 0.30 pF, worst S11 -6.25 dB. UHF L1 4.7 nH, C1 0.30 pF, L2 27 nH, C2 omitted, worst S11 -13.73 dB. Q 35 / 40 [HAND].
+
+Schematic window centre, from the P3.9b recheck [SCH]: tt/27 Av 14.27 / 7.40, NF 1.52 / 2.18; ss/85 Av 12.01 / 5.86, NF 1.74 / 2.63.
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 3.491 | 11.25 | -6.13 | 2.73 | -11.9 |
+| tt/27 | UHF | 3.491 | 3.48 | -13.41 | 4.52 | -5.5 |
+| ss/85 | VHF | 3.193 | 8.31 | -5.39 | 3.29 | -8.3 |
+| ss/85 | UHF | 3.193 | 1.43 | -10.84 | 5.51 | -5.2 |
+
+IIP3 passes >= -20 dBm. Gain is 3.02 to 4.43 dB below the schematic window. The 1 dB gate misses at every listed corner. Detail: `analog/rx/sch/out/summary_p39f_lna_pex.txt`.
+
+## Failures
+
+- TIA core 0.5361 mm2 and I+Q 1.5698 mm2 miss the drawn-content targets. The MIM plates already exceed the core target.
+- One CT Sigma-Delta channel is 0.8450 mm2 against 0.10 mm2. Drawn content is 0.0880 mm2.
+- Laid RX with both channels does not fit the 6.76 mm2 die. Margin -44.0%.
+- TIA post-layout current is 1.237 mA at tt/27 against schematic 1.795 mA. tt/27 overshoot is 11.25%.
+- PEX CT Sigma-Delta SNDR over 200 kHz was not finished.
+- Gate mesh is 12.64 ohm.
+- Post-layout LNA gain is not within 1 dB of the schematic.
+- VHF S11 stays above -10 dB. NF stays above the schematic window.
+
+## Decisions needed
+
+- The drawn MIM area already exceeds the TIA core target. The I+Q target is below the drawn content. RX assembly needs an area decision.
+- Post-layout LNA gain is 11.25 dB VHF and 3.48 dB UHF at tt/27. The 1 dB schematic gate is still open.
+
+## Found, not done
+
+- Small leaves were not merged.
+- Resistor leaf frames were not shrunk.
+- The second CT Sigma-Delta channel was not laid as its own cell.
+- TIA I+Q PEX was not run. Post-layout TIA is one channel.
+- Chip NF was not re-simulated.
+- The PEX CT Sigma-Delta transient was left running.
+- decisions.md has no 2026-12-19 or 2026-12-20 heading. This run did not add one.
+
+## Next run
+
+RX assembly, after the laid baseband area is decided. LNA gain is still outside 1 dB of the schematic.

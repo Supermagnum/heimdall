@@ -1,0 +1,13 @@
+# P3.9f CT Sigma-Delta SNDR over 200 kHz
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+One channel. N=8192. tt/27. VDD 1.20. Vdiff 0.40 V.
+SNDR band 200 kHz. Tone is the P3.8b in-band tone.
+
+tone 8789.1 Hz, band 200000 Hz, N=8192
+
+| Src | SNDR dB | duty | toggles | Id mA | nfft | k_bw | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+vacask p39f_ctsd_sch f=8789.1 Hz
+| SCH tt/27 | 70.9 | 0.500 | 3428 | 1.775 | 4096 | 23 | SCH |
+vacask p39f_ctsd_pex f=8789.1 Hz
