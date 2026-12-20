@@ -29,20 +29,6 @@ Circuit 1: sg13_lv_pmos                    |Circuit 2: sg13_lv_pmos
 Cell pin lists are equivalent.
 Device classes sg13_lv_pmos and sg13_lv_pmos are equivalent.
 
-Circuit 1 cell rppd and Circuit 2 cell rppd are black boxes.
-Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
-Warning: Equate pins:  cell rppd is a placeholder, treated as a black box.
-
-Subcircuit pins:
-Circuit 1: rppd                            |Circuit 2: rppd                            
--------------------------------------------|-------------------------------------------
-1                                          |1                                          
-2                                          |2                                          
-3                                          |3                                          
----------------------------------------------------------------------------------------
-Cell pin lists are equivalent.
-Device classes rppd and rppd are equivalent.
-
 Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
 Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
 Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
@@ -58,36 +44,36 @@ Cell pin lists are equivalent.
 Device classes cap_rfcmim and cap_rfcmim are equivalent.
 Flattening unmatched subcell inductor3 in circuit rx_lna_core (1)(1 instance)
 
+Class rx_lna_core (1):  Merged 1 parallel devices.
 Subcircuit summary:
 Circuit 1: rx_lna_core                     |Circuit 2: rx_lna_core                     
 -------------------------------------------|-------------------------------------------
-sg13_lv_nmos (2)                           |sg13_lv_nmos (2)                           
-sg13_lv_pmos (2)                           |sg13_lv_pmos (2)                           
-rppd (1)                                   |rppd (1)                                   
+sg13_lv_nmos (4)                           |sg13_lv_nmos (4)                           
+sg13_lv_pmos (2)                           |sg13_lv_pmos (3->2)                        
 cap_rfcmim (5)                             |cap_rfcmim (5)                             
-Number of devices: 10                      |Number of devices: 10                      
-Number of nets: 10                         |Number of nets: 10                         
+Number of devices: 11                      |Number of devices: 11                      
+Number of nets: 11                         |Number of nets: 11                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely with property errors.
-cap_rfcmim:$90 vs. cap_rfcmim:cg:
+cap_rfcmim:$189 vs. cap_rfcmim:cg:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$90 vs. cap_rfcmim:cg:
+cap_rfcmim:$189 vs. cap_rfcmim:cg:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$94 vs. cap_rfcmim:cex:
+cap_rfcmim:$193 vs. cap_rfcmim:cex:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$94 vs. cap_rfcmim:cex:
+cap_rfcmim:$193 vs. cap_rfcmim:cex:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$93 vs. cap_rfcmim:cout:
+cap_rfcmim:$192 vs. cap_rfcmim:cout:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$93 vs. cap_rfcmim:cout:
+cap_rfcmim:$192 vs. cap_rfcmim:cout:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$91 vs. cap_rfcmim:vcas:
+cap_rfcmim:$190 vs. cap_rfcmim:vcas:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$91 vs. cap_rfcmim:vcas:
+cap_rfcmim:$190 vs. cap_rfcmim:vcas:
 Property A in circuit1 has no matching property in circuit2
-cap_rfcmim:$92 vs. cap_rfcmim:vrep:
+cap_rfcmim:$191 vs. cap_rfcmim:vrep:
 Property P in circuit1 has no matching property in circuit2
-cap_rfcmim:$92 vs. cap_rfcmim:vrep:
+cap_rfcmim:$191 vs. cap_rfcmim:vrep:
 Property A in circuit1 has no matching property in circuit2
 
 Subcircuit pins:
@@ -95,10 +81,10 @@ Circuit 1: rx_lna_core                     |Circuit 2: rx_lna_core
 -------------------------------------------|-------------------------------------------
 rf_in                                      |rf_in                                      
 att_in                                     |att_in                                     
-vr_ana2                                    |vr_ana2                                    
+vcas                                       |vcas                                       
 gnd                                        |gnd                                        
 gate                                       |gate                                       
-vcas                                       |vcas                                       
+vr_ana2                                    |vr_ana2                                    
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes rx_lna_core and rx_lna_core are equivalent.

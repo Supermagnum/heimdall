@@ -7,18 +7,20 @@ Xatt att_in rf_out g0 g1 vr_ana2 gnd rx_lna_att
 
 * rx_lna_bias replica bias leaf P3.8e
 .subckt rx_lna_bias iref vbias gate gnd
-Mmref vbias vbias gnd gnd sg13_lv_nmos w=5u l=0.13u m=1
+Mmref vbias vbias gnd gnd sg13_lv_nmos w=7.5u l=0.13u m=1
 Rrbias vbias gate gnd rhigh w=2.6u l=10.0u ps=0u b=0 m=1
 Rr_iref_tie iref vbias gnd rppd w=20.0u l=5.0u ps=0u b=0 m=1
 .ends
 
-* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9g
+* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9h
 .subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd
-Mms cas gate src gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
-Mmc drain vcas cas gnd sg13_lv_nmos w=100u l=0.13u ng=20 m=1
-Mmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=400u l=0.5u ng=40 m=1
-Mmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w=80u l=0.5u ng=8 m=1
-Rrrep vrep gnd gnd rppd w=4.0u l=6.0u ps=0u b=0 m=1
+Mms cas gate src gnd sg13_lv_nmos w=150u l=0.13u ng=30 m=1
+Mmc drain vcas cas gnd sg13_lv_nmos w=150u l=0.13u ng=30 m=1
+Mmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=550u l=0.5u ng=55 m=1
+Mmload2 drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w=550u l=0.5u ng=55 m=1
+Mmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w=112u l=0.5u ng=14 m=1
+Mms_r cas_r gate gnd gnd sg13_lv_nmos w=14.5u l=0.13u ng=2 m=1
+Mmc_r vrep vcas cas_r gnd sg13_lv_nmos w=14.5u l=0.13u ng=2 m=1
 Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4
 Ccg rf_in gate gnd rfcmim w=115.47u l=115.47u wfeed=5u m=1
 Ccex gate src gnd rfcmim w=46.90u l=46.90u wfeed=5u m=1

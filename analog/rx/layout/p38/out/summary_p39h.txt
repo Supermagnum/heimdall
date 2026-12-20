@@ -1,0 +1,141 @@
+# P3.9h — LNA load saturation, TIA bias, compaction (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text "2026-12-20 — PMOS load headroom; area levers; TIA bias (P3.9g)" is not a heading in decisions.md.
+The 2026-12-19 headings are also absent. This run did not add them.
+
+P3.9g WIP was committed as 878e7a2.
+
+## Part A — LNA PMOS load
+
+Schematic suite: `analog/rx/sch/out/summary_p39h_lna_sch.txt` [SCH].
+Post-layout suite: `analog/rx/sch/out/summary_p39h_lna_pex.txt` [PEX-RC].
+
+Load 1100u / 110, replica 112u / 11, stack 14.5u / 2, L 0.5u, vcas 1.00.
+The IHP PMOS pcell rejects a finger wider than 10 um, so the layout draws two 550u / 55 loads and a replica of 14 fingers.
+
+### Headroom and supply [SCH]
+
+| Corner | Idsup mA | ms margin V | mc margin V | load margin V |
+|---|---:|---:|---:|---:|
+| tt/27 | 3.782 | 0.080 | 0.190 | 0.053 |
+| ss/-40 | 3.510 | 0.030 | 0.157 | 0.091 |
+| ff/85 | 4.160 | 0.131 | 0.218 | 0.026 |
+
+Headroom gate Vds >= vdss + 0.1 V on input, cascode and load: PASS.
+Supply current gate 4.5 mA including the replica: PASS. Maximum Idsup is ff/85 4.160 mA.
+
+### Schematic windows, tt/27 match held at the other corners [SCH]
+
+| Corner | Band | Av ctr dB | worst S11 dB | chip NF dB | IIP3 dBm |
+|---|---|---:|---:|---:|---:|
+| tt/27 | VHF | 19.67 | -10.33 | 2.60 | -18.66 |
+| tt/27 | UHF | 10.29 | -10.05 | 5.44 | -12.56 |
+| ss/85 | VHF | 19.39 | -9.67 | 2.59 | -19.90 |
+| ss/85 | UHF | 10.25 | -10.33 | 5.38 | -12.84 |
+
+VHF IIP3 is at or above -20 dBm at all nine corners. The tightest is ss/85 -19.90.
+UHF chip NF is 5.38 to 5.63 dB and misses 4 dB at every corner.
+S11 misses -10 dB at tt/-40 UHF -9.92, tt/85 VHF -9.91, ss/85 VHF -9.67, ff/27 UHF -9.84 and ff/-40 UHF -9.70. The match was searched only at tt/27.
+
+### Layout and post-layout [GDS / TOOL / PEX-RC]
+
+rx_lna_core 914.70 x 224.46 um, 0.2053 mm2. rx_lna join 1218.39 x 360.37 um, 0.4391 mm2 [GDS].
+Join target 0.25 mm2 misses. Core width plus attenuator width already sets the join width near 1218 um. At the core height 224 um that floor is 0.273 mm2 [HAND].
+Core and join DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL].
+Cont-to-TM2 flood on the restored join: all eight ports isolated [TOOL].
+
+A strap widen of the PMOS source, the gate bridges and the drain strap passed DRC and LVS and then lowered tt gain. Those edits were reverted. The restored extract returns the suite below.
+
+PEX match, searched on tt/27 PEX Zin: VHF L1 68.0 nH, C1 12.00 pF, L2 330.0 nH, C2 0.20 pF; UHF L1 3.9 nH, C1 1.00 pF, L2 33.0 nH, C2 0.30 pF.
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | chip NF dB | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 4.231 | 15.29 | -9.35 | 4.13 | -15.70 |
+| tt/27 | UHF | 4.231 | 3.65 | -11.40 | 8.74 | -4.48 |
+| ss/85 | VHF | 3.988 | 13.99 | -9.40 | 4.25 | -16.31 |
+| ss/85 | UHF | 3.988 | 2.87 | -12.60 | 9.00 | -5.62 |
+
+Schematic Av tt/27 is VHF 19.67 and UHF 10.29. The post-layout gate of about 1 dB misses: tt/27 VHF -4.38 dB, UHF -6.64 dB; ss/85 VHF -5.40 dB, UHF -7.38 dB.
+Magic extract covered 25 of 37 nets. Post-layout supply current 4.231 mA at tt/27 is below 4.5 mA. The schematic ff corner was not repeated on the extract.
+
+## Part B — TIA bias
+
+Cause: supply resistance on the rref feed and ground bounce at the mirror sources. rref is drawn and matches 1.875 kOhm. The drop is not a missing resistor.
+
+Core repairs on this run: widened bias-row Metal3 buses and the Metal3 ground strap, widened long supply climbs, and a second supply via stack at each supply pin. Core DRC non-density, KLayout LVS and netgen unique PASS after the rebuild [TOOL].
+Parents were rebuilt on that core. rx_tia_aaf 0.3630 mm2 and rx_tia_aaf_iq 0.7185 mm2. Both pass DRC non-density, KLayout LVS and netgen unique [TOOL].
+
+### DC node compare, rx_tia_core [SCH / PEX-RC]
+
+| Src | Corner | Id mA | bias gate V | rref supply V | replica drain V | diode source V | replica source V |
+|---|---|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | 0.5749 | 1.200 | 0.4229 | 0 | 0 |
+| PEX-RC | tt/27 | 1.682 | 0.5846 | 1.1749 | 0.4226 | 0.0132 | 0.0132 |
+| SCH | ss/85 | 1.106 | 0.5973 | 1.080 | 0.3111 | 0 | 0 |
+| PEX-RC | ss/85 | 1.081 | 0.6006 | 1.0624 | 0.3141 | 0.0086 | 0.0086 |
+
+P3.9g post-layout tt current was 0.924 mA. The repaired core is 1.682 mA against schematic 1.795 mA.
+Extracted resistance from the vdd pin to the rref supply terminal is 44.71 ohm. The first hop off the pin is 7.65 ohm [PEX-RC].
+tt rref supply sits 25.1 mV below the pin. Mirror sources sit 13.2 mV above the ground pin.
+
+### Core-only gain, noise and overshoot
+
+These numbers are rx_tia_core, not the parent rx_tia_aaf. Core Zt is not the AAF Zt.
+Magic RC of the rebuilt parent exited -11 after the device scan. Parent post-layout gain, noise and overshoot were not simulated.
+
+| Src | Corner | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise | OS % |
+|---|---|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 9946 | 9869 | 4659 | 3683 | 1.547e-15 | 0.68 |
+| PEX-RC | tt/27 | 11396 | 11273 | 4683 | 3662 | 1.643e-15 | 11.34 |
+| SCH | ss/85 | 9911 | 9833 | 4675 | 3726 | 1.860e-15 | 1.31 |
+
+ss/85 PEX AC did not converge. The operating point reported NaN on xt:vss_t233. The ss DC operating point of the same extract did converge.
+
+## Part C — compaction and ADC PEX
+
+CT Sigma-Delta PEX transient finished. 200 kHz SNDR is 58.5 dB against schematic 70.9 dB, difference -12.4 dB [PEX-RC, SCH]. Detail: `analog/rx/sch/out/summary_p39f_ctsd_sndr.txt`. The transient was not restarted. The ADC layout was not changed after that run.
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS].
+
+| Cell | Box um | Area mm2 | Content mm2 | 2 x content mm2 |
+|---|---|---:|---:|---:|
+| rx_tia_core | 453.96 x 462.59 | 0.2100 | 0.0535 | 0.107 |
+| rx_tia_aaf_iq | 711.70 x 1009.52 | 0.7185 | 0.1351 | 0.270 |
+| rx_ctsd | 669.72 x 742.42 | 0.4972 | 0.0728 | 0.146 |
+| rx_mixer_vhf | 493.98 x 394.51 | 0.1949 | 0.0213 | 0.043 |
+| rx_mixer_uhf | 415.60 x 267.00 | 0.1110 | 0.0219 | 0.044 |
+| rx_lna | 1218.39 x 360.37 | 0.4391 | 0.0660 | 0.132 |
+
+The LNA content number omits the inductor, so 2 x content is not the LNA floor.
+TIA signal tracks already sit on M4 over the clear leaves. Mixer M5 is empty in the row gaps, and those gaps still carry M2, M3 and M4 routes. Over-the-cell M4/M5 routing and merged leaves were not applied to rx_ctsd or either mixer on this run. A previous mixer row move failed LVS and was restored.
+Two TIA cores are 0.420 mm2, already above the 0.27 mm2 I+Q target, so the I+Q target needs a smaller core as well as a tighter parent.
+
+RX area = LNA 0.4391 + mixers 0.3059 + TIA I+Q 0.7185 + two CTSD channels 0.9944 = 2.4579 mm2 [GDS/HAND].
+Other blocks stay 4.52317 mm2. Block sum 6.9811 mm2. Routing 15% is 1.0472 mm2. Die total 8.0282 mm2. Margin against 6.76 mm2 is -18.76% [HAND].
+
+## Failures
+
+- Post-layout LNA gain is outside 1 dB of schematic on both bands at tt/27 and ss/85.
+- Schematic UHF chip NF misses 4 dB at every corner. Five schematic S11 points miss -10 dB.
+- TIA post-layout current still misses schematic: tt 1.682 vs 1.795 mA, ss/85 1.081 vs 1.106 mA.
+- Parent TIA Magic extract crashed. Parent gain, noise and overshoot were not measured. ss/85 core PEX AC did not converge.
+- Area targets miss. Die margin with both CTSD channels is -18.76%.
+- CTSD PEX SNDR is 12.4 dB below schematic.
+
+## Decisions needed
+
+- UHF chip NF gate 4 dB against the schematic result near 5.4 dB.
+- Whether the board match may be re-searched at the corners that miss S11.
+- Whether the RX area targets stay at about 2 x drawn content while the LNA join floor is above 0.25 mm2.
+
+## Found, not done
+
+- LNA core over-the-cell rebuild and a new gate-poly strap were not added. The join north straps still sit above the core.
+- Mixer, CTSD and LNA compaction, and merged leaves, were not applied.
+- TIA parent PEX and parent post-layout metrics.
+- Die fit.
+
+## Next run
+
+RX assembly stays blocked. Next is the LNA post-layout gain miss, the TIA parent extract, and over-the-cell compaction of the mixer, CTSD and LNA join.

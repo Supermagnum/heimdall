@@ -83,24 +83,44 @@ Circuit sg13_lv_pmos contains no devices.
 Circuit cap_rfcmim contains no devices.
 
 Contents of circuit 1:  Circuit: 'rx_lna'
-Circuit rx_lna contains 30 device instances.
-  Class: rppd                  instances:   5
+Circuit rx_lna contains 31 device instances.
+  Class: rppd                  instances:   4
   Class: cap_rfcmim            instances:   5
   Class: rhigh                 instances:   3
   Class: sg13_lv_pmos          instances:   4
-  Class: sg13_lv_nmos          instances:  13
-Circuit contains 24 nets.
+  Class: sg13_lv_nmos          instances:  15
+Circuit contains 25 nets.
 Contents of circuit 2:  Circuit: 'rx_lna'
-Circuit rx_lna contains 30 device instances.
-  Class: rppd                  instances:   5
+Circuit rx_lna contains 32 device instances.
+  Class: rppd                  instances:   4
+  Class: cap_rfcmim            instances:   5
+  Class: rhigh                 instances:   3
+  Class: sg13_lv_pmos          instances:   5
+  Class: sg13_lv_nmos          instances:  15
+Circuit contains 25 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'rx_lna'
+Circuit rx_lna contains 31 device instances.
+  Class: rppd                  instances:   4
   Class: cap_rfcmim            instances:   5
   Class: rhigh                 instances:   3
   Class: sg13_lv_pmos          instances:   4
-  Class: sg13_lv_nmos          instances:  13
-Circuit contains 24 nets.
+  Class: sg13_lv_nmos          instances:  15
+Circuit contains 25 nets.
+Contents of circuit 2:  Circuit: 'rx_lna'
+Circuit rx_lna contains 31 device instances.
+  Class: rppd                  instances:   4
+  Class: cap_rfcmim            instances:   5
+  Class: rhigh                 instances:   3
+  Class: sg13_lv_pmos          instances:   4
+  Class: sg13_lv_nmos          instances:  15
+Circuit contains 25 nets.
 
-Circuit 1 contains 30 devices, Circuit 2 contains 30 devices.
-Circuit 1 contains 24 nets,    Circuit 2 contains 24 nets.
+Circuit 1 contains 31 devices, Circuit 2 contains 31 devices.
+Circuit 1 contains 25 nets,    Circuit 2 contains 25 nets.
 
 
 Final result: 

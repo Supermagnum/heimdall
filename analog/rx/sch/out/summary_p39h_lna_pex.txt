@@ -1,0 +1,17 @@
+# P3.9h LNA post-layout
+
+PEX converted, Ls stitch node a_34830_3686_n13 [PEX-RC]
+vcas 1.00, same as the schematic suite.
+
+| Band | L1 nH | C1 pF | L2 nH | C2 pF | Q | worst S11 dB |
+|---|---:|---:|---:|---:|---:|---:|
+| vhf | 68.0 | 12.00 | 330.0 | 0.20 | 35 | -10.47 |
+| uhf | 3.9 | 1.00 | 33.0 | 0.30 | 40 | -13.94 |
+
+| Corner | Band | Id mA | Av ctr | worst S11 | worst NF | chip NF | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|---:|
+| tt/27 | vhf | 4.231 | 15.29 | -9.35 | 3.85 | 4.13 | -15.70 |
+| tt/27 | uhf | 4.231 | 3.65 | -11.40 | 7.15 | 8.74 | -4.48 |
+| ss/85 | vhf | 3.988 | 13.99 | -9.40 | 3.89 | 4.25 | -16.31 |
+| ss/85 | uhf | 3.988 | 2.87 | -12.60 | 7.17 | 9.00 | -5.62 |
+DONE

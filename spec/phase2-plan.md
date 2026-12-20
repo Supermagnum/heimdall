@@ -58,6 +58,13 @@ PMOS load passes the NMOS headroom gate. Schematic tt/27 VHF Av 9.24,
 UHF Av 1.18 [SCH]. Post-layout tt/27 VHF Av 13.64, UHF Av 4.37 [PEX-RC].
 Gain is not within 1 dB of schematic. CTSD PEX SNDR was not finished.
 Detail: `analog/rx/layout/p38/out/summary_p39g.txt`.
+**P3.9h WIP (2026-12-20):** LNA PMOS load headroom passes on the schematic.
+Schematic tt/27 VHF Av 19.67, UHF Av 10.29 [SCH]. Post-layout tt/27 VHF Av
+15.29, UHF Av 3.65 [PEX-RC]. Gain is not within 1 dB of schematic. TIA
+core post-layout Id tt/27 1.682 mA against schematic 1.795 mA. TIA I+Q
+0.7185 mm². Die margin -18.76% with both CTSD channels [HAND]. CTSD PEX
+SNDR over 200 kHz is 58.5 dB against schematic 70.9 dB. Detail:
+`analog/rx/layout/p38/out/summary_p39h.txt`.
 **Next:** RX assembly, after the laid baseband area and the LNA load are decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 

@@ -171,12 +171,51 @@ class MosLeaf(L._RouteLeaf):
             # The source riser then crosses the drain via and shorts d to s.
             sx_pin = L.q(h["sx"] + 1.4)
             y_jog = L.q(h["dy"] - 1.1)
-            self.box_m2(c, h["sx"] - 0.25, h["sy"] - 0.25, h["sx"] + 0.25, y_jog + 0.25)
-            self.box_m2(c, min(h["sx"], sx_pin) - 0.25, y_jog - 0.25,
-                        max(h["sx"], sx_pin) + 0.25, y_jog + 0.25)
-            self.box_m2(c, sx_pin - 0.25, y_jog - 0.25, sx_pin + 0.25, fr["pin_n"] + 0.25)
+            self.box_m2(c, h["sx"] - 0.45, h["sy"] - 0.45, h["sx"] + 0.45, y_jog + 0.45)
+            self.box_m2(c, min(h["sx"], sx_pin) - 0.45, y_jog - 0.45,
+                        max(h["sx"], sx_pin) + 0.45, y_jog + 0.45)
+            self.box_m2(c, sx_pin - 0.45, y_jog - 0.45, sx_pin + 0.45, fr["pin_n"] + 0.45)
         else:
-            self.box_m2(c, h["sx"] - 0.25, h["sy"] - 0.25, h["sx"] + 0.25, fr["pin_n"] + 0.25)
+            # A 0.50 um source riser is tens of ohms on the bias mirrors.
+            # A 0.90 um strap beside the gate Via1 pad left 0.09 um, below
+            # the 0.21 um Metal2 space. Widen only clear of that pad.
+            hw = 0.45
+            # The device gate hook is not at the later gate via. A 0.90 um
+            # strap stays 0.50 um wherever existing Metal2 is closer than
+            # the 0.21 um space.
+            sx = h["sx"]
+            narrow = pya.DBox(sx - 0.25, h["sy"] - 0.25, sx + 0.25, fr["pin_n"] + 0.25)
+            cuts = []
+            m2 = self.ly.layer(10, 0)
+            it = c.begin_shapes_rec(m2)
+            while not it.at_end():
+                b = it.shape().bbox().transformed(it.trans()).to_dtype(self.ly.dbu)
+                it.next()
+                if b.right < sx - hw - 0.21 or b.left > sx + hw + 0.21:
+                    continue
+                if not (b & narrow).empty():
+                    continue
+                cuts.append((b.bottom - 0.21, b.top + 0.21))
+            cuts.sort()
+            merged = []
+            for lo, hi in cuts:
+                if merged and lo <= merged[-1][1]:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+                else:
+                    merged.append((lo, hi))
+            y = h["sy"] - hw
+            y_end = fr["pin_n"] + hw
+            for lo, hi in merged:
+                lo = max(lo, h["sy"])
+                hi = min(hi, fr["pin_n"])
+                if hi <= lo:
+                    continue
+                if lo > y:
+                    self.box_m2(c, sx - hw, y, sx + hw, lo)
+                self.box_m2(c, sx - 0.25, lo - 0.25, sx + 0.25, hi + 0.25)
+                y = hi
+            if y < y_end:
+                self.box_m2(c, sx - hw, y, sx + hw, y_end)
         self.pin_m2(c, sx_pin, fr["pin_n"], "s")
         self.faces["s"] = (sx_pin, fr["pin_n"])
         # Bulk on the north face. A south bulk pin took an 8 um supply
@@ -261,12 +300,16 @@ class ResLeaf(L._RouteLeaf):
         ax = L.q(xb - 4.0)
         if ax < fr["ox0"] + 4.2:
             ax = L.q(xb + 8.0)
-        self.box_m2(c, xb - 0.25, fr["pin_s"] - 0.25, xb + 0.25, yb + 0.25)
-        self.box_m2(c, ax - 0.25, fr["pin_s"] - 0.25, xb + 0.25, fr["pin_s"] + 0.25)
-        self.box_m2(c, ax - 0.25, fr["pin_s"] - 0.25, ax + 0.25, fr["pin_n"] + 0.25)
+        # 0.50 um terminal straps on the 1.875 kohm bias resistor added
+        # several ohms in series with the reference current.
+        hw_r = 0.45 if ohms < 5000.0 else 0.25
+        self.box_m2(c, xb - hw_r, fr["pin_s"] - hw_r, xb + hw_r, yb + hw_r)
+        self.box_m2(c, min(ax, xb) - hw_r, fr["pin_s"] - hw_r,
+                    max(ax, xb) + hw_r, fr["pin_s"] + hw_r)
+        self.box_m2(c, ax - hw_r, fr["pin_s"] - hw_r, ax + hw_r, fr["pin_n"] + hw_r)
         self.pin_m2(c, ax, fr["pin_n"], "a")
         self.faces["a"] = (ax, fr["pin_n"])
-        self.box_m2(c, xt - 0.25, yt - 0.25, xt + 0.25, fr["pin_n"] + 0.25)
+        self.box_m2(c, xt - hw_r, yt - hw_r, xt + hw_r, fr["pin_n"] + hw_r)
         self.pin_m2(c, xt, fr["pin_n"], "b")
         self.faces["b"] = (xt, fr["pin_n"])
         # Body pin on the north face, clear of the a and b risers.
@@ -405,6 +448,10 @@ class Parent(L._RouteLeaf):
             "vn_columns": 2, "vn_rows": 2,
             "vt1_columns": 1, "vt1_rows": 1,
         })
+        vs35 = self.pcell("via_stack", {
+            "b_layer": "Metal3", "t_layer": "Metal5",
+            "vn_columns": 2, "vn_rows": 2,
+        })
         m3 = self.ly.layer(30, 0)
         m4 = self.ly.layer(50, 0)
         m5 = self.ly.layer(67, 0)
@@ -474,6 +521,17 @@ class Parent(L._RouteLeaf):
                     plate[3] = max(plate[3], bb5.top)
             leaf_block[leaf] = blocked
             leaf_plate[leaf] = None if plate is None else tuple(plate)
+        # A parent strap may cross a leaf on TopMetal2 only where that leaf
+        # has no TopMetal2 of its own. The bottom 8 um is the usual free band.
+        leaf_tm2 = {}
+        for leaf in leaf_box:
+            cell = self.ly.cell(leaf)
+            reg = pya.Region(cell.begin_shapes_rec(self.ly.layer(134, 0)))
+            if reg.is_empty():
+                leaf_tm2[leaf] = None
+            else:
+                tb = reg.bbox().to_dtype(self.ly.dbu)
+                leaf_tm2[leaf] = (tb.left, tb.bottom, tb.right, tb.top)
 
         # Plates first. Clear leaves fill the width beside a plate, so a
         # tall MIM row is not left half empty. A row with any plate keeps
@@ -524,26 +582,50 @@ class Parent(L._RouteLeaf):
         row_nets = []
         row_gaps = []
         row_is_block = []
+        row_strap_in = []
         for row in sim_rows:
             nets = []
             blocked = False
             row_h = 0.0
-            for _name, nodes, _leaf, _pins, _w, h, _g, blk in row:
+            strap_in = row_h_ok = True
+            for _name, nodes, leaf, _pins, _w, h, _g, blk in row:
                 blocked = blocked or blk
                 row_h = max(row_h, h)
                 for net in nodes:
                     if net not in supply and net not in nets:
                         nets.append(net)
+                tm2_box = leaf_tm2[leaf]
+                bottom = leaf_box[leaf][2]
+                if (tm2_box is not None and tm2_box[1] < bottom + 7.90
+                        and tm2_box[3] > bottom + 1.30):
+                    strap_in = False
+                # The standard-cell flop is shorter than the strap band, and
+                # a strap across it tied an internal node to vdd.
+                if leaf.startswith("sg13g2_"):
+                    strap_in = False
+            if row_h < 9.0:
+                strap_in = False
+                row_h_ok = False
             row_nets.append(nets)
             row_is_block.append(blocked)
-            if blocked:
-                row_gaps.append(L.q(3.2 + max(len(nets), 1) * pitch + 1.6))
+            row_strap_in.append(strap_in and row_h_ok)
+            if strap_in and row_h_ok:
+                # Straps sit in the free TopMetal2 band of the row.
+                # The gap holds the tracks of a plate row, or the buses.
+                if blocked:
+                    row_gaps.append(L.q(3.2 + max(len(nets), 1) * pitch + 1.6))
+                else:
+                    need = 1.0 + max(len(nets), 1) * pitch + 0.6
+                    spill = max(0.0, need - row_h)
+                    row_gaps.append(L.q(3.2 + spill))
+            elif blocked:
+                row_gaps.append(L.q(5.4 + 3.2 + max(len(nets), 1) * pitch + 1.6))
             else:
                 need = 1.0 + max(len(nets), 1) * pitch + 0.6
                 spill = max(0.0, need - row_h)
-                row_gaps.append(L.q(3.6 + spill))
+                row_gaps.append(L.q(5.4 + 3.6 + spill))
 
-        spice = [f"* {cell_name} P3.9g", f".subckt {cell_name} " + " ".join(ports)]
+        spice = [f"* {cell_name} P3.9h", f".subckt {cell_name} " + " ".join(ports)]
         placed = []
         placed_leaf = []
         pin_pts = []
@@ -650,6 +732,9 @@ class Parent(L._RouteLeaf):
 
         hw_m2 = 0.20
         hw_m4 = 0.20
+        # Signal Metal5 columns cross the supply-bus height. A supply
+        # stack on one of those columns shorts the supply to the signal.
+        keep_x = []
         for net, px, py, x0, y0, w, h, leaf, pin in pin_pts:
             if net in supply:
                 continue
@@ -662,6 +747,7 @@ class Parent(L._RouteLeaf):
                 rx = L.q(x0 - 1.1) if west else L.q(x0 + w + 1.1)
                 self.box_m2(c, min(px, rx) - hw_m2, py - hw_m2,
                             max(px, rx) + hw_m2, py + hw_m2)
+            keep_x.append(rx)
             escape = L.q(row_top[y0] + row_gaps[origins.index(y0)] - 1.0)
             # Rise above the row on Metal2, then drop on Metal5 to the
             # Metal4 track. A Metal4 drop would cross the other tracks.
@@ -686,6 +772,7 @@ class Parent(L._RouteLeaf):
 
         for net, gx in join_x.items():
             ys = [row_track[y0][net] for y0 in origins if net in row_track[y0]]
+            keep_x.append(gx)
             if len(ys) >= 2:
                 box_m5(gx - 0.22, min(ys) - 0.22, gx + 0.22, max(ys) + 0.22)
             elif ys:
@@ -714,8 +801,23 @@ class Parent(L._RouteLeaf):
                 rx = L.q(x0 - 1.0) if west else L.q(x0 + w + 1.0)
                 self.box_m2(c, min(px, rx) - 0.3, py - 0.3,
                             max(px, rx) + 0.3, py + 0.3)
-            self.box_m2(c, rx - 0.25, min(py, by) - 0.25,
-                        rx + 0.25, max(py, by) + 0.25)
+            # A short leaf on a tall row climbs more than 100 um. A 0.50 um
+            # Metal2 riser on that climb is tens of ohms.
+            # Bias-row climbs are under 8 um, and a 0.50 um riser still
+            # adds several ohms at the mirror sources. Start at 2 um and
+            # let the close-pin clamp shrink it.
+            hw_sup = 1.00
+            # A 2 um riser on the flop VDD pin covered the D pin 1.0 um away
+            # and tied an internal node to vdd.
+            for _n2, px2, py2, x02, y02, _w2, _h2, leaf2, _p2 in pin_pts:
+                if leaf2 != leaf or abs(y02 - y0) > 0.05:
+                    continue
+                if abs(px2 - px) < 0.05 and abs(py2 - py) < 0.05:
+                    continue
+                if abs(px2 - rx) < 1.80:
+                    hw_sup = 0.25
+            self.box_m2(c, rx - hw_sup, min(py, by) - hw_sup,
+                        rx + hw_sup, max(py, by) + hw_sup)
             self.place(c, vs23, rx, by)
             bus_x0[(y0, net)] = min(bus_x0.get((y0, net), rx), rx)
         for y0 in origins:
@@ -726,6 +828,334 @@ class Parent(L._RouteLeaf):
                 jx = sup_join[net]
                 box_m3(bus_x0[(y0, net)] - 0.2, by - 0.2, jx + 0.2, by + 0.2)
                 self.place(c, vs3tm2, jx, by)
+        # TopMetal2 straps run beside each row and drop to the Metal3 bus.
+        # vdd straps stop at the vdd join. vss straps are fed from a west
+        # vertical so they do not cross the vdd vertical.
+        vss_west = 8.0
+        strap_vss_ys = []
+        for y0 in origins:
+            x0s = [bus_x0[(y0, net)] for net in supply if (y0, net) in bus_x0]
+            if not x0s:
+                continue
+            x_left = min(x0s)
+            row_i = origins.index(y0)
+            row_h = row_top[y0] - row_bot[y0]
+            if row_strap_in[row_i]:
+                # Straps cross the leaves on TopMetal2. Leaves stop at Metal3.
+                straps = {
+                    "vdd": L.q(row_bot[y0] + 2.40),
+                    "vss": L.q(row_bot[y0] + 6.80),
+                }
+            else:
+                straps = {
+                    "vdd": L.q(row_top[y0] + 3.40),
+                    "vss": L.q(row_top[y0] + 7.80),
+                }
+
+            plate_x = []
+            if row_is_block[row_i]:
+                for leaf, dx, dy in placed_leaf:
+                    box = leaf_plate[leaf]
+                    if box is None:
+                        continue
+                    top = box[3] + dy
+                    bot = box[1] + dy
+                    if top < row_bot[y0] or bot > row_top[y0]:
+                        continue
+                    plate_x.append((box[0] + dx - 1.6, box[2] + dx + 1.6))
+
+            def clear_drop(x, lo, hi, taken):
+                x = min(max(x, lo), hi)
+                for _step in range(40):
+                    jump = None
+                    for px0, px1 in plate_x:
+                        if px0 < x < px1:
+                            jump = px1 if (px1 - x) <= (x - px0) else px0
+                            break
+                    hit = None
+                    if jump is None:
+                        for kx in keep_x:
+                            if abs(x - kx) < 2.20:
+                                hit = kx
+                                break
+                    if jump is None and hit is None:
+                        for tx in taken:
+                            if abs(x - tx) < 6.0:
+                                hit = tx
+                                break
+                    if jump is None and hit is None:
+                        return L.q(x)
+                    if jump is not None:
+                        x = jump + 1.60 if jump >= x else jump - 1.60
+                    else:
+                        x = hit + 1.40
+                        if x > hi:
+                            x = hit - 1.40
+                    if x < lo or x > hi:
+                        return None
+                return None
+
+            drops = {}
+            # A vss drop beside the vdd join stack shorted the supplies.
+            for net, lo, hi in (
+                ("vdd", bus_x0.get((y0, "vdd"), 0.0) + 1.2,
+                 sup_join["vdd"] - 4.0),
+                ("vss", bus_x0.get((y0, "vss"), 0.0) + 1.2,
+                 min(sup_join["vss"] - 4.0, sup_join["vdd"] - 4.0)
+                 if bus_x0.get((y0, "vss"), 0.0) < sup_join["vdd"] - 8.0
+                 else sup_join["vss"] - 4.0),
+            ):
+                if (y0, net) not in bus_x0 or hi - lo < 4.0:
+                    drops[net] = []
+                    continue
+                raw = [lo + 1.0]
+                x = lo + 40.0
+                while x < hi - 4.0:
+                    raw.append(x)
+                    x += 40.0
+                raw.append(hi - 1.0)
+                pts = []
+                for cand in raw:
+                    got = clear_drop(cand, lo, hi, pts)
+                    if got is not None and all(abs(got - p) >= 6.0 for p in pts):
+                        pts.append(got)
+                drops[net] = pts
+            # The vdd strap stays continuous. A vss drop crosses that
+            # height on Metal5, so the TopMetal2 strap is not cut.
+            placed_vdd = []
+            if (y0, "vdd") in bus_x0:
+                sy = straps["vdd"]
+                vdd_lo = bus_x0[(y0, "vdd")]
+                box_tm2(vdd_lo, sy - 1.05, sup_join["vdd"], sy + 1.05)
+                placed_vdd = []
+                for cand in drops.get("vdd", []):
+                    xv = clear_drop(cand, vdd_lo + 1.2, sup_join["vdd"] - 1.2,
+                                    placed_vdd)
+                    if xv is None:
+                        continue
+                    placed_vdd.append(xv)
+                    # Metal5 carries the drop. A TopMetal2 riser from the
+                    # bus would cross the vss strap that sits over the row.
+                    self.place(c, vs35, xv, bus_y[y0]["vdd"])
+                    box_m5(xv - 1.00, min(bus_y[y0]["vdd"], sy) - 1.00,
+                           xv + 1.00, max(bus_y[y0]["vdd"], sy) + 1.00)
+                    self.place(c, vs5tm2, xv, sy)
+            if (y0, "vss") in bus_x0:
+                sy = straps["vss"]
+                strap_vss_ys.append(sy)
+                xa, xb = vss_west, max(x_left, row_right[y0])
+                box_tm2(xa, sy - 1.05, xb, sy + 1.05)
+                vss_taken = list(placed_vdd)
+                for cand in drops["vss"]:
+                    xv = clear_drop(
+                        cand, bus_x0[(y0, "vss")] + 1.2,
+                        min(sup_join["vss"], sup_join["vdd"]) - 1.2,
+                        vss_taken)
+                    if xv is None:
+                        continue
+                    # Keep the Metal3 via pad off the vdd drop beside it.
+                    if any(abs(xv - px) < 2.40 for px in placed_vdd):
+                        xv = clear_drop(
+                            xv + 2.60, bus_x0[(y0, "vss")] + 1.2,
+                            min(sup_join["vss"], sup_join["vdd"]) - 1.2,
+                            vss_taken)
+                    if xv is None or any(abs(xv - px) < 2.40 for px in placed_vdd):
+                        continue
+                    vss_taken.append(xv)
+                    self.place(c, vs35, xv, bus_y[y0]["vss"])
+                    box_m5(xv - 1.00, min(bus_y[y0]["vss"], sy) - 1.00,
+                           xv + 1.00, max(bus_y[y0]["vss"], sy) + 1.00)
+                    self.place(c, vs5tm2, xv, sy)
+                if (cell_name == "rx_tia_core" and row_h > 120.0
+                        and (y0, "vdd") in bus_x0):
+                    # The bias capacitor row kept one supply drop, at the
+                    # join. The bias resistor and one mirror then sat on a
+                    # 0.40 um Metal3 bus tens of ohms from the strap.
+                    # Columns 310 and 316 are clear of Metal2-Metal5 from
+                    # the strap up to the bus, and clear of the plates.
+                    for net, xv, sy_x in (
+                        ("vdd", 310.0, straps["vdd"]),
+                        ("vss", 316.0, straps["vss"]),
+                    ):
+                        self.place(c, vs35, xv, bus_y[y0][net])
+                        box_m5(xv - 1.00, min(bus_y[y0][net], sy_x) - 1.00,
+                               xv + 1.00, max(bus_y[y0][net], sy_x) + 1.00)
+                        self.place(c, vs5tm2, xv, sy_x)
+        if cell_name == "rx_tia_core":
+            # A 0.40 um Metal3 bus is about 88 ohm across a bias row.
+            # Widen vdd on the free side of the bus. vss cannot widen into
+            # the via pads above it, so a Metal5 strap beside the vss bus
+            # carries the return, stitched at each vss riser.
+            m2_reg = pya.Region(c.begin_shapes_rec(self.ly.layer(10, 0)))
+            m4_reg = pya.Region(c.begin_shapes_rec(m4))
+            m5_reg = pya.Region(c.begin_shapes_rec(m5))
+            for y0 in origins:
+                vdd_span = (
+                    sup_join["vdd"] - bus_x0[(y0, "vdd")]
+                    if (y0, "vdd") in bus_x0 else 0.0)
+                vss_span = (
+                    sup_join["vss"] - bus_x0[(y0, "vss")]
+                    if (y0, "vss") in bus_x0 else 0.0)
+                if vdd_span > 80.0:
+                    by = bus_y[y0]["vdd"]
+                    box_m3(bus_x0[(y0, "vdd")] - 0.2, by - 3.20,
+                           sup_join["vdd"] + 0.2, by + 0.20)
+                if vss_span <= 80.0:
+                    continue
+                # Jog stitches are only for the bias rows. Other long rows
+                # already have their supply drops, and a via beside a drop
+                # violates metal and via spacing.
+                row_h_here = row_top[y0] - y0
+                by = bus_y[y0]["vss"]
+                bus_box = pya.DBox(
+                    bus_x0[(y0, "vss")] - 0.4, by - 0.25,
+                    sup_join["vss"] + 0.4, by + 0.25).to_itype(self.ly.dbu)
+                risers = []
+                for poly in (m2_reg & pya.Region(bus_box)).each():
+                    bb = poly.bbox().to_dtype(self.ly.dbu)
+                    # The bus clip cuts the riser to the bus height, so
+                    # the overlap is wide enough and short.
+                    if bb.width() < 3.0:
+                        risers.append(L.q(0.5 * (bb.left + bb.right)))
+                risers = sorted(set(x for x in risers if x <= 340.0))
+                if len(risers) < 2:
+                    continue
+                x0s, x1s = risers[0], risers[-1]
+                strap = None
+                for step in range(8):
+                    cand = L.q(by + 1.70 + 0.20 * step)
+                    strap_box = pya.DBox(
+                        x0s - 0.6, cand - 0.40, x1s + 0.6, cand + 0.40)
+                    hit = m5_reg & pya.Region(strap_box.to_itype(self.ly.dbu))
+                    if hit.is_empty():
+                        strap = cand
+                        break
+                if strap is None:
+                    # A signal Metal5 column can block the west end. Keep
+                    # the strap on the east bias devices when that band is clear.
+                    risers = [x for x in risers if x >= 200.0]
+                    if len(risers) >= 2:
+                        x0s, x1s = risers[0], risers[-1]
+                        for step in range(8):
+                            cand = L.q(by + 1.70 + 0.20 * step)
+                            strap_box = pya.DBox(
+                                x0s - 0.6, cand - 0.40,
+                                x1s + 0.6, cand + 0.40)
+                            hit = m5_reg & pya.Region(
+                                strap_box.to_itype(self.ly.dbu))
+                            if hit.is_empty():
+                                strap = cand
+                                break
+                if strap is None:
+                    print(
+                        f"{cell_name} skip vss Metal5 strap above {by:.2f}",
+                        flush=True)
+                    continue
+                box_m5(x0s - 0.40, strap - 0.40, x1s + 0.40, strap + 0.40)
+                # Signal Metal5 columns end just under the strap and share
+                # the riser x. A stitch on that x shorts the signal, so the
+                # via jogs onto a clear column and the bus carries the jog.
+                stitched = []
+
+                def clear_col(x, jog):
+                    if not jog:
+                        col = pya.DBox(
+                            x - 0.45, by + 0.30, x + 0.45, strap - 0.45)
+                        hit = m5_reg & pya.Region(col.to_itype(self.ly.dbu))
+                        return hit.is_empty()
+                    # A jogged via is not on a supply riser. Keep its
+                    # Metal4 and Metal5 off the signal columns and drops.
+                    # The rise is Metal5 only. Metal4 of the via stack
+                    # sits at the bus. Signal columns are 1.48 um apart,
+                    # so the keep-out is the drawn half width plus space.
+                    # Stop below the strap. The strap is already drawn,
+                    # and a check that reaches it rejects every jog.
+                    rise = pya.DBox(
+                        x - 0.64, by + 0.20, x + 0.64, strap - 0.45)
+                    pad = pya.DBox(
+                        x - 0.64, by - 0.45, x + 0.64, by + 0.55)
+                    return (
+                        m5_reg & pya.Region(rise.to_itype(self.ly.dbu))
+                    ).is_empty() and (
+                        m4_reg & pya.Region(pad.to_itype(self.ly.dbu))
+                    ).is_empty()
+
+                def stitch(x):
+                    if any(abs(x - s) < 1.60 for s in stitched):
+                        return False
+                    self.place(c, vs35, x, by)
+                    box_m5(x - 0.40, by, x + 0.40, strap)
+                    stitched.append(x)
+                    return True
+
+                for xr in risers:
+                    steps = (0.0,) if not (250.0 < by < 290.0) else (
+                        0.0, 0.9, -0.9, 1.4, -1.4, 1.9, -1.9, 2.4, -2.4)
+                    for dx in steps:
+                        xj = L.q(xr + dx)
+                        if xj < x0s or xj > x1s:
+                            continue
+                        if not clear_col(xj, abs(dx) > 0.05):
+                            continue
+                        if abs(dx) > 0.05:
+                            box_m3(
+                                min(xr, xj) - 0.55, by - 0.20,
+                                max(xr, xj) + 0.55, by + 0.20)
+                        stitch(xj)
+                        break
+                if 250.0 < by < 290.0 and stitched:
+                    # The Metal5 strap is on vss, but its resistance did
+                    # not enter the RC extract. A Metal3 strap above the
+                    # via pads is extracted with the bus.
+                    sy3 = L.q(by + 1.70)
+                    # The strap has to reach the row join. Stopping at the
+                    # last bias riser left the east bus as the return path.
+                    x_east = sup_join["vss"]
+                    box_m3(x0s - 0.40, sy3 - 0.50, x_east + 0.40, sy3 + 1.15)
+                    for xr in stitched:
+                        box_m3(xr - 0.40, by, xr + 0.40, sy3)
+                    box_m3(x_east - 0.50, by, x_east + 0.50, sy3)
+            # Long supply climbs are still 2 um. Widen each climb into the
+            # free Metal2 beside it, and keep the 0.21 um space.
+            m2_lay = self.ly.layer(10, 0)
+            climbs = []
+            for s in c.shapes(m2_lay).each():
+                if not s.is_box():
+                    continue
+                b = s.bbox().to_dtype(self.ly.dbu)
+                if b.height() > 40.0 and 1.6 <= b.width() <= 2.2:
+                    climbs.append(b)
+            for b in climbs:
+                obstacles = pya.Region(c.begin_shapes_rec(m2_lay))
+                # Drop the climb itself so it does not block its own widen.
+                own = pya.Region(b.to_itype(self.ly.dbu))
+                obstacles = obstacles - own
+                span = pya.DBox(
+                    b.left - 3.0, b.bottom + 0.4, b.right + 3.0, b.top - 0.4)
+                near = obstacles & pya.Region(span.to_itype(self.ly.dbu))
+                left = b.left - 2.4
+                right = b.right + 2.4
+                for poly in near.each():
+                    ob = poly.bbox().to_dtype(self.ly.dbu)
+                    if ob.right <= b.left + 0.01:
+                        left = max(left, ob.right + 0.21)
+                    elif ob.left >= b.right - 0.01:
+                        right = min(right, ob.left - 0.21)
+                    else:
+                        left = b.left
+                        right = b.right
+                        break
+                left = L.q(max(left, b.left - 2.4))
+                right = L.q(min(right, b.right + 2.4))
+                if right - left > b.width() + 0.15:
+                    self.box_m2(c, left, b.bottom, right, b.top)
+                    print(
+                        f"widen climb x {0.5 * (b.left + b.right):.2f} "
+                        f"{b.width():.2f} -> {right - left:.2f}",
+                        flush=True)
+        if strap_vss_ys:
+            box_tm2(vss_west - 1.05, min(strap_vss_ys) - 1.05,
+                    vss_west + 1.05, max(strap_vss_ys) + 1.05)
         top_track_guess = max(row_top.values())
         for y0 in origins:
             if row_track[y0]:
@@ -743,6 +1173,8 @@ class Parent(L._RouteLeaf):
             # The vertical alone ties the row stacks. A full-width strap
             # crossed the other supply vertical and shorted vdd to vss.
             box_tm2(jx - 1.2, min(ys) - 1.2, jx + 1.2, sy + 1.2)
+            # The west vss pin connection is drawn after the supply pin
+            # straps. A strap at this height crosses the vdd vertical.
 
         top_track = max(row_top.values())
         for y0 in origins:
@@ -773,8 +1205,20 @@ class Parent(L._RouteLeaf):
                 # shorted outp to vdd and vss.
                 sy = L.q(top_track + 4.0 + 1.1 * len(ports) + 4.0
                          + (0.0 if port == "vdd" else 6.4))
-                self.box_m2(c, px - 0.5, sy - 0.4, px + 0.5, fr["pin_n"] + 0.4)
+                # A 1 um pin drop carried the core current and dropped
+                # about 20 mV. Supply pins are 10 um apart.
+                self.box_m2(c, px - 1.5, sy - 0.4, px + 1.5, fr["pin_n"] + 0.4)
                 self.place(c, vs2tm2, px, sy)
+                if cell_name == "rx_tia_core":
+                    # One TopMetal2 stack still dropped about 12 ohm from
+                    # the pin to the row join. A second stack sits in the
+                    # gap toward the next pin.
+                    # TopMetal1 pads are 1.9 um; 3.4 um centers left a
+                    # 1.50 um gap against TM1.b 1.64 um.
+                    px2 = L.q(px + 3.7)
+                    self.box_m2(c, px, sy - 0.5, px2 + 1.0, sy + 0.5)
+                    self.box_m2(c, px2 - 1.0, sy - 0.4, px2 + 1.0, sy + 1.2)
+                    self.place(c, vs2tm2, px2, sy)
                 jx = sup_join[port]
                 box_tm2(min(px, jx) - 1.2, sy - 1.2, max(px, jx) + 1.2, sy + 1.2)
                 box_tm2(jx - 1.2, min(strap_y[port], sy) - 1.2,
@@ -794,6 +1238,14 @@ class Parent(L._RouteLeaf):
             self.place(c, vs45, gx, strap)
             box_m5(gx - 0.22, min(min(ys), strap) - 0.22,
                    gx + 0.22, max(max(ys), strap) + 0.22)
+
+        if "vss" in ports and strap_vss_ys:
+            # Pin strap height of vss sits above the vdd vertical.
+            sy_pin = L.q(top_track + 4.0 + 1.1 * len(ports) + 4.0 + 6.4)
+            box_tm2(vss_west - 1.05, max(strap_vss_ys) - 1.05,
+                    vss_west + 1.05, sy_pin + 1.05)
+            box_tm2(vss_west - 1.05, sy_pin - 1.05,
+                    sup_join["vss"] + 1.2, sy_pin + 1.05)
 
         spice.append(".ends")
         seen = []

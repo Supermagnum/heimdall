@@ -9,6 +9,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9e WIP:** TIA I+Q is 2.6810 mm² and one CTSD channel is 1.3409 mm². The +30% area target misses. Post-layout tt/27 VHF Av 9.74. N=8192 CTSD SNDR is at the FFT floor. See `analog/rx/layout/p38/out/summary_p39e.txt`.
 **P3.9f WIP:** TIA I+Q is 1.5698 mm² and one CTSD channel is 0.8450 mm². Drawn MIM area already exceeds the core target. Post-layout tt/27 VHF Av 11.25. See `analog/rx/layout/p38/out/summary_p39f.txt`.
 **P3.9g WIP:** TIA I+Q is 0.7206 mm² and one CTSD channel is 0.4972 mm². The area targets still miss. LNA PMOS load passes the NMOS headroom gate. Post-layout LNA gain is outside 1 dB of schematic. See `analog/rx/layout/p38/out/summary_p39g.txt`.
+**P3.9h WIP:** LNA load, cascode and input headroom pass on the schematic. Post-layout LNA gain is outside 1 dB of schematic. TIA core post-layout current is 1.682 mA against schematic 1.795 mA. TIA I+Q is 0.7185 mm². See `analog/rx/layout/p38/out/summary_p39h.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).
@@ -388,3 +389,9 @@ P3.0d ≤ 34 mA whole-chip limit. Area **≈ 0.83 ≤ 0.90** (D27).
 - rref drawn leaf matches schematic 1.875 kOhm. TIA post-layout Id tt/27 0.924 mA against schematic 1.795 mA [PEX-RC/SCH]. Schematic CTSD SNDR over 200 kHz at N=8192 is 70.9 dB [SCH]. PEX SNDR was not finished.
 - LNA PMOS load 400u / 40, replica 80u / 8, vcas 1.05. Input and cascode Vds margins pass at tt/ss/ff and -40/27/85 [SCH]. Core Id stays at or below 4.5 mA. The load stays in triode. Schematic tt/27 VHF Av 9.24, worst S11 -5.91; UHF Av 1.18. VHF S11 misses -10 dB.
 - LNA core and join DRC, unique LVS and Cont-to-TM2 flood PASS. Join 0.4136 mm². Post-layout tt/27 VHF Av 13.64, worst NF 3.14; UHF Av 4.37, worst NF 6.59 [PEX-RC]. Not within 1 dB of schematic. Magic extract covered 24 of 36 nets. Detail: `summary_p39g.txt`.
+
+### P3.9h — LNA load saturation, TIA bias, compaction
+- Schematic load 1100u / 110, replica 112u / 11, vcas 1.00. Input, cascode and load Vds margins pass at tt/ss/ff and -40/27/85 [SCH]. Maximum supply current is ff/85 4.160 mA. Schematic tt/27 VHF Av 19.67, chip NF 2.60, IIP3 -18.66 dBm; UHF Av 10.29, chip NF 5.44. UHF chip NF misses 4 dB. VHF IIP3 passes -20 dBm at every corner.
+- Join 0.4391 mm². The side-by-side floor at the core height is 0.273 mm² [HAND]. DRC, unique LVS and Cont-to-TM2 flood PASS. Post-layout tt/27 VHF Av 15.29, UHF Av 3.65 [PEX-RC]. Not within 1 dB of schematic.
+- TIA current drop is supply resistance on the rref feed and ground bounce at the mirror sources. rref matches 1.875 kOhm. Core post-layout Id tt/27 1.682 mA, ss/85 1.081 mA [PEX-RC]. Parent Magic extract crashed, so parent gain was not measured.
+- TIA I+Q 0.7185 mm², one CTSD channel 0.4972 mm², mixers 0.3059 mm² together [GDS]. Mixer, CTSD and LNA compaction were not applied. Die margin with both CTSD channels is -18.76% [HAND]. CTSD PEX SNDR over 200 kHz is 58.5 dB against schematic 70.9 dB. Detail: `summary_p39h.txt`.

@@ -1,17 +1,18 @@
-// rx_lna P3.9g — keep in sync with build_lna.py
-// PMOS current-source load, replica bias (P3.9g)
+// rx_lna P3.9h — keep in sync with build_lna.py
+// PMOS current-source load, stack replica (P3.9h)
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
-  mref (vbias vbias 0 0) sg13_lv_nmos w=5u l=0.13u ng=1
+  mref (vbias vbias 0 0) sg13_lv_nmos w=7.5u l=0.13u ng=1
   r_iref_tie (iref vbias) resistor r=1
   rbias (vbias gate) resistor r=5k
-  ms (cas gate src 0) sg13_lv_nmos w=100u l=0.13u ng=20
-  mc (drain vcas cas 0) sg13_lv_nmos w=100u l=0.13u ng=20
+  ms (cas gate src 0) sg13_lv_nmos w=150u l=0.13u ng=30
+  mc (drain vcas cas 0) sg13_lv_nmos w=150u l=0.13u ng=30
   ls (src 0) inductor l=8.2n
   cex (gate src) capacitor c=3.3p
   cg (rf_in gate) capacitor c=20p
-  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w=400u l=0.5u ng=40
-  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w=80u l=0.5u ng=8
-  rrep (vrep 0) resistor r=390 noisy=1
+  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w=1100u l=0.5u ng=110
+  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w=112u l=0.5u ng=11
+  ms_r (cas_r gate 0 0) sg13_lv_nmos w=14.5u l=0.13u ng=2
+  mc_r (vrep vcas cas_r 0) sg13_lv_nmos w=14.5u l=0.13u ng=2
   cvrep (vrep 0) capacitor c=20p
   cout (drain att_in) capacitor c=20p
   rbleed (att_in 0) resistor r=20k

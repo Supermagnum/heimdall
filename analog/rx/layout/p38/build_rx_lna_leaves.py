@@ -31,15 +31,21 @@ import pya  # noqa: E402
 import sg13g2_pycell_lib  # noqa: E402, F401
 from pll_leaf_common import LeafBase  # noqa: E402
 
-W_IN, W_CAS, NG = 100.0, 100.0, 20
-W_REF, NG_REF = 5.0, 1
+W_IN, W_CAS, NG = 150.0, 150.0, 30
+W_REF, NG_REF = 7.5, 1
 W_SW, NG_SW = 80.0, 16
 L_MOS = 0.13
 RLOAD, RBIAS = 280.0, 5000.0
-# P3.9g PMOS load. Replica is 1/5 of the load. rrep sets the replica current.
-W_LOAD, NG_LOAD, L_LOAD = 400.0, 40, 0.5
-W_REP, NG_REP = 80.0, 8
-RREP = 390.0
+# P3.9h PMOS load. Replica is 112u / 1100u, about 1/10.
+# A scaled cascode stack sinks the replica. There is no rrep.
+# The pcell rejects a finger wider than 10 um and a device wider than
+# 1000 um, and then draws the 0.15 um minimum. The 1100u load is two
+# 550u / 55 devices. The 112u replica uses 14 fingers of 8 um.
+W_LOAD, NG_LOAD, L_LOAD = 1100.0, 110, 0.5
+W_LOAD_HALF, NG_LOAD_HALF = 550.0, 55
+W_REP, NG_REP = 112.0, 11
+NG_REP_DRAW = 14
+W_STK, NG_STK = 14.5, 2
 RS6, RS12, RS24 = 820.0, 2700.0, 12000.0
 RBLEED, ROUT_DC = 20000.0, 50000.0
 MIM_FF = 1.5e-3
@@ -78,6 +84,9 @@ class _RouteLeaf(LeafBase):
 
     def box_m3(self, cell, x0, y0, x1, y1):
         cell.shapes(self.m3).insert(pya.DBox(x0, y0, x1, y1))
+
+    def box_m4(self, cell, x0, y0, x1, y1):
+        cell.shapes(self.m4).insert(pya.DBox(x0, y0, x1, y1))
 
     def _via2_array(self, c, x, y, cols=4, rows=3, pitch=0.42):
         """Via2 grid. One cut is 9 ohm [DS extract contact via2 9000]."""
@@ -976,7 +985,7 @@ class CoreLeaf(_RouteLeaf):
             return False
         return True
 
-    def _jog_m2_across_comb(self, c, yc, xs):
+    def _jog_m2_across_comb(self, c, yc, xs, hook_x):
         """Open a source-gate contact row under an M2 column.
 
         The cascode columns at X 75.0 and X 77.0 covered four south gate
@@ -1006,6 +1015,11 @@ class CoreLeaf(_RouteLeaf):
             # Via2 pads stay 0.21 um outside the gate-pad clearance box.
             y_lo = q(yc - 0.72)
             y_hi = q(yc + 0.78)
+            # The cascode source comb sits just above the input drain strap.
+            # The default lower jog landed on that strap and shorted gate
+            # to the cascode node.
+            if 47.0 < yc < 48.0:
+                y_lo = 45.55
             c.shapes(self.m2).erase(s)
             # Keep each piece under its Via2 and 0.21 um off the gate pad.
             if b.bottom < y_lo - 0.05:
@@ -1014,9 +1028,23 @@ class CoreLeaf(_RouteLeaf):
                 self.box_m2(c, b.left, q(y_hi - 0.25), b.right, b.top)
             self.box_m2(c, cx - 0.30, y_lo - 0.30, cx + 0.30, y_lo + 0.30)
             self.box_m2(c, cx - 0.30, y_hi - 0.30, cx + 0.30, y_hi + 0.30)
+            # The cascode source rise continues above this comb. Joining it
+            # back to the gate column below the comb shorts gate to the
+            # cascode node.
+            if 47.0 < yc < 48.0 and b.top > 53.5:
+                print(f"cut gate column x {cx:.2f} off cascode source rise",
+                      flush=True)
+                continue
             self.place(c, vs23, cx, y_lo)
             self.place(c, vs23, cx, y_hi)
-            side = q(cx - 6.40) if cx < 76.2 else q(cx + 7.20)
+            # The finished comb reaches the gate hook. A jog that ends
+            # inside that comb shorts the crossing column to the gate.
+            comb_l = q(min(list(xs) + [hook_x]) - 0.40)
+            comb_r = q(max(list(xs) + [hook_x]) + 0.40)
+            if cx < 76.2:
+                side = q(min(cx - 6.40, comb_l - 1.40))
+            else:
+                side = q(max(cx + 7.20, comb_r + 1.40))
             h = 0.20
             self.box_m3(c, min(cx, side) - h, y_lo - h,
                         max(cx, side) + h, y_lo + h)
@@ -1026,6 +1054,40 @@ class CoreLeaf(_RouteLeaf):
                         max(cx, side) + h, y_hi + h)
             print(f"jog M2 column x {cx:.2f} across gate comb y {yc:.2f}",
                   flush=True)
+
+    def _bypass_m2_column(self, c, x0, x1, yc, y_jog, side):
+        """Cut M2 columns that cross yc and reconnect them on M3 at y_jog."""
+        vs23 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        y_lo = q(yc - 0.85)
+        y_hi = q(yc + 0.85)
+        doomed = []
+        for s in c.shapes(self.m2).each():
+            if not s.is_box():
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if b.height() < 2.0 or b.width() > 1.2:
+                continue
+            if b.bottom < y_lo and b.top > y_hi and b.right > x0 and b.left < x1:
+                doomed.append((s, b))
+        for s, b in doomed:
+            cx = q(0.5 * (b.left + b.right))
+            c.shapes(self.m2).erase(s)
+            if b.bottom < y_lo - 0.05:
+                self.box_m2(c, b.left, b.bottom, b.right, q(y_lo + 0.25))
+            if b.top > y_hi + 0.05:
+                self.box_m2(c, b.left, q(y_hi - 0.25), b.right, b.top)
+            self.place(c, vs23, cx, y_lo)
+            self.place(c, vs23, cx, y_hi)
+            h = 0.20
+            self.box_m3(c, min(cx, side) - h, y_lo - h, max(cx, side) + h, y_lo + h)
+            self.box_m3(c, side - h, min(y_lo, y_jog) - h, side + h, max(y_lo, y_jog) + h)
+            self.box_m3(c, min(cx, side) - h, y_jog - h, max(cx, side) + h, y_jog + h)
+            self.box_m3(c, side - h, min(y_jog, y_hi) - h, side + h, max(y_jog, y_hi) + h)
+            self.box_m3(c, min(cx, side) - h, y_hi - h, max(cx, side) + h, y_hi + h)
+            print(f"bypass M2 column x {cx:.2f} across y {yc:.2f}", flush=True)
 
     def _finish_gate_source_combs(self):
         """Tie source-end gate contacts on M3, skipping fingers over foreign M2."""
@@ -1079,6 +1141,21 @@ class CoreLeaf(_RouteLeaf):
         region.merge()
         for poly in region.each():
             c.shapes(self.m4).insert(poly)
+
+    def _cut_m5(self, c, x0, y0, x1, y1):
+        """Open a window in Metal5 drawn on this cell."""
+        region = pya.Region()
+        doomed = []
+        for s in c.shapes(self.m5).each():
+            if s.is_box() or s.is_polygon() or s.is_path():
+                region.insert(s.polygon)
+                doomed.append(s)
+        for s in doomed:
+            c.shapes(self.m5).erase(s)
+        region -= pya.Region(pya.DBox(x0, y0, x1, y1).to_itype(self.ly.dbu))
+        region.merge()
+        for poly in region.each():
+            c.shapes(self.m5).insert(poly)
 
     def _strap_cascode_m5(self, c, y_lo, y_hi):
         """Join the cascode buses on Metal5, inside the finger field.
@@ -1284,16 +1361,20 @@ class CoreLeaf(_RouteLeaf):
         # sat in this slot; the 40-finger load is wider, so the MIM row
         # moves east [P3.9g].
         mload = self.pcell("pmos", {
-            "w": f"{W_LOAD:g}u", "l": f"{L_LOAD:g}u", "ng": NG_LOAD, "m": 1,
-            **nog})
+            "w": f"{W_LOAD_HALF:g}u", "l": f"{L_LOAD:g}u",
+            "ng": NG_LOAD_HALF, "m": 1, **nog})
+        mload2 = self.pcell("pmos", {
+            "w": f"{W_LOAD_HALF:g}u", "l": f"{L_LOAD:g}u",
+            "ng": NG_LOAD_HALF, "m": 1, **nog})
         mrep = self.pcell("pmos", {
-            "w": f"{W_REP:g}u", "l": f"{L_LOAD:g}u", "ng": NG_REP, "m": 1,
+            "w": f"{W_REP:g}u", "l": f"{L_LOAD:g}u", "ng": NG_REP_DRAW, "m": 1,
             **nog})
-        # w=4 l=6 is 390 ohm on the 260 ohm/sq sheet and keeps the Via12
-        # pads off each other.
-        rrep = self.pcell("rppd", {
-            "R": f"{RREP:g}", "w": "4.0u", "l": "6.0u",
-            "b": 0, "Calculate": "R", **nog})
+        ms_r = self.pcell("nmos", {
+            "w": f"{W_STK:g}u", "l": f"{L_MOS:g}u", "ng": NG_STK, "m": 1,
+            **nog})
+        mc_r = self.pcell("nmos", {
+            "w": f"{W_STK:g}u", "l": f"{L_MOS:g}u", "ng": NG_STK, "m": 1,
+            **nog})
         ntap = self.pcell("ntap1", {"w": "1u", "l": "1u"})
 
         y0 = 40.0
@@ -1369,33 +1450,55 @@ class CoreLeaf(_RouteLeaf):
             c, cas_x - 0.90, y_lo - 0.30,
             cas_x + 1.40, h_mc["sy"] + 0.32)
 
-        bb_ml, t_ml = self.place(c, mload, 84.0, bb_mc.top + 16.0)
-        bb_mr, t_mr = self.place(c, mrep, bb_ml.right + 8.0, bb_mc.top + 16.0)
-        bb_rr, t_rr = self.place(c, rrep, bb_mr.right + 12.0, bb_mc.top + 16.0)
+        # The legal load is 10 um tall. At the old 16 um offset its source
+        # strap landed on the Cout track. 32 um puts the drain strap above
+        # that track and the source strap below the MIM minus drops.
+        bb_ml, t_ml = self.place(c, mload, 84.0, bb_mc.top + 32.0)
+        bb_ml2, t_ml2 = self.place(c, mload2, bb_ml.right + 8.0, bb_mc.top + 32.0)
+        bb_mr, t_mr = self.place(c, mrep, bb_ml2.right + 8.0, bb_mc.top + 32.0)
+        # Replica sink: input-stack copy under the replica PMOS, east of
+        # the load. Sources return to the ground ring.
+        bb_msr, t_msr = self.place(c, ms_r, bb_mr.right + 10.0, bb_mc.top + 4.0)
+        bb_mcr, t_mcr = self.place(c, mc_r, bb_mr.right + 10.0, bb_msr.top + 8.0)
+        h_msr = self._nmos_hooks(c, vs12, ms_r, t_msr)
+        h_mcr = self._nmos_hooks(c, vs12, mc_r, t_mcr)
+        for h in (h_msr, h_mcr):
+            for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
+                h[k] = q(h[k])
+        bb_rr = bb_msr + bb_mcr
         h_ml = self._pmos_hooks(c, vs12, mload, t_ml)
+        h_ml2 = self._pmos_hooks(c, vs12, mload2, t_ml2)
         h_mr = self._pmos_hooks(c, vs12, mrep, t_mr)
-        for h in (h_ml, h_mr):
+        for h in (h_ml, h_ml2, h_mr):
             for k in ("sx", "sy", "dx", "dy", "al", "ar", "at", "ab"):
                 h[k] = q(h[k])
         gx_ml, gy_ml = self._gate_off_activ(
             c, h_ml["gates"], h_ml["at"], h_ml["al"], h_ml["ar"], "west")
+        gx_ml2, gy_ml2 = self._gate_off_activ(
+            c, h_ml2["gates"], h_ml2["at"], h_ml2["al"], h_ml2["ar"], "west")
         gx_mr, gy_mr = self._gate_off_activ(
             c, h_mr["gates"], h_mr["at"], h_mr["al"], h_mr["ar"], "west")
         self._via12(c, vs12, gx_ml, gy_ml)
+        self._via12(c, vs12, gx_ml2, gy_ml2)
         self._via12(c, vs12, gx_mr, gy_mr)
-        gx_ml, gy_ml, gx_mr, gy_mr = map(q, (gx_ml, gy_ml, gx_mr, gy_mr))
+        gx_ml, gy_ml, gx_ml2, gy_ml2, gx_mr, gy_mr = map(
+            q, (gx_ml, gy_ml, gx_ml2, gy_ml2, gx_mr, gy_mr))
         # Nwell taps sit east of each PMOS and return to the source, which
         # is vr_ana2. The tap must not land on the p+ ring.
         bb_tl, t_tl = self.place(c, ntap, bb_ml.right + 2.4, bb_ml.bottom)
+        bb_tl2, t_tl2 = self.place(c, ntap, bb_ml2.right + 2.4, bb_ml2.bottom)
         bb_tr, t_tr = self.place(c, ntap, bb_mr.right + 2.4, bb_mr.bottom)
         tx_l = q(0.5 * (bb_tl.left + bb_tl.right))
         ty_l = q(0.5 * (bb_tl.bottom + bb_tl.top))
+        tx_l2 = q(0.5 * (bb_tl2.left + bb_tl2.right))
+        ty_l2 = q(0.5 * (bb_tl2.bottom + bb_tl2.top))
         tx_r = q(0.5 * (bb_tr.left + bb_tr.right))
         ty_r = q(0.5 * (bb_tr.bottom + bb_tr.top))
         self._via12(c, vs12, tx_l, ty_l)
+        self._via12(c, vs12, tx_l2, ty_l2)
         self._via12(c, vs12, tx_r, ty_r)
         nwell = self.ly.layer(31, 0)
-        for bb, tap in ((bb_ml, bb_tl), (bb_mr, bb_tr)):
+        for bb, tap in ((bb_ml, bb_tl), (bb_ml2, bb_tl2), (bb_mr, bb_tr)):
             c.shapes(nwell).insert(pya.DBox(
                 bb.left - 0.4, min(bb.bottom, tap.bottom) - 0.4,
                 tap.right + 0.4, max(bb.top, tap.top) + 0.4))
@@ -1469,24 +1572,37 @@ class CoreLeaf(_RouteLeaf):
         self._via2_array(c, h_mc["dx"], drain_ty, 3, 3)
         self._via2_array(c, xd, drain_ty, 3, 3)
         self._via1_row(c, h_mc["dx"] - 4.2, h_mc["dx"] + 1.2, h_mc["dy"])
-        # Load and replica sources, and both nwell taps, are vr_ana2.
+        # Both load halves share drain, source and gate.
+        self.box_m2(c, min(h_ml["dx"], h_ml2["dx"]) - 0.25, h_ml["dy"] - 0.25,
+                    max(h_ml["dx"], h_ml2["dx"]) + 0.25, h_ml["dy"] + 0.25)
+        self.box_m2(c, h_ml2["dx"] - 0.25, min(h_ml["dy"], h_ml2["dy"]) - 0.25,
+                    h_ml2["dx"] + 0.25, max(h_ml["dy"], h_ml2["dy"]) + 0.25)
+        # Load and replica sources, and the nwell taps, are vr_ana2.
         self.box_m2(c, h_ml["sx"] - 0.3, h_ml["sy"] - 0.3,
                     h_mr["sx"] + 0.3, h_ml["sy"] + 0.3)
-        self.box_m2(c, tx_l - 0.25, min(ty_l, h_ml["sy"]) - 0.25,
-                    tx_l + 0.25, max(ty_l, h_ml["sy"]) + 0.25)
-        self.box_m2(c, tx_r - 0.25, min(ty_r, h_mr["sy"]) - 0.25,
-                    tx_r + 0.25, max(ty_r, h_mr["sy"]) + 0.25)
-        self.box_m2(c, min(tx_l, h_ml["sx"]) - 0.25, h_ml["sy"] - 0.25,
-                    max(tx_l, h_ml["sx"]) + 0.25, h_ml["sy"] + 0.25)
-        self.box_m2(c, min(tx_r, h_mr["sx"]) - 0.25, h_mr["sy"] - 0.25,
-                    max(tx_r, h_mr["sx"]) + 0.25, h_mr["sy"] + 0.25)
+        self.box_m2(c, h_ml2["sx"] - 0.3, min(h_ml["sy"], h_ml2["sy"]) - 0.3,
+                    h_ml2["sx"] + 0.3, max(h_ml["sy"], h_ml2["sy"]) + 0.3)
+        # The replica is shorter than the load, so its source hook sits
+        # below the load source strap.
+        self.box_m2(c, h_mr["sx"] - 0.3, min(h_ml["sy"], h_mr["sy"]) - 0.3,
+                    h_mr["sx"] + 0.3, max(h_ml["sy"], h_mr["sy"]) + 0.3)
+        for tx, ty, hx, hy in (
+                (tx_l, ty_l, h_ml["sx"], h_ml["sy"]),
+                (tx_l2, ty_l2, h_ml2["sx"], h_ml2["sy"]),
+                (tx_r, ty_r, h_mr["sx"], h_mr["sy"])):
+            self.box_m2(c, tx - 0.25, min(ty, hy) - 0.25,
+                        tx + 0.25, max(ty, hy) + 0.25)
+            self.box_m2(c, min(tx, hx) - 0.25, hy - 0.25,
+                        max(tx, hx) + 0.25, hy + 0.25)
         net_vr = (h_ml["sx"], h_ml["sy"])
         # Replica diode and load gate share vrep. The strap stays south of
-        # the devices so it does not cross the nwell-tap risers.
-        # Below the cascode-drain Metal2, which ends near y 68.5.
-        y_vrep = q(bb_ml.bottom - 10.4)
+        # the load drain riser, which starts near y 76.5. The old offset
+        # put the strap on that riser and shorted the load gate to drain.
+        y_vrep = 73.2
         self.box_m2(c, gx_ml - 0.25, min(gy_ml, y_vrep) - 0.25,
                     gx_ml + 0.25, max(gy_ml, y_vrep) + 0.25)
+        self.box_m2(c, gx_ml2 - 0.25, min(gy_ml2, y_vrep) - 0.25,
+                    gx_ml2 + 0.25, max(gy_ml2, y_vrep) + 0.25)
         self.box_m2(c, min(gx_ml, gx_mr) - 0.25, y_vrep - 0.25,
                     max(gx_ml, gx_mr) + 0.25, y_vrep + 0.25)
         self.box_m2(c, gx_mr - 0.25, min(gy_mr, y_vrep) - 0.25,
@@ -1495,30 +1611,119 @@ class CoreLeaf(_RouteLeaf):
                     h_mr["dx"] + 0.25, max(h_mr["dy"], y_vrep) + 0.25)
         self.box_m2(c, min(h_mr["dx"], gx_mr) - 0.25, y_vrep - 0.25,
                     max(h_mr["dx"], gx_mr) + 0.25, y_vrep + 0.25)
-        rr_b, rr_t = self._r_terms(rrep, t_rr)
-        rx_b, ry_b = rc(rr_b)
-        rx_t, ry_t = rc(rr_t)
-        self._via12(c, vs12, rx_b, ry_b)
-        self._via12(c, vs12, rx_t, ry_t)
-        # Both rppd terminals share one X. The bottom pad drops on that
-        # column to gnd. vrep reaches the top pad from the west, above
-        # the resistor, so the south strap never crosses the gnd column.
-        x_vw = q(bb_rr.left - 2.6)
-        y_vh = q(ry_t + 2.6)
+        # Gate drops cross the drain strap and the source strap. Open a
+        # gap in those straps and bridge each gap on Metal3, clear of the
+        # gate column.
+        vs23g = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal3",
+            "vn_columns": 1, "vn_rows": 1,
+        })
+        gate_xs = (gx_ml, gx_ml2, gx_mr)
+        strap_ys = (h_ml["dy"], h_ml["sy"], h_ml2["sy"], h_mr["sy"])
+        for gx in gate_xs:
+            for sy in strap_ys:
+                doomed = []
+                pieces = []
+                for s in c.shapes(self.m2).each():
+                    if not s.is_box():
+                        continue
+                    b = s.bbox().to_dtype(self.ly.dbu)
+                    if b.height() > 1.2 or b.width() < 4.0:
+                        continue
+                    if not (b.bottom - 0.05 <= sy <= b.top + 0.05):
+                        continue
+                    if not (b.left < gx - 0.40 and b.right > gx + 0.40):
+                        continue
+                    doomed.append(s)
+                    pieces.append((b.left, b.bottom, b.right, b.top))
+                for s in doomed:
+                    c.shapes(self.m2).erase(s)
+                for x0, y0, x1, y1 in pieces:
+                    self.box_m2(c, x0, y0, q(gx - 0.46), y1)
+                    self.box_m2(c, q(gx + 0.46), y0, x1, y1)
+                    self.box_m2(c, q(gx - 1.6), sy - 0.3, q(gx - 0.46), sy + 0.3)
+                    self.box_m2(c, q(gx + 0.46), sy - 0.3, q(gx + 1.6), sy + 0.3)
+                    yb = q(sy - 1.6)
+                    self.place(c, vs23g, q(gx - 1.3), sy)
+                    self.place(c, vs23g, q(gx + 1.3), sy)
+                    self.box_m3(c, q(gx - 1.5), yb - 0.2, q(gx + 1.5), yb + 0.2)
+                    self.box_m3(c, q(gx - 1.5), yb - 0.2, q(gx - 1.1), sy + 0.2)
+                    self.box_m3(c, q(gx + 1.1), yb - 0.2, q(gx + 1.5), sy + 0.2)
+                    print(f"bridge strap y {sy:.2f} around gate x {gx:.2f}",
+                          flush=True)
+        # vrep leaves the replica gate/drain and lands on the cascode
+        # replica drain. The input replica gate follows the main gate.
+        # The replica stack gate hooks sit about 2.6 um west of the
+        # stack. A vrep riser there shorted both stack gates to vrep.
+        # The replica source strap ends near x 200.7. A riser at
+        # bb_rr.left-8 crossed that strap and shorted vrep to vr_ana2.
+        x_vw = q(bb_rr.left - 4.0)
+        y_vh = y_vrep
         self.box_m2(c, min(gx_mr, x_vw) - 0.25, y_vrep - 0.25,
                     max(gx_mr, x_vw) + 0.25, y_vrep + 0.25)
-        self.box_m2(c, x_vw - 0.25, min(y_vrep, y_vh) - 0.25,
-                    x_vw + 0.25, max(y_vrep, y_vh) + 0.25)
-        self.box_m2(c, min(x_vw, rx_t) - 0.25, y_vh - 0.25,
-                    max(x_vw, rx_t) + 0.25, y_vh + 0.25)
-        self.box_m2(c, rx_t - 0.25, min(ry_t, y_vh) - 0.25,
-                    rx_t + 0.25, max(ry_t, y_vh) + 0.25)
-        # rrep bottom drops on its own terminal column and continues on
-        # Metal1 into the south gnd ring. A stub that stops at y_g misses
-        # the ring.
-        self.box_m2(c, rx_b - 0.25, y_g - 0.25, rx_b + 0.25, ry_b + 0.25)
-        self._via12(c, vs12, rx_b, y_g)
-        self._m1(c, rx_b, y_g, rx_b, y_g - 12.0)
+        self.box_m2(c, x_vw - 0.25, min(y_vrep, h_mcr["dy"]) - 0.25,
+                    x_vw + 0.25, max(y_vrep, h_mcr["dy"]) + 0.25)
+        self.box_m2(c, min(x_vw, h_mcr["dx"]) - 0.25, h_mcr["dy"] - 0.25,
+                    max(x_vw, h_mcr["dx"]) + 0.25, h_mcr["dy"] + 0.25)
+        self.box_m2(c, h_mcr["sx"] - 0.25, min(h_mcr["sy"], h_msr["dy"]) - 0.25,
+                    h_mcr["sx"] + 0.25, max(h_mcr["sy"], h_msr["dy"]) + 0.25)
+        self.box_m2(c, min(h_mcr["sx"], h_msr["dx"]) - 0.25, h_msr["dy"] - 0.25,
+                    max(h_mcr["sx"], h_msr["dx"]) + 0.25, h_msr["dy"] + 0.25)
+        self.box_m2(c, h_msr["sx"] - 0.25, y_g - 0.25,
+                    h_msr["sx"] + 0.25, h_msr["sy"] + 0.25)
+        self._via12(c, vs12, h_msr["sx"], y_g)
+        self._m1(c, h_msr["sx"], y_g, h_msr["sx"], y_g - 12.0)
+        gx_msr, gy_msr = self._gate_off_activ(
+            c, h_msr["gates"], h_msr["at"], h_msr["al"], h_msr["ar"], "west")
+        gx_mcr, gy_mcr = self._gate_off_activ(
+            c, h_mcr["gates"], h_mcr["at"], h_mcr["al"], h_mcr["ar"], "west")
+        self._via12(c, vs12, gx_msr, gy_msr)
+        self._via12(c, vs12, gx_mcr, gy_mcr)
+        # Stack gates leave east, rise above the Metal5 strap, then cross
+        # on Metal4. A Metal2 or Metal3 drop crossed the vcas plate and
+        # the supply straps.
+        vs24s = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal4",
+            "vn_columns": 2, "vn_rows": 2,
+        })
+        # Gate rises east of the vcas escape. A shared column shorted
+        # the two stack gates where the gate riser crossed the vcas strap.
+        # The wider load moved the stack east of the old risers. Both
+        # risers now sit east of the stack gate hooks and west of the
+        # Metal2 column at x 229.4.
+        x_vcas_m4 = q(bb_rr.right + 2.4)
+        x_gate_m4 = q(x_vcas_m4 + 2.6)
+        y_gate_via = 90.0
+        y_vcas_via = 93.0
+        y_gate_trk = 42.5
+        y_vcas_trk = 64.0
+        self.box_m2(c, min(gx_msr, x_gate_m4) - 0.25, gy_msr - 0.25,
+                    max(gx_msr, x_gate_m4) + 0.25, gy_msr + 0.25)
+        self.box_m2(c, x_gate_m4 - 0.25, min(gy_msr, y_gate_via) - 0.25,
+                    x_gate_m4 + 0.25, max(gy_msr, y_gate_via) + 0.25)
+        self.place(c, vs24s, x_gate_m4, y_gate_via)
+        self.box_m4(c, x_gate_m4 - 0.30, min(y_gate_via, y_gate_trk) - 0.30,
+                    x_gate_m4 + 0.30, max(y_gate_via, y_gate_trk) + 0.30)
+        self.box_m4(c, min(x_gate_m4, gx_ms) - 0.30, y_gate_trk - 0.30,
+                    max(x_gate_m4, gx_ms) + 0.30, y_gate_trk + 0.30)
+        self.box_m4(c, gx_ms - 0.30, min(y_gate_trk, gy_ms) - 0.30,
+                    gx_ms + 0.30, max(y_gate_trk, gy_ms) + 0.30)
+        self.box_m2(c, min(gx_mcr, x_vcas_m4) - 0.25, gy_mcr - 0.25,
+                    max(gx_mcr, x_vcas_m4) + 0.25, gy_mcr + 0.25)
+        self.box_m2(c, x_vcas_m4 - 0.25, min(gy_mcr, y_vcas_via) - 0.25,
+                    x_vcas_m4 + 0.25, max(gy_mcr, y_vcas_via) + 0.25)
+        self.place(c, vs24s, x_vcas_m4, y_vcas_via)
+        self.box_m4(c, x_vcas_m4 - 0.30, min(y_vcas_via, y_vcas_trk) - 0.30,
+                    x_vcas_m4 + 0.30, max(y_vcas_via, y_vcas_trk) + 0.30)
+        self.box_m4(c, min(x_vcas_m4, 92.0) - 0.30, y_vcas_trk - 0.30,
+                    max(x_vcas_m4, 92.0) + 0.30, y_vcas_trk + 0.30)
+        self.box_m4(c, 92.0 - 0.30, min(y_vcas_trk, gy_mc) - 0.30,
+                    92.0 + 0.30, max(y_vcas_trk, gy_mc) + 0.30)
+        self.box_m4(c, min(92.0, gx_mc) - 0.30, gy_mc - 0.30,
+                    max(92.0, gx_mc) + 0.30, gy_mc + 0.30)
+        self.box_m2(c, min(92.0, gx_mc) - 0.25, gy_mc - 0.25,
+                    max(92.0, gx_mc) + 0.25, gy_mc + 0.25)
+        self.place(c, vs24s, 92.0, gy_mc)
         net_gate = (gx_ms, gy_ms)
         net_vcas = (gx_mc, gy_mc)
 
@@ -1649,7 +1854,7 @@ class CoreLeaf(_RouteLeaf):
         self._via12(c, vs12, p_cvr["MINUS"][0], y_g)
         self._m1(c, p_cvr["MINUS"][0], y_g, p_cvr["MINUS"][0], y_g - 12.0)
 
-        bbs = [bb_ms, bb_mc, bb_ml, bb_mr, bb_rr, bb_cg, bb_cx, bb_co, bb_cv,
+        bbs = [bb_ms, bb_mc, bb_ml, bb_ml2, bb_mr, bb_rr, bb_cg, bb_cx, bb_co, bb_cv,
                bb_cvr, bb_ls]
         core_l = min(b.left for b in bbs) - 2.0
         core_b = min(y_g - 2.0, min(b.bottom for b in bbs) - 2.0)
@@ -1679,6 +1884,8 @@ class CoreLeaf(_RouteLeaf):
                 self._m1(c, vx, fr["oy0"] + 0.5, vx, y_g)
                 self._m1(c, vx, y_g, net[0], y_g)
             elif name == "vr_ana2":
+                # Track above rload — southern drop on the terminal column
+                # shorts drain|vr through both rppd pads [P3.8g].
                 # Track above rload — southern drop on the terminal column
                 # shorts drain|vr through both rppd pads [P3.8g].
                 self._route(
@@ -1838,11 +2045,14 @@ class CoreLeaf(_RouteLeaf):
             "rf_in", 12.0)
         self.place(c, vs45, rf_xover, 78.0)
         self.place(c, vs45, net_rfin[0], 78.0)
-        # The 12 um strap sits at Y 78. The old plate ran to Y 88 and
-        # covered the vr Metal2-to-TM1 stack on the PMOS source, which
-        # shorted rf_in to vr_ana2.
+        # The 12 um strap sits at Y 78. The plate also covered the vr
+        # Metal2-to-TM1 stack on the PMOS source and shorted rf_in to
+        # vr_ana2. The window keeps the plate joined above and below.
         c.shapes(self.m5).insert(pya.DBox(
             rf_xover - 2.0, 72.0, net_rfin[0] + 2.0, 84.0))
+        self._cut_m5(
+            c, h_ml["sx"] - 2.8, h_ml["sy"] - 1.8,
+            h_ml["sx"] + 2.8, h_ml["sy"] + 1.8)
         # Close the riser onto the MIM plus drop. The 6 um riser stops
         # 8 um north of the drop so the stack misses the drop Via2.
         self._m2(c, net_rfin[0], rf_land_y, net_rfin[0], net_rfin[1], w=3.0)
@@ -1871,10 +2081,149 @@ class CoreLeaf(_RouteLeaf):
         self.box_m3(c, 65.21, 90.40, 88.25, 94.90)
         # Drain hub stays 2.5 um M3. Cout plus and minus use the 6 um routes.
         self.box_m3(c, 87.70, 93.40, 138.30, 95.90)
-        for _c, xs, yc, _hx, _hy in getattr(self, "_gate_source_combs", []):
-            self._jog_m2_across_comb(c, yc, xs)
+        for _c, xs, yc, hx, _hy in getattr(self, "_gate_source_combs", []):
+            self._jog_m2_across_comb(c, yc, xs, hx)
+        # The gate feed crosses the cascode gate comb and the drain strap.
+        # Cut the column and bypass it in the gap above the cascode source.
+        self._bypass_m2_column(
+            c, h_mc["al"], h_mc["ar"], gy_mc, 57.40, q(gx_mc + 2.4))
         self._finish_gate_source_combs()
         self._finish_gate_combs()
+        # The gate feed column was drawn down into the input source mesh.
+        # Keep the gate comb and stop the column above that mesh.
+        mesh = pya.DBox(
+            h_ms["al"] - 0.2, h_ms["sy"] - 3.0,
+            h_ms["ar"] + 0.2, h_ms["sy"] + 0.6)
+        trim_y = q(mesh.top + 0.30)
+        doomed = []
+        redraw = []
+        for s in c.shapes(self.m2).each():
+            if not s.is_box():
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if b.height() < 2.0 or b.width() > 1.2:
+                continue
+            if b.bottom >= trim_y or b.top < gy_ms - 0.4:
+                continue
+            if b.right < mesh.left or b.left > mesh.right:
+                continue
+            doomed.append(s)
+            redraw.append((b.left, trim_y, b.right, b.top))
+        for s in doomed:
+            c.shapes(self.m2).erase(s)
+        for box in redraw:
+            self.box_m2(c, *box)
+            print(f"trim gate feed off source mesh x {box[0]:.2f}..{box[2]:.2f}",
+                  flush=True)
+        # The cascode-drain column continued into the vr strap above the
+        # PMOS source and shorted drain to vr_ana2. Stop it on the drain
+        # track.
+        drain_top = q(drain_ty + 1.2)
+        doomed = []
+        redraw = []
+        for s in c.shapes(self.m2).each():
+            if not s.is_box():
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if b.width() < 1.5 or b.height() < 4.0:
+                continue
+            if abs(0.5 * (b.left + b.right) - h_mc["dx"]) > 0.4:
+                continue
+            if b.bottom > h_mc["dy"] + 0.4 or b.top < h_ml["sy"]:
+                continue
+            doomed.append(s)
+            redraw.append((b.left, b.bottom, b.right, drain_top))
+        for s in doomed:
+            c.shapes(self.m2).erase(s)
+        for box in redraw:
+            self.box_m2(c, *box)
+            print(f"trim drain column y {box[1]:.2f}..{box[3]:.2f}", flush=True)
+        # The gate feed column landed on the source track that runs to the
+        # Cex minus pin. Gate stays on the comb and the TM1 strap.
+        track_y = None
+        for s in c.shapes(self.m3).each():
+            if not s.is_box():
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if b.width() > 40.0 and 116.0 < b.bottom < 117.5:
+                track_y = q(0.5 * (b.bottom + b.top))
+                break
+        if track_y is not None:
+            cut_y = q(track_y - 8.0)
+            doomed = []
+            redraw = []
+            for s in c.shapes(self.m2).each():
+                if not s.is_box():
+                    continue
+                b = s.bbox().to_dtype(self.ly.dbu)
+                if b.width() > 1.2 or b.height() < 8.0:
+                    continue
+                if b.top < track_y - 0.4 or b.bottom > track_y - 20.0:
+                    continue
+                if not (h_ms["al"] - 1.0 < 0.5 * (b.left + b.right) < h_mc["ar"] + 2.0):
+                    continue
+                doomed.append(s)
+                redraw.append((b.left, b.bottom, b.right, cut_y))
+            for s in doomed:
+                c.shapes(self.m2).erase(s)
+            for box in redraw:
+                self.box_m2(c, *box)
+                print(f"cut gate feed off source track x {box[0]:.2f}", flush=True)
+            via2 = self.ly.layer(29, 0)
+            drop_v = []
+            for s in c.shapes(via2).each():
+                if not (s.is_box() or s.is_polygon()):
+                    continue
+                b = s.bbox().to_dtype(self.ly.dbu)
+                if abs(b.center().y - track_y) < 0.4 and h_ms["al"] < b.center().x < h_mc["ar"] + 2.0:
+                    drop_v.append(s)
+            for s in drop_v:
+                c.shapes(via2).erase(s)
+            drop_m = []
+            for layer in (self.m2, self.m3):
+                for s in c.shapes(layer).each():
+                    if not s.is_box():
+                        continue
+                    b = s.bbox().to_dtype(self.ly.dbu)
+                    if b.width() > 1.2 or b.height() > 1.2:
+                        continue
+                    if abs(b.center().y - track_y) < 0.5 and h_ms["al"] < b.center().x < h_mc["ar"] + 2.0:
+                        drop_m.append((layer, s))
+            for layer, s in drop_m:
+                c.shapes(layer).erase(s)
+
+        # The gate-feed cuts left Metal2 gaps under 0.21 um at the input
+        # comb, the cascode comb and the source mesh.
+        doomed = []
+        redraw = []
+        for s in c.shapes(self.m2).each():
+            if not s.is_box():
+                continue
+            b = s.bbox().to_dtype(self.ly.dbu)
+            if (abs(b.left - 79.50) < 0.02 and abs(b.right - 80.10) < 0.02
+                    and abs(b.bottom - 45.25) < 0.02):
+                doomed.append(s)
+                redraw.append((79.55, b.bottom, 80.05, b.top))
+            elif (abs(b.left - 79.55) < 0.02 and abs(b.right - 80.05) < 0.02
+                    and abs(b.top - 60.06) < 0.03):
+                doomed.append(s)
+                redraw.append((b.left, b.bottom, b.right, 59.85))
+            elif (abs(b.left - 79.55) < 0.02 and abs(b.right - 80.05) < 0.02
+                    and abs(b.bottom - 39.90) < 0.03):
+                doomed.append(s)
+                redraw.append((b.left, 40.00, b.right, b.top))
+        for s in doomed:
+            c.shapes(self.m2).erase(s)
+        for box in redraw:
+            self.box_m2(c, *box)
+            print(f"space gate feed {box[0]:.2f},{box[1]:.2f}..{box[2]:.2f},{box[3]:.2f}",
+                  flush=True)
+        # The bypass via pad ended 0.185 um under the cascode gate comb.
+        for inst in list(c.each_inst()):
+            b = inst.bbox().to_dtype(self.ly.dbu)
+            if (abs(b.left - 79.655) < 0.02 and abs(b.top - 59.91) < 0.02):
+                inst.transform(pya.DTrans(0.0, -0.10))
+                print("drop cascode bypass via 0.10 um", flush=True)
 
         gds, area = self._write("rx_lna_core", c)
         gds_lvs = os.path.join(OUT, "rx_lna_core_lvs.gds")
@@ -1888,17 +2237,22 @@ class CoreLeaf(_RouteLeaf):
         w_cx, l_cx = mim_wl(3.3)
         w_cv, l_cv = mim_wl(20.0)
         return "\n".join([
-            "* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9g",
+            "* rx_lna_core — cascode + Ls + MIMs + PMOS load P3.9h",
             ".subckt rx_lna_core rf_in att_in gate vcas vr_ana2 gnd",
             f"Mms cas gate src gnd sg13_lv_nmos w={W_IN:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
             f"Mmc drain vcas cas gnd sg13_lv_nmos w={W_CAS:g}u l={L_MOS:g}u "
             f"ng={NG} m=1",
-            f"Mmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos w={W_LOAD:g}u "
-            f"l={L_LOAD:g}u ng={NG_LOAD} m=1",
+            f"Mmload drain vrep vr_ana2 vr_ana2 sg13_lv_pmos "
+            f"w={W_LOAD_HALF:g}u l={L_LOAD:g}u ng={NG_LOAD_HALF} m=1",
+            f"Mmload2 drain vrep vr_ana2 vr_ana2 sg13_lv_pmos "
+            f"w={W_LOAD_HALF:g}u l={L_LOAD:g}u ng={NG_LOAD_HALF} m=1",
             f"Mmrep vrep vrep vr_ana2 vr_ana2 sg13_lv_pmos w={W_REP:g}u "
-            f"l={L_LOAD:g}u ng={NG_REP} m=1",
-            f"Rrrep vrep gnd gnd rppd w=4.0u l=6.0u ps=0u b=0 m=1",
+            f"l={L_LOAD:g}u ng={NG_REP_DRAW} m=1",
+            f"Mms_r cas_r gate gnd gnd sg13_lv_nmos w={W_STK:g}u "
+            f"l={L_MOS:g}u ng={NG_STK} m=1",
+            f"Mmc_r vrep vcas cas_r gnd sg13_lv_nmos w={W_STK:g}u "
+            f"l={L_MOS:g}u ng={NG_STK} m=1",
             "Xls src gnd gnd inductor3 w=2u s=2.1u d=60u nr_r=4",
             f"Ccg rf_in gate gnd rfcmim w={w_cg} l={l_cg} wfeed=5u m=1",
             f"Ccex gate src gnd rfcmim w={w_cx} l={l_cx} wfeed=5u m=1",
