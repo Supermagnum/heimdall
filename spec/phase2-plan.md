@@ -65,6 +65,13 @@ core post-layout Id tt/27 1.682 mA against schematic 1.795 mA. TIA I+Q
 0.7185 mm². Die margin -18.76% with both CTSD channels [HAND]. CTSD PEX
 SNDR over 200 kHz is 58.5 dB against schematic 70.9 dB. Detail:
 `analog/rx/layout/p38/out/summary_p39h.txt`.
+**P3.9i WIP (2026-12-20):** mixers 0.2488 mm² together. TIA I+Q
+0.7185 mm² and one CTSD channel 0.4972 mm² were not rebuilt. Die margin
+-17.79% with both CTSD channels [HAND]. Post-layout tt/27 LNA Av 15.55 VHF
+and 4.35 UHF [PEX-RC]. Gain is not within 1 dB of schematic. TIA parent
+post-layout Id tt/27 1.014 mA [PEX-RC]. CTSD clock-to-tap delay is 3.197 ns
+against schematic 0.297 ns. Current-layout SNDR was not measured. Detail:
+`analog/rx/layout/p38/out/summary_p39i.txt`.
 **Next:** RX assembly, after the laid baseband area and the LNA load are decided. LNA gain is still outside 1 dB of schematic.
 D1–D31 in `decisions.md`.
 

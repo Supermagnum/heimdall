@@ -48,6 +48,26 @@ RS12 = "2700"
 RS24 = "12000"
 W_SW = "80u"
 NG_SW = 16
+# Junction areas summed from the Magic extract of the current layout.
+# Magic writes area with a p suffix, meaning 1e-12 m^2.
+J_LOAD = ("212p", "212p", "1162.4u", "1162.4u")
+J_REP = ("22.48p", "22.48p", "125.6u", "125.6u")
+J_REF = ("2.55p", "2.55p", "15.7u", "15.7u")
+J_CORE = ("29.70p", "29.70p", "169.9u", "169.9u")
+J_STK = ("3.84p", "3.84p", "22.8u", "22.8u")
+J_INVP = ("0.34p", "0.34p", "2.7u", "2.7u")
+J_INVN = ("0.17p", "0.17p", "1.7u", "1.7u")
+J_SW = ("15.84p", "15.84p", "90.6u", "90.6u")
+
+
+def _j(vals):
+    ad, as_, pd, ps = vals
+    return dict(ad=ad, as_=as_, pd=pd, ps=ps)
+
+
+def _jtxt(vals):
+    ad, as_, pd, ps = vals
+    return f" ad={ad} as={as_} pd={pd} ps={ps}"
 
 
 def _refresh_env() -> None:
@@ -75,20 +95,22 @@ def build() -> None:
     for p in ports:
         s.iopin(p, side="left" if p != "rf_out" else "right")
 
-    s.nmos("mref", "vbias", "vbias", "0", "0", W_REF, L, NG_REF)
+    s.nmos("mref", "vbias", "vbias", "0", "0", W_REF, L, NG_REF, **_j(J_REF))
     s.res("rbias", "vbias", "gate", RBIAS)
 
-    s.nmos("ms", "cas", "gate", "src", "0", W_IN, L, NG)
-    s.nmos("mc", "drain", "vcas", "cas", "0", W_CAS, L, NG)
+    s.nmos("ms", "cas", "gate", "src", "0", W_IN, L, NG, **_j(J_CORE))
+    s.nmos("mc", "drain", "vcas", "cas", "0", W_CAS, L, NG, **_j(J_CORE))
     s.ind("ls", "src", "0", LS)
     s.capa("cex", "gate", "src", CEX)
     s.capa("cg", "rf_in", "gate", CG)
     # Load is a PMOS current source. The replica diode and a scaled
     # cascode stack set vrep. cvrep holds vrep at AC ground.
-    s.pmos("mload", "drain", "vrep", "vr_ana2", "vr_ana2", W_LOAD, L_LOAD, NG_LOAD)
-    s.pmos("mrep", "vrep", "vrep", "vr_ana2", "vr_ana2", W_REP, L_LOAD, NG_REP)
-    s.nmos("ms_r", "cas_r", "gate", "0", "0", W_STK, L, NG_STK)
-    s.nmos("mc_r", "vrep", "vcas", "cas_r", "0", W_STK, L, NG_STK)
+    s.pmos("mload", "drain", "vrep", "vr_ana2", "vr_ana2", W_LOAD, L_LOAD, NG_LOAD,
+           **_j(J_LOAD))
+    s.pmos("mrep", "vrep", "vrep", "vr_ana2", "vr_ana2", W_REP, L_LOAD, NG_REP,
+           **_j(J_REP))
+    s.nmos("ms_r", "cas_r", "gate", "0", "0", W_STK, L, NG_STK, **_j(J_STK))
+    s.nmos("mc_r", "vrep", "vcas", "cas_r", "0", W_STK, L, NG_STK, **_j(J_STK))
     s.capa("cvrep", "vrep", "0", CVREP)
     if _has_peak():
         s.ind("lpeak", "vr_ana2", "drain", LPEAK)
@@ -99,19 +121,19 @@ def build() -> None:
     s.res("rs12", "att_in", "n12", RS12)
     s.res("rs24", "att_in", "n24", RS24)
 
-    s.pmos("inv0p", "g0b", "g0", "vr_ana2", "vr_ana2", "1u", L, 1)
-    s.nmos("inv0n", "g0b", "g0", "0", "0", "0.5u", L, 1)
-    s.pmos("inv1p", "g1b", "g1", "vr_ana2", "vr_ana2", "1u", L, 1)
-    s.nmos("inv1n", "g1b", "g1", "0", "0", "0.5u", L, 1)
+    s.pmos("inv0p", "g0b", "g0", "vr_ana2", "vr_ana2", "1u", L, 1, **_j(J_INVP))
+    s.nmos("inv0n", "g0b", "g0", "0", "0", "0.5u", L, 1, **_j(J_INVN))
+    s.pmos("inv1p", "g1b", "g1", "vr_ana2", "vr_ana2", "1u", L, 1, **_j(J_INVP))
+    s.nmos("inv1n", "g1b", "g1", "0", "0", "0.5u", L, 1, **_j(J_INVN))
 
-    s.nmos("p00a", "mid00", "g0b", "att_in", "0", W_SW, L, NG_SW)
-    s.nmos("p00b", "rf_out", "g1b", "mid00", "0", W_SW, L, NG_SW)
-    s.nmos("p01a", "mid01", "g0", "n6", "0", W_SW, L, NG_SW)
-    s.nmos("p01b", "rf_out", "g1b", "mid01", "0", W_SW, L, NG_SW)
-    s.nmos("p10a", "mid10", "g0b", "n12", "0", W_SW, L, NG_SW)
-    s.nmos("p10b", "rf_out", "g1", "mid10", "0", W_SW, L, NG_SW)
-    s.nmos("p11a", "mid11", "g0", "n24", "0", W_SW, L, NG_SW)
-    s.nmos("p11b", "rf_out", "g1", "mid11", "0", W_SW, L, NG_SW)
+    s.nmos("p00a", "mid00", "g0b", "att_in", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p00b", "rf_out", "g1b", "mid00", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p01a", "mid01", "g0", "n6", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p01b", "rf_out", "g1b", "mid01", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p10a", "mid10", "g0b", "n12", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p10b", "rf_out", "g1", "mid10", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p11a", "mid11", "g0", "n24", "0", W_SW, L, NG_SW, **_j(J_SW))
+    s.nmos("p11b", "rf_out", "g1", "mid11", "0", W_SW, L, NG_SW, **_j(J_SW))
     s.res("rout_dc", "rf_out", "0", "50k")
 
     s.res("r_iref_tie", "iref", "vbias", "1")
@@ -129,10 +151,10 @@ def build() -> None:
 
 def _vacask() -> str:
     load = (
-        f"  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_LOAD} l={L_LOAD} ng={NG_LOAD}\n"
-        f"  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_REP} l={L_LOAD} ng={NG_REP}\n"
-        f"  ms_r (cas_r gate 0 0) sg13_lv_nmos w={W_STK} l={L} ng={NG_STK}\n"
-        f"  mc_r (vrep vcas cas_r 0) sg13_lv_nmos w={W_STK} l={L} ng={NG_STK}\n"
+        f"  mload (drain vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_LOAD} l={L_LOAD} ng={NG_LOAD}{_jtxt(J_LOAD)}\n"
+        f"  mrep (vrep vrep vr_ana2 vr_ana2) sg13_lv_pmos w={W_REP} l={L_LOAD} ng={NG_REP}{_jtxt(J_REP)}\n"
+        f"  ms_r (cas_r gate 0 0) sg13_lv_nmos w={W_STK} l={L} ng={NG_STK}{_jtxt(J_STK)}\n"
+        f"  mc_r (vrep vcas cas_r 0) sg13_lv_nmos w={W_STK} l={L} ng={NG_STK}{_jtxt(J_STK)}\n"
         f"  cvrep (vrep 0) capacitor c={CVREP}\n"
     )
     if _has_peak():
@@ -140,14 +162,14 @@ def _vacask() -> str:
         note = f"PMOS load + Lpeak={LPEAK} (P3.9h)"
     else:
         note = "PMOS current-source load, stack replica (P3.9h)"
-    return f"""// rx_lna P3.9h — keep in sync with build_lna.py
+    return f"""// rx_lna P3.9i — keep in sync with build_lna.py
 // {note}
 subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
-  mref (vbias vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}
+  mref (vbias vbias 0 0) sg13_lv_nmos w={W_REF} l={L} ng={NG_REF}{_jtxt(J_REF)}
   r_iref_tie (iref vbias) resistor r=1
   rbias (vbias gate) resistor r={RBIAS}
-  ms (cas gate src 0) sg13_lv_nmos w={W_IN} l={L} ng={NG}
-  mc (drain vcas cas 0) sg13_lv_nmos w={W_CAS} l={L} ng={NG}
+  ms (cas gate src 0) sg13_lv_nmos w={W_IN} l={L} ng={NG}{_jtxt(J_CORE)}
+  mc (drain vcas cas 0) sg13_lv_nmos w={W_CAS} l={L} ng={NG}{_jtxt(J_CORE)}
   ls (src 0) inductor l={LS}
   cex (gate src) capacitor c={CEX}
   cg (rf_in gate) capacitor c={CG}
@@ -156,18 +178,18 @@ subckt rx_lna (rf_in rf_out vr_ana2 iref vcas g0 g1)
   rs6 (att_in n6) resistor r={RS6}
   rs12 (att_in n12) resistor r={RS12}
   rs24 (att_in n24) resistor r={RS24}
-  inv0p (g0b g0 vr_ana2 vr_ana2) sg13_lv_pmos w=1u l={L} ng=1
-  inv0n (g0b g0 0 0) sg13_lv_nmos w=0.5u l={L} ng=1
-  inv1p (g1b g1 vr_ana2 vr_ana2) sg13_lv_pmos w=1u l={L} ng=1
-  inv1n (g1b g1 0 0) sg13_lv_nmos w=0.5u l={L} ng=1
-  p00a (mid00 g0b att_in 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p00b (rf_out g1b mid00 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p01a (mid01 g0 n6 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p01b (rf_out g1b mid01 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p10a (mid10 g0b n12 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p10b (rf_out g1 mid10 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p11a (mid11 g0 n24 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
-  p11b (rf_out g1 mid11 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}
+  inv0p (g0b g0 vr_ana2 vr_ana2) sg13_lv_pmos w=1u l={L} ng=1{_jtxt(J_INVP)}
+  inv0n (g0b g0 0 0) sg13_lv_nmos w=0.5u l={L} ng=1{_jtxt(J_INVN)}
+  inv1p (g1b g1 vr_ana2 vr_ana2) sg13_lv_pmos w=1u l={L} ng=1{_jtxt(J_INVP)}
+  inv1n (g1b g1 0 0) sg13_lv_nmos w=0.5u l={L} ng=1{_jtxt(J_INVN)}
+  p00a (mid00 g0b att_in 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p00b (rf_out g1b mid00 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p01a (mid01 g0 n6 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p01b (rf_out g1b mid01 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p10a (mid10 g0b n12 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p10b (rf_out g1 mid10 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p11a (mid11 g0 n24 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
+  p11b (rf_out g1 mid11 0) sg13_lv_nmos w={W_SW} l={L} ng={NG_SW}{_jtxt(J_SW)}
   rout_dc (rf_out 0) resistor r=50k
 ends
 """

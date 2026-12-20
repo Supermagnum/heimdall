@@ -10,6 +10,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9f WIP:** TIA I+Q is 1.5698 mm² and one CTSD channel is 0.8450 mm². Drawn MIM area already exceeds the core target. Post-layout tt/27 VHF Av 11.25. See `analog/rx/layout/p38/out/summary_p39f.txt`.
 **P3.9g WIP:** TIA I+Q is 0.7206 mm² and one CTSD channel is 0.4972 mm². The area targets still miss. LNA PMOS load passes the NMOS headroom gate. Post-layout LNA gain is outside 1 dB of schematic. See `analog/rx/layout/p38/out/summary_p39g.txt`.
 **P3.9h WIP:** LNA load, cascode and input headroom pass on the schematic. Post-layout LNA gain is outside 1 dB of schematic. TIA core post-layout current is 1.682 mA against schematic 1.795 mA. TIA I+Q is 0.7185 mm². See `analog/rx/layout/p38/out/summary_p39h.txt`.
+**P3.9i WIP:** mixers are 0.2488 mm² together. TIA I+Q stays 0.7185 mm² and one CTSD channel stays 0.4972 mm². Post-layout tt/27 LNA Av is 15.55 dB VHF and 4.35 dB UHF. TIA parent post-layout current is 1.014 mA. CTSD clock-to-tap delay is 3.197 ns. See `analog/rx/layout/p38/out/summary_p39i.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).

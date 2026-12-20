@@ -353,16 +353,33 @@ class MixTop(L._RouteLeaf):
             "b_layer": "Metal2", "t_layer": "Metal4",
             "vn_columns": 1, "vn_rows": 1,
         })
+        vs25 = self.pcell("via_stack", {
+            "b_layer": "Metal2", "t_layer": "Metal5",
+            "vn_columns": 1, "vn_rows": 1,
+        })
         m4 = self.ly.layer(50, 0)
-        # Caps on the south row, switches above, weight resistors on top.
+        m5 = self.ly.layer(67, 0)
+
+        def h_m5(x0, x1, y):
+            c.shapes(m5).insert(pya.DBox(
+                min(x0, x1) - 0.16, y - 0.16, max(x0, x1) + 0.16, y + 0.16))
+
+        def v_m5(x, y0, y1):
+            c.shapes(m5).insert(pya.DBox(
+                x - 0.16, min(y0, y1) - 0.16, x + 0.16, max(y0, y1) + 0.16))
+
+        # Caps on the south row. LO and vg tracks sit on Metal5 over the
+        # switch and resistor rows, so those rows no longer need a channel.
+        y_sw_i, y_sw_q = 124.0, 160.0
+        y_res_i, y_res_q = 206.0, 236.0
         caps = {}
         for i in range(8):
             caps[f"i{i}"] = self._put(c, "rx_mix_c1", 20.0 + i * 58.0, 8.0)
             caps[f"q{i}"] = self._put(c, "rx_mix_c1", 20.0 + i * 58.0, 66.0)
         sw = {}
         for i in range(8):
-            sw[f"i{i}"] = self._put(c, "rx_mix_sw", 36.0 + i * 58.0, 128.0)
-            sw[f"q{i}"] = self._put(c, "rx_mix_sw", 36.0 + i * 58.0, 168.0)
+            sw[f"i{i}"] = self._put(c, "rx_mix_sw", 36.0 + i * 58.0, y_sw_i)
+            sw[f"q{i}"] = self._put(c, "rx_mix_sw", 36.0 + i * 58.0, y_sw_q)
         weights = {
             "i0": (200, "vg_i"), "i1": (141, "vg_i"), "i2": (200, "vg_i"),
             "i4": (200, "vg_ib"), "i5": (141, "vg_ib"), "i6": (200, "vg_ib"),
@@ -375,14 +392,14 @@ class MixTop(L._RouteLeaf):
         for key, (ohms, _vg) in weights.items():
             leaf = {100: "rx_mix_r100", 141: "rx_mix_r141", 200: "rx_mix_r200"}[ohms]
             bank, idx = key[0], int(key[1])
-            # I weights sit above the LO tracks. Q weights sit above the vg
-            # buses so the two banks do not share a column.
-            y_res = 248.0 if bank == "i" else 330.0
+            # LO and vg now cross on Metal5, so the weight rows sit just
+            # above the Q baseband channel.
+            y_res = y_res_i if bank == "i" else y_res_q
             res[key] = self._put(c, leaf, 36.0 + idx * 58.0, y_res)
         # Both isolators stay west of the LO risers. The Q drop used to
         # cross every LO M3 track and short lo0 to rf.
-        riso_i = self._put(c, "rx_mix_r100", 6.0, 248.0)
-        riso_q = self._put(c, "rx_mix_r100", 6.0, 370.0)
+        riso_i = self._put(c, "rx_mix_r100", 6.0, y_res_i)
+        riso_q = self._put(c, "rx_mix_r100", 6.0, y_res_q + 32.0)
 
         # M2 is vertical and M3 is horizontal. A net changes layer only at a via.
         def v_m2(x, y0, y1):
@@ -495,7 +512,8 @@ class MixTop(L._RouteLeaf):
                     return xd
             raise RuntimeError(f"no free gnd column near {px},{py}")
 
-        y_rfi, y_rfq = 160.0, 202.0
+        y_rfi = y_sw_i + 32.0
+        y_rfq = y_sw_q + 34.0
         for i in range(8):
             pi = sw[f"i{i}"]
             pq = sw[f"q{i}"]
@@ -506,7 +524,8 @@ class MixTop(L._RouteLeaf):
             self._m3(c, pq["rf"][0], pq["rf"][1], pq["rf"][0], y_rfq)
             # I channel sits between the I and Q switch rows. A Q channel
             # below the I row made the Q bb strap cross the I bb riser.
-            for bank, pins, y_ch in (("i", pi, 162.0), ("q", pq, 206.0)):
+            for bank, pins, y_ch in (
+                ("i", pi, y_sw_i + 34.0), ("q", pq, y_sw_q + 38.0)):
                 bb = pins["bb"]
                 cap = caps[f"{bank}{i}"]
                 # I and Q share a column, so the bb verticals use separate x.
@@ -534,7 +553,7 @@ class MixTop(L._RouteLeaf):
                 key = f"{bank}{i}"
                 if key in res:
                     rp = res[key]
-                    y_ra = 242.0 if bank == "i" else 324.0
+                    y_ra = (y_res_i - 6.0) if bank == "i" else (y_res_q - 6.0)
                     via(xb, y_ch)
                     v_m2(xb, y_ch, y_ra)
                     via(xb, y_ra)
@@ -574,20 +593,26 @@ class MixTop(L._RouteLeaf):
 
         x_lo = L.q(max(sw[f"q{i}"]["bb"][0] for i in range(8)) + 18.0)
         for i in range(8):
-            y = L.q(216.0 + i * 2.2)
+            # Metal5 over the I switch row. The switch leaf stops at Metal3.
+            y = L.q(136.0 + i * 1.0)
             for bank in ("i", "q"):
                 lp = sw[f"{bank}{i}"]["lo"]
                 xl = L.q(lp[0] - (3.0 if bank == "i" else 6.0))
                 self._m2(c, lp[0], lp[1], xl, lp[1])
-                v_m2(xl, lp[1], y)
                 claim(xl)
-                via(xl, y)
-                h_m3(xl, x_lo, y)
-            via(x_lo, y)
+                self.place(c, vs25, xl, lp[1])
+                v_m5(xl, lp[1], y)
+                h_m5(xl, x_lo, y)
+            self.place(c, vs25, x_lo, y)
             self.pin_m2(c, x_lo, y, f"lo{i}")
 
-        vg_y = {"vg_i": 286.0, "vg_ib": 290.0, "vg_q": 294.0, "vg_qb": 298.0}
+        vg_y = {"vg_i": 272.0, "vg_ib": 274.0, "vg_q": 276.0, "vg_qb": 278.0}
         vg_x = x_lo + 10.0
+        vs24b = vs24
+        vs45 = self.pcell("via_stack", {
+            "b_layer": "Metal4", "t_layer": "Metal5",
+            "vn_columns": 1, "vn_rows": 1,
+        })
         for key, (_ohms, vg) in weights.items():
             bp = res[key]["b"]
             # a and b share an x. A Q b drop runs down past the a pin, so
@@ -597,20 +622,25 @@ class MixTop(L._RouteLeaf):
                 # East of b is the resistor gnd pad. Jog west, clear of the a jog.
                 bx = L.q(bp[0] - 4.5)
                 self._m2(c, bp[0], bp[1], bx, bp[1])
-            v_m2(bx, bp[1], vg_y[vg])
             claim(bx)
-            via(bx, vg_y[vg])
-            h_m3(bx, vg_x, vg_y[vg])
+            # Rise on Metal4. A Metal5 rise crosses the lower vg tracks.
+            self.place(c, vs24b, bx, bp[1])
+            c.shapes(m4).insert(pya.DBox(
+                bx - 0.2, min(bp[1], vg_y[vg]) - 0.2,
+                bx + 0.2, max(bp[1], vg_y[vg]) + 0.2))
+            self.place(c, vs45, bx, vg_y[vg])
+            h_m5(bx, vg_x, vg_y[vg])
         for vg, yy in vg_y.items():
-            via(vg_x, yy)
+            self.place(c, vs25, vg_x, yy)
             self.pin_m2(c, vg_x, yy, vg)
         self._m2(c, min(xs) - 2.0, y_gnd, max(xs) + 2.0, y_gnd, w=1.2)
         for px, py in gnd_pts:
             # Resistor gnd sits between the a riser and the cell edge. A
             # strap at that y crosses the a riser, so the drop rises above
             # the b risers first and then runs to a free column.
-            if 240.0 < py < 270.0 or 330.0 < py < 350.0:
-                y_hi = 304.0 if py < 270.0 else 366.0
+            if (y_res_i - 2.0 < py < y_res_i + 28.0
+                    or y_res_q - 2.0 < py < y_res_q + 28.0):
+                y_hi = (y_res_i + 26.0) if py < y_res_q - 2.0 else (y_res_q + 26.0)
                 v_m2(px, py, y_hi)
                 gnd_boxes.append(pya.DBox(px - 0.3, py - 0.3, px + 0.3, y_hi + 0.3))
                 xd = free_x(px, py, y_top=y_hi, strap_y=y_hi, column=False)
@@ -648,7 +678,7 @@ class MixTop(L._RouteLeaf):
         gds, area = self._write("rx_mixer_vhf", c)
         self._write_lvs(gds, os.path.join(OUT, "rx_mixer_vhf_lvs.gds"))
         lines = [
-            "* rx_mixer_vhf P3.9g — TIA omitted, vg_* are pins",
+            "* rx_mixer_vhf P3.9i — LO and vg on Metal5, TIA omitted",
             ".subckt rx_mixer_vhf rf vg_i vg_ib vg_q vg_qb vss "
             "lo0 lo1 lo2 lo3 lo4 lo5 lo6 lo7",
             "Xri rf rf_i vss rx_mix_r100",
@@ -688,8 +718,10 @@ class MixTop(L._RouteLeaf):
             x = 16.0 + i * pitch
             caps1[i] = self._put(c, "rx_mix_c1", x, 8.0)
             caps5[i] = self._put(c, "rx_mix_c5", x, 70.0)
-            sw[i] = self._put(c, "rx_mix_sw", x + 28.0, 168.0)
-            inv[i] = self._put(c, "rx_mix_inv", x + 20.0, 220.0)
+            # Switch and inverter sit just above the 5 pF row. The old
+            # gaps held no device; the routes follow the pin coordinates.
+            sw[i] = self._put(c, "rx_mix_sw", x + 28.0, 158.0)
+            inv[i] = self._put(c, "rx_mix_inv", x + 20.0, 204.0)
 
         def via(x, y):
             self._to_m3(c, vs23, x, y)
@@ -718,7 +750,7 @@ class MixTop(L._RouteLeaf):
             rf = sw[i]["rf"]
             rf_xs.append(rf[0])
             via(rf[0], rf[1])
-            self._m3(c, rf[0], rf[1], rf[0], 210.0)
+            self._m3(c, rf[0], rf[1], rf[0], 200.0)
             # inverter out to switch lo, jogged so the riser misses rf.
             out = inv[i]["out"]
             lo = sw[i]["lo"]
@@ -728,12 +760,12 @@ class MixTop(L._RouteLeaf):
             self._m2(c, xl, out[1], out[0], out[1])
             inn = inv[i]["in"]
             self.pin_m2(c, inn[0], inn[1], f"lo{i}")
-        self._m3(c, min(rf_xs), 210.0, max(rf_xs), 210.0, w=0.8)
-        self.pin_m2(c, min(rf_xs), 210.0, "rf")
+        self._m3(c, min(rf_xs), 200.0, max(rf_xs), 200.0, w=0.8)
+        self.pin_m2(c, min(rf_xs), 200.0, "rf")
         # rf pin is M2. Drop a via on the bus end.
-        via(min(rf_xs), 210.0)
+        via(min(rf_xs), 200.0)
 
-        vdd_y = 268.0
+        vdd_y = 252.0
         vdd_xs = []
         for i in range(4):
             vp = inv[i]["vdd"]

@@ -1,0 +1,17 @@
+# P3.9i schematic LNA windows
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Junction area and perimeter are on the schematic devices. vcas 1.00 V. Load 1100u / 110. Replica 112u / 11.
+Board match is the fixed PEX set: VHF L1 75 nH, C1 12 pF, L2 360 nH, C2 0; UHF L1 12 nH, C1 3.3 pF, L2 33 nH, C2 0.30 pF.
+Chip NF uses NF_rest 8 dB [HAND].
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | chip NF dB | Tag |
+|---|---|---:|---:|---:|---:|---:|---|
+| tt/27 | VHF | 3.782 | 19.70 | -8.69 | 2.32 | 2.46 | SCH |
+| tt/27 | UHF | 3.782 | 10.32 | -14.58 | 4.93 | 5.57 | SCH |
+| ss/85 | VHF | 3.659 | 19.43 | -8.22 | 2.30 | 2.45 | SCH |
+| ss/85 | UHF | 3.659 | 10.21 | -14.20 | 4.92 | 5.57 | SCH |
+
+tt/27 IIP3, amp 0.02, tones f0 +/- 0.5 MHz: VHF -18.40 dBm, UHF -8.21 dBm [SCH].
+tt/27 DC: drain 0.850 V, cascode source 0.371 V, gate 0.596 V [SCH].
+VHF S11 misses -10 dB at all nine corners on this match. UHF S11 passes at all nine corners. Worst UHF S11 is ss/85 -14.20 dB [SCH].

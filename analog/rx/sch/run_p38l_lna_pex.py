@@ -144,8 +144,14 @@ def convert(spice_path: str) -> tuple[str, str]:
             lm = re.search(r"\bl=([0-9.]+u)", line)
             w = wm.group(1) if wm else "1u"
             ln = lm.group(1) if lm else "0.13u"
+            extra = ""
+            for key in ("ad", "as", "pd", "ps"):
+                m = re.search(rf"\b{key}=([0-9.]+[a-zA-Z]*)", line)
+                if m:
+                    extra += f" {key}={m.group(1)}"
             body.append(
-                f"x{sanitize(parts[0])} ({d} {g} {s} {b}) {model} w={w} l={ln}")
+                f"x{sanitize(parts[0])} ({d} {g} {s} {b}) {model} "
+                f"w={w} l={ln}{extra}")
             n_mos += 1
         elif model in ("rhigh", "rppd"):
             a, b, bn = sanitize(parts[1]), sanitize(parts[2]), sanitize(parts[3])

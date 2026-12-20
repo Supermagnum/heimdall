@@ -1,0 +1,19 @@
+# P3.9i post-layout LNA windows
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Extract is the rebuilt rx_lna after the load-drain bridge widen. vcas 1.00 V.
+Board match: VHF L1 75 nH, C1 12 pF, L2 360 nH, C2 0; UHF L1 12 nH, C1 3.3 pF, L2 33 nH, C2 0.30 pF.
+That set is the best worst-case S11 on the searched grid across nine corners [PEX-RC].
+Chip NF uses NF_rest 8 dB [HAND].
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | chip NF dB | IIP3 dBm | Tag |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| tt/27 | VHF | 4.233 | 15.55 | -11.80 | 3.99 | 4.24 | -15.54 | PEX-RC |
+| tt/27 | UHF | 4.233 | 4.35 | -17.91 | 7.02 | 8.44 | -7.12 | PEX-RC |
+| ss/85 | VHF | 3.990 | 14.24 | -10.86 | 4.03 | 4.36 | -15.53 | PEX-RC |
+| ss/85 | UHF | 3.990 | 3.56 | -16.09 | 7.07 | 8.72 | -8.69 | PEX-RC |
+
+IIP3 uses amp 0.02 and tones f0 +/- 0.5 MHz.
+tt/27 DC: load drain 0.545 V, cascode Vds 0.173 V [PEX-RC].
+Drain-net capacitance 0.0187 pF [PEX-RC].
+S11 passes -10 dB at all nine corners on this match [PEX-RC].

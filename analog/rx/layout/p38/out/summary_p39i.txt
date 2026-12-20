@@ -1,0 +1,135 @@
+# P3.9i — compaction, LNA output node, TIA parent, CT Sigma-Delta delay (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+The owner text for the 2026-12-20 headings is not present in decisions.md. This run did not add those headings.
+
+P3.9h WIP was committed as c1a718d. This run is not committed.
+
+## Part A — compaction
+
+Both mixers were rebuilt. rx_tia_aaf_iq and rx_ctsd were not rebuilt.
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS].
+
+| Cell | Box um | Area mm2 | Content mm2 | Child bbox sum mm2 | Target mm2 |
+|---|---|---:|---:|---:|---:|
+| rx_mixer_vhf | 493.98 x 292.51 | 0.1445 | 0.0213 | 0.0576 | |
+| rx_mixer_uhf | 415.60 x 251.00 | 0.1043 | 0.0219 | 0.0440 | |
+| mixers together | | 0.2488 | 0.0432 | | 0.15 |
+| rx_tia_aaf_iq | 711.70 x 1009.52 | 0.7185 | 0.1351 | 0.4925 | 0.27 |
+| rx_ctsd | 669.72 x 742.42 | 0.4972 | 0.0728 | 0.2482 | 0.15 |
+| rx_lna | 1218.39 x 360.37 | 0.4391 | 0.0660 | | 0.30 |
+
+P3.9h mixer boxes were 0.1949 and 0.1110 mm2. The rebuilt mixers are smaller. The 0.15 mm2 mixer target still misses.
+
+VHF LO tracks and vg tracks now sit on Metal5 over the switch and resistor rows. A Metal5 rise crossed the lower vg tracks, so each vg rise is on Metal4. UHF switch row moved from y 168 to y 158 and the inverter row from y 220 to y 204.
+
+Mixer DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL]. Density-class rules AFil.g, GFil.g, M1.j through M5.j, TM1.c and TM2.c remain waived at the leaf.
+
+TIA I+Q child bounding boxes already sum to 0.4925 mm2. Two rx_tia_core boxes are 0.4200 mm2. The 0.27 mm2 target is below that floor. CTSD child bounding boxes already sum to 0.2482 mm2, above the 0.15 mm2 target. Metal5 covers 0.764 of the rx_tia_c_14p47 box, 0.309 of rx_aaf and 0.247 of rx_tia_core [GDS]. Those parents were left unchanged. Small leaves were not merged.
+
+RX area = LNA 0.4391 + mixers 0.2488 + TIA I+Q 0.7185 + two CTSD channels 0.9944 = 2.4008 mm2 [GDS/HAND].
+Other blocks stay 4.52317 mm2, the P3.9h sum. Block sum 6.92397 mm2. Routing 15% is 1.0386 mm2. Die total 7.9626 mm2. Margin against 6.76 mm2 is -17.79% [HAND].
+
+## Part B — LNA output node
+
+Schematic devices now carry junction area and perimeter from the layout extract. Load ad/as 212p, replica 22.48p, core fingers 29.70p. The signed core netlist is analog/rx/sch/netlists/rx_lna_core.inc. rx_lna.sch and the SVG/PDF export were updated.
+
+Board match is one fixed set, searched on the post-bridge PEX for the best worst-case S11 across the nine corners. The search grid was L1, C1, L2 and C2 around the first candidate. VHF best: L1 75 nH, C1 12 pF, L2 360 nH, C2 0. Worst S11 -10.86 dB at ss/85. UHF best: L1 12 nH, C1 3.3 pF, L2 33 nH, C2 0.30 pF. Worst S11 -16.09 dB at ss/85 [PEX-RC]. Every PEX corner passes -10 dB on that set.
+
+Schematic windows use the same set [SCH].
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | chip NF dB |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 3.782 | 19.70 | -8.69 | 2.32 | 2.46 |
+| tt/27 | UHF | 3.782 | 10.32 | -14.58 | 4.93 | 5.57 |
+| ss/85 | VHF | 3.659 | 19.43 | -8.22 | 2.30 | 2.45 |
+| ss/85 | UHF | 3.659 | 10.21 | -14.20 | 4.92 | 5.57 |
+
+Chip NF uses NF_rest 8 dB [HAND]. Schematic UHF chip NF passes the recorded typical target of about 8.5 dB. Schematic VHF S11 misses -10 dB at every corner on this PEX match. Schematic UHF S11 passes -10 dB at every corner. Worst schematic UHF S11 is ss/85 -14.20 dB.
+
+Schematic tt/27 IIP3 at amp 0.02, tones f0 +/- 0.5 MHz: VHF -18.40 dBm, UHF -8.21 dBm [SCH]. VHF A1 moved from 1861 to 1868 between 20-30 us and 30-40 us. UHF A1 moved from 1273 to 1318 in the same windows.
+
+Schematic tt/27 DC: drain 0.850 V, cascode source 0.371 V, cascode Vds 0.479 V, input gate 0.596 V, Id 3.782 mA [SCH].
+
+The load-drain strap bridge was widened. Core and join DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL]. Cont-to-TM2 flood: all eight ports isolated [TOOL]. rx_lna_att stays hierarchical. Join area is still 0.4391 mm2. The 0.30 mm2 join target misses. At the core height the join floor is 0.273 mm2 [HAND]. The join was not rebuilt toward 0.30 mm2. The PMOS load was not folded. Cout stayed 20 pF.
+
+Magic extract of the rebuilt join: 25 of 37 nets extracted, 321 MOS, 9757 R, 793 C. Converted devices keep ad/as/pd/ps.
+
+Post-layout windows, same match, vcas 1.00 [PEX-RC].
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | worst NF dB | chip NF dB |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 4.233 | 15.55 | -11.80 | 3.99 | 4.24 |
+| tt/27 | UHF | 4.233 | 4.35 | -17.91 | 7.02 | 8.44 |
+| ss/85 | VHF | 3.990 | 14.24 | -10.86 | 4.03 | 4.36 |
+| ss/85 | UHF | 3.990 | 3.56 | -16.09 | 7.07 | 8.72 |
+
+Gain against schematic misses the 1 dB gate: tt/27 VHF -4.15 dB, UHF -5.97 dB; ss/85 VHF -5.19 dB, UHF -6.65 dB.
+VHF chip NF misses 4 dB at both corners. UHF chip NF is 8.44 dB at tt/27 and 8.72 dB at ss/85. The recorded UHF typical target is about 8.5 dB.
+
+Post-layout IIP3 at amp 0.02 [PEX-RC]: tt/27 VHF -15.54 dBm, UHF -7.12 dBm; ss/85 VHF -15.53 dBm, UHF -8.69 dBm. VHF passes -20 dBm. tt/27 UHF A1 is 624.8 then 623.3 in the last two windows. ss/85 UHF A1 is 539.0 then 555.0.
+
+Post-layout tt/27 DC: load drain 0.545 V, cascode drain 0.505 V, cascode source 0.332 V, cascode Vds 0.173 V, load source 1.106 V, Id 4.233 mA [PEX-RC]. The drain sits 0.305 V below the schematic drain.
+
+Extracted capacitance on the Magic drain net a_34736_6722 is 0.0187 pF, all to ground [PEX-RC]. That is not the 1 pF junction estimate. Adding junction areas to the schematic did not move schematic gain. The widened drain bridge did not move post-layout gain. Resistance from load-drain terminal t62 to cascode drain t6 is 25.20 ohm, with a largest hop of 9.00 ohm [PEX-RC].
+
+## Part C — TIA parent
+
+The hierarchical parent Magic extract had dropped vdd. A flattened RC extract of rx_tia_aaf kept vdd and was simulated. Child extracts were not joined by hand.
+
+| Src | Corner | Id mA | Zt 10k | Zt 100k | Zt 1.5M | Zt 2M | onoise 100k | overshoot % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SCH | tt/27 | 1.795 | | | | | | |
+| PEX-RC | tt/27 | 1.014 | 11206.5 | 9662.2 | 550.2 | 326.0 | 1.893e-15 | 7.26 |
+| PEX-RC | ss/85 | 0.718 | 9766.3 | 8687.5 | 617.2 | 375.1 | 2.253e-15 | 8.90 |
+
+Zt is differential |vout| / |iin| with both sources at 1 uA, so the divisor is 2 uA. Overshoot is the absolute peak after 500 ns against the mean from 2.0 to 2.4 us. Both overshoots are at or below 10%, so Cm was not increased.
+
+Parent tt/27 outputs sit at 0.443 V. Internal node vdd_t18 is 1.064 V, 136 mV below the 1.200 V pin. Extracted resistance from the vdd pin to vdd.n102 is 134.435 ohm. 1.014 mA times 134.435 ohm is 136.3 mV [PEX-RC/HAND]. Extracted resistance from the pin to vdd.t18 is 176.22 ohm. The supply path was not repaired. Parent current 1.014 mA is below the P3.9h core result 1.682 mA and the schematic parent 1.795 mA.
+
+Phase margin was not obtained. The proxy T = Rf/Zin - 1 with Rf = 10000 stayed above unity from 1 kHz to 1 GHz. The smallest |T| was 6.055 at 10 MHz tt/27 and 4.225 at 10 MHz ss/85.
+
+## Part D — CT Sigma-Delta loop delay
+
+The signed schematic netlist still has k_eld=0.0. Compensation was not changed. k_eld=0.15 was not applied.
+
+Delay is the median time from the sampling-clock rise to the next crossing, sine stimulus, tt/27.
+
+| Path | Schematic ns | Current PEX ns |
+|---|---:|---:|
+| clk rise to bit | 0.251 | 2.050 |
+| clk rise to DAC tap | 0.297 | 3.197 |
+| bit to tap | 0.061 | 1.146 |
+
+Current layout is the 0.4972 mm2 rx_ctsd. On that extract the clock reaches clk.t0 in 0.0015 ns and the comparator decision reaches the output-buffer input in 0.259 ns. The buffer drain then takes 1.990 ns after that input edge. Clock arrival is not the delay. Buffer supply node vdd.t7 stays above 1.153 V at the 10th percentile, and vss.t8 stays below 0.031 V at the 90th percentile, on the separate supply save.
+
+Excess clock-to-tap delay against schematic is 2.90 ns. No layout or compensation change was made, so a new SNDR transient was not started. The 58.5 dB post-layout SNDR in summary_p39f_ctsd_sndr.txt belongs to the earlier 0.845 mm2 extract. The current layout has no SNDR result.
+
+## Failures
+
+- Mixer area 0.2488 mm2 misses 0.15 mm2. TIA I+Q 0.7185 mm2 misses 0.27 mm2. CTSD 0.4972 mm2 misses 0.15 mm2. Die margin is -17.79%.
+- TIA and CTSD were not rebuilt. Their child bounding-box sums already exceed the targets.
+- LNA join remains 0.4391 mm2 against about 0.30 mm2.
+- Post-layout LNA gain is outside 1 dB of schematic on both bands at tt/27 and ss/85.
+- Post-layout VHF chip NF misses 4 dB. Post-layout UHF chip NF misses about 8.5 dB at ss/85.
+- Schematic VHF S11 misses -10 dB on the fixed PEX match.
+- TIA parent post-layout current is 1.014 mA against schematic 1.795 mA. Phase margin was not obtained.
+- CT Sigma-Delta clock-to-tap delay is 3.197 ns against schematic 0.297 ns. Current-layout SNDR was not measured.
+
+## Decisions needed
+
+- Whether the TIA I+Q and CTSD area targets stay above the child bounding-box floors of 0.4925 and 0.2482 mm2.
+- Whether the schematic board match may differ from the PEX match. The fixed PEX match misses schematic VHF S11.
+
+## Found, not done
+
+- LNA load fold, Cout change, wide-metal removal on the drain, and the join rebuild toward 0.30 mm2.
+- TIA parent supply-path repair.
+- CT Sigma-Delta delay reduction or compensation, and SNDR on the current layout.
+- Leaf merge.
+- RX assembly.
+
+## Next run
+
+RX assembly stays blocked. Next is the LNA post-layout gain and drain DC, the TIA parent supply drop, the CT Sigma-Delta delay, and the area floors.

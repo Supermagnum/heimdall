@@ -1646,9 +1646,25 @@ class CoreLeaf(_RouteLeaf):
                     yb = q(sy - 1.6)
                     self.place(c, vs23g, q(gx - 1.3), sy)
                     self.place(c, vs23g, q(gx + 1.3), sy)
-                    self.box_m3(c, q(gx - 1.5), yb - 0.2, q(gx + 1.5), yb + 0.2)
-                    self.box_m3(c, q(gx - 1.5), yb - 0.2, q(gx - 1.1), sy + 0.2)
-                    self.box_m3(c, q(gx + 1.1), yb - 0.2, q(gx + 1.5), sy + 0.2)
+                    # The load-drain strap is the LNA output node. A 0.4 um
+                    # Metal3 bridge and one Via2 on each side measured 37.5 ohm
+                    # between the two drain islands. Widen that bridge and add
+                    # a second cut. The wide Metal3 bar below ends 2.9 um under
+                    # the bridge, so the extra width stays on the south side.
+                    drain_bridge = abs(sy - h_ml["dy"]) < 0.2 or abs(sy - h_ml2["dy"]) < 0.2
+                    if drain_bridge:
+                        self.place(c, vs23g, q(gx - 1.3), q(sy - 0.42))
+                        self.place(c, vs23g, q(gx + 1.3), q(sy - 0.42))
+                        yb = q(sy - 2.4)
+                        self.box_m3(c, q(gx - 1.5), yb - 0.7, q(gx + 1.5), yb + 0.7)
+                        self.box_m3(c, q(gx - 1.5), yb - 0.7, q(gx - 1.1), sy + 0.3)
+                        self.box_m3(c, q(gx + 1.1), yb - 0.7, q(gx + 1.5), sy + 0.3)
+                        self.box_m2(c, q(gx - 1.7), q(sy - 0.72), q(gx - 0.9), q(sy + 0.3))
+                        self.box_m2(c, q(gx + 0.9), q(sy - 0.72), q(gx + 1.7), q(sy + 0.3))
+                    else:
+                        self.box_m3(c, q(gx - 1.5), yb - 0.2, q(gx + 1.5), yb + 0.2)
+                        self.box_m3(c, q(gx - 1.5), yb - 0.2, q(gx - 1.1), sy + 0.2)
+                        self.box_m3(c, q(gx + 1.1), yb - 0.2, q(gx + 1.5), sy + 0.2)
                     print(f"bridge strap y {sy:.2f} around gate x {gx:.2f}",
                           flush=True)
         # vrep leaves the replica gate/drain and lands on the cascode

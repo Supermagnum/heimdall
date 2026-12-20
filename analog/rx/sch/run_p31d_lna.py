@@ -183,6 +183,7 @@ def match_block(band: str) -> str:
     f0 = BANDS[band]["f0"]
     r1 = rg_of(m["L1"], m["Q"], f0)
     r2 = rg_of(m["L2"], m["Q"], f0)
+    c2 = "" if m["C2"] == 0.0 else f"c2 (rf_in 0) capacitor c={m['C2']}\n"
     return f"""
 vin (n_src 0) vsource dc=0 mag=1
 rser (n_src n_m0) resistor r={RS}
@@ -191,8 +192,7 @@ r1 (n_m1a n_m1) resistor r={r1:.6g} noisy=1
 c1 (n_m1 0) capacitor c={m['C1']}
 l2 (n_m1 n_m2a) inductor l={m['L2']}
 r2 (n_m2a rf_in) resistor r={r2:.6g} noisy=1
-"""
-    + ("" if m["C2"] == 0.0 else f"c2 (rf_in 0) capacitor c={m['C2']}\n")
+""" + c2
 
 def mixer_load() -> str:
     """Passive mixer Ron + TIA RF input [HAND]."""
