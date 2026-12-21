@@ -88,7 +88,7 @@ subckt rx_ctsd_cmp (inp inn out outb clk vdd vss)
 ends
 
 // rx_ctsd — CIFB-3 + NRZ DAC + ELD (P3.8b)
-// fs=3.600e+07 Ci=14.47p a=0.04/0.15/0.4 c=0.15/0.4 k_eld=0.0 R1/R2/R3=48k/12.8k/4.8k cmp=dff
+// fs=3.600e+07 Ci=14.47p a=0.04/0.15/0.4 c=0.15/0.4 k_eld=0.14 R1/R2/R3=48k/12.8k/4.8k cmp=dff
 subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   rin_p (ainp n1p) resistor r=48k
   rin_n (ainn n1n) resistor r=48k
@@ -118,5 +118,7 @@ subckt rx_ctsd (ainp ainn bit bitb clk clkb vrefp vrefn vdd vss)
   rfb2_n (tap_n n2n) resistor r=85.33k
   rfb3_p (tap_p n3p) resistor r=12k
   rfb3_n (tap_n n3n) resistor r=12k
+  reld_p (tap_p n3p) resistor r=13.71k
+  reld_n (tap_n n3n) resistor r=13.71k
 ends
 

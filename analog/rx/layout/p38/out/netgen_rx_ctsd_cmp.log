@@ -50,15 +50,16 @@ Flattening unmatched subcell rx_tia_n_2_0p5_1 in circuit rx_ctsd_cmp (1)(2 insta
 Flattening unmatched subcell rx_tia_p_2_0p13_1 in circuit rx_ctsd_cmp (1)(2 instances)
 Flattening unmatched subcell rx_tia_n_1_0p13_1 in circuit rx_ctsd_cmp (1)(2 instances)
 Flattening unmatched subcell sg13g2_dfrbp_1 in circuit rx_ctsd_cmp (1)(1 instance)
+Flattening unmatched subcell sg13g2_buf_16 in circuit rx_ctsd_cmp (1)(2 instances)
 
 Subcircuit summary:
 Circuit 1: rx_ctsd_cmp                     |Circuit 2: rx_ctsd_cmp                     
 -------------------------------------------|-------------------------------------------
-sg13_lv_nmos (21)                          |sg13_lv_nmos (21)                          
-sg13_lv_pmos (23)                          |sg13_lv_pmos (23)                          
+sg13_lv_nmos (25)                          |sg13_lv_nmos (25)                          
+sg13_lv_pmos (27)                          |sg13_lv_pmos (27)                          
 rhigh (1)                                  |rhigh (1)                                  
-Number of devices: 45                      |Number of devices: 45                      
-Number of nets: 28                         |Number of nets: 28                         
+Number of devices: 53                      |Number of devices: 53                      
+Number of nets: 32                         |Number of nets: 32                         
 ---------------------------------------------------------------------------------------
 Netlists match uniquely.
 
@@ -68,10 +69,10 @@ Circuit 1: rx_ctsd_cmp                     |Circuit 2: rx_ctsd_cmp
 inn                                        |inn                                        
 inp                                        |inp                                        
 vdd                                        |vdd                                        
-vss                                        |vss                                        
+clk                                        |clk                                        
 out                                        |out                                        
 outb                                       |outb                                       
-clk                                        |clk                                        
+vss                                        |vss                                        
 ---------------------------------------------------------------------------------------
 Cell pin lists are equivalent.
 Device classes rx_ctsd_cmp and rx_ctsd_cmp are equivalent.

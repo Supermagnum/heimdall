@@ -33,6 +33,8 @@ Call to undefined subcircuit rx_tia_r_85330
 Creating placeholder cell definition.
 Call to undefined subcircuit rx_tia_r_12000
 Creating placeholder cell definition.
+Call to undefined subcircuit rx_tia_r_13710
+Creating placeholder cell definition.
 Call to undefined subcircuit rhigh
 Creating placeholder cell definition.
 Call to undefined subcircuit rx_tia_c_0p2
@@ -78,6 +80,8 @@ Creating placeholder cell definition.
 Call to undefined subcircuit rx_tia_n_1_0p13_1
 Creating placeholder cell definition.
 Call to undefined subcircuit sg13g2_dfrbp_1
+Creating placeholder cell definition.
+Call to undefined subcircuit sg13g2_buf_16
 Creating placeholder cell definition.
 
 Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
@@ -125,44 +129,44 @@ Circuit sg13_lv_pmos contains no devices.
 Circuit rppd contains no devices.
 
 Contents of circuit 1:  Circuit: 'rx_ctsd'
-Circuit rx_ctsd contains 137 device instances.
+Circuit rx_ctsd contains 147 device instances.
   Class: rppd                  instances:   5
   Class: cap_rfcmim            instances:   9
-  Class: rhigh                 instances:  30
-  Class: sg13_lv_pmos          instances:  37
-  Class: sg13_lv_nmos          instances:  56
-Circuit contains 80 nets.
+  Class: rhigh                 instances:  32
+  Class: sg13_lv_pmos          instances:  41
+  Class: sg13_lv_nmos          instances:  60
+Circuit contains 84 nets.
 Contents of circuit 2:  Circuit: 'rx_ctsd'
-Circuit rx_ctsd contains 138 device instances.
+Circuit rx_ctsd contains 148 device instances.
   Class: rppd                  instances:   5
   Class: cap_rfcmim            instances:   9
-  Class: rhigh                 instances:  31
-  Class: sg13_lv_pmos          instances:  37
-  Class: sg13_lv_nmos          instances:  56
-Circuit contains 81 nets.
+  Class: rhigh                 instances:  33
+  Class: sg13_lv_pmos          instances:  41
+  Class: sg13_lv_nmos          instances:  60
+Circuit contains 85 nets.
 
 Circuit was modified by parallel/series device merging.
 New circuit summary:
 
 Contents of circuit 1:  Circuit: 'rx_ctsd'
-Circuit rx_ctsd contains 137 device instances.
+Circuit rx_ctsd contains 145 device instances.
   Class: rppd                  instances:   5
   Class: cap_rfcmim            instances:   9
   Class: rhigh                 instances:  30
-  Class: sg13_lv_pmos          instances:  37
-  Class: sg13_lv_nmos          instances:  56
-Circuit contains 80 nets.
+  Class: sg13_lv_pmos          instances:  41
+  Class: sg13_lv_nmos          instances:  60
+Circuit contains 84 nets.
 Contents of circuit 2:  Circuit: 'rx_ctsd'
-Circuit rx_ctsd contains 137 device instances.
+Circuit rx_ctsd contains 145 device instances.
   Class: rppd                  instances:   5
   Class: cap_rfcmim            instances:   9
   Class: rhigh                 instances:  30
-  Class: sg13_lv_pmos          instances:  37
-  Class: sg13_lv_nmos          instances:  56
-Circuit contains 80 nets.
+  Class: sg13_lv_pmos          instances:  41
+  Class: sg13_lv_nmos          instances:  60
+Circuit contains 84 nets.
 
-Circuit 1 contains 137 devices, Circuit 2 contains 137 devices.
-Circuit 1 contains 80 nets,    Circuit 2 contains 80 nets.
+Circuit 1 contains 145 devices, Circuit 2 contains 145 devices.
+Circuit 1 contains 84 nets,    Circuit 2 contains 84 nets.
 
 
 Final result: 

@@ -1,17 +1,17 @@
-# P3.9f CT Sigma-Delta SNDR over 200 kHz
+# P3.9j CT Sigma-Delta SNDR over 200 kHz
 
 PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
 One channel. N=8192. tt/27. VDD 1.20. Vdiff 0.40 V.
 SNDR band 200 kHz. Tone is the P3.8b in-band tone.
+Schematic includes the two sg13g2_buf_16 output buffers.
+PEX is the committed rx_ctsd extract, 430 MOS, 17498 R, 1928 C.
 
 tone 8789.1 Hz, band 200000 Hz, N=8192
 
 | Src | SNDR dB | duty | toggles | Id mA | nfft | k_bw | Tag |
 |---|---:|---:|---:|---:|---:|---:|---|
-vacask p39f_ctsd_sch f=8789.1 Hz
-| SCH tt/27 | 70.9 | 0.500 | 3428 | 1.775 | 4096 | 23 | SCH |
-vacask p39f_ctsd_pex f=8789.1 Hz
-| PEX-RC tt/27 | 58.5 | 0.503 | 1961 | 1.289 | 4096 | 23 | PEX-RC |
+| SCH tt/27 | 68.1 | 0.500 | 3452 | 1.929 | 4096 | 23 | SCH |
+| PEX-RC tt/27 | 65.9 | 0.500 | 2201 | 1.413 | 4096 | 23 | PEX-RC |
 
-PEX minus schematic SNDR -12.4 dB [SCH, PEX-RC].
-wrote /foss/designs/analog/rx/sch/out/summary_p39f_ctsd_sndr.txt
+PEX minus schematic SNDR -2.2 dB [SCH, PEX-RC].
+The earlier 70.9 dB schematic and 58.5 dB PEX rows were measured before the output buffers.

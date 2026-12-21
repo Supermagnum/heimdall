@@ -1,0 +1,98 @@
+# P3.9k — RX fit-to-box floorplan, LNA S11, CT Sigma-Delta delay compensation (WIP)
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10. decisions.md was not edited.
+
+P3.9j WIP was committed as 4f1a7de. This run is not committed.
+
+## Part A — RX fit-to-box floorplan
+
+The rectangles are in `spec/rx-floorplan.md`. A block that misses its rectangle is reported. The rectangle is not grown. The VHF mixer rectangle sits on the `lo_vhf_top` west face, x = 848.68 um on the chip floorplan (D28).
+
+| Block | Box um | Area mm2 | Rectangle | Miss mm2 |
+|---|---|---:|---|---:|
+| rx_lna | 1220.04 x 583.43 | 0.7118 | 1000 x 300, 0.300 | 0.4118 |
+| rx_mixer_vhf | 493.98 x 292.51 | 0.1445 | 300 x 250, 0.075 | 0.0695 |
+| rx_mixer_uhf | 415.60 x 251.00 | 0.1043 | 300 x 250, 0.075 | 0.0293 |
+| rx_tia_aaf_iq | 510.86 x 1356.83 | 0.6932 | 500 x 540, 0.270 | 0.4232 |
+| rx_ctsd | 554.70 x 682.04 | 0.3783 | 500 x 300, 0.150 | 0.2283 |
+
+No block fits. The LNA and the mixers were measured and not regenerated. The LNA core device extent is already above 0.300 mm2. The VHF mixer width is set by the capacitor row. The TIA I+Q parent was rebuilt as one leaf per row so the core supply strap can land on the following anti-alias strap. That pack is 510.9 um wide and 1356.8 um tall. The CTSD parent is 0.3783 mm2 after the row pack and the delay-compensation resistors. Both still miss.
+
+rx_tia_core, rx_aaf, rx_tia_aaf, rx_tia_aaf_iq, rx_ctsd_ota, rx_ctsd_cmp and rx_ctsd DRC non-density PASS, KLayout LVS Match, netgen unique PASS [TOOL]. The CTSD OTA Metal3 bus drop was reduced from 3.20 um to 3.00 um so the leaf Metal3 gap meets M3.b.
+
+IR from the supply pin to a device source on that pin, Magic RC, minres 50 [PEX-RC]:
+
+| Block | Path | min ohm | median ohm | max ohm |
+|---|---|---:|---:|---:|
+| rx_lna | vr_ana2 to PMOS source | 27.0 | 54.1 | 79.2 |
+| rx_tia_aaf_iq | vdd to PMOS source | 69.4 | 72.9 | 76.2 |
+| rx_tia_aaf_iq | vss to NMOS source | 76.8 | 93.3 | 116.9 |
+
+The rx_ctsd flatten extract exited -11 on three tries, so CTSD IR on this layout is not measured. The VHF mixer extract has no vdd pin. The UHF mixer switches use vdd as the drain, not the source.
+
+RX area = LNA 0.7118 + mixers 0.2488 + TIA I+Q 0.6932 + two CTSD channels 0.7566 = 2.4104 mm2 [GDS/HAND]. Other blocks stay 4.52317 mm2. Block sum 6.93357 mm2. Routing 15% is 1.04004 mm2. Die total 7.97361 mm2. The package limit is 7.84 mm2. The die is 0.1336 mm2 over that limit [HAND].
+
+## Part B — LNA S11 and post-layout gates
+
+One fixed board match was chosen for the best worst-case S11 over nine corners [HAND]: VHF 75 nH / 12.00 pF / 330 nH / 0, worst S11 -8.70 dB; UHF 12 nH / 4.70 pF / 39 nH / 0, worst S11 -16.88 dB. The fit-to-box LNA does not exist, so the windows use the current extract. vcas 1.00 V. Chip NF uses NF_rest 8 dB [HAND].
+
+| Corner | Band | Id mA | Av ctr dB | worst S11 dB | chip NF dB | IIP3 dBm |
+|---|---|---:|---:|---:|---:|---:|
+| tt/27 | VHF | 4.163 | 16.41 | -9.18 | 2.86 | -25.27 |
+| tt/27 | UHF | 4.163 | 4.79 | -17.25 | 7.44 | -7.90 |
+| ss/85 | VHF | 3.992 | 15.76 | -8.67 | 3.03 | -21.33 |
+| ss/85 | UHF | 3.992 | 4.35 | -16.94 | 7.70 | -6.77 |
+
+VHF chip NF passes 4 dB. UHF chip NF is under 8.5 dB. UHF S11 and UHF IIP3 pass. VHF S11 misses -10 dB at both corners. VHF IIP3 misses -20 dBm at both corners [PEX-RC]. Detail: `analog/rx/sch/out/summary_p39k_lna_pex.txt`.
+
+Chain gain to ADC full scale uses the measured LNA Av, ideal mixer conversion 20*log10(2/pi) = -3.92 dB, and TIA gain 20*log10(Zt / 200 ohm) from the I-channel Zt at 100 kHz [HAND]. The anti-alias rolloff is not included. ADC full scale is 0.40 V differential.
+
+| Corner | Band | chain dB | RF for 0.40 V |
+|---|---|---:|---:|
+| tt/27 | VHF | 46.14 | 1.97 mV |
+| tt/27 | UHF | 34.52 | 7.52 mV |
+| ss/85 | VHF | 44.58 | 2.36 mV |
+| ss/85 | UHF | 33.17 | 8.78 mV |
+
+## Part C — CT Sigma-Delta delay compensation
+
+The P3.9j post-layout 200 kHz SNDR finished at 65.9 dB, against schematic 68.1 dB with k_eld 0.0 [PEX-RC, SCH].
+
+The model sweep covers 0.9 to 1.5 ns. k_eld 0.14 has the highest worst-case model SNDR, 85.4 dB. k_eld 0.16 collapses [MODEL]. R_ELD = 1/(0.14 * 36 MHz * 14.4676 pF) = 13.71 kohm. The schematic and the layout now carry that resistor pair. Schematic 200 kHz SNDR, N=8192, tt/27, is 63.2 dB, duty 0.500, current 1.924 mA [SCH]. That is 4.9 dB below the 68.1 dB schematic with k_eld 0.0. Post-layout SNDR and clock-to-tap delay on the new layout are not measured.
+
+## Part D — TIA I+Q supply
+
+The side-by-side I+Q pack shorted vdd to vss: the lower core vss rise landed on the upper row straps. The parent is now one leaf per row. The core vss pad lands on the following anti-alias vss strap. DRC non-density PASS and unique LVS PASS [TOOL].
+
+| Corner | Id mA | Zt 100k | onoise |
+|---|---:|---:|---:|
+| tt/27 | 2.713 | 9630.5 | 1.915e-15 |
+| ss/85 | 1.827 | 8669.7 | 2.259e-15 |
+
+Id is the parent current for both channels [PEX-RC]. Detail: `analog/rx/sch/out/summary_p39k_tia_iq_pex.txt`.
+
+## Failures
+
+- No RX block fits its rectangle. LNA misses by 0.4118 mm2. TIA I+Q misses by 0.4232 mm2. One CTSD channel misses by 0.2283 mm2.
+- Die total 7.97361 mm2 exceeds the 7.84 mm2 package limit.
+- VHF S11 is -9.18 dB at tt/27 and -8.67 dB at ss/85.
+- VHF IIP3 is -25.27 dBm at tt/27 and -21.33 dBm at ss/85.
+- Schematic SNDR with k_eld 0.14 is 63.2 dB, below the 68.1 dB result with k_eld 0.0.
+- CTSD flatten extract exited -11, so IR, delay and post-layout SNDR on the new CTSD layout are not measured.
+
+## Decisions needed
+
+- The fit-to-box rectangles are missed by every RX block. The owner decides whether a rectangle may grow or a block must change.
+- The S11 match that improves VHF S11 also moves VHF IIP3 below -20 dBm. The owner decides which gate has priority.
+- k_eld 0.14 is the model choice and lowers schematic SNDR to 63.2 dB. The owner decides whether that coefficient stays.
+
+## Found, not done
+
+- LNA and mixer regeneration inside the rectangles.
+- CTSD flatten extract, IR, clock-to-tap delay and post-layout SNDR on the 0.3783 mm2 layout.
+- A board match that meets both VHF S11 and VHF IIP3.
+- RX assembly.
+
+## Next run
+
+RX assembly stays blocked. The open items are the fit-to-box misses, VHF S11, VHF IIP3, and the schematic SNDR with k_eld 0.14.

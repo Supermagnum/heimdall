@@ -79,9 +79,15 @@ Id tt/27 is 1.424 mA [PEX-RC]. CTSD clock-to-tap delay is 1.151 ns
 against the 0.5 ns target. TIA I+Q is 0.7057 mm² and one CTSD channel
 is 0.4288 mm². Die margin -19.88% with both CTSD channels [HAND].
 Schematic SNDR with the output buffers is 68.1 dB [SCH].
-Post-layout SNDR is not finished. Detail:
+Post-layout SNDR is 65.9 dB [PEX-RC]. Detail:
 `analog/rx/layout/p38/out/summary_p39j.txt`.
-**Next:** RX assembly, after the laid baseband area and the LNA load are decided. LNA gain is still outside 1 dB of schematic.
+**P3.9k WIP (2026-12-21):** no RX block fits its fit-to-box rectangle.
+TIA I+Q is 0.6932 mm² and one CTSD channel is 0.3783 mm² [GDS].
+Die total is 7.9736 mm² against 7.84 mm² [HAND]. The new board match
+gives post-layout tt/27 VHF S11 -9.18 dB and IIP3 -25.27 dBm [PEX-RC].
+Schematic 200 kHz SNDR with k_eld 0.14 is 63.2 dB [SCH]. Detail:
+`analog/rx/layout/p38/out/summary_p39k.txt`.
+**Next:** RX assembly stays blocked by the fit-to-box misses, VHF S11, VHF IIP3 and the compensated schematic SNDR.
 D1–D31 in `decisions.md`.
 
 ---

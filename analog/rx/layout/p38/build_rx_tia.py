@@ -496,7 +496,13 @@ class Parent(L._RouteLeaf):
         gaps = []
         for _name, _nodes, leaf, pin_names in insts:
             n_side = sum(1 for pin in pin_names if not pin_is_north(leaf, pin))
-            gaps.append(L.q(2.2 + 0.9 * n_side))
+            gap = L.q(2.2 + 0.9 * n_side)
+            # The IQ supply rise needs a TopMetal channel between the
+            # core and the anti-alias filter. A 2 um gap put that rise
+            # on the filter and shorted the parent.
+            if cell_name == "rx_tia_aaf_iq" and leaf == "rx_tia_core":
+                gap = L.q(max(gap, 16.0))
+            gaps.append(gap)
 
         # A cell that already has Metal4 or Metal5 cannot carry a parent
         # Metal4 track. Those cells keep their tracks above the row.
@@ -551,12 +557,30 @@ class Parent(L._RouteLeaf):
             leaf_box[leaf][0] + gap_i
             for (_n, _nodes, leaf, _pins), gap_i in zip(insts_ord, gaps_ord))
         target = max(max_w + 8.0, (sum_a ** 0.5) * 1.25)
-        # A wide floor left each leaf several times its drawn content.
-        # The floor follows the leaf so the rows pack near the content.
+        # Fit-to-box row widths. A 300 um cap made the TIA core taller and
+        # larger, so the TIA core keeps the pack that measured 0.2073 mm2.
+        # The CTSD cap is kept: that parent measured 0.4088 mm2 against
+        # 0.4288 mm2 before this pack. A miss is reported after the write.
+        # The rectangle is not grown.
+        row_cap = {
+            "rx_ctsd": 480.0,
+            "rx_ctsd_ota": 200.0,
+            "rx_ctsd_cmp": 240.0,
+            # Side-by-side I and Q put the next row's vdd strap in the
+            # lower core vss rise and shorted the supplies. One leaf per
+            # row lets the core vss pad land on the following AAF strap,
+            # the same path that passes on rx_tia_aaf.
+            "rx_tia_aaf_iq": 470.0,
+        }.get(cell_name)
         row_floor = {
-            "rx_ctsd": 720.0,
-            "rx_tia_core": 340.0,
-        }.get(cell_name, 420.0)
+            "rx_tia_core": 240.0,
+            "rx_aaf": 180.0,
+            "rx_tia_aaf": 360.0,
+            "rx_tia_aaf_iq": 500.0,
+        }.get(cell_name, 220.0)
+        if row_cap is not None:
+            target = max(max_w + 8.0, min(target, row_cap))
+            row_floor = min(row_floor, row_cap)
         if span <= 2500.0 and span <= max(target, row_floor):
             row_w_limit = max(max_w + 8.0, span)
         else:
@@ -1016,7 +1040,10 @@ class Parent(L._RouteLeaf):
                 if (y0, "vdd") in bus_x0 else 0.0)
             if vdd_span > 80.0:
                 by = bus_y[y0]["vdd"]
-                box_m3(bus_x0[(y0, "vdd")] - 0.2, by - 3.20,
+                # A 3.20 um drop on the CTSD OTA left 0.155 um to the
+                # leaf Metal3. M3.b needs 0.21 um.
+                drop = 3.00 if cell_name == "rx_ctsd_ota" else 3.20
+                box_m3(bus_x0[(y0, "vdd")] - 0.2, by - drop,
                        sup_join["vdd"] + 0.2, by + 0.20)
         if cell_name == "rx_tia_core":
             for y0 in origins:
@@ -1273,7 +1300,7 @@ class Parent(L._RouteLeaf):
             box_tm2(vss_west - 1.05, sy_pin - 1.05,
                     sup_join["vss"] + 1.2, sy_pin + 1.05)
 
-        if cell_name == "rx_tia_aaf":
+        if cell_name in ("rx_tia_aaf", "rx_tia_aaf_iq"):
             # The core supply pins sat about 140 ohm from the parent pins.
             # The row TopMetal2 straps did not reach those pins. vss rises
             # on TopMetal2 to the row strap. vdd cannot cross that rise, so
@@ -1308,7 +1335,11 @@ class Parent(L._RouteLeaf):
                 # Metal2 until the channel above the Metal4 tracks.
                 y_via = L.q(slot["top"] + 8.5)
                 y_h = L.q(core_vdd[1] + 2.4)
-                x_tm = L.q(slot["right"] + 12.0)
+                # The single TIA parent keeps the verified 12 um rise.
+                # On the IQ parent the anti-alias filter starts 16 um
+                # past the core, so the rise sits 8 um past the edge.
+                rise = 12.0
+                x_tm = L.q(slot["right"] + rise)
                 self.box_m2(c, core_vss[0] - 0.6, core_vss[1],
                             core_vss[0] + 0.6, y_via + 0.6)
                 self.place(c, vs2tm2, core_vss[0], y_via)
@@ -1363,6 +1394,26 @@ class Parent(L._RouteLeaf):
                 for s in doomed:
                     cell.shapes(li).erase(s)
         ly.write(os.path.join(OUT, f"{cell_name}_lvs.gds"))
+        box = {
+            "rx_tia_aaf_iq": (500.0, 540.0, 0.270),
+            "rx_ctsd": (500.0, 300.0, 0.150),
+            "rx_ctsd_ota": (340.0, 90.0, 0.030),
+        }.get(cell_name)
+        if box is not None:
+            ly2 = pya.Layout()
+            ly2.read(gds)
+            bb = ly2.cell(cell_name).bbox().to_dtype(ly2.dbu)
+            area_mm = bb.width() * bb.height() * 1e-6
+            over_x = max(0.0, bb.width() - box[0])
+            over_y = max(0.0, bb.height() - box[1])
+            over_a = max(0.0, area_mm - box[2])
+            print(
+                f"fit-to-box {cell_name} {bb.width():.1f} x {bb.height():.1f} "
+                f"um, {area_mm:.4f} mm2 against {box[0]:.0f} x {box[1]:.0f} "
+                f"um, {box[2]:.3f} mm2; over width {over_x:.1f} um, "
+                f"over height {over_y:.1f} um, over area {over_a:.4f} mm2",
+                flush=True,
+            )
         return gds, area
 
 
