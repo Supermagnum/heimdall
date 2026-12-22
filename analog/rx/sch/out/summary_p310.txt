@@ -1,0 +1,155 @@
+# P3.10 — RX area plan, VHF IIP3 match search, CTSD delay and SNDR (WIP)
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10. decisions.md was not edited. No layout was changed.
+
+P3.9k WIP is eee6a9b. This run is not a closed gate.
+
+## Part A — RX area plan
+
+Report only. Detail: `spec/rx-floorplan.md`, `analog/rx/layout/p38/out/summary_p310_area.txt` and `summary_p310_area_detail.txt`. The floorplan numbers match those summaries.
+
+| Block | bbox mm2 | realistic min mm2 | Tag |
+|---|---:|---:|---|
+| rx_lna | 0.7118 | 0.6325 | GDS / HAND |
+| rx_mixer_vhf | 0.1445 | 0.1445 | GDS / HAND |
+| rx_mixer_uhf | 0.1043 | 0.1043 | GDS / HAND |
+| rx_tia_aaf_iq | 0.6932 | 0.6362 | GDS / HAND |
+| rx_ctsd, one channel | 0.3783 | 0.3151 | GDS / HAND |
+| RX, two CTSD channels | 2.4104 | 2.1477 | HAND |
+
+RX with the attenuator cut on the realistic pack is 2.0346 mm2 [HAND]. The leaf-extent sum is 1.9941 mm2 and is a lower bound, not a pack [HAND from GDS].
+
+TX scaled from the RX layout-to-hand ratios is 0.90 to 3.08 mm2. The D27 ratio gives 1.74 mm2 [HAND]. The die tally still carries TX as 0.65 mm2 [HAND].
+
+| Case | RX mm2 | TX mm2 | Die mm2 | Margin 6.76 | Margin 7.84 |
+|---|---:|---:|---:|---:|---:|
+| Current GDS | 2.4104 | 0.65 | 7.97361 | -17.95% | -1.70% |
+| (a) realistic min, 2.6 mm | 2.1477 | 0.65 | 7.6716 | -13.49% | |
+| (b) realistic min, 2.8 mm | 2.1477 | 0.65 | 7.6716 | | 2.15% |
+| (c) realistic min and attenuator cut | 2.0346 | 0.65 | 7.5415 | -11.56% | 3.81% |
+
+No case meets the 5 percent floor. The 5 percent floor needs RX at or below 1.061 mm2 at 2.6 mm, and at or below 1.953 mm2 at 2.8 mm, with TX held at 0.65 mm2 [HAND].
+
+## Part B — VHF match under IIP3 >= -20 dBm
+
+vcas 1.00 V. Full-RC extract. Zin at nine corners matches the P3.9k table [PEX-RC]. Detail: `analog/rx/sch/out/summary_p310_lna_zin.txt`. Full-RC AC at tt/27 is about 0.91 s per match, so the screen used the committed extract. 41 matches were screened [PEX-RC AC, HAND S11]. Detail: `analog/rx/sch/out/summary_p310_lna_screen.txt`.
+
+The gate deck is the signed two-tone transient, 152.5 MHz and 153.5 MHz, 40 us, last 10 us, amp 0.0316. A shorter 8 us deck on tt/85 68/15/330/0.3 gave IIP3 -25.97 dBm against the kept 40 us result -21.08 dBm. Vacask elapsed on the short deck was 318.906 s. The gate stays on the 40 us deck.
+
+The eight 0.7 pF transients finished 04:07-04:11. Vacask elapsed was 5633.19 s to 5812.09 s. IIP3 was recomputed from those raws [PEX-RC]:
+
+| Match | Corner | IIP3 dBm | Gate | Elapsed s |
+|---|---|---:|---|---:|
+| 47/15/270/0.7 | tt/85 | -19.99 | PASS | 5808.17 |
+| 47/15/270/0.7 | ss/27 | -20.41 | FAIL | 5792.44 |
+| 47/15/270/0.7 | ss/85 | -23.51 | FAIL | 5683.53 |
+| 56/15/270/0.7 | tt/85 | -25.38 | FAIL | 5743.39 |
+| 56/15/270/0.7 | ss/27 | -22.52 | FAIL | 5812.09 |
+| 56/15/270/0.7 | ss/85 | -14.47 | PASS | 5633.19 |
+| 68/12/270/0.7 | tt/85 | -18.89 | PASS | 5674.16 |
+| 68/12/270/0.7 | ss/27 | -24.01 | FAIL | 5744.66 |
+
+ss/85 68/12/270/0.7 was not started. ss/27 of that match already fails.
+
+Further hard-corner points, recomputed from the finished raws [PEX-RC]:
+
+| Match | Corner | IIP3 dBm | Gate | Elapsed s |
+|---|---|---:|---|---:|
+| 47/15/270/0.5 | tt/85 | -22.47 | FAIL | 4392.67 |
+| 47/15/270/0.5 | ss/27 | -20.57 | FAIL | 4475.68 |
+| 47/15/270/0.5 | ss/85 | -18.25 | PASS | 4269.23 |
+| 75/12/270/0.5 | tt/85 | -23.98 | FAIL | 4272.09 |
+| 75/12/270/0.5 | ss/27 | -19.01 | PASS | 4336.15 |
+| 75/12/270/0.5 | ss/85 | -14.40 | PASS | 4103.16 |
+| 82/12/330/0.5 | tt/85 | -20.74 | FAIL | 4185.25 |
+| 82/12/330/0.5 | ss/27 | -22.66 | FAIL | 4268.44 |
+| 82/12/330/0.5 | ss/85 | -21.50 | FAIL | 3354.20 |
+| 56/15/270/0.5 | tt/85 | -21.61 | FAIL | 6561.27 |
+| 56/15/270/0.5 | ss/27 | -25.31 | FAIL | 6679.32 |
+| 56/15/270/0.5 | ss/85 | -17.82 | PASS | 6507.31 |
+| 82/15/330/0.5 | tt/85 | -22.46 | FAIL | 6597.26 |
+| 82/15/330/0.5 | ss/27 | -22.50 | FAIL | 6671.08 |
+| 82/15/330/0.5 | ss/85 | -15.98 | PASS | 6348.19 |
+| 47/12/270/0.5 | tt/85 | -18.93 | PASS | 6610.27 |
+| 47/12/270/0.5 | ss/27 | -24.94 | FAIL | 6675.83 |
+
+ss/85 47/12/270/0.5 was not started. ss/27 of that match already fails.
+
+No match passed VHF IIP3 >= -20 dBm at all nine corners. No match is chosen. Windows and chip NF were not run on a chosen match.
+
+Best measured nine-corner attempt: 68 nH / 15.00 pF / 330 nH / 0.3 pF. Worst S11 -6.814 dB [HAND from PEX-RC]. Seven corners pass. tt/85 is -21.08 dBm and ss/85 is -22.69 dBm [PEX-RC]. ss/27 is -19.77 dBm and passes.
+
+| Corner | IIP3 dBm | Gate |
+|---|---:|---|
+| tt/27 | -9.60 | PASS |
+| tt/-40 | -7.96 | PASS |
+| tt/85 | -21.08 | FAIL |
+| ss/27 | -19.77 | PASS |
+| ss/-40 | -11.09 | PASS |
+| ss/85 | -22.69 | FAIL |
+| ff/27 | -6.25 | PASS |
+| ff/-40 | -12.80 | PASS |
+| ff/85 | -7.00 | PASS |
+
+Every finished IIP3 corner is in `analog/rx/sch/out/summary_p310_lna_match.txt`.
+
+Both-band S11, IIP3 and chip NF on a chosen P3.10 match were not measured. The P3.9k numbers on the S11 match remain the last both-band windows [PEX-RC]:
+
+| Corner | Band | Av ctr dB | worst S11 dB | chip NF dB | IIP3 dBm |
+|---|---|---:|---:|---:|---:|
+| tt/27 | VHF | 16.41 | -9.18 | 2.86 | -25.27 |
+| tt/27 | UHF | 4.79 | -17.25 | 7.44 | -7.90 |
+| ss/85 | VHF | 15.76 | -8.67 | 3.03 | -21.33 |
+| ss/85 | UHF | 4.35 | -16.94 | 7.70 | -6.77 |
+
+That VHF match is 75 nH / 12.00 pF / 330 nH / 0, worst S11 -8.699 dB from the P3.10 Zin [HAND from PEX-RC]. UHF 12 nH / 4.70 pF / 39 nH / 0, worst S11 -16.883 dB [HAND from PEX-RC]. Chip NF uses NF_rest 8.0 dB [HAND]. P3.10 did not rerun UHF IIP3.
+
+S11 < -10 dB still misses on every screened VHF match. Best worst-case VHF S11 remains -8.699 dB.
+
+## Part C — CT Sigma-Delta delay and SNDR
+
+k_eld 0.14. No CTSD transient was rerun for this report. Detail: `analog/rx/sch/out/summary_p310_ctsd.txt`.
+
+Magic flatten of rx_ctsd succeeded. The hierarchical parent extract dropped vdd and was not used. Delay is the median over toggling rising clock edges after cycle 4.
+
+| Src | clk to bit ns | clk to tap ns | Tag |
+|---|---:|---:|---|
+| SCH tt/27 | 0.303 | 0.323 | SCH |
+| PEX-RC tt/27 | 0.891 | 1.316 | PEX-RC |
+
+The 0.5 ns clock-to-tap target still misses post-layout.
+
+| Src | SNDR dB | Tag |
+|---|---:|---|
+| SCH tt/27, this rerun | 62.9 | SCH |
+| PEX-RC tt/27 | 63.5 | PEX-RC |
+
+PEX minus this schematic SNDR is +0.6 dB. The P3.9k schematic SNDR was 63.2 dB. Post-layout current is 1.430 mA.
+
+## Failures
+
+- No RX case meets the 5 percent die-margin floor.
+- No VHF match passed IIP3 >= -20 dBm at all nine corners.
+- VHF S11 < -10 dB still misses. Best worst-case S11 is -8.699 dB.
+- Best nine-corner IIP3 attempt fails tt/85 at -21.08 dBm and ss/85 at -22.69 dBm.
+- Post-layout CTSD clock-to-tap delay is 1.316 ns against 0.5 ns.
+- Schematic SNDR with k_eld 0.14 is 62.9 dB on this rerun.
+
+## Decisions needed
+
+- The fit-to-box rectangles and the 5 percent die margin are still missed. The owner decides whether a rectangle may grow, a block must change, or the package limit moves.
+- No screened match meets both VHF S11 and VHF IIP3. The owner decides which gate has priority, or whether the LNA itself must change.
+- k_eld 0.14 remains the model choice. Post-layout delay is still above 0.5 ns. The owner decides whether that coefficient stays.
+
+## Found, not done
+
+- Five screened matches still have no finished hard-corner IIP3: 75/12/270/0.7, 68/15/270/0.7, 56/12/270/0.7, 82/12/270/0.5, 68/15/270/0.5.
+- 75/12/330/0.5 was not started.
+- Incomplete killed hard-corner raws were not reused: 56/12/270/0.5, 68/15/330/0.5, 75/15/330/0.5.
+- ss/85 68/12/270/0.7 and ss/85 47/12/270/0.5 were left unrun because those matches already fail another hard corner.
+- Windows, chip NF and UHF IIP3 on a chosen match. No match was chosen.
+- RX assembly.
+
+## Next run
+
+The VHF IIP3 gate stays open. Next is either an owner decision on S11 versus IIP3, or hard-corner IIP3 on the remaining screened matches. Do not treat an incomplete killed raw as a result.

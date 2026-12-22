@@ -1,0 +1,21 @@
+# P3.10 RX area partition
+
+Each square micrometre of the top box is assigned once: inductor, MIM, MOS active, resistor, ring / tap, TopMetal supply, M1-M5 routing, empty [GDS]. Raw rows are the drawn areas before that priority, so they overlap.
+
+| Block | box um | bbox | inductor | MIM | MOS | resistor | ring/tap | supply | routing | empty |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| rx_lna | 1220.04 x 583.43 | 0.7118 | 0.0223 | 0.0755 | 0.0128 | 0.0013 | 0.0173 | 0.0371 | 0.0371 | 0.5084 |
+| rx_mixer_vhf | 493.98 x 292.51 | 0.1445 | 0.0000 | 0.0107 | 0.0097 | 0.0059 | 0.0000 | 0.0003 | 0.0092 | 0.1087 |
+| rx_mixer_uhf | 415.60 x 251.00 | 0.1043 | 0.0000 | 0.0160 | 0.0059 | 0.0000 | 0.0000 | 0.0001 | 0.0033 | 0.0789 |
+| rx_tia_aaf_iq | 510.86 x 1356.83 | 0.6932 | 0.0000 | 0.1117 | 0.0228 | 0.0120 | 0.0001 | 0.0504 | 0.0851 | 0.4111 |
+| rx_ctsd | 554.70 x 682.04 | 0.3783 | 0.0000 | 0.0583 | 0.0128 | 0.0096 | 0.0000 | 0.0278 | 0.0558 | 0.2141 |
+
+## Raw drawn areas, overlapping [GDS]
+
+| Block | inductor box | MIM | MOS active | resistor box | ring/tap box | TopMetal | M1-M5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| rx_lna | 0.0223 | 0.0755 | 0.0128 | 0.0013 | 0.0198 | 0.1167 | 0.1356 |
+| rx_mixer_vhf | 0.0000 | 0.0107 | 0.0097 | 0.0069 | 0.0000 | 0.0106 | 0.0300 |
+| rx_mixer_uhf | 0.0000 | 0.0160 | 0.0059 | 0.0000 | 0.0000 | 0.0158 | 0.0252 |
+| rx_tia_aaf_iq | 0.0000 | 0.1117 | 0.0228 | 0.0120 | 0.0002 | 0.1642 | 0.2343 |
+| rx_ctsd | 0.0000 | 0.0583 | 0.0128 | 0.0096 | 0.0000 | 0.0890 | 0.1325 |

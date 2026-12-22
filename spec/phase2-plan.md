@@ -87,7 +87,13 @@ Die total is 7.9736 mm² against 7.84 mm² [HAND]. The new board match
 gives post-layout tt/27 VHF S11 -9.18 dB and IIP3 -25.27 dBm [PEX-RC].
 Schematic 200 kHz SNDR with k_eld 0.14 is 63.2 dB [SCH]. Detail:
 `analog/rx/layout/p38/out/summary_p39k.txt`.
-**Next:** RX assembly stays blocked by the fit-to-box misses, VHF S11, VHF IIP3 and the compensated schematic SNDR.
+**P3.10 WIP (2026-12-22):** realistic RX min is 2.1477 mm². No die case
+meets the 5% margin floor [HAND from GDS]. No VHF match passed IIP3
+>= -20 dBm at all nine corners. Best nine-corner attempt 68/15/330/0.3
+fails tt/85 -21.08 dBm and ss/85 -22.69 dBm [PEX-RC]. Post-layout CTSD
+clock-to-tap is 1.316 ns and 200 kHz SNDR is 63.5 dB [PEX-RC]. Detail:
+`analog/rx/sch/out/summary_p310.txt`.
+**Next:** RX assembly stays blocked by the fit-to-box misses, VHF S11, the open VHF IIP3 gate and the post-layout CTSD delay.
 D1–D31 in `decisions.md`.
 
 ---

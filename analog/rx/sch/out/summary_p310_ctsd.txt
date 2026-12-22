@@ -1,0 +1,23 @@
+# P3.10 CT Sigma-Delta post-layout delay and SNDR
+
+k_eld 0.14. R_ELD 13.71 kohm in the layout. N=8192. tt/27. VDD 1.20. Vdiff 0.40 V. Band 200 kHz. Tone 8789.1 Hz. nfft 4096, 23 bins.
+
+Extract: Magic flatten of rx_ctsd, minres 50. Port list ainp ainn bit bitb clk clkb vrefp vrefn vdd vss. Converted mos=430 R=20504 C=1849. The earlier flatten exits of -11 did not repeat. The hierarchical parent extract dropped vdd and shorted the vdd fragments to vss, so that netlist was not used. The child flat extracts kept vdd. The measurement uses the Magic flatten.
+
+Delay is the median over toggling rising clock edges after cycle 4, clock 0.6 V to bit 0.6 V and to the tap midpoint. The first printed delay table used a non-toggling edge and is not the result.
+
+| Src | clk to bit ns | clk to tap ns | Tag |
+|---|---:|---:|---|
+| SCH tt/27 | 0.303 | 0.323 | SCH |
+| PEX-RC tt/27 | 0.891 | 1.316 | PEX-RC |
+
+Schematic shortest clk-to-tap 0.298 ns. Post-layout shortest clk-to-tap 1.301 ns. Nine toggling edges on each record.
+
+| Src | SNDR dB | duty | toggles | Id mA | nfft | k_bw | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+| SCH tt/27 | 62.9 | 0.500 | 3465 | 1.918 | 4096 | 23 | SCH |
+| PEX-RC tt/27 | 63.5 | 0.499 | 2231 | 1.430 | 4096 | 23 | PEX-RC |
+
+PEX minus this schematic SNDR is +0.6 dB [SCH, PEX-RC]. The P3.9k schematic SNDR was 63.2 dB. This schematic rerun exposes tap_p as a measurement port. Post-layout current 1.430 mA is the one-channel supply current.
+
+The first N=8192 post-layout transient, maxstep period/16, aborted after 23747 s with NaN on xadc:a_15184_99801_t0. The retry uses the P3.9f maxstep, period/8, and finished. SNDR was recomputed from the finished raw file.
