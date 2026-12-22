@@ -1,0 +1,74 @@
+# P3.11 — Phase 2 block area audit and TX estimate (WIP)
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10. decisions.md was not edited. No simulation was run. No Phase 2 layout was changed.
+
+P3.10 WIP is 9271de8. This run is not a closed gate.
+
+## CTSD k_eld
+
+k_eld default in `analog/rx/sch/build_ctsd.py` is 0. The schematic, netlist and layout no longer contain R_ELD or the 13.71k leaves. rx_ctsd stayed 554.70 x 682.04 um, 0.3783 mm2 [GDS]. The P3.10 realistic pack stays 0.3151 mm2, and RX stays 2.1477 mm2 [HAND from GDS].
+
+- DRC non-density: PASS [TOOL]
+- KLayout LVS (lvsdb): PASS [TOOL]
+- netgen unique: PASS [TOOL]
+
+Detail: `analog/rx/layout/p38/out/summary_drc_lvs_rx_ctsd.txt`. No post-layout SNDR was rerun.
+
+## Phase 2 area
+
+Detail: `spec/rx-floorplan.md` and `analog/rx/layout/p38/out/summary_p311_area.txt`.
+
+| Block | bbox mm2 | drawn mm2 | realistic min mm2 | Tag |
+|---|---:|---:|---:|---|
+| lo_vhf_top | 1.1451 | 0.0452 | 1.0867 | GDS / HAND |
+| lo_uhf_top | 0.3347 | 0.0166 | 0.3015 | GDS / HAND |
+| pll_analog_top | 0.5303 | 0.1331 | 0.5228 | GDS / HAND |
+| vco_top | 0.4613 | 0.1099 | 0.4499 | GDS / HAND |
+| vr_lo | 0.1778 | 0.0217 | 0.1759 | GDS / HAND |
+| pll_dig_slow | 0.0692 | 0.0451 | 0.0692 | GDS / HAND |
+| pll_mmd23 x2 | 0.0366 | 0.0060 | 0.0366 | GDS / HAND |
+| pll_bandcal_rip | 0.1131 | 0.0211 | 0.1131 | GDS / HAND |
+| Phase 2 | 2.8680 | | 2.7557 | HAND |
+
+The die tally had used pll_dig_slow core 0.0532 mm2. The streamed GDS box is 0.0692 mm2 [GDS/TOOL]. lo_vhf_top drawn content is 3.9 percent of the box. The realistic pack was not built. Parent M2 and M3 already reach the outline.
+
+## TX estimate
+
+The 0.65 mm2 hand total has no recorded block split. The split used here shares 0.65 mm2 in the RX hand proportions of the matching block type [HAND].
+
+| TX block | Hand mm2 | Scaled mm2 |
+|---|---:|---:|
+| DAC | 0.2500 | 0.6305 |
+| Reconstruction filter | 0.1250 | 0.5777 |
+| IQ modulator | 0.1500 | 0.2073 |
+| PA driver | 0.1250 | 0.5932 |
+| TX | 0.6500 | 2.0087 |
+
+Range 0.898 to 3.084 mm2 [HAND].
+
+## Die totals
+
+RX is the realistic minimum. Cases (c) and (d) use Phase 2 at the realistic minimum. TX is 2.0087 mm2.
+
+| Case | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---|
+| (a) dual-band, Phase 2 as laid, 2.8 mm | 9.2510 | 7.84 | -18.00 % | miss |
+| (b) dual-band, Phase 2 realistic, 2.8 mm | 9.1219 | 7.84 | -16.35 % | miss |
+| (c) UHF-only, 2.6 mm | 7.7060 | 6.76 | -13.99 % | miss |
+| (d) VHF-only, 2.6 mm | 8.6552 | 6.76 | -28.04 % | miss |
+| (d) VHF-only, 2.8 mm | 8.6552 | 7.84 | -10.40 % | miss |
+
+With TX held at 0.65 mm2, case (a) is 7.6885 mm2, margin 1.93 percent, and case (b) is 7.5594 mm2, margin 3.58 percent. UHF-only at 2.6 mm is 6.1435 mm2, margin 9.12 percent, and meets the floor. VHF-only at 2.6 mm is 7.0927 mm2, margin -4.92 percent, and misses. VHF-only at 2.8 mm is 7.0927 mm2, margin 9.53 percent, and meets the floor [HAND].
+
+## Found, not done
+
+- bandcal_hi has RTL and no GDS. It is not in the AFE digital row.
+- The Phase 2 realistic pack was not built. Parent routes that set the outline were not moved.
+- TX has no schematic and no layout. The block split is proposed.
+- The unused rx_tia_r_13710 leaf archive is still in the tree.
+- VHF board match stays parked. No IIP3 or SNDR simulation was run.
+- Single-band LO architecture was not decided. The die cases only drop the named LO top and mixer.
+
+## Next run
+
+The owner decides among dual-band at up to 2.8 mm, two single-band chips, or a larger package. With the scaled TX estimate, none of the audited cases meets the 5 percent floor. Do not start a TX schematic until that topology is accepted.

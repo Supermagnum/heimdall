@@ -32,7 +32,7 @@ A2 = float(os.environ.get("CTSD_A2", "0.15"))
 A3 = float(os.environ.get("CTSD_A3", "0.4"))
 C2 = float(os.environ.get("CTSD_C2", "0.15"))
 C3 = float(os.environ.get("CTSD_C3", "0.4"))
-K_ELD = float(os.environ.get("CTSD_K_ELD", "0.14"))
+K_ELD = float(os.environ.get("CTSD_K_ELD", "0"))
 
 
 def _refresh_map() -> None:
@@ -48,7 +48,7 @@ def _refresh_map() -> None:
     A3 = float(os.environ.get("CTSD_A3", "0.4"))
     C2 = float(os.environ.get("CTSD_C2", "0.15"))
     C3 = float(os.environ.get("CTSD_C3", "0.4"))
-    K_ELD = float(os.environ.get("CTSD_K_ELD", "0.14"))
+    K_ELD = float(os.environ.get("CTSD_K_ELD", "0"))
     R1 = _r_of(A1)
     R2 = _r_of(A2)
     R3 = _r_of(A3)

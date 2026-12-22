@@ -28,8 +28,6 @@ Xrfb2_p tap_p n2p vss rx_tia_r_85330
 Xrfb2_n tap_n n2n vss rx_tia_r_85330
 Xrfb3_p tap_p n3p vss rx_tia_r_12000
 Xrfb3_n tap_n n3n vss rx_tia_r_12000
-Xreld_p tap_p n3p vss rx_tia_r_13710
-Xreld_n tap_n n3n vss rx_tia_r_13710
 .ends
 * rx_tia_r_48000 P3.8n
 .subckt rx_tia_r_48000 a b gnd
@@ -220,8 +218,4 @@ Xr a b gnd rhigh w=0.5u l=32.819u ps=0u b=0 m=1
 * rx_tia_r_12000 P3.8n
 .subckt rx_tia_r_12000 a b gnd
 Xr a b gnd rhigh w=0.65u l=6u ps=0u b=0 m=1
-.ends
-* rx_tia_r_13710 P3.8n
-.subckt rx_tia_r_13710 a b gnd
-Xr a b gnd rhigh w=0.569u l=6u ps=0u b=0 m=1
 .ends

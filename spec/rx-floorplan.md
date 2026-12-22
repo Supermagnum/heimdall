@@ -96,3 +96,86 @@ Other blocks excluding RX and TX stay 3.87317 mm2. Routing is 15 percent of the 
 | Leaf-extent bound, TX 0.65 | 1.9941 | 0.65 | 7.4949 | -10.87% | 4.40% |
 
 No case meets the 5 percent floor. The leaf-extent bound already exceeds the 1.953 mm2 RX budget at 2.8 mm. If TX scales with the RX experience, the 2.8 mm budget for RX falls to 0.862 mm2, which is at the drawn-content floor.
+
+## P3.11 Phase 2 area audit and TX estimate
+
+Report only. No Phase 2 layout was changed. `rx_ctsd` was rebuilt with k_eld = 0 and no R_ELD. The box stayed 554.70 x 682.04 um, 0.3783 mm2 [GDS]. DRC non-density and unique LVS passed [TOOL]. Detail: `analog/rx/layout/p38/out/summary_p311_area.txt` and `summary_drc_lvs_rx_ctsd.txt`.
+
+The P3.10 realistic RX minimum stays 2.1477 mm2, because the CTSD box and the 14.05 um ring pack did not change [HAND from GDS].
+
+Each square micrometre of the top box is assigned once, in the P3.10 order. MOS active understates the device footprint. The drawn union is the better content measure [GDS]. The VCO island is `analog/vco/layout/p272c/out/vco_top.gds.gz`. The older `analog/vco/layout/out/vco_top.gds.gz` is not this island.
+
+| Block | box um | bbox | inductor | MIM | MOS | resistor | ring/tap | supply | routing | empty | drawn |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| lo_vhf_top | 1492.70 x 767.14 | 1.1451 | 0.0000 | 0.0003 | 0.0006 | 0.0004 | 0.0001 | 0.0001 | 0.0440 | 1.0995 | 0.0452 |
+| lo_uhf_top | 343.06 x 975.48 | 0.3347 | 0.0000 | 0.0003 | 0.0006 | 0.0002 | 0.0001 | 0.0001 | 0.0155 | 0.3179 | 0.0166 |
+| pll_analog_top | 983.61 x 539.10 | 0.5303 | 0.0000 | 0.0121 | 0.0813 | 0.0000 | 0.1816 | 0.0000 | 0.0206 | 0.2346 | 0.1331 |
+| vco_top | 627.18 x 735.46 | 0.4613 | 0.0758 | 0.0333 | 0.0092 | 0.0090 | 0.0000 | 0.0107 | 0.0287 | 0.2944 | 0.1099 |
+| vr_lo | 598.92 x 296.88 | 0.1778 | 0.0000 | 0.0003 | 0.0145 | 0.0004 | 0.0000 | 0.0001 | 0.0063 | 0.1561 | 0.0217 |
+| pll_dig_slow | 253.78 x 272.50 | 0.0692 | 0.0000 | 0.0000 | 0.0240 | 0.0000 | 0.0000 | 0.0042 | 0.0135 | 0.0274 | 0.0451 |
+| pll_mmd23 | 294.51 x 62.21 | 0.0183 | 0.0000 | 0.0000 | 0.0001 | 0.0000 | 0.0000 | 0.0000 | 0.0030 | 0.0153 | 0.0030 |
+| pll_bandcal_rip | 914.31 x 123.67 | 0.1131 | 0.0000 | 0.0000 | 0.0003 | 0.0000 | 0.0001 | 0.0000 | 0.0208 | 0.0920 | 0.0211 |
+
+`lo_vhf_top` drawn content is 3.9 percent of its box. `lo_uhf_top` drawn content is 5.0 percent of its box. The empty area is mostly inside the placed leaves and in the channels between them, not a halo outside the drawn outline. Parent M2 and M3 already reach the outline [GDS].
+
+`pll_dig_slow` GDS is 0.0692 mm2. The die tally used the LibreLane core 0.0532 mm2 [TOOL]. The recorded DEF die outline was 0.0633 mm2. AFE digital as laid is 0.0692 + 2 x 0.0183 + 0.1131 = 0.2189 mm2 [GDS]. `tspc_dff` is 0.0040 mm2 and `tspc_dff_r` is 0.0047 mm2. Those two cells are inside `pll_mmd23` and `pll_bandcal_rip` and are not added again. `bandcal_hi` has RTL and no GDS.
+
+### Realistic minimum
+
+The realistic minimum keeps the current leaves. A parent box is pulled to the leaf extent plus the smallest measured leaf-to-edge gap, and not past the current parent box. A leaf cell keeps its current box. TopMetal over the cell adds no bounding-box area. Parent routes that now set the outline would have to move with the leaves. This pack was not built [HAND from GDS].
+
+| Block | Current mm2 | Leaf extent mm2 | Inset um | Realistic min mm2 |
+|---|---:|---:|---:|---:|
+| lo_vhf_top | 1.1451 | 1.0531 | 7.70 | 1.0867 |
+| lo_uhf_top | 0.3347 | 0.2934 | 3.20 | 0.3015 |
+| pll_analog_top | 0.5303 | 0.5153 | 3.00 | 0.5228 |
+| vco_top | 0.4613 | 0.4366 | 5.00 | 0.4499 |
+| vr_lo | 0.1778 | 0.1628 | 7.50 | 0.1759 |
+| pll_dig_slow | 0.0692 | 0.0588 | 5.47 | 0.0692 |
+| pll_mmd23, each | 0.0183 | 0.0041 | 1.67 | 0.0183 |
+| pll_bandcal_rip | 0.1131 | 0.0142 | 1.67 | 0.1131 |
+
+Phase 2 as laid is 2.8680 mm2. Phase 2 at the realistic minimum is 2.7557 mm2. The save is 0.1123 mm2 [HAND from GDS]. The leaf cells keep their current boxes, because their outlines are set by pin metal, not by a parent ring.
+
+### TX estimate
+
+TX has no layout and no recorded block split. The hand total is 0.65 mm2 [HAND]. The split below shares that 0.65 mm2 in the same proportions as the RX hand areas of the matching block type. It is a proposed split, not a recorded number [HAND].
+
+RX layout over hand, from the P3.9k boxes: LNA 4.745, mixers 1.382, TIA 4.621, ADC IQ 2.522 [HAND from GDS].
+
+| TX block | Matching RX type | Hand mm2 | Ratio | Scaled mm2 |
+|---|---|---:|---:|---:|
+| DAC | ADC IQ | 0.2500 | 2.522 | 0.6305 |
+| Reconstruction filter | TIA / AAF | 0.1250 | 4.621 | 0.5777 |
+| IQ modulator | mixer | 0.1500 | 1.382 | 0.2073 |
+| PA driver | LNA | 0.1250 | 4.745 | 0.5932 |
+| TX | | 0.6500 | | 2.0087 |
+
+The range is 0.65 times the lowest RX ratio, 0.898 mm2, to 0.65 times the highest RX ratio, 3.084 mm2 [HAND]. Scaling the whole 0.65 mm2 by the P3.10 RX ratios gives 1.741 mm2 from D27 and 1.888 mm2 from the 0.83 mm2 chain estimate [HAND]. The die cases below use 2.0087 mm2 as the TX estimate from this run, and also show the old 0.65 mm2 row.
+
+### Die totals
+
+Other blocks excluding RX, TX and the Phase 2 rows stay 1.02000 mm2. That sum is VR_ANA1, VR_ANA2, VR_DIG, VR_PA, bandgap, POR, phase1l and pads. Routing is 15 percent of the block sum. Margin is (limit - die) / limit. Limits are 6.76 mm2 at 2.6 mm and 7.84 mm2 at 2.8 mm. The 5 percent floor needs the die at or below 6.422 mm2 at 2.6 mm, and at or below 7.448 mm2 at 2.8 mm [HAND].
+
+RX is the P3.10 realistic minimum 2.1477 mm2. UHF-only RX drops the VHF mixer and is 2.0032 mm2. VHF-only RX drops the UHF mixer and is 2.0434 mm2. UHF-only drops `lo_vhf_top`. VHF-only drops `lo_uhf_top`. Cases (c) and (d) use the Phase 2 realistic minimum. The as-laid single-band rows are listed under them.
+
+| Case | Phase 2 mm2 | RX mm2 | TX mm2 | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---:|---:|---:|---|
+| (a) dual-band, Phase 2 as laid | 2.8680 | 2.1477 | 2.0087 | 9.2510 | 7.84 | -18.00 % | miss |
+| (b) dual-band, Phase 2 realistic | 2.7557 | 2.1477 | 2.0087 | 9.1219 | 7.84 | -16.35 % | miss |
+| (c) UHF-only, Phase 2 realistic | 1.6690 | 2.0032 | 2.0087 | 7.7060 | 6.76 | -13.99 % | miss |
+| (d) VHF-only, Phase 2 realistic | 2.4542 | 2.0434 | 2.0087 | 8.6552 | 6.76 | -28.04 % | miss |
+| (d) VHF-only, Phase 2 realistic | 2.4542 | 2.0434 | 2.0087 | 8.6552 | 7.84 | -10.40 % | miss |
+
+| Case, TX held at 0.65 | Phase 2 mm2 | RX mm2 | TX mm2 | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---:|---:|---:|---|
+| (a) dual-band, Phase 2 as laid | 2.8680 | 2.1477 | 0.65 | 7.6885 | 7.84 | 1.93 % | miss |
+| (b) dual-band, Phase 2 realistic | 2.7557 | 2.1477 | 0.65 | 7.5594 | 7.84 | 3.58 % | miss |
+| (c) UHF-only, Phase 2 realistic | 1.6690 | 2.0032 | 0.65 | 6.1435 | 6.76 | 9.12 % | meet |
+| (c) UHF-only, Phase 2 as laid | 1.7229 | 2.0032 | 0.65 | 6.2055 | 6.76 | 8.20 % | meet |
+| (d) VHF-only, Phase 2 realistic | 2.4542 | 2.0434 | 0.65 | 7.0927 | 6.76 | -4.92 % | miss |
+| (d) VHF-only, Phase 2 realistic | 2.4542 | 2.0434 | 0.65 | 7.0927 | 7.84 | 9.53 % | meet |
+| (d) VHF-only, Phase 2 as laid | 2.5333 | 2.0434 | 0.65 | 7.1837 | 6.76 | -6.27 % | miss |
+| (d) VHF-only, Phase 2 as laid | 2.5333 | 2.0434 | 0.65 | 7.1837 | 7.84 | 8.37 % | meet |
+
+With the scaled TX estimate, no case meets the 5 percent floor. With TX held at the old 0.65 mm2 hand row, UHF-only meets the floor at 2.6 mm, and VHF-only meets the floor at 2.8 mm and misses it at 2.6 mm. Dual-band at 2.8 mm still misses the floor. The 5 percent TX budget is 0.441 mm2 for case (a), 0.553 mm2 for case (b), 0.892 mm2 for UHF-only at 2.6 mm, 0.067 mm2 for VHF-only at 2.6 mm, and 0.959 mm2 for VHF-only at 2.8 mm, with Phase 2 at the realistic minimum [HAND].

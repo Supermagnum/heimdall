@@ -1,0 +1,200 @@
+# P3.11 Phase 2 block area audit
+
+Each square micrometre of the top box is assigned once: inductor, MIM, MOS active, resistor, ring / tap, TopMetal supply, M1-M5 routing, empty [GDS]. MOS active understates the device footprint. The drawn union is the better content measure. Archives are the committed .gds.gz files. rx_ctsd is the P3.11 rebuild.
+
+| Block | box um | bbox | inductor | MIM | MOS | resistor | ring/tap | supply | routing | empty |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| lo_vhf_top | 1492.70 x 767.14 | 1.1451 | 0.0000 | 0.0003 | 0.0006 | 0.0004 | 0.0001 | 0.0001 | 0.0440 | 1.0995 |
+| lo_uhf_top | 343.06 x 975.48 | 0.3347 | 0.0000 | 0.0003 | 0.0006 | 0.0002 | 0.0001 | 0.0001 | 0.0155 | 0.3179 |
+| pll_analog_top | 983.61 x 539.10 | 0.5303 | 0.0000 | 0.0121 | 0.0813 | 0.0000 | 0.1816 | 0.0000 | 0.0206 | 0.2346 |
+| vco_top | 627.18 x 735.46 | 0.4613 | 0.0758 | 0.0333 | 0.0092 | 0.0090 | 0.0000 | 0.0107 | 0.0287 | 0.2944 |
+| vr_lo | 598.92 x 296.88 | 0.1778 | 0.0000 | 0.0003 | 0.0145 | 0.0004 | 0.0000 | 0.0001 | 0.0063 | 0.1561 |
+| pll_dig_slow | 253.78 x 272.50 | 0.0692 | 0.0000 | 0.0000 | 0.0240 | 0.0000 | 0.0000 | 0.0042 | 0.0135 | 0.0274 |
+| pll_mmd23 | 294.51 x 62.21 | 0.0183 | 0.0000 | 0.0000 | 0.0001 | 0.0000 | 0.0000 | 0.0000 | 0.0030 | 0.0153 |
+| pll_bandcal_rip | 914.31 x 123.67 | 0.1131 | 0.0000 | 0.0000 | 0.0003 | 0.0000 | 0.0001 | 0.0000 | 0.0208 | 0.0920 |
+| tspc_dff | 109.41 x 36.61 | 0.0040 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0005 | 0.0035 |
+| tspc_dff_r | 119.41 x 39.61 | 0.0047 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0006 | 0.0041 |
+| rx_ctsd | 554.70 x 682.04 | 0.3783 | 0.0000 | 0.0583 | 0.0128 | 0.0092 | 0.0000 | 0.0278 | 0.0558 | 0.2144 |
+
+## Drawn union, leaf extent, realistic minimum [GDS / HAND]
+
+Realistic minimum keeps the current leaves. A parent box is pulled to the leaf extent plus the smallest measured leaf-to-edge gap, and not past the current parent box. A leaf cell keeps its current box. rx_ctsd uses the P3.10 ring inset 14.05 um. It is a hand pack, not a new layout [HAND from GDS].
+
+| Block | bbox | drawn | empty vs drawn | drawn box | leaf extent | leaf gaps L B R T um | inset um | realistic box um | realistic |
+|---|---:|---:|---:|---:|---:|---|---:|---|---:|
+| lo_vhf_top | 1.1451 | 0.0452 | 1.0999 | 1.1451 | 1.0531 | 29.20 27.25 25.25 7.70 | 7.70 | 1453.65 x 747.59 | 1.0867 |
+| lo_uhf_top | 0.3347 | 0.0166 | 0.3180 | 0.3347 | 0.2934 | 29.20 23.25 3.20 7.70 | 3.20 | 317.06 x 950.93 | 0.3015 |
+| pll_analog_top | 0.5303 | 0.1331 | 0.3972 | 0.5302 | 0.5153 | 15.10 3.00 0.00 4.00 | 3.00 | 971.51 x 538.10 | 0.5228 |
+| vco_top | 0.4613 | 0.1099 | 0.3514 | 0.4613 | 0.4366 | 10.50 15.20 5.00 6.50 | 5.00 | 621.68 x 723.76 | 0.4499 |
+| vr_lo | 0.1778 | 0.0217 | 0.1561 | 0.1778 | 0.1628 | 8.30 7.50 9.30 9.40 | 7.50 | 596.32 x 294.98 | 0.1759 |
+| pll_dig_slow | 0.0692 | 0.0451 | 0.0241 | 0.0692 | 0.0588 | 5.47 14.90 5.85 15.24 | 5.47 | 253.78 x 272.50 | 0.0692 |
+| pll_mmd23 | 0.0183 | 0.0030 | 0.0153 | 0.0183 | 0.0041 | 5.30 43.48 47.90 1.67 | 1.67 | 294.51 x 62.21 | 0.0183 |
+| pll_bandcal_rip | 0.1131 | 0.0211 | 0.0920 | 0.1131 | 0.0142 | 5.30 104.28 108.70 1.67 | 1.67 | 914.31 x 123.67 | 0.1131 |
+| tspc_dff | 0.0040 | 0.0005 | 0.0035 | 0.0040 | 0.0012 | 3.30 19.88 25.30 1.67 | 1.67 | 109.41 x 36.61 | 0.0040 |
+| tspc_dff_r | 0.0047 | 0.0006 | 0.0041 | 0.0047 | 0.0016 | 3.30 19.88 25.30 1.67 | 1.67 | 119.41 x 39.61 | 0.0047 |
+| rx_ctsd | 0.3783 | 0.1592 | 0.2191 | 0.3782 | 0.2841 | 14.05 14.05 78.85 52.80 | 14.05 | 489.90 x 643.29 | 0.3151 |
+
+## Raw drawn areas, overlapping [GDS]
+
+| Block | inductor box | MIM | MOS active | resistor box | ring/tap box | TopMetal | M1-M5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| lo_vhf_top | 0.0000 | 0.0003 | 0.0006 | 0.0004 | 0.0003 | 0.0004 | 0.0449 |
+| lo_uhf_top | 0.0000 | 0.0003 | 0.0006 | 0.0002 | 0.0002 | 0.0004 | 0.0163 |
+| pll_analog_top | 0.0000 | 0.0121 | 0.0831 | 0.0000 | 0.2704 | 0.0119 | 0.0679 |
+| vco_top | 0.0758 | 0.0395 | 0.0107 | 0.0101 | 0.0000 | 0.0672 | 0.0793 |
+| vr_lo | 0.0000 | 0.0003 | 0.0145 | 0.0004 | 0.0000 | 0.0004 | 0.0088 |
+| pll_dig_slow | 0.0000 | 0.0000 | 0.0240 | 0.0000 | 0.0000 | 0.0072 | 0.0306 |
+| pll_mmd23 | 0.0000 | 0.0000 | 0.0001 | 0.0000 | 0.0000 | 0.0000 | 0.0030 |
+| pll_bandcal_rip | 0.0000 | 0.0000 | 0.0003 | 0.0000 | 0.0001 | 0.0000 | 0.0210 |
+| tspc_dff | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0005 |
+| tspc_dff_r | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0006 |
+| rx_ctsd | 0.0000 | 0.0583 | 0.0128 | 0.0092 | 0.0000 | 0.0890 | 0.1324 |
+
+## Top-cell functional instances [GDS]
+
+### lo_vhf_top
+
+Archive `analog/lo/layout/p274b/out/lo_vhf_top.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| lo_johnson_vhf | -567.82 | -534.96 | 1151.59 | 475.40 | 0.5475 |
+| cml_conv | -743.77 | -255.53 | 172.45 | 92.27 | 0.0159 |
+| cml_div3_vhf | -42.31 | -53.56 | 626.08 | 114.01 | 0.0714 |
+| lo_buffer | 591.77 | -12.23 | 102.71 | 173.95 | 0.0179 |
+| lo_bias | 591.77 | 164.72 | 56.53 | 32.51 | 0.0018 |
+
+### lo_uhf_top
+
+Archive `analog/lo/layout/p274b/out/lo_uhf_top.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| lo_johnson_uhf | -50.02 | -726.23 | 245.66 | 483.37 | 0.1187 |
+| cml_conv | 158.06 | -238.86 | 92.27 | 172.45 | 0.0159 |
+| cml_dff_uhf | -60.34 | -60.41 | 266.28 | 134.49 | 0.0358 |
+| lo_buffer | 29.00 | 80.08 | 173.95 | 102.71 | 0.0179 |
+| lo_bias | 29.00 | 185.79 | 56.53 | 32.51 | 0.0018 |
+
+### pll_analog_top
+
+Archive `analog/pll/layout/p275a/out/pll_analog_top.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| pll_bias | 0.00 | 0.00 | 968.31 | 81.03 | 0.0785 |
+| pll_analog_ptap | -0.20 | 82.98 | 822.53 | 110.79 | 0.0911 |
+| pll_lf | 0.00 | 83.03 | 822.28 | 110.54 | 0.0909 |
+| pll_pfd | 0.00 | 205.57 | 157.28 | 62.35 | 0.0098 |
+| pll_cp | 426.00 | 205.57 | 400.82 | 326.53 | 0.1309 |
+| pll_cp_ptap | 2.25 | 263.57 | 415.75 | 155.73 | 0.0647 |
+| pll_hold | 0.00 | 270.72 | 135.75 | 49.03 | 0.0067 |
+| pll_vtune_mon | 0.00 | 321.75 | 353.27 | 92.20 | 0.0326 |
+| pll_window | 0.00 | 415.95 | 418.00 | 69.03 | 0.0289 |
+
+### vco_top
+
+Archive `analog/vco/layout/p272c/out/vco_top.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| vco_bank_j | -210.28 | 0.00 | 551.08 | 274.77 | 0.1514 |
+| vco_core_tank_fab | -60.11 | 282.77 | 254.00 | 430.99 | 0.1095 |
+| tail_block_j | 141.78 | 282.77 | 259.62 | 374.29 | 0.0972 |
+| vco_var_j | 45.62 | 474.88 | 45.80 | 160.47 | 0.0073 |
+| ampcal_det_j | -144.78 | 494.88 | 152.40 | 123.42 | 0.0188 |
+
+### vr_lo
+
+Archive `analog/vco/layout/p27_vr_lo/out/vr_lo.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| vr_lo_caps | 539.93 | 77.52 | 49.68 | 32.48 | 0.0016 |
+| vr_lo_tg | 8.29 | 87.04 | 34.31 | 24.75 | 0.0008 |
+| vr_lo_amp | 80.00 | 120.00 | 449.93 | 119.13 | 0.0536 |
+| vr_lo_ref | 27.93 | 121.79 | 42.07 | 51.62 | 0.0022 |
+| vr_lo_rf | 539.93 | 229.23 | 38.21 | 20.80 | 0.0008 |
+| vr_lo_pass | 80.00 | 249.13 | 39.42 | 22.47 | 0.0009 |
+| vr_lo_cout | 80.00 | 281.60 | 185.90 | 75.90 | 0.0141 |
+
+### pll_dig_slow
+
+Archive `analog/pll/layout/p275a/out/pll_dig_slow.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| functional instances |  |  |  |  | 0.0791 |
+Instance box sum 0.0791 mm2 over 5256 functional instances [GDS].
+
+### pll_mmd23
+
+Archive `analog/pll/layout/p275a/out/pll_mmd23.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| functional instances |  |  |  |  | 0.0001 |
+Instance box sum 0.0001 mm2 over 57 functional instances [GDS].
+
+### pll_bandcal_rip
+
+Archive `analog/pll/layout/p275a/out/pll_bandcal_rip.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| functional instances |  |  |  |  | 0.0006 |
+Instance box sum 0.0006 mm2 over 189 functional instances [GDS].
+
+### tspc_dff
+
+Archive `analog/lo/layout/p274b/out/tspc_dff.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| functional instances |  |  |  |  | 0.0000 |
+Instance box sum 0.0000 mm2 over 14 functional instances [GDS].
+
+### tspc_dff_r
+
+Archive `analog/lo/layout/p274b/out/tspc_dff_r.gds.gz`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| functional instances |  |  |  |  | 0.0001 |
+Instance box sum 0.0001 mm2 over 16 functional instances [GDS].
+
+### rx_ctsd
+
+Archive `analog/rx/layout/p38/out/rx_ctsd.gds`.
+
+| cell | x um | y um | w um | h um | box mm2 |
+|---|---:|---:|---:|---:|---:|
+| rx_ctsd_ota | 16.00 | 16.00 | 228.58 | 140.47 | 0.0321 |
+| rx_tia_c_14p47 | 246.78 | 16.00 | 113.88 | 113.95 | 0.0130 |
+| rx_tia_c_14p47 | 362.86 | 16.00 | 113.88 | 113.95 | 0.0130 |
+| rx_ctsd_ota | 16.00 | 164.07 | 228.58 | 140.47 | 0.0321 |
+| rx_tia_c_14p47 | 246.78 | 164.07 | 113.88 | 113.95 | 0.0130 |
+| rx_tia_c_14p47 | 362.86 | 164.07 | 113.88 | 113.95 | 0.0130 |
+| rx_ctsd_ota | 16.00 | 312.14 | 228.58 | 140.47 | 0.0321 |
+| rx_tia_c_14p47 | 246.78 | 312.14 | 113.88 | 113.95 | 0.0130 |
+| rx_tia_c_14p47 | 362.86 | 312.14 | 113.88 | 113.95 | 0.0130 |
+| rx_ctsd_cmp | 16.00 | 460.22 | 267.30 | 97.27 | 0.0260 |
+| rx_tia_r_48000 | 285.50 | 460.22 | 15.20 | 23.75 | 0.0004 |
+| rx_tia_r_48000 | 302.90 | 460.22 | 15.20 | 23.75 | 0.0004 |
+| rx_tia_r_12800 | 320.30 | 460.22 | 15.20 | 11.29 | 0.0002 |
+| rx_tia_r_12800 | 337.70 | 460.22 | 15.20 | 11.29 | 0.0002 |
+| rx_tia_r_4800 | 355.10 | 460.22 | 15.20 | 42.44 | 0.0006 |
+| rx_tia_r_4800 | 372.50 | 460.22 | 15.20 | 42.44 | 0.0006 |
+| rx_tia_r_48000 | 389.90 | 460.22 | 15.20 | 23.75 | 0.0004 |
+| rx_tia_r_48000 | 407.30 | 460.22 | 15.20 | 23.75 | 0.0004 |
+| rx_tia_r_10000 | 424.70 | 460.22 | 15.20 | 11.29 | 0.0002 |
+| rx_tia_r_10000 | 442.10 | 460.22 | 15.20 | 11.29 | 0.0002 |
+| rx_tia_n_12_0p13_4 | 459.50 | 460.22 | 18.30 | 9.41 | 0.0002 |
+| rx_tia_p_12_0p13_4 | 16.00 | 593.09 | 19.14 | 11.15 | 0.0002 |
+| rx_tia_n_12_0p13_4 | 39.14 | 593.09 | 18.30 | 9.41 | 0.0002 |
+| rx_tia_p_12_0p13_4 | 61.44 | 593.09 | 19.14 | 11.15 | 0.0002 |
+| rx_tia_r_85330 | 84.58 | 593.09 | 15.20 | 38.10 | 0.0006 |
+| rx_tia_r_85330 | 101.98 | 593.09 | 15.20 | 38.10 | 0.0006 |
+| rx_tia_r_12000 | 119.38 | 593.09 | 15.20 | 11.29 | 0.0002 |
+| rx_tia_r_12000 | 136.78 | 593.09 | 15.20 | 11.29 | 0.0002 |
+
