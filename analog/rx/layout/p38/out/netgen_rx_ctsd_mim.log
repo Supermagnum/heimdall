@@ -1,0 +1,75 @@
+
+Circuit 1 cell cap_rfcmim and Circuit 2 cell cap_rfcmim are black boxes.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+Warning: Equate pins:  cell cap_rfcmim is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: cap_rfcmim                      |Circuit 2: cap_rfcmim                      
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes cap_rfcmim and cap_rfcmim are equivalent.
+
+Subcircuit summary:
+Circuit 1: rx_ctsd_mim                     |Circuit 2: rx_ctsd_mim                     
+-------------------------------------------|-------------------------------------------
+cap_rfcmim (6)                             |cap_rfcmim (6)                             
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 13                         |Number of nets: 13                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely with property errors.
+cap_rfcmim:$2 vs. cap_rfcmim:0:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$2 vs. cap_rfcmim:0:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$1 vs. cap_rfcmim:1:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$1 vs. cap_rfcmim:1:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$3 vs. cap_rfcmim:2:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$3 vs. cap_rfcmim:2:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$4 vs. cap_rfcmim:3:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$4 vs. cap_rfcmim:3:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$5 vs. cap_rfcmim:4:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$5 vs. cap_rfcmim:4:
+Property A in circuit1 has no matching property in circuit2
+cap_rfcmim:$6 vs. cap_rfcmim:5:
+Property P in circuit1 has no matching property in circuit2
+cap_rfcmim:$6 vs. cap_rfcmim:5:
+Property A in circuit1 has no matching property in circuit2
+
+Subcircuit pins:
+Circuit 1: rx_ctsd_mim                     |Circuit 2: rx_ctsd_mim                     
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+x3n                                        |x3n                                        
+x3p                                        |x3p                                        
+x2n                                        |x2n                                        
+x2p                                        |x2p                                        
+x1p                                        |x1p                                        
+x1n                                        |x1n                                        
+n3p                                        |n3p                                        
+n3n                                        |n3n                                        
+n2p                                        |n2p                                        
+n2n                                        |n2n                                        
+n1n                                        |n1n                                        
+n1p                                        |n1p                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes rx_ctsd_mim and rx_ctsd_mim are equivalent.
+
+Final result: Circuits match uniquely.
+Property errors were found.
+
+The following cells had property errors:
+ rx_ctsd_mim

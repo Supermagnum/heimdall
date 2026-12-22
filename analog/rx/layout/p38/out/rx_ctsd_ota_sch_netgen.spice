@@ -1,70 +1,26 @@
-* rx_ctsd_ota P3.9h
+* rx_ctsd_ota P3.12
 .subckt rx_ctsd_ota inp inn outp outn vdd vss
-Xccmfb vcmfb vss vss rx_tia_c_0p2
-Xrcmh vdd vcm vss rx_tia_r_20000
-Xrcml vcm vss vss rx_tia_r_20000
-Xmref nbias nbias vss vss rx_tia_n_4_1p0_1
-Xrbias vdd nbias vss rx_tia_r_8000
-Xmtail tail nbias vss vss rx_tia_n_20_1p0_8
-Xminp xip inn tail vss rx_tia_n_60_1p0_16
-Xminn xin inp tail vss rx_tia_n_60_1p0_16
-Xrnd1 vdd vncas vss rx_tia_r_10000
-Xmnd1 n1 n1 vss vss rx_tia_n_4_1p0_1
-Xmnd2 vncas vncas n1 vss rx_tia_n_4_1p0_1
-Xmcn_p outp vncas xip vss rx_tia_n_60_1p0_16
-Xmcn_n outn vncas xin vss rx_tia_n_60_1p0_16
-Xmlp outp vcmfb vdd vdd rx_tia_p_40_1p0_4
-Xmln outn vcmfb vdd vdd rx_tia_p_40_1p0_4
-Xrcm1 outp vsense vss rx_tia_r_20000
-Xrcm2 outn vsense vss rx_tia_r_20000
-Xmct ctail nbias vss vss rx_tia_n_8_1p0_2
-Xmep nplus vsense ctail vss rx_tia_n_8_1p0_2
-Xmen nminus vcm ctail vss rx_tia_n_8_1p0_2
-Xmpd nplus nplus vdd vdd rx_tia_p_8_1p0_2
-Xmpm nminus nplus vdd vdd rx_tia_p_8_1p0_2
-Xrcmfb nminus vcmfb vss rx_tia_r_1000
-.ends
-* rx_tia_r_20000 P3.8n
-.subckt rx_tia_r_20000 a b gnd
-Xr a b gnd rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-.ends
-* rx_tia_n_4_1p0_1 P3.8n
-.subckt rx_tia_n_4_1p0_1 d g s b
-Xm d g s b sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-.ends
-* rx_tia_r_8000 P3.8n
-.subckt rx_tia_r_8000 a b gnd
-Xr a b gnd rhigh w=0.975u l=6u ps=0u b=0 m=1
-.ends
-* rx_tia_n_20_1p0_8 P3.8n
-.subckt rx_tia_n_20_1p0_8 d g s b
-Xm d g s b sg13_lv_nmos w=20u l=1.0u ng=8 m=1
-.ends
-* rx_tia_n_60_1p0_16 P3.8n
-.subckt rx_tia_n_60_1p0_16 d g s b
-Xm d g s b sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-.ends
-* rx_tia_r_10000 P3.8n
-.subckt rx_tia_r_10000 a b gnd
-Xr a b gnd rhigh w=0.78u l=6u ps=0u b=0 m=1
-.ends
-* rx_tia_p_40_1p0_4 P3.8n
-.subckt rx_tia_p_40_1p0_4 d g s b
-Xm d g s b sg13_lv_pmos w=40u l=1.0u ng=4 m=1
-.ends
-* rx_tia_n_8_1p0_2 P3.8n
-.subckt rx_tia_n_8_1p0_2 d g s b
-Xm d g s b sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-.ends
-* rx_tia_p_8_1p0_2 P3.8n
-.subckt rx_tia_p_8_1p0_2 d g s b
-Xm d g s b sg13_lv_pmos w=8u l=1.0u ng=2 m=1
-.ends
-* rx_tia_r_1000 P3.8n
-.subckt rx_tia_r_1000 a b gnd
-Xr a b gnd rppd w=2u l=7.692u ps=0u b=0 m=1
-.ends
-* rx_tia_c_0p2 P3.8n
-.subckt rx_tia_c_0p2 plus minus gnd
-Xc plus minus gnd cap_rfcmim w=11.55u l=11.55u wfeed=5u m=1
+X0 vdd vcm vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X1 vcm vss vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X2 nbias nbias vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+X3 vdd nbias vss rhigh w=0.975u l=6u ps=0u b=0 m=1
+X4 tail nbias vss vss sg13_lv_nmos w=20u l=1.0u ng=8 m=1
+X5 xip inn tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X6 xin inp tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X7 vdd vncas vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+X8 n1 n1 vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+X9 vncas vncas n1 vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+X10 outp vncas xip vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X11 outn vncas xin vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X12 outp vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+X13 outn vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+X14 outp vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X15 outn vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X16 ctail nbias vss vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+X17 nplus vsense ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+X18 nminus vcm ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+X19 nplus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+X20 nminus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+X21 nminus vcmfb vss rppd w=2u l=7.692u ps=0u b=0 m=1
+X22 vcmfb vss vss cap_rfcmim w=11.55u l=11.55u wfeed=5u m=1
 .ends

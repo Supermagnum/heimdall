@@ -1,0 +1,163 @@
+# P3.12 packing pilot and lo_vhf_top leaf breakdown (WIP)
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10. decisions.md was not edited. The 2026-12-22 packing-pilot heading is not in decisions.md.
+
+P3.11 WIP is b7fccd9. This run is not a closed gate. The packed rx_ctsd box is 0.5105 mm2 against the 0.22 mm2 target. Post-layout 200 kHz SNDR is 64.3 dB against the 65.9 dB reference.
+
+## Part A — rx_ctsd packing pilot
+
+The unused rx_tia_r_13710 archive was removed. rx_ctsd was rebuilt by `analog/rx/layout/p38/build_rx_ctsd_pack.py`. The signed netlist `analog/rx/sch/netlists/rx_ctsd.inc` was not regenerated. k_eld stays 0. R_ELD stays removed.
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS]. The 0.22 mm2 target is about 3 times the 0.073 mm2 content figure.
+
+| Cell | Box um | Area mm2 | Content mm2 | Drawn union mm2 | Content share |
+|---|---|---:|---:|---:|---:|
+| rx_ctsd | 654.51 x 779.94 | 0.5105 | 0.0744 | 0.1389 | 14.6 % |
+| rx_ctsd_ota | 217.83 x 208.46 | 0.0454 | 0.0018 | 0.0084 | 3.9 % |
+| rx_ctsd_cmp | 254.09 x 115.95 | 0.0295 | 0.0009 | 0.0054 | 2.9 % |
+| rx_ctsd_mim | 371.48 x 268.63 | 0.0998 | 0.0643 | 0.0709 | 64.4 % |
+| rx_ctsd_pass | 190.40 x 170.49 | 0.0325 | 0.0011 | 0.0066 | 3.4 % |
+
+Packed content is Activ 0.01558, SalBlock 0.00054, MIM 0.05828 mm2 [GDS]. The box is 6.86 times content and 2.32 times the 0.22 mm2 target. The P3.11 box was 554.70 x 682.04 um, 0.3783 mm2 [GDS]. The packed box is 0.1322 mm2 larger.
+
+The six child boxes sum to 0.2980 mm2. Three OTA boxes are 0.1362 mm2 of that sum. Area outside the child boxes is 0.2125 mm2 [GDS]. Abutting these leaves with no parent gap would still miss 0.22 mm2.
+
+| Packing step | Result |
+|---|---|
+| Larger leaves | One OTA leaf, one comparator leaf, one MIM bank, one passives leaf. Leaf count fell. The parent grew. |
+| Shared rings | Each leaf still draws its own ring. The parent draws another ring. |
+| Shared diffusion | Not drawn. Device gap is 6.50 um. |
+| Row placement | Devices sit in rows inside each leaf. The OTA, comparator and passives leaves stay under 4 percent content. |
+| MIM pitch | 110.00 um. The pcell box is 109.48 um. Pitch 104.50 um failed TM1.b and M5.b. The MIM leaf is the only dense leaf. |
+| TopMetal supplies | TopMetal1 union 0.0578 mm2. TopMetal2 union 0.0091 mm2 [GDS]. |
+| M4 over the MIM bank | Top M4 union 0.00002 mm2 [GDS]. M4 was not used as the signal route. |
+
+The step that saved area is the MIM bank at 110 um pitch. The larger MOS leaves did not save area. Each of those leaves still carries a routing and pin band, and the parent still has 0.2125 mm2 outside the child boxes.
+
+### Prove
+
+| Cell | DRC non-density | KLayout LVS | netgen unique |
+|---|---|---|---|
+| rx_ctsd_ota | PASS | PASS | PASS |
+| rx_ctsd_cmp | PASS | PASS | PASS |
+| rx_ctsd_mim | PASS | PASS | PASS |
+| rx_ctsd_pass | PASS | PASS | PASS |
+| rx_ctsd | PASS | PASS | PASS |
+
+Density rules are waived at the leaf. netgen reports property notes on rfcmim P and A, and still prints Circuits match uniquely [TOOL]. Detail: `analog/rx/layout/p38/out/summary_drc_lvs_rx_ctsd.txt` and the matching leaf summaries.
+
+### PEX, IR, delay, SNDR
+
+The hierarchical parent extract exited 0 and dropped vdd from the top port list. That netlist was not simulated. The flat parent extract exited 0. Top ports are ainp ainn bit bitb clk vrefp vrefn vdd vss. The extract has 430 MOS, 36 resistors, 9 MIM, 28100 parasitic resistors and 1535 capacitors [PEX-RC]. minres 50.
+
+IR is the resistance on the flat extract from the supply port to each MOS terminal on that supply [PEX-RC].
+
+| Scope | vdd source/drain max ohm | vss source/drain max ohm | vss bulk max ohm |
+|---|---:|---:|---:|
+| rx_ctsd | 512.31 at vdd.t131 | 492.65 at vss.t368 | 2913.61 at vss.t367 |
+| rx_ctsd_ota leaf | 143.29 | 163.27 | |
+| rx_ctsd_cmp leaf | 159.16 | | 2560 at the bulk node vss.t18 |
+| rx_ctsd_pass leaf | 116.95 | 212.66 | |
+
+The comparator leaf vss maximum is a bulk path, not a source/drain path. The MIM leaf has no vdd port. Its vss terminals sit on the vss port.
+
+| Src | clk to bit ns | clk to tap ns | SNDR dB | duty | toggles | Id mA | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+| P3.9j reference | | 1.151 | 65.9 | 0.500 | | 1.413 | PEX-RC |
+| P3.12 packed | 1.639 | 2.323 | 64.3 | 0.499 | 1907 | 0.791 | PEX-RC |
+
+N=8192, tt/27, VDD 1.20, Vdiff 0.40 V, band 200 kHz, tone 8789.1 Hz. Tap node rx_ctsd_pass_0.tap_p. Delay used 9 toggling edges. Shortest clock-to-tap is 2.150 ns. SNDR is 1.6 dB below the reference. Current is 0.622 mA below the reference. The cause of the current drop was not isolated. Detail: `analog/rx/sch/out/summary_p312_ctsd.txt`.
+
+## Part B — lo_vhf_top leaf breakdown
+
+Report only. No LO layout was changed. Archive `analog/lo/layout/p274b/out/lo_vhf_top.gds.gz`.
+
+Box 1492.70 x 767.14 um, 1.14511 mm2 [GDS]. Drawn union on this breakdown is 0.04877 mm2. The P3.11 drawn figure is 0.0452 mm2 and used a shorter layer list. Empty on this breakdown is box minus drawn union, 1.09634 mm2. Ring / pin-band is drawn area outside a 5 um inset of the cell box.
+
+The five top instances cover 0.65446 mm2. Area outside those instances is 0.49065 mm2.
+
+| Top instance | Box um | Box mm2 | Drawn mm2 |
+|---|---|---:|---:|
+| lo_johnson_vhf | 1151.59 x 475.40 | 0.54747 | 0.03012 |
+| cml_div3_vhf | 626.08 x 114.01 | 0.07138 | 0.00649 |
+| lo_buffer | 102.71 x 173.95 | 0.01787 | 0.00237 |
+| cml_conv | 172.45 x 92.27 | 0.01591 | 0.00171 |
+| lo_bias | 56.53 x 32.51 | 0.00184 | 0.00029 |
+
+lo_johnson_vhf child boxes sum to 0.06283 mm2. Its empty area is 0.51734 mm2. cml_div3_vhf child boxes sum to 0.05649 mm2. Its empty area is 0.06489 mm2. Most of the 1.14511 mm2 is the johnson parent gap and the top area outside the five instances.
+
+### Leaves
+
+| Leaf | Count | Box um | Box mm2 | Drawn mm2 | Ring/pin mm2 | Empty mm2 | Placed empty mm2 |
+|---|---:|---|---:|---:|---:|---:|---:|
+| _tspc_master | 12 | 109.41 x 36.61 | 0.00401 | 0.00060 | 0.00019 | 0.00341 | 0.04092 |
+| cml_clk_pair_vhf | 4 | 99.22 x 30.28 | 0.00300 | 0.00029 | 0.00007 | 0.00272 | 0.01088 |
+| lo_bias | 1 | 56.53 x 32.51 | 0.00184 | 0.00029 | 0.00015 | 0.00155 | 0.00155 |
+| cml_nor_core_vhf | 1 | 75.77 x 22.38 | 0.00170 | 0.00022 | 0.00005 | 0.00148 | 0.00148 |
+| cml_regen_xc_vhf | 4 | 56.07 x 28.63 | 0.00161 | 0.00019 | 0.00006 | 0.00142 | 0.00568 |
+| cml_diff_pair_vhf | 4 | 50.57 x 24.63 | 0.00125 | 0.00014 | 0.00003 | 0.00111 | 0.00444 |
+| _nand_master | 2 | 36.69 x 29.61 | 0.00109 | 0.00019 | 0.00011 | 0.00089 | 0.00178 |
+| cml_tail_nor_vhf | 1 | 30.67 x 25.13 | 0.00077 | 0.00011 | 0.00006 | 0.00066 | 0.00066 |
+| lo_inv_45_9 | 1 | 12.50 x 35.03 | 0.00044 | 0.00014 | 0.00011 | 0.00030 | 0.00030 |
+| lo_inv_45_9_b | 1 | 12.50 x 35.03 | 0.00044 | 0.00014 | 0.00011 | 0.00030 | 0.00030 |
+| lo_inv_4_8_out_n | 1 | 12.50 x 33.53 | 0.00042 | 0.00013 | 0.00010 | 0.00029 | 0.00029 |
+| lo_inv_4_8_out_p | 1 | 12.50 x 33.53 | 0.00042 | 0.00013 | 0.00010 | 0.00029 | 0.00029 |
+| lo_inv_3_6_mid_n | 1 | 12.50 x 30.53 | 0.00038 | 0.00011 | 0.00009 | 0.00027 | 0.00027 |
+| lo_inv_3_6_mid_p | 1 | 12.50 x 30.53 | 0.00038 | 0.00011 | 0.00009 | 0.00027 | 0.00027 |
+| lo_inv_3_6_t3 | 1 | 12.50 x 30.53 | 0.00038 | 0.00011 | 0.00009 | 0.00027 | 0.00027 |
+| lo_inv_2_4_n | 1 | 12.50 x 27.53 | 0.00034 | 0.00009 | 0.00008 | 0.00025 | 0.00025 |
+| lo_inv_2_4_p | 1 | 12.50 x 27.53 | 0.00034 | 0.00009 | 0.00008 | 0.00025 | 0.00025 |
+| lo_inv_2_4_n$1 | 1 | 12.50 x 27.53 | 0.00034 | 0.00009 | 0.00008 | 0.00025 | 0.00025 |
+| lo_inv_2_4_p$1 | 1 | 12.50 x 27.53 | 0.00034 | 0.00009 | 0.00008 | 0.00025 | 0.00025 |
+| lo_inv_2_4_b | 1 | 12.50 x 27.53 | 0.00034 | 0.00009 | 0.00008 | 0.00025 | 0.00025 |
+| lo_inv_2_4_s2 | 12 | 12.50 x 27.53 | 0.00034 | 0.00009 | 0.00008 | 0.00025 | 0.00300 |
+| lo_inv_1_2 | 12 | 12.50 x 24.53 | 0.00031 | 0.00008 | 0.00006 | 0.00023 | 0.00276 |
+| lo_inv_1_2_ap_a | 1 | 12.50 x 24.53 | 0.00031 | 0.00008 | 0.00006 | 0.00023 | 0.00023 |
+| lo_inv_1_2_ap_b | 1 | 12.50 x 24.53 | 0.00031 | 0.00008 | 0.00006 | 0.00023 | 0.00023 |
+| lo_inv_05_1_xc_a | 1 | 12.50 x 23.03 | 0.00029 | 0.00007 | 0.00006 | 0.00022 | 0.00022 |
+| lo_inv_05_1_xc_b | 1 | 12.50 x 23.03 | 0.00029 | 0.00007 | 0.00006 | 0.00022 | 0.00022 |
+| lo_inv_05_1_xc_a$1 | 1 | 12.50 x 23.03 | 0.00029 | 0.00007 | 0.00006 | 0.00022 | 0.00022 |
+| lo_inv_05_1_xc_b$1 | 1 | 12.50 x 23.03 | 0.00029 | 0.00007 | 0.00006 | 0.00022 | 0.00022 |
+| _inv_master | 9 | 12.50 x 23.03 | 0.00029 | 0.00007 | 0.00006 | 0.00022 | 0.00198 |
+
+### Parents
+
+| Parent | Count | Box um | Box mm2 | Drawn mm2 | Ring/pin mm2 | Empty mm2 | Child box mm2 |
+|---|---:|---|---:|---:|---:|---:|---:|
+| lo_vhf_top | 1 | 1492.70 x 767.14 | 1.14511 | 0.04877 | 0.00146 | 1.09634 | 0.65446 |
+| lo_johnson_vhf | 1 | 1151.59 x 475.40 | 0.54747 | 0.03012 | 0.00106 | 0.51734 | 0.06283 |
+| cml_div3_vhf | 1 | 626.08 x 114.01 | 0.07138 | 0.00649 | 0.00115 | 0.06489 | 0.05649 |
+| _dff_vhf | 2 | 260.13 x 96.01 | 0.02498 | 0.00230 | 0.00047 | 0.02268 | 0.02056 |
+| lo_buffer | 1 | 173.95 x 102.71 | 0.01787 | 0.00237 | 0.00034 | 0.01550 | 0.00348 |
+| cml_conv | 1 | 172.45 x 92.27 | 0.01591 | 0.00171 | 0.00026 | 0.01421 | 0.00297 |
+| _latch_vhf_master | 4 | 122.34 x 84.01 | 0.01028 | 0.00090 | 0.00015 | 0.00938 | 0.00712 |
+| _nor_vhf | 1 | 92.17 x 70.94 | 0.00654 | 0.00049 | 0.00009 | 0.00605 | 0.00247 |
+| cml_pair_loads_vhf | 4 | 57.07 x 44.03 | 0.00251 | 0.00024 | 0.00005 | 0.00227 | 0.00125 |
+| lo_inv_9_18_t9 | 1 | 28.00 x 35.03 | 0.00098 | 0.00030 | 0.00015 | 0.00069 | 0.00088 |
+| _ckbuf_master | 12 | 28.00 x 29.77 | 0.00083 | 0.00019 | 0.00010 | 0.00065 | 0.00065 |
+
+Placed leaf boxes are small next to the parent gaps. The largest placed leaf empty area is _tspc_master, 12 x 0.00341 = 0.04092 mm2. Ring / pin-band on lo_vhf_top is 0.00146 mm2.
+
+## Failures
+
+- Packed rx_ctsd is 0.5105 mm2 against the 0.22 mm2 target.
+- Packed post-layout SNDR is 64.3 dB against 65.9 dB.
+- Packed clock-to-tap is 2.323 ns against 1.151 ns.
+- Packed current is 0.791 mA against 1.413 mA.
+- The hierarchical extract dropped vdd. The flat extract was used.
+
+## Decisions needed
+
+The chip-fit decision still waits. This pilot did not show 3 times content on rx_ctsd. Single-band split stays the fallback. The owner records the packing-pilot decision. decisions.md was not edited.
+
+## Found, not done
+
+- Shared leaf rings, shared diffusion, and M4 over-cell routing were not achieved on this layout.
+- The cause of the 0.791 mA current was not isolated.
+- lo_uhf_top was not broken down.
+- Phase 2 layouts were not rebuilt.
+- The P3.11 realistic minimum was not recomputed.
+
+## Next run
+
+Repack rx_ctsd so the OTA, comparator and passives leaves lose the routing band that now holds them under 4 percent content, and bring the parent gap down. Keep the MIM pitch. Rerun DRC, unique LVS, PEX, delay and SNDR. Do not apply this packing to the other blocks until one block meets the area and SNDR gates.

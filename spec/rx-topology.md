@@ -15,6 +15,7 @@ Status: **D25–D31 / P3.0d accepted.** **P3.3–P3.8 recorded.**
 **P3.9k WIP:** no RX block fits its rectangle. TIA I+Q is 0.6932 mm² and one CTSD channel is 0.3783 mm². Die total is 7.9736 mm² against 7.84 mm². The new match gives post-layout tt/27 VHF S11 -9.18 dB and IIP3 -25.27 dBm. Schematic SNDR with k_eld 0.14 is 63.2 dB. See `analog/rx/layout/p38/out/summary_p39k.txt`.
 **P3.10 WIP:** realistic RX min is 2.1477 mm². No die case meets the 5% margin floor. No VHF match passed IIP3 >= -20 dBm at all nine corners. Best nine-corner attempt 68/15/330/0.3 fails tt/85 -21.08 dBm and ss/85 -22.69 dBm. Post-layout CTSD clock-to-tap is 1.316 ns and 200 kHz SNDR is 63.5 dB. See `analog/rx/sch/out/summary_p310.txt`.
 **P3.11 WIP:** k_eld is 0 and R_ELD is removed. rx_ctsd stays 0.3783 mm² and unique LVS passes. Phase 2 realistic minimum is 2.7557 mm². TX scaled from the RX layout-to-hand ratios is 2.0087 mm². With that TX estimate, no die case meets the 5% floor. See `analog/rx/sch/out/summary_p311.txt`.
+**P3.12 WIP:** packed rx_ctsd is 0.5105 mm², 6.86 times drawn content. Unique LVS passes. Post-layout SNDR is 64.3 dB against 65.9 dB. See `analog/rx/sch/out/summary_p312.txt`.
 **P3.8** CTSD loop debug + LNA leaf start — see `summary_p38_ctsd_lna.txt`.
 **P3.7b** (`summary_p37b_uhf_cmp.txt`): UHF Rload/W sweep — η up with Rload
 but Av_LNA down; g_mix stays ~6.4 dB; keep Rload=280 (NF ≤3.92 PASS).

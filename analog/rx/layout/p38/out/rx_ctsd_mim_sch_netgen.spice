@@ -1,0 +1,9 @@
+* rx_ctsd_mim P3.12
+.subckt rx_ctsd_mim x1p n1n x1n n1p x2p n2n x2n n2p x3p n3n x3n n3p vss
+X0 x1p n1n vss cap_rfcmim w=98.22u l=98.22u wfeed=5u m=1
+X1 x1n n1p vss cap_rfcmim w=98.22u l=98.22u wfeed=5u m=1
+X2 x2p n2n vss cap_rfcmim w=98.22u l=98.22u wfeed=5u m=1
+X3 x2n n2p vss cap_rfcmim w=98.22u l=98.22u wfeed=5u m=1
+X4 x3p n3n vss cap_rfcmim w=98.22u l=98.22u wfeed=5u m=1
+X5 x3n n3p vss cap_rfcmim w=98.22u l=98.22u wfeed=5u m=1
+.ends

@@ -179,3 +179,9 @@ RX is the P3.10 realistic minimum 2.1477 mm2. UHF-only RX drops the VHF mixer an
 | (d) VHF-only, Phase 2 as laid | 2.5333 | 2.0434 | 0.65 | 7.1837 | 7.84 | 8.37 % | meet |
 
 With the scaled TX estimate, no case meets the 5 percent floor. With TX held at the old 0.65 mm2 hand row, UHF-only meets the floor at 2.6 mm, and VHF-only meets the floor at 2.8 mm and misses it at 2.6 mm. Dual-band at 2.8 mm still misses the floor. The 5 percent TX budget is 0.441 mm2 for case (a), 0.553 mm2 for case (b), 0.892 mm2 for UHF-only at 2.6 mm, 0.067 mm2 for VHF-only at 2.6 mm, and 0.959 mm2 for VHF-only at 2.8 mm, with Phase 2 at the realistic minimum [HAND].
+
+## P3.12 packing pilot
+
+The P3.11 realistic minimum kept the existing leaves. This run rebuilt `rx_ctsd` with larger leaves. Drawn content is Activ + SalBlock + MIM. The packed box is 654.51 x 779.94 um, 0.5105 mm2. Content is 0.0744 mm2. The ratio is 6.86, against the 0.22 mm2 target [GDS]. The MIM leaf is 0.0998 mm2 at 64 percent content. The OTA, comparator and passives leaves stay under 4 percent content. DRC non-density and unique LVS pass [TOOL]. Post-layout SNDR is 64.3 dB against 65.9 dB. Clock-to-tap is 2.323 ns. Current is 0.791 mA [PEX-RC].
+
+`lo_vhf_top` was not changed. The box is 1.14511 mm2. The five top instances cover 0.65446 mm2. `lo_johnson_vhf` is 0.54747 mm2 and its child boxes sum to 0.06283 mm2 [GDS]. Detail: `analog/rx/sch/out/summary_p312.txt`.

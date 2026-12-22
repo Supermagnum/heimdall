@@ -1,0 +1,27 @@
+* Extracted by KLayout with SG13G2 LVS runset on : 22/12/2026 11:19
+
+.SUBCKT rx_ctsd_pass ainn ainp bit bitb n1n n1p n2n n2p n3n n3p tap_n tap_p vdd
++ vmid vrefn vrefp vss x1n x1p x2n x2p
+X$1 tap_p bit vrefn vss sg13_lv_nmos L=0.13u W=12u AS=2.73p AD=2.73p PS=16.82u
++ PD=16.82u rfmode=0
+X$5 tap_n bitb vrefn vss sg13_lv_nmos L=0.13u W=12u AS=2.73p AD=2.73p PS=16.82u
++ PD=16.82u rfmode=0
+X$9 tap_n bitb vrefp vdd sg13_lv_pmos L=0.13u W=12u AS=2.73p AD=2.73p PS=16.82u
++ PD=16.82u rfmode=0
+X$13 tap_p bit vrefp vdd sg13_lv_pmos L=0.13u W=12u AS=2.73p AD=2.73p PS=16.82u
++ PD=16.82u rfmode=0
+X$17 x2p n3p vss rppd w=2u l=36.923u ps=0u b=0 m=1
+X$18 x2n n3n vss rppd w=2u l=36.923u ps=0u b=0 m=1
+X$19 ainp n1p vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+X$20 ainn n1n vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+X$21 x1p n2p vss rhigh w=0.609u l=6u ps=0u b=0 m=1
+X$22 x1n n2n vss rhigh w=0.609u l=6u ps=0u b=0 m=1
+X$23 tap_p n1p vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+X$24 tap_n n1n vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+X$25 vrefp vmid vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+X$26 vrefn vmid vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+X$27 tap_p n2p vss rhigh w=0.5u l=32.819u ps=0u b=0 m=1
+X$28 tap_n n2n vss rhigh w=0.5u l=32.819u ps=0u b=0 m=1
+X$29 tap_p n3p vss rhigh w=0.65u l=6u ps=0u b=0 m=1
+X$30 tap_n n3n vss rhigh w=0.65u l=6u ps=0u b=0 m=1
+.ENDS rx_ctsd_pass

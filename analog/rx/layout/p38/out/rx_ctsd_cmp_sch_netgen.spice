@@ -1,47 +1,19 @@
-* rx_ctsd_cmp P3.9h
+* rx_ctsd_cmp P3.12
 .subckt rx_ctsd_cmp inp inn out outb clk vdd vss
-Xmbi pbias pbias vdd vdd rx_tia_p_2_1p0_1
-Xrbi pbias vss vss rx_tia_r_40000
-Xmtail tail pbias vdd vdd rx_tia_p_4_0p5_2
-Xmip dp inp tail vdd rx_tia_p_4_0p13_2
-Xmim dm inn tail vdd rx_tia_p_4_0p13_2
-Xmln dp dp vss vss rx_tia_n_2_0p5_1
-Xmlm dm dp vss vss rx_tia_n_2_0p5_1
-Xinv1p mid dm vdd vdd rx_tia_p_2_0p13_1
-Xinv1n mid dm vss vss rx_tia_n_1_0p13_1
-Xinv2p d mid vdd vdd rx_tia_p_2_0p13_1
-Xinv2n d mid vss vss rx_tia_n_1_0p13_1
-Xxdff dq dqb clk d vdd vdd vss sg13g2_dfrbp_1
-Xxbuf out dq vdd vss sg13g2_buf_16
-Xxbufb outb dqb vdd vss sg13g2_buf_16
-.ends
-* rx_tia_p_2_1p0_1 P3.8n
-.subckt rx_tia_p_2_1p0_1 d g s b
-Xm d g s b sg13_lv_pmos w=2u l=1.0u ng=1 m=1
-.ends
-* rx_tia_r_40000 P3.8n
-.subckt rx_tia_r_40000 a b gnd
-Xr a b gnd rhigh w=0.5u l=15.385u ps=0u b=0 m=1
-.ends
-* rx_tia_p_4_0p5_2 P3.8n
-.subckt rx_tia_p_4_0p5_2 d g s b
-Xm d g s b sg13_lv_pmos w=4u l=0.5u ng=2 m=1
-.ends
-* rx_tia_p_4_0p13_2 P3.8n
-.subckt rx_tia_p_4_0p13_2 d g s b
-Xm d g s b sg13_lv_pmos w=4u l=0.13u ng=2 m=1
-.ends
-* rx_tia_n_2_0p5_1 P3.8n
-.subckt rx_tia_n_2_0p5_1 d g s b
-Xm d g s b sg13_lv_nmos w=2u l=0.5u ng=1 m=1
-.ends
-* rx_tia_p_2_0p13_1 P3.8n
-.subckt rx_tia_p_2_0p13_1 d g s b
-Xm d g s b sg13_lv_pmos w=2u l=0.13u ng=1 m=1
-.ends
-* rx_tia_n_1_0p13_1 P3.8n
-.subckt rx_tia_n_1_0p13_1 d g s b
-Xm d g s b sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+X0 pbias pbias vdd vdd sg13_lv_pmos w=2u l=1.0u ng=1 m=1
+X1 pbias vss vss rhigh w=0.5u l=15.385u ps=0u b=0 m=1
+X2 tail pbias vdd vdd sg13_lv_pmos w=4u l=0.5u ng=2 m=1
+X3 dp inp tail vdd sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+X4 dm inn tail vdd sg13_lv_pmos w=4u l=0.13u ng=2 m=1
+X5 dp dp vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+X6 dm dp vss vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+X7 mid dm vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+X8 mid dm vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+X9 d mid vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+X10 d mid vss vss sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+X11 dq dqb clk d vdd vdd vss sg13g2_dfrbp_1
+X12 out dq vdd vss sg13g2_buf_16
+X13 outb dqb vdd vss sg13g2_buf_16
 .ends
 .subckt sg13g2_dfrbp_1 Q Q_N CLK D RESET_B VDD VSS
 XN11 net12 net2 VSS VSS sg13_lv_nmos w=420.00n l=130.00n ng=1 ad=1.428e-13 as=1.428e-13 pd=1.52e-06 ps=1.52e-06 m=1
