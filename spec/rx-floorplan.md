@@ -185,3 +185,7 @@ With the scaled TX estimate, no case meets the 5 percent floor. With TX held at 
 The P3.11 realistic minimum kept the existing leaves. This run rebuilt `rx_ctsd` with larger leaves. Drawn content is Activ + SalBlock + MIM. The packed box is 654.51 x 779.94 um, 0.5105 mm2. Content is 0.0744 mm2. The ratio is 6.86, against the 0.22 mm2 target [GDS]. The MIM leaf is 0.0998 mm2 at 64 percent content. The OTA, comparator and passives leaves stay under 4 percent content. DRC non-density and unique LVS pass [TOOL]. Post-layout SNDR is 64.3 dB against 65.9 dB. Clock-to-tap is 2.323 ns. Current is 0.791 mA [PEX-RC].
 
 `lo_vhf_top` was not changed. The box is 1.14511 mm2. The five top instances cover 0.65446 mm2. `lo_johnson_vhf` is 0.54747 mm2 and its child boxes sum to 0.06283 mm2 [GDS]. Detail: `analog/rx/sch/out/summary_p312.txt`.
+
+## P3.12b leaf overhead
+
+The generator ring is 0.40 um. Pins sit 0.50 um outside the side of the ring. Shared diffusion is not drawn. The rebuilt `rx_ctsd_ota` is 183.97 x 153.94 um, 0.0283 mm2, at 23.83 times drawn content. The comparator is 34.23 times content. The passives leaf is 23.02 times content. The MIM leaf is 1.41 times content [GDS]. The parent rings touch. The box is 636.30 x 525.75 um, 0.3345 mm2, against the 0.22 mm2 target [GDS]. DRC non-density and unique LVS pass [TOOL]. Supply source and drain resistance is 36.71 ohm on vdd and 49.19 ohm on vss [PEX-RC]. Post-layout SNDR is 71.7 dB. Clock-to-tap is 0.562 ns. Current is 1.556 mA [PEX-RC]. Detail: `analog/rx/sch/out/summary_p312b.txt`.

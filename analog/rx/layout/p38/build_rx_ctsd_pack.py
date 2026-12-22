@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""P3.12 packing pilot for rx_ctsd [GDS].
+"""P3.12b leaf overhead fix and rx_ctsd rebuild [GDS].
 
-Rebuilds the CT Sigma-Delta with larger leaves. Devices sit in rows inside
-one leaf per function. The parent draws one substrate ring. MIM plates sit
-at the legal pcell pitch. Supplies use TopMetal2. A signal that crosses the
-MIM bank uses M4, and only over that bank.
+Devices sit in rows inside one leaf per function. Each leaf draws one
+substrate ring around its device group. Per-device substrate taps are
+removed. NMOS bulk lands on one row tap that the ring also ties to vss.
+MIM plates stay at the legal pcell pitch. Supplies use TopMetal2.
 
 The signed netlist is analog/rx/sch/netlists/rx_ctsd.inc. This builder does
 not regenerate that netlist.
@@ -41,7 +41,20 @@ MIM_SIDE = "98.22u"
 TRACK_PITCH = 1.20
 M2_HALF = 0.22
 M3_HALF = 0.22
-DEV_GAP = 6.50
+# Gate hook M1 ends 2.80 um west of Activ. place_mos adds 3.40 um, so a
+# returned gap of 0 leaves 3.40 um Activ to Activ and 0.60 um past the hook.
+# Stock pcell gap 0 fails Cnt.b and M1.b. Gap 0.21 passes, but that probe
+# has no west gate hook. Shared diffusion is not used.
+DEV_GAP = 0.0
+# A resistor terminal rise has to jog beside the body. 1.80 um clears
+# the neighbour pad and leaves a Metal2 stub column.
+RES_GAP = 3.20
+GATE_LEAD = 3.40
+# Source stub sits 1.20 um below Activ. Ring gap 1.80 um clears that stub.
+# NW.f1 is 0.62 um. Act.b is 0.21 um. Ring width 0.40 um covers Cnt.c.
+RING_GAP = 1.80
+RING_W = 0.40
+PIN_OUT = 0.50
 
 
 def q(v: float) -> float:
@@ -84,8 +97,12 @@ class Pack(T.MosLeaf):
         self.m3_drawn = []
         self.via2 = []
         self.via_placed = set()
-        self.cluster_gap = 14.0
+        self.cluster_gap = 8.0
+        self.bulk_tap = None
+        self.row_bands = []
+        self._row_term0 = 0
         self.child_boxes = []
+        self.pin_edge = "north"
         self.core = [1e9, 1e9, -1e9, -1e9]
         self.c = self.ly.create_cell(name)
         self.vs12 = self.pcell("via_stack", {
@@ -106,6 +123,7 @@ class Pack(T.MosLeaf):
             "vn_columns": 1, "vn_rows": 1,
         })
         self.m4 = self.ly.layer(50, 0)
+        self.m5 = self.ly.layer(67, 0)
         self.tm2 = self.ly.layer(134, 0)
         self.spice_lines = []
 
@@ -133,6 +151,50 @@ class Pack(T.MosLeaf):
         self.c.shapes(self.tm2).insert(pya.DBox(
             min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
 
+    def m5box(self, x0, y0, x1, y1) -> None:
+        self.c.shapes(self.m5).insert(pya.DBox(
+            min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+
+    def draw_via(self, layer: int, x: float, y: float) -> None:
+        # Via2, Via3 and Via4 are 0.19 um. Endcap enclosure is 0.05 um.
+        half = 0.095
+        self.c.shapes(self.ly.layer(layer, 0)).insert(pya.DBox(
+            x - half, y - half, x + half, y + half))
+
+    def metal_pad(self, layer, x: float, y: float, half: float = 0.20) -> None:
+        self.c.shapes(layer).insert(pya.DBox(
+            x - half, y - half, x + half, y + half))
+
+    def begin_row(self) -> None:
+        self._row_term0 = len(self.terms)
+
+    def end_row(self) -> None:
+        ys = [y for _n, _x, y in self.terms[self._row_term0:]]
+        if ys:
+            self.row_bands.append((min(ys), max(ys)))
+
+    def place_bulk_tap(self, x: float, y: float) -> float:
+        """One p+ tap for the substrate devices of this leaf."""
+        ptap = self.pcell("ptap1", {"w": "1u", "l": "1u"})
+        bb, _tt = self.place(self.c, ptap, x, y)
+        tx = q(0.5 * (bb.left + bb.right))
+        ty = q(0.5 * (bb.bottom + bb.top))
+        self._via12(self.c, self.vs12, tx, ty)
+        self.bulk_tap = (tx, ty)
+        self.note(bb.left - 0.2, bb.bottom - 0.2, bb.right + 0.2, bb.top + 0.2)
+        return q(bb.right + RES_GAP)
+
+    def next_row_y(self, y_row: float, y_hi: float) -> float:
+        """Y of the next row. One Metal3 track per net of this row."""
+        ys = [y for _n, _x, y in self.terms if y_row - 1.0 <= y <= y_hi]
+        nets = {n for n, _x, y in self.terms if y_row - 1.0 <= y <= y_hi}
+        top = max(ys) if ys else y_row
+        # Drain Metal2 reaches above the upper terminal. The route check
+        # uses the drawn Metal2 top, which sits above the terminal.
+        # The next row source stub sits below its terminal.
+        base = top + 4.0
+        return q(base + max(1, len(nets)) * TRACK_PITCH + 4.0)
+
     def place_mos(self, kind: str, w: str, length: str, ng: str,
                   x: float, y: float, nodes: list[str]) -> float:
         pcell = "nmos" if kind.endswith("nmos") else "pmos"
@@ -142,7 +204,7 @@ class Pack(T.MosLeaf):
             "guardRingType": "none",
         })
         # Gate contact sits west of Activ. Leave that margin inside x.
-        bb, t = self.place(self.c, dev, x + 3.4, y)
+        bb, t = self.place(self.c, dev, x + GATE_LEAD, y)
         if pcell == "nmos":
             h = self._nmos_hooks(self.c, self.vs12, dev, t)
         else:
@@ -156,22 +218,25 @@ class Pack(T.MosLeaf):
         bulk_x = q(bb.right + 1.6)
         bulk_y = q(0.5 * (bb.bottom + bb.top))
         if pcell == "pmos":
+            # One n-well tap beside the device. Activ space is 0.21 um.
+            # 0.70 um leaves room for the tap M1 and the drawn NWell.
             ntap = self.pcell("ntap1", {"w": "1u", "l": "1u"})
-            bb_t, _tt = self.place(self.c, ntap, bb.right + 2.4, bb.bottom)
+            bb_t, _tt = self.place(self.c, ntap, bb.right + 0.70, bb.bottom)
             bulk_x = q(0.5 * (bb_t.left + bb_t.right))
             bulk_y = q(0.5 * (bb_t.bottom + bb_t.top))
+            well_right = bb_t.right + 0.4
             self.c.shapes(self.ly.layer(31, 0)).insert(pya.DBox(
                 bb.left - 0.4, min(bb.bottom, bb_t.bottom) - 0.4,
-                bb_t.right + 0.4, max(bb.top, bb_t.top) + 0.4))
+                well_right, max(bb.top, bb_t.top) + 0.4))
             self._via12(self.c, self.vs12, bulk_x, bulk_y)
-            right = bb_t.right
+            # The drawn NWell ends 0.40 um past the tap. The next device
+            # starts after that edge. A resistor placed on the tap edge
+            # sat under this NWell and shorted vdd to vss in KLayout LVS.
+            right = well_right + 0.62
         else:
-            ptap = self.pcell("ptap1", {"w": "1u", "l": "1u"})
-            bb_t, _tt = self.place(self.c, ptap, bb.right + 2.2, bb.bottom)
-            bulk_x = q(0.5 * (bb_t.left + bb_t.right))
-            bulk_y = q(0.5 * (bb_t.bottom + bb_t.top))
-            self._via12(self.c, self.vs12, bulk_x, bulk_y)
-            right = bb_t.right
+            if self.bulk_tap is None:
+                raise RuntimeError("nmos bulk tap is not placed")
+            bulk_x, bulk_y = self.bulk_tap
         d, g, s, b = nodes
         self.add_term(d, h["dx"], h["dy"])
         self.add_term(g, gx, gy)
@@ -183,6 +248,8 @@ class Pack(T.MosLeaf):
             f"w={w}u l={length}u ng={ng_draw} m=1")
         self.note(min(bb.left, gx - 0.6), min(bb.bottom, h["dy"], h["sy"], gy) - 0.4,
                   right + 0.4, max(bb.top, h["sy"], h["dy"], gy) + 0.4)
+        if pcell == "pmos":
+            return q(right)
         return q(right + DEV_GAP)
 
     def place_res(self, ohms: float, x: float, y: float, nodes: list[str]) -> float:
@@ -191,7 +258,8 @@ class Pack(T.MosLeaf):
             "R": f"{ohms:g}", "w": f"{w:g}u", "l": f"{length:g}u",
             "b": 0, "Calculate": "R", "guardRingType": "none",
         })
-        bb, t = self.place(self.c, dev, x, y)
+        # rhigh and rppd boxes start 0.20 um left of the placement origin.
+        bb, t = self.place(self.c, dev, x + 0.30, y)
         bot, top = self._r_terms(dev, t)
         xb = q(0.5 * (bot.left + bot.right))
         yb = q(0.5 * (bot.bottom + bot.top))
@@ -202,18 +270,16 @@ class Pack(T.MosLeaf):
         a, b, gnd = nodes
         self.add_term(a, xb, yb)
         self.add_term(b, xt, yt)
-        # Body is the substrate. A tap beside the resistor ties it to gnd.
-        ptap = self.pcell("ptap1", {"w": "1u", "l": "1u"})
-        bb_t, _tt = self.place(self.c, ptap, bb.right + 1.8, bb.bottom)
-        tx = q(0.5 * (bb_t.left + bb_t.right))
-        ty = q(0.5 * (bb_t.bottom + bb_t.top))
-        self._via12(self.c, self.vs12, tx, ty)
+        # Body is the substrate. The leaf tap and the ring tie it to gnd.
+        if self.bulk_tap is None:
+            raise RuntimeError("resistor bulk tap is not placed")
+        tx, ty = self.bulk_tap
         self.add_term(gnd, tx, ty)
         self.spice_lines.append(
             f"R{len(self.spice_lines)} {a} {b} {gnd} {kind} "
             f"w={w:g}u l={length:g}u ps=0u b=0 m=1")
-        self.note(bb.left - 0.3, bb.bottom - 0.3, bb_t.right + 0.3, bb.top + 0.3)
-        return q(bb_t.right + DEV_GAP)
+        self.note(bb.left - 0.3, bb.bottom - 0.3, bb.right + 0.3, bb.top + 0.3)
+        return q(bb.right + RES_GAP)
 
     def place_mim(self, side: str, x: float, y: float, nodes: list[str]) -> tuple[float, float]:
         dev = self.pcell("rfcmim", {"w": side, "l": side, "wfeed": "5.0u"})
@@ -276,7 +342,7 @@ class Pack(T.MosLeaf):
             "X" + str(len(self.spice_lines)) + " " + " ".join(nodes) + " " + cell_name)
         self.note(x, y, x + bb.width(), y + bb.height())
         del before
-        return q(x + bb.width() + DEV_GAP)
+        return q(x + bb.width() + RES_GAP)
 
     def place_child(self, gds: str, cell_name: str, pins_path: str,
                     x: float, y: float, nodes: list[str], pin_names: list[str]) -> tuple[float, float]:
@@ -364,7 +430,9 @@ class Pack(T.MosLeaf):
                 continue
             if near is not None:
                 nx, ny = near
-                if c0 - 0.45 <= nx <= c1 + 0.45 and d0 - 0.45 <= ny <= d1 + 0.45:
+                # Skip only the pad that holds this terminal. A 0.45 um
+                # window also hid a foreign Metal2 rise 0.06 um away.
+                if c0 - 0.02 <= nx <= c1 + 0.02 and d0 - 0.02 <= ny <= d1 + 0.02:
                     continue
             if a1 + 0.21 < c0 or c1 + 0.21 < a0:
                 continue
@@ -581,12 +649,57 @@ class Pack(T.MosLeaf):
                      x_use + M2_HALF, max(jog, y1) + M2_HALF)
         return x_use
 
+    def heal_m2_gaps(self) -> None:
+        """Join same-net Metal2 that sits closer than the 0.21 um space."""
+        gap = 0.21
+        items = list(self.m2_drawn)
+        for i, (n1, a0, b0, a1, b1) in enumerate(items):
+            if n1 == "_geom":
+                continue
+            for n2, c0, d0, c1, d1 in items[i + 1:]:
+                if n2 != n1 and not (
+                        n2 == "_geom" and self.geom_on_net(n1, c0, d0, c1, d1)):
+                    continue
+                # Horizontal gap, vertical overlap.
+                if b0 < d1 and d0 < b1:
+                    if a1 < c0 and c0 - a1 < gap:
+                        y0, y1 = max(b0, d0), min(b1, d1)
+                        if y1 - y0 < 0.16:
+                            y0, y1 = 0.5 * (y0 + y1) - 0.10, 0.5 * (y0 + y1) + 0.10
+                        if not self.conflict(n1, a1, y0, c0, y1):
+                            self.draw_m2(n1, a1, y0, c0, y1)
+                    elif c1 < a0 and a0 - c1 < gap:
+                        y0, y1 = max(b0, d0), min(b1, d1)
+                        if y1 - y0 < 0.16:
+                            y0, y1 = 0.5 * (y0 + y1) - 0.10, 0.5 * (y0 + y1) + 0.10
+                        if not self.conflict(n1, c1, y0, a0, y1):
+                            self.draw_m2(n1, c1, y0, a0, y1)
+                # Vertical gap, horizontal overlap.
+                if a0 < c1 and c0 < a1:
+                    if b1 < d0 and d0 - b1 < gap:
+                        x0, x1 = max(a0, c0), min(a1, c1)
+                        if x1 - x0 < 0.16:
+                            x0, x1 = 0.5 * (x0 + x1) - 0.10, 0.5 * (x0 + x1) + 0.10
+                        if not self.conflict(n1, x0, b1, x1, d0):
+                            self.draw_m2(n1, x0, b1, x1, d0)
+                    elif d1 < b0 and b0 - d1 < gap:
+                        x0, x1 = max(a0, c0), min(a1, c1)
+                        if x1 - x0 < 0.16:
+                            x0, x1 = 0.5 * (x0 + x1) - 0.10, 0.5 * (x0 + x1) + 0.10
+                        if not self.conflict(n1, x0, d1, x1, b0):
+                            self.draw_m2(n1, x0, d1, x1, b0)
+
     def route(self, ports: list[str], mim_box: tuple[float, float, float, float] | None) -> None:
         """Row channels on Metal3, one Metal2 column per net on the right."""
         self.seed_m2()
         ys = sorted({round(y, 1) for _n, _x, y in self.terms})
         clusters = []
-        if ys:
+        if self.row_bands:
+            for lo, hi in self.row_bands:
+                group = [y for y in ys if lo - 0.15 <= y <= hi + 0.15]
+                if group:
+                    clusters.append(group)
+        elif ys:
             group = [ys[0]]
             prev = ys[0]
             for y in ys[1:]:
@@ -602,7 +715,7 @@ class Pack(T.MosLeaf):
             by_net.setdefault(net, []).append((x, y))
         # One side column per net, outside the device core.
         side = {}
-        x_side0 = q(self.core[2] + 6.0)
+        x_side0 = q(self.core[2] + 1.60)
         for i, net in enumerate(sorted(by_net)):
             side[net] = q(x_side0 + i * 1.20)
         self.side = side
@@ -626,7 +739,7 @@ class Pack(T.MosLeaf):
                 net for net, _x, y in self.terms
                 if min(group) - 0.2 <= y <= max(group) + 0.2
             })
-            base = q(m2_top + 2.0)
+            base = q(m2_top + 1.00)
             tracks = {}
             for i, net in enumerate(nets_here):
                 tracks[net] = q(base + i * TRACK_PITCH)
@@ -659,6 +772,10 @@ class Pack(T.MosLeaf):
                                 net, min(x, cand) - M2_HALF, y - M2_HALF,
                                 max(x, cand) + M2_HALF, y + M2_HALF, near=(x, y)):
                             continue
+                        # Via2 centres need 0.41 um. A stub on this track
+                        # must not land beside a via that is already down.
+                        if not self.via_clear(self.snap(cand), ty):
+                            continue
                         stub = cand
                         break
                     if stub is not None:
@@ -679,7 +796,7 @@ class Pack(T.MosLeaf):
         last_track = self.core[3]
         if chan_track:
             last_track = max(max(tr.values()) for tr in chan_track if tr)
-        track_y0 = q(max(self.core[3], last_track) + 6.0)
+        track_y0 = q(max(self.core[3], last_track) + 1.60)
         nets = [n for n in by_net if n not in ("vdd", "vss")]
         nets.sort()
         track = {net: q(track_y0 + i * TRACK_PITCH) for i, net in enumerate(nets)}
@@ -718,12 +835,19 @@ class Pack(T.MosLeaf):
         x1 = q(strap_b + 2.0)
         self.core[2] = max(self.core[2], x1)
         for net, rail in (("vss", vss_y), ("vdd", vdd_y)):
+            if net not in side:
+                continue
+            # The rail drawn above ends at the side column. Carry Metal3
+            # out to the TopMetal2 strap so the strap is on the supply net.
+            self.draw_m3_net(net, side[net] - M3_HALF, rail - M3_HALF,
+                             strap_b + 0.40, rail + M3_HALF)
             self.tm2box(x0, rail - 1.1, x1, rail + 1.1)
             for xx in (strap_a, strap_b):
                 # The TopMetal2 stack already contains Via2. A second stack
                 # on the same point fails Via2 spacing.
                 self.place(self.c, self.vs2tm2, xx, rail)
                 self.draw_m2(net, xx - 0.45, rail - 0.40, xx + 0.45, rail + 0.40)
+        self.heal_m2_gaps()
 
     def route_escape(self) -> None:
         """Parent route. Each child escapes above itself, then a right street.
@@ -866,55 +990,267 @@ class Pack(T.MosLeaf):
         x1 = q(strap_b + 2.0)
         self.core[2] = max(self.core[2], x1)
         for net, rail in (("vss", vss_y), ("vdd", vdd_y)):
+            if net not in side:
+                continue
+            self.draw_m3_net(net, side[net] - M3_HALF, rail - M3_HALF,
+                             strap_b + 0.40, rail + M3_HALF)
             self.tm2box(x0, rail - 1.1, x1, rail + 1.1)
             for xx in (strap_a, strap_b):
                 self.place(self.c, self.vs2tm2, xx, rail)
                 self.draw_m2(net, xx - 0.45, rail - 0.40, xx + 0.45, rail + 0.40)
+        self.heal_m2_gaps()
+
+    def _pin_rail(self, port: str) -> float | None:
+        if port == "vss":
+            return self.vss_y
+        if port == "vdd":
+            return self.vdd_y
+        if port in self.track:
+            return self.track[port]
+        return None
+
+    def draw_m4_net(self, x0, y0, x1, y1) -> None:
+        self.m4box(x0, y0, x1, y1)
+
+    def _leaf_m4(self) -> list[tuple[float, float, float, float]]:
+        boxes = []
+        it = self.c.begin_shapes_rec(self.m4)
+        while not it.at_end():
+            shape = it.shape()
+            if shape.is_box() or shape.is_polygon() or shape.is_path():
+                trans = it.trans
+                trans = trans() if callable(trans) else trans
+                b = shape.bbox().transformed(trans).to_dtype(self.ly.dbu)
+                boxes.append((b.left, b.bottom, b.right, b.top))
+            it.next()
+        return boxes
+
+    def _m4_clear(self, x0, y0, x1, y1, boxes, gap=0.22) -> bool:
+        for left, bottom, right, top in boxes:
+            if x1 + gap <= left or right + gap <= x0 or y1 + gap <= bottom or top + gap <= y0:
+                continue
+            return False
+        return True
+
+    def route_abut(self) -> None:
+        """Side pins escape on Metal3. Streets are Metal4. Rails are Metal5.
+
+        A Metal4 escape crossed every Metal4 street and shorted the signal
+        nets. Each layer change gets a via only at the intended crossing.
+        Left-column pins leave to the west. OTA pins leave to the east.
+        Supplies stay on TopMetal2.
+        """
+        self.seed_m2()
+        by_net: dict[str, list[tuple[float, float]]] = {}
+        for net, x, y in self.terms:
+            by_net.setdefault(net, []).append((x, y))
+        half = 0.20
+        pitch = 2.00
+        mid = 0.5 * (self.core[0] + self.core[2])
+        signal = sorted(net for net in by_net if net not in ("vdd", "vss"))
+        left_pins = [x for net, x, _y in self.terms if x < mid and net not in ("vdd", "vss")]
+        right_pins = [x for net, x, _y in self.terms if x >= mid and net not in ("vdd", "vss")]
+        left_ys = [y for net, x, y in self.terms if x < mid and net not in ("vdd", "vss")]
+        right_ys = [y for net, x, y in self.terms if x >= mid and net not in ("vdd", "vss")]
+        for side_ys in (left_ys, right_ys):
+            ordered = sorted(side_ys)
+            for ya, yb in zip(ordered, ordered[1:]):
+                if yb - ya < 0.45:
+                    raise RuntimeError(f"side pins share y {ya:.3f} {yb:.3f}")
+        left_street0 = q(min(left_pins) - 6.0)
+        right_street0 = q(max(right_pins) + 6.0)
+        left_street = {}
+        right_street = {}
+        li = ri = 0
+        for net in signal:
+            xs = [x for x, _y in by_net[net]]
+            if any(x < mid for x in xs):
+                left_street[net] = q(left_street0 - li * pitch)
+                li += 1
+            if any(x >= mid for x in xs):
+                right_street[net] = q(right_street0 + ri * pitch)
+                ri += 1
+        channel = q(self.core[3] + 2.0)
+        track = {net: q(channel + 2.0 + i * pitch) for i, net in enumerate(signal)}
+        vss_y = q(channel + 2.0 + len(signal) * pitch + 2.0)
+        vdd_y = q(vss_y + 6.0)
+        m3 = self.ly.layer(30, 0)
+        for net in signal:
+            rail = track[net]
+            ys = []
+            for x, y in by_net[net]:
+                street = left_street[net] if x < mid else right_street[net]
+                # Leaf pin is Metal2. Drop it to the Metal3 escape.
+                self.place(self.c, self.vs23, self.snap(x), self.snap(y))
+                self.draw_m3(min(x, street) - half, y - half,
+                             max(x, street) + half, y + half)
+                self.metal_pad(m3, street, y)
+                self.draw_via(49, street, y)
+                self.metal_pad(self.m4, street, y)
+                ys.append(y)
+            streets = [s for s in (left_street.get(net), right_street.get(net)) if s is not None]
+            for street in streets:
+                self.draw_m4_net(street - half, min(ys) - half,
+                                 street + half, rail + half)
+                self.draw_via(66, street, rail)
+                self.metal_pad(self.m4, street, rail)
+                self.metal_pad(self.m5, street, rail)
+            self.m5box(min(streets) - half, rail - half, max(streets) + half, rail + half)
+        self.vss_y = vss_y
+        self.vdd_y = vdd_y
+        self.track = track
+        self.track_top = vdd_y
+        self.rail_half = half
+        self.street_x = list(left_street.values()) + list(right_street.values())
+        if left_street:
+            self.core[0] = min(self.core[0], min(left_street.values()) - 2.0)
+        if right_street:
+            self.core[2] = max(self.core[2], max(right_street.values()) + 2.0)
+        self.core[3] = max(self.core[3], vdd_y)
+        self.supply_grid()
+
+    def supply_grid(self) -> None:
+        """Join each leaf TopMetal2 strap to a parent TopMetal2 rail.
+
+        The leaf strap is already TopMetal2. The parent bar overlaps that strap,
+        and a TopMetal2 via stack lands on the overlap.
+        """
+        straps = {"vdd": [], "vss": []}
+        for inst in self.c.each_inst():
+            if not inst.cell.name.startswith("rx_ctsd_"):
+                continue
+            local = []
+            it = inst.cell.begin_shapes_rec(self.tm2)
+            while not it.at_end():
+                shape = it.shape()
+                if shape.is_box() or shape.is_polygon() or shape.is_path():
+                    trans = it.trans
+                    trans = trans() if callable(trans) else trans
+                    b = shape.bbox().transformed(trans).transformed(inst.trans).to_dtype(self.ly.dbu)
+                    if b.width() > 8.0:
+                        local.append(b)
+                it.next()
+            local.sort(key=lambda b: 0.5 * (b.bottom + b.top))
+            if not local:
+                continue
+            # The lower long strap is vss. A leaf with vdd has a second strap above it.
+            straps["vss"].append(local[0])
+            if len(local) > 1:
+                straps["vdd"].append(local[-1])
+        # vss collector stays left of the leaves. A right-side collector
+        # crossed the vdd straps and shorted the supplies.
+        vss_x1 = q(min(b.left for b in straps["vss"]) - 6.0)
+        vss_x0 = q(vss_x1 - 4.0)
+        vdd_x0 = q(self.core[2] + 6.0)
+        vdd_x1 = q(vdd_x0 + 4.0)
+        for b in straps["vss"]:
+            self.tm2box(vss_x0, b.bottom, b.right, b.top)
+        self.tm2box(vss_x0, min(b.bottom for b in straps["vss"]),
+                    vss_x1, max(self.vss_y + 1.1, max(b.top for b in straps["vss"])))
+        self.tm2box(vss_x0, self.vss_y - 1.1, q(self.core[2]), self.vss_y + 1.1)
+        for b in straps["vdd"]:
+            self.tm2box(b.left, b.bottom, vdd_x1, b.top)
+        self.tm2box(vdd_x0, min(b.bottom for b in straps["vdd"]),
+                    vdd_x1, max(self.vdd_y + 1.1, max(b.top for b in straps["vdd"])))
+        self.tm2box(vss_x0, self.vdd_y - 1.1, vdd_x1, self.vdd_y + 1.1)
+        self.core[0] = min(self.core[0], vss_x0)
+        self.core[2] = max(self.core[2], vdd_x1)
+
+    def parent_pins(self, ports: list[str]) -> None:
+        """Top pins on the parent Metal4 tracks. Supplies land on the TopMetal2 rail."""
+        pin_y = q(self.track_top + 8.0)
+        px = q(self.core[0] + 8.0)
+        for port in ports:
+            # A top-pin via stack on a street x joins that street to the pin rail.
+            while any(abs(px - street) < 1.20 for street in getattr(self, "street_x", [])):
+                px = q(px + 1.00)
+            if port == "vss":
+                rail = self.vss_y
+            elif port == "vdd":
+                rail = self.vdd_y
+            else:
+                rail = self.track[port]
+            self.pin_m2(self.c, px, pin_y, port)
+            self.faces[port] = (px, pin_y)
+            if port in ("vdd", "vss"):
+                self.place(self.c, self.vs2tm2, self.snap(px), self.snap(rail))
+                self.draw_m2(port, px - 0.30, min(pin_y, rail) - 0.30,
+                             px + 0.30, max(pin_y, rail) + 0.30)
+            else:
+                # Signal rail is Metal5. Stack the top pin down to that rail.
+                self.draw_m2(port, px - 0.30, min(pin_y, rail) - 0.30,
+                             px + 0.30, max(pin_y, rail) + 0.30)
+                # IHP Via2 is 29/0. Layer 19/0 is Via1.
+                self.draw_via(29, px, rail)
+                self.metal_pad(self.ly.layer(30, 0), px, rail)
+                self.draw_via(49, px, rail)
+                self.metal_pad(self.m4, px, rail)
+                self.draw_via(66, px, rail)
+                self.metal_pad(self.m5, px, rail)
+                # The rail drawn between the streets may stop short of the pin.
+                self.m5box(self.core[0], rail - self.rail_half,
+                           self.core[2], rail + self.rail_half)
+            px = q(px + 8.0)
+        self.core[3] = max(self.core[3], pin_y)
 
     def pins_and_ring(self, ports: list[str]) -> None:
-        # Pins sit in one north row. The old 1.4 um per port only added height.
-        top = q(self.track_top + 8.0)
+        # Side pins leave the north and south ring edges free to abut.
+        # Each pin sits on its own rail y, outside the ring.
+        top = q(max(self.core[3], self.track_top) + 0.40)
         fr = self.frame_pins(
-            self.c, self.core[0] - 1.0, self.core[1] - 4.2,
-            self.core[2] + 1.0, top, ring=True)
-        px = q(fr["ox0"] + 6.0)
+            self.c, self.core[0] - 0.40, self.core[1] - 0.40,
+            self.core[2] + 0.40, top, ring=True,
+            gap=RING_GAP, ring_w=RING_W)
+        if self.pin_edge == "west":
+            pin_x = q(fr["ox0"] - PIN_OUT)
+        elif self.pin_edge == "east":
+            pin_x = q(fr["ox1"] + PIN_OUT)
+        else:
+            raise RuntimeError(f"pin edge {self.pin_edge}")
+        placed = []
         for port in ports:
-            self.pin_m2(self.c, px, fr["pin_n"], port)
-            self.faces[port] = (px, fr["pin_n"])
-            # Drop from the pin to the net rail or track.
-            if port == "vss":
-                rail = self.vss_y
-            elif port == "vdd":
-                rail = self.vdd_y
+            rail = self._pin_rail(port)
+            if rail is None:
+                raise RuntimeError(f"no rail for pin {port}")
+            pin_y = rail
+            # Metal2 cannot cross the leaf at the rail y. The side columns
+            # are Metal2. Extend the rail on Metal3 to a via beside the ring,
+            # then a short Metal2 stub reaches the pin.
+            if self.pin_edge == "west":
+                via_x = self.snap(fr["ox0"] + RING_W + 1.0)
+                step = 0.50
+                rail_join = self.core[0] - 1.0
             else:
-                # Port may be absent from terms if the netlist drops it.
-                rail = None
-                for net, _x, _y in self.terms:
-                    if net == port:
-                        rail = None
-                        break
-            px = q(px + (8.0 if port in ("vdd", "vss") else 6.0))
-        # Pin drops run in the band above every rail. The drop column is
-        # chosen after the terminal columns exist, so a pin cannot land on
-        # a foreign Metal2 rise.
-        pin_chan = q(self.faces[ports[0]][1] - 2.4)
-        for port in ports:
-            px, py = self.faces[port]
-            if port == "vss":
-                rail = self.vss_y
-            elif port == "vdd":
-                rail = self.vdd_y
-            elif port in self.track:
-                rail = self.track[port]
+                via_x = self.snap(fr["ox1"] - RING_W - 1.0)
+                step = -0.50
+                rail_join = self.side.get(port, self.core[2])
+            for _step in range(40):
+                stub_ok = not self.conflict(
+                    port, min(pin_x, via_x) - 0.30, pin_y - 0.30,
+                    max(pin_x, via_x) + 0.30, pin_y + 0.30)
+                if stub_ok and self.via_clear(via_x, pin_y):
+                    break
+                via_x = self.snap(via_x + step)
             else:
-                continue
-            # Straight Metal2 drop from the pin pad to the net rail.
-            self.draw_m2(port, px - 0.30, min(py, rail) - 0.30,
-                         px + 0.30, max(py, rail) + 0.30)
-            self.place_via23(self.snap(px), rail)
-        # Tie the vss rail to the ring on the west edge, outside the devices.
+                raise RuntimeError(f"no pin via site for {port}")
+            self.pin_m2(self.c, pin_x, pin_y, port)
+            self.faces[port] = (pin_x, pin_y)
+            self.draw_m3_net(port, min(rail_join, via_x), pin_y - M3_HALF,
+                             max(rail_join, via_x), pin_y + M3_HALF)
+            self.draw_m2(port, min(pin_x, via_x) - 0.30, pin_y - 0.30,
+                         max(pin_x, via_x) + 0.30, pin_y + 0.30)
+            self.place_via23(via_x, pin_y)
+            placed.append(port)
+        del placed
+        # Pin stubs are drawn after route(). Join same-net Metal2 left closer
+        # than 0.21 um, including the supply strap pads.
+        self.heal_m2_gaps()
+        # Tie the vss rail to the ring on the edge opposite the pins.
         gy = q(0.5 * (fr["iy0"] + fr["oy0"]))
-        edge = self.snap(fr["ox0"] + 1.6)
+        if self.pin_edge == "west":
+            edge = self.snap(fr["ox1"] - 1.6)
+        else:
+            edge = self.snap(fr["ox0"] + 1.6)
         self._via12(self.c, self.vs12, edge, gy)
         self.draw_m2("vss", edge - M2_HALF, min(gy, self.vss_y) - M2_HALF,
                      edge + M2_HALF, max(gy, self.vss_y) + M2_HALF)
@@ -922,7 +1258,7 @@ class Pack(T.MosLeaf):
         self.ring = fr
 
     def write(self, name: str, ports: list[str], subckts: list[str]) -> float:
-        lines = [f"* {name} P3.12", f".subckt {name} " + " ".join(ports)]
+        lines = [f"* {name} P3.12b", f".subckt {name} " + " ".join(ports)]
         lines.extend(self.spice_lines)
         lines.append(".ends")
         for block in subckts:
@@ -971,36 +1307,66 @@ def build_ota() -> None:
     cells = T.parse_inc(INC)
     p = Pack()
     p.begin("rx_ctsd_ota")
+    p.pin_edge = "east"
     # The NMOS row holds six 16-finger devices. A second NMOS row keeps the
     # leaf near half that width. Row pitch leaves one channel per row.
     x = 8.0
-    y_n1 = 8.0
-    y_n2 = 56.0
-    y_p = 104.0
-    y_r = 140.0
+    y_n1 = 6.0
     row_x = {"n1": x, "n2": x, "p": x, "r": x}
     nmos_row = "n1"
     nmos_limit = 150.0
-    nmos_y = {"n1": y_n1, "n2": y_n2}
-    for name, nodes, kind, rest in cells["rx_ctsd_ota"]:
-        if kind in ("sg13_lv_nmos", "sg13_lv_pmos"):
-            w, ln, ng = parse_kind_params(kind, rest)
-            if kind.endswith("nmos"):
-                if nmos_row == "n1" and row_x["n1"] > nmos_limit:
-                    nmos_row = "n2"
-                row_x[nmos_row] = p.place_mos(
-                    kind, w, ln, ng, row_x[nmos_row], nmos_y[nmos_row], nodes)
-            else:
-                row_x["p"] = p.place_mos(kind, w, ln, ng, row_x["p"], y_p, nodes)
-        elif kind == "resistor":
+    nmos_y = {"n1": y_n1, "n2": None}
+    p.begin_row()
+    row_x["n1"] = p.place_bulk_tap(x, y_n1)
+    pending = []
+    for item in cells["rx_ctsd_ota"]:
+        pending.append(item)
+    # Place NMOS first so the second row Y follows the first-row channel.
+    for name, nodes, kind, rest in pending:
+        if kind != "sg13_lv_nmos":
+            continue
+        w, ln, ng = parse_kind_params(kind, rest)
+        if nmos_row == "n1" and row_x["n1"] > nmos_limit:
+            p.end_row()
+            nmos_row = "n2"
+            nmos_y["n2"] = p.next_row_y(y_n1, y_n1 + 20.0)
+            p.begin_row()
+            row_x["n2"] = p.place_bulk_tap(x, nmos_y["n2"])
+        row_x[nmos_row] = p.place_mos(
+            kind, w, ln, ng, row_x[nmos_row], nmos_y[nmos_row], nodes)
+    p.end_row()
+    y_last_n = nmos_y["n2"] if nmos_y["n2"] is not None else y_n1
+    y_p = p.next_row_y(y_last_n, y_last_n + 20.0)
+    p.begin_row()
+    for name, nodes, kind, rest in pending:
+        if kind != "sg13_lv_pmos":
+            continue
+        w, ln, ng = parse_kind_params(kind, rest)
+        row_x["p"] = p.place_mos(kind, w, ln, ng, row_x["p"], y_p, nodes)
+    p.end_row()
+    y_r = p.next_row_y(y_p, y_p + 24.0)
+    p.begin_row()
+    row_x["r"] = p.place_bulk_tap(x, y_r)
+    mim = None
+    for name, nodes, kind, rest in pending:
+        if kind == "resistor":
             row_x["r"] = p.place_res(parse_kind_params(kind, rest), row_x["r"], y_r,
                                      [nodes[0], nodes[1], "vss"])
         elif kind == "capacitor":
-            side = T.mim_side(parse_kind_params(kind, rest))
-            right, _top = p.place_mim(side, row_x["r"], y_r, [nodes[0], nodes[1], "vss"])
-            row_x["r"] = q(right + DEV_GAP)
+            mim = (parse_kind_params(kind, rest), nodes)
+        elif kind in ("sg13_lv_nmos", "sg13_lv_pmos"):
+            continue
         else:
             raise RuntimeError(kind)
+    p.end_row()
+    # The rfcmim Metal1 shield covers the pcell box. Keep it off the resistor row.
+    if mim is not None:
+        y_c = p.next_row_y(y_r, y_r + 24.0)
+        p.begin_row()
+        side = T.mim_side(mim[0])
+        # rfcmim box starts 5.63 um left of the placement origin.
+        p.place_mim(side, x + 6.0, y_c, [mim[1][0], mim[1][1], "vss"])
+        p.end_row()
     ports = ["inp", "inn", "outp", "outn", "vdd", "vss"]
     p.route(ports, None)
     p.pins_and_ring(ports)
@@ -1011,11 +1377,12 @@ def build_cmp() -> None:
     cells = T.parse_inc(INC)
     p = Pack()
     p.begin("rx_ctsd_cmp")
+    p.pin_edge = "west"
     x = 8.0
-    y_m = 8.0
-    # MOS Metal2 reaches about 24 um. The channel above that row needs
-    # one Metal3 track per net before the standard-cell row.
-    y_std = 50.0
+    y_m = 6.0
+    p.begin_row()
+    x = p.place_bulk_tap(x, y_m)
+    std = []
     for name, nodes, kind, rest in cells["rx_ctsd_cmp"]:
         if kind in ("sg13_lv_nmos", "sg13_lv_pmos"):
             w, ln, ng = parse_kind_params(kind, rest)
@@ -1023,14 +1390,23 @@ def build_cmp() -> None:
         elif kind == "resistor":
             x = p.place_res(parse_kind_params(kind, rest), x, y_m,
                             [nodes[0], nodes[1], "vss"])
-        elif kind == "sg13g2_dfrbp_1":
-            x = p.place_std(DFF_GDS, "sg13g2_dfrbp_1", DFF_PINS, x, y_std, nodes,
-                            ["Q", "Q_N", "CLK", "D", "RESET_B", "VDD", "VSS"])
-        elif kind == "sg13g2_buf_16":
-            x = p.place_std(BUF_GDS, "sg13g2_buf_16", BUF_PINS, x, y_std, nodes,
-                            ["X", "A", "VDD", "VSS"])
+        elif kind in ("sg13g2_dfrbp_1", "sg13g2_buf_16"):
+            std.append((kind, nodes))
         else:
             raise RuntimeError(kind)
+    p.end_row()
+    # Standard-cell row starts above the MOS channel.
+    y_std = p.next_row_y(y_m, y_m + 24.0)
+    p.begin_row()
+    x_std = 8.0
+    for kind, nodes in std:
+        if kind == "sg13g2_dfrbp_1":
+            x_std = p.place_std(DFF_GDS, "sg13g2_dfrbp_1", DFF_PINS, x_std, y_std, nodes,
+                                ["Q", "Q_N", "CLK", "D", "RESET_B", "VDD", "VSS"])
+        else:
+            x_std = p.place_std(BUF_GDS, "sg13g2_buf_16", BUF_PINS, x_std, y_std, nodes,
+                                ["X", "A", "VDD", "VSS"])
+    p.end_row()
     ports = ["inp", "inn", "out", "outb", "clk", "vdd", "vss"]
     p.route(ports, None)
     p.pins_and_ring(ports)
@@ -1052,6 +1428,7 @@ def build_mim() -> None:
     )
     p = Pack()
     p.begin("rx_ctsd_mim")
+    p.pin_edge = "west"
     ports = []
     for i, (tag, plus, minus) in enumerate(caps):
         col = i % 3
@@ -1059,8 +1436,13 @@ def build_mim() -> None:
         # pcell origin is inset by the placement helper. Pitch is origin to origin.
         x = 8.0 + col * MIM_PITCH
         y = 8.0 + row * MIM_PITCH
+        if col == 0:
+            if row:
+                p.end_row()
+            p.begin_row()
         p.place_mim(MIM_SIDE, x, y, [plus, minus, "vss"])
         ports.extend([plus, minus])
+    p.end_row()
     ports.append("vss")
     # Unique port order, vss last.
     seen = []
@@ -1076,18 +1458,17 @@ def build_passives() -> None:
     cells = T.parse_inc(INC)
     p = Pack()
     p.begin("rx_ctsd_pass")
+    p.pin_edge = "west"
     x_mos = 8.0
     x_r = 8.0
-    # Resistors are tall. Their upper terminals sit above the MOS channel,
-    # so the resistor row starts above that channel.
-    y_mos = 8.0
-    y_r = 56.0
+    y_mos = 6.0
+    p.begin_row()
+    x_mos = p.place_bulk_tap(x_mos, y_mos)
     ports_used = set()
+    resistors = []
     for name, nodes, kind, rest in cells["rx_ctsd"]:
         if kind == "resistor":
-            mapped = [nodes[0], nodes[1], "vss"]
-            x_r = p.place_res(parse_kind_params(kind, rest), x_r, y_r, mapped)
-            ports_used.update(mapped)
+            resistors.append((parse_kind_params(kind, rest), nodes))
         elif kind in ("sg13_lv_nmos", "sg13_lv_pmos"):
             w, ln, ng = parse_kind_params(kind, rest)
             x_mos = p.place_mos(kind, w, ln, ng, x_mos, y_mos, nodes)
@@ -1096,9 +1477,17 @@ def build_passives() -> None:
             continue
         else:
             raise RuntimeError(kind)
-    # One channel above the tallest resistor. A split row would put that
-    # channel through the upper resistor terminals.
-    p.cluster_gap = 80.0
+    p.end_row()
+    # Resistor upper terminals sit above the MOS row. The resistor row
+    # starts above the MOS channel so that channel stays clear.
+    y_r = p.next_row_y(y_mos, y_mos + 24.0)
+    p.begin_row()
+    x_r = p.place_bulk_tap(x_r, y_r)
+    for ohms, nodes in resistors:
+        mapped = [nodes[0], nodes[1], "vss"]
+        x_r = p.place_res(ohms, x_r, y_r, mapped)
+        ports_used.update(mapped)
+    p.end_row()
     ports = [n for n in (
         "ainp", "ainn", "n1p", "n1n", "x1p", "x1n", "n2p", "n2n",
         "x2p", "x2n", "n3p", "n3n", "tap_p", "tap_n", "bit", "bitb",
@@ -1144,38 +1533,71 @@ def cell_box(path: str, name: str) -> tuple[float, float]:
     return bb.width(), bb.height()
 
 
+def leaf_geom(path: str, name: str):
+    """Cell box and substrate-ring box. The ring is the Activ frame."""
+    ly = pya.Layout()
+    ly.read(path)
+    top = ly.cell(name)
+    bb = top.bbox().to_dtype(ly.dbu)
+    activ = pya.Region(top.begin_shapes_rec(ly.layer(1, 0))).merged()
+    ring = None
+    best = -1.0
+    for poly in activ.each():
+        box = poly.bbox()
+        score = box.width() * box.height()
+        if score > best:
+            best = score
+            ring = box.to_dtype(ly.dbu)
+    if ring is None:
+        raise RuntimeError(f"no ring in {name}")
+    return bb, ring
+
+
+def place_on_ring(p: "Pack", path: str, name: str, pins_path: str,
+                  nodes: list[str], pin_names: list[str],
+                  ring_left: float, ring_bottom: float) -> tuple[float, float, float, float]:
+    """Place a leaf so its ring left and bottom land on the given edges."""
+    bb, ring = leaf_geom(path, name)
+    x = ring_left - (ring.left - bb.left)
+    y = ring_bottom - (ring.bottom - bb.bottom)
+    p.place_child(path, name, pins_path, x, y, nodes, pin_names)
+    placed = p.child_boxes[-1]
+    # Ring edges in the parent, after the bbox-left placement.
+    left = placed[1] + (ring.left - bb.left)
+    bottom = placed[2] + (ring.bottom - bb.bottom)
+    right = placed[1] + (ring.right - bb.left)
+    top = placed[2] + (ring.top - bb.bottom)
+    return left, bottom, right, top
+
+
 def build_top() -> None:
     p = Pack()
     p.begin("rx_ctsd")
     mim_pins = subckt_ports("rx_ctsd_mim")
     # Parent nets for the MIM bank are the pin names themselves.
     mim_map = {pin: pin for pin in mim_pins}
-    x0, y0 = 16.0, 16.0
-    right, top = p.place_child(
-        os.path.join(OUT, "rx_ctsd_mim.gds"), "rx_ctsd_mim",
+    # Abut substrate rings. MIM pitch stays inside rx_ctsd_mim.
+    mim_path = os.path.join(OUT, "rx_ctsd_mim.gds")
+    _mim_bb, mim_ring = leaf_geom(mim_path, "rx_ctsd_mim")
+    mim_l, mim_b, mim_r, mim_t = place_on_ring(
+        p, mim_path, "rx_ctsd_mim",
         os.path.join(OUT, "rx_ctsd_mim_pins.txt"),
-        x0, y0, mim_pins, mim_pins)
-    mim_box = (x0, y0, right, top)
-    # Left column: MIM, comparator, passives. Right column: three OTAs.
-    # Each child escapes above itself, so the columns can sit side by side.
-    cmp_w, cmp_h = cell_box(os.path.join(OUT, "rx_ctsd_cmp.gds"), "rx_ctsd_cmp")
-    pass_w, pass_h = cell_box(os.path.join(OUT, "rx_ctsd_pass.gds"), "rx_ctsd_pass")
+        mim_pins, mim_pins, mim_ring.left, mim_ring.bottom)
     cmp_pins = subckt_ports("rx_ctsd_cmp")
     cmp_map = {"inp": "x3p", "inn": "x3n", "out": "bit", "outb": "bitb",
                "clk": "clk", "vdd": "vdd", "vss": "vss"}
-    y_cmp = q(top + escape_gap(len(mim_pins)))
-    p.place_child(
-        os.path.join(OUT, "rx_ctsd_cmp.gds"), "rx_ctsd_cmp",
+    # Rings touch. Side pins leave the ring edges free to abut.
+    stack_gap = 0.00
+    _cl, _cb, _cr, cmp_t = place_on_ring(
+        p, os.path.join(OUT, "rx_ctsd_cmp.gds"), "rx_ctsd_cmp",
         os.path.join(OUT, "rx_ctsd_cmp_pins.txt"),
-        x0, y_cmp, [cmp_map[pin] for pin in cmp_pins], cmp_pins)
-    cmp_top = max(box[4] for box in p.child_boxes if box[0] == "rx_ctsd_cmp")
+        [cmp_map[pin] for pin in cmp_pins], cmp_pins, mim_l, mim_t + stack_gap)
     pass_pins = subckt_ports("rx_ctsd_pass")
     pass_map = {pin: pin for pin in pass_pins}
-    y_pass = q(cmp_top + escape_gap(len(cmp_pins)))
-    p.place_child(
-        os.path.join(OUT, "rx_ctsd_pass.gds"), "rx_ctsd_pass",
+    place_on_ring(
+        p, os.path.join(OUT, "rx_ctsd_pass.gds"), "rx_ctsd_pass",
         os.path.join(OUT, "rx_ctsd_pass_pins.txt"),
-        x0, y_pass, pass_pins, pass_pins)
+        pass_pins, pass_pins, mim_l, cmp_t + stack_gap)
     ota_pins = subckt_ports("rx_ctsd_ota")
     ota_maps = {
         "x1": {"inp": "n1p", "inn": "n1n", "outp": "x1p", "outn": "x1n",
@@ -1185,20 +1607,17 @@ def build_top() -> None:
         "x3": {"inp": "n3p", "inn": "n3n", "outp": "x3p", "outn": "x3n",
                "vdd": "vdd", "vss": "vss"},
     }
-    ota_w, ota_h = cell_box(os.path.join(OUT, "rx_ctsd_ota.gds"), "rx_ctsd_ota")
-    x_ota = q(right + 8.0)
-    y_ota = y0
+    ota_bottom = mim_b
     for tag in ("x1", "x2", "x3"):
         nodes = [ota_maps[tag][pin] for pin in ota_pins]
-        _r, t = p.place_child(
-            os.path.join(OUT, "rx_ctsd_ota.gds"), "rx_ctsd_ota",
+        _ol, _ob, _or, ota_top = place_on_ring(
+            p, os.path.join(OUT, "rx_ctsd_ota.gds"), "rx_ctsd_ota",
             os.path.join(OUT, "rx_ctsd_ota_pins.txt"),
-            x_ota, y_ota, nodes, ota_pins)
-        y_ota = q(t + escape_gap(len(ota_pins)))
+            nodes, ota_pins, mim_r + stack_gap, ota_bottom)
+        ota_bottom = ota_top + stack_gap
     ports = ["ainp", "ainn", "bit", "bitb", "clk", "vrefp", "vrefn", "vdd", "vss"]
-    del mim_box, cmp_w, pass_w, ota_w, ota_h
-    p.route_escape()
-    p.pins_and_ring(ports)
+    p.route_abut()
+    p.parent_pins(ports)
     blocks = []
     for leaf in ("rx_ctsd_ota", "rx_ctsd_cmp", "rx_ctsd_mim", "rx_ctsd_pass"):
         blocks.append(open(os.path.join(OUT, f"{leaf}.spice")).read())

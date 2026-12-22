@@ -1,4 +1,4 @@
-* rx_ctsd P3.12
+* rx_ctsd P3.12b
 .subckt rx_ctsd ainp ainn bit bitb clk vrefp vrefn vdd vss
 Xx1 n1p n1n x1p x1n vdd vss rx_ctsd_ota
 Xx2 n2p n2n x2p x2n vdd vss rx_ctsd_ota
@@ -7,33 +7,33 @@ Xxcmp x3p x3n bit bitb clk vdd vss rx_ctsd_cmp
 Xmim x1p n1n x1n n1p x2p n2n x2n n2p x3p n3n x3n n3p vss rx_ctsd_mim
 Xpass ainp ainn n1p n1n x1p x1n n2p n2n x2p x2n n3p n3n tap_p tap_n bit bitb vrefp vrefn vdd vss vmid rx_ctsd_pass
 .ends
-* rx_ctsd_ota P3.12
+* rx_ctsd_ota P3.12b
 .subckt rx_ctsd_ota inp inn outp outn vdd vss
-R0 vdd vcm vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-R1 vcm vss vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-M2 nbias nbias vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-R3 vdd nbias vss rhigh w=0.975u l=6u ps=0u b=0 m=1
-M4 tail nbias vss vss sg13_lv_nmos w=20u l=1.0u ng=8 m=1
-M5 xip inn tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-M6 xin inp tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-R7 vdd vncas vss rhigh w=0.78u l=6u ps=0u b=0 m=1
-M8 n1 n1 vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-M9 vncas vncas n1 vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-M10 outp vncas xip vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-M11 outn vncas xin vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-M12 outp vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
-M13 outn vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
-R14 outp vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-R15 outn vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-M16 ctail nbias vss vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-M17 nplus vsense ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-M18 nminus vcm ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-M19 nplus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
-M20 nminus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+M0 nbias nbias vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+M1 tail nbias vss vss sg13_lv_nmos w=20u l=1.0u ng=8 m=1
+M2 xip inn tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+M3 xin inp tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+M4 n1 n1 vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+M5 vncas vncas n1 vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+M6 outp vncas xip vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+M7 outn vncas xin vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+M8 ctail nbias vss vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+M9 nplus vsense ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+M10 nminus vcm ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+M11 outp vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+M12 outn vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+M13 nplus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+M14 nminus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+R15 vdd vcm vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+R16 vcm vss vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+R17 vdd nbias vss rhigh w=0.975u l=6u ps=0u b=0 m=1
+R18 vdd vncas vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+R19 outp vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+R20 outn vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
 R21 nminus vcmfb vss rppd w=2u l=7.692u ps=0u b=0 m=1
 C22 vcmfb vss vss rfcmim w=11.55u l=11.55u wfeed=5u m=1
 .ends
-* rx_ctsd_cmp P3.12
+* rx_ctsd_cmp P3.12b
 .subckt rx_ctsd_cmp inp inn out outb clk vdd vss
 M0 pbias pbias vdd vdd sg13_lv_pmos w=2u l=1.0u ng=1 m=1
 R1 pbias vss vss rhigh w=0.5u l=15.385u ps=0u b=0 m=1
@@ -92,7 +92,7 @@ MN1 X net1 VSS VSS sg13_lv_nmos w=11.84u l=130.00n ng=16 ad=2.25e-12 as=2.472e-1
 MP1 X net1 VDD VDD sg13_lv_pmos w=17.92u l=130.00n ng=16 ad=3.405e-12 as=3.741e-12 pd=2.4e-05 ps=2.684e-05 m=1
 MP0 net1 A VDD VDD sg13_lv_pmos w=6.72u l=130.00n ng=6 ad=1.277e-12 as=1.613e-12 pd=9e-06 ps=1.184e-05 m=1
 .ends
-* rx_ctsd_mim P3.12
+* rx_ctsd_mim P3.12b
 .subckt rx_ctsd_mim x1p n1n x1n n1p x2p n2n x2n n2p x3p n3n x3n n3p vss
 C0 x1p n1n vss rfcmim w=98.22u l=98.22u wfeed=5u m=1
 C1 x1n n1p vss rfcmim w=98.22u l=98.22u wfeed=5u m=1
@@ -101,22 +101,22 @@ C3 x2n n2p vss rfcmim w=98.22u l=98.22u wfeed=5u m=1
 C4 x3p n3n vss rfcmim w=98.22u l=98.22u wfeed=5u m=1
 C5 x3n n3p vss rfcmim w=98.22u l=98.22u wfeed=5u m=1
 .ends
-* rx_ctsd_pass P3.12
+* rx_ctsd_pass P3.12b
 .subckt rx_ctsd_pass ainp ainn n1p n1n x1p x1n n2p n2n x2p x2n n3p n3n tap_p tap_n bit bitb vrefp vrefn vdd vss vmid
-R0 ainp n1p vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
-R1 ainn n1n vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
-R2 x1p n2p vss rhigh w=0.609u l=6u ps=0u b=0 m=1
-R3 x1n n2n vss rhigh w=0.609u l=6u ps=0u b=0 m=1
-R4 x2p n3p vss rppd w=2u l=36.923u ps=0u b=0 m=1
-R5 x2n n3n vss rppd w=2u l=36.923u ps=0u b=0 m=1
-R6 tap_p n1p vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
-R7 tap_n n1n vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
-R8 vrefp vmid vss rhigh w=0.78u l=6u ps=0u b=0 m=1
-R9 vrefn vmid vss rhigh w=0.78u l=6u ps=0u b=0 m=1
-M10 tap_p bit vrefn vss sg13_lv_nmos w=12u l=0.13u ng=4 m=1
-M11 tap_n bitb vrefp vdd sg13_lv_pmos w=12u l=0.13u ng=4 m=1
-M12 tap_n bitb vrefn vss sg13_lv_nmos w=12u l=0.13u ng=4 m=1
-M13 tap_p bit vrefp vdd sg13_lv_pmos w=12u l=0.13u ng=4 m=1
+M0 tap_p bit vrefn vss sg13_lv_nmos w=12u l=0.13u ng=4 m=1
+M1 tap_n bitb vrefp vdd sg13_lv_pmos w=12u l=0.13u ng=4 m=1
+M2 tap_n bitb vrefn vss sg13_lv_nmos w=12u l=0.13u ng=4 m=1
+M3 tap_p bit vrefp vdd sg13_lv_pmos w=12u l=0.13u ng=4 m=1
+R4 ainp n1p vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+R5 ainn n1n vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+R6 x1p n2p vss rhigh w=0.609u l=6u ps=0u b=0 m=1
+R7 x1n n2n vss rhigh w=0.609u l=6u ps=0u b=0 m=1
+R8 x2p n3p vss rppd w=2u l=36.923u ps=0u b=0 m=1
+R9 x2n n3n vss rppd w=2u l=36.923u ps=0u b=0 m=1
+R10 tap_p n1p vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+R11 tap_n n1n vss rhigh w=0.5u l=18.462u ps=0u b=0 m=1
+R12 vrefp vmid vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+R13 vrefn vmid vss rhigh w=0.78u l=6u ps=0u b=0 m=1
 R14 tap_p n2p vss rhigh w=0.5u l=32.819u ps=0u b=0 m=1
 R15 tap_n n2n vss rhigh w=0.5u l=32.819u ps=0u b=0 m=1
 R16 tap_p n3p vss rhigh w=0.65u l=6u ps=0u b=0 m=1

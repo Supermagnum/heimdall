@@ -95,7 +95,8 @@ clock-to-tap is 1.316 ns and 200 kHz SNDR is 63.5 dB [PEX-RC]. Detail:
 `analog/rx/sch/out/summary_p310.txt`.
 **P3.11 WIP (2026-12-22):** k_eld is 0 and R_ELD is removed. rx_ctsd DRC and unique LVS pass. The box stays 0.3783 mm2 [GDS/TOOL]. Phase 2 as laid is 2.8680 mm2. The realistic minimum is 2.7557 mm2 [HAND from GDS]. TX scaled by the matching RX layout-to-hand ratios is 2.0087 mm2, range 0.898 to 3.084 mm2 [HAND]. With that TX estimate, no die case meets the 5 percent floor. Detail: `analog/rx/sch/out/summary_p311.txt`.
 **P3.12 WIP (2026-12-22):** packed rx_ctsd is 0.5105 mm2, 6.86 times drawn content, against the 0.22 mm2 target. DRC and unique LVS pass. Post-layout SNDR is 64.3 dB against 65.9 dB [GDS/TOOL/PEX-RC]. lo_vhf_top empty area sits in the johnson parent and outside the top instances. Detail: `analog/rx/sch/out/summary_p312.txt`.
-**Next:** the packing pilot missed the area and SNDR gates. The chip-fit decision stays open. RX assembly stays blocked by the fit-to-box misses, VHF S11, and the open VHF IIP3 gate.
+**P3.12b WIP (2026-12-22):** rebuilt rx_ctsd is 0.3345 mm2 against the 0.22 mm2 target. The OTA leaf is 23.83 times drawn content. DRC and unique LVS pass. Supply source and drain resistance is 36.71 ohm on vdd and 49.19 ohm on vss. Post-layout SNDR is 71.7 dB against 65.9 dB [GDS/TOOL/PEX-RC]. Detail: `analog/rx/sch/out/summary_p312b.txt`.
+**Next:** the leaf rebuild missed the 3 times content gate and the 0.22 mm2 gate. The chip-fit decision stays open. RX assembly stays blocked by the fit-to-box misses, VHF S11, and the open VHF IIP3 gate.
 D1–D31 in `decisions.md`.
 
 ---

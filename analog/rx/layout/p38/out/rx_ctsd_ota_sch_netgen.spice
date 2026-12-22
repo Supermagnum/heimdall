@@ -1,26 +1,26 @@
-* rx_ctsd_ota P3.12
+* rx_ctsd_ota P3.12b
 .subckt rx_ctsd_ota inp inn outp outn vdd vss
-X0 vdd vcm vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-X1 vcm vss vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-X2 nbias nbias vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-X3 vdd nbias vss rhigh w=0.975u l=6u ps=0u b=0 m=1
-X4 tail nbias vss vss sg13_lv_nmos w=20u l=1.0u ng=8 m=1
-X5 xip inn tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-X6 xin inp tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-X7 vdd vncas vss rhigh w=0.78u l=6u ps=0u b=0 m=1
-X8 n1 n1 vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-X9 vncas vncas n1 vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
-X10 outp vncas xip vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-X11 outn vncas xin vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
-X12 outp vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
-X13 outn vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
-X14 outp vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-X15 outn vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
-X16 ctail nbias vss vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-X17 nplus vsense ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-X18 nminus vcm ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
-X19 nplus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
-X20 nminus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+X0 nbias nbias vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+X1 tail nbias vss vss sg13_lv_nmos w=20u l=1.0u ng=8 m=1
+X2 xip inn tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X3 xin inp tail vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X4 n1 n1 vss vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+X5 vncas vncas n1 vss sg13_lv_nmos w=4u l=1.0u ng=1 m=1
+X6 outp vncas xip vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X7 outn vncas xin vss sg13_lv_nmos w=60u l=1.0u ng=16 m=1
+X8 ctail nbias vss vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+X9 nplus vsense ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+X10 nminus vcm ctail vss sg13_lv_nmos w=8u l=1.0u ng=2 m=1
+X11 outp vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+X12 outn vcmfb vdd vdd sg13_lv_pmos w=40u l=1.0u ng=4 m=1
+X13 nplus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+X14 nminus nplus vdd vdd sg13_lv_pmos w=8u l=1.0u ng=2 m=1
+X15 vdd vcm vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X16 vcm vss vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X17 vdd nbias vss rhigh w=0.975u l=6u ps=0u b=0 m=1
+X18 vdd vncas vss rhigh w=0.78u l=6u ps=0u b=0 m=1
+X19 outp vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
+X20 outn vsense vss rhigh w=0.5u l=7.692u ps=0u b=0 m=1
 X21 nminus vcmfb vss rppd w=2u l=7.692u ps=0u b=0 m=1
 X22 vcmfb vss vss cap_rfcmim w=11.55u l=11.55u wfeed=5u m=1
 .ends

@@ -1,0 +1,152 @@
+# P3.12b leaf overhead fix and rx_ctsd rebuild (WIP)
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10. decisions.md was not edited. The 2026-12-22 headings, including "Leaf overhead is the area problem (P3.12)", are not in decisions.md.
+
+P3.12 WIP is 272db8e. This run is not a closed gate. The rebuilt rx_ctsd box is 0.3345 mm2 against the 0.22 mm2 target. The OTA, comparator and passives leaves stay above 3 times drawn content.
+
+## Part A — leaf overhead on rx_ctsd_ota
+
+Drawn content is Activ 1/0 + SalBlock 28/0 + MIM 36/0 [GDS]. The old leaf is the P3.12 archive. The rebuilt leaf is this run.
+
+### Old rx_ctsd_ota margins [GDS]
+
+Box 217.83 x 208.46 um, 0.0454 mm2. Content 1778.4 um2. Ring piece area 843.7 um2.
+
+| Margin | Measured | PDK minimum it should sit at |
+|---|---:|---|
+| Ring width | 1.00 um | Cnt.c Activ enclosure of Cont 0.07 um. A 0.40 um ring covers a 0.16 um contact [DS] |
+| Ring hole to device Activ, left | 7.00 um | Act.b 0.21 um. NW.f1 0.62 um [DS] |
+| Ring hole to device Activ, bottom | 8.42 um | Act.b 0.21 um. NW.f1 0.62 um [DS] |
+| Pin band | pins 2.00 um above the ring top | no PDK pin-band rule. Pin metal is the limit |
+| Device Activ nearest gap | 0.93 um | Act.b 0.21 um [DS] |
+| Generator ring gap | 3.00 um | Act.b 0.21 um. NW.f1 0.62 um [DS] |
+| Generator ring width | 1.00 um | Cnt.c 0.07 um [DS] |
+
+### Generator settings changed
+
+| Setting | P3.12 | P3.12b |
+|---|---|---|
+| Ring width | 1.00 um | 0.40 um |
+| Ring gap | 3.00 um | 1.80 um |
+| Pin place | north band, 2.00 um outside the ring | side edge, 0.50 um outside the ring |
+| Device gap return | row gap inside the leaf | DEV_GAP 0.0, still plus GATE_LEAD 3.40 um |
+| Substrate taps | per device | one ring, one tap per NMOS row, one ntap per PMOS |
+| Shared diffusion | not drawn | not drawn |
+| MIM pitch | 110.00 um | 110.00 um |
+| Parent leaf gap | open | 0.00 um, rings touch |
+
+Shared diffusion was probed on two stock nmos cells. A bbox gap of 0 fails Cnt.b and M1.b. A gap of 0.21 um passes only without the west gate hook. The builder still places that hook, so shared diffusion is not used [TOOL].
+
+RING_GAP stays 1.80 um because the source stub sits 1.20 um below Activ. That gap is above Act.b 0.21 um and NW.f1 0.62 um. GATE_LEAD 3.40 um stays because the gate-hook Metal1 ends about 2.80 um west of Activ. RES_GAP stays 3.20 um. TRACK_PITCH stays 1.20 um. M2.a is 0.20 um and M2.b is 0.21 um [DS].
+
+### Rebuilt leaf margins [GDS]
+
+| Cell | Ring width um | Device Activ to hole L / B / R / T um | Pin outside ring um | Activ nearest gap um |
+|---|---:|---|---:|---:|
+| rx_ctsd_ota | 0.40 | 2.43 / 3.60 / 36.10 / 29.23 | 0.50 | 1.01 |
+| rx_ctsd_cmp | 0.40 | 2.43 / 3.29 / 32.50 / 42.57 | 0.50 | 0.21 |
+| rx_ctsd_pass | 0.40 | 2.43 / 3.29 / 71.04 / 90.74 | 0.50 | 1.01 |
+| rx_ctsd_mim | 0.40 | 2.23 / 2.23 / 29.73 / 24.43 | 0.50 | |
+
+The OTA right and top gaps are the side-column band and the supply-strap band. The OTA Metal2 side columns run from x 153.79 um to 174.19 um at 1.20 um pitch. Device Activ ends at 151.79 um. The ring hole ends at 187.89 um.
+
+The rebuilt OTA Activ nearest gap is 1.01 um. The old leaf minimum was 0.93 um. The comparator reaches Act.b 0.21 um.
+
+### Leaf area [GDS]
+
+| Cell | Box um | Area mm2 | Content mm2 | Box / content | 3 x content mm2 |
+|---|---|---:|---:|---:|---:|
+| rx_ctsd_ota | 183.97 x 153.94 | 0.0283 | 0.001189 | 23.83 | 0.003566 |
+| rx_ctsd_cmp | 110.61 x 87.06 | 0.0096 | 0.000281 | 34.23 | 0.000844 |
+| rx_ctsd_mim | 363.03 x 247.07 | 0.0897 | 0.063466 | 1.41 | 0.190397 |
+| rx_ctsd_pass | 107.59 x 118.33 | 0.0127 | 0.000553 | 23.02 | 0.001659 |
+
+P3.12 OTA was 0.0454 mm2 at 0.001778 mm2 content. The rebuilt OTA is smaller. The thinner ring also cuts content, from 1778.4 um2 to 1188.6 um2. The MIM leaf is the only leaf at or under 3 times content.
+
+### Leaf prove
+
+| Cell | DRC non-density | KLayout LVS | netgen unique |
+|---|---|---|---|
+| rx_ctsd_ota | PASS | PASS | PASS |
+| rx_ctsd_cmp | PASS | PASS | PASS |
+| rx_ctsd_mim | PASS | PASS | PASS |
+| rx_ctsd_pass | PASS | PASS | PASS |
+
+Density rules are waived. The DRC logs list only the density set. netgen prints Circuits match uniquely [TOOL]. Detail: `analog/rx/layout/p38/out/summary_drc_lvs_rx_ctsd_ota.txt` and the matching comparator, MIM and passives summaries.
+
+## Part B — rx_ctsd from the fixed leaves
+
+The six leaf rings touch. MIM left ring and the comparator and passives left rings sit at x -0.23 um. The MIM ring top and the comparator ring bottom sit at y 246.65 um. The comparator ring top and the passives ring bottom sit at y 333.51 um. The MIM ring right and the OTA ring left sit at x 361.95 um. The three OTA rings touch at y 153.52 um and 307.27 um [GDS]. Each leaf still draws its own ring. The parent does not draw one shared ring.
+
+MIM pitch stays 110.00 um.
+
+Parent signal route is Metal3 escape, Metal4 street, Metal5 rail. Via3 is drawn only at a street and escape crossing. Via4 is drawn only at a street and rail crossing. Parent pins keep 1.20 um from every street.
+
+Supply is TopMetal2. Each leaf already carries a TopMetal2 strap and a Metal2-to-TopMetal2 via stack. The parent draws a vss collector on the left and a vdd collector on the right, overlapping those straps. Merged TopMetal2 is 2 polygons. TopMetal1 area is 57745 um2 from the leaf stacks. A parent TopMetal1 grid was not drawn [GDS].
+
+### Parent area [GDS]
+
+Box 636.30 x 525.75 um, 0.3345 mm2. Content 67865.7 um2, 0.0679 mm2. Ratio 4.93. Target 0.22 mm2. P3.12 box was 0.5105 mm2.
+
+The six child boxes sum to 0.1970 mm2. Area outside the child boxes is 0.1375 mm2. The child boxes alone sit under 0.22 mm2. The parent route and the supply collectors take the box over the target.
+
+### Parent prove
+
+| Cell | DRC non-density | KLayout LVS | netgen unique |
+|---|---|---|---|
+| rx_ctsd | PASS | PASS | PASS |
+
+KLayout lvsdb is circuit Match, net mismatch 0. netgen prints Circuits match uniquely. Extracted top ports are ainp ainn bit bitb clk vrefp vrefn vdd vss [TOOL]. Detail: `analog/rx/layout/p38/out/summary_drc_lvs_rx_ctsd.txt`.
+
+### PEX, IR, delay, SNDR
+
+The Magic flatten of the parent exited -11. The hierarchical RC extract exited -11 and truncated the spice. The hierarchical capacitance extract exited 0 and dropped vdd. Those netlists were not simulated. The usable extract is a KLayout flatten of the 636.30 x 525.75 um parent, then Magic RC, minres 50. Magic exit 0. The spice keeps vdd and tap_p. It has 430 MOS, 25669 resistors and 1415 capacitors [PEX-RC]. Magic reported missing substrate connections on vss, including the MIM sites. Nets extracted: 101 of 146.
+
+IR is the two-point resistance on that resistor mesh from the supply port to each MOS terminal on that supply [PEX-RC].
+
+| Scope | vdd source/drain max ohm | vss source/drain max ohm | vss bulk max ohm |
+|---|---:|---:|---:|
+| P3.12 packed | 512.31 | 492.65 | 2913.61 |
+| P3.12b rebuilt | 36.71 at vdd.t18 | 49.19 at vss.t32 | 1847.93 at vss.t186 |
+
+The vdd well node is 3.28 ohm from the vdd port. The source and drain maxima are above a few ohm.
+
+| Src | clk to bit ns | clk to tap ns | SNDR dB | duty | toggles | Id mA | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+| P3.9j reference | | 1.151 | 65.9 | 0.500 | | 1.413 | PEX-RC |
+| P3.12 packed | 1.639 | 2.323 | 64.3 | 0.499 | 1907 | 0.791 | PEX-RC |
+| P3.12b rebuilt | 0.444 | 0.562 | 71.7 | 0.500 | 3311 | 1.556 | PEX-RC |
+
+N=8192, tt/27, VDD 1.20, Vdiff 0.40 V, band 200 kHz, tone 8789.1 Hz. Tap node tap_p. Delay used 11 toggling edges. Shortest clock-to-tap is 0.555 ns. A second read of the same raw gives 71.69 dB. SNDR is 5.8 dB above the reference. Current is 0.143 mA above the reference. The cause of the SNDR rise was not isolated. Detail: `analog/rx/sch/out/summary_p312b_ctsd.txt`.
+
+## Failures
+
+- rx_ctsd_ota is 23.83 times drawn content. The target is about 3.
+- rx_ctsd_cmp is 34.23 times drawn content.
+- rx_ctsd_pass is 23.02 times drawn content.
+- Rebuilt rx_ctsd is 0.3345 mm2 against the 0.22 mm2 target.
+- Supply source and drain resistance is 36.71 ohm on vdd and 49.19 ohm on vss. The target is a few ohm.
+- Shared diffusion was not drawn.
+- Each leaf still draws its own ring. The parent rings touch. They are not one shared ring.
+- The parent supply is a TopMetal2 overlap of the leaf straps. A TopMetal1 parent grid was not drawn.
+- Magic reported missing vss substrate connections on the flat RC extract.
+
+## Decisions needed
+
+The chip-fit decision still waits. This rebuild did not bring the OTA, comparator and passives leaves to 3 times content, and the parent missed 0.22 mm2. Single-band split stays the fallback. The owner records the leaf-overhead decision. decisions.md was not edited.
+
+The post-layout SNDR is 71.7 dB, above the 65.9 dB reference. That number is recorded. It is not a closed explanation.
+
+## Found, not done
+
+- The side-column band, the 1.20 um track pitch, GATE_LEAD 3.40 um, RING_GAP 1.80 um and RES_GAP 3.20 um were not taken down to the PDK minima.
+- The hierarchical Magic extracts were not repaired.
+- The missing vss substrate connections were not repaired.
+- The SNDR rise from 64.3 dB to 71.7 dB was not isolated.
+- lo_vhf_top was not re-placed.
+- Phase 2 layouts were not rebuilt.
+- The P3.11 realistic minimum was not recomputed.
+
+## Next run
+
+Cut the remaining leaf overhead that is still above the PDK minima: the Metal2 side columns, the row channel, GATE_LEAD, and the source-stub ring gap. Keep the MIM pitch. Rebuild the parent only after the OTA leaf is near 3 times content. Then rerun DRC, unique LVS, PEX, IR, delay and SNDR. Do not apply this packing to the other blocks until one block meets the area gate.

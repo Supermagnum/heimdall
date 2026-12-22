@@ -1,0 +1,20 @@
+# P3.12b rebuilt CT Sigma-Delta post-layout delay and SNDR
+
+k_eld 0. R_ELD removed. N=8192. tt/27. VDD 1.20. Vdiff 0.40 V. Band 200 kHz.
+Extract: KLayout flatten, then Magic RC, minres 50. Tap node tap_p.
+The hierarchical RC extract exited -11. The hierarchical capacitance extract dropped vdd. Those netlists were not simulated.
+
+tone 8789.1 Hz
+
+| Src | clk to bit ns | clk to tap ns | Tag |
+|---|---:|---:|---|
+| PEX-RC tt/27 | 0.444 | 0.562 | PEX-RC |
+
+toggling edges 11, shortest clk-to-tap 0.555 ns
+
+| Src | SNDR dB | duty | toggles | Id mA | nfft | k_bw | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+| PEX-RC tt/27 | 71.7 | 0.500 | 3311 | 1.556 | 4096 | 23 | PEX-RC |
+
+P3.9j reference post-layout SNDR 65.9 dB, clock-to-tap 1.151 ns, current 1.413 mA [PEX-RC].
+This extract minus the reference SNDR 5.8 dB [PEX-RC].

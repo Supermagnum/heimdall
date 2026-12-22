@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""P3.12 — post-layout delay and 200 kHz SNDR of the packed rx_ctsd [PEX-RC].
+"""P3.12b — post-layout delay and 200 kHz SNDR of the rebuilt rx_ctsd [PEX-RC].
 
-Magic flatten of the packed parent succeeded. The extract has no clkb pin.
-The DAC tap is rx_ctsd_pass_0.tap_p. N=8192, tt/27, VDD 1.20.
+KLayout flatten of the rebuilt parent, then Magic RC, minres 50.
+The extract keeps vdd. The DAC tap is tap_p. N=8192, tt/27, VDD 1.20.
 Reference is the P3.9j post-layout result, 65.9 dB, clock-to-tap 1.151 ns.
 
 Run inside the container from analog/rx/sch:
@@ -25,16 +25,16 @@ import run_p38n_tia_pex as TP  # noqa: E402
 import run_p39d_ctsd_pex as P  # noqa: E402
 
 PEX = os.path.abspath(os.path.join(
-    HERE, "..", "layout", "p38", "out", "pex_p310", "rx_ctsd",
+    HERE, "..", "layout", "p38", "out", "pex_p312b", "rx_ctsd_flat_rc",
     "rx_ctsd.pex.spice"))
-INC = os.path.join(HERE, "netlists", "rx_ctsd_pex_p312.inc")
-OUT = os.path.join(HERE, "out", "summary_p312_ctsd.txt")
+INC = os.path.join(HERE, "netlists", "rx_ctsd_pex_p312b.inc")
+OUT = os.path.join(HERE, "out", "summary_p312b_ctsd.txt")
 N = 8192
 VDIFF = 0.40
 VDD = 1.20
 PORTS = ["ainp", "ainn", "bit", "bitb", "clk",
          "vrefp", "vrefn", "vdd", "vss"]
-PEX_TAP_P = "rx_ctsd_pass_0.tap_p"
+PEX_TAP_P = "tap_p"
 
 
 def say(s: str = "") -> None:
@@ -120,7 +120,7 @@ def convert() -> None:
     port_s = " ".join("0" if p == "vss" else p for p in PORTS)
     port_s += " " + TP.sanitize(PEX_TAP_P)
     inc = (
-        "// rx_ctsd PEX-RC [P3.12 packed]\n"
+        "// rx_ctsd PEX-RC [P3.12b rebuilt]\n"
         f"subckt rx_ctsd_pex ({port_s})\n"
         + "\n".join("  " + ln for ln in body)
         + "\nends\n"
@@ -290,11 +290,11 @@ def run_sndr(f_tone: float) -> dict:
 
 def main() -> int:
     open(OUT, "w").write(
-        "# P3.12 packed CT Sigma-Delta post-layout delay and SNDR\n\n"
+        "# P3.12b rebuilt CT Sigma-Delta post-layout delay and SNDR\n\n"
         "k_eld 0. R_ELD removed. N=8192. tt/27. VDD 1.20. Vdiff 0.40 V. "
         "Band 200 kHz.\n"
-        "Extract: Magic flatten of packed rx_ctsd, minres 50. "
-        "Tap node rx_ctsd_pass_0.tap_p.\n\n"
+        "Extract: KLayout flatten, then Magic RC, minres 50. "
+        "Tap node tap_p.\n\n"
     )
     if not os.path.isfile(PEX):
         say(f"missing {PEX}")
