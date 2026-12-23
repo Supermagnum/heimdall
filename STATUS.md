@@ -29,9 +29,9 @@ Legend: ✓ = done, ☐ = open.
 
 ## Phase 4 — transmit chain (not started)
 
-- ☐ TX topology memo written (`spec/tx-topology.md`). Topology not accepted. Requirements include output −5 dBm / 0.316 mW to the GRF5604, TX on VR_ANA2, and the 0.66 mm2 area cap
-- ☐ DAC from the back-end Σ-Δ bitstream (1-bit at the reference clock), I and Q
-- ☐ Reconstruction filter (capacitor area budgeted from the start)
+- ☐ TX topology study written (`spec/tx-topology.md`). FIR DAC and first-order filter chosen in the model. Schematic not started. Output −5 dBm / 0.316 mW, TX on VR_ANA2, laid TX cap 0.66 mm2
+- ☐ DAC from the back-end Σ-Δ bitstream (1-bit at the reference clock), I and Q. Model tap set 16+16 at 32 MHz and 18+18 at 36 MHz
+- ☐ Reconstruction filter. Model choice is a first-order 1.0 MHz filter, 159.2 pF I+Q
 - ☐ TX gain control: ≥ 30 dB analogue, ≤ 2 dB steps, after the reconstruction filter
 - ☐ IQ modulator / up-converter, VHF and UHF, driven from the existing LO dividers
 - ☐ PA driver at −5 dBm into the board PA

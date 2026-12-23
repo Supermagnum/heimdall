@@ -1,6 +1,6 @@
 # UHF-only chip
 
-P4.0. The dual-band die misses the 5 percent floor. This chip is the first of two single-band chips. The package pinout stays the SX1255 pinout in `spec/rf-frontend.md` section 2. No chip GDS is streamed in this run. The TX topology memo is `spec/tx-topology.md`. The TX area cap used there is 0.66 mm2. No TX schematic is started.
+P4.1. The dual-band die misses the 5 percent floor. This chip is the first of two single-band chips. The package pinout stays the SX1255 pinout in `spec/rf-frontend.md` section 2. No chip GDS is streamed in this run. The TX architecture study is `spec/tx-topology.md`. The TX area cap used there is 0.66 mm2. No TX schematic is started.
 
 `decisions.md` does not yet contain the 2026-12-23 heading for this split. This spec records the layout tally. It does not edit `decisions.md`.
 

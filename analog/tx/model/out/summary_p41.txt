@@ -1,0 +1,100 @@
+# P4.1 TX FIR-DAC architecture study
+
+Behavioral model. No transistor schematic. PDK a49358cc.
+Sigma-delta is the tx_chain integer loop, feedback +/-32767, tone -6 dBFS.
+LO phase noise -143.7 dBc/Hz at 2 MHz, 480 MHz [MODEL from spec/pll-topology.md].
+Baseband target -150 dBc/Hz. Total target -142 dBc/Hz.
+FIR null is placed at 2 MHz: lengths 16+16 at 32 MHz, 18+18 at 36 MHz.
+
+| fs MHz | FIR | Taps | Unit cells / ch | Raw 2 MHz dBc/Hz | Chain 2 MHz dBc/Hz | Chain 600 kHz dBc/Hz | Droop 100 kHz dB | Droop 250 kHz dB |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 32 | 16+16 | 31 | 256 | -86.22 | -173.22 | -110.75 | -0.114 | -0.711 |
+| 36 | 18+18 | 35 | 324 | -87.67 | -175.85 | -113.96 | -0.114 | -0.711 |
+
+The 32 MHz tap set 16+16 at 36 MHz leaves -131.66 dBc/Hz at 2 MHz [MODEL]. The tap set follows the reference clock.
+
+Pin level at -5 dBm is 0.1257 V rms [HAND].
+Filter tone level is 0.28 V rms at -6 dBFS [HAND]. Path gain from that tone to the pin is -6.95 dB at TX_ATT 0.
+Two 2000 ohm resistors give 8.14 nV/rtHz at the filter and 3.66 nV/rtHz at the pin, -150.73 dBc/Hz [HAND].
+SDM residual used in the gain table is the worse clock, -173.22 dBc/Hz [MODEL].
+
+| TX_ATT dB | Signal dBm | SDM dBc/Hz | Thermal dBc/Hz | Baseband dBc/Hz | LO dBc/Hz | Total dBc/Hz | Baseband vs -150 | Total vs -142 |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 0 | -5.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 2 | -7.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 4 | -9.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 6 | -11.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 8 | -13.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 10 | -15.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 12 | -17.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 14 | -19.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 16 | -21.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 18 | -23.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 20 | -25.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 22 | -27.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 24 | -29.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 26 | -31.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 28 | -33.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+| 30 | -35.0 | -173.22 | -150.73 | -150.71 | -143.70 | -142.91 | meet | meet |
+
+In that table the attenuator follows the filter, so SDM noise and filter thermal noise fall with the signal. The dBc values do not change with TX_ATT [MODEL/HAND].
+
+Fixed driver floor. Noise figure 10 dB, floor -164 dBm/Hz [HAND]. The floor does not fall with TX_ATT.
+
+| TX_ATT dB | Signal dBm | Driver dBc/Hz | Baseband with driver dBc/Hz | Total dBc/Hz | Total vs -142 |
+|---:|---:|---:|---:|---:|---|
+| 0 | -5.0 | -159.00 | -150.11 | -142.81 | meet |
+| 2 | -7.0 | -157.00 | -149.79 | -142.74 | meet |
+| 4 | -9.0 | -155.00 | -149.33 | -142.65 | meet |
+| 6 | -11.0 | -153.00 | -148.69 | -142.50 | meet |
+| 8 | -13.0 | -151.00 | -147.84 | -142.28 | meet |
+| 10 | -15.0 | -149.00 | -146.76 | -141.96 | miss |
+| 12 | -17.0 | -147.00 | -145.46 | -141.48 | miss |
+| 14 | -19.0 | -145.00 | -143.97 | -140.82 | miss |
+| 16 | -21.0 | -143.00 | -142.32 | -139.94 | miss |
+| 18 | -23.0 | -141.00 | -140.56 | -138.84 | miss |
+| 20 | -25.0 | -139.00 | -138.72 | -137.52 | miss |
+| 22 | -27.0 | -137.00 | -136.82 | -136.01 | miss |
+| 24 | -29.0 | -135.00 | -134.88 | -134.35 | miss |
+| 26 | -31.0 | -133.00 | -132.93 | -132.58 | miss |
+| 28 | -33.0 | -131.00 | -130.95 | -130.73 | miss |
+| 30 | -35.0 | -129.00 | -128.97 | -128.83 | miss |
+
+## Area, current, leakage, image
+
+First-order filter, R 2000 ohm, fc 1000 kHz, C 79.6 pF per channel, 159.2 pF I+Q [HAND from DS].
+MIM plate 0.1061 mm2. Laid at MIM-leaf ratio 1.41: 0.1496 mm2. Laid at TIA ratio 5.12: 0.5432 mm2 [HAND from GDS].
+FIR unit cell content uses 8 um2 per cell and 20 um2 per delay flop [HAND]. 36 MHz cells I+Q and flops: content 0.0066 mm2, laid at rx_ctsd ratio 4.93: 0.0325 mm2.
+Other allowance, modulator reference box + driver + gain: 0.1793 mm2 [HAND from GDS].
+TX sum with filter at 1.41: 0.3614 mm2. TX sum with filter at 5.12: 0.7550 mm2. Cap 0.66 mm2.
+FIR full-scale current 0.198 mA per channel if the 2000 ohm load sets the 0.28 V rms tone at -6 dBFS [HAND].
+I and Q FIR current 0.396 mA [HAND]. Filter, modulator and driver current are not simulated.
+Recorded UHF LO current 10.41 mA typical [SCH]. Whole-chip TX limit 60 mA.
+
+| Case | Phase deg | Gain dB | Image rejection dB | Tag |
+|---|---:|---:|---:|---|
+| Recorded divider, uncalibrated | 1.215 | 0 | 39.5 | MODEL, matches spec/rf-frontend.md 39.5 dB |
+| Raw MC limit | 1.5 | 0 | 37.7 | HAND from the 1.5 degree limit |
+| After host calibration, residual assumption | 0.2 | 0.05 | 49.5 | HAND |
+
+LO leakage -30 dBc is a DC offset of 3.16 percent of full scale [HAND].
+No transistor LO-leakage simulation was run. Host DC calibration removes the static offset. The residual is a later schematic check.
+
+## Decisions needed
+
+1. FIR tap set 16+16 at 32 MHz and 18+18 at 36 MHz.
+2. First-order analog filter, 1.0 MHz, 2000 ohm, 79.6 pF per channel, packed as a MIM leaf.
+3. Filter tone 0.28 V rms at -6 dBFS.
+4. Whether the -142 dBc/Hz total applies at every gain step when the driver noise floor does not fall. With a 10 dB driver noise figure the total misses from TX_ATT 10 dB.
+5. The schematic must hold the pin thermal noise at or below 3.66 nV/rtHz. Baseband margin is 0.71 dB.
+
+## Found, not done
+
+- decisions.md still has no 2026-12-22 or 2026-12-23 heading.
+- No transistor schematic, and no simulated filter, modulator or driver current.
+- 600 kHz noise after this chain is about -111 dBc/Hz. That is the VHF offset, not the UHF check.
+- Magic substrate warnings and RX fit-to-box misses stay open.
+
+## Next
+
+Owner records the five decisions. The next run is the TX schematic of the FIR DAC and the first-order filter.
