@@ -1,0 +1,9 @@
+** sch_path: /foss/designs/analog/tx/sch/tx_fir_filt.sch
+**.subckt tx_fir_filt out vdd vss
+*.iopin out
+*.iopin vdd
+*.iopin vss
+Xr1 vdd out vss rhigh w=2u l=2.76u m=1 b=0 mm_ok=0
+Xc1 out vss vss cap_rfcmim w=230u l=230.4u wfeed=2u m=1 mm_ok=0
+**.ends
+.end

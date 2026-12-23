@@ -1,0 +1,109 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {}
+V {}
+S {}
+E {}
+C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P4.2"}
+C {devices/lab_pin.sym} 220 40 0 0 {name=ttitle lab=tx_fir_dac}
+C {devices/iopin.sym} -240 0 0 0 {name=io1 lab=dac_i}
+N -240 0 -240 0 {lab=dac_i}
+C {devices/lab_pin.sym} -240 0 0 0 {name=p2 sig_type=std_logic lab=dac_i}
+C {devices/iopin.sym} -240 -40 0 0 {name=io3 lab=dac_q}
+N -240 -40 -240 -40 {lab=dac_q}
+C {devices/lab_pin.sym} -240 -40 0 0 {name=p4 sig_type=std_logic lab=dac_q}
+C {devices/iopin.sym} -240 -80 0 0 {name=io5 lab=clk}
+N -240 -80 -240 -80 {lab=clk}
+C {devices/lab_pin.sym} -240 -80 0 0 {name=p6 sig_type=std_logic lab=clk}
+C {devices/iopin.sym} -240 -120 0 0 {name=io7 lab=ref_36}
+N -240 -120 -240 -120 {lab=ref_36}
+C {devices/lab_pin.sym} -240 -120 0 0 {name=p8 sig_type=std_logic lab=ref_36}
+C {devices/iopin.sym} -240 -160 0 0 {name=io9 lab=reset_b}
+N -240 -160 -240 -160 {lab=reset_b}
+C {devices/lab_pin.sym} -240 -160 0 0 {name=p10 sig_type=std_logic lab=reset_b}
+C {devices/iopin.sym} -240 -200 0 0 {name=io11 lab=vg}
+N -240 -200 -240 -200 {lab=vg}
+C {devices/lab_pin.sym} -240 -200 0 0 {name=p12 sig_type=std_logic lab=vg}
+C {devices/iopin.sym} -240 -240 0 0 {name=io13 lab=vcas}
+N -240 -240 -240 -240 {lab=vcas}
+C {devices/lab_pin.sym} -240 -240 0 0 {name=p14 sig_type=std_logic lab=vcas}
+C {devices/iopin.sym} -240 -280 0 0 {name=io15 lab=out_i}
+N -240 -280 -240 -280 {lab=out_i}
+C {devices/lab_pin.sym} -240 -280 0 0 {name=p16 sig_type=std_logic lab=out_i}
+C {devices/iopin.sym} -240 -320 0 0 {name=io17 lab=out_q}
+N -240 -320 -240 -320 {lab=out_q}
+C {devices/lab_pin.sym} -240 -320 0 0 {name=p18 sig_type=std_logic lab=out_q}
+C {devices/iopin.sym} -240 -360 0 0 {name=io19 lab=vdd}
+N -240 -360 -240 -360 {lab=vdd}
+C {devices/lab_pin.sym} -240 -360 0 0 {name=p20 sig_type=std_logic lab=vdd}
+C {devices/iopin.sym} -240 -400 0 0 {name=io21 lab=vss}
+N -240 -400 -240 -400 {lab=vss}
+C {devices/lab_pin.sym} -240 -400 0 0 {name=p22 sig_type=std_logic lab=vss}
+C {tx_fir_bias.sym} 0 0 0 0 {name=xbias
+}
+N -80 -16 -80 -16 {lab=vg}
+C {devices/lab_pin.sym} -80 -16 0 0 {name=p23 sig_type=std_logic lab=vg}
+N -80 0 -80 0 {lab=vcas}
+C {devices/lab_pin.sym} -80 0 0 0 {name=p24 sig_type=std_logic lab=vcas}
+N -80 16 -80 16 {lab=vss}
+C {devices/lab_pin.sym} -80 16 0 0 {name=p25 sig_type=std_logic lab=vss}
+C {tx_fir_ch.sym} 280 -200 0 0 {name=xchi
+}
+N 200 -272 200 -272 {lab=dac_i}
+C {devices/lab_pin.sym} 200 -272 0 0 {name=p26 sig_type=std_logic lab=dac_i}
+N 200 -256 200 -256 {lab=clk}
+C {devices/lab_pin.sym} 200 -256 0 0 {name=p27 sig_type=std_logic lab=clk}
+N 200 -240 200 -240 {lab=ref_36}
+C {devices/lab_pin.sym} 200 -240 0 0 {name=p28 sig_type=std_logic lab=ref_36}
+N 200 -224 200 -224 {lab=reset_b}
+C {devices/lab_pin.sym} 200 -224 0 0 {name=p29 sig_type=std_logic lab=reset_b}
+N 200 -208 200 -208 {lab=vg}
+C {devices/lab_pin.sym} 200 -208 0 0 {name=p30 sig_type=std_logic lab=vg}
+N 200 -192 200 -192 {lab=vcas}
+C {devices/lab_pin.sym} 200 -192 0 0 {name=p31 sig_type=std_logic lab=vcas}
+N 200 -176 200 -176 {lab=out_i}
+C {devices/lab_pin.sym} 200 -176 0 0 {name=p32 sig_type=std_logic lab=out_i}
+N 200 -160 200 -160 {lab=vdd}
+C {devices/lab_pin.sym} 200 -160 0 0 {name=p33 sig_type=std_logic lab=vdd}
+N 200 -144 200 -144 {lab=vdd}
+C {devices/lab_pin.sym} 200 -144 0 0 {name=p34 sig_type=std_logic lab=vdd}
+N 200 -128 200 -128 {lab=vss}
+C {devices/lab_pin.sym} 200 -128 0 0 {name=p35 sig_type=std_logic lab=vss}
+C {tx_fir_ch.sym} 280 200 0 0 {name=xchq
+}
+N 200 128 200 128 {lab=dac_q}
+C {devices/lab_pin.sym} 200 128 0 0 {name=p36 sig_type=std_logic lab=dac_q}
+N 200 144 200 144 {lab=clk}
+C {devices/lab_pin.sym} 200 144 0 0 {name=p37 sig_type=std_logic lab=clk}
+N 200 160 200 160 {lab=ref_36}
+C {devices/lab_pin.sym} 200 160 0 0 {name=p38 sig_type=std_logic lab=ref_36}
+N 200 176 200 176 {lab=reset_b}
+C {devices/lab_pin.sym} 200 176 0 0 {name=p39 sig_type=std_logic lab=reset_b}
+N 200 192 200 192 {lab=vg}
+C {devices/lab_pin.sym} 200 192 0 0 {name=p40 sig_type=std_logic lab=vg}
+N 200 208 200 208 {lab=vcas}
+C {devices/lab_pin.sym} 200 208 0 0 {name=p41 sig_type=std_logic lab=vcas}
+N 200 224 200 224 {lab=out_q}
+C {devices/lab_pin.sym} 200 224 0 0 {name=p42 sig_type=std_logic lab=out_q}
+N 200 240 200 240 {lab=vdd}
+C {devices/lab_pin.sym} 200 240 0 0 {name=p43 sig_type=std_logic lab=vdd}
+N 200 256 200 256 {lab=vdd}
+C {devices/lab_pin.sym} 200 256 0 0 {name=p44 sig_type=std_logic lab=vdd}
+N 200 272 200 272 {lab=vss}
+C {devices/lab_pin.sym} 200 272 0 0 {name=p45 sig_type=std_logic lab=vss}
+C {tx_fir_filt.sym} 620 -200 0 0 {name=xfi
+}
+N 540 -216 540 -216 {lab=out_i}
+C {devices/lab_pin.sym} 540 -216 0 0 {name=p46 sig_type=std_logic lab=out_i}
+N 540 -200 540 -200 {lab=vdd}
+C {devices/lab_pin.sym} 540 -200 0 0 {name=p47 sig_type=std_logic lab=vdd}
+N 540 -184 540 -184 {lab=vss}
+C {devices/lab_pin.sym} 540 -184 0 0 {name=p48 sig_type=std_logic lab=vss}
+C {tx_fir_filt.sym} 620 200 0 0 {name=xfq
+}
+N 540 184 540 184 {lab=out_q}
+C {devices/lab_pin.sym} 540 184 0 0 {name=p49 sig_type=std_logic lab=out_q}
+N 540 200 540 200 {lab=vdd}
+C {devices/lab_pin.sym} 540 200 0 0 {name=p50 sig_type=std_logic lab=vdd}
+N 540 216 540 216 {lab=vss}
+C {devices/lab_pin.sym} 540 216 0 0 {name=p51 sig_type=std_logic lab=vss}

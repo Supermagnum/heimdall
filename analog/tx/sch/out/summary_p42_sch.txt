@@ -1,0 +1,99 @@
+# P4.2 Part B TX FIR DAC and filter schematic
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. xschem netlist, ngspice [SCH].
+Cell W/L 8 um / 8 um. Both tap banks are drawn. ref_36 selects the live bank and holds the other bank vg at vss.
+Clock: inv_8 plus four buf_8. Delay line is 35 flops, clocked on the falling reference edge.
+Filter: rhigh and cap_rfcmim. Dump is tied to vdd.
+Transient records are one channel, voltage bias from the diode OP, 200 ps edges, 0.2 ns max step.
+The 5 kHz tone record is 512 bits. That window is 16 us at 32 MHz and 14 us at 36 MHz. A full 5 kHz cycle is 200 us and was not simulated.
+Spectrum density uses a Blackman window after a linear detrend. dBc/Hz uses the 0.28 V rms level-plan tone [HAND from SCH].
+Pin dBm/Hz is -5 dBm plus dBc/Hz at TX_ATT 0. The transient has no device noise. Filter thermal noise is the .noise run.
+
+## Filter and pin thermal
+
+| Corner | Temp C | VDD V | R ohm | fc MHz | Droop 100 kHz dB | Filter nV/rtHz at 1 kHz | Pin I+Q nV/rtHz at 1 kHz | Filter nV/rtHz at 2 MHz | Pin I+Q nV/rtHz at 2 MHz | 2 MHz vs 3.66 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| tt | 27 | 1.20 | 1995.1 | 1.000 | -0.043 | 5.75 | 3.65 | 2.58 | 1.64 | meet |
+| tt | -40 | 1.20 | 2321.4 | 0.841 | -0.058 | 5.47 | 3.47 | 2.17 | 1.38 | meet |
+| tt | 85 | 1.20 | 1743.1 | 1.122 | -0.033 | 5.87 | 3.73 | 2.92 | 1.86 | meet |
+| ss | 27 | 1.08 | 2322.5 | 0.794 | -0.070 | 6.20 | 3.94 | 2.27 | 1.44 | meet |
+| ss | -40 | 1.08 | 2702.3 | 0.668 | -0.095 | 5.90 | 3.75 | 1.89 | 1.20 | meet |
+| ss | 85 | 1.08 | 2029.1 | 0.891 | -0.054 | 6.34 | 4.02 | 2.59 | 1.65 | meet |
+| ff | 27 | 1.32 | 1680.8 | 1.334 | -0.025 | 5.28 | 3.35 | 2.91 | 1.85 | meet |
+| ff | -40 | 1.32 | 1955.7 | 1.122 | -0.033 | 5.02 | 3.19 | 2.48 | 1.58 | meet |
+| ff | 85 | 1.32 | 1468.5 | 1.496 | -0.019 | 5.39 | 3.42 | 3.25 | 2.07 | meet |
+
+Pin noise is one-channel filter noise times path gain 0.449 and sqrt(2) [HAND from SCH].
+The 3.66 nV/rtHz gate is met at 2 MHz at every listed corner. At 1 kHz the gate misses at tt / 85 C and at every ss corner.
+tt / 27 C corner is 1.000 MHz. ss / -40 C corner is 0.668 MHz. ff / 85 C corner is 1.496 MHz.
+
+## Bias and full-scale current
+
+Bias current is the 32 MHz unit current, 1.547 uA, except the 36 MHz spectrum.
+
+| Corner | Temp C | vg V | vcas V | All-high out V | Iout mA | Supply median mA |
+|---|---:|---:|---:|---:|---:|---:|
+| tt | 27 | 0.2557 | 0.5412 | 0.414 | 0.394 | |
+| tt | 85 | 0.2264 | 0.4810 | 0.513 | 0.394 | 0.513 |
+| ss | 85 | 0.2580 | 0.5481 | 0.305 | 0.382 | 0.437 |
+| ss | -40 | 0.3173 | 0.6695 | 0.179 | 0.334 | 0.360 |
+| ff | -40 | 0.2556 | 0.5389 | 0.550 | 0.394 | 0.448 |
+
+Iout is the filter drop divided by the corner resistance [SCH].
+tt / 27 C all-low output stays 1.200 V. Supply median is 0.496 mA because the dump path carries the bank current.
+36 MHz bias at 1.222 uA, tt / 27 C: vg 0.2420 V, vcas 0.5124 V.
+ss / -40 C full-scale current is 0.334 mA against 0.396 mA. The output is 0.179 V and vcas is 0.669 V.
+
+Full-scale drop at tt / 27 C is 0.786 V. A linear DAC with that drop and the zero-code output has a 0.5 amplitude tone of 0.278 V rms [HAND from SCH]. The 5 kHz cycle rms was not measured.
+
+## Spectrum, tt, 27 C, 512 bits
+
+| Offset MHz | 32 MHz dBc/Hz | 32 MHz dBm/Hz | 32 MHz vs -147 | 36 MHz dBc/Hz | 36 MHz dBm/Hz | 36 MHz vs -147 |
+|---:|---:|---:|---|---:|---:|---|
+| 1 | -109.66 | -114.66 | above | -110.01 | -115.01 | above |
+| 2 | -141.24 | -146.24 | above | -147.66 | -152.66 | meet |
+| 3 | -114.65 | -119.65 | above | -119.02 | -124.02 | above |
+| 4 | -141.17 | -146.17 | above | -132.27 | -137.27 | above |
+| 5 | -116.01 | -121.01 | above | -125.30 | -130.30 | above |
+| 6 | -157.20 | -162.20 | meet | -144.01 | -149.01 | meet |
+| 7 | -150.52 | -155.52 | meet | -134.56 | -139.56 | above |
+| 8 | -134.77 | -139.77 | above | -132.23 | -137.23 | above |
+| 9 | -133.46 | -138.46 | above | -129.83 | -134.83 | above |
+| 10 | -164.17 | -169.17 | meet | -159.25 | -164.25 | meet |
+
+32 MHz filter density at 2 MHz is 24.27 nV/rtHz. 36 MHz filter density at 2 MHz is 11.60 nV/rtHz.
+The ideal model is -173.22 dBc/Hz at 32 MHz and -175.85 dBc/Hz at 36 MHz [MODEL].
+
+2 MHz total with schematic pin thermal and the LO at -143.7 dBc/Hz:
+
+| fs MHz | SDM dBc/Hz | Thermal dBc/Hz | LO dBc/Hz | Total dBm/Hz | vs -147 |
+|---:|---:|---:|---:|---:|---|
+| 32 | -141.24 | -157.70 | -143.7 | -144.23 | above |
+| 36 | -147.66 | -157.70 | -143.7 | -147.11 | above |
+
+Odd offsets from 1 MHz to 9 MHz stay above -147 dBm/Hz on both clocks. The FIR null is at multiples of 2 MHz.
+
+## Failures
+
+- 32 MHz schematic noise at 2 MHz is -146.24 dBm/Hz before the LO, and -144.23 dBm/Hz with thermal and LO.
+- 36 MHz schematic noise at 2 MHz meets -147 dBm/Hz alone and misses by 0.11 dB after thermal and LO.
+- Offsets 1, 3, 5, 7 and 9 MHz miss -147 dBm/Hz.
+- Pin thermal at 1 kHz misses 3.66 nV/rtHz at tt / 85 C and at ss.
+- ss / -40 C full-scale current is 0.334 mA.
+
+## Decisions needed
+
+1. Whether the absolute -147 dBm/Hz gate applies only at 2 MHz, or at every offset from 1 MHz to 10 MHz.
+2. Whether the 32 MHz schematic null must be closed before the gain, modulator and driver.
+3. Whether ss / -40 C full-scale current must reach 0.396 mA.
+
+## Found, not done
+
+- decisions.md has no 2026-12-22 or 2026-12-23 heading.
+- LO leakage, TX_ATT, the UHF modulator and the PA driver are not simulated.
+- DAC spectrum at the other corners is not simulated.
+- Transient device noise is not enabled.
+
+## Next run
+
+Owner review of the P4.2 mismatch result and the schematic noise miss. The following TX blocks stay the gain control, the UHF modulator and the PA driver.

@@ -1,0 +1,32 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=tx_fir_cell.sch
+format="@name @pinlist @symname w=@w l=@l m=@m"
+template="name=x1 w=8u l=8u m=1"
+extra=w l m
+}
+V {}
+S {}
+E {}
+L 4 -70 -50 70 -50 {}
+L 4 -70 50 70 50 {}
+L 4 -70 -50 -70 50 {}
+L 4 70 -50 70 50 {}
+T {tx_fir_cell} -50 -8 0 0 0.2 0.2 {}
+T {@name} 10 -62 0 0 0.2 0.2 {}
+T {m=@m} -20 20 0 0 0.15 0.15 {}
+B 5 -72 -32 -68 -28 {name=vg dir=inout}
+T {vg} -62 -30 0 0 0.15 0.15 {}
+B 5 -72 -12 -68 -8 {name=vcas dir=inout}
+T {vcas} -62 -10 0 0 0.15 0.15 {}
+B 5 -72 8 -68 12 {name=bit dir=inout}
+T {bit} -62 10 0 0 0.15 0.15 {}
+B 5 -72 28 -68 32 {name=bitb dir=inout}
+T {bitb} -62 30 0 0 0.15 0.15 {}
+B 5 68 -22 72 -18 {name=out dir=inout}
+T {out} 42 -20 0 0 0.15 0.15 {}
+B 5 68 -2 72 2 {name=dump dir=inout}
+T {dump} 42 0 0 0 0.15 0.15 {}
+B 5 68 18 72 22 {name=vss dir=inout}
+T {vss} 42 20 0 0 0.15 0.15 {}

@@ -1,0 +1,38 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+schematic=tx_fir_dac.sch
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+L 4 -80 -88 80 -88 {}
+L 4 -80 88 80 88 {}
+L 4 -80 -88 -80 88 {}
+L 4 80 -88 80 88 {}
+T {tx_fir_dac} -60 -8 0 0 0.25 0.25 {}
+T {@name} 20 -84 0 0 0.2 0.2 {}
+B 5 -82.5 -82 -77.5 -78 {name=dac_i dir=inout}
+T {dac_i} -74 -80 0 0 0.15 0.15 {}
+B 5 -82.5 -66 -77.5 -62 {name=dac_q dir=inout}
+T {dac_q} -74 -64 0 0 0.15 0.15 {}
+B 5 -82.5 -50 -77.5 -46 {name=clk dir=inout}
+T {clk} -74 -48 0 0 0.15 0.15 {}
+B 5 -82.5 -34 -77.5 -30 {name=ref_36 dir=inout}
+T {ref_36} -74 -32 0 0 0.15 0.15 {}
+B 5 -82.5 -18 -77.5 -14 {name=reset_b dir=inout}
+T {reset_b} -74 -16 0 0 0.15 0.15 {}
+B 5 -82.5 -2 -77.5 2 {name=vg dir=inout}
+T {vg} -74 0 0 0 0.15 0.15 {}
+B 5 -82.5 14 -77.5 18 {name=vcas dir=inout}
+T {vcas} -74 16 0 0 0.15 0.15 {}
+B 5 -82.5 30 -77.5 34 {name=out_i dir=inout}
+T {out_i} -74 32 0 0 0.15 0.15 {}
+B 5 -82.5 46 -77.5 50 {name=out_q dir=inout}
+T {out_q} -74 48 0 0 0.15 0.15 {}
+B 5 -82.5 62 -77.5 66 {name=vdd dir=inout}
+T {vdd} -74 64 0 0 0.15 0.15 {}
+B 5 -82.5 78 -77.5 82 {name=vss dir=inout}
+T {vss} -74 80 0 0 0.15 0.15 {}

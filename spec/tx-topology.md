@@ -1,6 +1,6 @@
 # TX topology, UHF-only chip
 
-P4.1. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study. No transistor schematic is started. `decisions.md` is not edited here.
+P4.2 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study and the P4.2 schematic check. `decisions.md` is not edited here.
 
 The chip is the UHF-only SX1255-pin chip in `spec/uhf-chip.md`. Band 400-480 MHz. Laid TX cap 0.66 mm2.
 
@@ -97,3 +97,16 @@ The uncalibrated image misses 40 dB. Host I/Q calibration is required. LO leakag
 5. The schematic must hold pin thermal noise at or below 3.66 nV/rtHz. The present margin to -150 dBc/Hz is 0.71 dB.
 
 No transistor schematic starts until those decisions are recorded.
+
+## P4.2 mismatch and schematic
+
+Script `analog/tx/model/run_p42_fir_mismatch.py`. Detail `analog/tx/model/out/summary_p42_mismatch.txt` and `analog/tx/sch/out/summary_p42_sch.txt`.
+Cell Monte Carlo is 400 runs at the 36 MHz unit current, tt, 27 C [SCH]. The chosen cell is W/L 8 um / 8 um. The worse-clock 99 percent 2 MHz total with the P4.1 thermal budget and the LO is -147.42 dBm/Hz, margin 0.42 dB [SCH/MODEL]. Drawn MOS content of both banks, I and Q, is 0.1578 mm2 [HAND]. FIR full-scale current stays 0.396 mA per channel [HAND].
+
+Offsets 1, 3, 5, 7 and 9 MHz stay above -147 dBm/Hz in the mismatch model. Even offsets from 2 MHz to 10 MHz meet [MODEL].
+
+The schematic is `analog/tx/sch/tx_fir_dac.sch`. Filter corner at tt / 27 C is 1.000 MHz and resistance is 1995 ohm [SCH]. Analog droop at 100 kHz is -0.043 dB at tt / 27 C and -0.095 dB at ss / -40 C [SCH]. Pin thermal noise at 2 MHz meets 3.66 nV/rtHz at the nine listed corners. At 1 kHz it misses at tt / 85 C and at every ss corner [SCH].
+
+tt / 27 C full-scale current is 0.394 mA per channel [SCH]. ss / -40 C full-scale current is 0.334 mA [SCH]. The 5 kHz cycle swing was not simulated. The endpoint estimate is 0.278 V rms [HAND from SCH].
+
+The 512-bit tt / 27 C spectrum at 2 MHz is -141.24 dBc/Hz at 32 MHz and -147.66 dBc/Hz at 36 MHz [SCH]. With schematic thermal noise and the LO, the totals are -144.23 dBm/Hz and -147.11 dBm/Hz. Both miss -147 dBm/Hz.

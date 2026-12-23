@@ -1,0 +1,10 @@
+** sch_path: /foss/designs/analog/tx/sch/tx_fir_bias.sch
+**.subckt tx_fir_bias vg vcas vss
+*.iopin vg
+*.iopin vcas
+*.iopin vss
+Xmref vg vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmcref_s ncref vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmcref_c vcas vcas ncref vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+**.ends
+.end

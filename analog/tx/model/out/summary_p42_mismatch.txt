@@ -1,0 +1,119 @@
+# P4.2 Part A FIR current-cell mismatch
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. ngspice mos_tt_mismatch, tt, 27 C, cell pair, mm_ok=1 [SCH].
+PDK NMOS: delvto 0.0039/sqrt(m*l*w*1e12) V, factuo 0.005/sqrt(area), dw 4 nm, dl 2 nm [DS].
+Area in that formula is in um^2. One-sigma values.
+DAC full-scale peak 0.396 mA per channel. Unit current is full scale divided by the tap sum [HAND from P4.1 level plan].
+Cell Monte Carlo runs 400. FIR Monte Carlo runs 200.
+Absolute gate -147.0 dBm/Hz at 2 MHz at the pin. TX_ATT 0 signal -5 dBm.
+Thermal -150.73 dBc/Hz is the P4.1 hand budget until the schematic noise run [HAND].
+LO -143.7 dBc/Hz is recorded only at 2 MHz [MODEL]. Other offsets report baseband only.
+
+Unit current used for the cell Monte Carlo is the 36 MHz value, 1.222 uA [HAND].
+
+| W um | L um | area um2 | vg V | Id uA | sigma Id % | pair sigma % | PDK Vth sigma mV |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.50 | 1.00 | 0.50 | 0.360 | 1.229 | 7.267 | 6.815 | 5.52 |
+| 1.00 | 2.00 | 2.00 | 0.337 | 1.223 | 3.600 | 3.463 | 2.76 |
+| 2.00 | 2.00 | 4.00 | 0.286 | 1.223 | 3.301 | 3.448 | 1.95 |
+| 4.00 | 2.00 | 8.00 | 0.239 | 1.222 | 2.871 | 2.780 | 1.38 |
+| 4.00 | 4.00 | 16.00 | 0.262 | 1.223 | 1.656 | 1.605 | 0.97 |
+| 6.00 | 6.00 | 36.00 | 0.246 | 1.222 | 1.185 | 1.210 | 0.65 |
+| 8.00 | 8.00 | 64.00 | 0.235 | 1.222 | 0.844 | 0.870 | 0.49 |
+| 10.00 | 10.00 | 100.00 | 0.226 | 1.221 | 0.717 | 0.712 | 0.39 |
+
+Ideal chain, no mismatch [MODEL].
+
+| fs MHz | Null depth dB | Chain 2 MHz dBc/Hz |
+|---:|---:|---:|
+| 32 | -324.07 | -173.22 |
+| 36 | -331.32 | -175.85 |
+
+FIR mismatch uses the measured cell sigma. Each tap is independent unit cells [MODEL].
+Null depth is the FIR transfer at 2 MHz relative to DC. Chain noise includes ZOH and the 1.0 MHz filter.
+
+| W/L um | fs MHz | Null worst dB | Null 99% dB | 2 MHz worst dBc/Hz | 2 MHz 99% dBc/Hz | 2 MHz 99% dBm/Hz |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.5/1.0 | 32 | -39.28 | -40.57 | -132.53 | -134.10 | -139.10 |
+| 0.5/1.0 | 36 | -39.04 | -40.61 | -133.92 | -135.62 | -140.62 |
+| 1.0/2.0 | 32 | -44.15 | -45.84 | -137.52 | -139.33 | -144.33 |
+| 1.0/2.0 | 36 | -46.04 | -46.68 | -140.74 | -141.49 | -146.49 |
+| 2.0/2.0 | 32 | -45.86 | -47.08 | -139.35 | -140.53 | -145.53 |
+| 2.0/2.0 | 36 | -47.08 | -49.12 | -141.81 | -144.02 | -149.02 |
+| 4.0/2.0 | 32 | -45.09 | -47.21 | -138.24 | -140.81 | -145.81 |
+| 4.0/2.0 | 36 | -46.56 | -49.55 | -141.50 | -144.14 | -149.14 |
+| 4.0/4.0 | 32 | -53.53 | -54.12 | -146.79 | -147.17 | -152.17 |
+| 4.0/4.0 | 36 | -52.32 | -53.87 | -147.70 | -148.55 | -153.55 |
+| 6.0/6.0 | 32 | -54.30 | -56.10 | -147.89 | -149.64 | -154.64 |
+| 6.0/6.0 | 36 | -54.41 | -57.18 | -148.80 | -151.35 | -156.35 |
+| 8.0/8.0 | 32 | -58.29 | -59.24 | -151.61 | -152.13 | -157.13 |
+| 8.0/8.0 | 36 | -60.56 | -61.00 | -154.49 | -155.51 | -160.51 |
+| 10.0/10.0 | 32 | -57.77 | -60.80 | -150.99 | -153.64 | -158.64 |
+| 10.0/10.0 | 36 | -59.70 | -60.55 | -153.78 | -154.43 | -159.43 |
+
+| W/L um | Worse 2 MHz 99% dBc/Hz | Total with thermal and LO dBm/Hz | Margin to -147 dB |
+|---|---:|---:|---:|
+| 0.5/1.0 | -134.10 | -138.57 | -8.43 |
+| 1.0/2.0 | -139.33 | -142.75 | -4.25 |
+| 2.0/2.0 | -140.53 | -143.55 | -3.45 |
+| 4.0/2.0 | -140.81 | -143.73 | -3.27 |
+| 4.0/4.0 | -147.17 | -146.53 | -0.47 |
+| 6.0/6.0 | -149.64 | -147.08 | 0.08 |
+| 8.0/8.0 | -152.13 | -147.42 | 0.42 |
+| 10.0/10.0 | -153.64 | -147.56 | 0.56 |
+
+Chosen cell W/L 8.0/8.0 um, unit MOS area 64.00 um2. Margin 0.42 dB [SCH/MODEL].
+The selection uses a 0.4 dB margin under the -147 dBm/Hz gate.
+
+Offset scan for the chosen cell. Noise is the 99 percent FIR mismatch result.
+Thermal is held at the P4.1 pin budget. Offsets other than 2 MHz have no recorded LO value.
+
+| Offset MHz | fs MHz | SDM 99% dBc/Hz | Baseband dBm/Hz | Total dBm/Hz | vs -147 |
+|---:|---:|---:|---:|---:|---|
+| 1 | 32 | -109.50 | -114.50 | -114.50 | above |
+| 2 | 32 | -151.32 | -153.00 | -147.33 | meet |
+| 3 | 32 | -114.82 | -119.82 | -119.82 | above |
+| 4 | 32 | -143.32 | -147.60 | -147.60 | meet |
+| 5 | 32 | -118.72 | -123.72 | -123.72 | above |
+| 6 | 32 | -146.80 | -150.33 | -150.33 | meet |
+| 7 | 32 | -129.07 | -134.04 | -134.04 | above |
+| 8 | 32 | -151.11 | -152.90 | -152.90 | meet |
+| 9 | 32 | -134.43 | -139.33 | -139.33 | above |
+| 10 | 32 | -152.83 | -153.64 | -153.64 | meet |
+| 1 | 36 | -111.61 | -116.61 | -116.61 | above |
+| 2 | 36 | -154.11 | -154.09 | -147.60 | meet |
+| 3 | 36 | -117.64 | -122.63 | -122.63 | above |
+| 4 | 36 | -146.12 | -149.83 | -149.83 | meet |
+| 5 | 36 | -119.89 | -124.89 | -124.89 | above |
+| 6 | 36 | -145.80 | -149.59 | -149.59 | meet |
+| 7 | 36 | -128.63 | -133.60 | -133.60 | above |
+| 8 | 36 | -150.14 | -152.41 | -152.41 | meet |
+| 9 | 36 | -135.40 | -140.27 | -140.27 | above |
+| 10 | 36 | -153.85 | -154.01 | -154.01 | meet |
+
+TX_ATT scan at 2 MHz. SDM, filter thermal and LO are taken to fall with the attenuation [HAND].
+
+| TX_ATT dB | Signal dBm | Total dBm/Hz | vs -147 |
+|---:|---:|---:|---|
+| 0 | -5.0 | -147.42 | meet |
+| 2 | -7.0 | -149.42 | meet |
+| 4 | -9.0 | -151.42 | meet |
+| 6 | -11.0 | -153.42 | meet |
+| 8 | -13.0 | -155.42 | meet |
+| 10 | -15.0 | -157.42 | meet |
+| 12 | -17.0 | -159.42 | meet |
+| 14 | -19.0 | -161.42 | meet |
+| 16 | -21.0 | -163.42 | meet |
+| 18 | -23.0 | -165.42 | meet |
+| 20 | -25.0 | -167.42 | meet |
+| 22 | -27.0 | -169.42 | meet |
+| 24 | -29.0 | -171.42 | meet |
+| 26 | -31.0 | -173.42 | meet |
+| 28 | -33.0 | -175.42 | meet |
+| 30 | -35.0 | -177.42 | meet |
+
+FIR area uses both tap banks, I and Q. Source and cascode use the cell W/L. Each switch is W by 0.5 um [HAND].
+Unit source 64.00 um2. Unit cell drawn 136.00 um2. Weight-units I+Q both banks 1160. Drawn content 0.1578 mm2.
+FIR full-scale current 0.396 mA per channel, 0.792 mA I+Q [HAND]. Bias mirrors are extra and are counted in the schematic run.
+P4.1 quoted 0.198 mA per channel. That figure is the -6 dBFS tone peak, half of the DAC full-scale peak.
+Offsets above -147 dBm/Hz: 32 MHz at 1 MHz (-114.50), 32 MHz at 3 MHz (-119.82), 32 MHz at 5 MHz (-123.72), 32 MHz at 7 MHz (-134.04), 32 MHz at 9 MHz (-139.33), 36 MHz at 1 MHz (-116.61), 36 MHz at 3 MHz (-122.63), 36 MHz at 5 MHz (-124.89), 36 MHz at 7 MHz (-133.60), 36 MHz at 9 MHz (-140.27)

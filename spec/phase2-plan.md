@@ -100,7 +100,8 @@ clock-to-tap is 1.316 ns and 200 kHz SNDR is 63.5 dB [PEX-RC]. Detail:
 **P3.14 WIP (2026-12-23):** signed lo_vhf_top is restored at 1.145110 mm2 and the P3.12b rx_ctsd is restored at 0.334532 mm2. DRC and unique LVS pass. Magic still reports the rfcmim missing vss substrate connections. UHF-only die with TX at 0.65 mm2 is 6.406878 mm2 and meets the 5 percent floor at 2.6 mm. TX at 1.00 mm2 misses that floor at 2.6 mm. Detail: `analog/rx/sch/out/summary_p314.txt`.
 **P4.0 WIP (2026-12-23):** P3.12b rx_ctsd PEX DC drop at the device sources is 11.87 mV worst, inside 20 mV. The TX topology memo is `spec/tx-topology.md`. No TX schematic. The 0.66 mm2 cap holds only if the reconstruction capacitors stay small. Detail: `analog/rx/sch/out/summary_p40.txt`.
 **P4.1 WIP (2026-12-23):** FIR DAC 16+16 at 32 MHz and 18+18 at 36 MHz, first-order 1.0 MHz filter. Baseband -150.71 dBc/Hz and total -142.91 dBc/Hz at 2 MHz when the noise falls with TX_ATT [MODEL/HAND]. A fixed driver floor misses the total from 10 dB attenuation. Detail: `analog/tx/model/out/summary_p41.txt`.
-**Next:** owner records the P4.1 decisions. The next run is the TX schematic. Magic substrate warnings and the RX fit-to-box misses stay open. The VHF-only chip is later and is not started.
+**P4.2 WIP (2026-12-23):** FIR cell 8 um / 8 um. Mismatch model total at 2 MHz is -147.42 dBm/Hz [SCH/MODEL]. Schematic filter corner is 1.000 MHz at tt / 27 C. Schematic 2 MHz totals with thermal noise and the LO are -144.23 dBm/Hz at 32 MHz and -147.11 dBm/Hz at 36 MHz [SCH]. Both miss -147 dBm/Hz. Detail: `analog/tx/sch/out/summary_p42_sch.txt`.
+**Next:** owner review of the P4.2 mismatch result and the schematic 2 MHz miss. Gain control, the UHF modulator and the PA driver stay later. Magic substrate warnings and the RX fit-to-box misses stay open. The VHF-only chip is later and is not started.
 D1–D31 in `decisions.md`.
 
 ---

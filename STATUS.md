@@ -41,8 +41,8 @@ Legend: ✓ = done, ☐ = open.
 - ✓ TX topology memo (spec/tx-topology.md): output −5 dBm into the board PA, area cap ≤ 0.66 mm²
 - ✓ TX far-out noise target set LO-limited, gated in absolute terms: ≤ −147 dBm/Hz at 2 MHz at every TX_ATT step
 - ✓ Architecture study: semi-digital FIR DAC (two cascaded moving averages, null at 2 MHz; 16 + 16 taps at 32 MHz, 18 + 18 at 36 MHz) + first-order 1.0 MHz filter (2 kΩ / 79.6 pF per channel); model total −142.91 dBc/Hz
-- ☐ FIR current-cell mismatch Monte Carlo and noise over 1–10 MHz offsets
-- ☐ FIR DAC and filter schematic, then TX gain control (0–30 dB, 2 dB steps), UHF modulator (25 % LO), PA driver
+- ✓ FIR current-cell mismatch Monte Carlo and noise over 1–10 MHz offsets: 8 um / 8 um cell, 2 MHz model total −147.42 dBm/Hz; odd offsets miss −147 dBm/Hz
+- ☐ FIR DAC and filter schematic: drawn, 2 MHz schematic totals −144.23 dBm/Hz at 32 MHz and −147.11 dBm/Hz at 36 MHz; then TX gain control (0–30 dB, 2 dB steps), UHF modulator (25 % LO), PA driver
 - ☐ TX checks: output power, linearity, LO leakage, image after host I / Q calibration (≥ 40 dB), harmonics
 - ☐ TX layout (packed leaves, TopMetal supply grid), DRC / unique LVS, PEX, post-layout checks, Phase 4 gate
 
