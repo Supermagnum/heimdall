@@ -286,6 +286,12 @@ def build(stage: str) -> float:
     c_top = cy + c["bb0"].top
     if c_top > placed["div"]["bb"].bottom - GAP:
         cy -= (c_top - (placed["div"]["bb"].bottom - GAP))
+    # Keep the converter west of johnson when the clock pin sits near the
+    # johnson left edge. The y route already jogs if the pins differ in Y.
+    c_right = cx + c["bb0"].right
+    john_left = placed["john"]["bb"].left
+    if c_right > john_left - GAP:
+        cx -= c_right - (john_left - GAP)
     placed["conv"] = place(c["cid"], cx, cy, "conv", c["pins0"], rot=0)
 
     bbs = [p["bb"] for p in placed.values()]

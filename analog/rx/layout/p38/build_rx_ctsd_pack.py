@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P3.12b leaf overhead fix and rx_ctsd rebuild [GDS].
+"""P3.13 rx_ctsd parent arrangement, substrate ties and TopMetal grid [GDS].
 
 Devices sit in rows inside one leaf per function. Each leaf draws one
 substrate ring around its device group. Per-device substrate taps are
@@ -1045,7 +1045,8 @@ class Pack(T.MosLeaf):
         for net, x, y in self.terms:
             by_net.setdefault(net, []).append((x, y))
         half = 0.20
-        pitch = 2.00
+        # M4 width 0.40. M4.b is 0.21. Pitch 1.20 leaves 0.80 um.
+        pitch = 1.20
         mid = 0.5 * (self.core[0] + self.core[2])
         signal = sorted(net for net in by_net if net not in ("vdd", "vss"))
         left_pins = [x for net, x, _y in self.terms if x < mid and net not in ("vdd", "vss")]
@@ -1057,8 +1058,8 @@ class Pack(T.MosLeaf):
             for ya, yb in zip(ordered, ordered[1:]):
                 if yb - ya < 0.45:
                     raise RuntimeError(f"side pins share y {ya:.3f} {yb:.3f}")
-        left_street0 = q(min(left_pins) - 6.0)
-        right_street0 = q(max(right_pins) + 6.0)
+        left_street0 = q(min(left_pins) - 4.0)
+        right_street0 = q(max(right_pins) + 4.0)
         left_street = {}
         right_street = {}
         li = ri = 0
@@ -1139,9 +1140,9 @@ class Pack(T.MosLeaf):
                 straps["vdd"].append(local[-1])
         # vss collector stays left of the leaves. A right-side collector
         # crossed the vdd straps and shorted the supplies.
-        vss_x1 = q(min(b.left for b in straps["vss"]) - 6.0)
+        vss_x1 = q(min(b.left for b in straps["vss"]) - 3.5)
         vss_x0 = q(vss_x1 - 4.0)
-        vdd_x0 = q(self.core[2] + 6.0)
+        vdd_x0 = q(self.core[2] + 3.5)
         vdd_x1 = q(vdd_x0 + 4.0)
         for b in straps["vss"]:
             self.tm2box(vss_x0, b.bottom, b.right, b.top)
@@ -1155,10 +1156,139 @@ class Pack(T.MosLeaf):
         self.tm2box(vss_x0, self.vdd_y - 1.1, vdd_x1, self.vdd_y + 1.1)
         self.core[0] = min(self.core[0], vss_x0)
         self.core[2] = max(self.core[2], vdd_x1)
+        self.tm1_grid(straps, vss_x0, vss_x1, vdd_x0, vdd_x1)
+
+    def tm1_grid(self, straps, vss_x0, vss_x1, vdd_x0, vdd_x1) -> None:
+        """TopMetal1 straps over the non-MIM leaves, tied to TopMetal2.
+
+        MIM TopMetal1 is the capacitor plate. The parent grid stays off that
+        leaf. TopVia2 joins each TopMetal1 strap to the TopMetal2 strap.
+        The vss collector stops at the vss rail. The vdd collector stops at
+        the vdd rail. A via on the wrong rail shorted the supplies.
+        """
+        tm1 = self.ly.layer(126, 0)
+        stack = self.pcell("via_stack", {
+            "b_layer": "TopMetal1", "t_layer": "TopMetal2",
+            "vn_columns": 2, "vn_rows": 2,
+            "vt1_columns": 1, "vt1_rows": 1,
+        })
+        # TM1.a and TM1.b are 1.64 um. Width 1.80 um clears both.
+        half = 0.90
+        mim_box = None
+        for inst in self.c.each_inst():
+            if inst.cell.name == "rx_ctsd_mim":
+                mim_box = inst.bbox().to_dtype(self.ly.dbu)
+
+        def draw_strap(x0, x1, y):
+            self.c.shapes(tm1).insert(pya.DBox(min(x0, x1), y - half, max(x0, x1), y + half))
+
+        def stitch(x0, x1, y):
+            x = min(x0, x1) + 4.0
+            while x < max(x0, x1) - 4.0:
+                self.place(self.c, stack, self.snap(x), self.snap(y))
+                x += 20.0
+
+        for b in straps["vss"]:
+            y = 0.5 * (b.bottom + b.top)
+            # Collector via sits on the TopMetal2 collector, left of the leaves.
+            self.place(self.c, stack, self.snap(0.5 * (vss_x0 + vss_x1)), self.snap(y))
+            if mim_box is not None and mim_box.overlaps(b):
+                continue
+            # Stay on this leaf. A strap drawn to the left collector
+            # crossed the MIM TopMetal1 plate.
+            draw_strap(b.left, b.right, y)
+            if b.right < 200.0:
+                draw_strap(vss_x1, b.left, y)
+            stitch(b.left, b.right, y)
+        for b in straps["vdd"]:
+            y = 0.5 * (b.bottom + b.top)
+            self.place(self.c, stack, self.snap(0.5 * (vdd_x0 + vdd_x1)), self.snap(y))
+            if mim_box is not None and mim_box.overlaps(b):
+                continue
+            draw_strap(b.left, b.right, y)
+            if b.left > 200.0:
+                draw_strap(b.right, vdd_x0, y)
+            stitch(b.left, b.right, y)
+        vss_y0 = min(b.bottom for b in straps["vss"])
+        vdd_y0 = min(b.bottom for b in straps["vdd"])
+        self.c.shapes(tm1).insert(pya.DBox(vss_x0, vss_y0, vss_x1, self.vss_y + 1.1))
+        self.c.shapes(tm1).insert(pya.DBox(vdd_x0, vdd_y0, vdd_x1, self.vdd_y + 1.1))
+        self.place(self.c, stack, self.snap(0.5 * (vss_x0 + vss_x1)), self.snap(self.vss_y))
+        self.place(self.c, stack, self.snap(0.5 * (vdd_x0 + vdd_x1)), self.snap(self.vdd_y))
+
+    def substrate_ties(self) -> None:
+        """p+ taps inside each leaf ring, strapped to the ring Metal1.
+
+        The ring is already vss. A tap on the ring contact row failed Cnt.b.
+        The tap Activ butts the inner ring edge. Contacts stay 0.32 um from
+        the ring contacts. Cnt.b is 0.18 um.
+        """
+        tap = self.pcell("ptap1", {"w": "2u", "l": "2u"})
+        m1 = self.ly.layer(8, 0)
+        placed: list[tuple[float, float]] = []
+        for inst in list(self.c.each_inst()):
+            if not inst.cell.name.startswith("rx_ctsd_"):
+                continue
+            acts = pya.Region(inst.cell.begin_shapes_rec(self.ly.layer(1, 0))).merged()
+            ring = None
+            best = -1.0
+            for poly in acts.each():
+                box = poly.bbox()
+                score = box.width() * box.height()
+                if score > best:
+                    best = score
+                    ring = box
+            if ring is None:
+                continue
+            rb = ring.transformed(inst.trans).to_dtype(self.ly.dbu)
+            inner_l = rb.left + RING_W
+            inner_b = rb.bottom + RING_W
+            inner_r = rb.right - RING_W
+            inner_t = rb.top - RING_W
+            mid_x = 0.5 * (rb.left + rb.right)
+            mid_y = 0.5 * (rb.bottom + rb.top)
+            # Activ origin. The tap overlaps the ring by 0.10 um so the
+            # Activ merges. A butt joint left a 0.002 um gap and failed Act.b.
+            ov = 0.10
+            # The ptap sub! label sits 0.01 um above the Activ origin.
+            # A top-edge tap put that label on the vdd TopMetal2 strap, and
+            # Magic tied vdd to substrate. Drop the top taps 4 um into the hole.
+            top_drop = 4.0
+            spots = [
+                (inner_l - ov, inner_b - ov, rb.left + 0.5 * RING_W, rb.bottom + 0.5 * RING_W),
+                (inner_r - 2.0 + ov, inner_b - ov, rb.right - 0.5 * RING_W, rb.bottom + 0.5 * RING_W),
+                (inner_l - ov, inner_t - 2.0 + ov - top_drop, rb.left + 0.5 * RING_W, rb.top - 0.5 * RING_W),
+                (inner_r - 2.0 + ov, inner_t - 2.0 + ov - top_drop, rb.right - 0.5 * RING_W, rb.top - 0.5 * RING_W),
+                (mid_x - 1.0, inner_b - ov, mid_x, rb.bottom + 0.5 * RING_W),
+                (mid_x - 1.0, inner_t - 2.0 + ov - top_drop, mid_x, rb.top - 0.5 * RING_W),
+                (inner_l - ov, mid_y - 1.0, rb.left + 0.5 * RING_W, mid_y),
+                (inner_r - 2.0 + ov, mid_y - 1.0, rb.right - 0.5 * RING_W, mid_y),
+            ]
+            for ax, ay, rx, ry in spots:
+                cx = ax + 1.0
+                cy = ay + 1.0
+                if any(abs(cx - px) < 3.0 and abs(cy - py) < 3.0 for px, py in placed):
+                    continue
+                ax = self.snap(ax)
+                ay = self.snap(ay)
+                cx = ax + 1.0
+                cy = ay + 1.0
+                self.place(self.c, tap, ax, ay)
+                placed.append((cx, cy))
+                # Cover the snapped tap Metal1 and the ring Metal1.
+                # The tap Metal1 is inset 0.20 um from the Activ origin.
+                if abs(rx - cx) >= abs(ry - cy):
+                    x0, x1 = min(rx, ax) - 0.20, max(rx, ax + 2.0)
+                    y0, y1 = ay + 0.10, ay + 1.90
+                else:
+                    x0, x1 = ax + 0.10, ax + 1.90
+                    y0, y1 = min(ry, ay) - 0.20, max(ry, ay + 2.0)
+                self.c.shapes(m1).insert(pya.DBox(
+                    min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
 
     def parent_pins(self, ports: list[str]) -> None:
         """Top pins on the parent Metal4 tracks. Supplies land on the TopMetal2 rail."""
-        pin_y = q(self.track_top + 8.0)
+        pin_y = q(self.track_top + 4.0)
         px = q(self.core[0] + 8.0)
         for port in ports:
             # A top-pin via stack on a street x joins that street to the pin rail.
@@ -1258,7 +1388,7 @@ class Pack(T.MosLeaf):
         self.ring = fr
 
     def write(self, name: str, ports: list[str], subckts: list[str]) -> float:
-        lines = [f"* {name} P3.12b", f".subckt {name} " + " ".join(ports)]
+        lines = [f"* {name} P3.13", f".subckt {name} " + " ".join(ports)]
         lines.extend(self.spice_lines)
         lines.append(".ends")
         for block in subckts:
@@ -1615,6 +1745,9 @@ def build_top() -> None:
             os.path.join(OUT, "rx_ctsd_ota_pins.txt"),
             nodes, ota_pins, mim_r + stack_gap, ota_bottom)
         ota_bottom = ota_top + stack_gap
+    # Small leaves stay above the MIM bank. Their pins and the MIM pins
+    # are both on the west face, so a leaf west of the MIM would cover those pins.
+    p.substrate_ties()
     ports = ["ainp", "ainn", "bit", "bitb", "clk", "vrefp", "vrefn", "vdd", "vss"]
     p.route_abut()
     p.parent_pins(ports)

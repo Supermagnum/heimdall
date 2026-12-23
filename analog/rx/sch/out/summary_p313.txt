@@ -1,0 +1,154 @@
+# P3.13 rx_ctsd parent, lo_vhf_top re-place, die re-total (WIP)
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10. decisions.md was not edited. The 2026-12-22 headings, including "Leaf overhead fixed; rx_ctsd restored; lo_vhf_top re-place next (P3.12b)", are not in decisions.md.
+
+P3.12b WIP is b1f01fb. This run is not a closed gate. The rx_ctsd box is 0.3046 mm2 against the 0.22 mm2 target. Supply resistance stays near 37 ohm on vdd and 49 ohm on vss. The rebuilt VHF 8-phase mean+3 sigma is 1.296 degree against the 1.0 degree gate. No dual-band die case meets the 5 percent floor.
+
+## Part A — rx_ctsd parent
+
+The comparator and the passives leaf stay above the MIM bank. Those leaves and the MIM bank all have west pins, so a leaf west of the MIM would cover those pins. The three OTA leaves stay east of the MIM bank. Rings touch [GDS].
+
+The parent places 47 ptap1 cells, 2.00 um by 2.00 um, inside the leaf rings and straps each tap to the vss ring on Metal1. A TopMetal1 strap sits on each non-MIM leaf supply strap. Left-column vss straps reach the left collector. Right-column OTA vdd straps reach the right collector. TopMetal2 collectors remain. Merged TopMetal1 is 20 polygons, 63326.3 um2. Merged TopMetal2 is 2 polygons, 14021.2 um2 [GDS].
+
+### Parent area [GDS]
+
+Box (-31.93, -0.37; 572.27, 503.78) um, 604.20 x 504.15 um, 0.304605 mm2. Drawn content is Activ + SalBlock + MIM, 68043.4 um2. Ratio 4.48. Target 0.22 mm2. P3.12b box was 0.3345 mm2.
+
+| Child | Box um | Area mm2 |
+|---|---|---:|
+| rx_ctsd_mim | 363.03 x 247.07 | 0.089694 |
+| rx_ctsd_cmp | 110.61 x 87.05 | 0.009629 |
+| rx_ctsd_pass | 107.59 x 118.33 | 0.012731 |
+| rx_ctsd_ota x3 | 183.97 x 153.94 each | 0.028321 each |
+
+The six child boxes sum to 0.197017 mm2. Area outside those boxes is 0.107588 mm2.
+
+### Parent prove
+
+| Cell | DRC non-density | KLayout LVS | netgen unique |
+|---|---|---|---|
+| rx_ctsd | PASS | PASS | PASS |
+
+Density rules are waived. KLayout lvsdb is circuit Match, net mismatch 0. netgen prints Circuits match uniquely [TOOL]. Detail: `analog/rx/layout/p38/out/summary_drc_lvs_rx_ctsd.txt`. The prove log is dated 2026-12-23 04:00.
+
+### PEX, IR, delay, SNDR
+
+The usable extract is a KLayout flatten of this parent, then Magic RC, minres 50. The converted netlist keeps vdd. It has 430 MOS, 29314 resistors, 1418 capacitors, 45 PDK passives and 36 bleeds [PEX-RC]. Magic reported 24 missing vss substrate connections, at the same sites as the P3.12b extract, including (1600, 1600), (23600, 1600), (1600, 23600), (23600, 23600), (45600, 1600), (45600, 23600) and the three x = 74156 sites. Nets extracted: 101.
+
+IR is the two-point resistance on that resistor mesh [PEX-RC]. The same solve on the P3.12b spice returns 36.71 ohm, 49.19 ohm and 1847.93 ohm.
+
+| Scope | vdd source/drain max ohm | vss source/drain max ohm | vss bulk max ohm |
+|---|---:|---:|---:|
+| P3.12b | 36.71 at vdd.t18 | 49.19 at vss.t32 | 1847.93 at vss.t186 |
+| P3.13 | 36.70 at vdd.t86 | 49.18 at vss.t214 | 1847.94 at vss.t57 |
+
+The vdd well node is 3.28 ohm from the vdd port. The source and drain maxima stay above a few ohm. The added taps and the TopMetal grid did not move those maxima.
+
+| Src | clk to bit ns | clk to tap ns | SNDR dB | duty | toggles | Id mA | Tag |
+|---|---:|---:|---:|---:|---:|---:|---|
+| P3.12b | 0.444 | 0.562 | 71.7 | 0.500 | 3311 | 1.556 | PEX-RC |
+| P3.13 | 0.466 | 0.584 | 65.9 | 0.499 | 3277 | 1.561 | PEX-RC |
+
+N=8192, tt/27, VDD 1.20, Vdiff 0.40 V, band 200 kHz, tone 8789.1 Hz. Tap node tap_p. Delay used 11 toggling edges. Shortest clock-to-tap is 0.573 ns. SNDR is 5.8 dB below P3.12b and equal to the 65.9 dB P3.9j reference at one decimal. Current is 0.005 mA above P3.12b. The cause of the SNDR drop was not isolated. Detail: `analog/rx/sch/out/summary_p313_ctsd.txt`.
+
+## Part B — lo_vhf_top re-place
+
+The LO leaves are the signed Phase 2 cells. They were not rebuilt with the P3.12b CTSD ring, pin and device-gap constants. The johnson retimer rows now sit under the ring. Ring supply drops that cross those rows jog on private tracks and drop east of the children. Phase columns start at the rightmost child. The converter stays west of johnson. Equal-length Metal2 phase stubs stay on the native east face [GDS].
+
+### Area [GDS]
+
+| Cell | Signed box mm2 | This box mm2 | Child or instance cover mm2 |
+|---|---:|---:|---:|
+| lo_johnson_vhf | 0.54747 | 0.44513 | 0.06283 from 35 leaves |
+| lo_vhf_top | 1.14511 | 0.97734 | 0.55213 from five instances |
+
+lo_johnson_vhf bbox (-21.20, -380.54; 892.07, 106.86) um. lo_vhf_top bbox (-534.65, -574.21; 719.73, 204.93) um, 1254.38 x 779.14 um. Area outside the five lo_vhf_top instances is 0.42521 mm2, against 0.49065 mm2 on the signed box. The johnson picture still shows an open field east of the retimer rows, in front of the phase plates.
+
+| Instance | Area mm2 |
+|---|---:|
+| cml_div3_vhf | 0.07138 |
+| lo_johnson_vhf | 0.44513 |
+| cml_conv | 0.01591 |
+| lo_buffer | 0.01787 |
+| lo_bias | 0.00184 |
+
+The eight LO labels sit at x = 719.48 um on the native east face. The chip placement still rotates that face to the west (D28). Each phase Metal2 span is 135.66 um, from x = 584.02 um to x = 719.68 um. Unique LVS matches the schematic, including the clock path from the VCO buffer through the divider into johnson [TOOL].
+
+### Prove
+
+| Cell | DRC non-density | KLayout LVS | netgen unique |
+|---|---|---|---|
+| lo_johnson_vhf | PASS | PASS | PASS |
+| lo_vhf_top | PASS | PASS | PASS |
+
+Detail: `analog/lo/layout/p274b/out/summary_drc_lvs_lo_johnson_vhf.txt` and `summary_drc_lvs_lo_vhf_top.txt`.
+
+### PEX, phase, floor, current
+
+| Load | Signed i035 | This rebuild | Tag |
+|---|---:|---:|---|
+| Cy x_clk | 188.87 fF | 177.59 fF | PEX-RC |
+| phase C | 67.29–67.89 fF | 102.74–106.83 fF | PEX-RC |
+| x_clk series R | 28.36 ohm | 12.11 ohm | PEX-RC |
+| x_r1 series R | 186.73 ohm | 295.90 ohm | PEX-RC |
+| x_r4 series R | 271.54 ohm | 380.70 ohm | PEX-RC |
+| x_r*b series R | 69.97 ohm | 176.49 ohm | PEX-RC |
+
+Wiring C on x_clk is 177.52 fF against the 500 fF gate, PASS. Phase wiring C_nom is 105.465 fF. |dC| max is 4.093 fF, 3.88 percent. The 50 ps edge estimate is 0.061 degree [HAND]. That estimate is not the MC gate. Detail: `analog/lo/layout/p274b/out/summary_wiring_c_lo_vhf_top.txt` and `pex_lumped_lo_vhf_top.json`.
+
+| Check | Signed i035 | This rebuild | Gate |
+|---|---|---|---|
+| MC divide | 100/100 | 100/100 | 100/100 |
+| MC mean abs phase | 0.488 deg | 0.598 deg | |
+| MC mean+3 sigma | 0.983 deg PASS | 1.296 deg FAIL | about 1.0 deg |
+| VHF floor ss/125 | -157.4 dBc/Hz | -157.4 dBc/Hz | <= -150 |
+| D7 tt chain | 5.67 mA | 5.702 mA | |
+| D7 total | 10.83 mA PASS | 10.861 mA PASS | <= 11.5 mA |
+
+MC is N=100, ss, 4.20 GHz, V_min, vhf_i_latch 0.35 mA [SCH+PEX-RC]. The signed script stops at the MC fail. The floor and D7 rows above were run on the rebuilt lumped loads after that stop. The floor method is the signed stage-noise method. Those stage decks load the latch wiring-C table. They do not place the rebuilt 102.74–106.83 fF phase loads. The floor reprint matching -157.4 dBc/Hz is that method. D7 injects the rebuilt Cy and phase C. Detail: `analog/lo/sch/out/summary_vhf_mc_i035.txt` and `summary_p274d_i035_reprove.txt`. Those two files now describe this rebuild. The signed PASS text remains in git history.
+
+The owner prompt cited 0.869 degree as built. The signed i035 summary records 0.983 degree. This report uses the signed summary.
+
+## Part C — die re-total
+
+Other blocks excluding RX, TX and Phase 2 stay 1.02000 mm2. Routing is 15 percent of the block sum. RX as laid uses the P3.10 LNA, mixer and TIA boxes and two rebuilt rx_ctsd boxes: 0.7118 + 0.1445 + 0.1043 + 0.6932 + 2 x 0.304605 = 2.26301 mm2. Phase 2 as laid, with the rebuilt lo_vhf_top, is 2.8680 - 1.14511 + 0.97734 = 2.70023 mm2. Limits are 6.76 mm2 at 2.6 mm and 7.84 mm2 at 2.8 mm. The 5 percent floor needs the die at or below 6.422 mm2 at 2.6 mm, and at or below 7.448 mm2 at 2.8 mm [HAND].
+
+| Case | Phase 2 mm2 | RX mm2 | TX mm2 | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---:|---:|---:|---|
+| dual-band, TX 0.65 | 2.70023 | 2.26301 | 0.65 | 7.62822 | 6.76 | -12.84 % | miss |
+| dual-band, TX 0.65 | 2.70023 | 2.26301 | 0.65 | 7.62822 | 7.84 | 2.70 % | miss |
+| dual-band, TX 1.00 | 2.70023 | 2.26301 | 1.00 | 8.03072 | 6.76 | -18.80 % | miss |
+| dual-band, TX 1.00 | 2.70023 | 2.26301 | 1.00 | 8.03072 | 7.84 | -2.43 % | miss |
+
+No case meets the 5 percent floor. Dual-band at 2.8 mm with TX at 0.65 mm2 stays under the 7.84 mm2 package figure and misses the 5 percent floor. The chip-floorplan record in `spec/rx-floorplan.md` still names the signed lo_vhf_top placement box. That placement was not redrawn.
+
+## Failures
+
+- rx_ctsd is 0.304605 mm2 against the 0.22 mm2 target.
+- Supply source and drain resistance is 36.70 ohm on vdd and 49.18 ohm on vss. The target is a few ohm.
+- Magic still reports missing vss substrate connections. vss bulk resistance is 1847.94 ohm.
+- Post-layout SNDR is 65.9 dB, 5.8 dB below P3.12b.
+- VHF 8-phase MC mean+3 sigma is 1.296 degree against about 1.0 degree.
+- Phase wiring C rose from about 67 fF to about 103–107 fF. Phase series resistance rose.
+- No dual-band die case meets the 5 percent floor at TX 0.65 mm2 or 1.00 mm2, at 2.6 mm or at 2.8 mm.
+- The LO leaves were not rebuilt with the P3.12b generator settings.
+
+## Decisions needed
+
+The chip-fit decision stays open. Dual-band at 2.8 mm with TX at 0.65 mm2 is 2.70 percent under the package figure and misses the 5 percent floor. Single-band split stays the fallback. The owner records that decision. decisions.md was not edited.
+
+The rebuilt lo_vhf_top misses the VHF 8-phase gate. The signed Phase 2 layout remains the last passing VHF phase result.
+
+## Found, not done
+
+- The rx_ctsd small leaves were not placed west of the MIM bank.
+- The missing vss substrate connections were not cleared.
+- The SNDR drop from 71.7 dB to 65.9 dB was not isolated.
+- The VHF floor decks were not re-run with the rebuilt phase loads.
+- The LO leaves were not regenerated.
+- The chip floorplan placement of lo_vhf_top was not updated to the rebuilt box.
+- The P3.11 realistic minimum was not recomputed.
+
+## Next run
+
+Bring the VHF phase load and the phase resistance back toward the signed extract, then re-run the VHF MC. Keep the west-face LO pins and the equal-length stubs. On rx_ctsd, the parent box and the supply resistance are still open, and the post-layout SNDR needs a cause before the 71.7 dB result is treated as the rebuilt baseline. Do not take the dual-band die as fitting until a case meets the 5 percent floor.

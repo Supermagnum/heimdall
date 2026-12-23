@@ -186,6 +186,23 @@ The P3.11 realistic minimum kept the existing leaves. This run rebuilt `rx_ctsd`
 
 `lo_vhf_top` was not changed. The box is 1.14511 mm2. The five top instances cover 0.65446 mm2. `lo_johnson_vhf` is 0.54747 mm2 and its child boxes sum to 0.06283 mm2 [GDS]. Detail: `analog/rx/sch/out/summary_p312.txt`.
 
+## P3.13 parent arrangement and lo_vhf_top re-place
+
+`rx_ctsd` is 604.20 x 504.15 um, 0.3046 mm2. The child boxes sum to 0.1970 mm2. The small leaves stay above the MIM bank. Both the small leaves and the MIM bank have west pins, so a leaf west of the MIM would cover those pins. The three OTA leaves stay east of the MIM bank. The parent box is above the 0.22 mm2 target. DRC non-density and unique LVS pass [TOOL]. Supply source and drain resistance is 36.70 ohm on vdd and 49.18 ohm on vss [PEX-RC]. Post-layout SNDR is 65.9 dB. Clock-to-tap is 0.584 ns. Current is 1.561 mA [PEX-RC]. Detail: `analog/rx/sch/out/summary_p313.txt`.
+
+`lo_vhf_top` is 1254.38 x 779.14 um, 0.97734 mm2. `lo_johnson_vhf` is 0.44513 mm2. The five top instances cover 0.55213 mm2. Area outside those instances is 0.42521 mm2. The eight LO pins stay on the native east face at x = 719.48 um. The chip placement still rotates that face to the west. DRC non-density and unique LVS pass [TOOL]. VHF 8-phase MC mean+3 sigma is 1.296 degree against about 1.0 degree [SCH+PEX-RC]. The recorded chip placement above still names the signed 1.14511 mm2 box. That placement was not redrawn.
+
+Other blocks excluding RX, TX and Phase 2 stay 1.02000 mm2. Routing is 15 percent of the block sum. RX as laid uses the P3.10 LNA, mixer and TIA boxes and two of the rebuilt `rx_ctsd` boxes: 0.7118 + 0.1445 + 0.1043 + 0.6932 + 2 x 0.304605 = 2.26301 mm2. Phase 2 as laid, with the rebuilt `lo_vhf_top`, is 2.8680 - 1.14511 + 0.97734 = 2.70023 mm2. Limits are 6.76 mm2 at 2.6 mm and 7.84 mm2 at 2.8 mm. The 5 percent floor needs the die at or below 6.422 mm2 at 2.6 mm, and at or below 7.448 mm2 at 2.8 mm [HAND].
+
+| Case | Phase 2 mm2 | RX mm2 | TX mm2 | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---:|---:|---:|---|
+| dual-band, TX 0.65 | 2.70023 | 2.26301 | 0.65 | 7.62822 | 6.76 | -12.84 % | miss |
+| dual-band, TX 0.65 | 2.70023 | 2.26301 | 0.65 | 7.62822 | 7.84 | 2.70 % | miss |
+| dual-band, TX 1.00 | 2.70023 | 2.26301 | 1.00 | 8.03072 | 6.76 | -18.80 % | miss |
+| dual-band, TX 1.00 | 2.70023 | 2.26301 | 1.00 | 8.03072 | 7.84 | -2.43 % | miss |
+
+No case meets the 5 percent floor. Dual-band at 2.8 mm with TX at 0.65 mm2 stays under the 7.84 mm2 package figure and misses the 5 percent floor.
+
 ## P3.12b leaf overhead
 
 The generator ring is 0.40 um. Pins sit 0.50 um outside the side of the ring. Shared diffusion is not drawn. The rebuilt `rx_ctsd_ota` is 183.97 x 153.94 um, 0.0283 mm2, at 23.83 times drawn content. The comparator is 34.23 times content. The passives leaf is 23.02 times content. The MIM leaf is 1.41 times content [GDS]. The parent rings touch. The box is 636.30 x 525.75 um, 0.3345 mm2, against the 0.22 mm2 target [GDS]. DRC non-density and unique LVS pass [TOOL]. Supply source and drain resistance is 36.71 ohm on vdd and 49.19 ohm on vss [PEX-RC]. Post-layout SNDR is 71.7 dB. Clock-to-tap is 0.562 ns. Current is 1.556 mA [PEX-RC]. Detail: `analog/rx/sch/out/summary_p312b.txt`.
