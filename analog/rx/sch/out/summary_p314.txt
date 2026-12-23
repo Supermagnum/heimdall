@@ -1,0 +1,116 @@
+# P3.14 UHF-only chip floorplan (WIP)
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10. Magic 8.3.685. decisions.md was not edited. The 2026-12-22 and 2026-12-23 headings are not in decisions.md.
+
+P3.13 WIP is 7de2697. This run is not a closed gate. The Magic RC extract still reports missing vss substrate connections on the rfcmim devices. Supply resistance stays near 37 ohm on vdd and 49 ohm on vss. TX has no layout.
+
+## Restore
+
+The P3.13 layouts are archived under `archive/p313/`.
+
+| Archive | Source |
+|---|---|
+| lo_vhf_top_compact.gds.gz | P3.13 lo_vhf_top, 0.97734 mm2 |
+| lo_johnson_vhf_compact.gds.gz | P3.13 lo_johnson_vhf, 0.44513 mm2 |
+| rx_ctsd_p313.gds.gz | P3.13 rx_ctsd, 0.304605 mm2 |
+
+Current layouts are the pre-P3.13 files. `lo_vhf_top` is 1492.70 x 767.14 um, 1.145110 mm2 [GDS]. `rx_ctsd` is 636.30 x 525.75 um, 0.334532 mm2 [GDS]. The signed VHF Monte Carlo summary again reads Cy 188.87 fF, phase 67.29-67.89 fF, mean+3 sigma 0.983 degree, PASS [SCH+PEX-RC].
+
+## rx_ctsd substrate
+
+The restored P3.12b layout was not changed. The six bank rfcmim rings are contacted. Each ring Metal1 shield reaches a vss label [GDS]. The P3.12b extract names every cap_rfcmim substrate terminal vss, and the PEX spice bulk token is vss [PEX-RC].
+
+Magic RC on the flattened MIM leaf still prints six missing vss substrate warnings, at the plate corners (1600, 1600), (23600, 1600), (45600, 1600), (1600, 23600), (23600, 23600) and (45600, 23600). The flat parent extract prints those six and the three OTA plate sites. A pwell paint on each bank-cap plate corner, in a temporary cell, left the same six warnings.
+
+The extract rule is `device csubcircuit cap_rfcmim *mimcap m5 space/w +pblock`. Magic parses `space/w` as space on the well plane. The resistance preprocessor clears space from that substrate mask, so the mask is empty and no substrate tile is recorded. A layout change cannot fill that mask. The PDK rule was not edited.
+
+### Prove
+
+| Cell | DRC non-density | KLayout LVS | netgen unique |
+|---|---|---|---|
+| rx_ctsd | PASS | PASS | PASS |
+
+Density rules are waived. KLayout lvsdb is circuit Match, net mismatch 0. netgen prints Circuits match uniquely [TOOL]. The prove ran on the restored 636.30 x 525.75 um GDS. Detail: `analog/rx/layout/p38/out/summary_drc_lvs_rx_ctsd.txt`.
+
+### IR
+
+IR is the two-point resistance on the P3.12b flat RC spice. The source is grounded through 1e12, and the solve uses the connected component of the supply port [PEX-RC].
+
+| Scope | Max ohm | Terminal | Reached | Outside the port component |
+|---|---:|---|---:|---:|
+| vdd source/drain | 36.71 | vdd.t18 | 98 | 130 |
+| vss source/drain | 49.19 | vss.t32 | 94 | 538 |
+| vss bulk | 1847.93 | vss.t186 | 316 | 0 |
+| vdd well | 3.28 | well | 114 | 0 |
+
+The maxima match the P3.12b record. The outside counts are from this solve. Those terminals are not inside the reported maxima. Post-layout SNDR was not re-run. The P3.12b SNDR remains 71.7 dB on this unchanged layout [PEX-RC].
+
+## UHF-only die
+
+Laid boxes measured in this run [GDS].
+
+| Block | Box um | Area mm2 |
+|---|---|---:|
+| rx_lna | 1220.04 x 583.43 | 0.711810 |
+| rx_mixer_uhf | 415.60 x 251.00 | 0.104316 |
+| rx_tia_aaf_iq | 510.86 x 1356.83 | 0.693150 |
+| rx_ctsd | 636.30 x 525.75 | 0.334532 |
+| lo_uhf_top | 343.06 x 975.48 | 0.334654 |
+| pll_analog_top | 983.61 x 539.10 | 0.530264 |
+| vco_top | 627.18 x 735.46 | 0.461266 |
+| vr_lo | 598.92 x 296.88 | 0.177807 |
+| pll_dig_slow | 253.78 x 272.50 | 0.069152 |
+| pll_mmd23 | 294.51 x 62.21 | 0.018321 |
+| pll_bandcal_rip | 914.31 x 123.67 | 0.113073 |
+| lo_vhf_top, not placed | 1492.70 x 767.14 | 1.145110 |
+| rx_mixer_vhf, not placed | 493.98 x 292.51 | 0.144494 |
+
+RX is 2.178340 mm2. Phase 2 without lo_vhf_top is 1.722858 mm2. Other blocks stay 1.02000 mm2. Routing is 15 percent. TX is a hand row [HAND].
+
+| Case | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---|
+| TX 0.65, 2.6 mm | 6.406878 | 6.76 | 5.22 % | meet |
+| TX 0.65, 2.8 mm | 6.406878 | 7.84 | 18.28 % | meet |
+| TX 1.00, 2.6 mm | 6.809378 | 6.76 | -0.73 % | miss |
+| TX 1.00, 2.8 mm | 6.809378 | 7.84 | 13.15 % | meet |
+
+The TX cap that keeps 2.6 mm at or above 5 percent is 0.663 mm2 [HAND from GDS]. The owner note of about 6.3-6.7 mm2 is not this tally. TX at 1.00 mm2 is 6.809 mm2.
+
+The pinout stays the SX1255 map. `band_sel`, the harmonic-reject enable and the 8-phase LO enable have no VHF load. Placement is in `spec/rx-floorplan.md`. The block list is in `spec/uhf-chip.md`.
+
+## VHF-only chip, later
+
+Not started. It needs the signed lo_vhf_top, the VHF mixer, and a die size. On the same tally the die is 7.385107 mm2 at TX 0.65 mm2 and 7.787607 mm2 at TX 1.00 mm2 [HAND from GDS]. Both miss 2.6 mm. At 2.8 mm, TX 0.65 mm2 meets the 5 percent floor at 5.80 percent, and TX 1.00 mm2 misses it at 0.67 percent. The later die size is 2.8 mm unless the laid boxes shrink.
+
+## Failures
+
+- Magic RC still reports missing vss substrate connections on the nine rfcmim devices. The resistance substrate mask for that device is empty.
+- vdd source and drain resistance is 36.71 ohm on the reached terminals. 130 vdd source and drain terminals are outside the vdd port component.
+- vss source and drain resistance is 49.19 ohm on the reached terminals. 538 vss source and drain terminals are outside the vss port component.
+- vss bulk resistance is 1847.93 ohm.
+- rx_ctsd is 0.334532 mm2 against the 0.22 mm2 target.
+- TX at 1.00 mm2 misses the 5 percent floor at 2.6 mm.
+- The laid RX boxes still miss the fit-to-box rectangles.
+- TX has no layout.
+
+## Decisions needed
+
+The owner records the chip split in decisions.md. This run did not edit that file.
+
+The UHF-only die meets the 5 percent floor at 2.6 mm only while TX stays at or below 0.663 mm2. TX at 1.00 mm2 needs 2.8 mm.
+
+The rfcmim Magic rule leaves an empty resistance substrate mask. A layout edit does not clear the warning. A PDK rule change is an owner decision.
+
+## Found, not done
+
+- The P3.13 SNDR drop from 71.7 dB to 65.9 dB was not isolated. The current layout is the P3.12b layout. SNDR was not re-run.
+- The supply terminals outside the port components were not reconnected.
+- The RX fit-to-box rectangles were not met.
+- The VHF board match stays parked.
+- The VHF-only chip was not laid out.
+- No chip GDS was streamed.
+- decisions.md was not updated with the supplied headings.
+
+## Next run
+
+Hold the UHF-only floorplan. Set the TX area cap from the 0.663 mm2 result, or take 2.8 mm if TX needs 1.00 mm2. On rx_ctsd, the supply mesh and the Magic substrate warning stay open. Do not start the VHF-only layout until the signed lo_vhf_top and the VHF mixer are the recorded later job.

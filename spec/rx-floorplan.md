@@ -206,3 +206,67 @@ No case meets the 5 percent floor. Dual-band at 2.8 mm with TX at 0.65 mm2 stays
 ## P3.12b leaf overhead
 
 The generator ring is 0.40 um. Pins sit 0.50 um outside the side of the ring. Shared diffusion is not drawn. The rebuilt `rx_ctsd_ota` is 183.97 x 153.94 um, 0.0283 mm2, at 23.83 times drawn content. The comparator is 34.23 times content. The passives leaf is 23.02 times content. The MIM leaf is 1.41 times content [GDS]. The parent rings touch. The box is 636.30 x 525.75 um, 0.3345 mm2, against the 0.22 mm2 target [GDS]. DRC non-density and unique LVS pass [TOOL]. Supply source and drain resistance is 36.71 ohm on vdd and 49.19 ohm on vss [PEX-RC]. Post-layout SNDR is 71.7 dB. Clock-to-tap is 0.562 ns. Current is 1.556 mA [PEX-RC]. Detail: `analog/rx/sch/out/summary_p312b.txt`.
+
+## P3.14 UHF-only floorplan
+
+The current `rx_ctsd` is the restored P3.12b layout, 636.30 x 525.75 um, 0.334532 mm2 [GDS]. The current `lo_vhf_top` is the restored signed layout, 1492.70 x 767.14 um, 1.145110 mm2 [GDS]. The P3.13 layouts are in `archive/p313/`. The UHF-only chip does not place `lo_vhf_top` or `rx_mixer_vhf`. Detail: `spec/uhf-chip.md` and `analog/rx/sch/out/summary_p314.txt`.
+
+This section is a placement plan. No chip GDS is streamed.
+
+### Recorded Phase 2 origins kept
+
+Chip micrometres from the P2.7.6c record [GDS].
+
+| Cell | Origin | Rot | Bbox um |
+|---|---|---:|---|
+| vco_top | (419.280, 1115.200) | 0 | (200.00, 1100.00)–(828.68, 1835.46) |
+| lo_uhf_top | (938.215, 1128.186) | 0 | (848.68, 378.71)–(1191.75, 1354.19) |
+| vr_lo | (200.000, 713.100) | 0 | (199.99, 783.12)–(798.91, 1080.00) |
+| pll_analog_top | (200.000, 1860.460) | 0 | north of the VCO |
+
+The signed `lo_vhf_top` placement, origin (1568.410, 1571.120), rotation 180, bbox (848.68, 1366.19)–(2341.38, 2133.33), is not used. That east area is free for the UHF RX and the TX.
+
+### Block placement
+
+| Block | Place |
+|---|---|
+| VCO and L2n0 | North-west, with VR_ANA1 at pin 3 |
+| pll_analog_top | North of the VCO. Charge pump and loop filter stay east of the tank |
+| vr_lo | South of the VCO, west of `lo_uhf_top` |
+| lo_uhf_top | South of the VCO. UHF LO pins face south |
+| rx_lna | South, at RF_IN pin 27 |
+| rx_mixer_uhf | South of the `lo_uhf_top` LO face |
+| rx_tia_aaf_iq | East of the UHF mixer |
+| rx_ctsd I and Q | East of the TIA outputs, in the area released by dropping `lo_vhf_top` |
+| TX | South, at RF_OP pin 30 and RF_ON pin 29 |
+| phase1l and VR_DIG | South-east, away from the tank and the LNA |
+
+### LO and RF paths
+
+VCO to LO buffer to `lo_uhf_top` stays the short south path. The four UHF phases leave the south face of `lo_uhf_top` and enter `rx_mixer_uhf`. RF_IN enters `rx_lna`, then the UHF mixer, then the TIA, then the two `rx_ctsd` channels. TX leaves by RF_OP and RF_ON. The VHF 8-phase path and the D28 west-face mixer abutment are absent.
+
+### Supply domains
+
+| Domain | Loads | Return |
+|---|---|---|
+| VR_ANA1, pin 3 | VCO, LO buffer, charge pump | Own return, star at the pad side |
+| VR_LO | Divider domains of `lo_uhf_top` | Own return |
+| VR_ANA2, pin 25 | RX and TX / DAC | Own return, separate from VR_ANA1 |
+| VR_DIG, pin 5 | phase1l and AFE digital | Own return |
+| VR_PA, pin 1 | PA driver | Own return |
+| Exposed pad | RF ground | Substrate and RF return |
+
+`band_sel` stays on the digital map and is held at the UHF setting. The VHF divider, the 8-phase LO and the harmonic-reject mixer have no load on this chip.
+
+### Die tally
+
+Same method as `spec/uhf-chip.md`. RX as laid is 2.178340 mm2. Phase 2 without `lo_vhf_top` is 1.722858 mm2. Other blocks stay 1.02000 mm2. Routing is 15 percent [HAND from GDS].
+
+| Case | Die mm2 | Limit mm2 | Margin | 5 % floor |
+|---|---:|---:|---:|---|
+| TX 0.65, 2.6 mm | 6.406878 | 6.76 | 5.22 % | meet |
+| TX 0.65, 2.8 mm | 6.406878 | 7.84 | 18.28 % | meet |
+| TX 1.00, 2.6 mm | 6.809378 | 6.76 | -0.73 % | miss |
+| TX 1.00, 2.8 mm | 6.809378 | 7.84 | 13.15 % | meet |
+
+The TX cap that keeps 2.6 mm at or above 5 percent is 0.663 mm2 [HAND from GDS].

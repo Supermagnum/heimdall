@@ -1,218 +1,218 @@
-* Extracted by KLayout with SG13G2 LVS runset on : 23/12/2026 04:11
+* Extracted by KLayout with SG13G2 LVS runset on : 02/12/2026 11:29
 
 .SUBCKT lo_vhf_top en_lodiv gnd nbias tn tp vbuf vcv vdd vdg vdv vref x_r1
 + x_r1b x_r2 x_r2b x_r3 x_r3b x_r4 x_r4b
-M$1 \$7 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$2 \$9 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$3 \$8 \$7 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$1 \$2 \$7 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$4 \$10 \$9 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$5 \$31 \$488 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
+M$2 \$46 \$2 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
 + PD=1.68u rfmode=0
-M$6 \$40 \$31 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$7 \$41 \$40 \$42 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$8 \$42 \$8 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$9 x_r4 \$8 \$36 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$10 \$36 \$41 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$11 \$44 \$488 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$12 \$45 \$44 \$46 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$13 \$46 \$10 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$14 x_r4b \$10 \$54 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$15 \$54 \$45 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$16 \$119 \$486 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$17 \$125 \$119 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$18 \$93 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$19 \$126 \$125 \$138 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$20 \$94 \$93 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$3 \$22 \$32 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$21 \$138 \$94 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$22 x_r3 \$94 \$121 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$23 \$121 \$126 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$24 \$128 \$486 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$25 \$95 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$26 \$129 \$128 \$130 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$27 \$96 \$95 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$28 \$130 \$96 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$29 x_r3b \$96 \$139 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$30 \$139 \$129 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$31 \$204 \$484 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$32 \$212 \$204 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$33 \$166 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$34 \$207 \$212 \$222 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$35 \$184 \$166 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$36 \$222 \$184 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$37 x_r2 \$184 \$208 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$38 \$208 \$207 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$39 \$213 \$484 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$40 \$167 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$41 \$210 \$213 \$223 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$42 \$185 \$167 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$43 \$223 \$185 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$44 x_r2b \$185 \$224 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$45 \$224 \$210 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$46 \$298 \$313 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$47 \$401 \$298 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$48 \$289 \$482 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$49 \$299 \$289 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$50 \$251 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$51 \$292 \$299 \$293 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$52 \$252 \$251 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$53 \$293 \$252 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$54 x_r1 \$252 \$294 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$55 \$294 \$292 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$56 \$300 \$482 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$57 \$253 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$58 \$295 \$300 \$316 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$59 \$254 \$253 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$60 \$316 \$254 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$61 x_r1b \$254 \$296 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
-+ PS=3.68u PD=3.68u rfmode=0
-M$62 \$296 \$295 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
-+ PD=3.68u rfmode=0
-M$63 \$401 \$424 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$64 \$364 \$373 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$65 \$371 \$364 gnd gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$4 \$25 \$22 gnd gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$66 \$2 \$371 gnd gnd sg13_lv_nmos L=0.13u W=9u AS=3.06p AD=3.06p PS=19.36u
+M$5 \$30 \$25 gnd gnd sg13_lv_nmos L=0.13u W=9u AS=3.06p AD=3.06p PS=19.36u
 + PD=19.36u rfmode=0
-M$68 \$402 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
+M$7 \$46 \$62 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$8 \$47 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
-M$69 \$403 \$402 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$9 \$53 \$47 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$70 \$404 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
+M$10 \$2 \$46 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$11 \$85 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
-M$71 \$405 \$404 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$12 \$86 \$85 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$72 \$406 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
+M$13 \$99 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
-M$73 \$407 \$406 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$14 \$100 \$99 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$74 \$408 \$2 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
+M$15 \$113 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
-M$75 \$409 \$408 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$16 \$114 \$113 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$76 \$298 \$401 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$77 \$475 \$486 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$78 \$476 \$481 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$79 \$477 \$482 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$80 \$478 \$484 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$81 \$479 \$486 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
-+ PD=1.68u rfmode=0
-M$82 \$480 \$484 \$490 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$17 \$127 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$18 \$128 \$127 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$83 \$490 \$475 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$19 \$143 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$20 \$144 \$143 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$84 \$481 \$488 \$491 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$21 \$153 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$22 \$158 \$153 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$85 \$491 \$480 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$23 \$163 \$472 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$24 \$178 \$163 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$25 \$167 \$178 \$168 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$26 \$168 \$128 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$27 x_r4 \$128 \$169 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$28 \$169 \$167 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$29 \$180 \$472 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$30 \$170 \$180 \$171 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$31 \$171 \$53 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$32 x_r4b \$53 \$172 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$33 \$172 \$170 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$34 \$263 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$35 \$202 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$36 \$203 \$202 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$86 \$506 \$476 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$37 \$237 \$470 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$38 \$251 \$237 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$87 \$492 \$506 \$493 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$39 \$243 \$251 \$244 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$88 \$493 \$403 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$40 \$244 \$144 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$89 \$482 \$403 \$483 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$41 x_r3 \$144 \$245 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$90 \$483 \$492 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$42 \$245 \$243 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$91 \$508 \$477 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$43 \$253 \$470 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$92 \$494 \$508 \$495 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$44 \$246 \$253 \$247 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$93 \$495 \$405 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$45 \$247 \$86 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$94 \$484 \$405 \$485 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$46 x_r3b \$86 \$248 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$95 \$485 \$494 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$47 \$248 \$246 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$96 \$510 \$478 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$48 \$327 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$49 \$328 \$327 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$50 \$264 \$263 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$51 \$309 \$468 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$52 \$319 \$309 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$97 \$496 \$510 \$497 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$53 \$312 \$319 \$320 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$98 \$497 \$407 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
+M$54 \$320 \$158 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
 + PD=3.68u rfmode=0
-M$99 \$486 \$407 \$487 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$55 x_r2 \$158 \$337 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$100 \$487 \$496 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$56 \$337 \$312 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$57 \$322 \$468 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$58 \$314 \$322 \$338 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$101 \$512 \$479 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$59 \$338 \$100 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$60 x_r2b \$100 \$316 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$102 \$498 \$512 \$499 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$61 \$316 \$314 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$62 \$385 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$63 \$394 \$385 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$64 \$382 \$466 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$65 \$396 \$382 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$66 \$386 \$396 \$387 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$103 \$499 \$409 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$67 \$387 \$203 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$68 x_r1 \$203 \$408 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$104 \$488 \$409 \$489 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$69 \$408 \$386 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$70 \$398 \$466 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$71 \$388 \$398 \$409 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
-M$105 \$489 \$498 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
+M$72 \$409 \$114 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$73 x_r1b \$114 \$410 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$74 \$410 \$388 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$75 \$463 \$30 gnd gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$76 \$475 \$463 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$77 \$464 \$470 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$78 \$476 \$468 \$507 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$79 \$507 \$464 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$80 \$477 \$472 \$478 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$81 \$478 \$476 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$82 \$465 \$477 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$83 \$467 \$466 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$84 \$469 \$468 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$85 \$471 \$470 gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p PS=1.68u
++ PD=1.68u rfmode=0
+M$86 \$498 \$465 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$87 \$489 \$498 \$534 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$88 \$534 \$475 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$89 \$466 \$475 \$479 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$90 \$479 \$489 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$91 \$499 \$467 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$92 \$490 \$499 \$491 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$93 \$491 \$394 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$94 \$468 \$394 \$480 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$95 \$480 \$490 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$96 \$501 \$469 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$97 \$492 \$501 \$493 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$98 \$493 \$328 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p PS=3.68u
++ PD=3.68u rfmode=0
+M$99 \$470 \$328 \$481 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$100 \$481 \$492 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$101 \$502 \$471 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$102 \$494 \$502 \$495 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$103 \$495 \$264 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$104 \$472 \$264 \$482 gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
++ PS=3.68u PD=3.68u rfmode=0
+M$105 \$482 \$494 gnd gnd sg13_lv_nmos L=0.13u W=1.5u AS=0.51p AD=0.51p
 + PS=3.68u PD=3.68u rfmode=0
 M$106 gnd gnd gnd gnd sg13_lv_nmos L=0.13u W=23.8u AS=8.092p AD=8.092p
 + PS=66.64u PD=66.64u rfmode=0
-M$107 \$628 \$909 gnd gnd sg13_lv_nmos L=0.13u W=7u AS=1.54p AD=1.54p PS=10.6u
+M$107 \$628 \$908 gnd gnd sg13_lv_nmos L=0.13u W=7u AS=1.54p AD=1.54p PS=10.6u
 + PD=10.6u rfmode=0
 M$114 \$652 \$676 gnd gnd sg13_lv_nmos L=0.13u W=3.5u AS=0.77p AD=0.77p PS=6.4u
 + PD=6.4u rfmode=0
@@ -272,233 +272,233 @@ M$274 gnd \$676 \$677 gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
 M$275 gnd \$677 \$676 gnd sg13_lv_nmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
-M$276 gnd \$890 \$867 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$276 gnd \$890 \$876 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$277 \$908 en_lodiv gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p
+M$277 \$909 en_lodiv gnd gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p
 + PS=1.68u PD=1.68u rfmode=0
-M$278 gnd \$856 \$833 gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$278 gnd \$855 \$833 gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
 M$279 gnd \$833 \$676 gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
 + PD=8.68u rfmode=0
-M$280 gnd \$867 \$866 gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p
+M$280 gnd \$876 \$881 gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p
 + PS=1.68u PD=1.68u rfmode=0
-M$281 \$909 en_lodiv nbias gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p
+M$281 \$908 en_lodiv nbias gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p
 + PS=8.68u PD=8.68u rfmode=0
-M$282 \$909 \$908 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$282 \$908 \$909 gnd gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$283 gnd \$891 \$866 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$283 gnd \$891 \$881 gnd sg13_lv_nmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$284 gnd \$857 \$834 gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$284 gnd \$857 \$856 gnd sg13_lv_nmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$285 gnd \$834 \$677 gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
+M$285 gnd \$856 \$677 gnd sg13_lv_nmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
 + PD=8.68u rfmode=0
-M$286 gnd \$866 \$867 gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p
+M$286 gnd \$881 \$876 gnd sg13_lv_nmos L=0.13u W=0.5u AS=0.17p AD=0.17p
 + PS=1.68u PD=1.68u rfmode=0
-M$287 \$7 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$288 \$9 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$289 \$8 \$7 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
+M$287 \$2 \$7 vcv vcv sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
 + PD=8.68u rfmode=0
-M$290 \$10 \$9 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$291 \$31 \$488 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
+M$288 \$46 \$2 vcv vcv sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
 + PD=2.68u rfmode=0
-M$292 \$39 \$31 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$293 \$40 \$8 \$39 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$294 \$41 \$8 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$295 x_r4 \$41 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$296 \$43 \$488 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$297 \$44 \$10 \$43 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$298 \$45 \$10 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$299 x_r4b \$45 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$300 \$119 \$486 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$301 \$124 \$119 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$302 \$125 \$94 \$124 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$303 \$93 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$304 \$126 \$94 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$305 \$94 \$93 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
+M$289 \$22 \$32 vcv vcv sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
 + PD=8.68u rfmode=0
-M$306 x_r3 \$126 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$307 \$127 \$486 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$308 \$128 \$96 \$127 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$309 \$95 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$310 \$129 \$96 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$311 \$96 \$95 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$312 x_r3b \$129 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$313 \$204 \$484 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$314 \$221 \$204 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$315 \$212 \$184 \$221 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
-+ PS=6.68u PD=6.68u rfmode=0
-M$316 \$166 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$317 \$207 \$184 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$318 \$184 \$166 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$319 x_r2 \$207 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$320 \$209 \$484 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$321 \$213 \$185 \$209 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
-+ PS=6.68u PD=6.68u rfmode=0
-M$322 \$167 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$323 \$210 \$185 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$324 \$185 \$167 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$325 x_r2b \$210 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$326 \$289 \$482 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$327 \$314 \$289 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$328 \$299 \$252 \$314 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
-+ PS=6.68u PD=6.68u rfmode=0
-M$329 \$251 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$330 \$292 \$252 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$331 \$252 \$251 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$332 x_r1 \$292 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$333 \$315 \$482 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$334 \$300 \$254 \$315 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
-+ PS=6.68u PD=6.68u rfmode=0
-M$335 \$253 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$336 \$295 \$254 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$337 \$254 \$253 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$338 x_r1b \$295 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
-+ PD=6.68u rfmode=0
-M$339 \$298 \$313 vcv vcv sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$340 \$401 \$298 vcv vcv sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$341 \$364 \$373 vcv vcv sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$342 \$371 \$364 vcv vcv sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p PS=12.68u
+M$290 \$25 \$22 vcv vcv sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p PS=12.68u
 + PD=12.68u rfmode=0
-M$343 \$2 \$371 vcv vcv sg13_lv_pmos L=0.13u W=18u AS=6.12p AD=6.12p PS=37.36u
+M$291 \$30 \$25 vcv vcv sg13_lv_pmos L=0.13u W=18u AS=6.12p AD=6.12p PS=37.36u
 + PD=37.36u rfmode=0
-M$345 \$402 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$346 \$404 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$347 \$406 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$348 \$408 \$2 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
-+ PD=4.68u rfmode=0
-M$349 \$401 \$424 vcv vcv sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
+M$293 \$46 \$62 vcv vcv sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
 + PD=8.68u rfmode=0
-M$350 \$403 \$402 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$351 \$405 \$404 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$352 \$407 \$406 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$353 \$409 \$408 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
-+ PD=8.68u rfmode=0
-M$354 \$298 \$401 vcv vcv sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$355 \$475 \$486 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$356 \$476 \$481 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$357 \$477 \$482 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$358 \$478 \$484 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$359 \$479 \$486 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
-+ PD=2.68u rfmode=0
-M$360 \$480 \$484 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$294 \$47 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$361 \$480 \$475 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$295 \$53 \$47 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$296 \$2 \$46 vcv vcv sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$297 \$85 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$362 \$481 \$488 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$298 \$86 \$85 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$299 \$99 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$363 \$481 \$480 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
+M$300 \$100 \$99 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$301 \$113 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
 + PD=4.68u rfmode=0
-M$364 \$505 \$476 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$302 \$114 \$113 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$303 \$127 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$304 \$128 \$127 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$305 \$143 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$306 \$144 \$143 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$307 \$153 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$308 \$158 \$153 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$309 \$163 \$472 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$310 \$177 \$163 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$365 \$506 \$403 \$505 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
+M$311 \$178 \$128 \$177 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
 + PS=6.68u PD=6.68u rfmode=0
-M$366 \$492 \$403 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$312 \$167 \$128 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$367 \$482 \$492 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$313 x_r4 \$167 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$368 \$507 \$477 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$314 \$179 \$472 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$369 \$508 \$405 \$507 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
+M$315 \$180 \$53 \$179 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$316 \$170 \$53 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$317 x_r4b \$170 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$318 \$202 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$319 \$203 \$202 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$320 \$237 \$470 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$321 \$250 \$237 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$322 \$251 \$144 \$250 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
 + PS=6.68u PD=6.68u rfmode=0
-M$370 \$494 \$405 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$323 \$243 \$144 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$371 \$484 \$494 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$324 x_r3 \$243 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$372 \$509 \$478 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$325 \$252 \$470 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$373 \$510 \$407 \$509 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
+M$326 \$253 \$86 \$252 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$327 \$246 \$86 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$328 x_r3b \$246 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$329 \$263 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$330 \$264 \$263 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$331 \$309 \$468 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$332 \$318 \$309 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$333 \$319 \$158 \$318 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
 + PS=6.68u PD=6.68u rfmode=0
-M$374 \$496 \$407 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$334 \$312 \$158 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$375 \$486 \$496 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$335 x_r2 \$312 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$376 \$511 \$479 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$336 \$321 \$468 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$377 \$512 \$409 \$511 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
+M$337 \$322 \$100 \$321 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
 + PS=6.68u PD=6.68u rfmode=0
-M$378 \$498 \$409 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$338 \$314 \$100 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$379 \$488 \$498 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
+M$339 x_r2b \$314 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
 + PD=6.68u rfmode=0
-M$380 \$908 en_lodiv vdd vdd sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
+M$340 \$385 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$341 \$327 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$342 \$328 \$327 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$343 \$382 \$466 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$344 \$395 \$382 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$345 \$396 \$203 \$395 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
++ PS=6.68u PD=6.68u rfmode=0
+M$346 \$386 \$203 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$347 x_r1 \$386 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$348 \$397 \$466 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$349 \$398 \$114 \$397 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
++ PS=6.68u PD=6.68u rfmode=0
+M$350 \$388 \$114 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$351 x_r1b \$388 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$352 \$463 \$30 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$353 \$394 \$385 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$354 \$475 \$463 vdg vdg sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p PS=8.68u
++ PD=8.68u rfmode=0
+M$355 \$464 \$470 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$356 \$465 \$477 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$357 \$467 \$466 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$358 \$469 \$468 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$359 \$471 \$470 vdg vdg sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p PS=2.68u
++ PD=2.68u rfmode=0
+M$360 \$476 \$468 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$361 \$476 \$464 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$362 \$477 \$472 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$363 \$477 \$476 vdg vdg sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p PS=4.68u
++ PD=4.68u rfmode=0
+M$364 \$497 \$465 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$365 \$498 \$475 \$497 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
++ PS=6.68u PD=6.68u rfmode=0
+M$366 \$489 \$475 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$367 \$466 \$489 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$368 \$535 \$467 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$369 \$499 \$394 \$535 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
++ PS=6.68u PD=6.68u rfmode=0
+M$370 \$490 \$394 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$371 \$468 \$490 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$372 \$500 \$469 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$373 \$501 \$328 \$500 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
++ PS=6.68u PD=6.68u rfmode=0
+M$374 \$492 \$328 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$375 \$470 \$492 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$376 \$536 \$471 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$377 \$502 \$264 \$536 vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p
++ PS=6.68u PD=6.68u rfmode=0
+M$378 \$494 \$264 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$379 \$472 \$494 vdg vdg sg13_lv_pmos L=0.13u W=3u AS=1.02p AD=1.02p PS=6.68u
++ PD=6.68u rfmode=0
+M$380 \$909 en_lodiv vdd vdd sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
 + PS=2.68u PD=2.68u rfmode=0
-M$381 vbuf \$890 \$867 vbuf sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p
+M$381 vbuf \$890 \$876 vbuf sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p
 + PS=8.68u PD=8.68u rfmode=0
-M$382 vbuf \$867 \$866 vbuf sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
+M$382 vbuf \$876 \$881 vbuf sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
 + PS=2.68u PD=2.68u rfmode=0
-M$383 vbuf \$856 \$833 vbuf sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p
+M$383 vbuf \$855 \$833 vbuf sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p
 + PS=12.68u PD=12.68u rfmode=0
 M$384 vbuf \$833 \$676 vbuf sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p
 + PS=16.68u PD=16.68u rfmode=0
 M$385 vbuf \$676 \$677 vbuf sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p
 + PS=4.68u PD=4.68u rfmode=0
-M$386 \$909 \$908 nbias vdd sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p
+M$386 \$908 \$909 nbias vdd sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p
 + PS=16.68u PD=16.68u rfmode=0
-M$387 vbuf \$891 \$866 vbuf sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p
+M$387 vbuf \$891 \$881 vbuf sg13_lv_pmos L=0.13u W=4u AS=1.36p AD=1.36p
 + PS=8.68u PD=8.68u rfmode=0
-M$388 vbuf \$866 \$867 vbuf sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
+M$388 vbuf \$881 \$876 vbuf sg13_lv_pmos L=0.13u W=1u AS=0.34p AD=0.34p
 + PS=2.68u PD=2.68u rfmode=0
-M$389 vbuf \$857 \$834 vbuf sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p
+M$389 vbuf \$857 \$856 vbuf sg13_lv_pmos L=0.13u W=6u AS=2.04p AD=2.04p
 + PS=12.68u PD=12.68u rfmode=0
-M$390 vbuf \$834 \$677 vbuf sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p
+M$390 vbuf \$856 \$677 vbuf sg13_lv_pmos L=0.13u W=8u AS=2.72p AD=2.72p
 + PS=16.68u PD=16.68u rfmode=0
 M$391 vbuf \$677 \$676 vbuf sg13_lv_pmos L=0.13u W=2u AS=0.68p AD=0.68p
 + PS=4.68u PD=4.68u rfmode=0
@@ -512,18 +512,18 @@ R$398 \$761 vdv gnd rppd w=2u l=11.43u ps=0u b=0 m=1
 R$399 \$757 vdv gnd rppd w=2u l=11.43u ps=0u b=0 m=1
 R$400 \$762 vdv gnd rppd w=2u l=11.43u ps=0u b=0 m=1
 R$401 \$758 vdv gnd rppd w=2u l=11.43u ps=0u b=0 m=1
-R$402 \$313 \$298 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-R$403 \$373 \$364 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-R$404 \$424 \$401 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-R$405 \$856 \$833 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-R$406 \$857 \$834 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-R$407 \$890 \$867 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-R$408 \$891 \$866 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
-C$409 \$313 \$762 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
-C$410 \$373 \$401 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
-C$411 \$424 \$758 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
-C$412 \$857 \$866 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
-C$413 \$856 \$867 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+R$402 \$7 \$2 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$403 \$32 \$22 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$404 \$62 \$46 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$405 \$855 \$833 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$406 \$857 \$856 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$407 \$890 \$876 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+R$408 \$891 \$881 gnd rhigh w=0.5u l=17.58u ps=0u b=0 m=1
+C$409 \$7 \$762 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$410 \$32 \$46 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$411 \$857 \$881 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$412 \$62 \$758 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
+C$413 \$855 \$876 cap_cmim w=5.71u l=5.71u A=32.6041p P=22.84u m=1
 C$414 \$890 tn cap_cmim w=8.1u l=8.1u A=65.61p P=32.4u m=1
 C$415 \$891 tp cap_cmim w=8.1u l=8.1u A=65.61p P=32.4u m=1
 .ENDS lo_vhf_top

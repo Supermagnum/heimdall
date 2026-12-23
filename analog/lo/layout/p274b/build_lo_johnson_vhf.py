@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""P3.13 — assemble lo_johnson_vhf from proved leaves [SCH].
-
-Retimer rows sit under the ring. Ring supply drops that would cross those
-rows jog in the channel below the ring clock buffers and drop east of the
-children.
+"""P2.7.4b — assemble lo_johnson_vhf from proved leaves [SCH].
 
 Children: 12×tspc_dff + 11×lo_inv_05_1 + 2×lo_nand2 + 12×lo_ckbuf_vhf.
   Self-correction: cor3/cord inv; cor1/cor2n lo_nand2 (layout W=2 vs sch unit).
@@ -488,16 +484,12 @@ def build(stage: str) -> float:
         # Inv→FF: clear i supply +2/+4.5 and next-FF south-buf left-7/-9.5 [LVS]
         x = bb.right + (18.0 if key == "inv" else GAP)
 
-    # Retimer rows sit under the ring. The ring-to-retimer gap stays unused
-    # in x; the vertical channel below the ring clock buffers is the route.
-    # Keep the retimer drop columns east of the west clock and ground pins.
-    x_ret0 = 0.0
+    x_ret0 = max(p["bb"].right for p in placed.values()) + RING_RET_GAP
     # o→ra / ra→rb: room for east supplies (+2/+4.5) and south-buf
     # cols at next.left-12/-14.5 (left-7/-9.5 sat on o.y E-face) [LVS]
     RET_SUP_GAP = 24.0
     for k in range(1, 5):
-        # Extra drop opens a supply-jog channel under the ring clock buffers.
-        y_row = y_ring - k * row_h - 12.0
+        y_row = y_ring - k * row_h
         xrow = x_ret0
         for tag, key in ((f"o{k}", "inv"), (f"r{k}a", "tspc"),
                          (f"r{k}b", "tspc")):
@@ -533,51 +525,21 @@ def build(stage: str) -> float:
     y_ck_rail = y_gnd + 3.0  # clock spine Y when clock stage is built [LVS]
     # West apron: trunk cols at buf.left-7.. and south-buf supplies [DRC M4.b]
     x_left = min(b.left for b in child_bbs) - 12.0
-    # Retimer rows under the ring put the q-to-o drop columns west of x=0.
-    x_left = min(x_left, placed["o1"]["bb"].left - 8.0 - 9.0 - 4.0)
     x_sup_e = max(b.right for b in child_bbs) + 4.5
     x_ck_e = max(p["bb"].right for p in placed.values()) + 9.0
-    # Phase columns stay east of every child. Retimer rows sit under the
-    # ring, so a column at rb.right would land on a ring supply drop.
-    x_phase_base = max(b.right for b in child_bbs)
-    x_phase_e = (x_phase_base + 9.0 + 3.0 * PHASE_XSTEP) + PHASE_FACE_CLEAR
-    # Ring supply drops that cross the retimer rows leave east of the children.
-    x_free0 = x_phase_e + 4.0
-    x_right = max(x_sup_e, x_ck_e, x_phase_e, x_free0 + 48.0) + FACE_IN - HW
+    x_phase_e = max(
+        placed[f"r{k}b"]["bb"].right + 9.0 + (k - 1) * PHASE_XSTEP
+        for k in range(1, 5)) + PHASE_FACE_CLEAR
+    x_right = max(x_sup_e, x_ck_e, x_phase_e) + FACE_IN - HW
     x_face_w = x_left - HW + FACE_IN
     x_face_e = x_right + HW - FACE_IN
-    # Channel between the ring clock-buffer bottoms and the first retimer row.
-    # Each jogged supply gets its own track so the horizontals do not meet.
-    free_i = [0]
-
-    def column_hits_child(gx, y_a, y_b, skip):
-        ya, yb = min(y_a, y_b), max(y_a, y_b)
-        for tag, info in placed.items():
-            if tag == skip:
-                continue
-            bb = info["bb"]
-            if (gx + 0.20 > bb.left and gx - 0.20 < bb.right
-                    and yb > bb.bottom and ya < bb.top):
-                return True
-        return False
 
     def supply_to_rail(pin, face, rail_y, tag, bb, gx):
         lift_to_m2(pin[0], pin[1], f"{tag}_p", face=face)
         m2_h(pin[0], pin[1], gx, f"{tag}_jog")
         m2_to_m3(gx, pin[1], f"{tag}_u")
-        if column_hits_child(gx, pin[1], rail_y, tag.split("_")[0]):
-            fx = x_free0 + free_i[0] * 2.0
-            y_jog = -36.6 - free_i[0] * 0.70
-            free_i[0] += 1
-            m3_v(gx, pin[1], y_jog, f"{tag}_vj")
-            m2_to_m3(gx, y_jog, f"{tag}_jd")
-            m2_h(gx, y_jog, fx, f"{tag}_jh")
-            m2_to_m3(fx, y_jog, f"{tag}_ju")
-            m3_v(fx, y_jog, rail_y, f"{tag}_v")
-            m3_to_m4(fx, rail_y, f"{tag}_4")
-        else:
-            m3_v(gx, pin[1], rail_y, f"{tag}_v")
-            m3_to_m4(gx, rail_y, f"{tag}_4")
+        m3_v(gx, pin[1], rail_y, f"{tag}_v")
+        m3_to_m4(gx, rail_y, f"{tag}_4")
 
     print("power M4 rails", flush=True)
     m4_h(x_left, y_vdg, x_right, "vdg_rail")
@@ -838,7 +800,7 @@ def build(stage: str) -> float:
             y_local = max(placed[f"r{k}a"]["bb"].top,
                           placed[f"r{k}b"]["bb"].top) + 3.0
             x_jog = placed[f"r{k}a"]["bb"].right + 5.5
-            x_col_a = (x_phase_base + 9.0
+            x_col_a = (placed[f"r{k}b"]["bb"].right + 9.0
                        + (k - 1) * PHASE_XSTEP)
             lift_to_m2(pin_a[0], pin_a[1], f"x_r{k}_l", face="E")
             x_e = pin_a[0] + 0.70
@@ -858,7 +820,7 @@ def build(stage: str) -> float:
             # b: M2 east in parent gap only (no through-child) [GUARD]
             lift_to_m2(pin_b[0], pin_b[1], f"x_r{k}b_l", face="E")
             x_e = pin_b[0] + 0.70
-            x_clear = x_phase_base + 7.0
+            x_clear = placed[f"r{k}b"]["bb"].right + 7.0
             m2_h(x_e, pin_b[1], x_clear, f"x_r{k}b_clr")
             m2_h(x_clear, pin_b[1], x_face_e, f"x_r{k}b_ef")
             lift_to_m2(x_face_e, y_face_b, f"x_r{k}b_pd", face="W")
