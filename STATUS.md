@@ -27,9 +27,16 @@ Legend: ✓ = done, ☐ = open.
 - ☐ VHF board match meeting S11 and IIP3 at all corners on the final LNA layout
 - ☐ RX assembly, full PEX, post-layout system checks, Phase 3 gate
 
-## Phase 4 — transmit chain
+## Phase 4 — transmit chain (not started)
 
-- ☐ Topology, schematics, layout, post-layout
+- ☐ TX topology memo: requirements (output −5 dBm / 0.316 mW to drive the GRF5604 PA, as the SX1255), TX supply on VR_ANA2, current and area budget against the die
+- ☐ DAC from the back-end Σ-Δ bitstream (1-bit at the reference clock), I and Q
+- ☐ Reconstruction filter (capacitor area budgeted from the start)
+- ☐ TX gain control: ≥ 30 dB analogue, ≤ 2 dB steps, after the reconstruction filter
+- ☐ IQ modulator / up-converter, VHF and UHF, driven from the existing LO dividers
+- ☐ PA driver at −5 dBm into the board PA
+- ☐ TX checks: output power, linearity, LO leakage and image (host I / Q calibration), far-out noise at the duplex offset, harmonics into the board filters
+- ☐ TX layout (packed leaves, TopMetal supply grid), DRC / unique LVS, PEX, post-layout checks, Phase 4 gate
 
 ## Phase 5 — chip top and tape-out prep
 
