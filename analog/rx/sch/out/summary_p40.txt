@@ -1,0 +1,61 @@
+# P4.0 rx_ctsd DC supply check and TX topology memo
+
+PDK a49358cc. Container hpretl/iic-osic-tools:2026.10. Memo only. No TX schematic. decisions.md was not edited.
+
+The 2026-12-22 and 2026-12-23 headings are still absent from decisions.md. This run does not add them.
+
+## Part A. rx_ctsd PEX DC operating point
+
+Netlist `analog/rx/sch/netlists/rx_ctsd_pex_p312b.inc`, from the P3.12b flat RC extract. tt/27. VDD 1.20 V. Inputs 0.6 V. DAC refs at the P3.12b levels. Clock held at 0 and at 1.20 V. Script `analog/rx/sch/run_p40_rx_ctsd_dc.py`. Detail: `analog/rx/sch/out/summary_p40_rx_ctsd_dc.txt`.
+
+A supply source is a MOS source whose node is resistor-connected to the vdd pin or to the vss pin. The extract has 430 MOS. 48 sources sit on the vdd pin component. 43 sit on the vss pin component. Other sources within 20 mV of a rail are listed beside that set. Sources more than 20 mV from both rails are internal stack or reference sources.
+
+| Case | Sources | V min | V max | V mean | Drop min mV | Drop max mV | Drop mean mV | Worst | Tag |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| vdd, clk 0 | 48 | 1.1939 | 1.2000 | 1.1981 | 0.00 | 6.15 | 1.90 | xX448 vdd_t81 | PEX-RC |
+| vss, clk 0 | 43 | 0.0000 | 0.0118 | 0.0033 | 0.00 | 11.85 | 3.28 | xX296 vss_t50 | PEX-RC |
+| vdd, clk 1.20 | 48 | 1.1936 | 1.2000 | 1.1980 | 0.00 | 6.36 | 1.97 | xX326 vdd_t79 | PEX-RC |
+| vss, clk 1.20 | 43 | 0.0000 | 0.0119 | 0.0033 | 0.00 | 11.87 | 3.29 | xX296 vss_t50 | PEX-RC |
+
+Other sources within 20 mV of a rail stay inside 2.35 mV of vdd and 1.76 mV of vss [PEX-RC].
+
+Static current is 0.989 mA at clk 0 and 1.026 mA at clk 1.20 [PEX-RC]. The recorded P3.12b transient average is 1.556 mA [PEX-RC]. This check is the DC operating point, not the transient peak.
+
+Worst drop is 11.87 mV on vss, device xX296, node vss_t50, source 0.0119 V, clk 1.20 V [PEX-RC]. That is inside 20 mV. The rx_ctsd supply item closes on this DC check. The fragmented RC path resistances from P3.14 are not the gate.
+
+## Part B. TX topology memo
+
+`spec/tx-topology.md`. No schematic.
+
+RX laid-to-content ratios on the current GDS [GDS]: LNA 7.95, UHF mixer 4.75, TIA 5.12, rx_ctsd 4.93.
+
+The pin noise budget at -5 dBm and -146 dBc/Hz is 6.30 nV/rtHz [HAND]. An 8-capacitor active-RC bank at fc 50 kHz and 2 kohm needs 8.488 mm2 of MIM plate [HAND from DS]. The same bank at 400 kohm needs 0.042 mm2 of plate and one resistor is 81.4 nV/rtHz [HAND]. The low-R bank misses the 0.66 mm2 cap. The high-R bank misses the noise hand check.
+
+A gm-C bank at 5 uS and fc 50 kHz is 127 pF and 0.085 mm2 of plate [HAND]. Laid at the TIA ratio 5.12 it is 0.435 mm2. With the other-block allowance 0.199 mm2 the TX sum is 0.634 mm2, inside 0.66 mm2 [HAND]. The same filter at 10 uS and the TIA ratio misses the cap.
+
+Recorded UHF LO phase noise at 2 MHz is -145.3 dBc/Hz at 400 MHz and -143.7 dBc/Hz at 480 MHz [MODEL]. The 480 MHz value misses the -146 dBc/Hz TX baseline by 2.3 dB.
+
+## Decisions needed
+
+1. 1-bit retimed current-switch DAC.
+2. 4th-order reconstruction, corners 50 / 100 / 250 kHz.
+3. gm-C or MOSFET-C reconstruction, gm set by the 0.66 mm2 cap. Active-RC MIM stays rejected unless a noise check clears a high-R filter.
+4. Gain control after the filter, 0 to 30 dB, 2 dB steps.
+5. UHF modulator on the four 25 percent LO phases.
+6. Single-ended PA driver on RF_OP and VR_PA.
+7. Laid TX at or below 0.66 mm2. 2.8 mm only for a modest miss.
+8. Whether the TX noise check uses the recorded 480 MHz LO result.
+
+## Found, not done
+
+- decisions.md still has no 2026-12-22 or 2026-12-23 heading.
+- The P3.12b transient source drop was not sampled. The close is the DC operating point.
+- Magic rfcmim substrate warnings stay the P3.14 extractor limitation.
+- RX fit-to-box misses stay open.
+- No TX schematic, current, OIP3, leakage or harmonic simulation.
+- The VHF-only chip is not started.
+- Digital TX current is not measured, so the 60 mA chip budget is not split.
+
+## Next
+
+Owner records the TX topology decisions. No TX schematic until those decisions are in decisions.md. The next analogue run after that record is the DAC and reconstruction-filter schematic, with the capacitor total taken from the accepted gm.

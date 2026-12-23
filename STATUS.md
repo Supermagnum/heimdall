@@ -29,7 +29,7 @@ Legend: ✓ = done, ☐ = open.
 
 ## Phase 4 — transmit chain (not started)
 
-- ☐ TX topology memo: requirements (output −5 dBm / 0.316 mW to drive the GRF5604 PA, as the SX1255), TX supply on VR_ANA2, current and area budget against the die
+- ☐ TX topology memo written (`spec/tx-topology.md`). Topology not accepted. Requirements include output −5 dBm / 0.316 mW to the GRF5604, TX on VR_ANA2, and the 0.66 mm2 area cap
 - ☐ DAC from the back-end Σ-Δ bitstream (1-bit at the reference clock), I and Q
 - ☐ Reconstruction filter (capacitor area budgeted from the start)
 - ☐ TX gain control: ≥ 30 dB analogue, ≤ 2 dB steps, after the reconstruction filter

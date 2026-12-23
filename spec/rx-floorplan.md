@@ -207,6 +207,10 @@ No case meets the 5 percent floor. Dual-band at 2.8 mm with TX at 0.65 mm2 stays
 
 The generator ring is 0.40 um. Pins sit 0.50 um outside the side of the ring. Shared diffusion is not drawn. The rebuilt `rx_ctsd_ota` is 183.97 x 153.94 um, 0.0283 mm2, at 23.83 times drawn content. The comparator is 34.23 times content. The passives leaf is 23.02 times content. The MIM leaf is 1.41 times content [GDS]. The parent rings touch. The box is 636.30 x 525.75 um, 0.3345 mm2, against the 0.22 mm2 target [GDS]. DRC non-density and unique LVS pass [TOOL]. Supply source and drain resistance is 36.71 ohm on vdd and 49.19 ohm on vss [PEX-RC]. Post-layout SNDR is 71.7 dB. Clock-to-tap is 0.562 ns. Current is 1.556 mA [PEX-RC]. Detail: `analog/rx/sch/out/summary_p312b.txt`.
 
+## P4.0 supply check
+
+The P3.12b `rx_ctsd` PEX DC operating point has a worst source drop of 11.87 mV, on vss node vss_t50 [PEX-RC]. The drop is inside 20 mV. The supply item closes on that DC check. Detail: `analog/rx/sch/out/summary_p40.txt`.
+
 ## P3.14 UHF-only floorplan
 
 The current `rx_ctsd` is the restored P3.12b layout, 636.30 x 525.75 um, 0.334532 mm2 [GDS]. The current `lo_vhf_top` is the restored signed layout, 1492.70 x 767.14 um, 1.145110 mm2 [GDS]. The P3.13 layouts are in `archive/p313/`. The UHF-only chip does not place `lo_vhf_top` or `rx_mixer_vhf`. Detail: `spec/uhf-chip.md` and `analog/rx/sch/out/summary_p314.txt`.

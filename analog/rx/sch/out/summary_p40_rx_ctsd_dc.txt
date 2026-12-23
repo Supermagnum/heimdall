@@ -1,0 +1,30 @@
+# P4.0 rx_ctsd PEX DC source drop
+
+PDK a49358cc; container hpretl/iic-osic-tools:2026.10.
+Netlist analog/rx/sch/netlists/rx_ctsd_pex_p312b.inc, from the P3.12b flat RC extract. tt/27. VDD 1.20. Inputs 0.6 V. vrefp and vrefn at the P3.12b DAC levels.
+A source is counted when its node is resistor-connected to the vdd pin or to the vss pin. Internal stack sources are not supply sources.
+
+MOS 430. Supply sources: vdd 48, vss 43. Other sources 339.
+vacask p40_ctsd_dc_clk0 clk=0.00
+
+clk 0.00 V. Pin vdd 1.2000 V, pin vss 0.0000 V. Id 0.989 mA [PEX-RC].
+| Case | Sources | V min | V max | V mean | Drop min mV | Drop max mV | Drop mean mV | Worst |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| vdd pin component clk 0.00 | 48 | 1.1939 | 1.2000 | 1.1981 | 0.00 | 6.15 | 1.90 | xX448 vdd_t81 |
+| vss pin component clk 0.00 | 43 | 0.0000 | 0.0118 | 0.0033 | 0.00 | 11.85 | 3.28 | xX296 vss_t50 |
+| other source within 20 mV of vdd clk 0.00 | 33 | 1.1977 | 1.2000 | 1.1995 | 0.00 | 2.31 | 0.47 | xX325 a_7900_50130_t0 |
+| other source within 20 mV of vss clk 0.00 | 39 | 0.0000 | 0.0010 | 0.0002 | 0.00 | 1.03 | 0.21 | xX355 a_11330_50130_t0 |
+Other sources more than 20 mV from both rails: 267. V min 0.0417, max 1.1573, mean 0.3842. These are not supply sources.
+vacask p40_ctsd_dc_clk12 clk=1.20
+
+clk 1.20 V. Pin vdd 1.2000 V, pin vss 0.0000 V. Id 1.026 mA [PEX-RC].
+| Case | Sources | V min | V max | V mean | Drop min mV | Drop max mV | Drop mean mV | Worst |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| vdd pin component clk 1.20 | 48 | 1.1936 | 1.2000 | 1.1980 | 0.00 | 6.36 | 1.97 | xX326 vdd_t79 |
+| vss pin component clk 1.20 | 43 | 0.0000 | 0.0119 | 0.0033 | 0.00 | 11.87 | 3.29 | xX296 vss_t50 |
+| other source within 20 mV of vdd clk 1.20 | 33 | 1.1977 | 1.2000 | 1.1999 | 0.00 | 2.35 | 0.14 | xX200 a_11330_50130_t1 |
+| other source within 20 mV of vss clk 1.20 | 35 | 0.0000 | 0.0018 | 0.0003 | 0.00 | 1.76 | 0.31 | xX390 a_7900_50130_t1 |
+Other sources more than 20 mV from both rails: 271. V min 0.0441, max 1.1500, mean 0.3862. These are not supply sources.
+
+Worst drop 11.87 mV on vss at clk 1.20, device xX296 sg13_lv_nmos, node vss_t50, source 0.0119 V [PEX-RC].
+Worst drop is within 20 mV. The supply item can close on this DC check.
