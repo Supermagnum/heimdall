@@ -1,6 +1,6 @@
 # TX topology, UHF-only chip
 
-P4.2 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study and the P4.2 schematic check. `decisions.md` is not edited here.
+P4.3 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study, the P4.2 schematic check, and the P4.3 weighted-FIR check. `decisions.md` is not edited here.
 
 The chip is the UHF-only SX1255-pin chip in `spec/uhf-chip.md`. Band 400-480 MHz. Laid TX cap 0.66 mm2.
 
@@ -110,3 +110,22 @@ The schematic is `analog/tx/sch/tx_fir_dac.sch`. Filter corner at tt / 27 C is 1
 tt / 27 C full-scale current is 0.394 mA per channel [SCH]. ss / -40 C full-scale current is 0.334 mA [SCH]. The 5 kHz cycle swing was not simulated. The endpoint estimate is 0.278 V rms [HAND from SCH].
 
 The 512-bit tt / 27 C spectrum at 2 MHz is -141.24 dBc/Hz at 32 MHz and -147.66 dBc/Hz at 36 MHz [SCH]. With schematic thermal noise and the LO, the totals are -144.23 dBm/Hz and -147.11 dBm/Hz. Both miss -147 dBm/Hz.
+
+## P4.3 weighted FIR, null fill and reference bias
+
+Scripts `analog/tx/model/run_p43_weighted_fir.py` and the schematic `analog/tx/sch/tx_fir_dac.sch`. Detail `analog/tx/model/out/summary_p43_model.txt` and `analog/tx/sch/out/summary_p43_sch.txt`.
+
+The boxcar FIR is replaced by a weighted low-pass. 32 MHz uses 63 taps, signed sum 4700, 4940 unit cells per channel. 36 MHz uses 71 taps, signed sum 5914, 6082 unit cells per channel. Peak weight is 256. Cell W/L stays 8 um / 8 um. `ref_36` selects the bank. Negative taps use the complementary bit.
+
+| Clock MHz | Droop dB | Ideal worst dBc/Hz | Mismatch 99% total dBm/Hz | Mismatch and skew 99% total dBm/Hz | Tag |
+|---:|---:|---:|---:|---:|---|
+| 32 | -0.102 | -156.32 | -147.64 | -146.22 | MODEL |
+| 36 | -0.128 | -156.48 | -147.57 | -146.59 | MODEL |
+
+Mismatch alone meets -147 dBm/Hz. Mismatch with the mapped 642.5 ps switch-delay spread misses. Drawn MOS of both banks, I and Q, is 2.998 mm2. The laid TX sum at the P4.1 ratios is 15.109 mm2 against the 0.66 mm2 cap [HAND]. The 1.0 MHz pole is kept.
+
+The 4096-bit boxcar schematic at 32 MHz gives a 2 MHz total of -148.49 dBm/Hz with ideal tap timing and -147.36 dBm/Hz with the drawn delay line [SCH]. The drawn total misses -147 dBm/Hz by 0.36 dB. The P4.2 512-bit fill is not reproduced by the long ideal-timing record. The remaining gap is the drawn tap timing.
+
+The weighted schematic, ideal tap timing, 4096 bits, misses -147 dBm/Hz at 2 MHz and 3 MHz on 32 MHz and at 2 MHz on 36 MHz [SCH]. The 32 MHz 2 MHz total is -139.24 dBm/Hz. The 36 MHz 2 MHz total is -142.38 dBm/Hz. The integer-weight model on the same 4096-bit stream is -153.04 dBc/Hz at 32 MHz [MODEL]. The schematic stopband does not match that model.
+
+The reference bias holds a replica resistor at vref. vref is an ideal 0.786 V source until the Phase 5 bandgap. DC span stays within +0.28 dB and -0.06 dB of tt / 27 C at the nine corners and both clocks [SCH]. Pin thermal at 2 MHz meets 3.66 nV/rtHz at those corners. tt / 27 C bias plus I and Q is 2.254 mA at 32 MHz [SCH]. The 5 kHz tone is 0.054 V rms at 32 MHz and 0.048 V rms at 36 MHz, against the 0.28 V rms level plan [SCH]. The 100 kHz to 5 kHz ratio is +0.75 dB and +1.00 dB. The schematic droop gate stays open.

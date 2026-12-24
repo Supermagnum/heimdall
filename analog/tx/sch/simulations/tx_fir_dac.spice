@@ -1,33 +1,69 @@
 ** sch_path: /foss/designs/analog/tx/sch/tx_fir_dac.sch
-**.subckt tx_fir_dac dac_i dac_q clk ref_36 reset_b vg vcas out_i out_q vdd vss
+**.subckt tx_fir_dac dac_i dac_q clk ref_36 reset_b vref vg vcas out_i out_q vdd vss
 *.iopin dac_i
 *.iopin dac_q
 *.iopin clk
 *.iopin ref_36
 *.iopin reset_b
+*.iopin vref
 *.iopin vg
 *.iopin vcas
 *.iopin out_i
 *.iopin out_q
 *.iopin vdd
 *.iopin vss
-xbias vg vcas vss tx_fir_bias
+xbias vref ref_36 vg vcas vdd vss tx_fir_bias
 xchi dac_i clk ref_36 reset_b vg vcas out_i vdd vdd vss tx_fir_ch
 xchq dac_q clk ref_36 reset_b vg vcas out_q vdd vdd vss tx_fir_ch
 xfi out_i vdd vss tx_fir_filt
 xfq out_q vdd vss tx_fir_filt
 **.ends
 
-* expanding   symbol:  tx_fir_bias.sym # of pins=3
+* expanding   symbol:  tx_fir_bias.sym # of pins=6
 ** sym_path: /foss/designs/analog/tx/sch/tx_fir_bias.sym
 ** sch_path: /foss/designs/analog/tx/sch/tx_fir_bias.sch
-.subckt tx_fir_bias vg vcas vss
+.subckt tx_fir_bias vref ref_36 vg vcas vdd vss
+*.iopin vref
+*.iopin ref_36
 *.iopin vg
 *.iopin vcas
+*.iopin vdd
 *.iopin vss
-Xmref vg vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmcref_s ncref vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmcref_c vcas vcas ncref vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xrrep vsense vss vss rhigh w=2u l=2.76u m=1 b=0 mm_ok=0
+Xmps vsense vgp vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xrdiva vsense vdiv vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xrdivb vdiv vss vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xrrefa vref vrd vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xrrefb vrd vss vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xmd32 vg32 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4700 mm_ok=0
+Xmd36 vg36 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5914 mm_ok=0
+Xmpc32 vg32 vgp32 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xmpc36 vg36 vgp36 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+xrefi ref_32 ref_36 vdd vss sg13g2_inv_1
+Xmg32 vgp32 ref_32 vgp vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xmg32b vgp32 ref_32 vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xmg36 vgp36 ref_36 vgp vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xmg36b vgp36 ref_36 vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xms32 vg ref_32 vg32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xms36 vg ref_36 vg36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmh32 vg32 ref_36 vss vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=0
+Xmh36 vg36 ref_32 vss vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=0
+Xmtail nt vb vss vss sg13_lv_nmos w=4u l=2u ng=1 m=2 mm_ok=0
+Xmbias vb vb vss vss sg13_lv_nmos w=4u l=2u ng=1 m=1 mm_ok=0
+Xrbias vdd vb vss rhigh w=2u l=8u m=1 b=0 mm_ok=0
+Xminp na vdiv nt vss sg13_lv_nmos w=8u l=1u ng=1 m=4 mm_ok=0
+Xminn vgp vrd nt vss sg13_lv_nmos w=8u l=1u ng=1 m=4 mm_ok=0
+Xmpl na na vdd vdd sg13_lv_pmos w=8u l=1u ng=1 m=2 mm_ok=0
+Xmpr vgp na vdd vdd sg13_lv_pmos w=8u l=1u ng=1 m=2 mm_ok=0
+Xcc vgp na vss cap_rfcmim w=20u l=33u wfeed=2u m=1 mm_ok=0
+Xmcs32 ncs32 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4700 mm_ok=0
+Xmcc32 vcas32 vcas32 ncs32 vss sg13_lv_nmos w=8u l=8u ng=1 m=4700 mm_ok=0
+Xmpc_c32 vcas32 vgp32 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xmcs36 ncs36 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5914 mm_ok=0
+Xmcc36 vcas36 vcas36 ncs36 vss sg13_lv_nmos w=8u l=8u ng=1 m=5914 mm_ok=0
+Xmpc_c36 vcas36 vgp36 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xmc32 vcas ref_32 vcas32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmc36 vcas ref_36 vcas36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
 .ends
 
 
@@ -50,6 +86,10 @@ xclk0 clka clk_b vdd vss sg13g2_buf_8
 xclk1 clkb clk_b vdd vss sg13g2_buf_8
 xclk2 clkc clk_b vdd vss sg13g2_buf_8
 xclk3 clkd clk_b vdd vss sg13g2_buf_8
+xclk4 clke clk_b vdd vss sg13g2_buf_8
+xclk5 clkf clk_b vdd vss sg13g2_buf_8
+xclk6 clkg clk_b vdd vss sg13g2_buf_8
+xclk7 clkh clk_b vdd vss sg13g2_buf_8
 xrefi ref_32 ref_36 vdd vss sg13g2_inv_1
 Xmp32 vg32 ref_32 vg vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
 Xmn32 vg32 ref_36 vss vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=0
@@ -64,7 +104,7 @@ xd5 b5 b5n clka b4 reset_b vdd vss sg13g2_dfrbp_1
 xd6 b6 b6n clka b5 reset_b vdd vss sg13g2_dfrbp_1
 xd7 b7 b7n clka b6 reset_b vdd vss sg13g2_dfrbp_1
 xd8 b8 b8n clka b7 reset_b vdd vss sg13g2_dfrbp_1
-xd9 b9 b9n clka b8 reset_b vdd vss sg13g2_dfrbp_1
+xd9 b9 b9n clkb b8 reset_b vdd vss sg13g2_dfrbp_1
 xd10 b10 b10n clkb b9 reset_b vdd vss sg13g2_dfrbp_1
 xd11 b11 b11n clkb b10 reset_b vdd vss sg13g2_dfrbp_1
 xd12 b12 b12n clkb b11 reset_b vdd vss sg13g2_dfrbp_1
@@ -73,8 +113,8 @@ xd14 b14 b14n clkb b13 reset_b vdd vss sg13g2_dfrbp_1
 xd15 b15 b15n clkb b14 reset_b vdd vss sg13g2_dfrbp_1
 xd16 b16 b16n clkb b15 reset_b vdd vss sg13g2_dfrbp_1
 xd17 b17 b17n clkb b16 reset_b vdd vss sg13g2_dfrbp_1
-xd18 b18 b18n clkb b17 reset_b vdd vss sg13g2_dfrbp_1
-xd19 b19 b19n clkb b18 reset_b vdd vss sg13g2_dfrbp_1
+xd18 b18 b18n clkc b17 reset_b vdd vss sg13g2_dfrbp_1
+xd19 b19 b19n clkc b18 reset_b vdd vss sg13g2_dfrbp_1
 xd20 b20 b20n clkc b19 reset_b vdd vss sg13g2_dfrbp_1
 xd21 b21 b21n clkc b20 reset_b vdd vss sg13g2_dfrbp_1
 xd22 b22 b22n clkc b21 reset_b vdd vss sg13g2_dfrbp_1
@@ -82,410 +122,974 @@ xd23 b23 b23n clkc b22 reset_b vdd vss sg13g2_dfrbp_1
 xd24 b24 b24n clkc b23 reset_b vdd vss sg13g2_dfrbp_1
 xd25 b25 b25n clkc b24 reset_b vdd vss sg13g2_dfrbp_1
 xd26 b26 b26n clkc b25 reset_b vdd vss sg13g2_dfrbp_1
-xd27 b27 b27n clkc b26 reset_b vdd vss sg13g2_dfrbp_1
-xd28 b28 b28n clkc b27 reset_b vdd vss sg13g2_dfrbp_1
-xd29 b29 b29n clkc b28 reset_b vdd vss sg13g2_dfrbp_1
+xd27 b27 b27n clkd b26 reset_b vdd vss sg13g2_dfrbp_1
+xd28 b28 b28n clkd b27 reset_b vdd vss sg13g2_dfrbp_1
+xd29 b29 b29n clkd b28 reset_b vdd vss sg13g2_dfrbp_1
 xd30 b30 b30n clkd b29 reset_b vdd vss sg13g2_dfrbp_1
 xd31 b31 b31n clkd b30 reset_b vdd vss sg13g2_dfrbp_1
 xd32 b32 b32n clkd b31 reset_b vdd vss sg13g2_dfrbp_1
 xd33 b33 b33n clkd b32 reset_b vdd vss sg13g2_dfrbp_1
 xd34 b34 b34n clkd b33 reset_b vdd vss sg13g2_dfrbp_1
-xa32_0 s32_0 b0 ref_32 vdd vss sg13g2_and2_1
-xi32_0 s32_0n s32_0 vdd vss sg13g2_inv_2
+xd35 b35 b35n clkd b34 reset_b vdd vss sg13g2_dfrbp_1
+xd36 b36 b36n clke b35 reset_b vdd vss sg13g2_dfrbp_1
+xd37 b37 b37n clke b36 reset_b vdd vss sg13g2_dfrbp_1
+xd38 b38 b38n clke b37 reset_b vdd vss sg13g2_dfrbp_1
+xd39 b39 b39n clke b38 reset_b vdd vss sg13g2_dfrbp_1
+xd40 b40 b40n clke b39 reset_b vdd vss sg13g2_dfrbp_1
+xd41 b41 b41n clke b40 reset_b vdd vss sg13g2_dfrbp_1
+xd42 b42 b42n clke b41 reset_b vdd vss sg13g2_dfrbp_1
+xd43 b43 b43n clke b42 reset_b vdd vss sg13g2_dfrbp_1
+xd44 b44 b44n clke b43 reset_b vdd vss sg13g2_dfrbp_1
+xd45 b45 b45n clkf b44 reset_b vdd vss sg13g2_dfrbp_1
+xd46 b46 b46n clkf b45 reset_b vdd vss sg13g2_dfrbp_1
+xd47 b47 b47n clkf b46 reset_b vdd vss sg13g2_dfrbp_1
+xd48 b48 b48n clkf b47 reset_b vdd vss sg13g2_dfrbp_1
+xd49 b49 b49n clkf b48 reset_b vdd vss sg13g2_dfrbp_1
+xd50 b50 b50n clkf b49 reset_b vdd vss sg13g2_dfrbp_1
+xd51 b51 b51n clkf b50 reset_b vdd vss sg13g2_dfrbp_1
+xd52 b52 b52n clkf b51 reset_b vdd vss sg13g2_dfrbp_1
+xd53 b53 b53n clkf b52 reset_b vdd vss sg13g2_dfrbp_1
+xd54 b54 b54n clkg b53 reset_b vdd vss sg13g2_dfrbp_1
+xd55 b55 b55n clkg b54 reset_b vdd vss sg13g2_dfrbp_1
+xd56 b56 b56n clkg b55 reset_b vdd vss sg13g2_dfrbp_1
+xd57 b57 b57n clkg b56 reset_b vdd vss sg13g2_dfrbp_1
+xd58 b58 b58n clkg b57 reset_b vdd vss sg13g2_dfrbp_1
+xd59 b59 b59n clkg b58 reset_b vdd vss sg13g2_dfrbp_1
+xd60 b60 b60n clkg b59 reset_b vdd vss sg13g2_dfrbp_1
+xd61 b61 b61n clkg b60 reset_b vdd vss sg13g2_dfrbp_1
+xd62 b62 b62n clkg b61 reset_b vdd vss sg13g2_dfrbp_1
+xd63 b63 b63n clkh b62 reset_b vdd vss sg13g2_dfrbp_1
+xd64 b64 b64n clkh b63 reset_b vdd vss sg13g2_dfrbp_1
+xd65 b65 b65n clkh b64 reset_b vdd vss sg13g2_dfrbp_1
+xd66 b66 b66n clkh b65 reset_b vdd vss sg13g2_dfrbp_1
+xd67 b67 b67n clkh b66 reset_b vdd vss sg13g2_dfrbp_1
+xd68 b68 b68n clkh b67 reset_b vdd vss sg13g2_dfrbp_1
+xd69 b69 b69n clkh b68 reset_b vdd vss sg13g2_dfrbp_1
+xd70 b70 b70n clkh b69 reset_b vdd vss sg13g2_dfrbp_1
+xa32_0 s32_0 b0n ref_32 vdd vss sg13g2_and2_1
+xb32_0 g32_0 s32_0 vdd vss sg13g2_buf_16
+xi32_0 g32_0n g32_0 vdd vss sg13g2_inv_16
 Xms32_0 n32_0 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
 Xmc32_0 w32_0 vcas n32_0 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmo32_0 out s32_0 w32_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-Xmd32_0 dump s32_0n w32_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-xa32_1 s32_1 b1 ref_32 vdd vss sg13g2_and2_1
-xi32_1 s32_1n s32_1 vdd vss sg13g2_inv_2
-Xms32_1 n32_1 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmc32_1 w32_1 vcas n32_1 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmo32_1 out s32_1 w32_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
-Xmd32_1 dump s32_1n w32_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
-xa32_2 s32_2 b2 ref_32 vdd vss sg13g2_and2_1
-xi32_2 s32_2n s32_2 vdd vss sg13g2_inv_4
-Xms32_2 n32_2 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmc32_2 w32_2 vcas n32_2 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmo32_2 out s32_2 w32_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
-Xmd32_2 dump s32_2n w32_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
-xa32_3 s32_3 b3 ref_32 vdd vss sg13g2_and2_1
-xi32_3 s32_3n s32_3 vdd vss sg13g2_inv_4
-Xms32_3 n32_3 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmc32_3 w32_3 vcas n32_3 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmo32_3 out s32_3 w32_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
-Xmd32_3 dump s32_3n w32_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
-xa32_4 s32_4 b4 ref_32 vdd vss sg13g2_and2_1
-xi32_4 s32_4n s32_4 vdd vss sg13g2_inv_4
-Xms32_4 n32_4 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmc32_4 w32_4 vcas n32_4 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmo32_4 out s32_4 w32_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
-Xmd32_4 dump s32_4n w32_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
-xa32_5 s32_5 b5 ref_32 vdd vss sg13g2_and2_1
-xi32_5 s32_5n s32_5 vdd vss sg13g2_inv_4
-Xms32_5 n32_5 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmc32_5 w32_5 vcas n32_5 vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmo32_5 out s32_5 w32_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
-Xmd32_5 dump s32_5n w32_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
-xa32_6 s32_6 b6 ref_32 vdd vss sg13g2_and2_1
-xi32_6 s32_6n s32_6 vdd vss sg13g2_inv_8
+Xmo32_0 out g32_0 w32_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmd32_0 dump g32_0n w32_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+xa32_1 s32_1 b1n ref_32 vdd vss sg13g2_and2_1
+xb32_1 g32_1 s32_1 vdd vss sg13g2_buf_16
+xi32_1 g32_1n g32_1 vdd vss sg13g2_inv_16
+Xms32_1 n32_1 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmc32_1 w32_1 vcas n32_1 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmo32_1 out g32_1 w32_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmd32_1 dump g32_1n w32_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+xa32_2 s32_2 b2n ref_32 vdd vss sg13g2_and2_1
+xb32_2 g32_2 s32_2 vdd vss sg13g2_buf_16
+xi32_2 g32_2n g32_2 vdd vss sg13g2_inv_16
+Xms32_2 n32_2 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmc32_2 w32_2 vcas n32_2 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmo32_2 out g32_2 w32_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+Xmd32_2 dump g32_2n w32_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xa32_3 s32_3 b3n ref_32 vdd vss sg13g2_and2_1
+xb32_3 g32_3 s32_3 vdd vss sg13g2_buf_16
+xi32_3 g32_3n g32_3 vdd vss sg13g2_inv_16
+Xms32_3 n32_3 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc32_3 w32_3 vcas n32_3 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo32_3 out g32_3 w32_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd32_3 dump g32_3n w32_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa32_4 s32_4 b4n ref_32 vdd vss sg13g2_and2_1
+xb32_4 g32_4 s32_4 vdd vss sg13g2_buf_16
+xi32_4 g32_4n g32_4 vdd vss sg13g2_inv_16
+Xms32_4 n32_4 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc32_4 w32_4 vcas n32_4 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo32_4 out g32_4 w32_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd32_4 dump g32_4n w32_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa32_5 s32_5 b5n ref_32 vdd vss sg13g2_and2_1
+xb32_5 g32_5 s32_5 vdd vss sg13g2_buf_16
+xi32_5 g32_5n g32_5 vdd vss sg13g2_inv_16
+Xms32_5 n32_5 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc32_5 w32_5 vcas n32_5 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo32_5 out g32_5 w32_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd32_5 dump g32_5n w32_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa32_6 s32_6 b6n ref_32 vdd vss sg13g2_and2_1
+xb32_6 g32_6 s32_6 vdd vss sg13g2_buf_16
+xi32_6 g32_6n g32_6 vdd vss sg13g2_inv_16
 Xms32_6 n32_6 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
 Xmc32_6 w32_6 vcas n32_6 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmo32_6 out s32_6 w32_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
-Xmd32_6 dump s32_6n w32_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
-xa32_7 s32_7 b7 ref_32 vdd vss sg13g2_and2_1
-xi32_7 s32_7n s32_7 vdd vss sg13g2_inv_8
-Xms32_7 n32_7 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmc32_7 w32_7 vcas n32_7 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmo32_7 out s32_7 w32_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
-Xmd32_7 dump s32_7n w32_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
-xa32_8 s32_8 b8 ref_32 vdd vss sg13g2_and2_1
-xi32_8 s32_8n s32_8 vdd vss sg13g2_inv_8
-Xms32_8 n32_8 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmc32_8 w32_8 vcas n32_8 vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmo32_8 out s32_8 w32_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
-Xmd32_8 dump s32_8n w32_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
-xa32_9 s32_9 b9 ref_32 vdd vss sg13g2_and2_1
-xi32_9 s32_9n s32_9 vdd vss sg13g2_inv_8
-Xms32_9 n32_9 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmc32_9 w32_9 vcas n32_9 vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmo32_9 out s32_9 w32_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
-Xmd32_9 dump s32_9n w32_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
-xa32_10 s32_10 b10 ref_32 vdd vss sg13g2_and2_1
-xi32_10 s32_10n s32_10 vdd vss sg13g2_inv_8
-Xms32_10 n32_10 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmc32_10 w32_10 vcas n32_10 vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmo32_10 out s32_10 w32_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
-Xmd32_10 dump s32_10n w32_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
-xa32_11 s32_11 b11 ref_32 vdd vss sg13g2_and2_1
-xi32_11 s32_11n s32_11 vdd vss sg13g2_inv_8
-Xms32_11 n32_11 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmc32_11 w32_11 vcas n32_11 vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmo32_11 out s32_11 w32_11 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
-Xmd32_11 dump s32_11n w32_11 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
-xa32_12 s32_12 b12 ref_32 vdd vss sg13g2_and2_1
-xi32_12 s32_12n s32_12 vdd vss sg13g2_inv_16
-Xms32_12 n32_12 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmc32_12 w32_12 vcas n32_12 vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmo32_12 out s32_12 w32_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
-Xmd32_12 dump s32_12n w32_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+Xmo32_6 out g32_6 w32_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd32_6 dump g32_6n w32_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa32_7 s32_7 b7n ref_32 vdd vss sg13g2_and2_1
+xb32_7 g32_7 s32_7 vdd vss sg13g2_buf_16
+xi32_7 g32_7n g32_7 vdd vss sg13g2_inv_16
+Xms32_7 n32_7 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc32_7 w32_7 vcas n32_7 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo32_7 out g32_7 w32_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd32_7 dump g32_7n w32_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa32_8 s32_8 b8n ref_32 vdd vss sg13g2_and2_1
+xb32_8 g32_8 s32_8 vdd vss sg13g2_buf_16
+xi32_8 g32_8n g32_8 vdd vss sg13g2_inv_16
+Xms32_8 n32_8 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmc32_8 w32_8 vcas n32_8 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmo32_8 out g32_8 w32_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+Xmd32_8 dump g32_8n w32_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+xa32_9 s32_9 b9n ref_32 vdd vss sg13g2_and2_1
+xb32_9 g32_9 s32_9 vdd vss sg13g2_buf_16
+xi32_9 g32_9n g32_9 vdd vss sg13g2_inv_16
+Xms32_9 n32_9 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmc32_9 w32_9 vcas n32_9 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmo32_9 out g32_9 w32_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+Xmd32_9 dump g32_9n w32_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+xa32_10 s32_10 b10n ref_32 vdd vss sg13g2_and2_1
+xb32_10 g32_10 s32_10 vdd vss sg13g2_buf_16
+xi32_10 g32_10n g32_10 vdd vss sg13g2_inv_16
+Xms32_10 n32_10 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc32_10 w32_10 vcas n32_10 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo32_10 out g32_10 w32_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd32_10 dump g32_10n w32_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa32_11 s32_11 b11n ref_32 vdd vss sg13g2_and2_1
+xb32_11 g32_11 s32_11 vdd vss sg13g2_buf_16
+xi32_11 g32_11n g32_11 vdd vss sg13g2_inv_16
+Xms32_11 n32_11 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc32_11 w32_11 vcas n32_11 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo32_11 out g32_11 w32_11 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd32_11 dump g32_11n w32_11 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa32_12 s32_12 b12n ref_32 vdd vss sg13g2_and2_1
+xb32_12 g32_12 s32_12 vdd vss sg13g2_buf_16
+xi32_12 g32_12n g32_12 vdd vss sg13g2_inv_16
+Xms32_12 n32_12 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmc32_12 w32_12 vcas n32_12 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmo32_12 out g32_12 w32_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+Xmd32_12 dump g32_12n w32_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
 xa32_13 s32_13 b13 ref_32 vdd vss sg13g2_and2_1
-xi32_13 s32_13n s32_13 vdd vss sg13g2_inv_16
-Xms32_13 n32_13 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmc32_13 w32_13 vcas n32_13 vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmo32_13 out s32_13 w32_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
-Xmd32_13 dump s32_13n w32_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
+xb32_13 g32_13 s32_13 vdd vss sg13g2_buf_16
+xi32_13 g32_13n g32_13 vdd vss sg13g2_inv_16
+Xms32_13 n32_13 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc32_13 w32_13 vcas n32_13 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo32_13 out g32_13 w32_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd32_13 dump g32_13n w32_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
 xa32_14 s32_14 b14 ref_32 vdd vss sg13g2_and2_1
-xi32_14 s32_14n s32_14 vdd vss sg13g2_inv_16
-Xms32_14 n32_14 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmc32_14 w32_14 vcas n32_14 vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmo32_14 out s32_14 w32_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
-Xmd32_14 dump s32_14n w32_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
+xb32_14 g32_14 s32_14 vdd vss sg13g2_buf_16
+xi32_14 g32_14n g32_14 vdd vss sg13g2_inv_16
+Xms32_14 n32_14 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
+Xmc32_14 w32_14 vcas n32_14 vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
+Xmo32_14 out g32_14 w32_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
+Xmd32_14 dump g32_14n w32_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
 xa32_15 s32_15 b15 ref_32 vdd vss sg13g2_and2_1
-xi32_15 s32_15n s32_15 vdd vss sg13g2_inv_16
-Xms32_15 n32_15 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=16 mm_ok=0
-Xmc32_15 w32_15 vcas n32_15 vss sg13_lv_nmos w=8u l=8u ng=1 m=16 mm_ok=0
-Xmo32_15 out s32_15 w32_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=16 mm_ok=0
-Xmd32_15 dump s32_15n w32_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=16 mm_ok=0
+xb32_15 g32_15 s32_15 vdd vss sg13g2_buf_16
+xi32_15 g32_15n g32_15 vdd vss sg13g2_inv_16
+Xms32_15 n32_15 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmc32_15 w32_15 vcas n32_15 vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmo32_15 out g32_15 w32_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
+Xmd32_15 dump g32_15n w32_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
 xa32_16 s32_16 b16 ref_32 vdd vss sg13g2_and2_1
-xi32_16 s32_16n s32_16 vdd vss sg13g2_inv_16
-Xms32_16 n32_16 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmc32_16 w32_16 vcas n32_16 vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmo32_16 out s32_16 w32_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
-Xmd32_16 dump s32_16n w32_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
+xb32_16 g32_16 s32_16 vdd vss sg13g2_buf_16
+xi32_16 g32_16n g32_16 vdd vss sg13g2_inv_16
+Xms32_16 n32_16 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=30 mm_ok=0
+Xmc32_16 w32_16 vcas n32_16 vss sg13_lv_nmos w=8u l=8u ng=1 m=30 mm_ok=0
+Xmo32_16 out g32_16 w32_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=30 mm_ok=0
+Xmd32_16 dump g32_16n w32_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=30 mm_ok=0
 xa32_17 s32_17 b17 ref_32 vdd vss sg13g2_and2_1
-xi32_17 s32_17n s32_17 vdd vss sg13g2_inv_16
-Xms32_17 n32_17 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmc32_17 w32_17 vcas n32_17 vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmo32_17 out s32_17 w32_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
-Xmd32_17 dump s32_17n w32_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
+xb32_17 g32_17 s32_17 vdd vss sg13g2_buf_16
+xi32_17 g32_17n g32_17 vdd vss sg13g2_inv_16
+Xms32_17 n32_17 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=43 mm_ok=0
+Xmc32_17 w32_17 vcas n32_17 vss sg13_lv_nmos w=8u l=8u ng=1 m=43 mm_ok=0
+Xmo32_17 out g32_17 w32_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=43 mm_ok=0
+Xmd32_17 dump g32_17n w32_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=43 mm_ok=0
 xa32_18 s32_18 b18 ref_32 vdd vss sg13g2_and2_1
-xi32_18 s32_18n s32_18 vdd vss sg13g2_inv_16
-Xms32_18 n32_18 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmc32_18 w32_18 vcas n32_18 vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmo32_18 out s32_18 w32_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
-Xmd32_18 dump s32_18n w32_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+xb32_18 g32_18 s32_18 vdd vss sg13g2_buf_16
+xi32_18 g32_18n g32_18 vdd vss sg13g2_inv_16
+Xms32_18 n32_18 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=58 mm_ok=0
+Xmc32_18 w32_18 vcas n32_18 vss sg13_lv_nmos w=8u l=8u ng=1 m=58 mm_ok=0
+Xmo32_18 out g32_18 w32_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=58 mm_ok=0
+Xmd32_18 dump g32_18n w32_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=58 mm_ok=0
 xa32_19 s32_19 b19 ref_32 vdd vss sg13g2_and2_1
-xi32_19 s32_19n s32_19 vdd vss sg13g2_inv_8
-Xms32_19 n32_19 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmc32_19 w32_19 vcas n32_19 vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmo32_19 out s32_19 w32_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
-Xmd32_19 dump s32_19n w32_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
+xb32_19 g32_19 s32_19 vdd vss sg13g2_buf_16
+xi32_19 g32_19n g32_19 vdd vss sg13g2_inv_16
+Xms32_19 n32_19 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=75 mm_ok=0
+Xmc32_19 w32_19 vcas n32_19 vss sg13_lv_nmos w=8u l=8u ng=1 m=75 mm_ok=0
+Xmo32_19 out g32_19 w32_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=75 mm_ok=0
+Xmd32_19 dump g32_19n w32_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=75 mm_ok=0
 xa32_20 s32_20 b20 ref_32 vdd vss sg13g2_and2_1
-xi32_20 s32_20n s32_20 vdd vss sg13g2_inv_8
-Xms32_20 n32_20 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmc32_20 w32_20 vcas n32_20 vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmo32_20 out s32_20 w32_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
-Xmd32_20 dump s32_20n w32_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
+xb32_20 g32_20 s32_20 vdd vss sg13g2_buf_16
+xi32_20 g32_20n g32_20 vdd vss sg13g2_inv_16
+Xms32_20 n32_20 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=94 mm_ok=0
+Xmc32_20 w32_20 vcas n32_20 vss sg13_lv_nmos w=8u l=8u ng=1 m=94 mm_ok=0
+Xmo32_20 out g32_20 w32_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=94 mm_ok=0
+Xmd32_20 dump g32_20n w32_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=94 mm_ok=0
 xa32_21 s32_21 b21 ref_32 vdd vss sg13g2_and2_1
-xi32_21 s32_21n s32_21 vdd vss sg13g2_inv_8
-Xms32_21 n32_21 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmc32_21 w32_21 vcas n32_21 vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmo32_21 out s32_21 w32_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
-Xmd32_21 dump s32_21n w32_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
+xb32_21 g32_21 s32_21 vdd vss sg13g2_buf_16
+xi32_21 g32_21n g32_21 vdd vss sg13g2_inv_16
+Xms32_21 n32_21 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=113 mm_ok=0
+Xmc32_21 w32_21 vcas n32_21 vss sg13_lv_nmos w=8u l=8u ng=1 m=113 mm_ok=0
+Xmo32_21 out g32_21 w32_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=113 mm_ok=0
+Xmd32_21 dump g32_21n w32_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=113 mm_ok=0
 xa32_22 s32_22 b22 ref_32 vdd vss sg13g2_and2_1
-xi32_22 s32_22n s32_22 vdd vss sg13g2_inv_8
-Xms32_22 n32_22 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmc32_22 w32_22 vcas n32_22 vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmo32_22 out s32_22 w32_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
-Xmd32_22 dump s32_22n w32_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
+xb32_22 g32_22 s32_22 vdd vss sg13g2_buf_16
+xi32_22 g32_22n g32_22 vdd vss sg13g2_inv_16
+Xms32_22 n32_22 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=134 mm_ok=0
+Xmc32_22 w32_22 vcas n32_22 vss sg13_lv_nmos w=8u l=8u ng=1 m=134 mm_ok=0
+Xmo32_22 out g32_22 w32_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=134 mm_ok=0
+Xmd32_22 dump g32_22n w32_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=134 mm_ok=0
 xa32_23 s32_23 b23 ref_32 vdd vss sg13g2_and2_1
-xi32_23 s32_23n s32_23 vdd vss sg13g2_inv_8
-Xms32_23 n32_23 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmc32_23 w32_23 vcas n32_23 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmo32_23 out s32_23 w32_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
-Xmd32_23 dump s32_23n w32_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+xb32_23 g32_23 s32_23 vdd vss sg13g2_buf_16
+xi32_23 g32_23n g32_23 vdd vss sg13g2_inv_16
+Xms32_23 n32_23 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=154 mm_ok=0
+Xmc32_23 w32_23 vcas n32_23 vss sg13_lv_nmos w=8u l=8u ng=1 m=154 mm_ok=0
+Xmo32_23 out g32_23 w32_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=154 mm_ok=0
+Xmd32_23 dump g32_23n w32_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=154 mm_ok=0
 xa32_24 s32_24 b24 ref_32 vdd vss sg13g2_and2_1
-xi32_24 s32_24n s32_24 vdd vss sg13g2_inv_8
-Xms32_24 n32_24 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmc32_24 w32_24 vcas n32_24 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmo32_24 out s32_24 w32_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
-Xmd32_24 dump s32_24n w32_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xb32_24 g32_24 s32_24 vdd vss sg13g2_buf_16
+xi32_24 g32_24n g32_24 vdd vss sg13g2_inv_16
+Xms32_24 n32_24 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=175 mm_ok=0
+Xmc32_24 w32_24 vcas n32_24 vss sg13_lv_nmos w=8u l=8u ng=1 m=175 mm_ok=0
+Xmo32_24 out g32_24 w32_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=175 mm_ok=0
+Xmd32_24 dump g32_24n w32_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=175 mm_ok=0
 xa32_25 s32_25 b25 ref_32 vdd vss sg13g2_and2_1
-xi32_25 s32_25n s32_25 vdd vss sg13g2_inv_4
-Xms32_25 n32_25 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmc32_25 w32_25 vcas n32_25 vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmo32_25 out s32_25 w32_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
-Xmd32_25 dump s32_25n w32_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
+xb32_25 g32_25 s32_25 vdd vss sg13g2_buf_16
+xi32_25 g32_25n g32_25 vdd vss sg13g2_inv_16
+Xms32_25 n32_25 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=194 mm_ok=0
+Xmc32_25 w32_25 vcas n32_25 vss sg13_lv_nmos w=8u l=8u ng=1 m=194 mm_ok=0
+Xmo32_25 out g32_25 w32_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=194 mm_ok=0
+Xmd32_25 dump g32_25n w32_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=194 mm_ok=0
 xa32_26 s32_26 b26 ref_32 vdd vss sg13g2_and2_1
-xi32_26 s32_26n s32_26 vdd vss sg13g2_inv_4
-Xms32_26 n32_26 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmc32_26 w32_26 vcas n32_26 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmo32_26 out s32_26 w32_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
-Xmd32_26 dump s32_26n w32_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xb32_26 g32_26 s32_26 vdd vss sg13g2_buf_16
+xi32_26 g32_26n g32_26 vdd vss sg13g2_inv_16
+Xms32_26 n32_26 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=211 mm_ok=0
+Xmc32_26 w32_26 vcas n32_26 vss sg13_lv_nmos w=8u l=8u ng=1 m=211 mm_ok=0
+Xmo32_26 out g32_26 w32_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=211 mm_ok=0
+Xmd32_26 dump g32_26n w32_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=211 mm_ok=0
 xa32_27 s32_27 b27 ref_32 vdd vss sg13g2_and2_1
-xi32_27 s32_27n s32_27 vdd vss sg13g2_inv_4
-Xms32_27 n32_27 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmc32_27 w32_27 vcas n32_27 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmo32_27 out s32_27 w32_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
-Xmd32_27 dump s32_27n w32_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xb32_27 g32_27 s32_27 vdd vss sg13g2_buf_16
+xi32_27 g32_27n g32_27 vdd vss sg13g2_inv_16
+Xms32_27 n32_27 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=227 mm_ok=0
+Xmc32_27 w32_27 vcas n32_27 vss sg13_lv_nmos w=8u l=8u ng=1 m=227 mm_ok=0
+Xmo32_27 out g32_27 w32_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=227 mm_ok=0
+Xmd32_27 dump g32_27n w32_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=227 mm_ok=0
 xa32_28 s32_28 b28 ref_32 vdd vss sg13g2_and2_1
-xi32_28 s32_28n s32_28 vdd vss sg13g2_inv_4
-Xms32_28 n32_28 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmc32_28 w32_28 vcas n32_28 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmo32_28 out s32_28 w32_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
-Xmd32_28 dump s32_28n w32_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xb32_28 g32_28 s32_28 vdd vss sg13g2_buf_16
+xi32_28 g32_28n g32_28 vdd vss sg13g2_inv_16
+Xms32_28 n32_28 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=239 mm_ok=0
+Xmc32_28 w32_28 vcas n32_28 vss sg13_lv_nmos w=8u l=8u ng=1 m=239 mm_ok=0
+Xmo32_28 out g32_28 w32_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=239 mm_ok=0
+Xmd32_28 dump g32_28n w32_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=239 mm_ok=0
 xa32_29 s32_29 b29 ref_32 vdd vss sg13g2_and2_1
-xi32_29 s32_29n s32_29 vdd vss sg13g2_inv_2
-Xms32_29 n32_29 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmc32_29 w32_29 vcas n32_29 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmo32_29 out s32_29 w32_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
-Xmd32_29 dump s32_29n w32_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xb32_29 g32_29 s32_29 vdd vss sg13g2_buf_16
+xi32_29 g32_29n g32_29 vdd vss sg13g2_inv_16
+Xms32_29 n32_29 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=248 mm_ok=0
+Xmc32_29 w32_29 vcas n32_29 vss sg13_lv_nmos w=8u l=8u ng=1 m=248 mm_ok=0
+Xmo32_29 out g32_29 w32_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=248 mm_ok=0
+Xmd32_29 dump g32_29n w32_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=248 mm_ok=0
 xa32_30 s32_30 b30 ref_32 vdd vss sg13g2_and2_1
-xi32_30 s32_30n s32_30 vdd vss sg13g2_inv_2
-Xms32_30 n32_30 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmc32_30 w32_30 vcas n32_30 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmo32_30 out s32_30 w32_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-Xmd32_30 dump s32_30n w32_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-xa36_0 s36_0 b0 ref_36 vdd vss sg13g2_and2_1
-xi36_0 s36_0n s36_0 vdd vss sg13g2_inv_2
-Xms36_0 n36_0 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmc36_0 w36_0 vcas n36_0 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmo36_0 out s36_0 w36_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-Xmd36_0 dump s36_0n w36_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-xa36_1 s36_1 b1 ref_36 vdd vss sg13g2_and2_1
-xi36_1 s36_1n s36_1 vdd vss sg13g2_inv_2
+xb32_30 g32_30 s32_30 vdd vss sg13g2_buf_16
+xi32_30 g32_30n g32_30 vdd vss sg13g2_inv_16
+Xms32_30 n32_30 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=254 mm_ok=0
+Xmc32_30 w32_30 vcas n32_30 vss sg13_lv_nmos w=8u l=8u ng=1 m=254 mm_ok=0
+Xmo32_30 out g32_30 w32_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=254 mm_ok=0
+Xmd32_30 dump g32_30n w32_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=254 mm_ok=0
+xa32_31 s32_31 b31 ref_32 vdd vss sg13g2_and2_1
+xb32_31 g32_31 s32_31 vdd vss sg13g2_buf_16
+xi32_31 g32_31n g32_31 vdd vss sg13g2_inv_16
+Xms32_31 n32_31 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=256 mm_ok=0
+Xmc32_31 w32_31 vcas n32_31 vss sg13_lv_nmos w=8u l=8u ng=1 m=256 mm_ok=0
+Xmo32_31 out g32_31 w32_31 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=256 mm_ok=0
+Xmd32_31 dump g32_31n w32_31 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=256 mm_ok=0
+xa32_32 s32_32 b32 ref_32 vdd vss sg13g2_and2_1
+xb32_32 g32_32 s32_32 vdd vss sg13g2_buf_16
+xi32_32 g32_32n g32_32 vdd vss sg13g2_inv_16
+Xms32_32 n32_32 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=254 mm_ok=0
+Xmc32_32 w32_32 vcas n32_32 vss sg13_lv_nmos w=8u l=8u ng=1 m=254 mm_ok=0
+Xmo32_32 out g32_32 w32_32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=254 mm_ok=0
+Xmd32_32 dump g32_32n w32_32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=254 mm_ok=0
+xa32_33 s32_33 b33 ref_32 vdd vss sg13g2_and2_1
+xb32_33 g32_33 s32_33 vdd vss sg13g2_buf_16
+xi32_33 g32_33n g32_33 vdd vss sg13g2_inv_16
+Xms32_33 n32_33 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=248 mm_ok=0
+Xmc32_33 w32_33 vcas n32_33 vss sg13_lv_nmos w=8u l=8u ng=1 m=248 mm_ok=0
+Xmo32_33 out g32_33 w32_33 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=248 mm_ok=0
+Xmd32_33 dump g32_33n w32_33 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=248 mm_ok=0
+xa32_34 s32_34 b34 ref_32 vdd vss sg13g2_and2_1
+xb32_34 g32_34 s32_34 vdd vss sg13g2_buf_16
+xi32_34 g32_34n g32_34 vdd vss sg13g2_inv_16
+Xms32_34 n32_34 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=239 mm_ok=0
+Xmc32_34 w32_34 vcas n32_34 vss sg13_lv_nmos w=8u l=8u ng=1 m=239 mm_ok=0
+Xmo32_34 out g32_34 w32_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=239 mm_ok=0
+Xmd32_34 dump g32_34n w32_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=239 mm_ok=0
+xa32_35 s32_35 b35 ref_32 vdd vss sg13g2_and2_1
+xb32_35 g32_35 s32_35 vdd vss sg13g2_buf_16
+xi32_35 g32_35n g32_35 vdd vss sg13g2_inv_16
+Xms32_35 n32_35 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=227 mm_ok=0
+Xmc32_35 w32_35 vcas n32_35 vss sg13_lv_nmos w=8u l=8u ng=1 m=227 mm_ok=0
+Xmo32_35 out g32_35 w32_35 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=227 mm_ok=0
+Xmd32_35 dump g32_35n w32_35 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=227 mm_ok=0
+xa32_36 s32_36 b36 ref_32 vdd vss sg13g2_and2_1
+xb32_36 g32_36 s32_36 vdd vss sg13g2_buf_16
+xi32_36 g32_36n g32_36 vdd vss sg13g2_inv_16
+Xms32_36 n32_36 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=211 mm_ok=0
+Xmc32_36 w32_36 vcas n32_36 vss sg13_lv_nmos w=8u l=8u ng=1 m=211 mm_ok=0
+Xmo32_36 out g32_36 w32_36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=211 mm_ok=0
+Xmd32_36 dump g32_36n w32_36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=211 mm_ok=0
+xa32_37 s32_37 b37 ref_32 vdd vss sg13g2_and2_1
+xb32_37 g32_37 s32_37 vdd vss sg13g2_buf_16
+xi32_37 g32_37n g32_37 vdd vss sg13g2_inv_16
+Xms32_37 n32_37 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=194 mm_ok=0
+Xmc32_37 w32_37 vcas n32_37 vss sg13_lv_nmos w=8u l=8u ng=1 m=194 mm_ok=0
+Xmo32_37 out g32_37 w32_37 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=194 mm_ok=0
+Xmd32_37 dump g32_37n w32_37 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=194 mm_ok=0
+xa32_38 s32_38 b38 ref_32 vdd vss sg13g2_and2_1
+xb32_38 g32_38 s32_38 vdd vss sg13g2_buf_16
+xi32_38 g32_38n g32_38 vdd vss sg13g2_inv_16
+Xms32_38 n32_38 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=175 mm_ok=0
+Xmc32_38 w32_38 vcas n32_38 vss sg13_lv_nmos w=8u l=8u ng=1 m=175 mm_ok=0
+Xmo32_38 out g32_38 w32_38 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=175 mm_ok=0
+Xmd32_38 dump g32_38n w32_38 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=175 mm_ok=0
+xa32_39 s32_39 b39 ref_32 vdd vss sg13g2_and2_1
+xb32_39 g32_39 s32_39 vdd vss sg13g2_buf_16
+xi32_39 g32_39n g32_39 vdd vss sg13g2_inv_16
+Xms32_39 n32_39 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=154 mm_ok=0
+Xmc32_39 w32_39 vcas n32_39 vss sg13_lv_nmos w=8u l=8u ng=1 m=154 mm_ok=0
+Xmo32_39 out g32_39 w32_39 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=154 mm_ok=0
+Xmd32_39 dump g32_39n w32_39 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=154 mm_ok=0
+xa32_40 s32_40 b40 ref_32 vdd vss sg13g2_and2_1
+xb32_40 g32_40 s32_40 vdd vss sg13g2_buf_16
+xi32_40 g32_40n g32_40 vdd vss sg13g2_inv_16
+Xms32_40 n32_40 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=134 mm_ok=0
+Xmc32_40 w32_40 vcas n32_40 vss sg13_lv_nmos w=8u l=8u ng=1 m=134 mm_ok=0
+Xmo32_40 out g32_40 w32_40 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=134 mm_ok=0
+Xmd32_40 dump g32_40n w32_40 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=134 mm_ok=0
+xa32_41 s32_41 b41 ref_32 vdd vss sg13g2_and2_1
+xb32_41 g32_41 s32_41 vdd vss sg13g2_buf_16
+xi32_41 g32_41n g32_41 vdd vss sg13g2_inv_16
+Xms32_41 n32_41 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=113 mm_ok=0
+Xmc32_41 w32_41 vcas n32_41 vss sg13_lv_nmos w=8u l=8u ng=1 m=113 mm_ok=0
+Xmo32_41 out g32_41 w32_41 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=113 mm_ok=0
+Xmd32_41 dump g32_41n w32_41 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=113 mm_ok=0
+xa32_42 s32_42 b42 ref_32 vdd vss sg13g2_and2_1
+xb32_42 g32_42 s32_42 vdd vss sg13g2_buf_16
+xi32_42 g32_42n g32_42 vdd vss sg13g2_inv_16
+Xms32_42 n32_42 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=94 mm_ok=0
+Xmc32_42 w32_42 vcas n32_42 vss sg13_lv_nmos w=8u l=8u ng=1 m=94 mm_ok=0
+Xmo32_42 out g32_42 w32_42 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=94 mm_ok=0
+Xmd32_42 dump g32_42n w32_42 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=94 mm_ok=0
+xa32_43 s32_43 b43 ref_32 vdd vss sg13g2_and2_1
+xb32_43 g32_43 s32_43 vdd vss sg13g2_buf_16
+xi32_43 g32_43n g32_43 vdd vss sg13g2_inv_16
+Xms32_43 n32_43 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=75 mm_ok=0
+Xmc32_43 w32_43 vcas n32_43 vss sg13_lv_nmos w=8u l=8u ng=1 m=75 mm_ok=0
+Xmo32_43 out g32_43 w32_43 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=75 mm_ok=0
+Xmd32_43 dump g32_43n w32_43 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=75 mm_ok=0
+xa32_44 s32_44 b44 ref_32 vdd vss sg13g2_and2_1
+xb32_44 g32_44 s32_44 vdd vss sg13g2_buf_16
+xi32_44 g32_44n g32_44 vdd vss sg13g2_inv_16
+Xms32_44 n32_44 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=58 mm_ok=0
+Xmc32_44 w32_44 vcas n32_44 vss sg13_lv_nmos w=8u l=8u ng=1 m=58 mm_ok=0
+Xmo32_44 out g32_44 w32_44 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=58 mm_ok=0
+Xmd32_44 dump g32_44n w32_44 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=58 mm_ok=0
+xa32_45 s32_45 b45 ref_32 vdd vss sg13g2_and2_1
+xb32_45 g32_45 s32_45 vdd vss sg13g2_buf_16
+xi32_45 g32_45n g32_45 vdd vss sg13g2_inv_16
+Xms32_45 n32_45 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=43 mm_ok=0
+Xmc32_45 w32_45 vcas n32_45 vss sg13_lv_nmos w=8u l=8u ng=1 m=43 mm_ok=0
+Xmo32_45 out g32_45 w32_45 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=43 mm_ok=0
+Xmd32_45 dump g32_45n w32_45 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=43 mm_ok=0
+xa32_46 s32_46 b46 ref_32 vdd vss sg13g2_and2_1
+xb32_46 g32_46 s32_46 vdd vss sg13g2_buf_16
+xi32_46 g32_46n g32_46 vdd vss sg13g2_inv_16
+Xms32_46 n32_46 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=30 mm_ok=0
+Xmc32_46 w32_46 vcas n32_46 vss sg13_lv_nmos w=8u l=8u ng=1 m=30 mm_ok=0
+Xmo32_46 out g32_46 w32_46 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=30 mm_ok=0
+Xmd32_46 dump g32_46n w32_46 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=30 mm_ok=0
+xa32_47 s32_47 b47 ref_32 vdd vss sg13g2_and2_1
+xb32_47 g32_47 s32_47 vdd vss sg13g2_buf_16
+xi32_47 g32_47n g32_47 vdd vss sg13g2_inv_16
+Xms32_47 n32_47 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmc32_47 w32_47 vcas n32_47 vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmo32_47 out g32_47 w32_47 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
+Xmd32_47 dump g32_47n w32_47 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
+xa32_48 s32_48 b48 ref_32 vdd vss sg13g2_and2_1
+xb32_48 g32_48 s32_48 vdd vss sg13g2_buf_16
+xi32_48 g32_48n g32_48 vdd vss sg13g2_inv_16
+Xms32_48 n32_48 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
+Xmc32_48 w32_48 vcas n32_48 vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
+Xmo32_48 out g32_48 w32_48 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
+Xmd32_48 dump g32_48n w32_48 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
+xa32_49 s32_49 b49 ref_32 vdd vss sg13g2_and2_1
+xb32_49 g32_49 s32_49 vdd vss sg13g2_buf_16
+xi32_49 g32_49n g32_49 vdd vss sg13g2_inv_16
+Xms32_49 n32_49 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc32_49 w32_49 vcas n32_49 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo32_49 out g32_49 w32_49 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd32_49 dump g32_49n w32_49 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa32_50 s32_50 b50n ref_32 vdd vss sg13g2_and2_1
+xb32_50 g32_50 s32_50 vdd vss sg13g2_buf_16
+xi32_50 g32_50n g32_50 vdd vss sg13g2_inv_16
+Xms32_50 n32_50 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmc32_50 w32_50 vcas n32_50 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmo32_50 out g32_50 w32_50 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+Xmd32_50 dump g32_50n w32_50 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xa32_51 s32_51 b51n ref_32 vdd vss sg13g2_and2_1
+xb32_51 g32_51 s32_51 vdd vss sg13g2_buf_16
+xi32_51 g32_51n g32_51 vdd vss sg13g2_inv_16
+Xms32_51 n32_51 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc32_51 w32_51 vcas n32_51 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo32_51 out g32_51 w32_51 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd32_51 dump g32_51n w32_51 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa32_52 s32_52 b52n ref_32 vdd vss sg13g2_and2_1
+xb32_52 g32_52 s32_52 vdd vss sg13g2_buf_16
+xi32_52 g32_52n g32_52 vdd vss sg13g2_inv_16
+Xms32_52 n32_52 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc32_52 w32_52 vcas n32_52 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo32_52 out g32_52 w32_52 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd32_52 dump g32_52n w32_52 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa32_53 s32_53 b53n ref_32 vdd vss sg13g2_and2_1
+xb32_53 g32_53 s32_53 vdd vss sg13g2_buf_16
+xi32_53 g32_53n g32_53 vdd vss sg13g2_inv_16
+Xms32_53 n32_53 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmc32_53 w32_53 vcas n32_53 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmo32_53 out g32_53 w32_53 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+Xmd32_53 dump g32_53n w32_53 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+xa32_54 s32_54 b54n ref_32 vdd vss sg13g2_and2_1
+xb32_54 g32_54 s32_54 vdd vss sg13g2_buf_16
+xi32_54 g32_54n g32_54 vdd vss sg13g2_inv_16
+Xms32_54 n32_54 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmc32_54 w32_54 vcas n32_54 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
+Xmo32_54 out g32_54 w32_54 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+Xmd32_54 dump g32_54n w32_54 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+xa32_55 s32_55 b55n ref_32 vdd vss sg13g2_and2_1
+xb32_55 g32_55 s32_55 vdd vss sg13g2_buf_16
+xi32_55 g32_55n g32_55 vdd vss sg13g2_inv_16
+Xms32_55 n32_55 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc32_55 w32_55 vcas n32_55 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo32_55 out g32_55 w32_55 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd32_55 dump g32_55n w32_55 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa32_56 s32_56 b56n ref_32 vdd vss sg13g2_and2_1
+xb32_56 g32_56 s32_56 vdd vss sg13g2_buf_16
+xi32_56 g32_56n g32_56 vdd vss sg13g2_inv_16
+Xms32_56 n32_56 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc32_56 w32_56 vcas n32_56 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo32_56 out g32_56 w32_56 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd32_56 dump g32_56n w32_56 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa32_57 s32_57 b57n ref_32 vdd vss sg13g2_and2_1
+xb32_57 g32_57 s32_57 vdd vss sg13g2_buf_16
+xi32_57 g32_57n g32_57 vdd vss sg13g2_inv_16
+Xms32_57 n32_57 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc32_57 w32_57 vcas n32_57 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo32_57 out g32_57 w32_57 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd32_57 dump g32_57n w32_57 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa32_58 s32_58 b58n ref_32 vdd vss sg13g2_and2_1
+xb32_58 g32_58 s32_58 vdd vss sg13g2_buf_16
+xi32_58 g32_58n g32_58 vdd vss sg13g2_inv_16
+Xms32_58 n32_58 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc32_58 w32_58 vcas n32_58 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo32_58 out g32_58 w32_58 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd32_58 dump g32_58n w32_58 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa32_59 s32_59 b59n ref_32 vdd vss sg13g2_and2_1
+xb32_59 g32_59 s32_59 vdd vss sg13g2_buf_16
+xi32_59 g32_59n g32_59 vdd vss sg13g2_inv_16
+Xms32_59 n32_59 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc32_59 w32_59 vcas n32_59 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo32_59 out g32_59 w32_59 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd32_59 dump g32_59n w32_59 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa32_60 s32_60 b60n ref_32 vdd vss sg13g2_and2_1
+xb32_60 g32_60 s32_60 vdd vss sg13g2_buf_16
+xi32_60 g32_60n g32_60 vdd vss sg13g2_inv_16
+Xms32_60 n32_60 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmc32_60 w32_60 vcas n32_60 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmo32_60 out g32_60 w32_60 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+Xmd32_60 dump g32_60n w32_60 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xa32_61 s32_61 b61n ref_32 vdd vss sg13g2_and2_1
+xb32_61 g32_61 s32_61 vdd vss sg13g2_buf_16
+xi32_61 g32_61n g32_61 vdd vss sg13g2_inv_16
+Xms32_61 n32_61 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmc32_61 w32_61 vcas n32_61 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmo32_61 out g32_61 w32_61 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmd32_61 dump g32_61n w32_61 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+xa32_62 s32_62 b62n ref_32 vdd vss sg13g2_and2_1
+xb32_62 g32_62 s32_62 vdd vss sg13g2_buf_16
+xi32_62 g32_62n g32_62 vdd vss sg13g2_inv_16
+Xms32_62 n32_62 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmc32_62 w32_62 vcas n32_62 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmo32_62 out g32_62 w32_62 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmd32_62 dump g32_62n w32_62 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+xa36_0 s36_0 b0n ref_36 vdd vss sg13g2_and2_1
+xb36_0 g36_0 s36_0 vdd vss sg13g2_buf_16
+xi36_0 g36_0n g36_0 vdd vss sg13g2_inv_16
+Xms36_0 n36_0 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_0 w36_0 vcas n36_0 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_0 out g36_0 w36_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_0 dump g36_0n w36_0 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_1 s36_1 b1n ref_36 vdd vss sg13g2_and2_1
+xb36_1 g36_1 s36_1 vdd vss sg13g2_buf_16
+xi36_1 g36_1n g36_1 vdd vss sg13g2_inv_16
 Xms36_1 n36_1 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
 Xmc36_1 w36_1 vcas n36_1 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmo36_1 out s36_1 w36_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
-Xmd36_1 dump s36_1n w36_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
-xa36_2 s36_2 b2 ref_36 vdd vss sg13g2_and2_1
-xi36_2 s36_2n s36_2 vdd vss sg13g2_inv_4
+Xmo36_1 out g36_1 w36_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+Xmd36_1 dump g36_1n w36_1 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xa36_2 s36_2 b2n ref_36 vdd vss sg13g2_and2_1
+xb36_2 g36_2 s36_2 vdd vss sg13g2_buf_16
+xi36_2 g36_2n g36_2 vdd vss sg13g2_inv_16
 Xms36_2 n36_2 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
 Xmc36_2 w36_2 vcas n36_2 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmo36_2 out s36_2 w36_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
-Xmd36_2 dump s36_2n w36_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
-xa36_3 s36_3 b3 ref_36 vdd vss sg13g2_and2_1
-xi36_3 s36_3n s36_3 vdd vss sg13g2_inv_4
-Xms36_3 n36_3 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmc36_3 w36_3 vcas n36_3 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmo36_3 out s36_3 w36_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
-Xmd36_3 dump s36_3n w36_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
-xa36_4 s36_4 b4 ref_36 vdd vss sg13g2_and2_1
-xi36_4 s36_4n s36_4 vdd vss sg13g2_inv_4
-Xms36_4 n36_4 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmc36_4 w36_4 vcas n36_4 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmo36_4 out s36_4 w36_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
-Xmd36_4 dump s36_4n w36_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
-xa36_5 s36_5 b5 ref_36 vdd vss sg13g2_and2_1
-xi36_5 s36_5n s36_5 vdd vss sg13g2_inv_4
-Xms36_5 n36_5 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmc36_5 w36_5 vcas n36_5 vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmo36_5 out s36_5 w36_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
-Xmd36_5 dump s36_5n w36_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
-xa36_6 s36_6 b6 ref_36 vdd vss sg13g2_and2_1
-xi36_6 s36_6n s36_6 vdd vss sg13g2_inv_8
-Xms36_6 n36_6 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmc36_6 w36_6 vcas n36_6 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmo36_6 out s36_6 w36_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
-Xmd36_6 dump s36_6n w36_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
-xa36_7 s36_7 b7 ref_36 vdd vss sg13g2_and2_1
-xi36_7 s36_7n s36_7 vdd vss sg13g2_inv_8
-Xms36_7 n36_7 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmc36_7 w36_7 vcas n36_7 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmo36_7 out s36_7 w36_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
-Xmd36_7 dump s36_7n w36_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
-xa36_8 s36_8 b8 ref_36 vdd vss sg13g2_and2_1
-xi36_8 s36_8n s36_8 vdd vss sg13g2_inv_8
-Xms36_8 n36_8 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmc36_8 w36_8 vcas n36_8 vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmo36_8 out s36_8 w36_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
-Xmd36_8 dump s36_8n w36_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
-xa36_9 s36_9 b9 ref_36 vdd vss sg13g2_and2_1
-xi36_9 s36_9n s36_9 vdd vss sg13g2_inv_8
-Xms36_9 n36_9 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmc36_9 w36_9 vcas n36_9 vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmo36_9 out s36_9 w36_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
-Xmd36_9 dump s36_9n w36_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
-xa36_10 s36_10 b10 ref_36 vdd vss sg13g2_and2_1
-xi36_10 s36_10n s36_10 vdd vss sg13g2_inv_8
-Xms36_10 n36_10 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmc36_10 w36_10 vcas n36_10 vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmo36_10 out s36_10 w36_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
-Xmd36_10 dump s36_10n w36_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
-xa36_11 s36_11 b11 ref_36 vdd vss sg13g2_and2_1
-xi36_11 s36_11n s36_11 vdd vss sg13g2_inv_8
-Xms36_11 n36_11 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmc36_11 w36_11 vcas n36_11 vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmo36_11 out s36_11 w36_11 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
-Xmd36_11 dump s36_11n w36_11 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
+Xmo36_2 out g36_2 w36_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_2 dump g36_2n w36_2 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_3 s36_3 b3n ref_36 vdd vss sg13g2_and2_1
+xb36_3 g36_3 s36_3 vdd vss sg13g2_buf_16
+xi36_3 g36_3n g36_3 vdd vss sg13g2_inv_16
+Xms36_3 n36_3 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_3 w36_3 vcas n36_3 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_3 out g36_3 w36_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_3 dump g36_3n w36_3 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_4 s36_4 b4n ref_36 vdd vss sg13g2_and2_1
+xb36_4 g36_4 s36_4 vdd vss sg13g2_buf_16
+xi36_4 g36_4n g36_4 vdd vss sg13g2_inv_16
+Xms36_4 n36_4 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc36_4 w36_4 vcas n36_4 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo36_4 out g36_4 w36_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd36_4 dump g36_4n w36_4 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa36_5 s36_5 b5n ref_36 vdd vss sg13g2_and2_1
+xb36_5 g36_5 s36_5 vdd vss sg13g2_buf_16
+xi36_5 g36_5n g36_5 vdd vss sg13g2_inv_16
+Xms36_5 n36_5 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_5 w36_5 vcas n36_5 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_5 out g36_5 w36_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_5 dump g36_5n w36_5 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_6 s36_6 b6n ref_36 vdd vss sg13g2_and2_1
+xb36_6 g36_6 s36_6 vdd vss sg13g2_buf_16
+xi36_6 g36_6n g36_6 vdd vss sg13g2_inv_16
+Xms36_6 n36_6 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_6 w36_6 vcas n36_6 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_6 out g36_6 w36_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_6 dump g36_6n w36_6 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_7 s36_7 b7n ref_36 vdd vss sg13g2_and2_1
+xb36_7 g36_7 s36_7 vdd vss sg13g2_buf_16
+xi36_7 g36_7n g36_7 vdd vss sg13g2_inv_16
+Xms36_7 n36_7 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_7 w36_7 vcas n36_7 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_7 out g36_7 w36_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_7 dump g36_7n w36_7 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_8 s36_8 b8n ref_36 vdd vss sg13g2_and2_1
+xb36_8 g36_8 s36_8 vdd vss sg13g2_buf_16
+xi36_8 g36_8n g36_8 vdd vss sg13g2_inv_16
+Xms36_8 n36_8 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_8 w36_8 vcas n36_8 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_8 out g36_8 w36_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_8 dump g36_8n w36_8 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_9 s36_9 b9n ref_36 vdd vss sg13g2_and2_1
+xb36_9 g36_9 s36_9 vdd vss sg13g2_buf_16
+xi36_9 g36_9n g36_9 vdd vss sg13g2_inv_16
+Xms36_9 n36_9 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc36_9 w36_9 vcas n36_9 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo36_9 out g36_9 w36_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd36_9 dump g36_9n w36_9 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa36_10 s36_10 b10n ref_36 vdd vss sg13g2_and2_1
+xb36_10 g36_10 s36_10 vdd vss sg13g2_buf_16
+xi36_10 g36_10n g36_10 vdd vss sg13g2_inv_16
+Xms36_10 n36_10 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_10 w36_10 vcas n36_10 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_10 out g36_10 w36_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_10 dump g36_10n w36_10 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
 xa36_12 s36_12 b12 ref_36 vdd vss sg13g2_and2_1
-xi36_12 s36_12n s36_12 vdd vss sg13g2_inv_16
-Xms36_12 n36_12 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmc36_12 w36_12 vcas n36_12 vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmo36_12 out s36_12 w36_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
-Xmd36_12 dump s36_12n w36_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+xb36_12 g36_12 s36_12 vdd vss sg13g2_buf_16
+xi36_12 g36_12n g36_12 vdd vss sg13g2_inv_16
+Xms36_12 n36_12 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_12 w36_12 vcas n36_12 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_12 out g36_12 w36_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_12 dump g36_12n w36_12 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
 xa36_13 s36_13 b13 ref_36 vdd vss sg13g2_and2_1
-xi36_13 s36_13n s36_13 vdd vss sg13g2_inv_16
-Xms36_13 n36_13 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmc36_13 w36_13 vcas n36_13 vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmo36_13 out s36_13 w36_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
-Xmd36_13 dump s36_13n w36_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
+xb36_13 g36_13 s36_13 vdd vss sg13g2_buf_16
+xi36_13 g36_13n g36_13 vdd vss sg13g2_inv_16
+Xms36_13 n36_13 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc36_13 w36_13 vcas n36_13 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo36_13 out g36_13 w36_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd36_13 dump g36_13n w36_13 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
 xa36_14 s36_14 b14 ref_36 vdd vss sg13g2_and2_1
-xi36_14 s36_14n s36_14 vdd vss sg13g2_inv_16
-Xms36_14 n36_14 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmc36_14 w36_14 vcas n36_14 vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmo36_14 out s36_14 w36_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
-Xmd36_14 dump s36_14n w36_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
+xb36_14 g36_14 s36_14 vdd vss sg13g2_buf_16
+xi36_14 g36_14n g36_14 vdd vss sg13g2_inv_16
+Xms36_14 n36_14 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
+Xmc36_14 w36_14 vcas n36_14 vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
+Xmo36_14 out g36_14 w36_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+Xmd36_14 dump g36_14n w36_14 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
 xa36_15 s36_15 b15 ref_36 vdd vss sg13g2_and2_1
-xi36_15 s36_15n s36_15 vdd vss sg13g2_inv_16
-Xms36_15 n36_15 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=16 mm_ok=0
-Xmc36_15 w36_15 vcas n36_15 vss sg13_lv_nmos w=8u l=8u ng=1 m=16 mm_ok=0
-Xmo36_15 out s36_15 w36_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=16 mm_ok=0
-Xmd36_15 dump s36_15n w36_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=16 mm_ok=0
+xb36_15 g36_15 s36_15 vdd vss sg13g2_buf_16
+xi36_15 g36_15n g36_15 vdd vss sg13g2_inv_16
+Xms36_15 n36_15 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmc36_15 w36_15 vcas n36_15 vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmo36_15 out g36_15 w36_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
+Xmd36_15 dump g36_15n w36_15 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
 xa36_16 s36_16 b16 ref_36 vdd vss sg13g2_and2_1
-xi36_16 s36_16n s36_16 vdd vss sg13g2_inv_16
-Xms36_16 n36_16 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=17 mm_ok=0
-Xmc36_16 w36_16 vcas n36_16 vss sg13_lv_nmos w=8u l=8u ng=1 m=17 mm_ok=0
-Xmo36_16 out s36_16 w36_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=17 mm_ok=0
-Xmd36_16 dump s36_16n w36_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=17 mm_ok=0
+xb36_16 g36_16 s36_16 vdd vss sg13g2_buf_16
+xi36_16 g36_16n g36_16 vdd vss sg13g2_inv_16
+Xms36_16 n36_16 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=28 mm_ok=0
+Xmc36_16 w36_16 vcas n36_16 vss sg13_lv_nmos w=8u l=8u ng=1 m=28 mm_ok=0
+Xmo36_16 out g36_16 w36_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=28 mm_ok=0
+Xmd36_16 dump g36_16n w36_16 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=28 mm_ok=0
 xa36_17 s36_17 b17 ref_36 vdd vss sg13g2_and2_1
-xi36_17 s36_17n s36_17 vdd vss sg13g2_inv_16
-Xms36_17 n36_17 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=18 mm_ok=0
-Xmc36_17 w36_17 vcas n36_17 vss sg13_lv_nmos w=8u l=8u ng=1 m=18 mm_ok=0
-Xmo36_17 out s36_17 w36_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=18 mm_ok=0
-Xmd36_17 dump s36_17n w36_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=18 mm_ok=0
+xb36_17 g36_17 s36_17 vdd vss sg13g2_buf_16
+xi36_17 g36_17n g36_17 vdd vss sg13g2_inv_16
+Xms36_17 n36_17 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=37 mm_ok=0
+Xmc36_17 w36_17 vcas n36_17 vss sg13_lv_nmos w=8u l=8u ng=1 m=37 mm_ok=0
+Xmo36_17 out g36_17 w36_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=37 mm_ok=0
+Xmd36_17 dump g36_17n w36_17 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=37 mm_ok=0
 xa36_18 s36_18 b18 ref_36 vdd vss sg13g2_and2_1
-xi36_18 s36_18n s36_18 vdd vss sg13g2_inv_16
-Xms36_18 n36_18 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=17 mm_ok=0
-Xmc36_18 w36_18 vcas n36_18 vss sg13_lv_nmos w=8u l=8u ng=1 m=17 mm_ok=0
-Xmo36_18 out s36_18 w36_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=17 mm_ok=0
-Xmd36_18 dump s36_18n w36_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=17 mm_ok=0
+xb36_18 g36_18 s36_18 vdd vss sg13g2_buf_16
+xi36_18 g36_18n g36_18 vdd vss sg13g2_inv_16
+Xms36_18 n36_18 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=48 mm_ok=0
+Xmc36_18 w36_18 vcas n36_18 vss sg13_lv_nmos w=8u l=8u ng=1 m=48 mm_ok=0
+Xmo36_18 out g36_18 w36_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=48 mm_ok=0
+Xmd36_18 dump g36_18n w36_18 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=48 mm_ok=0
 xa36_19 s36_19 b19 ref_36 vdd vss sg13g2_and2_1
-xi36_19 s36_19n s36_19 vdd vss sg13g2_inv_16
-Xms36_19 n36_19 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=16 mm_ok=0
-Xmc36_19 w36_19 vcas n36_19 vss sg13_lv_nmos w=8u l=8u ng=1 m=16 mm_ok=0
-Xmo36_19 out s36_19 w36_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=16 mm_ok=0
-Xmd36_19 dump s36_19n w36_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=16 mm_ok=0
+xb36_19 g36_19 s36_19 vdd vss sg13g2_buf_16
+xi36_19 g36_19n g36_19 vdd vss sg13g2_inv_16
+Xms36_19 n36_19 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=60 mm_ok=0
+Xmc36_19 w36_19 vcas n36_19 vss sg13_lv_nmos w=8u l=8u ng=1 m=60 mm_ok=0
+Xmo36_19 out g36_19 w36_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=60 mm_ok=0
+Xmd36_19 dump g36_19n w36_19 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=60 mm_ok=0
 xa36_20 s36_20 b20 ref_36 vdd vss sg13g2_and2_1
-xi36_20 s36_20n s36_20 vdd vss sg13g2_inv_16
-Xms36_20 n36_20 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmc36_20 w36_20 vcas n36_20 vss sg13_lv_nmos w=8u l=8u ng=1 m=15 mm_ok=0
-Xmo36_20 out s36_20 w36_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
-Xmd36_20 dump s36_20n w36_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=15 mm_ok=0
+xb36_20 g36_20 s36_20 vdd vss sg13g2_buf_16
+xi36_20 g36_20n g36_20 vdd vss sg13g2_inv_16
+Xms36_20 n36_20 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=74 mm_ok=0
+Xmc36_20 w36_20 vcas n36_20 vss sg13_lv_nmos w=8u l=8u ng=1 m=74 mm_ok=0
+Xmo36_20 out g36_20 w36_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=74 mm_ok=0
+Xmd36_20 dump g36_20n w36_20 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=74 mm_ok=0
 xa36_21 s36_21 b21 ref_36 vdd vss sg13g2_and2_1
-xi36_21 s36_21n s36_21 vdd vss sg13g2_inv_16
-Xms36_21 n36_21 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmc36_21 w36_21 vcas n36_21 vss sg13_lv_nmos w=8u l=8u ng=1 m=14 mm_ok=0
-Xmo36_21 out s36_21 w36_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
-Xmd36_21 dump s36_21n w36_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=14 mm_ok=0
+xb36_21 g36_21 s36_21 vdd vss sg13g2_buf_16
+xi36_21 g36_21n g36_21 vdd vss sg13g2_inv_16
+Xms36_21 n36_21 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=88 mm_ok=0
+Xmc36_21 w36_21 vcas n36_21 vss sg13_lv_nmos w=8u l=8u ng=1 m=88 mm_ok=0
+Xmo36_21 out g36_21 w36_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=88 mm_ok=0
+Xmd36_21 dump g36_21n w36_21 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=88 mm_ok=0
 xa36_22 s36_22 b22 ref_36 vdd vss sg13g2_and2_1
-xi36_22 s36_22n s36_22 vdd vss sg13g2_inv_16
-Xms36_22 n36_22 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmc36_22 w36_22 vcas n36_22 vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
-Xmo36_22 out s36_22 w36_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
-Xmd36_22 dump s36_22n w36_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+xb36_22 g36_22 s36_22 vdd vss sg13g2_buf_16
+xi36_22 g36_22n g36_22 vdd vss sg13g2_inv_16
+Xms36_22 n36_22 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=104 mm_ok=0
+Xmc36_22 w36_22 vcas n36_22 vss sg13_lv_nmos w=8u l=8u ng=1 m=104 mm_ok=0
+Xmo36_22 out g36_22 w36_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=104 mm_ok=0
+Xmd36_22 dump g36_22n w36_22 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=104 mm_ok=0
 xa36_23 s36_23 b23 ref_36 vdd vss sg13g2_and2_1
-xi36_23 s36_23n s36_23 vdd vss sg13g2_inv_8
-Xms36_23 n36_23 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmc36_23 w36_23 vcas n36_23 vss sg13_lv_nmos w=8u l=8u ng=1 m=12 mm_ok=0
-Xmo36_23 out s36_23 w36_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
-Xmd36_23 dump s36_23n w36_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=12 mm_ok=0
+xb36_23 g36_23 s36_23 vdd vss sg13g2_buf_16
+xi36_23 g36_23n g36_23 vdd vss sg13g2_inv_16
+Xms36_23 n36_23 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=120 mm_ok=0
+Xmc36_23 w36_23 vcas n36_23 vss sg13_lv_nmos w=8u l=8u ng=1 m=120 mm_ok=0
+Xmo36_23 out g36_23 w36_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=120 mm_ok=0
+Xmd36_23 dump g36_23n w36_23 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=120 mm_ok=0
 xa36_24 s36_24 b24 ref_36 vdd vss sg13g2_and2_1
-xi36_24 s36_24n s36_24 vdd vss sg13g2_inv_8
-Xms36_24 n36_24 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmc36_24 w36_24 vcas n36_24 vss sg13_lv_nmos w=8u l=8u ng=1 m=11 mm_ok=0
-Xmo36_24 out s36_24 w36_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
-Xmd36_24 dump s36_24n w36_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=11 mm_ok=0
+xb36_24 g36_24 s36_24 vdd vss sg13g2_buf_16
+xi36_24 g36_24n g36_24 vdd vss sg13g2_inv_16
+Xms36_24 n36_24 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=136 mm_ok=0
+Xmc36_24 w36_24 vcas n36_24 vss sg13_lv_nmos w=8u l=8u ng=1 m=136 mm_ok=0
+Xmo36_24 out g36_24 w36_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=136 mm_ok=0
+Xmd36_24 dump g36_24n w36_24 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=136 mm_ok=0
 xa36_25 s36_25 b25 ref_36 vdd vss sg13g2_and2_1
-xi36_25 s36_25n s36_25 vdd vss sg13g2_inv_8
-Xms36_25 n36_25 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmc36_25 w36_25 vcas n36_25 vss sg13_lv_nmos w=8u l=8u ng=1 m=10 mm_ok=0
-Xmo36_25 out s36_25 w36_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
-Xmd36_25 dump s36_25n w36_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=10 mm_ok=0
+xb36_25 g36_25 s36_25 vdd vss sg13g2_buf_16
+xi36_25 g36_25n g36_25 vdd vss sg13g2_inv_16
+Xms36_25 n36_25 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=153 mm_ok=0
+Xmc36_25 w36_25 vcas n36_25 vss sg13_lv_nmos w=8u l=8u ng=1 m=153 mm_ok=0
+Xmo36_25 out g36_25 w36_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=153 mm_ok=0
+Xmd36_25 dump g36_25n w36_25 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=153 mm_ok=0
 xa36_26 s36_26 b26 ref_36 vdd vss sg13g2_and2_1
-xi36_26 s36_26n s36_26 vdd vss sg13g2_inv_8
-Xms36_26 n36_26 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmc36_26 w36_26 vcas n36_26 vss sg13_lv_nmos w=8u l=8u ng=1 m=9 mm_ok=0
-Xmo36_26 out s36_26 w36_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
-Xmd36_26 dump s36_26n w36_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=9 mm_ok=0
+xb36_26 g36_26 s36_26 vdd vss sg13g2_buf_16
+xi36_26 g36_26n g36_26 vdd vss sg13g2_inv_16
+Xms36_26 n36_26 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=169 mm_ok=0
+Xmc36_26 w36_26 vcas n36_26 vss sg13_lv_nmos w=8u l=8u ng=1 m=169 mm_ok=0
+Xmo36_26 out g36_26 w36_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=169 mm_ok=0
+Xmd36_26 dump g36_26n w36_26 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=169 mm_ok=0
 xa36_27 s36_27 b27 ref_36 vdd vss sg13g2_and2_1
-xi36_27 s36_27n s36_27 vdd vss sg13g2_inv_8
-Xms36_27 n36_27 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmc36_27 w36_27 vcas n36_27 vss sg13_lv_nmos w=8u l=8u ng=1 m=8 mm_ok=0
-Xmo36_27 out s36_27 w36_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
-Xmd36_27 dump s36_27n w36_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=8 mm_ok=0
+xb36_27 g36_27 s36_27 vdd vss sg13g2_buf_16
+xi36_27 g36_27n g36_27 vdd vss sg13g2_inv_16
+Xms36_27 n36_27 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=185 mm_ok=0
+Xmc36_27 w36_27 vcas n36_27 vss sg13_lv_nmos w=8u l=8u ng=1 m=185 mm_ok=0
+Xmo36_27 out g36_27 w36_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=185 mm_ok=0
+Xmd36_27 dump g36_27n w36_27 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=185 mm_ok=0
 xa36_28 s36_28 b28 ref_36 vdd vss sg13g2_and2_1
-xi36_28 s36_28n s36_28 vdd vss sg13g2_inv_8
-Xms36_28 n36_28 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmc36_28 w36_28 vcas n36_28 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
-Xmo36_28 out s36_28 w36_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
-Xmd36_28 dump s36_28n w36_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xb36_28 g36_28 s36_28 vdd vss sg13g2_buf_16
+xi36_28 g36_28n g36_28 vdd vss sg13g2_inv_16
+Xms36_28 n36_28 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=200 mm_ok=0
+Xmc36_28 w36_28 vcas n36_28 vss sg13_lv_nmos w=8u l=8u ng=1 m=200 mm_ok=0
+Xmo36_28 out g36_28 w36_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=200 mm_ok=0
+Xmd36_28 dump g36_28n w36_28 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=200 mm_ok=0
 xa36_29 s36_29 b29 ref_36 vdd vss sg13g2_and2_1
-xi36_29 s36_29n s36_29 vdd vss sg13g2_inv_4
-Xms36_29 n36_29 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmc36_29 w36_29 vcas n36_29 vss sg13_lv_nmos w=8u l=8u ng=1 m=6 mm_ok=0
-Xmo36_29 out s36_29 w36_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
-Xmd36_29 dump s36_29n w36_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=6 mm_ok=0
+xb36_29 g36_29 s36_29 vdd vss sg13g2_buf_16
+xi36_29 g36_29n g36_29 vdd vss sg13g2_inv_16
+Xms36_29 n36_29 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=214 mm_ok=0
+Xmc36_29 w36_29 vcas n36_29 vss sg13_lv_nmos w=8u l=8u ng=1 m=214 mm_ok=0
+Xmo36_29 out g36_29 w36_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=214 mm_ok=0
+Xmd36_29 dump g36_29n w36_29 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=214 mm_ok=0
 xa36_30 s36_30 b30 ref_36 vdd vss sg13g2_and2_1
-xi36_30 s36_30n s36_30 vdd vss sg13g2_inv_4
-Xms36_30 n36_30 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmc36_30 w36_30 vcas n36_30 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
-Xmo36_30 out s36_30 w36_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
-Xmd36_30 dump s36_30n w36_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xb36_30 g36_30 s36_30 vdd vss sg13g2_buf_16
+xi36_30 g36_30n g36_30 vdd vss sg13g2_inv_16
+Xms36_30 n36_30 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=226 mm_ok=0
+Xmc36_30 w36_30 vcas n36_30 vss sg13_lv_nmos w=8u l=8u ng=1 m=226 mm_ok=0
+Xmo36_30 out g36_30 w36_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=226 mm_ok=0
+Xmd36_30 dump g36_30n w36_30 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=226 mm_ok=0
 xa36_31 s36_31 b31 ref_36 vdd vss sg13g2_and2_1
-xi36_31 s36_31n s36_31 vdd vss sg13g2_inv_4
-Xms36_31 n36_31 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmc36_31 w36_31 vcas n36_31 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
-Xmo36_31 out s36_31 w36_31 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
-Xmd36_31 dump s36_31n w36_31 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xb36_31 g36_31 s36_31 vdd vss sg13g2_buf_16
+xi36_31 g36_31n g36_31 vdd vss sg13g2_inv_16
+Xms36_31 n36_31 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=236 mm_ok=0
+Xmc36_31 w36_31 vcas n36_31 vss sg13_lv_nmos w=8u l=8u ng=1 m=236 mm_ok=0
+Xmo36_31 out g36_31 w36_31 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=236 mm_ok=0
+Xmd36_31 dump g36_31n w36_31 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=236 mm_ok=0
 xa36_32 s36_32 b32 ref_36 vdd vss sg13g2_and2_1
-xi36_32 s36_32n s36_32 vdd vss sg13g2_inv_4
-Xms36_32 n36_32 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmc36_32 w36_32 vcas n36_32 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
-Xmo36_32 out s36_32 w36_32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
-Xmd36_32 dump s36_32n w36_32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xb36_32 g36_32 s36_32 vdd vss sg13g2_buf_16
+xi36_32 g36_32n g36_32 vdd vss sg13g2_inv_16
+Xms36_32 n36_32 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=245 mm_ok=0
+Xmc36_32 w36_32 vcas n36_32 vss sg13_lv_nmos w=8u l=8u ng=1 m=245 mm_ok=0
+Xmo36_32 out g36_32 w36_32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=245 mm_ok=0
+Xmd36_32 dump g36_32n w36_32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=245 mm_ok=0
 xa36_33 s36_33 b33 ref_36 vdd vss sg13g2_and2_1
-xi36_33 s36_33n s36_33 vdd vss sg13g2_inv_2
-Xms36_33 n36_33 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmc36_33 w36_33 vcas n36_33 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
-Xmo36_33 out s36_33 w36_33 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
-Xmd36_33 dump s36_33n w36_33 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xb36_33 g36_33 s36_33 vdd vss sg13g2_buf_16
+xi36_33 g36_33n g36_33 vdd vss sg13g2_inv_16
+Xms36_33 n36_33 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=251 mm_ok=0
+Xmc36_33 w36_33 vcas n36_33 vss sg13_lv_nmos w=8u l=8u ng=1 m=251 mm_ok=0
+Xmo36_33 out g36_33 w36_33 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=251 mm_ok=0
+Xmd36_33 dump g36_33n w36_33 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=251 mm_ok=0
 xa36_34 s36_34 b34 ref_36 vdd vss sg13g2_and2_1
-xi36_34 s36_34n s36_34 vdd vss sg13g2_inv_2
-Xms36_34 n36_34 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmc36_34 w36_34 vcas n36_34 vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmo36_34 out s36_34 w36_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
-Xmd36_34 dump s36_34n w36_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+xb36_34 g36_34 s36_34 vdd vss sg13g2_buf_16
+xi36_34 g36_34n g36_34 vdd vss sg13g2_inv_16
+Xms36_34 n36_34 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=255 mm_ok=0
+Xmc36_34 w36_34 vcas n36_34 vss sg13_lv_nmos w=8u l=8u ng=1 m=255 mm_ok=0
+Xmo36_34 out g36_34 w36_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=255 mm_ok=0
+Xmd36_34 dump g36_34n w36_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=255 mm_ok=0
+xa36_35 s36_35 b35 ref_36 vdd vss sg13g2_and2_1
+xb36_35 g36_35 s36_35 vdd vss sg13g2_buf_16
+xi36_35 g36_35n g36_35 vdd vss sg13g2_inv_16
+Xms36_35 n36_35 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=256 mm_ok=0
+Xmc36_35 w36_35 vcas n36_35 vss sg13_lv_nmos w=8u l=8u ng=1 m=256 mm_ok=0
+Xmo36_35 out g36_35 w36_35 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=256 mm_ok=0
+Xmd36_35 dump g36_35n w36_35 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=256 mm_ok=0
+xa36_36 s36_36 b36 ref_36 vdd vss sg13g2_and2_1
+xb36_36 g36_36 s36_36 vdd vss sg13g2_buf_16
+xi36_36 g36_36n g36_36 vdd vss sg13g2_inv_16
+Xms36_36 n36_36 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=255 mm_ok=0
+Xmc36_36 w36_36 vcas n36_36 vss sg13_lv_nmos w=8u l=8u ng=1 m=255 mm_ok=0
+Xmo36_36 out g36_36 w36_36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=255 mm_ok=0
+Xmd36_36 dump g36_36n w36_36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=255 mm_ok=0
+xa36_37 s36_37 b37 ref_36 vdd vss sg13g2_and2_1
+xb36_37 g36_37 s36_37 vdd vss sg13g2_buf_16
+xi36_37 g36_37n g36_37 vdd vss sg13g2_inv_16
+Xms36_37 n36_37 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=251 mm_ok=0
+Xmc36_37 w36_37 vcas n36_37 vss sg13_lv_nmos w=8u l=8u ng=1 m=251 mm_ok=0
+Xmo36_37 out g36_37 w36_37 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=251 mm_ok=0
+Xmd36_37 dump g36_37n w36_37 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=251 mm_ok=0
+xa36_38 s36_38 b38 ref_36 vdd vss sg13g2_and2_1
+xb36_38 g36_38 s36_38 vdd vss sg13g2_buf_16
+xi36_38 g36_38n g36_38 vdd vss sg13g2_inv_16
+Xms36_38 n36_38 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=245 mm_ok=0
+Xmc36_38 w36_38 vcas n36_38 vss sg13_lv_nmos w=8u l=8u ng=1 m=245 mm_ok=0
+Xmo36_38 out g36_38 w36_38 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=245 mm_ok=0
+Xmd36_38 dump g36_38n w36_38 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=245 mm_ok=0
+xa36_39 s36_39 b39 ref_36 vdd vss sg13g2_and2_1
+xb36_39 g36_39 s36_39 vdd vss sg13g2_buf_16
+xi36_39 g36_39n g36_39 vdd vss sg13g2_inv_16
+Xms36_39 n36_39 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=236 mm_ok=0
+Xmc36_39 w36_39 vcas n36_39 vss sg13_lv_nmos w=8u l=8u ng=1 m=236 mm_ok=0
+Xmo36_39 out g36_39 w36_39 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=236 mm_ok=0
+Xmd36_39 dump g36_39n w36_39 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=236 mm_ok=0
+xa36_40 s36_40 b40 ref_36 vdd vss sg13g2_and2_1
+xb36_40 g36_40 s36_40 vdd vss sg13g2_buf_16
+xi36_40 g36_40n g36_40 vdd vss sg13g2_inv_16
+Xms36_40 n36_40 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=226 mm_ok=0
+Xmc36_40 w36_40 vcas n36_40 vss sg13_lv_nmos w=8u l=8u ng=1 m=226 mm_ok=0
+Xmo36_40 out g36_40 w36_40 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=226 mm_ok=0
+Xmd36_40 dump g36_40n w36_40 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=226 mm_ok=0
+xa36_41 s36_41 b41 ref_36 vdd vss sg13g2_and2_1
+xb36_41 g36_41 s36_41 vdd vss sg13g2_buf_16
+xi36_41 g36_41n g36_41 vdd vss sg13g2_inv_16
+Xms36_41 n36_41 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=214 mm_ok=0
+Xmc36_41 w36_41 vcas n36_41 vss sg13_lv_nmos w=8u l=8u ng=1 m=214 mm_ok=0
+Xmo36_41 out g36_41 w36_41 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=214 mm_ok=0
+Xmd36_41 dump g36_41n w36_41 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=214 mm_ok=0
+xa36_42 s36_42 b42 ref_36 vdd vss sg13g2_and2_1
+xb36_42 g36_42 s36_42 vdd vss sg13g2_buf_16
+xi36_42 g36_42n g36_42 vdd vss sg13g2_inv_16
+Xms36_42 n36_42 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=200 mm_ok=0
+Xmc36_42 w36_42 vcas n36_42 vss sg13_lv_nmos w=8u l=8u ng=1 m=200 mm_ok=0
+Xmo36_42 out g36_42 w36_42 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=200 mm_ok=0
+Xmd36_42 dump g36_42n w36_42 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=200 mm_ok=0
+xa36_43 s36_43 b43 ref_36 vdd vss sg13g2_and2_1
+xb36_43 g36_43 s36_43 vdd vss sg13g2_buf_16
+xi36_43 g36_43n g36_43 vdd vss sg13g2_inv_16
+Xms36_43 n36_43 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=185 mm_ok=0
+Xmc36_43 w36_43 vcas n36_43 vss sg13_lv_nmos w=8u l=8u ng=1 m=185 mm_ok=0
+Xmo36_43 out g36_43 w36_43 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=185 mm_ok=0
+Xmd36_43 dump g36_43n w36_43 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=185 mm_ok=0
+xa36_44 s36_44 b44 ref_36 vdd vss sg13g2_and2_1
+xb36_44 g36_44 s36_44 vdd vss sg13g2_buf_16
+xi36_44 g36_44n g36_44 vdd vss sg13g2_inv_16
+Xms36_44 n36_44 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=169 mm_ok=0
+Xmc36_44 w36_44 vcas n36_44 vss sg13_lv_nmos w=8u l=8u ng=1 m=169 mm_ok=0
+Xmo36_44 out g36_44 w36_44 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=169 mm_ok=0
+Xmd36_44 dump g36_44n w36_44 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=169 mm_ok=0
+xa36_45 s36_45 b45 ref_36 vdd vss sg13g2_and2_1
+xb36_45 g36_45 s36_45 vdd vss sg13g2_buf_16
+xi36_45 g36_45n g36_45 vdd vss sg13g2_inv_16
+Xms36_45 n36_45 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=153 mm_ok=0
+Xmc36_45 w36_45 vcas n36_45 vss sg13_lv_nmos w=8u l=8u ng=1 m=153 mm_ok=0
+Xmo36_45 out g36_45 w36_45 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=153 mm_ok=0
+Xmd36_45 dump g36_45n w36_45 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=153 mm_ok=0
+xa36_46 s36_46 b46 ref_36 vdd vss sg13g2_and2_1
+xb36_46 g36_46 s36_46 vdd vss sg13g2_buf_16
+xi36_46 g36_46n g36_46 vdd vss sg13g2_inv_16
+Xms36_46 n36_46 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=136 mm_ok=0
+Xmc36_46 w36_46 vcas n36_46 vss sg13_lv_nmos w=8u l=8u ng=1 m=136 mm_ok=0
+Xmo36_46 out g36_46 w36_46 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=136 mm_ok=0
+Xmd36_46 dump g36_46n w36_46 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=136 mm_ok=0
+xa36_47 s36_47 b47 ref_36 vdd vss sg13g2_and2_1
+xb36_47 g36_47 s36_47 vdd vss sg13g2_buf_16
+xi36_47 g36_47n g36_47 vdd vss sg13g2_inv_16
+Xms36_47 n36_47 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=120 mm_ok=0
+Xmc36_47 w36_47 vcas n36_47 vss sg13_lv_nmos w=8u l=8u ng=1 m=120 mm_ok=0
+Xmo36_47 out g36_47 w36_47 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=120 mm_ok=0
+Xmd36_47 dump g36_47n w36_47 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=120 mm_ok=0
+xa36_48 s36_48 b48 ref_36 vdd vss sg13g2_and2_1
+xb36_48 g36_48 s36_48 vdd vss sg13g2_buf_16
+xi36_48 g36_48n g36_48 vdd vss sg13g2_inv_16
+Xms36_48 n36_48 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=104 mm_ok=0
+Xmc36_48 w36_48 vcas n36_48 vss sg13_lv_nmos w=8u l=8u ng=1 m=104 mm_ok=0
+Xmo36_48 out g36_48 w36_48 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=104 mm_ok=0
+Xmd36_48 dump g36_48n w36_48 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=104 mm_ok=0
+xa36_49 s36_49 b49 ref_36 vdd vss sg13g2_and2_1
+xb36_49 g36_49 s36_49 vdd vss sg13g2_buf_16
+xi36_49 g36_49n g36_49 vdd vss sg13g2_inv_16
+Xms36_49 n36_49 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=88 mm_ok=0
+Xmc36_49 w36_49 vcas n36_49 vss sg13_lv_nmos w=8u l=8u ng=1 m=88 mm_ok=0
+Xmo36_49 out g36_49 w36_49 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=88 mm_ok=0
+Xmd36_49 dump g36_49n w36_49 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=88 mm_ok=0
+xa36_50 s36_50 b50 ref_36 vdd vss sg13g2_and2_1
+xb36_50 g36_50 s36_50 vdd vss sg13g2_buf_16
+xi36_50 g36_50n g36_50 vdd vss sg13g2_inv_16
+Xms36_50 n36_50 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=74 mm_ok=0
+Xmc36_50 w36_50 vcas n36_50 vss sg13_lv_nmos w=8u l=8u ng=1 m=74 mm_ok=0
+Xmo36_50 out g36_50 w36_50 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=74 mm_ok=0
+Xmd36_50 dump g36_50n w36_50 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=74 mm_ok=0
+xa36_51 s36_51 b51 ref_36 vdd vss sg13g2_and2_1
+xb36_51 g36_51 s36_51 vdd vss sg13g2_buf_16
+xi36_51 g36_51n g36_51 vdd vss sg13g2_inv_16
+Xms36_51 n36_51 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=60 mm_ok=0
+Xmc36_51 w36_51 vcas n36_51 vss sg13_lv_nmos w=8u l=8u ng=1 m=60 mm_ok=0
+Xmo36_51 out g36_51 w36_51 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=60 mm_ok=0
+Xmd36_51 dump g36_51n w36_51 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=60 mm_ok=0
+xa36_52 s36_52 b52 ref_36 vdd vss sg13g2_and2_1
+xb36_52 g36_52 s36_52 vdd vss sg13g2_buf_16
+xi36_52 g36_52n g36_52 vdd vss sg13g2_inv_16
+Xms36_52 n36_52 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=48 mm_ok=0
+Xmc36_52 w36_52 vcas n36_52 vss sg13_lv_nmos w=8u l=8u ng=1 m=48 mm_ok=0
+Xmo36_52 out g36_52 w36_52 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=48 mm_ok=0
+Xmd36_52 dump g36_52n w36_52 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=48 mm_ok=0
+xa36_53 s36_53 b53 ref_36 vdd vss sg13g2_and2_1
+xb36_53 g36_53 s36_53 vdd vss sg13g2_buf_16
+xi36_53 g36_53n g36_53 vdd vss sg13g2_inv_16
+Xms36_53 n36_53 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=37 mm_ok=0
+Xmc36_53 w36_53 vcas n36_53 vss sg13_lv_nmos w=8u l=8u ng=1 m=37 mm_ok=0
+Xmo36_53 out g36_53 w36_53 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=37 mm_ok=0
+Xmd36_53 dump g36_53n w36_53 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=37 mm_ok=0
+xa36_54 s36_54 b54 ref_36 vdd vss sg13g2_and2_1
+xb36_54 g36_54 s36_54 vdd vss sg13g2_buf_16
+xi36_54 g36_54n g36_54 vdd vss sg13g2_inv_16
+Xms36_54 n36_54 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=28 mm_ok=0
+Xmc36_54 w36_54 vcas n36_54 vss sg13_lv_nmos w=8u l=8u ng=1 m=28 mm_ok=0
+Xmo36_54 out g36_54 w36_54 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=28 mm_ok=0
+Xmd36_54 dump g36_54n w36_54 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=28 mm_ok=0
+xa36_55 s36_55 b55 ref_36 vdd vss sg13g2_and2_1
+xb36_55 g36_55 s36_55 vdd vss sg13g2_buf_16
+xi36_55 g36_55n g36_55 vdd vss sg13g2_inv_16
+Xms36_55 n36_55 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmc36_55 w36_55 vcas n36_55 vss sg13_lv_nmos w=8u l=8u ng=1 m=19 mm_ok=0
+Xmo36_55 out g36_55 w36_55 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
+Xmd36_55 dump g36_55n w36_55 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=19 mm_ok=0
+xa36_56 s36_56 b56 ref_36 vdd vss sg13g2_and2_1
+xb36_56 g36_56 s36_56 vdd vss sg13g2_buf_16
+xi36_56 g36_56n g36_56 vdd vss sg13g2_inv_16
+Xms36_56 n36_56 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
+Xmc36_56 w36_56 vcas n36_56 vss sg13_lv_nmos w=8u l=8u ng=1 m=13 mm_ok=0
+Xmo36_56 out g36_56 w36_56 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+Xmd36_56 dump g36_56n w36_56 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=13 mm_ok=0
+xa36_57 s36_57 b57 ref_36 vdd vss sg13g2_and2_1
+xb36_57 g36_57 s36_57 vdd vss sg13g2_buf_16
+xi36_57 g36_57n g36_57 vdd vss sg13g2_inv_16
+Xms36_57 n36_57 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmc36_57 w36_57 vcas n36_57 vss sg13_lv_nmos w=8u l=8u ng=1 m=7 mm_ok=0
+Xmo36_57 out g36_57 w36_57 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+Xmd36_57 dump g36_57n w36_57 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=7 mm_ok=0
+xa36_58 s36_58 b58 ref_36 vdd vss sg13g2_and2_1
+xb36_58 g36_58 s36_58 vdd vss sg13g2_buf_16
+xi36_58 g36_58n g36_58 vdd vss sg13g2_inv_16
+Xms36_58 n36_58 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_58 w36_58 vcas n36_58 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_58 out g36_58 w36_58 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_58 dump g36_58n w36_58 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_60 s36_60 b60n ref_36 vdd vss sg13g2_and2_1
+xb36_60 g36_60 s36_60 vdd vss sg13g2_buf_16
+xi36_60 g36_60n g36_60 vdd vss sg13g2_inv_16
+Xms36_60 n36_60 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_60 w36_60 vcas n36_60 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_60 out g36_60 w36_60 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_60 dump g36_60n w36_60 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_61 s36_61 b61n ref_36 vdd vss sg13g2_and2_1
+xb36_61 g36_61 s36_61 vdd vss sg13g2_buf_16
+xi36_61 g36_61n g36_61 vdd vss sg13g2_inv_16
+Xms36_61 n36_61 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc36_61 w36_61 vcas n36_61 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo36_61 out g36_61 w36_61 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd36_61 dump g36_61n w36_61 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa36_62 s36_62 b62n ref_36 vdd vss sg13g2_and2_1
+xb36_62 g36_62 s36_62 vdd vss sg13g2_buf_16
+xi36_62 g36_62n g36_62 vdd vss sg13g2_inv_16
+Xms36_62 n36_62 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_62 w36_62 vcas n36_62 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_62 out g36_62 w36_62 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_62 dump g36_62n w36_62 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_63 s36_63 b63n ref_36 vdd vss sg13g2_and2_1
+xb36_63 g36_63 s36_63 vdd vss sg13g2_buf_16
+xi36_63 g36_63n g36_63 vdd vss sg13g2_inv_16
+Xms36_63 n36_63 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_63 w36_63 vcas n36_63 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_63 out g36_63 w36_63 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_63 dump g36_63n w36_63 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_64 s36_64 b64n ref_36 vdd vss sg13g2_and2_1
+xb36_64 g36_64 s36_64 vdd vss sg13g2_buf_16
+xi36_64 g36_64n g36_64 vdd vss sg13g2_inv_16
+Xms36_64 n36_64 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_64 w36_64 vcas n36_64 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_64 out g36_64 w36_64 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_64 dump g36_64n w36_64 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_65 s36_65 b65n ref_36 vdd vss sg13g2_and2_1
+xb36_65 g36_65 s36_65 vdd vss sg13g2_buf_16
+xi36_65 g36_65n g36_65 vdd vss sg13g2_inv_16
+Xms36_65 n36_65 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmc36_65 w36_65 vcas n36_65 vss sg13_lv_nmos w=8u l=8u ng=1 m=5 mm_ok=0
+Xmo36_65 out g36_65 w36_65 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+Xmd36_65 dump g36_65n w36_65 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=5 mm_ok=0
+xa36_66 s36_66 b66n ref_36 vdd vss sg13g2_and2_1
+xb36_66 g36_66 s36_66 vdd vss sg13g2_buf_16
+xi36_66 g36_66n g36_66 vdd vss sg13g2_inv_16
+Xms36_66 n36_66 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmc36_66 w36_66 vcas n36_66 vss sg13_lv_nmos w=8u l=8u ng=1 m=4 mm_ok=0
+Xmo36_66 out g36_66 w36_66 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+Xmd36_66 dump g36_66n w36_66 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=4 mm_ok=0
+xa36_67 s36_67 b67n ref_36 vdd vss sg13g2_and2_1
+xb36_67 g36_67 s36_67 vdd vss sg13g2_buf_16
+xi36_67 g36_67n g36_67 vdd vss sg13g2_inv_16
+Xms36_67 n36_67 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_67 w36_67 vcas n36_67 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_67 out g36_67 w36_67 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_67 dump g36_67n w36_67 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_68 s36_68 b68n ref_36 vdd vss sg13g2_and2_1
+xb36_68 g36_68 s36_68 vdd vss sg13g2_buf_16
+xi36_68 g36_68n g36_68 vdd vss sg13g2_inv_16
+Xms36_68 n36_68 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_68 w36_68 vcas n36_68 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_68 out g36_68 w36_68 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_68 dump g36_68n w36_68 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+xa36_69 s36_69 b69n ref_36 vdd vss sg13g2_and2_1
+xb36_69 g36_69 s36_69 vdd vss sg13g2_buf_16
+xi36_69 g36_69n g36_69 vdd vss sg13g2_inv_16
+Xms36_69 n36_69 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmc36_69 w36_69 vcas n36_69 vss sg13_lv_nmos w=8u l=8u ng=1 m=2 mm_ok=0
+Xmo36_69 out g36_69 w36_69 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+Xmd36_69 dump g36_69n w36_69 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=2 mm_ok=0
+xa36_70 s36_70 b70n ref_36 vdd vss sg13g2_and2_1
+xb36_70 g36_70 s36_70 vdd vss sg13g2_buf_16
+xi36_70 g36_70n g36_70 vdd vss sg13g2_inv_16
+Xms36_70 n36_70 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmc36_70 w36_70 vcas n36_70 vss sg13_lv_nmos w=8u l=8u ng=1 m=3 mm_ok=0
+Xmo36_70 out g36_70 w36_70 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
+Xmd36_70 dump g36_70n w36_70 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=3 mm_ok=0
 .ends
 
 
@@ -498,6 +1102,18 @@ Xmd36_34 dump s36_34n w36_34 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
 *.iopin vss
 Xr1 vdd out vss rhigh w=2u l=2.76u m=1 b=0 mm_ok=0
 Xc1 out vss vss cap_rfcmim w=230u l=230.4u wfeed=2u m=1 mm_ok=0
+.ends
+
+
+* expanding   symbol:  sg13g2_inv_1.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch
+.subckt sg13g2_inv_1 Y A VDD VSS
+
+*.opin Y
+*.ipin A
+XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
 
@@ -524,18 +1140,6 @@ XM1 net1 A VSS VSS sg13_lv_nmos w=2.22u l=130.00n ng=3 m=1 mm_ok=1
 XM2 X net1 VSS VSS sg13_lv_nmos w=5.92u l=130.00n ng=8 m=1 mm_ok=1
 XM3 net1 A VDD VDD sg13_lv_pmos w=3.36u l=130.00n ng=3 m=1 mm_ok=1
 XM4 X net1 VDD VDD sg13_lv_pmos w=8.96u l=130.00n ng=8 m=1 mm_ok=1
-.ends
-
-
-* expanding   symbol:  sg13g2_inv_1.sym # of pins=2
-** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_1.sym
-** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch
-.subckt sg13g2_inv_1 Y A VDD VSS
-
-*.opin Y
-*.ipin A
-XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
-XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
 
@@ -603,27 +1207,17 @@ XM6 X net1 VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
 .ends
 
 
-* expanding   symbol:  sg13g2_inv_2.sym # of pins=2
-** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_2.sym
-** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_2.sch
-.subckt sg13g2_inv_2 Y A VDD VSS
-
-*.opin Y
-*.ipin A
-XM1 Y A VSS VSS sg13_lv_nmos w=1.48u l=130.00n ng=2 m=1 mm_ok=1
-XM2 Y A VDD VDD sg13_lv_pmos w=2.24u l=130.00n ng=2 m=1 mm_ok=1
-.ends
-
-
-* expanding   symbol:  sg13g2_inv_4.sym # of pins=2
-** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_4.sym
-** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_4.sch
-.subckt sg13g2_inv_4 Y A VDD VSS
+* expanding   symbol:  sg13g2_buf_16.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_buf_16.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_buf_16.sch
+.subckt sg13g2_buf_16 X A VDD VSS
 
 *.ipin A
-*.opin Y
-XM1 Y A VSS VSS sg13_lv_nmos w=2.96u l=130.00n ng=4 m=1 mm_ok=1
-XM2 Y A VDD VDD sg13_lv_pmos w=4.48u l=130.00n ng=4 m=1 mm_ok=1
+*.opin X
+XM1 net1 A VSS VSS sg13_lv_nmos w=4.44u l=130.00n ng=6 m=1 mm_ok=1
+XM2 X net1 VSS VSS sg13_lv_nmos w=11.84u l=130.00n ng=16 m=1 mm_ok=1
+XM3 net1 A VDD VDD sg13_lv_pmos w=6.72u l=130.00n ng=6 m=1 mm_ok=1
+XM4 X net1 VDD VDD sg13_lv_pmos w=17.92u l=130.00n ng=16 m=1 mm_ok=1
 .ends
 
 

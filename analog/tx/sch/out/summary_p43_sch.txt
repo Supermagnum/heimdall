@@ -1,0 +1,149 @@
+# P4.3 TX weighted FIR DAC, null fill and reference bias
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. xschem netlist, ngspice [SCH].
+Cell W/L 8 um / 8 um. Both tap banks are drawn. ref_36 selects the live bank.
+Negative taps steer the complementary flop output. The zero-weight 36 MHz tap is omitted.
+Filter: rhigh and cap_rfcmim, first order, 1.0 MHz. Dump is tied to vdd.
+vref is an ideal 0.786 V source. The bandgap that will drive vref is Phase 5.
+The servo holds a replica rhigh at vref, so the reference current is vref / R.
+Transient noise records are 4096 bits, one channel, tt, 27 C, ideal tap timing on the weighted cells.
+Spectrum density uses a Blackman window after a linear detrend, mid-interval sample, start 3 us.
+dBc/Hz uses the 0.28 V rms level-plan tone [HAND from SCH]. Pin dBm/Hz is -5 dBm plus dBc/Hz at TX_ATT 0.
+The transient has no device noise. Filter thermal noise is the .noise run.
+Pin thermal -157.70 dBc/Hz and LO -143.7 dBc/Hz are applied at every offset. The LO is recorded only at 2 MHz.
+
+## Part A. Boxcar null fill, 32 MHz, 4096 bits
+
+| Case | 2 MHz nV/rtHz | 2 MHz dBc/Hz | 2 MHz dBm/Hz | Total dBm/Hz | vs -147 |
+|---|---:|---:|---:|---:|---|
+| Ideal tap timing | 1.731 | -164.18 | -169.18 | -148.49 | meet |
+| Measured switch-delay list | 4.670 | -155.56 | -160.56 | -148.27 | meet |
+| Drawn delay line | 10.362 | -148.63 | -153.63 | -147.36 | miss |
+
+The P4.2 512-bit drawn record was -141.24 dBc/Hz. A 512-sample window of the new drawn record, same phase as that P4.2 read, is -144.78 dBc/Hz.
+Ideal tap timing on the long record does not reproduce the P4.2 fill. The drawn delay line raises the 2 MHz density from 1.731 nV/rtHz to 10.362 nV/rtHz. The measured switch-delay list alone raises it to 4.670 nV/rtHz. The remaining model-versus-schematic gap is the drawn tap timing. The 512-bit record made that fill read higher than the 4096-bit drawn record.
+
+Drawn delay-line offsets, 4096 bits:
+
+| Offset MHz | dBc/Hz | dBm/Hz | Total dBm/Hz | vs -147 |
+|---:|---:|---:|---:|---|
+| 1 | -113.81 | -118.81 | -118.80 | miss |
+| 2 | -148.63 | -153.63 | -147.36 | miss |
+| 3 | -118.13 | -123.13 | -123.12 | miss |
+| 4 | -162.03 | -167.03 | -148.47 | meet |
+| 5 | -120.64 | -125.64 | -125.61 | miss |
+| 6 | -168.54 | -173.54 | -148.52 | meet |
+| 7 | -134.22 | -139.22 | -138.74 | miss |
+| 8 | -175.56 | -180.56 | -148.53 | meet |
+| 9 | -136.80 | -141.80 | -140.96 | miss |
+| 10 | -167.88 | -172.88 | -148.51 | meet |
+
+## Weighted FIR schematic noise, ideal tap timing, 4096 bits
+
+| Offset MHz | 32 MHz dBc/Hz | 32 MHz total dBm/Hz | 32 vs -147 | 36 MHz dBc/Hz | 36 MHz total dBm/Hz | 36 vs -147 |
+|---:|---:|---:|---|---:|---:|---|
+| 1 | -103.21 | -108.21 | miss | -104.22 | -109.22 | miss |
+| 2 | -134.78 | -139.24 | miss | -138.59 | -142.38 | miss |
+| 3 | -143.86 | -145.68 | miss | -153.22 | -148.09 | meet |
+| 4 | -172.73 | -148.53 | meet | -149.75 | -147.60 | meet |
+| 5 | -152.91 | -148.06 | meet | -157.61 | -148.36 | meet |
+| 6 | -155.31 | -148.25 | meet | -152.69 | -148.03 | meet |
+| 7 | -158.89 | -148.41 | meet | -154.68 | -148.21 | meet |
+| 8 | -171.53 | -148.52 | meet | -152.32 | -147.99 | meet |
+| 9 | -148.19 | -147.25 | meet | -152.51 | -148.01 | meet |
+| 10 | -151.98 | -147.95 | meet | -168.41 | -148.52 | meet |
+
+32 MHz 2 MHz density is 51.077 nV/rtHz. 36 MHz 2 MHz density is 32.948 nV/rtHz.
+The integer-weight model on the same 4096-bit stream is -153.04 dBc/Hz at 32 MHz and 2 MHz [MODEL].
+A linear fit of the integer FIR to the 32 MHz schematic samples has correlation 0.995 and residual rms 6.08 mV. The fitted FIR contributes 2.30 nV/rtHz at 2 MHz. The residual contributes 48.99 nV/rtHz. The schematic 2 MHz density is the residual, not the integer-FIR null.
+The static span of the same transient cells is 0.866 V [SCH]. The dedicated 5 kHz record gives 0.054 V rms at 32 MHz and 0.048 V rms at 36 MHz [SCH]. The level-plan tone is 0.28 V rms. The cause of that gain loss is not isolated in this run.
+The weighted schematic misses -147 dBm/Hz at 2 MHz and 3 MHz on 32 MHz, and at 2 MHz on 36 MHz.
+
+## Filter and pin thermal
+
+| Corner | Temp C | VDD V | R ohm | fc MHz | Droop 100 kHz dB | Filter nV/rtHz at 2 MHz | Pin I+Q nV/rtHz at 2 MHz | vs 3.66 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| tt | 27 | 1.20 | 1995.1 | 1.000 | -0.043 | 2.58 | 1.64 | meet |
+| tt | -40 | 1.20 | 2321.4 | 0.841 | -0.058 | 2.17 | 1.38 | meet |
+| tt | 85 | 1.20 | 1743.1 | 1.122 | -0.033 | 2.92 | 1.86 | meet |
+| ss | 27 | 1.08 | 2322.5 | 0.794 | -0.070 | 2.27 | 1.44 | meet |
+| ss | -40 | 1.08 | 2702.3 | 0.668 | -0.095 | 1.89 | 1.20 | meet |
+| ss | 85 | 1.08 | 2029.1 | 0.891 | -0.054 | 2.59 | 1.65 | meet |
+| ff | 27 | 1.32 | 1680.8 | 1.334 | -0.025 | 2.91 | 1.85 | meet |
+| ff | -40 | 1.32 | 1955.7 | 1.122 | -0.033 | 2.48 | 1.58 | meet |
+| ff | 85 | 1.32 | 1468.5 | 1.496 | -0.019 | 3.25 | 2.07 | meet |
+
+Pin noise is one-channel filter noise times path gain 0.449 and sqrt(2) [HAND from SCH].
+The 3.66 nV/rtHz gate is met at 2 MHz at every listed corner. Analog droop stays inside 0.2 dB at every listed corner.
+The model FIR, zero-order hold and 1.0 MHz filter droop at 100 kHz is -0.102 dB at 32 MHz and -0.128 dB at 36 MHz [MODEL].
+
+## Transient tone and droop, tt, 27 C
+
+Least-squares tone fit after 20 us. The 5 kHz records are 242 us. The 100 kHz records are 62 us.
+
+| Clock MHz | 5 kHz rms V | 100 kHz rms V | 100 kHz vs 5 kHz dB | 5 kHz vs 0.28 V rms dB |
+|---:|---:|---:|---:|---:|
+| 32 | 0.0540 | 0.0588 | +0.75 | -14.30 |
+| 36 | 0.0482 | 0.0540 | +1.00 | -15.29 |
+
+The schematic tone is far below the 0.28 V rms level plan. The 100 kHz to 5 kHz ratio is not the model droop. The 0.2 dB droop gate stays open until the tone level is restored.
+
+## Reference bias, span and current
+
+Span is the all-low output minus the all-high output. Level error is relative to tt / 27 C of the same clock.
+Supply current is the bias plus one channel with the all-high code.
+
+| Clock MHz | Corner | Temp C | Span V | Level dB | vg V | vcas V | vsense V | Supply mA | vs +/- 1 dB |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 32 | tt | -40 | 0.8241 | +0.00 | 0.1838 | 0.3745 | 0.7853 | 1.579 | meet |
+| 32 | tt | 27 | 0.8240 | +0.00 | 0.1322 | 0.2731 | 0.7845 | 1.820 | meet |
+| 32 | tt | 85 | 0.8314 | +0.08 | 0.0866 | 0.1832 | 0.7830 | 2.068 | meet |
+| 32 | ss | -40 | 0.8268 | +0.03 | 0.2108 | 0.4258 | 0.7827 | 1.330 | meet |
+| 32 | ss | 27 | 0.8297 | +0.06 | 0.1581 | 0.3237 | 0.7816 | 1.543 | meet |
+| 32 | ss | 85 | 0.8324 | +0.09 | 0.1099 | 0.2316 | 0.7798 | 1.759 | meet |
+| 32 | ff | -40 | 0.8193 | -0.05 | 0.1588 | 0.3252 | 0.7872 | 1.909 | meet |
+| 32 | ff | 27 | 0.8182 | -0.06 | 0.1087 | 0.2274 | 0.7864 | 2.189 | meet |
+| 32 | ff | 85 | 0.8414 | +0.18 | 0.0671 | 0.1416 | 0.7850 | 2.490 | meet |
+| 36 | tt | -40 | 0.8245 | +0.00 | 0.1779 | 0.3627 | 0.7853 | 1.571 | meet |
+| 36 | tt | 27 | 0.8244 | +0.00 | 0.1246 | 0.2581 | 0.7845 | 1.811 | meet |
+| 36 | tt | 85 | 0.8363 | +0.12 | 0.0781 | 0.1654 | 0.7830 | 2.060 | meet |
+| 36 | ss | -40 | 0.8284 | +0.04 | 0.2049 | 0.4144 | 0.7827 | 1.324 | meet |
+| 36 | ss | 27 | 0.8308 | +0.07 | 0.1505 | 0.3086 | 0.7816 | 1.535 | meet |
+| 36 | ss | 85 | 0.8346 | +0.11 | 0.1011 | 0.2136 | 0.7798 | 1.751 | meet |
+| 36 | ff | -40 | 0.8188 | -0.06 | 0.1528 | 0.3131 | 0.7872 | 1.900 | meet |
+| 36 | ff | 27 | 0.8184 | -0.06 | 0.1011 | 0.2122 | 0.7864 | 2.179 | meet |
+| 36 | ff | 85 | 0.8519 | +0.28 | 0.0592 | 0.1249 | 0.7850 | 2.484 | meet |
+
+tt / 27 C bias current alone is 1.386 mA at 32 MHz and 1.386 mA at 36 MHz [SCH].
+One-channel current is 0.434 mA at 32 MHz and 0.425 mA at 36 MHz. Bias plus I and Q is 2.254 mA and 2.236 mA [SCH].
+Signed full-scale current from the span and 1995.1 ohm is 0.413 mA per channel [HAND from SCH].
+The DC span meets +/- 1 dB at every listed corner. The worst error is +0.28 dB at 36 MHz, ff / 85 C.
+The transient tone does not meet the 0.28 V rms level plan.
+
+## Failures
+
+- Drawn boxcar 2 MHz total is -147.36 dBm/Hz and misses -147 dBm/Hz by 0.36 dB.
+- Weighted schematic totals miss -147 dBm/Hz at 2 MHz and 3 MHz on 32 MHz, and at 2 MHz on 36 MHz.
+- The 5 kHz tone is 0.054 V rms at 32 MHz and 0.048 V rms at 36 MHz, against the 0.28 V rms level plan.
+- The schematic 100 kHz to 5 kHz ratio is +0.75 dB at 32 MHz and +1.00 dB at 36 MHz. The 0.2 dB droop gate is not closed.
+- The weighted model with cell mismatch and the mapped switch-delay spread misses -147 dBm/Hz. The 99 percent totals are -146.22 dBm/Hz at 32 MHz and -146.59 dBm/Hz at 36 MHz [MODEL].
+- Laid TX sum is 15.109 mm2 against the 0.66 mm2 cap. Drawn FIR MOS alone is 2.998 mm2 [HAND].
+
+## Decisions needed
+
+1. The 8 um / 8 um weighted FIR misses the 0.66 mm2 cap. A smaller cell raises mismatch and is not a substitute for an owner decision.
+2. The schematic weighted stopband does not follow the integer-weight model, and the transient tone is well below the level plan. The noise gate and the level gate stay open until that gap is closed or the gate is changed.
+3. Combined mismatch and mapped skew misses the model gate. Mismatch alone and mapped skew alone still meet.
+4. vref is an ideal source until the Phase 5 bandgap.
+
+## Found, not done
+
+- decisions.md has no 2026-12-22 or 2026-12-23 heading.
+- LO leakage, TX_ATT, the UHF modulator and the PA driver are not simulated.
+- Weighted spectrum at the other corners is not simulated.
+- Transient device noise is not enabled.
+- The weighted schematic was simulated with ideal tap timing. The drawn weighted delay line was not simulated.
+
+## Next run
+
+Owner review of the area miss, the schematic stopband gap, and the combined mismatch-plus-skew miss. Gain control, the UHF modulator and the PA driver stay later.

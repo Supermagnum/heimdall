@@ -1,0 +1,15 @@
+** sch_path: /foss/designs/analog/tx/sch/tx_fir_cell.sch
+**.subckt tx_fir_cell vg vcas bit bitb out dump vss
+*.iopin vg
+*.iopin vcas
+*.iopin bit
+*.iopin bitb
+*.iopin out
+*.iopin dump
+*.iopin vss
+Xmsrc nsrc vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmcas sw vcas nsrc vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xmout out bit sw vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmdump dump bitb sw vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+**.ends
+.end

@@ -43,7 +43,7 @@ def export_one(sch_path: str) -> dict:
 
 def main() -> int:
     schs = sorted(glob.glob(os.path.join(HERE, "*.sch")))
-    print("# P4.2 xschem SVG/PDF export")
+    print("# P4.3 xschem SVG/PDF export")
     print("| sch | svg | pdf | rc |")
     print("|---|---|---|---|")
     bad = 0

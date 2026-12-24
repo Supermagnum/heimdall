@@ -1,10 +1,57 @@
 ** sch_path: /foss/designs/analog/tx/sch/tx_fir_bias.sch
-**.subckt tx_fir_bias vg vcas vss
+**.subckt tx_fir_bias vref ref_36 vg vcas vdd vss
+*.iopin vref
+*.iopin ref_36
 *.iopin vg
 *.iopin vcas
+*.iopin vdd
 *.iopin vss
-Xmref vg vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmcref_s ncref vg vss vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
-Xmcref_c vcas vcas ncref vss sg13_lv_nmos w=8u l=8u ng=1 m=1 mm_ok=0
+Xrrep vsense vss vss rhigh w=2u l=2.76u m=1 b=0 mm_ok=0
+Xmps vsense vgp vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xrdiva vsense vdiv vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xrdivb vdiv vss vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xrrefa vref vrd vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xrrefb vrd vss vss rhigh w=2u l=80u m=1 b=0 mm_ok=0
+Xmd32 vg32 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4700 mm_ok=0
+Xmd36 vg36 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5914 mm_ok=0
+Xmpc32 vg32 vgp32 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xmpc36 vg36 vgp36 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+xrefi ref_32 ref_36 vdd vss sg13g2_inv_1
+Xmg32 vgp32 ref_32 vgp vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xmg32b vgp32 ref_32 vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xmg36 vgp36 ref_36 vgp vss sg13_lv_nmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xmg36b vgp36 ref_36 vdd vdd sg13_lv_pmos w=2u l=0.5u ng=1 m=1 mm_ok=0
+Xms32 vg ref_32 vg32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xms36 vg ref_36 vg36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmh32 vg32 ref_36 vss vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=0
+Xmh36 vg36 ref_32 vss vss sg13_lv_nmos w=4u l=0.5u ng=1 m=1 mm_ok=0
+Xmtail nt vb vss vss sg13_lv_nmos w=4u l=2u ng=1 m=2 mm_ok=0
+Xmbias vb vb vss vss sg13_lv_nmos w=4u l=2u ng=1 m=1 mm_ok=0
+Xrbias vdd vb vss rhigh w=2u l=8u m=1 b=0 mm_ok=0
+Xminp na vdiv nt vss sg13_lv_nmos w=8u l=1u ng=1 m=4 mm_ok=0
+Xminn vgp vrd nt vss sg13_lv_nmos w=8u l=1u ng=1 m=4 mm_ok=0
+Xmpl na na vdd vdd sg13_lv_pmos w=8u l=1u ng=1 m=2 mm_ok=0
+Xmpr vgp na vdd vdd sg13_lv_pmos w=8u l=1u ng=1 m=2 mm_ok=0
+Xcc vgp na vss cap_rfcmim w=20u l=33u wfeed=2u m=1 mm_ok=0
+Xmcs32 ncs32 vg32 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=4700 mm_ok=0
+Xmcc32 vcas32 vcas32 ncs32 vss sg13_lv_nmos w=8u l=8u ng=1 m=4700 mm_ok=0
+Xmpc_c32 vcas32 vgp32 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xmcs36 ncs36 vg36 vss vss sg13_lv_nmos w=8u l=8u ng=1 m=5914 mm_ok=0
+Xmcc36 vcas36 vcas36 ncs36 vss sg13_lv_nmos w=8u l=8u ng=1 m=5914 mm_ok=0
+Xmpc_c36 vcas36 vgp36 vdd vdd sg13_lv_pmos w=20u l=1u ng=2 m=8 mm_ok=0
+Xmc32 vcas ref_32 vcas32 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
+Xmc36 vcas ref_36 vcas36 vss sg13_lv_nmos w=8u l=0.5u ng=1 m=1 mm_ok=0
 **.ends
+
+* expanding   symbol:  sg13g2_inv_1.sym # of pins=2
+** sym_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/xschem/sg13g2_inv_1.sym
+** sch_path: /foss/pdks/ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/xschem/sg13g2_inv_1.sch
+.subckt sg13g2_inv_1 Y A VDD VSS
+
+*.opin Y
+*.ipin A
+XM1 Y A VSS VSS sg13_lv_nmos w=740.00n l=130.00n ng=1 m=1 mm_ok=1
+XM2 Y A VDD VDD sg13_lv_pmos w=1.12u l=130.00n ng=1 m=1 mm_ok=1
+.ends
+
 .end
