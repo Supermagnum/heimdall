@@ -104,7 +104,16 @@ def main():
                droop, worst, off, mc99),
         )
         say(lines, "ideal rows " + " ".join("%.2f" % v for v in rows))
+        f, p = p41.psd_density(p41.apply_chain(bits, fs, h, ORDER, FC_HZ), fs)
+        band = []
+        off = 5.0
+        while off <= 10.0 + 1e-9:
+            band.append((dbc_at(f, p, off * 1e6), off))
+            off += 0.05
+        band_worst, band_off = max(band)
+        say(lines, "band worst %.2f dBc/Hz at %.2f MHz" % (band_worst, band_off))
     say(lines, "")
+    say(lines, "Integer rows are the 5 MHz to 10 MHz offsets. The band scan steps 50 kHz.")
     say(lines, "Clock-tree skew of the per-tap retiming flops is not in this model.")
     open(OUT, "w").write("\n".join(lines) + "\n")
     print("wrote", OUT)

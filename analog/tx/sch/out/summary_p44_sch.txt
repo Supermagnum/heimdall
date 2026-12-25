@@ -6,6 +6,8 @@ Schematic analog/tx/sch/tx_fir_dac.sch. Shared bank, 19 retimed taps, 84 cells p
 Each tap has its own flip-flop on one clock net.
 The complementary cell current enters a matching third-order filter.
 vref is an ideal 0.786 V source.
+Tone, droop, and 4096-bit records use drawn cells and drawn filters with ideal delayed tap bits.
+The drawn flip-flops are not in those records.
 
 ## Part A, earlier single-ended boxcar record
 
@@ -20,6 +22,7 @@ Dump was tied to vdd, so outn was 1.2 V with zero AC [SCH].
 ## Differential span and tone, tt / 27 C
 
 Bias diode m=65 at 32 MHz and m=84 at 36 MHz. Unused 32 MHz cells dump to vdd.
+DC span is the full schematic, including the flip-flops [SCH].
 
 | Clock MHz | outp span V | outn span V | Differential span V | Tag |
 |---:|---:|---:|---:|---|
@@ -27,38 +30,46 @@ Bias diode m=65 at 32 MHz and m=84 at 36 MHz. Unused 32 MHz cells dump to vdd.
 | 36 | 0.995 to 0.118 | 0.127 to 0.995 | 1.747 | SCH |
 
 The buffer does not follow the summing node at 0.37 V or at 1.20 V. The DC span is the compressed endpoint span.
+A -6 dBFS tone taken from that span would be 0.305 V rms at 32 MHz and 0.310 V rms at 36 MHz [HAND from SCH].
+The simulated -6 dBFS tone is lower.
 
-5 kHz, AMP 0.5, fit after 20 us [SCH]:
+5 kHz, AMP 0.5, sine fit after 40 us [SCH]:
 
 | Clock MHz | outp V rms | outn V rms | Differential V rms | Sum differential V rms | Passband dB |
 |---:|---:|---:|---:|---:|---:|
-| 32 | 0.1216 | 0.1217 | 0.2433 | 0.2604 | -0.59 |
-| 36 | 0.1152 | 0.1152 | 0.2305 | 0.2465 | -0.59 |
+| 32 | 0.1218 | 0.1218 | 0.2436 | 0.2607 | -0.59 |
+| 36 | 0.1154 | 0.1154 | 0.2308 | 0.2469 | -0.59 |
 
 The earlier 2.5 dB loss was buffer gain collapse near 1.0 V. The resized buffer leaves 0.59 dB. That residual is in the measured tone.
 
-Level plan: -6 dBFS differential tone 0.230 V rms, the 36 MHz value [SCH]. Pin -5 dBm is 0.1257 V rms. Path loss is 5.27 dB at TX_ATT 0 [HAND from SCH].
+Level plan: -6 dBFS differential tone 0.231 V rms, the 36 MHz value [SCH]. Pin -5 dBm is 0.1257 V rms. Path loss is 5.28 dB at TX_ATT 0 [HAND from SCH].
 
 ## Noise budget
 
 -147 dBm/Hz into 50 ohm is 9.99 nV/rtHz at the pin [HAND].
+At the 0.231 V rms filter tone the filter-output budget is 18.3 nV/rtHz [HAND].
 The recorded LO is -143.7 dBc/Hz at 2 MHz. Applied at the -5 dBm pin that is -148.7 dBm/Hz [MODEL from the recorded LO].
-After the LO, the remaining pin budget is 5.68 nV/rtHz. At the 0.230 V rms filter tone the filter-output budget is 10.4 nV/rtHz [HAND].
+After the LO, the remaining pin budget is 5.68 nV/rtHz. At the filter tone that is 10.4 nV/rtHz [HAND].
 
-tt / 27 C filter noise, one side, voltage drive at 0.79 V [SCH]: 2.50 nV/rtHz at 5 MHz and 1.39 nV/rtHz at 10 MHz.
+tt / 27 C filter noise, one side, voltage drive at 0.79 V [SCH]: 2.50 nV/rtHz at 5 MHz and 1.39 nV/rtHz at 8.89 MHz.
 Differential thermal noise is 3.53 nV/rtHz at 5 MHz if the two sides are uncorrelated [HAND from SCH]. That is inside the 10.4 nV/rtHz budget.
 
 ## 4096-bit residual, droop, current
 
-Cell-level record, ideal tap delay, drawn cells and drawn filters, 4096 bits, tt / 27 C [SCH].
-Carrier is the fitted 5 kHz differential tone. The record length gives FFT bins of about 8 kHz to 9 kHz.
+Cell-level record, ideal tap delay, 4096 bits, tt / 27 C [SCH].
+Spectrum: Blackman window, linear detrend, start 3 us, median density in +/- 40 kHz.
+dBc/Hz uses the fitted differential tone. The scan steps 50 kHz from 5 MHz to 10 MHz.
 
-| Clock MHz | Worst 5-10 MHz dBc/Hz | Offset MHz | Pin dBm/Hz | With thermal and recorded LO dBm/Hz |
+| Clock MHz | Band worst dBc/Hz | Offset MHz | Integer worst dBc/Hz | Pin band total dBm/Hz |
 |---:|---:|---:|---:|---:|
-| 32 | -149.47 | 8 | -154.47 | -147.51 |
-| 36 | -149.08 | 9 | -154.08 | -147.41 |
+| 32 | -139.47 | 5.60 | -151.41 at 5 MHz | -143.02 |
+| 36 | -142.47 | 6.80 | -149.62 at 7 MHz | -144.93 |
 
-100 kHz to 5 kHz differential ratio is -0.055 dB at 32 MHz and -0.141 dB at 36 MHz [SCH]. Both meet 0.2 dB.
+Pin total adds the schematic residual, tt differential thermal noise mapped to the pin, and the recorded LO [SCH/HAND].
+Both band totals miss -147 dBm/Hz. The same 4096-bit length in the model also peaks near these offsets: -140.32 dBc/Hz at 32 MHz and -142.41 dBc/Hz at 36 MHz [MODEL].
+A 131072-bit model record falls to -150.19 dBc/Hz at 5.50 MHz and -157.21 dBc/Hz at 6.60 MHz [MODEL]. The schematic record is not long enough to show that fall.
+
+100 kHz to 5 kHz differential ratio is -0.113 dB at 32 MHz and -0.157 dB at 36 MHz [SCH]. Both meet 0.2 dB.
 
 tt / 27 C schematic current, bias plus I and Q plus four filters, is 6.09 mA at 32 MHz and 5.93 mA at 36 MHz [SCH].
 
@@ -78,18 +89,20 @@ Voltage drive at 0.79 V. ss uses 1.08 V and res_wcs / cap_wcs. ff uses 1.32 V an
 | ff / 27 C | -0.043 | -0.460 | 3.02 |
 | ff / 85 C | -0.110 | -1.318 | 7.71 |
 
-ss / -40 C droop misses 0.20 dB by 0.003 dB. ff / 85 C noise is 10.9 nV/rtHz differential [HAND from SCH], at the 10.4 nV/rtHz budget.
+ss / -40 C droop misses 0.20 dB by 0.003 dB. ff / 85 C noise is 10.9 nV/rtHz differential [HAND from SCH], inside the 18.3 nV/rtHz gate and at the 10.4 nV/rtHz budget after the LO.
 
 ## Area
 
 Filter MIM plate, 12 capacitors of 148.8 um, is 0.266 mm2. Laid at 1.41 that is 0.375 mm2 [HAND from DS/GDS].
 FIR MOS content, 168 cells at 136 um2, laid at 4.93, is 0.113 mm2 [HAND].
 With the 0.179 mm2 modulator allowance the sum is 0.667 mm2 against the 0.66 mm2 cap [HAND]. The cap misses.
+Eight buffer compensation capacitors, 20 um by 67 um, add 0.011 mm2 of plate area and are not in that sum [HAND].
 
 ## Open
 
 Clock-tree skew of the retimed taps is not simulated.
 The 4096-bit record uses ideal tap delay, not the drawn flip-flops.
+The 4096-bit band residual misses -147 dBm/Hz. A longer schematic record is not run.
 Schematic corner transients are not run.
 ss / -40 C filter droop misses 0.20 dB.
 Laid area misses 0.66 mm2.

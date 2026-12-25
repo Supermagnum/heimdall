@@ -36,7 +36,7 @@ A 16+16 FIR at 36 MHz leaves -131.66 dBc/Hz at 2 MHz [MODEL]. The tap set is sel
 
 The analog filter is first order, corner 1.0 MHz, R 2000 ohm, C 79.6 pF per channel [HAND from DS]. One corner serves every IQ rate. Droop is 0.114 dB at 100 kHz and 0.711 dB at 250 kHz [MODEL].
 
-Level plan: the -6 dBFS differential tone is 0.230 V rms at the filter [SCH]. The pin at -5 dBm is 0.1257 V rms. The path after the filter has 5.27 dB loss at `TX_ATT` 0. `TX_ATT` then adds 0 to 30 dB. The earlier 0.28 V rms figure is a single-ended tone and is not the present plan.
+Level plan: the -6 dBFS differential tone is 0.231 V rms at the filter [SCH]. The pin at -5 dBm is 0.1257 V rms. The path after the filter has 5.28 dB loss at `TX_ATT` 0. `TX_ATT` then adds 0 to 30 dB. The earlier 0.28 V rms figure is a single-ended tone and is not the present plan. The -147 dBm/Hz gate is 9.99 nV/rtHz at the pin and 18.3 nV/rtHz at the filter output [HAND].
 
 After the filter: gain control, UHF modulator on the four 25 percent LO phases, single-ended PA driver on RF_OP and VR_PA.
 
@@ -136,6 +136,6 @@ Detail `analog/tx/model/out/summary_p44_model.txt` and `analog/tx/sch/out/summar
 
 The FIR is two cascaded moving averages. 32 MHz uses 5+13, 17 taps, 65 cells. 36 MHz uses 6+14, 19 taps, 84 cells. One bank holds 84 cells. `ref_36` selects the length. Each tap is retimed by its own flip-flop. The complementary current has its own third-order filter.
 
-The model droop is -0.027 dB at 32 MHz and -0.025 dB at 36 MHz [MODEL]. Ideal worst residual from 5 MHz to 10 MHz is -158.85 dBc/Hz at 32 MHz and -159.00 dBc/Hz at 36 MHz [MODEL]. Mismatch 99 percent worst is -156.82 dBc/Hz and -155.91 dBc/Hz [MODEL].
+The model droop is -0.027 dB at 32 MHz and -0.025 dB at 36 MHz [MODEL]. On the integer offsets the ideal worst residual is -158.85 dBc/Hz at 32 MHz and -159.00 dBc/Hz at 36 MHz [MODEL]. A 50 kHz scan of the same long record finds -150.19 dBc/Hz at 5.50 MHz and -157.21 dBc/Hz at 6.60 MHz [MODEL]. Mismatch 99 percent worst on the integer offsets is -156.82 dBc/Hz and -155.91 dBc/Hz [MODEL].
 
-The schematic -6 dBFS differential tone is 0.243 V rms at 32 MHz and 0.230 V rms at 36 MHz [SCH]. The sum-to-filter passband loss is 0.59 dB. The 4096-bit worst residual is -149.47 dBc/Hz at 32 MHz and -149.08 dBc/Hz at 36 MHz [SCH]. With schematic thermal noise and the recorded LO, the pin totals are -147.51 dBm/Hz and -147.41 dBm/Hz. The 100 kHz droop is -0.055 dB and -0.141 dB [SCH]. ss / -40 C filter droop is -0.203 dB and misses 0.20 dB. Laid area estimate is 0.667 mm2 against 0.66 mm2 [HAND]. Clock-tree skew is not simulated. The P4.4 gates stay open.
+The schematic -6 dBFS differential tone is 0.244 V rms at 32 MHz and 0.231 V rms at 36 MHz [SCH]. The sum-to-filter passband loss is 0.59 dB. The 4096-bit band scan is -139.47 dBc/Hz at 5.60 MHz and -142.47 dBc/Hz at 6.80 MHz [SCH]. With schematic thermal noise and the recorded LO, the pin totals are -143.02 dBm/Hz and -144.93 dBm/Hz. Both miss -147 dBm/Hz. The 100 kHz droop is -0.113 dB and -0.157 dB [SCH]. ss / -40 C filter droop is -0.203 dB and misses 0.20 dB. Laid area estimate is 0.667 mm2 against 0.66 mm2 [HAND]. Clock-tree skew is not simulated. The P4.4 gates stay open.
