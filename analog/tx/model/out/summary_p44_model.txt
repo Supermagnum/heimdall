@@ -1,0 +1,14 @@
+# P4.4 boxcar FIR model
+
+Two cascaded moving averages. Analog filter order 3, corner 1.0 MHz [MODEL].
+Mismatch sigma is 0.482 percent at 32 MHz and 0.515 percent at 36 MHz [SCH].
+Droop gate -0.20 dB at 100 kHz. Offsets are 5 MHz to 10 MHz.
+
+| Clock MHz | Lengths | Taps | Cells | Droop dB | Worst dBc/Hz | Offset MHz | MC99 worst dBc/Hz |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 32 | 5+13 | 17 | 65 | -0.027 | -158.85 | 6 | -156.82 |
+ideal rows -159.59 -158.85 -168.21 -162.42 -162.99 -181.04
+| 36 | 6+14 | 19 | 84 | -0.025 | -159.00 | 5 | -155.91 |
+ideal rows -159.00 -185.47 -159.65 -168.22 -161.94 -176.62
+
+Clock-tree skew of the per-tap retiming flops is not in this model.

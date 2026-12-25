@@ -4,7 +4,7 @@ K {}
 V {}
 S {}
 E {}
-C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P4.3"}
+C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P4.4"}
 C {devices/lab_pin.sym} 220 40 0 0 {name=ttitle lab=tx_fir_cell}
 C {devices/iopin.sym} -200 0 0 0 {name=io1 lab=vg}
 N -200 0 -200 0 {lab=vg}

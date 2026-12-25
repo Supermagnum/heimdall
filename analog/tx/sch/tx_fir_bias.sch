@@ -4,7 +4,7 @@ K {}
 V {}
 S {}
 E {}
-C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P4.3"}
+C {devices/title.sym} 0 40 0 0 {name=t1 author="HT13G-M P4.4"}
 C {devices/lab_pin.sym} 220 40 0 0 {name=ttitle lab=tx_fir_bias}
 C {devices/iopin.sym} -240 0 0 0 {name=io1 lab=vref}
 N -240 0 -240 0 {lab=vref}
@@ -26,7 +26,7 @@ N -240 -200 -240 -200 {lab=vss}
 C {devices/lab_pin.sym} -240 -200 0 0 {name=p12 sig_type=std_logic lab=vss}
 C {sg13g2_pr/rhigh.sym} -40 40 0 0 {name=rrep
 w=2u
-l=2.76u
+l=5.53u
 m=1
 b=0
 model=rhigh
@@ -115,7 +115,7 @@ C {sg13g2_pr/sg13_lv_nmos.sym} 240 80 0 0 {name=md32
 w=8u
 l=8u
 ng=1
-m=4700
+m=65
 model=sg13_lv_nmos
 spiceprefix=X
 mm_ok=0
@@ -132,7 +132,7 @@ C {sg13g2_pr/sg13_lv_nmos.sym} 240 200 0 0 {name=md36
 w=8u
 l=8u
 ng=1
-m=5914
+m=84
 model=sg13_lv_nmos
 spiceprefix=X
 mm_ok=0
@@ -455,7 +455,7 @@ C {sg13g2_pr/sg13_lv_nmos.sym} 1000 80 0 0 {name=mcs32
 w=8u
 l=8u
 ng=1
-m=4700
+m=65
 model=sg13_lv_nmos
 spiceprefix=X
 mm_ok=0
@@ -472,7 +472,7 @@ C {sg13g2_pr/sg13_lv_nmos.sym} 1000 200 0 0 {name=mcc32
 w=8u
 l=8u
 ng=1
-m=4700
+m=65
 model=sg13_lv_nmos
 spiceprefix=X
 mm_ok=0
@@ -506,7 +506,7 @@ C {sg13g2_pr/sg13_lv_nmos.sym} 1160 80 0 0 {name=mcs36
 w=8u
 l=8u
 ng=1
-m=5914
+m=84
 model=sg13_lv_nmos
 spiceprefix=X
 mm_ok=0
@@ -523,7 +523,7 @@ C {sg13g2_pr/sg13_lv_nmos.sym} 1160 200 0 0 {name=mcc36
 w=8u
 l=8u
 ng=1
-m=5914
+m=84
 model=sg13_lv_nmos
 spiceprefix=X
 mm_ok=0

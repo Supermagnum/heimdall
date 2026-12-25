@@ -1,6 +1,6 @@
 # TX topology, UHF-only chip
 
-P4.3 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study, the P4.2 schematic check, and the P4.3 weighted-FIR check. `decisions.md` is not edited here.
+P4.4 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study, the P4.2 schematic check, the P4.3 weighted-FIR check, and the P4.4 differential boxcar check. `decisions.md` is not edited here.
 
 The chip is the UHF-only SX1255-pin chip in `spec/uhf-chip.md`. Band 400-480 MHz. Laid TX cap 0.66 mm2.
 
@@ -36,7 +36,7 @@ A 16+16 FIR at 36 MHz leaves -131.66 dBc/Hz at 2 MHz [MODEL]. The tap set is sel
 
 The analog filter is first order, corner 1.0 MHz, R 2000 ohm, C 79.6 pF per channel [HAND from DS]. One corner serves every IQ rate. Droop is 0.114 dB at 100 kHz and 0.711 dB at 250 kHz [MODEL].
 
-Level plan: the -6 dBFS tone is 0.28 V rms at the filter [HAND]. The pin at -5 dBm is 0.1257 V rms. The path after the filter has 6.95 dB loss at `TX_ATT` 0. `TX_ATT` then adds 0 to 30 dB.
+Level plan: the -6 dBFS differential tone is 0.230 V rms at the filter [SCH]. The pin at -5 dBm is 0.1257 V rms. The path after the filter has 5.27 dB loss at `TX_ATT` 0. `TX_ATT` then adds 0 to 30 dB. The earlier 0.28 V rms figure is a single-ended tone and is not the present plan.
 
 After the filter: gain control, UHF modulator on the four 25 percent LO phases, single-ended PA driver on RF_OP and VR_PA.
 
@@ -129,3 +129,13 @@ The 4096-bit boxcar schematic at 32 MHz gives a 2 MHz total of -148.49 dBm/Hz wi
 The weighted schematic, ideal tap timing, 4096 bits, misses -147 dBm/Hz at 2 MHz and 3 MHz on 32 MHz and at 2 MHz on 36 MHz [SCH]. The 32 MHz 2 MHz total is -139.24 dBm/Hz. The 36 MHz 2 MHz total is -142.38 dBm/Hz. The integer-weight model on the same 4096-bit stream is -153.04 dBc/Hz at 32 MHz [MODEL]. The schematic stopband does not match that model.
 
 The reference bias holds a replica resistor at vref. vref is an ideal 0.786 V source until the Phase 5 bandgap. DC span stays within +0.28 dB and -0.06 dB of tt / 27 C at the nine corners and both clocks [SCH]. Pin thermal at 2 MHz meets 3.66 nV/rtHz at those corners. tt / 27 C bias plus I and Q is 2.254 mA at 32 MHz [SCH]. The 5 kHz tone is 0.054 V rms at 32 MHz and 0.048 V rms at 36 MHz, against the 0.28 V rms level plan [SCH]. The 100 kHz to 5 kHz ratio is +0.75 dB and +1.00 dB. The schematic droop gate stays open.
+
+## P4.4 differential boxcar and third-order filter
+
+Detail `analog/tx/model/out/summary_p44_model.txt` and `analog/tx/sch/out/summary_p44_sch.txt`.
+
+The FIR is two cascaded moving averages. 32 MHz uses 5+13, 17 taps, 65 cells. 36 MHz uses 6+14, 19 taps, 84 cells. One bank holds 84 cells. `ref_36` selects the length. Each tap is retimed by its own flip-flop. The complementary current has its own third-order filter.
+
+The model droop is -0.027 dB at 32 MHz and -0.025 dB at 36 MHz [MODEL]. Ideal worst residual from 5 MHz to 10 MHz is -158.85 dBc/Hz at 32 MHz and -159.00 dBc/Hz at 36 MHz [MODEL]. Mismatch 99 percent worst is -156.82 dBc/Hz and -155.91 dBc/Hz [MODEL].
+
+The schematic -6 dBFS differential tone is 0.243 V rms at 32 MHz and 0.230 V rms at 36 MHz [SCH]. The sum-to-filter passband loss is 0.59 dB. The 4096-bit worst residual is -149.47 dBc/Hz at 32 MHz and -149.08 dBc/Hz at 36 MHz [SCH]. With schematic thermal noise and the recorded LO, the pin totals are -147.51 dBm/Hz and -147.41 dBm/Hz. The 100 kHz droop is -0.055 dB and -0.141 dB [SCH]. ss / -40 C filter droop is -0.203 dB and misses 0.20 dB. Laid area estimate is 0.667 mm2 against 0.66 mm2 [HAND]. Clock-tree skew is not simulated. The P4.4 gates stay open.
