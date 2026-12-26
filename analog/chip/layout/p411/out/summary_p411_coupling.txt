@@ -1,0 +1,11 @@
+# P4.11 integer-boundary coupling
+
+The synthesizer group is placed. phase1l is unplaced, so the integer-boundary spur check is incomplete.
+
+| Check | Result | Tag |
+|---|---:|---|
+| CP to L2n0 | 813.52 um, gate 250, pass | GDS |
+| phase1l to L2n0 | not checked, phase1l unplaced | GDS |
+| Integer-boundary raw spur | not checked | HAND |
+
+L2n0 pocket (342.68, 1477.20)-(529.78, 1691.00). CP box (1343.30, 1170.60)-(1744.10, 1497.10).

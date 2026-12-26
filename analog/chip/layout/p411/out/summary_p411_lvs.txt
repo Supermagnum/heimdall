@@ -1,0 +1,7 @@
+# P4.11 synth_top LVS
+
+The core is partial. rx_tia_aaf_iq, tx_uhf_path and phase1l are unplaced. The synth parent routes were not rebuilt.
+
+The P4.8 re-placed synth cell still leaves lo_uhf_top.nbias, pll_dig_slow.up and pll_dig_slow.dn open, and gnd shorted to div0 [TOOL]. The signed P2.7 synth_top unique LVS is unchanged.
+
+Parent-route DRC was not run.
