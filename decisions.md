@@ -2226,3 +2226,8 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
 - Provisional bond-wire limits 45°, 2.50 mm length, 1.05 mm outward run (worst 44.96°, 1483.9 µm) until the assembly house confirms them.
 - Partial core: placed rectangles 5.2936 mm², occupied 5.8394 mm²; rx_lna, vr_lo, pll_dig_slow, the MMDs, bandcal, LDOs, bandgap, POR, level shifter and clamps unplaced. The placed-only margin is not a floor pass; the floor needs occupied ≤ 7.448 mm². CP → L2n0 597.17 µm (pass); phase1l → L2n0 298.69 µm (no free ≥ 500 µm seat; spur rule applies); placed-path spur −76.5 dBc.
 - Placement order: blocks fixed by the RF path are seated first (rx_lna at RF_IN, PA driver at RF_OP, then the LO and mixer groups); small blocks fill last.
+
+## 2026-12-26 — Synth group seated early; floor judged on total occupied area (P4.10)
+- P4.10 (adf02a6) [GDS / HAND]: rx_lna rotated 270 under RF_IN (rf_in pin 91.99 µm from the pad inner edge); PA driver 223.61 µm HAND square at RF_OP; D28 and UHF south face met (20.00 µm). Placed rectangles 5.4306 mm², counted channel 0.3989 mm², occupied (placed only) 6.0192 mm². vco_top (627.18 × 735.46 µm), pll_analog_top (983.61 × 539.10 µm) and pll_bandcal_rip (914.31 × 123.67 µm) have no pad-clear seat; largest free rectangle 335 × 475 µm.
+- The 5 % floor is judged on total occupied area ≤ 7.448 mm² at 2.8 mm; the P4.6 channel figure (0.3655 mm²) is retired.
+- Placement: the synthesizer group (vco_top, pll_analog_top, pll_bandcal_rip, MMDs, pll_dig_slow, lo_uhf_top, lo_vhf_top) is seated as a group directly after rx_lna and the PA driver, using a packing search over orientations and swaps. Reshaping any signed block (for example pll_bandcal_rip) is an owner decision and is not started without one.
