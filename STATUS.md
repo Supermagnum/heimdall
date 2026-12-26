@@ -7,8 +7,8 @@ Legend: ✓ = done, ☐ = open.
 - ✓ One chip covering 130–175 MHz and 400–480 MHz, SX1255 pinout
 - ✓ Die planned at 2.8 × 2.8 mm (≈ 7.84 mm²); 2.6 mm does not fit
 - ☐ Assembly-house confirmation of a 2.8 mm die on the 3.00 mm minimum exposed pad
-- ☐ Pad-ring fit at 2.8 mm: IHP IO pad depth 180 um, core 5.9536 mm2, placed rectangles 6.5273 mm2
-- ☐ Top-level route metal 0.4501 mm2, over the 0.3655 mm2 budget. Counted savings not started
+- ☐ Pad-clear core at 2.8 mm: pin-site pads, inset 5.9536 mm2, wide-block sum 6.2524 mm2
+- ☐ Counted route channel 0.2953 mm2 on a placement that is not pad-clear
 - ☐ Re-placed synth_top unique LVS
 - ✓ VHF TX is cross-band only. No VHF TX far-out noise gate
 
