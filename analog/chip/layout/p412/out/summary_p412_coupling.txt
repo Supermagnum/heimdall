@@ -1,0 +1,12 @@
+# P4.12 integer-boundary coupling
+
+The drawn core is partial. rx_ctsd_q has no seat. The integer-boundary spur check was not finished.
+
+| Check | Result | Tag |
+|---|---:|---|
+| CP to L2n0 | 378.18 um, gate 250, pass | GDS |
+| phase1l to L2n0 | 15.00 um | GDS |
+| Integer-boundary raw spur | not checked | HAND |
+
+L2n0 pocket (1407.68, 1473.20)-(1594.78, 1687.00). CP box (703.00, 1399.30)-(1029.50, 1800.10).
+The 500 um phase1l place rule applies when the placement allows it at no area cost. This placement does not.
