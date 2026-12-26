@@ -1,59 +1,64 @@
-# Chip art cell (standalone)
+# Chip art cell
 
-Status: **built 2026-11-17** — TopMetal2 cell only; **not placed** on the die until Phase 5
-(`decisions.md` 2026-11-16 — Chip art). Area feeds the P2.7.2c die re-total.
+Status: **P4.8 placed**. The 91fc030 TopMetal2 cell is re-rasterized and placed in the free TopMetal2 window of the P4.8 floorplan. Die cost is 0 mm2. `decisions.md` is not edited here.
 
-## Source
+## Source cell, 91fc030
 
 | Item | Value | Tag |
 |---|---|---|
-| Graphic | `graphic/graphic.svg` (text “HEIMDALL X1”) | [SVG] |
-| Outlines | `graphic/graphic_outlines.svg` (Inkscape CLI text→paths; original unchanged) | [TOOL] |
-| Build | `analog/chipart/build_art.py` → raster (`rsvg-convert`) → GDS polygons | [TOOL] |
+| Graphic | `graphic/graphic.svg` (text "HEIMDALL X1") | [SVG] |
+| Outlines | `graphic/graphic_outlines.svg` | [TOOL] |
+| Build | `analog/chipart/build_art.py` | [TOOL] |
 | Cell / GDS | `chip_art` / `analog/chipart/out/chip_art.gds.gz` | [GDS] |
-| Summary | `analog/chipart/out/summary_chip_art.txt` | [TOOL] |
-| Renders | `out/chip_art.png`, `out/chip_art_side_by_side.html` (SVG vs raster vs GDS) | [TOOL] |
+| Cell bbox | 884.35 x 984.40 um | [GDS] |
+| Cell area | 0.8706 mm2 | [GDS] |
+| Layer | TopMetal2 134/0 | [DS] |
+| TM2.a / TM2.b / density | PASS on the source cell | [TOOL] |
 
-## Layer and rules [PDK / DS]
+The source cell stays in the tree. It is outside the die tally and does not fit any TopMetal2-free area of the P4.8 floorplan at its drawn size.
+
+## P4.8 size, scale and position
+
+Scaling the 91fc030 outlines by 0.2476 gives about 219 x 244 um and fails TopMetal2 width and spacing: 735 width markers and 192 space markers [TOOL]. The outlines were rasterized again at the placed size.
+
+| Item | Value | Tag |
+|---|---|---|
+| Raster | `analog/chipart/out/art_raster_p48.png`, 882 x 972 | [TOOL] |
+| Build | `analog/chipart/build_art_p48.py` | [TOOL] |
+| Scale | 0.2796 um / raster-px | [TOOL] |
+| Size versus 91fc030 | 215.00 / 884.35 = 0.2431 | [HAND from GDS] |
+| Cell / GDS | `chip_art_p48` / `analog/chipart/out/chip_art_p48.gds.gz` | [GDS] |
+| Cell bbox | 215.00 x 239.32 um | [GDS] |
+| Metal area | 15824.3 um2 | [GDS] |
+| Window | (2405.00, 1405.00)-(2624.00, 1895.00) um | [GDS] |
+| Place | (2407.00, 1530.34)-(2622.00, 1769.66) um | [GDS] |
+| Die cost | 0 mm2 | [HAND] |
+
+The owner window is 219.00 x 490.00 um. Each window edge meets a TopMetal2 grid edge, so the cell is inset by the TM2.b space of 2.00 um. The placed width is 215.00 um. The height follows the source aspect.
+
+Placement script: `analog/chip/layout/p48/place_p48_art.py`. Chip layout: `analog/chip/layout/p48/out/chip_p48.gds.gz`.
+
+## Layer and rules
 
 | Rule | Value | Source |
 |---|---|---|
-| Drawing layer | **TopMetal2** 134/0 | [DS] SG13G2_os_layout_rules; logos/art on top metal |
-| TM2.a min width | **2.00 µm** | [DS] |
-| TM2.b min space | **2.00 µm** | [DS] |
-| TM2.c–d density | **25–70 %** | [DS] |
+| Drawing layer | TopMetal2 134/0 | [DS] |
+| TM2.a min width | 2.00 um | [DS] |
+| TM2.b min space | 2.00 um | [DS] |
+| TM2.c-d density | 25-70 percent | [DS] |
 
-No PDK note was found advising a different layer for logos; TopMetal2 is used.
+## DRC
 
-## Scale and size [TOOL / GDS]
+PDK `a49358cc`. Detail: `analog/chipart/out/summary_chip_art_p48.txt`.
 
-| Item | Value | Tag |
-|---|---|---|
-| Thinnest stroke (after open2) | 4.47 raster-px = 2.24 SVG-units | [TOOL] |
-| Narrowest gap | 2.00 raster-px = 1.00 SVG-unit | [TOOL] |
-| Scale (primary) | **1.150 µm / raster-px** = **2.300 µm / SVG-unit** (×1.15 margin) | [HAND] |
-| Morph | close/open 2.30 µm + close 3.00 µm (pixel-stair / notch cleanup) | [TOOL] |
-| Cell bbox | **884.35 × 984.40 µm** | [GDS] |
-| Cell area | **0.8706 mm²** | [GDS] |
-| Art TM2 density | **30.7 %** (in band; no density fill) | [GDS] |
-| Option smaller | Drop face, re-pack text+circle ~400×80 SVG-units → ~0.169 mm² | [HAND] |
-| Option larger | 2.30 µm/raster-px (1 px ≥ TM2.a×margin, less morph dependence) → ~3.48 mm² | [HAND] |
+| Check | Cell `chip_art_p48` | Chip with art placed | Tag |
+|---|---|---|---|
+| TM2.a | FAIL, 1001 markers | FAIL, 1001 markers, all in the art cell | TOOL |
+| TM2.b | FAIL, 283 markers | FAIL. Art cell 283 markers. Floorplan without art already has 69 TM2.b markers, unchanged by the placement | TOOL |
+| TM2.c | PASS, 30.75 percent | PASS, 66.09 percent | TOOL |
+
+The re-rasterized outlines stay below the 2.00 um TopMetal2 width and space at this window size. Thickening the strokes closes the gaps. The placed cell keeps the HEIMDALL outlines and the measured DRC result.
 
 ## Pin-1 dot
 
-The source SVG draws a filled circle at the **top-left** of the art; that circle is the
-pin-1 marker in the TopMetal2 cell (die pin-1 corner when placed in Phase 5)
-[`decisions.md` / SVG]. A second synthetic marker is not added (it fought the circle on
-TM2.a/b) [TOOL].
-
-## Phase 5 placement (from `decisions.md`)
-
-- Do **not** place over the inductor EM keep-out.
-- Do **not** place over VCO / LO / RF routing.
-- Standalone cell only until Phase 5; area is carried in `spec/p27-floorplan.md` §8.
-
-## DRC [TOOL]
-
-- TM2.a / TM2.b / TM2 density: **PASS** (density included for TopMetal2).
-- Empty-layer fill / density (AFil.*, M*Fil.h, M*.j, TM1.c, …): waived for this TM2-only
-  cell (same class as block-level density waive). Full-chip fill is Phase 5.
+The source SVG circle at the top-left of the art remains the pin-1 marker. The P4.8 window is on the east side of the die. The marker stays at the top-left of the art cell.

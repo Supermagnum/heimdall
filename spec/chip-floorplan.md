@@ -64,6 +64,18 @@ Occupied estimate = block rectangles + pin-site pad cells + counted route channe
 
 The 5 percent floor needs occupied area at or below 7.448 mm2. The arithmetic meets that number. The placement is not pad-clear, so this is not a legal floor pass.
 
+## Chip art
+
+| Item | Value | Tag |
+|---|---:|---|
+| Chip art die cost | 0 mm2 | HAND |
+| Cell | `chip_art_p48`, 215.00 x 239.32 um | GDS |
+| Place | (2407.00, 1530.34)-(2622.00, 1769.66) um | GDS |
+| Window | (2405.00, 1405.00)-(2624.00, 1895.00) um, inset 2.00 um | GDS |
+| P4.8 margin | 13.18 percent, unchanged | HAND |
+
+The art is TopMetal2 in a free window. It is outside the occupied tally. Detail: `spec/chip-art.md`.
+
 ## synth_top LVS
 
 The re-placed synth cell uses the signed leaves and new parent routes. The connectivity probe joins most parent nets and leaves `lo_uhf_top.nbias`, `pll_dig_slow.up` and `pll_dig_slow.dn` open. `gnd` and `div0` share one extracted net [TOOL]. KLayout LVS fails. netgen fails pin matching. Schematic 21307 devices and 10789 nets. Extract 21306 devices and 10793 nets [TOOL]. The signed P2.7 synth_top unique LVS is unchanged.

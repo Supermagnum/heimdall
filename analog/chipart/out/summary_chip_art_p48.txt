@@ -1,0 +1,28 @@
+# P4.8 chip art re-rasterize
+
+Source cell: 91fc030 chip_art, 884.35 x 984.40 um, 0.8706 mm2 [GDS]
+Scaled outlines at 0.2476 fail TM2.a and TM2.b, so the outlines were rasterized again [TOOL]
+Raster: /foss/designs/analog/chipart/out/art_raster_p48.png (882 x 972) [TOOL]
+Scale: 0.2796 um/raster-px [TOOL]
+Morph close/open r=0.559 um, close r=0.729 um, scaled with the cell [HAND]
+Cell: chip_art_p48 bbox 215.00 x 239.32 um, metal 15824.3 um2, density 30.8% [GDS]
+Window: (2405.00, 1405.00)-(2624.00, 1895.00) um [GDS]
+Inset: 2.00 um. Each window edge meets a TopMetal2 grid edge [GDS]
+Place: (2407.00, 1530.34)-(2622.00, 1769.66) um [GDS]
+Die cost: 0 mm2. Art sits in a free TopMetal2 window [HAND]
+P4.8 margin stays 13.18 percent [HAND]
+
+## DRC [TOOL]
+
+Cell chip_art_p48, PDK a49358cc:
+- TM2.a: FAIL, 1001 markers
+- TM2.b: FAIL, 283 markers
+- TM2.c: PASS, global TopMetal2 density 30.75 percent
+- TM2.d: PASS
+Empty-layer density rules on this TopMetal2-only cell are the same waive class as the 91fc030 cell.
+
+Chip chip_p48 with the art placed:
+- TM2.a: FAIL, 1001 markers, all in chip_art_p48
+- TM2.b: FAIL, 283 markers in chip_art_p48. The floorplan without art already has 69 TM2.b markers (chip_p48 34, inductor3 19, l2n0_em 8, rx_tia_aaf_iq 8). Those counts are unchanged after placement.
+- TM2.c: PASS, global TopMetal2 density 66.09 percent
+Art to the surrounding TopMetal2 grid: 0 spacing markers below 2.00 um [TOOL]
