@@ -1,0 +1,142 @@
+# P4.9 clustered pads and one-chip floorplan
+
+Die 2800 x 2800 um. Signed leaf GDS unchanged. Pad cells from sg13g2_io, PDK a49358cc [GDS].
+Pads sit only at the 32 SX1255 pin sites. No filler ring and no corner cells.
+Pad edges follow the package land: pins 1-8 west, 9-16 south, 17-24 east, 25-32 north. RF_IN pin 27 and RF_OP pin 30 sit on the north edge.
+Provisional bond wire: angle at most 45 deg from the edge normal, length at most 2.50 mm, outward run 1.05 mm from the die edge to the package pad centre [HAND].
+
+## Pin-site pads [GDS]
+
+Pad depth 180.00 um. Cluster gap 20.00 um. Widest free gap on an edge 1076.14 um.
+Drawn pad cells 0.4679 mm2. Counted once. Removed from the other-block allowance.
+Inset core inside the 180 um pad depth is 2440.00 x 2440.00 um, 5.9536 mm2.
+ESD bus: continuous 8 um TopMetal2 ring, 4 segments.
+Per-domain clamp rectangles are reserved. Phase 5 draws the clamps.
+
+## Legal core [GDS / HAND]
+
+A rectangle can enter a pad-depth gap when the side parallel to that edge fits the gap. Blocks whose both sides exceed the widest gap: none.
+Those rectangles sum to 0.0000 mm2. The inset core is 5.9536 mm2.
+The clustered pads open one wide gap on the west, south and east edges.
+A pad-clear placement of every current rectangle was not found in this run.
+The drawn core is the best pad-clear partial. Unplaced blocks: rx_lna, vr_lo, pll_dig_slow, pll_mmd23_a, pll_mmd23_b, pll_bandcal_rip, ldo_vr_ana1, ldo_vr_ana2, ldo_vr_dig, ldo_vr_pa, bandgap, por, level_shift, esd_vr_ana1, esd_vr_ana2, esd_vr_dig, esd_vr_pa.
+Gap-capable blocks: tx_uhf_path, tx_mod_vhf, phase1l, ldo_vr_ana1, ldo_vr_ana2, ldo_vr_dig, ldo_vr_pa, bandgap, por, level_shift, esd_vr_ana1, esd_vr_ana2, esd_vr_dig, esd_vr_pa, rx_lna, rx_mixer_vhf, rx_mixer_uhf, rx_tia_aaf_iq, rx_ctsd_i, rx_ctsd_q, lo_vhf_top, lo_uhf_top, vco_top, vr_lo, pll_analog_top, pll_dig_slow, pll_mmd23_a, pll_mmd23_b, pll_bandcal_rip.
+Gap blocks that did not seat in a gap: none.
+Core units that overflowed the inset: none.
+
+## Placement [GDS / HAND]
+
+| block | x0 | y0 | x1 | y1 | rot | tag |
+|---|---:|---:|---:|---:|---:|---|
+| rx_mixer_vhf | 184.56 | 181.86 | 678.54 | 474.37 | 0 | GDS |
+| tx_mod_vhf | 184.56 | 474.37 | 678.54 | 766.88 | 0 | HAND from GDS |
+| lo_vhf_top | 698.54 | 181.86 | 2191.24 | 949.00 | 180 | GDS |
+| rx_mixer_uhf | 2199.24 | 2.00 | 2614.84 | 253.00 | 0 | GDS |
+| lo_uhf_top | 2235.51 | 273.00 | 2578.57 | 1248.48 | 0 | GDS |
+| rx_tia_aaf_iq | 203.93 | 1525.00 | 1560.76 | 2035.86 | 90 | GDS |
+| tx_uhf_path | 201.86 | 957.00 | 1500.43 | 1517.00 | 0 | HAND |
+| vco_top | 1568.76 | 1858.15 | 2195.94 | 2593.61 | 0 | GDS |
+| pll_analog_top | 1610.00 | 1256.48 | 2593.61 | 1795.58 | 0 | GDS |
+| phase1l | 2215.23 | 1803.58 | 2798.00 | 2386.35 | 0 | HAND |
+| rx_ctsd_i | 180.00 | 2043.86 | 816.30 | 2569.61 | 0 | GDS |
+| rx_ctsd_q | 924.46 | 2059.86 | 1560.76 | 2585.61 | 0 | GDS |
+
+Overlaps: none
+Pad collisions: none
+Unplaced blocks: rx_lna, vr_lo, pll_dig_slow, pll_mmd23_a, pll_mmd23_b, pll_bandcal_rip, ldo_vr_ana1, ldo_vr_ana2, ldo_vr_dig, ldo_vr_pa, bandgap, por, level_shift, esd_vr_ana1, esd_vr_ana2, esd_vr_dig, esd_vr_pa
+
+## Bond wires [HAND]
+
+Provisional limits: angle 45 deg, length 2.50 mm, outward run 1.05 mm.
+| pin | name | side | centre um | angle deg | length um |
+|---:|---|---|---:|---:|---:|
+| 1 | VR_PA | W | 2579.00 | 28.54 | 1195.2 |
+| 2 | VBAT1 | W | 1602.62 | 44.93 | 1483.1 |
+| 3 | VR_ANA1 | W | 1102.62 | 44.93 | 1483.1 |
+| 4 | GND | W | 627.20 | 44.25 | 1465.8 |
+| 5 | VR_DIG | W | 525.96 | 30.72 | 1221.4 |
+| 6 | XTA | W | 424.72 | 12.11 | 1073.9 |
+| 7 | GND | W | 323.48 | 9.38 | 1064.2 |
+| 8 | XTB | W | 222.24 | 28.59 | 1195.8 |
+| 9 | RESET | S | 40.62 | 20.41 | 1120.3 |
+| 10 | CLK_OUT | S | 141.24 | 0.48 | 1050.0 |
+| 11 | CLK_IN | S | 242.48 | 21.21 | 1126.3 |
+| 12 | Q_IN | S | 343.72 | 37.52 | 1323.9 |
+| 13 | I_IN | S | 601.38 | 44.96 | 1483.9 |
+| 14 | Q_OUT | S | 1101.38 | 44.96 | 1483.9 |
+| 15 | I_OUT | S | 1601.38 | 44.96 | 1483.9 |
+| 16 | VBAT2 | S | 2758.76 | 20.44 | 1120.5 |
+| 17 | SCK | E | 221.00 | 28.54 | 1195.2 |
+| 18 | MISO | E | 322.24 | 9.32 | 1064.0 |
+| 19 | MOSI | E | 423.48 | 12.17 | 1074.2 |
+| 20 | NSS | E | 524.72 | 30.77 | 1222.1 |
+| 21 | DIO0 | E | 625.96 | 44.28 | 1466.7 |
+| 22 | DIO1 | E | 1101.38 | 44.96 | 1483.9 |
+| 23 | DIO2 | E | 1601.38 | 44.96 | 1483.9 |
+| 24 | DIO3 | E | 2577.76 | 28.59 | 1195.8 |
+| 25 | VR_ANA2 | N | 2759.38 | 20.41 | 1120.3 |
+| 26 | GND | N | 2650.62 | 0.03 | 1050.0 |
+| 27 | RF_IN | N | 2150.62 | 0.03 | 1050.0 |
+| 28 | GND | N | 1650.62 | 0.03 | 1050.0 |
+| 29 | RF_ON | N | 1150.62 | 0.03 | 1050.0 |
+| 30 | RF_OP | N | 650.62 | 0.03 | 1050.0 |
+| 31 | GND | N | 150.62 | 0.03 | 1050.0 |
+| 32 | VBAT3 | N | 41.24 | 20.44 | 1120.5 |
+
+Worst angle 44.96 deg. Worst length 1483.9 um.
+Blocks outside the inset core: rx_mixer_uhf, phase1l
+Legal pad-clear placement: no
+
+## D28, UHF face and keep-outs [GDS]
+
+- rx_mixer_vhf to lo_vhf west face gap 20.00 um, on face yes
+- tx_mod_vhf to lo_vhf west face gap 20.00 um, on face yes
+- rx_mixer_uhf to lo_uhf south face gap 20.00 um, on face yes
+- CP to L2n0 597.17 um, gate 250 um, PASS
+- phase1l to L2n0 298.69 um. The 500 um place rule applies when the placement allows it at no area cost.
+- L2n0 pocket (1729.44, 2373.35)-(1916.54, 2587.15)
+- CP box (2051.30, 1465.08)-(2452.10, 1791.58)
+
+## Route channel [GDS]
+
+TopMetal2 supply width 10 um. Metal3 signal width 1-4 um.
+Drawn route metal 0.3530 mm2, record only.
+Route metal outside block rectangles 0.0790 mm2.
+Route channel area counted for the 5 percent floor 0.2314 mm2.
+Counted channel is route metal outside the block rectangles, plus TopMetal1 / TopMetal2 over inductor, VCO tank, varactor and RF / LO keep-outs.
+
+| net | length um | width um |
+|---|---:|---:|
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vhf_lo | 1250.7 | 2.0 |
+| vhf_lo_tx | 1068.5 | 2.0 |
+| uhf_lo | 633.2 | 2.0 |
+| if_vhf | 1903.1 | 2.0 |
+| if_uhf | 3177.6 | 2.0 |
+| bb_i | 910.5 | 2.0 |
+| bb_q | 902.6 | 2.0 |
+| tx_rf_op | 1673.5 | 4.0 |
+| tx_rf_on | 1772.5 | 4.0 |
+| tx_vhf | 1036.0 | 2.0 |
+| spi | 2077.4 | 1.0 |
+| i2s | 2910.2 | 1.0 |
+| vtune | 919.3 | 2.0 |
+| div | 1070.5 | 2.0 |
+
+## Die margin [GDS / HAND]
+
+Occupied estimate = block rectangles + pin-site pad cells + counted route channel.
+Block rectangles 5.2936 mm2.
+Occupied 5.8394 mm2. Die 7.8400 mm2. Margin 25.52 percent.
+5 percent floor needs occupied at or below 7.448 mm2. The arithmetic is not judged while blocks remain unplaced.
+The margin uses the placed rectangles only. It is not a floor pass while blocks remain unplaced. Pad-clear placed blocks: yes.
+Counted block savings were not started.
