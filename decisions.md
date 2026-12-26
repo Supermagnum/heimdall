@@ -2142,3 +2142,87 @@ Accepted as proposed in `spec/vco-amplitude-cal.md` (option C), with two changes
   decide whether to scale leaf/spine or add a missing-wiring term — those two fixes
   do not give the same band-top result. VHF 450.70 vs 450.71 is the same net
   (rounding of 450.705 fF), not a paste error.
+
+## 2026-12-22 — Area plan; VHF match parked; k_eld withdrawn (P3.10)
+- Area plan [GDS / HAND] (spec/rx-floorplan.md, summary_p310_area*.txt): RX 2.1477 mm² as then estimated; die 7.6716 mm² with TX at its 0.65 mm² hand estimate, 2.15 % under the ≈ 7.84 mm² package limit (2.8 mm die); no case meets the 5 % floor.
+- VHF board match search parked until the LNA layout is final: best candidate 68 nH / 15 pF / 330 nH / 0.3 pF passes IIP3 at 7 of 9 corners (tt / 85 °C −21.08, ss / 85 °C −22.69 dBm), worst S11 −6.814 dB.
+- CT Σ-Δ k_eld 0.14 withdrawn (post-layout SNDR 63.5 dB vs 65.9 dB with k_eld 0); k_eld = 0 and R_ELD removed.
+
+## 2026-12-22 — Phase 2 area audit (P3.11)
+- Phase 2 laid 2.868 mm² vs drawn content ≈ 0.43 mm² (lo_vhf_top 0.0452 of 1.1451 mm², 3.9 %) [GDS / HAND]; the "realistic minimum" kept the existing leaves and is not a minimum. The scaled TX estimate (2.0087 mm²) inherits the same packing and is not used.
+
+## 2026-12-22 — Leaf overhead is the area problem (P3.12)
+- Packed rx_ctsd 0.5105 mm² (content 0.0744) [GDS]: per-leaf rings, pin bands and spacing dominated small leaves; supply pin-to-source up to 512 / 493 Ω; post-layout SNDR 64.3 dB, delay 2.323 ns, 0.791 mA [PEX-RC].
+
+## 2026-12-22 — Leaf overhead fixed; rx_ctsd restored (P3.12b)
+- Generator set to PDK-level margins (ring 0.40 µm, ring gap 1.80 µm, pins 0.50 µm outside the ring, DEV_GAP 0). rx_ctsd 0.3345 mm² (child sum 0.1970); DRC, KLayout and netgen unique LVS pass. Post-layout SNDR (200 kHz) 71.7 dB, clock-to-tap 0.562 ns, 1.556 mA [PEX-RC]. The per-leaf 3 × content target is dropped for small leaves; block totals are the target.
+
+## 2026-12-23 — Compaction results; one dual-band chip (P3.13)
+- Compaction [GDS / PEX-RC]: rx_ctsd 0.3046 mm² but SNDR 65.9 dB (P3.12b 71.7 dB); lo_vhf_top 0.97734 mm² but phase C 102.7–106.8 fF and VHF phase MC 1.296° (fails ≈ 1°). Both compact layouts archived; signed lo_vhf_top and P3.12b rx_ctsd stay current.
+- Owner: one chip covering 130–175 MHz and 400–480 MHz in the SX1255 pinout; no split into single-band chips.
+
+## 2026-12-23 — Restored layouts; extractor limitation (P3.14)
+- Restored: signed lo_vhf_top 1.145110 mm² (VHF MC 0.983°, pass); rx_ctsd P3.12b 0.334532 mm², DRC / KLayout / netgen unique LVS pass, SNDR 71.7 dB [GDS / TOOL / PEX-RC]. spec/uhf-chip.md (UHF-only study) is superseded by the one-chip decision.
+- rfcmim substrate warnings are a Magic resistance-extraction limitation; KLayout LVS (substrate terminal vss) is the check; no PDK edit; settled against the foundry deck in Phase 5.
+
+## 2026-12-23 — rx_ctsd supply closed; TX topology (P4.0)
+- rx_ctsd supply closed on the PEX DC operating point: worst drop 6.36 mV (vdd) / 11.87 mV (vss) at device sources, tt / 27 °C [PEX-RC].
+- TX far-out noise: the UHF LO phase noise at 2 MHz (−143.7 dBc/Hz at 480 MHz [MODEL]) already exceeds the −146 dBc/Hz baseline. TX target set LO-limited; repeater duplexer isolation provides the rest.
+- Reconstruction: 1-bit retimed semi-digital FIR DAC does the main Σ-Δ noise filtering; a low-order analog filter follows. Low-corner (50–250 kHz) active-RC / gm-C banks rejected (kT / C).
+- Accepted: TX gain control after the filter, 0–30 dB in 2 dB steps; UHF modulator on the four 25 % LO phases; single-ended PA driver on RF_OP / VR_PA at −5 dBm.
+
+## 2026-12-23 — TX FIR-DAC and filter chosen; absolute noise gate (P4.1)
+- FIR DAC: two cascaded moving averages; taps 16 + 16 at 32 MHz and 18 + 18 at 36 MHz (ref_36). Analog filter: first order, 1.0 MHz, 2 kΩ / 79.6 pF per channel, packed as a MIM leaf; FIR current 0.396 mA per channel [HAND].
+- TX far-out noise gate is absolute (dBm/Hz at the pin) at every TX_ATT step.
+- Image after host I / Q calibration 49.5 dB (≥ 40 dB) [HAND]; uncalibrated 39.5 dB is not a gate. LO leakage still to be simulated.
+
+## 2026-12-23 — FIR mismatch; reference bias (P4.2)
+- FIR cell 8 µm / 8 µm (σ Id 0.844 %): 2 MHz 99 % total −147.42 dBm/Hz [SCH / MODEL]; boxcar peaks at odd offsets 1–9 MHz −114.5 to −139.3 dBm/Hz.
+- Schematic tx_fir_dac: filter 1995 Ω / 1.000 MHz, droop −0.043 dB at 100 kHz; pin thermal at 2 MHz 1.20–2.07 nV/√Hz all corners [SCH].
+- FIR full-scale current from a reference-derived bias. In-channel noise (1 kHz) is a separate TX in-channel SNR requirement.
+
+## 2026-12-24 — UHF TX noise gate from 5 MHz; boxcar FIR + higher-order filter; retimed taps (P4.3)
+- Owner: the smallest same-band duplex offset for UHF is 5 MHz. UHF TX noise gate: ≤ −147 dBm/Hz at the pin at every offset from 5 to 10 MHz (5 MHz and 7.6 MHz shifts), every TX_ATT step. Offsets below 5 MHz are not gated for UHF.
+- Weighted FIR rejected for area (drawn MOS 2.998 mm², laid TX ≈ 15.1 mm²) [MODEL / HAND]. Boxcar FIR with nulls placed for 5–10 MHz, one shared cell bank with selectable tap length, and a higher-order analog filter near 1 MHz.
+- Every FIR tap retimed by its own flip-flop on a common clock. vref is an ideal 0.786 V source until the Phase 5 bandgap.
+
+## 2026-12-25 — Differential TX DAC; level plan; model-validated noise (P4.4)
+- TX DAC made differential: complementary cell current into a matching third-order 1.0 MHz filter; shared 84-cell bank, boxcar 5 + 13 taps at 32 MHz and 6 + 14 at 36 MHz; reference scaled with the live tap count (levels within 0.26 dB) [SCH].
+- Pin −5 dBm (0.1257 V rms) with 5.28 dB path loss at TX_ATT 0; filter noise budget 18.3 nV/√Hz at the filter output, 10.4 nV/√Hz after the recorded 2 MHz LO value [SCH / HAND].
+- Noise gate (5–10 MHz) judged on the long-record model after the schematic matches it at equal record length [SCH / MODEL].
+
+## 2026-12-26 — One chip at 2.8 mm; TX baseband closed (P4.5)
+- Whole TX (UHF path) [HAND / HAND from GDS]: DAC + filter 0.5061 mm², UHF modulator 0.1043, TX_ATT 0.0667, PA driver 0.0500 → 0.7272 mm².
+- One dual-band chip at 2.8 × 2.8 mm, subject to assembly-house confirmation of die attach on the 3.00 mm minimum exposed pad.
+- Per-tap retiming flip-flops: branch skew 2.0 / 1.0 ps, rise spread 48.7 / 79.6 ps (32 / 36 MHz); long-record pin totals −147.63 / −148.29 dBm/Hz over 5–10 MHz (UHF) [SCH / MODEL].
+- Passband flatness judged from AC analysis plus the computed FIR response, gate ± 0.5 dB to 100 kHz; the transient 100 / 5 kHz ratio is not used. Output level plan from tt: 0.216 / 0.203 V rms differential at −6 dBFS, gate ± 1 dB.
+- TX-mode current budget 40 mA typical for the whole chip [HAND].
+
+## 2026-12-26 — VHF cross-band only; measured top-level route; VHF TX modulator (P4.6)
+- Owner: VHF is cross-band only (no 2 m receiver on the same site antenna while this chip transmits on 2 m); no VHF TX far-out noise gate. VHF TX far-out residual (−108 to −119 dBc/Hz at 0.6–2 MHz) is recorded only [MODEL].
+- Owner: the 5 % die-margin floor at 2.8 mm is judged on a measured top-level route, not the 15 % allowance. Block sum with both TX bands 7.0825 mm² [HAND from GDS]; a hand placement of the current boxes fits 2800 × 2800 µm with 0.7575 mm² left; the floor holds if routed top-level metal ≤ ≈ 0.3655 mm².
+- VHF TX modulator: passive 8-phase Weldon upconverter on the lo_vhf_top pins (≈ 0.1445 mm², rx_mixer_vhf box) accepted; whole TX both bands 0.8717 mm² [HAND from GDS].
+- The floorplan must place synth_top inside 2.8 mm (P2.7.8c placement reaches y = 2930 µm: its signed blocks are re-placed and its unique LVS and coupling checks re-run) and keep rx_mixer_vhf and the VHF TX modulator on the lo_vhf_top face (D28). Further block compaction (counted 0.2139 mm²) only if the measured route exceeds the budget.
+
+## 2026-12-26 — Pads at pin sites only; route area as channel area; phase1l spacing (P4.7)
+- P4.7 (a42dc47) [GDS / HAND]: signed synth blocks re-placed inside 2.8 mm (y 483.78–2772.94 µm); D28 met (20.00 µm gap); CP → L2n0 264.68 µm (≥ 250, pass); worst integer-boundary raw spur −71.3 dBc (pass). Re-placed synth_top unique LVS fails on both tools (parent routes not connected); signed P2.7 LVS unchanged.
+- Owner: no full IO ring. IHP 180 µm IO / ESD cells are placed only at the SX1255 pin sites; core blocks may sit between pads with keep-out. The floorplan reserves an ESD bus and per-domain ESD clamps (designed in Phase 5). Pad cells are drawn, not counted again in the other-block allowance.
+- Route area for the 5 % floor is the top-level channel area outside the block rectangles. Routes on TopMetal1 / TopMetal2 over blocks do not count, except over keep-outs (inductor, VCO tank, varactors, RF / LO areas). Drawn route metal (0.4501 mm² in P4.7) is reported only. Counted block savings stay parked.
+- Owner: phase1l → L2n0 is gated by the integer-boundary spur, not by distance; place phase1l ≥ 500 µm from L2n0 when the placement allows it at no area cost (P4.7: 163.43 µm, spur −71.3 dBc).
+- rx_mixer_uhf goes on the lo_uhf_top LO south face, the same rule as D28.
+
+## 2026-12-26 — Chip art scaled to the free TopMetal2 window (P4.8)
+- Chip art cell (91fc030, 884.35 × 984.40 µm, 0.8706 mm², TopMetal2) is outside the die tally and does not fit any TopMetal2-free area of the P4.8 floorplan [GDS].
+- Owner: scale the chip art to fit the largest free TopMetal2 window, (2405.00, 1405.00)–(2624.00, 1895.00) µm in P4.8, scale ≈ 0.2476 → ≈ 219 × 244 µm, ≈ 0.0534 mm² [HAND from GDS]. No die area is spent on chip art. If the scaled outlines fail TopMetal2 width or spacing, the art is re-rasterized at the new size. Its position follows the free window when the core is re-placed.
+
+## 2026-12-26 — Pin-site pads; clustered digital / supply pads (P4.8)
+- P4.8 (7399c9c) [GDS / HAND]: 32 IHP IO cells at pin sites, no filler or corner cells, pads 0.4679 mm² counted once; 36 TopMetal2 ESD bus segments, four clamp rectangles reserved. D28 and the UHF south face met (20.00 µm gaps). CP → L2n0 1417.39 µm; phase1l → L2n0 975.52 µm; worst integer-boundary spur −84.8 dBc VHF / −86.8 dBc UHF (pass). Counted channel 0.2953 mm²; drawn route metal 0.5711 mm² (record only).
+- The 13.18 % margin is not a legal floor pass: evenly spaced pads leave a 239.52 µm gap; fifteen blocks are wider; their rectangles (6.2524 mm²) exceed the 5.9536 mm² pad-clear core by 0.2988 mm²; the placement collides with 18 pads.
+- Owner: cluster the digital and supply pads to open wide gaps for the large blocks; RF pads keep short, straight bond wires near their natural sites. Pad offsets are bounded by provisional bond-wire angle and length limits, recorded with the floorplan, until the assembly house confirms them.
+- Re-placed synth_top unique LVS fails on both tools: schematic 21307 devices / 10789 nets, extract 21306 / 10793; open lo_uhf_top.nbias, pll_dig_slow.up, pll_dig_slow.dn; gnd shorted to div0. Signed P2.7 LVS unchanged.
+
+## 2026-12-26 — Clustered pads placed; partial core (P4.9)
+- P4.9 (a553576) [GDS / HAND]: pins 1–8 west, 9–16 south, 17–24 east, 25–32 north; RF_IN (pin 27) and RF_OP (pin 30) on the north edge, RF pads and their ground neighbours within 1 µm of the straight bond site; cluster gap 20.00 µm; widest edge gap 1076.14 µm; ESD bus one continuous 8 µm TopMetal2 ring, four clamp rectangles reserved.
+- Provisional bond-wire limits 45°, 2.50 mm length, 1.05 mm outward run (worst 44.96°, 1483.9 µm) until the assembly house confirms them.
+- Partial core: placed rectangles 5.2936 mm², occupied 5.8394 mm²; rx_lna, vr_lo, pll_dig_slow, the MMDs, bandcal, LDOs, bandgap, POR, level shifter and clamps unplaced. The placed-only margin is not a floor pass; the floor needs occupied ≤ 7.448 mm². CP → L2n0 597.17 µm (pass); phase1l → L2n0 298.69 µm (no free ≥ 500 µm seat; spur rule applies); placed-path spur −76.5 dBc.
+- Placement order: blocks fixed by the RF path are seated first (rx_lna at RF_IN, PA driver at RF_OP, then the LO and mixer groups); small blocks fill last.
