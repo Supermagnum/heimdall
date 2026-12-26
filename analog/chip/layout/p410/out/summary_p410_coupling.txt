@@ -1,0 +1,3 @@
+# P4.10 integer-boundary coupling
+
+The spur check was not run. vco_top and pll_analog_top have no pad-clear seat on the P4.10 partial, so CP to L2n0 and phase1l to L2n0 were not measured [GDS]. pll_dig_slow is placed at (1916.15, 955.14)-(2169.92, 1227.63) [GDS]. The check stays open until those two blocks seat.

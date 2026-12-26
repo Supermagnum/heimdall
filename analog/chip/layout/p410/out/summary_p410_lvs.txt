@@ -1,0 +1,3 @@
+# P4.10 synth_top unique LVS
+
+The parent routes were not rebuilt. vco_top, pll_analog_top and pll_bandcal_rip are unplaced on the P4.10 partial [GDS]. KLayout unique LVS, netgen unique LVS and parent-route DRC were not run [TOOL]. The P4.8 re-placed cell still leaves lo_uhf_top.nbias, pll_dig_slow.up and pll_dig_slow.dn open, and gnd shorted to div0. The signed P2.7 synth_top unique LVS is unchanged.

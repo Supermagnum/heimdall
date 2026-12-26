@@ -109,7 +109,8 @@ clock-to-tap is 1.316 ns and 200 kHz SNDR is 63.5 dB [PEX-RC]. Detail:
 **P4.7 WIP (2026-12-26):** synth blocks re-placed inside 2.8 mm. D28 gap 20.00 um. CP to L2n0 264.68 um. Drawn route metal 0.4501 mm2, over the 0.3655 mm2 budget. The 180 um pad ring leaves a 5.9536 mm2 core, and the placed rectangles are 6.5273 mm2. Re-placed synth_top unique LVS fails. Detail: `spec/chip-floorplan.md`.
 **P4.8 WIP (2026-12-26):** pin-site pads only. D28 and the UHF mixer south face are met. CP to L2n0 1417.39 um. Counted channel 0.2953 mm2. Occupied arithmetic 6.8069 mm2, margin 13.18 percent, but the placement is not pad-clear. Wide blocks sum to 6.2524 mm2 against a 5.9536 mm2 inset. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
 **P4.9 WIP (2026-12-26):** digital and supply pads clustered. RF pads stay on the north package sites. Worst bond angle 44.96 deg. The drawn core is pad-clear and partial. `rx_lna` and the small blocks are unplaced. CP to L2n0 597.17 um. Counted channel on the partial route 0.2314 mm2. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
-**Next:** finish the pad-clear core, including `rx_lna`. The re-placed synth_top parent routes still need a unique LVS close. TX_ATT, the UHF modulator and the PA driver stay later. Magic substrate warnings stay open.
+**P4.10 WIP (2026-12-26):** `rx_lna` sits under RF_IN, pin distance 91.99 um. The PA driver HAND square sits at RF_OP. The drawn core is pad-clear and partial. `vco_top`, `pll_analog_top` and `pll_bandcal_rip` have no seat. Counted channel on the partial route 0.3989 mm2. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
+**Next:** seat `vco_top`, `pll_analog_top` and `pll_bandcal_rip` on a pad-clear core. The re-placed synth_top parent routes still need a unique LVS close. TX_ATT and the UHF modulator stay later. Magic substrate warnings stay open.
 D1–D31 in `decisions.md`.
 
 ---
