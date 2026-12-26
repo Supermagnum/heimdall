@@ -1,0 +1,54 @@
+# P4.5 TX area, die margin, and current proposal
+
+The P4.4 0.667 mm2 sum is DAC MOS laid at 4.93, filter MIM laid at 1.41,
+and the P4.1 allowance 0.1793 mm2 for modulator, driver and gain [HAND].
+That sum is 0.6666 mm2. It does not include buffer compensation capacitors
+or the flop content.
+
+| Block | Content or plate mm2 | Laid mm2 | Tag |
+|---|---:|---:|---|
+| FIR cells and flops, I+Q | 0.0236 | 0.1164 | HAND |
+| Filter MIM, 12 x 148.8 um | 0.2657 | 0.3746 | HAND from DS |
+| Buffer compensation MIM, 8 x 20 x 67 um | 0.0107 | 0.0151 | HAND from DS |
+| DAC and filter | | 0.5061 | HAND |
+| UHF modulator, rx_mixer_uhf box | | 0.1043 | HAND from GDS |
+| TX_ATT, RX LNA attenuator leaf used as a size reference | | 0.0667 | HAND from GDS |
+| PA driver, P4.1 allowance | | 0.0500 | HAND |
+| Whole TX | | 0.7272 | HAND |
+
+TX cap 0.66 mm2. Whole TX misses the cap by 0.0672 mm2 [HAND].
+The RX attenuator leaf is 0 / -6 / -12 / -24 dB. TX_ATT is 0 to 30 dB in 2 dB steps, so 0.0667 mm2 is a size reference, not a TX_ATT layout.
+The PA driver 0.0500 mm2 is the P4.1 allowance. The modulator box is the laid rx_mixer_uhf box.
+
+UHF die uses the P3.14 boxes, routing 15 percent [HAND from GDS].
+Limits 6.76 mm2 at 2.6 mm and 7.84 mm2 at 2.8 mm. The 5 percent floor
+needs the die at or below 6.422 mm2 and 7.448 mm2.
+
+| TX mm2 | Die mm2 | Margin 2.6 mm | Floor 2.6 | Margin 2.8 mm | Floor 2.8 |
+|---:|---:|---:|---|---:|---|
+| 0.6500 | 6.4069 | 5.22 % | meet | 18.28 % | meet |
+| 0.7272 | 6.4956 | 3.91 % | miss | 17.15 % | meet |
+| 0.6600 | 6.4184 | 5.05 % | meet | 18.13 % | meet |
+
+## TX-mode current proposal
+
+Whole-chip TX limit 60 mA typ. Measured and recorded shares:
+
+| Share | mA | Tag |
+|---|---:|---|
+| UHF LO, VCO and PLL analogue | 10.41 | SCH |
+| TX baseband, 32 MHz, tt / 27 C | 6.507 | SCH |
+| phase1l RX VCD, TX chain gated in that VCD | 6.196 | TOOL |
+| tx_chain leaf when active | 1.016 | TOOL |
+| pll_dig_slow | 1.564 | TOOL |
+| LDO quiescent sum | 0.23 | SCH/HAND |
+| Bandgap, refs, POR | 0.15 | HAND |
+| I/O | 0.30 | HAND |
+
+PA driver is not simulated. A class-A estimate at 0.1257 V rms into 50 ohm
+needs at least 3.56 mA peak. Bias at twice that peak is 7.11 mA [HAND].
+The UHF modulator core current is not simulated. Its LO buffers are inside the LO share.
+Known TX-mode sum, using the RX phase1l VCD and adding the active tx_chain leaf,
+is 26.37 mA before the driver and the modulator [SCH/TOOL/HAND].
+Proposed TX-mode budget: 40 mA typical, inside the 60 mA limit, with 8 mA
+held for the PA driver and the modulator until those blocks are simulated [HAND].

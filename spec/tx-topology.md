@@ -1,6 +1,6 @@
 # TX topology, UHF-only chip
 
-P4.4 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study, the P4.2 schematic check, the P4.3 weighted-FIR check, and the P4.4 differential boxcar check. `decisions.md` is not edited here.
+P4.5 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study, the P4.2 schematic check, the P4.3 weighted-FIR check, the P4.4 differential boxcar check, and the P4.5 totals, retiming skew, and schematic corners. `decisions.md` is not edited here.
 
 The chip is the UHF-only SX1255-pin chip in `spec/uhf-chip.md`. Band 400-480 MHz. Laid TX cap 0.66 mm2.
 
@@ -139,3 +139,13 @@ The FIR is two cascaded moving averages. 32 MHz uses 5+13, 17 taps, 65 cells. 36
 The model droop is -0.027 dB at 32 MHz and -0.025 dB at 36 MHz [MODEL]. On the integer offsets the ideal worst residual is -158.85 dBc/Hz at 32 MHz and -159.00 dBc/Hz at 36 MHz [MODEL]. A 50 kHz scan of the same long record finds -150.19 dBc/Hz at 5.50 MHz and -157.21 dBc/Hz at 6.60 MHz [MODEL]. Mismatch 99 percent worst on the integer offsets is -156.82 dBc/Hz and -155.91 dBc/Hz [MODEL].
 
 The schematic -6 dBFS differential tone is 0.244 V rms at 32 MHz and 0.231 V rms at 36 MHz [SCH]. The sum-to-filter passband loss is 0.59 dB. The 4096-bit band scan is -139.47 dBc/Hz at 5.60 MHz and -142.47 dBc/Hz at 6.80 MHz [SCH]. With schematic thermal noise and the recorded LO, the pin totals are -143.02 dBm/Hz and -144.93 dBm/Hz. Both miss -147 dBm/Hz. The 100 kHz droop is -0.113 dB and -0.157 dB [SCH]. ss / -40 C filter droop is -0.203 dB and misses 0.20 dB. Laid area estimate is 0.667 mm2 against 0.66 mm2 [HAND]. Clock-tree skew is not simulated. The P4.4 gates stay open.
+
+## P4.5 totals, retiming skew, and corners
+
+Detail `analog/tx/model/out/summary_p45_area.txt`, `analog/tx/model/out/summary_p45_model.txt`, and `analog/tx/sch/out/summary_p45_sch.txt`.
+
+The P4.4 0.667 mm2 figure is the DAC, the filter, and the old allowance. It is not the whole TX. With compensation capacitors, flops, the modulator box, a TX_ATT leaf, and the driver allowance, the whole TX is 0.7272 mm2 [HAND]. That misses 0.66 mm2. The UHF die is then 6.4956 mm2, margin 3.91 percent at 2.6 mm and 17.15 percent at 2.8 mm [HAND from GDS].
+
+The drawn clock-tree branch skew is 2.0 ps at 32 MHz and 1.0 ps at 36 MHz [SCH]. The switch-delay spread is 48.7 ps at 32 MHz and 79.6 ps at 36 MHz. With those delays the long-record pin totals are -147.63 dBm/Hz and -148.29 dBm/Hz [MODEL/HAND]. Both meet -147 dBm/Hz.
+
+The drawn-flop 5 kHz tone at tt / 27 C and 32 MHz is 0.2162 V rms, and the 100 kHz to 5 kHz ratio is +0.847 dB [SCH]. At 36 MHz the tone is 0.2031 V rms and the ratio is +0.692 dB [SCH]. The measured ratios miss the 0.25 dB gate. tt / 27 C current is 6.507 mA at 32 MHz and 6.401 mA at 36 MHz [SCH]. The measured 32 MHz current is 3.521 mA at ss / -40 C and 9.473 mA at ff / 27 C [SCH]. ff / 85 C filter noise is 10.90 nV/rtHz differential and misses the 10.4 nV/rtHz budget after the LO [SCH]. Several droop records abort, and the remaining schematic corners stay open.

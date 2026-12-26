@@ -42,7 +42,7 @@ Legend: ✓ = done, ☐ = open.
 - ✓ TX far-out noise target set LO-limited, gated in absolute terms: ≤ −147 dBm/Hz at every offset from 2 MHz to 10 MHz and every TX_ATT step
 - ✓ Architecture study: semi-digital FIR DAC and first-order 1.0 MHz filter (2 kΩ / 79.6 pF per channel)
 - ✓ FIR current-cell mismatch Monte Carlo: 8 um / 8 um cell. The boxcar FIR misses −147 dBm/Hz away from the 2 MHz nulls
-- ☐ Differential boxcar FIR DAC and third-order filter: drawn. Schematic −6 dBFS tone 0.244 V rms at 32 MHz and 0.231 V rms at 36 MHz. 4096-bit pin totals −143.02 dBm/Hz and −144.93 dBm/Hz miss −147 dBm/Hz. ss / −40 C filter droop −0.203 dB. Laid TX estimate 0.667 mm² against the 0.66 mm² cap. Clock-tree skew not simulated. Then TX gain control (0–30 dB, 2 dB steps), UHF modulator (25 % LO), PA driver
+- ☐ Differential boxcar FIR DAC and third-order filter: drawn, with the retiming clock tree. Whole-TX estimate 0.727 mm² misses the 0.66 mm² cap. 2.6 mm die margin 3.91 %. Drawn tap-delay model meets −147 dBm/Hz from 5 MHz to 10 MHz. tt / 27 C 32 MHz tone 0.216 V rms. 100 kHz to 5 kHz ratio +0.85 dB misses 0.25 dB. tt / 27 C 36 MHz tone 0.203 V rms, ratio +0.69 dB. Several droop records abort. Remaining schematic corners open. Then TX gain control (0–30 dB, 2 dB steps), UHF modulator (25 % LO), PA driver
 - ☐ TX checks: output power, linearity, LO leakage, image after host I / Q calibration (≥ 40 dB), harmonics
 - ☐ TX layout (packed leaves, TopMetal supply grid), DRC / unique LVS, PEX, post-layout checks, Phase 4 gate
 

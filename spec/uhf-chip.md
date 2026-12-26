@@ -1,6 +1,6 @@
 # UHF-only chip
 
-P4.2 WIP. The dual-band die misses the 5 percent floor. This chip is the first of two single-band chips. The package pinout stays the SX1255 pinout in `spec/rf-frontend.md` section 2. No chip GDS is streamed in this run. The TX architecture and the FIR schematic check are `spec/tx-topology.md`. The TX area cap used there is 0.66 mm2. The FIR DAC and filter schematic is drawn. The 2 MHz schematic noise gate is open.
+P4.5 WIP. The dual-band die misses the 5 percent floor. This chip is the first of two single-band chips. The package pinout stays the SX1255 pinout in `spec/rf-frontend.md` section 2. No chip GDS is streamed in this run. The TX architecture and the FIR schematic check are `spec/tx-topology.md`. The TX area cap used there is 0.66 mm2. The whole-TX estimate is 0.7272 mm2 [HAND].
 
 `decisions.md` does not yet contain the 2026-12-23 heading for this split. This spec records the layout tally. It does not edit `decisions.md`.
 
@@ -56,6 +56,8 @@ TX has no layout. The 0.65 mm2 row is the hand estimate. The 1.00 mm2 row is the
 | TX 0.65, 2.8 mm | 1.722858 | 2.178340 | 0.65 | 6.406878 | 7.84 | 18.28 % | meet |
 | TX 1.00, 2.6 mm | 1.722858 | 2.178340 | 1.00 | 6.809378 | 6.76 | -0.73 % | miss |
 | TX 1.00, 2.8 mm | 1.722858 | 2.178340 | 1.00 | 6.809378 | 7.84 | 13.15 % | meet |
+| TX 0.7272, 2.6 mm | 1.722858 | 2.178340 | 0.7272 | 6.4956 | 6.76 | 3.91 % | miss |
+| TX 0.7272, 2.8 mm | 1.722858 | 2.178340 | 0.7272 | 6.4956 | 7.84 | 17.15 % | meet |
 
 The TX area that keeps the 2.6 mm die at or above the 5 percent floor is 0.663 mm2 [HAND from GDS]. TX at 0.65 mm2 meets that cap. TX at 1.00 mm2 misses it and needs the 2.8 mm die.
 

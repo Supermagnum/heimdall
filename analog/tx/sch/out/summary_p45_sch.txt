@@ -1,0 +1,92 @@
+# P4.5 TX totals, retiming skew, and schematic corners
+
+PDK a49358cc0b20635fcb53c0940505e3563763fc7a. Container hpretl/iic-osic-tools:2026.10.
+Schematic analog/tx/sch/tx_fir_dac.sch. Each tap has its own flip-flop.
+The clock tree inverts clk, buffers the root, and drives four branch buffers.
+Groups are 5, 5, 5 and 4 flops. vref is an ideal 0.786 V source.
+
+## Area and current
+
+The P4.4 0.667 mm2 sum is DAC MOS, filter MIM, and the 0.1793 mm2 allowance.
+It is not the whole TX. Detail analog/tx/model/out/summary_p45_area.txt [HAND].
+
+| Block | Laid mm2 | Tag |
+|---|---:|---|
+| DAC and filter, including compensation MIM and flops | 0.5061 | HAND |
+| UHF modulator, rx_mixer_uhf box | 0.1043 | HAND from GDS |
+| TX_ATT, RX LNA attenuator leaf used as a size reference | 0.0667 | HAND from GDS |
+| PA driver allowance | 0.0500 | HAND |
+| Whole TX | 0.7272 | HAND |
+
+Whole TX misses the 0.66 mm2 cap by 0.0672 mm2.
+Die at 0.7272 mm2 is 6.4956 mm2. Margin is 3.91 percent at 2.6 mm and 17.15 percent at 2.8 mm [HAND from GDS].
+The 2.6 mm floor misses. The 2.8 mm floor meets. 2.8 mm still needs assembly-house confirmation.
+
+Proposed TX-mode budget is 40 mA typical, inside the 60 mA limit, with 8 mA held for the driver and the modulator [HAND].
+
+## Clock tree and tap delay, tt / 27 C
+
+Branch skew is the spread of clk_g0 to clk_g3. Switch delay is the common-cell gate.
+Relative delay subtracts the ideal one-clock spacing [SCH].
+
+| Clock MHz | Branch skew ps | Rise spread ps | Fall spread ps |
+|---:|---:|---:|---:|
+| 32 | 2.0 | 48.7 | 48.0 |
+| 36 | 1.0 | 79.6 | 67.8 |
+
+At 36 MHz the extra-only taps 17 and 18 add the larger rise delay.
+The long-record model with these delays is analog/tx/model/out/summary_p45_model.txt.
+Worst pin total is -147.63 dBm/Hz at 32 MHz and -148.29 dBm/Hz at 36 MHz [MODEL/HAND].
+Both meet -147 dBm/Hz. The drawn delay changes the ideal residual by less than 0.02 dB.
+
+## Filter corners
+
+The filter schematic is unchanged from P4.4. Voltage drive at 0.79 V [SCH].
+
+| Corner | AC droop dB | Noise 5 MHz nV/rtHz | Differential nV/rtHz |
+|---|---:|---:|---:|
+| tt / -40 C | -0.102 | 2.11 | 2.99 |
+| tt / 27 C | -0.077 | 2.50 | 3.53 |
+| tt / 85 C | -0.064 | 3.08 | 4.36 |
+| ss / -40 C | -0.203 | 2.26 | 3.19 |
+| ss / 27 C | -0.136 | 2.23 | 3.15 |
+| ss / 85 C | -0.107 | 2.57 | 3.63 |
+| ff / -40 C | -0.055 | 2.38 | 3.37 |
+| ff / 27 C | -0.043 | 3.02 | 4.27 |
+| ff / 85 C | -0.110 | 7.71 | 10.90 |
+
+ss / -40 C AC droop is -0.203 dB and meets the 0.25 dB gate.
+ff / 85 C differential noise is 10.90 nV/rtHz and misses the 10.4 nV/rtHz budget after the LO.
+It meets the 18.3 nV/rtHz filter-output budget.
+
+## Schematic transients
+
+Tone is a 5 kHz, -6 dBFS record of 48 us. Droop is a 100 kHz record of 32 us.
+The ratio is 100 kHz rms over 5 kHz rms, in dB. The gate is 0.25 dB.
+32 MHz uses 200 ps clock edges. 36 MHz uses 500 ps clock edges and gear integration, because the default transient aborted [SCH].
+
+| Corner | Clock MHz | Tone V rms | 100/5 kHz dB | Current mA | Tag |
+|---|---:|---:|---:|---:|---|
+| tt / 27 C | 32 | 0.2162 | +0.847 | 6.507 | SCH |
+| tt / -40 C | 32 | 0.2214 | +0.659 | 5.287 | SCH |
+| tt / 85 C | 32 | 0.2146 | +0.897 | 7.521 | SCH |
+| ss / 27 C | 32 | 0.2214 | +0.736 | 4.205 | SCH |
+| ff / 27 C | 32 | 0.2188 | +0.916 | 9.473 | SCH |
+| tt / 27 C | 36 | 0.2031 | +0.692 | 6.401 | SCH |
+
+The measured ratios miss the 0.25 dB gate. The tt, ss / 27 C and ff / 27 C tones are below the 0.231 V rms plan.
+The default 36 MHz transient aborted at 14.62 us. Gear integration completed the tt / 27 C 36 MHz record.
+The tt / -40 C 36 MHz gear transient aborted at 15.83 us on the bias sense node. That tone is not reported.
+ss / -40 C 32 MHz tone is 0.2362 V rms and current is 3.521 mA [SCH]. The default droop aborted at 11.04 us. A gear droop completed, but the 100 kHz fit residual is 0.049 V against 0.007 V on the valid records, so that ratio is not reported.
+ss / 85 C 32 MHz tone is 0.2174 V rms and current is 4.899 mA [SCH]. The droop aborted at 4.36 us on the inverted clock.
+ff / -40 C, ff / 85 C, and the other 36 MHz corners are not run.
+
+## Open
+
+Whole TX misses 0.66 mm2. The 2.6 mm die floor misses at the whole-TX estimate.
+Schematic 5 kHz to 100 kHz ratio misses 0.25 dB at the measured corners.
+ff / 85 C filter noise misses 10.4 nV/rtHz after the LO.
+Default 36 MHz transient aborted. Gear completed tt / 27 C at 36 MHz and aborted at tt / -40 C.
+ss / -40 C and ss / 85 C droop records are not closed.
+Remaining schematic corners are open.
+decisions.md does not contain the 2026-12-22 through 2026-12-25 headings.

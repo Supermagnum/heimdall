@@ -40,36 +40,25 @@ Before you start:
 
 When the item is done, update the relevant spec's status line and results section, and `spec/phase2-plan.md` §3.
 
-State on 2026-11-17 (check the files, they win over this line): P2.0–P2.6 are accepted. **P2.7.2c** tank PEX + cfix trim accepted. **Next: P2.7.2c direct bank–core re-pack and join** (after D20 + worst-corner PN with new cfix). Check `decisions.md` and `spec/phase2-plan.md` before you start.
+State on 2026-12-25 (check the files, they win over this line): Phase 2 is accepted. The UHF-only chip is the current chip. Phase 3 RX layout is at the P3.14 restore. Phase 4 TX is in progress. The next open TX item is the first one below that is not done. Check `decisions.md`, `spec/phase2-plan.md`, `spec/uhf-chip.md` and `spec/tx-topology.md` before you start.
 
-1. **P2.6 result review gate.** If `decisions.md` does not record the P2.6 result as accepted, **stop here**. Give the owner a one-page summary of the P2.6 table and these four open points:
-   1. V_tune window monitor comparators (D20) are not yet designed.
-   2. Start-up bypass switches are needed on all VCO bias resistors (bank plates, varactor bias, tail filter), closed ≥ 0.4 µs at wake (≥ 6–7 time constants). They must go into the VCO schematic and the sequencer (`spec/analog-digital-interface.md` §6).
-   3. The UHF LO-chain floor is only an estimate (≈ −150 dBc/Hz, right at the limit) because transient noise does not converge on the UHF chain.
-   4. Charge-pump in-band noise: improve it only if an in-band requirement appears.
+1. **P4 TX reconstruction close.** Differential boxcar FIR DAC and third-order filter are drawn. Close the open reconstruction checks before the later TX blocks:
+   - whole-TX area against the 0.66 mm2 cap, and the UHF die margin at 2.6 mm and 2.8 mm;
+   - drawn retiming flip-flops and clock-tree skew, in the model and against the -147 dBm/Hz gate from 5 MHz to 10 MHz;
+   - schematic corners for tone, droop, filter noise and current.
+2. **TX gain control.** After the reconstruction filter. 0 to 30 dB in 2 dB steps. Schematic, then the noise check at every `TX_ATT` step.
+3. **UHF modulator.** Four 25 percent LO phases. Schematic. LO leakage and image stay checks, not a new topology.
+4. **PA driver.** Single-ended, -5 dBm on RF_OP and VR_PA. Schematic, current, and the driver noise floor versus `TX_ATT`.
+5. **TX layout.** Packed leaves, DRC, unique LVS, PEX, post-layout checks. Phase 4 gate.
+6. **Still open outside the TX close, do not start unless the owner asks:**
+   - RX block areas toward the floorplan rectangles;
+   - Magic rfcmim substrate warnings, settled against the foundry deck in Phase 5;
+   - `rx_on` / `tx_on` from the back end, propose only;
+   - VHF-only chip, after the UHF chip;
+   - Phase 5 chip top: pads, POR, bandgap, LDOs, level shifters.
 
-   Ask which of 1–3 must be done before P2.7.
-2. **After acceptance, close the P2.6 open points** (each with a short plan in the spec first):
-   - (a) **Start-up bypass:** add the switches to the VCO schematic (all bias resistors) and the wake sequence to the sequencer RTL and `spec/analog-digital-interface.md` §6. Re-run the step-3 closed loop with the bypass from the sequencer, not by hand, plus the 150 µs wake budget. The step-3 note says the bypass opened at 4 τ left a 2 % residue; check ≥ 6–7 τ.
-   - (b) **V_tune monitor (D20):** two comparators at ≈ 0.30 / 0.90 V driving `PLL_STATUS`[4:5]. Size them, run corners and offset Monte Carlo, and check hysteresis and current. Check that the RTL flags and the register map agree.
-   - (c) **UHF LO floor:** find a method that converges on the UHF ÷2 / Johnson counter at 1.92 GHz. For example, simulate the UHF chain alone, use sampled-edge jitter from a noiseless transient plus per-device noise, or use smaller time steps or a shorter run. Then compare with −150 dBc/Hz. If it is above −150, write a finding with the effect on the UHF total phase noise, and stop.
-   - (d) Optional, only if the owner asks: hold-switch margin (2 × 500 Ω divider or SETTLE0 = 96); lower charge-pump in-band noise.
-3. **Open P2.3 items:** VCO amplitude calibration (peak detector → `VCO_BIAS`) or a per-corner table; supply pushing and LDO noise budget (D10); HBT core comparison (D1); the real CML buffer load on the VCO (P2.6 step 3 saw the VCO run 0.45 % above the step-2 prediction without it; recheck the band prediction with the load).
-4. **P2.7 layout:**
-   - VCO, dividers and PLL in KLayout/Magic, DRC/LVS clean (netgen), PEX;
-   - the tapped L2n0 inductor re-run in openEMS (the current EM layout has no centre tap);
-   - LO routing EM and post-layout pnoise;
-   - the integer-boundary coupling budget as a layout target: raw ≤ −35 dBc (VHF) / −15 dBc (UHF) at the VCO before the loop (`spec/pll-topology.md` §13 step 4).
-
-   From here, every schematic is xschem `.sch` with an SVG/PDF export. Layouts are committed as `.gds.gz` with DRC/LVS reports and KLayout-rendered PNG/SVG pictures (repository-contents rule). **Phase 2 review gate.**
-5. **Interface item:** expose `rx_on` / `tx_on` from the back end at the next back-end layout run (`phase1m`). Propose only; do not run it without owner approval.
-6. **Phases 3–5** (only after the Phase 2 gate): write topology memos, then stop:
-   - RX chain: LNA, passive mixer with HR on VHF, TIA/AAF, Σ-Δ ADC;
-   - TX chain: Σ-Δ DAC, reconstruction filter, IQ modulator, attenuator, PA driver at −5 dBm;
-   - chip top: SX1255 pad map, POR, level shifters, supplies.
-
-   Chip art: standalone cell may be built before Phase 5 once the graphic is chosen
-   (`decisions.md` 2026-11-16); placement on the die is Phase 5 only.
+Chip art: standalone cell may be built before Phase 5 once the graphic is chosen
+(`decisions.md` 2026-11-16); placement on the die is Phase 5 only.
 
 Out of scope for you: building or measuring the board filter, choosing parts for purchase, anything for 23 cm.
 

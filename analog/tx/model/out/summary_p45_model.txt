@@ -1,0 +1,16 @@
+# P4.5 boxcar model with drawn tap delays
+
+Relative switch delays come from the schematic clock-tree run [SCH].
+The analog filter is third order at 1.0 MHz. Record 131072 bits [MODEL].
+Pin total uses the -5 dBm carrier, tt differential thermal noise, and the recorded LO [HAND].
+
+| Clock MHz | Edge | Branch ps | Spread ps | Worst dBc/Hz | Offset MHz | Pin dBm/Hz | Gate |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 32 | rise | 2.00 | 48.70 | -150.18 | 5.50 | -147.63 | meet |
+| 32 | fall | 2.00 | 48.00 | -150.18 | 5.50 | -147.63 | meet |
+| 32 | ideal | 0.00 | 0.00 | -150.19 | 5.50 | -147.63 | meet |
+| 36 | rise | 1.00 | 79.58 | -157.21 | 6.60 | -148.29 | meet |
+| 36 | fall | 1.00 | 67.78 | -157.22 | 6.60 | -148.29 | meet |
+| 36 | ideal | 0.00 | 0.00 | -157.21 | 6.60 | -148.29 | meet |
+
+The 2 MHz LO value is the recorded UHF LO at 2 MHz, used here from 5 MHz to 10 MHz.

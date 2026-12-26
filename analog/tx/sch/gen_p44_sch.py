@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the P4.4 shared-bank TX FIR DAC, retimed taps and filter.
+"""Generate the shared-bank TX FIR DAC, retimed taps, clock tree and filter.
 
 One cell bank serves 32 MHz and 36 MHz. ref_36 selects the tap length.
-Each tap is retimed by its own flip-flop on one clock net.
+Each tap is retimed by its own flip-flop. The clock tree inverts the
+input clock, then a root buffer drives four branch buffers. Groups are
+5, 5, 5 and 4 flops.
 The analog filter is third order: one RC, a buffer, one RC, a buffer, one RC.
 Each channel has a matching filter on the complementary summing node.
 Cell size W/L 8 um / 8 um.
@@ -321,14 +323,18 @@ def write_channel():
     )
     for i, pin in enumerate(pins):
         sch.iopin(-260, -40 * i, pin)
-    # One clock net for every tap flip-flop.
-    sch.inv(0, -200, "xclki", "clk", "clk_b", drive="8")
-    sch.buf(160, -200, "xclk", "clk_b", "clk_c", drive="16")
+    # Clock tree: one root, then four branch buffers. Each tap flop
+    # clocks from its branch. Groups are 5, 5, 5 and 4 flops.
+    sch.inv(0, -280, "xclki", "clk", "clk_b", drive="8")
+    sch.buf(160, -280, "xclkr", "clk_b", "clk_r", drive="16")
+    for g in range(4):
+        sch.buf(400 + 400 * g, -280, "xclkg%d" % g, "clk_r", "clk_g%d" % g, drive="8")
     sch.inv(320, -200, "xref", "ref_36", "ref_32", drive="1")
-    sch.flop(400, -200, "xf0", "clk_c", "din", "b0", "b0n", "reset_b")
+    sch.flop(400, -200, "xf0", "clk_g0", "din", "b0", "b0n", "reset_b")
     for k in range(1, N_FLOP):
+        group = min(k // 5, 3)
         sch.flop(
-            400 + 200 * k, -200, "xf%d" % k, "clk_c",
+            400 + 200 * k, -200, "xf%d" % k, "clk_g%d" % group,
             "b%d" % (k - 1), "b%d" % k, "b%dn" % k, "reset_b",
         )
     for k in range(N_FLOP):
