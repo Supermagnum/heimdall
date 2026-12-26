@@ -1,87 +1,96 @@
 # One-chip floorplan, 2.8 mm
 
-P4.6 WIP. One SX1255-pin chip covers 130-175 MHz and 400-480 MHz. `spec/uhf-chip.md` is superseded. The die target is 2.8 x 2.8 mm, about 7.84 mm2. The 5 percent floor needs the occupied estimate at or below 7.448 mm2. No chip GDS is streamed. `decisions.md` is not edited here.
+P4.7 WIP. One SX1255-pin chip covers 130-175 MHz and 400-480 MHz. The die is 2.8 x 2.8 mm. VHF is cross-band only. There is no VHF TX far-out noise gate. The 5 percent floor is judged on a measured top-level route. `decisions.md` is not edited here.
 
-Detail: `analog/tx/model/out/summary_p46_area.txt` and `analog/tx/model/out/summary_p46_vhf_noise.txt`.
+Detail: `analog/chip/layout/p47/out/summary_p47_floorplan.txt`, `summary_p47_coupling.txt`, `summary_p47_lvs.txt`. Picture: `analog/chip/layout/p47/out/chip_p47.png`.
 
 ## Pinout
 
-The 32-lead MLPQ-W 5 x 5 mm pin map stays the SX1255 map in `spec/rf-frontend.md` section 2. RF_IN is pin 27. RF_OP and RF_ON are pins 30 and 29. VR_ANA1 is pin 3. VR_ANA2 is pin 25. VR_DIG is pin 5. VR_PA is pin 1. The exposed pad is ground. `band_sel` selects the VHF or UHF LO and mixer path.
+The 32-lead map stays the SX1255 map in `spec/rf-frontend.md` section 2. The pad ring uses the IHP `sg13g2_io` cells, PDK `a49358cc` [GDS]. Pad depth is 180.00 um. Corner cells are 180.62 um. The edge assignment follows `spec/p27-floorplan.md`: north carries pins 1-8, south carries pins 25-32, so RF_IN pin 27 and RF_OP pin 30 sit on the south edge.
 
-## Blocks
+| Edge | Pins |
+|---|---|
+| North, west to east | 1 VR_PA, 2 VBAT1, 3 VR_ANA1, 4 GND, 5 VR_DIG, 6 XTA, 7 GND, 8 XTB |
+| East, north to south | 9 RESET to 16 VBAT2 |
+| South, west to east | 25 VR_ANA2, 26 GND, 27 RF_IN, 28 GND, 29 RF_ON, 30 RF_OP, 31 GND, 32 VBAT3 |
+| West, south to north | 24 DIO3 to 17 SCK |
 
-| Block | Count | Box mm2 | Tag |
-|---|---:|---:|---|
-| vco_top | 1 | 0.461266 | GDS |
-| lo_uhf_top | 1 | 0.334654 | GDS |
-| lo_vhf_top | 1 | 1.145110 | GDS |
-| vr_lo | 1 | 0.177807 | GDS |
-| pll_analog_top | 1 | 0.530264 | GDS |
-| pll_dig_slow | 1 | 0.069152 | GDS |
-| pll_mmd23 | 2 | 0.018321 each | GDS |
-| pll_bandcal_rip | 1 | 0.113073 | GDS |
-| rx_lna | 1 | 0.711810 | GDS |
-| rx_mixer_vhf | 1 | 0.144494 | GDS |
-| rx_mixer_uhf | 1 | 0.104316 | GDS |
-| rx_tia_aaf_iq | 1 | 0.693150 | GDS |
-| rx_ctsd | 2 | 0.334532 each | GDS |
-| TX, both bands | 1 | 0.8717 | HAND from GDS |
-| VR_ANA1, VR_ANA2, VR_DIG, VR_PA, bandgap, POR, phase1l, pads | | 1.02000 | HAND / SCH |
-
-Phase 2 is 2.8680 mm2. RX is 2.3228 mm2. The block sum with both TX bands is 7.0825 mm2 [HAND from GDS].
-
-TX both bands is the P4.5 UHF path 0.7272 mm2 plus a VHF modulator at the laid `rx_mixer_vhf` box 0.144494 mm2. The DAC, filter, TX_ATT and PA driver are shared. The VHF modulator has no schematic in this run.
-
-## Die tally
-
-The historical tally adds 15 percent routing.
-
-| Case | Block mm2 | Die mm2 | Margin 2.8 mm | 5 percent floor |
-|---|---:|---:|---:|---|
-| UHF TX path only, 15 percent | 6.9380 | 7.9787 | -1.77 % | miss |
-| Both TX bands, 15 percent | 7.0825 | 8.1449 | -3.89 % | miss |
-
-The 15 percent tally misses the 7.84 mm2 package figure. The owner recovery target of about 0.45-0.5 mm2 was for the UHF TX path against the 5 percent floor. With the VHF modulator added, the 15 percent floor needs a block save of 0.6060 mm2 [HAND].
+The exposed pad is ground. Supply domains: VR_ANA1 feeds the VCO, LO and CP through the VR_ANA1 LDO. VR_ANA2 feeds RX baseband and TX. VR_DIG feeds phase1l and the PLL digital cells. VR_PA feeds the PA driver. The LDO, bandgap, POR and level-shifter rectangles are HAND. They have no layout.
 
 ## Placement
 
-Hand placement of the current boxes on 2800 x 2800 um [HAND from GDS]. `lo_vhf_top` and `rx_tia_aaf_iq` are rotated 90 degrees. The placed boxes do not overlap and the bbox fits 2800 um. `synth_top` as placed in P2.7.8c reaches y = 2930.15 um [GDS] and does not fit this die. The other-block allowance has no rectangle. `rx_mixer_vhf` does not abut `lo_vhf_top` in this pack, so D28 is not met. TX is a rectangle, not a layout.
+Signed leaf GDS cells are unchanged. `lo_vhf_top` is rotated 180 degrees. `rx_mixer_vhf` and the VHF TX modulator sit on its west face with a 20.00 um gap [GDS]. The VHF TX modulator uses the `rx_mixer_vhf` box, 0.144494 mm2 [HAND from GDS]. TX baseband, UHF modulator, TX_ATT and PA driver are one HAND rectangle of 0.7272 mm2. phase1l is a 582.77 um square from 339617 um2 [HAND].
 
-Drawn rectangles are 6.0625 mm2. With the 1.020 mm2 other allowance, leftover inside 7.84 mm2 is 0.7575 mm2 [HAND from GDS]. That leftover is available area. A routed-metal total was not measured.
+The placed rectangles do not overlap and the synth blocks sit inside 2800 um [GDS]. The signed P2.7.8c `synth_top` outline, y to 2930.15 um, is not used. The re-placed synth outline is y 483.78 to 2772.94 um [GDS].
 
-The 5 percent floor needs spare at or above 0.3920 mm2. The current placement meets that spare only if top-level routing and placement error use at most 0.3655 mm2, 5.16 percent of the block sum [HAND]. At 15 percent routing the floor misses.
+| Block | x0 | y0 | x1 | y1 | Tag |
+|---|---:|---:|---:|---:|---|
+| rx_lna | 0.00 | 0.00 | 1220.04 | 583.43 | GDS |
+| tx_uhf_path | 1230.04 | 0.00 | 2750.04 | 478.42 | HAND |
+| rx_mixer_vhf | 773.32 | 620.00 | 1267.30 | 912.51 | GDS |
+| tx_mod_vhf | 773.32 | 932.51 | 1267.30 | 1225.02 | HAND from GDS |
+| lo_vhf_top | 1287.30 | 620.00 | 2780.00 | 1387.14 | GDS |
+| rx_tia_aaf_iq | 0.00 | 593.43 | 510.86 | 1950.26 | GDS |
+| rx_ctsd_q | 643.06 | 1235.30 | 1279.36 | 1761.05 | GDS |
+| rx_ctsd_i | 950.00 | 1770.00 | 1586.30 | 2295.75 | GDS |
+| lo_uhf_top | 606.01 | 1772.72 | 949.08 | 2748.20 | GDS |
+| vco_top | 2172.82 | 1448.76 | 2800.00 | 2184.22 | GDS |
+| pll_analog_top | 1620.34 | 2233.84 | 2603.95 | 2772.94 | GDS |
+| phase1l | 1587.30 | 1440.06 | 2170.07 | 2022.83 | HAND |
 
-## Area recovery
+The full table is in the floorplan summary.
 
-Counted saves keep the signed VHF phase match and the P3.12b SNDR. P3.13 boxes are stretch saves and are not counted.
+## Keep-outs
 
-| Item | Counted save mm2 | Risk |
+| Check | Result | Tag |
+|---|---|---|
+| D28, VHF RX mixer on the lo_vhf west face | gap 20.00 um, on face | GDS |
+| D28, VHF TX modulator on the same face | gap 20.00 um, on face | GDS |
+| CP to L2n0 | 264.68 um, gate 250, PASS | GDS |
+| LF to L2n0 | 142.08 um | GDS |
+| phase1l to L2n0 | 163.43 um | GDS / HAND |
+| Integer-boundary raw spur, worst path phase1l to tank | -71.3 dBc, gates -35 / -15, PASS | HAND / PEX-RC-bound |
+
+The Phase 2 note asked for about 500-800 um from the inductor to digital. This placement leaves 163.43 um. The raw spur still passes the Phase 2 gate. `rx_mixer_uhf` is beside `lo_uhf_top`. It is not on the UHF LO south face.
+
+## Pad ring
+
+The core inside the 180 um pad ring is 2440 x 2440 um, 5.9536 mm2 [GDS]. The placed block rectangles are 6.5273 mm2. Twelve blocks enter the pad ring. The pad-ring fit fails. A placement that keeps every block inside the core is not possible with these boxes, because the rectangle sum already exceeds the core.
+
+The pad-ring bbox is 1.8864 mm2 [GDS]. The earlier pad allowance was 0.55 mm2 [HAND].
+
+## Rough route
+
+The route is a TopMetal2 supply grid and supply feeds at 10 um, plus Metal3 signal nets at 1-4 um [GDS]. It is a length and area measure. It is not a DRC-clean chip route.
+
+| Item | mm2 | Tag |
 |---|---:|---|
-| lo_vhf_top re-place, equal phase loads | 0.0584 | Phase C must stay 67.29-67.89 fF. P3.13 saved 0.1678 mm2, phase C rose to 102.74-106.83 fF, MC 1.296 deg failed |
-| rx_tia_aaf_iq parent | 0.0570 | P3.10 side-by-side pack shorted vdd to vss. I and Q match |
-| LNA join | 0.0793 | NF and S11. The P3.8n join at 0.3464 mm2 missed those gates |
-| rx_ctsd, keep SNDR 71.7 dB | 0.0000 | P3.13 reached 0.3046 mm2 and SNDR fell to 65.9 dB |
-| Mixers, leaf-extent pull | 0.0192 | Capacitor pack and LO pin face |
-| Counted sum | 0.2139 | |
+| Drawn route metal | 0.4501 | GDS |
+| Route metal outside block rectangles | 0.0706 | GDS |
+| P4.6 route budget for the 5 percent floor | 0.3655 | HAND |
 
-Counted save 0.2139 mm2 is short of the 0.6060 mm2 needed at 15 percent routing, by 0.3921 mm2 [HAND from GDS]. After the counted save, the 15 percent die is 7.8989 mm2 and still misses the floor. The same save raises placement spare from 0.7575 mm2 to 0.9714 mm2 [HAND]. That spare still assumes the other allowance fits and that routing is not yet measured.
+Drawn route metal is over the 0.3655 mm2 budget by 0.0846 mm2. The counted savings were not started.
 
-## VHF TX scope
+| Counted save | mm2 | Covers the 0.0846 mm2 excess alone |
+|---|---:|---|
+| lo_vhf_top re-place, equal phase loads | 0.0584 | no |
+| rx_tia_aaf_iq parent | 0.0570 | no |
+| LNA join | 0.0793 | no |
+| Mixers, leaf-extent pull | 0.0192 | no |
+| LNA join and mixer pull | 0.0985 | yes |
+| TIA parent and lo_vhf re-place | 0.1154 | yes |
 
-Proposal, not a schematic: a passive 8-phase Weldon upconverter on `lo_vhf_top` pins `x_r1`..`x_r4` and `x_r1b`..`x_r4b`, matching the RX VHF mixer and the signed 8-phase LO. Area estimate 0.144494 mm2 from the laid RX mixer [HAND from GDS]. A 4-phase TX mixer would drop the harmonic-reject weights and is not proposed.
+## Die margin
 
-The VHF duplex offset is not set. The current FIR and third-order filter, ideal tap timing, 131072 bits [MODEL]:
+Occupied union is the block rectangles, the pad-ring bbox, and route metal outside the blocks. That union is 7.0950 mm2. Margin at 2.8 mm is 9.50 percent [GDS / HAND]. The 5 percent floor needs occupied area at or below 7.448 mm2. The union meets that number. The union counts blocks that sit in the pad ring, so it is not a legal pad-ring placement.
 
-| Clock MHz | 0.6 MHz dBc/Hz | 1 MHz dBc/Hz | 2 MHz dBc/Hz | 5 MHz dBc/Hz |
-|---:|---:|---:|---:|---:|
-| 32 | -108.20 | -104.53 | -119.42 | -159.59 |
-| 36 | -110.31 | -106.69 | -118.25 | -159.00 |
+## synth_top LVS
 
-The drawn tap-delay file is not in the tree. P4.5 found that those delays did not change the 5-10 MHz worst residual at the reported precision. No VHF gate is applied. The 0.6-2 MHz residuals sit well above the UHF -147 dBm/Hz pin gate. VHF LO phase noise is not added.
+The re-placed synth cell uses the signed leaves and new parent straps. KLayout LVS fails. netgen fails pin matching. Schematic 21307 devices and 10789 nets. Extract 20929 devices and 12140 nets [TOOL]. The signed P2.7 synth_top unique LVS is unchanged. The re-placed cell is not unique-LVS clean.
 
 ## Decisions needed
 
-1. VHF same-band duplex offset, and the VHF TX far-out noise gate.
-2. Whether the 5 percent floor is judged on the 15 percent tally or on a measured top-level route.
-3. Accept or reject the 8-phase Weldon VHF TX modulator proposal.
+1. Pad ring: keep the 180 um IHP IO cells, or accept a shallower pad before the core can hold these boxes.
+2. Whether to start the counted savings that cover the 0.0846 mm2 route excess.
+3. phase1l to L2n0 distance, 163.43 um against the Phase 2 500-800 um note.
 4. Assembly-house confirmation of a 2.8 mm die on the 3.00 mm minimum exposed pad.

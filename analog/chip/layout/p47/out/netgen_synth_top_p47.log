@@ -1,0 +1,132 @@
+Netgen 1.5.324 compiled on Thu Oct 15 02:24:51 PM CEST 2026
+Warning: netgen command 'format' use fully-qualified name '::netgen::format'
+Warning: netgen command 'global' use fully-qualified name '::netgen::global'
+Reading netlist file /foss/designs/analog/chip/layout/p47/out/synth_top_p47_netgen.spice for /foss/designs/analog/chip/layout/p47/out/synth_top_p47_netgen.spice synth_top
+Reading netlist file /foss/designs/analog/chip/layout/p47/out/synth_top_p47_extracted_netgen.cir for /foss/designs/analog/chip/layout/p47/out/synth_top_p47_extracted_netgen.cir synth_top
+
+Reading setup file /foss/pdks/ihp-sg13g2/libs.tech/netgen/ihp-sg13g2_setup.tcl
+
+No property area found for device sg13_moscap_n
+No property area found for device sg13_moscap_n
+No property area found for device sg13_moscap_p
+No property area found for device sg13_moscap_p
+No property area found for device vco_vgn
+No property area found for device cap_cmim
+No property area found for device cap_cmim
+No property area found for device gnd
+No property area found for device G2
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property rfmode found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_nmos
+Unable to permute model sg13_lv_nmos pins 1, 3.
+No property ng found for device sg13_lv_nmos
+No property as found for device sg13_lv_nmos
+No property ad found for device sg13_lv_nmos
+No property pd found for device sg13_lv_nmos
+No property ps found for device sg13_lv_nmos
+No property trise found for device sg13_lv_nmos
+No property z1 found for device sg13_lv_nmos
+No property z2 found for device sg13_lv_nmos
+No property wmin found for device sg13_lv_nmos
+No property pre_layout found for device sg13_lv_nmos
+No such pin 1 in model sg13_lv_pmos
+Unable to permute model sg13_lv_pmos pins 1, 3.
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property rfmode found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+No such pin 1 in model sg13_lv_pmos
+Unable to permute model sg13_lv_pmos pins 1, 3.
+No property ng found for device sg13_lv_pmos
+No property as found for device sg13_lv_pmos
+No property ad found for device sg13_lv_pmos
+No property pd found for device sg13_lv_pmos
+No property ps found for device sg13_lv_pmos
+No property trise found for device sg13_lv_pmos
+No property z1 found for device sg13_lv_pmos
+No property z2 found for device sg13_lv_pmos
+No property wmin found for device sg13_lv_pmos
+No property pre_layout found for device sg13_lv_pmos
+No property ic found for device cap_cmim
+No property ic found for device cap_cmim
+Comparison output logged to file /foss/designs/analog/chip/layout/p47/out/netgen_synth_top_p47.json
+Logging to file "/foss/designs/analog/chip/layout/p47/out/netgen_synth_top_p47.json" enabled
+Duplicate pin g1 in cell synth_top (1)
+Duplicate pin g2 in cell synth_top (1)
+
+Contents of circuit 1:  Circuit: 'synth_top'
+Circuit synth_top contains 25116 device instances.
+  Class: sg13_moscap_n         instances:  46
+  Class: sg13_moscap_p         instances:  36
+  Class: sg13_lv_pmos          instances: 12430
+  Class: sg13_lv_nmos          instances: 12468
+  Class: vco_vgn               instances:   2
+  Class: cap_cmim              instances:  33
+  Class: gnd                   instances: 101
+Circuit contains 10789 nets.
+Contents of circuit 2:  Circuit: 'synth_top'
+Circuit synth_top contains 21215 device instances.
+  Class: sg13_moscap_n         instances:  46
+  Class: sg13_moscap_p         instances:  36
+  Class: sg13_lv_pmos          instances: 10185
+  Class: sg13_lv_nmos          instances: 9304
+  Class: L=0.15u               instances:   6
+  Class: cap_cmim              instances:  33
+  Class: gnd                   instances:  99
+  Class: G2                    instances:   2
+  Class: L=0.5u                instances:   2
+  Class: L=0.13u               instances: 1502
+Circuit contains 12428 nets.
+
+Circuit was modified by parallel/series device merging.
+New circuit summary:
+
+Contents of circuit 1:  Circuit: 'synth_top'
+Circuit synth_top contains 21307 device instances.
+  Class: sg13_moscap_n         instances:  46
+  Class: sg13_moscap_p         instances:  36
+  Class: sg13_lv_pmos          instances: 10534
+  Class: sg13_lv_nmos          instances: 10555
+  Class: vco_vgn               instances:   2
+  Class: cap_cmim              instances:  33
+  Class: gnd                   instances: 101
+Circuit contains 10789 nets.
+Contents of circuit 2:  Circuit: 'synth_top'
+Circuit synth_top contains 20929 device instances.
+  Class: sg13_moscap_n         instances:  46
+  Class: sg13_moscap_p         instances:  36
+  Class: sg13_lv_pmos          instances: 10125
+  Class: sg13_lv_nmos          instances: 9081
+  Class: L=0.15u               instances:   6
+  Class: cap_cmim              instances:  31
+  Class: gnd                   instances:  98
+  Class: G2                    instances:   2
+  Class: L=0.5u                instances:   2
+  Class: L=0.13u               instances: 1502
+Circuit contains 12427 nets.
+
+Circuit 1 contains 21307 devices, Circuit 2 contains 20929 devices. *** MISMATCH ***
+Circuit 1 contains 10789 nets,    Circuit 2 contains 12140 nets. *** MISMATCH ***
+
+
+Final result: 
+Top level cell failed pin matching.
+
+Logging to file "/foss/designs/analog/chip/layout/p47/out/netgen_synth_top_p47.json" disabled
+LVS Done.

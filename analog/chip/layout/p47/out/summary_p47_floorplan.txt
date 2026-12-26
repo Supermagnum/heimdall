@@ -1,0 +1,122 @@
+# P4.7 one-chip floorplan and rough top-level route
+
+Die 2800 x 2800 um. Signed leaf GDS unchanged. Pad cells from sg13g2_io, PDK a49358cc [GDS].
+South edge carries pins 25-32 so RF_IN pin 27 and RF_OP pin 30 sit on the south edge [HAND from spec/p27-floorplan.md].
+
+## Placement [GDS / HAND]
+
+| block | x0 | y0 | x1 | y1 | rot | tag |
+|---|---:|---:|---:|---:|---:|---|
+| rx_lna | 0.00 | 0.00 | 1220.04 | 583.43 | 0 | GDS |
+| rx_mixer_vhf | 773.32 | 620.00 | 1267.30 | 912.51 | 0 | GDS |
+| rx_mixer_uhf | 176.03 | 2320.13 | 591.63 | 2571.13 | 0 | GDS |
+| rx_tia_aaf_iq | 0.00 | 593.43 | 510.86 | 1950.26 | 0 | GDS |
+| rx_ctsd_i | 950.00 | 1770.00 | 1586.30 | 2295.75 | 0 | GDS |
+| rx_ctsd_q | 643.06 | 1235.30 | 1279.36 | 1761.05 | 0 | GDS |
+| lo_vhf_top | 1287.30 | 620.00 | 2780.00 | 1387.14 | 180 | GDS |
+| lo_uhf_top | 606.01 | 1772.72 | 949.08 | 2748.20 | 0 | GDS |
+| vco_top | 2172.82 | 1448.76 | 2800.00 | 2184.22 | 0 | GDS |
+| vr_lo | 0.00 | 1960.26 | 598.92 | 2257.14 | 0 | GDS |
+| pll_analog_top | 1620.34 | 2233.84 | 2603.95 | 2772.94 | 0 | GDS |
+| pll_dig_slow | 518.90 | 718.39 | 772.67 | 990.88 | 0 | GDS |
+| pll_mmd23_a | 982.89 | 2424.66 | 1277.40 | 2486.87 | 0 | GDS |
+| pll_mmd23_b | 1300.37 | 2506.04 | 1594.88 | 2568.25 | 0 | GDS |
+| pll_bandcal_rip | 1449.16 | 483.78 | 2363.47 | 607.45 | 0 | GDS |
+| tx_uhf_path | 1230.04 | 0.00 | 2750.04 | 478.42 | 0 | HAND |
+| tx_mod_vhf | 773.32 | 932.51 | 1267.30 | 1225.02 | 0 | HAND |
+| phase1l | 1587.30 | 1440.06 | 2170.07 | 2022.83 | 0 | HAND |
+| ldo_vr_ana1 | 536.51 | 1091.89 | 736.51 | 1216.89 | 0 | HAND |
+| ldo_vr_ana2 | 1347.48 | 1550.60 | 1547.48 | 1675.60 | 0 | HAND |
+| ldo_vr_dig | 1304.86 | 1424.85 | 1464.86 | 1549.85 | 0 | HAND |
+| ldo_vr_pa | 1643.75 | 2041.14 | 1803.75 | 2166.14 | 0 | HAND |
+| bandgap | 106.17 | 2619.64 | 226.17 | 2739.64 | 0 | HAND |
+| por | 1364.78 | 2718.23 | 1444.78 | 2798.23 | 0 | HAND |
+| level_shift | 405.11 | 2573.48 | 585.11 | 2653.48 | 0 | HAND |
+
+Overlaps: none
+synth_top blocks sit inside 2800 um: yes
+
+## D28 and keep-outs [GDS]
+
+- rx_mixer_vhf to lo_vhf west face gap 20.00 um, on face yes
+- tx_mod_vhf to lo_vhf west face gap 20.00 um, on face yes
+- CP to L2n0 264.68 um, gate 250 um, PASS
+- phase1l to L2n0 163.43 um. Phase 2 note asked about 500-800 um.
+- L2n0 pocket (2333.50, 1963.96)-(2520.60, 2177.76)
+- CP box (2061.64, 2442.44)-(2462.44, 2768.94)
+
+## Pad ring [GDS]
+
+IO pad depth 180.00 um. Corner 180.62 um. Ring bbox area 1.8864 mm2.
+Core inside the pad ring is 2440.00 x 2440.00 um, 5.9536 mm2.
+Placed block rectangles 6.5273 mm2.
+Blocks that enter the pad ring:
+- rx_lna outside core 292225.0 um2
+- rx_mixer_uhf outside core 996.5 um2
+- rx_tia_aaf_iq outside core 244229.4 um2
+- lo_vhf_top outside core 122742.4 um2
+- lo_uhf_top outside core 43982.3 um2
+- vco_top outside core 132382.8 um2
+- vr_lo outside core 53438.4 um2
+- pll_analog_top outside core 150433.3 um2
+- tx_uhf_path outside core 312406.5 um2
+- bandgap outside core 14383.4 um2
+- por outside core 6400.0 um2
+- level_shift outside core 6026.4 um2
+
+## Rough route [GDS]
+
+TopMetal2 supply width 10 um. Metal3 signal width 1-4 um.
+Drawn route metal 0.4501 mm2.
+Route metal outside block rectangles 0.0706 mm2.
+P4.6 route budget for the 5 percent floor was 0.3655 mm2.
+Drawn route metal vs that budget: over
+
+| net | length um | width um |
+|---|---:|---:|
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vss_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| vdd_grid | 2400.0 | 10.0 |
+| RF_IN | 571.1 | 4.0 |
+| rf_lna_vhf | 884.8 | 4.0 |
+| rf_lna_uhf | 2380.1 | 4.0 |
+| vhf_lo | 1250.7 | 2.0 |
+| vhf_lo_tx | 1088.5 | 2.0 |
+| uhf_lo | 578.9 | 2.0 |
+| if_vhf | 1270.5 | 2.0 |
+| if_uhf | 1302.2 | 2.0 |
+| bb_i | 1773.7 | 2.0 |
+| bb_q | 932.1 | 2.0 |
+| tx_rf_op | 319.9 | 4.0 |
+| tx_rf_on | 599.9 | 4.0 |
+| tx_vhf | 1809.3 | 2.0 |
+| vr_ana1 | 1899.7 | 10.0 |
+| vr_ana1_vco | 2512.0 | 10.0 |
+| vr_ana1_pll | 2824.6 | 10.0 |
+| vr_lo | 2839.3 | 10.0 |
+| vr_ana2 | 2551.2 | 10.0 |
+| vr_ana2_rx | 599.1 | 10.0 |
+| vr_ana2_tx | 1916.4 | 10.0 |
+| vr_dig | 1378.4 | 10.0 |
+| vr_dig_p1 | 737.9 | 10.0 |
+| vr_pa | 1909.5 | 10.0 |
+| vr_pa_tx | 2130.7 | 10.0 |
+| spi | 2437.9 | 1.0 |
+| i2s | 1199.3 | 1.0 |
+| vtune | 1061.2 | 2.0 |
+| div | 1577.5 | 2.0 |
+
+## Die margin [GDS / HAND]
+
+Occupied estimate = block rectangles + pad-ring bbox + route metal outside blocks.
+Occupied 7.0950 mm2. Die 7.8400 mm2. Margin 9.50 percent.
+5 percent floor needs occupied at or below 7.448 mm2: PASS
+Pad-ring fit: FAIL. 12 blocks enter the 180 um IO ring. The core is 5.9536 mm2 and the placed rectangles are 6.5273 mm2.
+The union margin counts blocks that sit in the pad ring.

@@ -1,6 +1,6 @@
 # TX topology, UHF-only chip
 
-P4.6 WIP. The chip is the one dual-band chip in `spec/chip-floorplan.md`. The UHF TX path below stays. A VHF TX modulator is added as a proposal. The VHF TX gate is not set.
+P4.7 WIP. The chip is the one dual-band chip in `spec/chip-floorplan.md`. VHF TX is cross-band only. There is no VHF TX far-out noise gate. The VHF modulator box sits on the `lo_vhf_top` west face. No VHF TX schematic is drawn.
 
 P4.5 WIP. The owner accepted the P4.0 topology direction and set the reconstruction to a semi-digital FIR DAC plus a low-order analog filter. This file records the architecture study, the P4.2 schematic check, the P4.3 weighted-FIR check, the P4.4 differential boxcar check, and the P4.5 totals, retiming skew, and schematic corners. `decisions.md` is not edited here.
 

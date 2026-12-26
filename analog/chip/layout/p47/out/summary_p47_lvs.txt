@@ -1,0 +1,10 @@
+# P4.7 synth_top unique LVS on the re-placed blocks
+
+Leaf GDS unchanged. Parent routes are the P4.7 rough straps.
+Reference netlist is the signed synth_top.spice.
+
+- KLayout LVS: FAIL
+- netgen unique: FAIL
+- layout: synth_top_p47_lvs.gds
+- extracted: /foss/designs/analog/chip/layout/p47/out/lvs_synth_top_p47/synth_top_p47_lvs_extracted.cir
+- detail: 26-Dec-2026 03:59:34 | ERROR   |   - 2026-12-26 03:59:31 +0100: Memory Usage (772328K) : ERROR : Netlists don't match | Circuit 1 contains 21307 devices, Circuit 2 contains 20929 devices. *** MISMATCH *** | Circuit 1 contains 10789 nets,    Circuit 2 contains 12140 nets. *** MISMATCH *** | Top level cell failed pin matching.

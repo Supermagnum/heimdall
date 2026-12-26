@@ -1,0 +1,36 @@
+# P4.7 integer-boundary coupling on the re-placed synth blocks
+
+Distances from the P4.7 placement [GDS]. Spur method is the Phase 2 integer-boundary check.
+
+| aggressor | gap um | gate |
+|---|---:|---|
+| CP to L2n0 | 264.68 | >= 250 PASS |
+| LF to L2n0 | 142.08 | |
+| pll_dig_slow to L2n0 | 1839.31 | |
+| phase1l to L2n0 | 163.43 | Phase 2 note 500-800 |
+| lo_vhf_top to vco_top | 61.62 | |
+| lo_uhf_top to vco_top | 1223.75 | |
+
+LO-to-tank capacitance uses the Magic 20 um bound, scaled by 20/gap when the placed gap differs [HAND].
+
+| band | path | Cc fF | raw S0 dBc | tag |
+|---|---|---:|---:|---|
+| VHF | LO CMOS (VHF) to tank | 0.0039 | -110.3 | PEX-RC-bound |
+| VHF | LO CMOS (UHF) to tank | 0.0001 | -143.8 | PEX-RC-bound |
+| VHF | CP to V_tune substrate | 0.0836 | -103.4 | HAND |
+| VHF | CP to LF in-cell | 0.7140 | -84.8 | PEX-RC-bound+HAND |
+| VHF | AFE dig clocks to tank | 0.0308 | -92.3 | HAND |
+| VHF | phase1l to tank | 0.3467 | -71.3 | HAND |
+| UHF | LO CMOS (VHF) to tank | 0.0039 | -110.3 | PEX-RC-bound |
+| UHF | LO CMOS (UHF) to tank | 0.0001 | -143.8 | PEX-RC-bound |
+| UHF | CP to V_tune substrate | 0.0836 | -113.9 | HAND |
+| UHF | CP to LF in-cell | 0.7140 | -95.3 | PEX-RC-bound+HAND |
+| UHF | AFE dig clocks to tank | 0.0308 | -92.3 | HAND |
+| UHF | phase1l to tank | 0.3467 | -71.3 | HAND |
+
+| band | worst path | S0 dBc | gate | result |
+|---|---|---:|---:|---|
+| VHF | phase1l to tank | -71.3 | -35 | PASS |
+| UHF | phase1l to tank | -71.3 | -15 | PASS |
+
+Coupling check PASS.

@@ -1,6 +1,6 @@
 # RX fit-to-box floorplan
 
-P4.6: the one-chip placement is `spec/chip-floorplan.md`. The UHF-only floorplan in section P3.14 is superseded. This file keeps the RX rectangle and area records.
+P4.7: the one-chip placement is `spec/chip-floorplan.md`. The UHF-only floorplan in section P3.14 is superseded. This file keeps the RX rectangle and area records.
 
 P3.9k. Fixed rectangles. A block is generated inside its rectangle. The rectangle is not grown. A miss is reported for an owner decision.
 

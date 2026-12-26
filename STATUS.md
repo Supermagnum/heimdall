@@ -7,8 +7,10 @@ Legend: ✓ = done, ☐ = open.
 - ✓ One chip covering 130–175 MHz and 400–480 MHz, SX1255 pinout
 - ✓ Die planned at 2.8 × 2.8 mm (≈ 7.84 mm²); 2.6 mm does not fit
 - ☐ Assembly-house confirmation of a 2.8 mm die on the 3.00 mm minimum exposed pad
-- ☐ Area recovery ≈ 0.45–0.5 mm² to reach the 5 % margin floor at 2.8 mm (current estimate ≈ 7.98 mm²): lo_vhf_top re-place with balanced phase loads, TIA I + Q parent, LNA join, rx_ctsd, mixers, measured top-level routing
-- ☐ VHF same-band duplex offset for the VHF TX noise gate (owner decision)
+- ☐ Pad-ring fit at 2.8 mm: IHP IO pad depth 180 um, core 5.9536 mm2, placed rectangles 6.5273 mm2
+- ☐ Top-level route metal 0.4501 mm2, over the 0.3655 mm2 budget. Counted savings not started
+- ☐ Re-placed synth_top unique LVS
+- ✓ VHF TX is cross-band only. No VHF TX far-out noise gate
 
 ## Phase 1 — digital back end and specs
 
@@ -44,7 +46,7 @@ Legend: ✓ = done, ☐ = open.
 - ✓ Third-order 1.0 MHz reconstruction filter; level 0.216 / 0.203 V rms differential at −6 dBFS
 - ✓ TX baseband noise (UHF): long-record pin totals −147.63 / −148.29 dBm/Hz over 5–10 MHz (schematic matches model)
 - ✓ TX-mode current budget: 40 mA typical for the whole chip
-- ☐ VHF TX path: modulator on the 8-phase LO, VHF far-out noise gate (pending the VHF duplex offset)
+- ☐ VHF TX path: passive 8-phase Weldon modulator on the lo_vhf_top pins. No VHF far-out noise gate
 - ☐ LO phase noise at 5–10 MHz in the budget; ff / 85 °C filter noise re-judged
 - ☐ Passband flatness from AC + FIR response (± 0.5 dB to 100 kHz) at all corners
 - ☐ TX_ATT (0–30 dB, 2 dB steps), UHF and VHF modulators, PA driver (−5 dBm on RF_OP)
