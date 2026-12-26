@@ -1,3 +1,5 @@
+Superseded: the project is one dual-band chip (130–175 MHz and 400–480 MHz). See spec/chip-floorplan.md.
+
 # UHF-only chip
 
 Superseded by the one-chip floorplan in `spec/chip-floorplan.md`. The text below is the P4.5 UHF-only study and is not the current chip.
