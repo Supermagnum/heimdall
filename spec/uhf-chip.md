@@ -1,5 +1,7 @@
 # UHF-only chip
 
+Superseded by the one-chip floorplan in `spec/chip-floorplan.md`. The text below is the P4.5 UHF-only study and is not the current chip.
+
 P4.5 WIP. The dual-band die misses the 5 percent floor. This chip is the first of two single-band chips. The package pinout stays the SX1255 pinout in `spec/rf-frontend.md` section 2. No chip GDS is streamed in this run. The TX architecture and the FIR schematic check are `spec/tx-topology.md`. The TX area cap used there is 0.66 mm2. The whole-TX estimate is 0.7272 mm2 [HAND].
 
 `decisions.md` does not yet contain the 2026-12-23 heading for this split. This spec records the layout tally. It does not edit `decisions.md`.

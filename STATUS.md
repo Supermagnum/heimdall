@@ -3,11 +3,10 @@
 Legend: ✓ = done, ☐ = open.
 
 ## Chip family
-✓ Split into two single-band SX1255-pin-compatible chips that together cover the specified bands:
-  UHF-only (400–480 MHz) first, VHF-only (130–175 MHz) second
-✓ UHF-only die planned at 2.8 × 2.8 mm (≈ 6.50 mm², 17 % margin; 2.6 mm gives only 3.9 %)
+✓ One SX1255-pin chip covering 130–175 MHz and 400–480 MHz
+☐ Die plan at 2.8 × 2.8 mm with area recovery; the 15 percent tally is 8.14 mm² and misses 7.84 mm²
 ☐ Assembly-house confirmation of a 2.8 mm die on the 3.00 mm minimum exposed pad
-☐ VHF-only chip (signed lo_vhf_top, VHF mixer, 2.8 mm) — after the UHF chip
+☐ VHF TX duplex offset and far-out noise gate
 
 ## Phase 1 — digital back end and specs
 ✓ Digital back end (phase1l), register map, analog–digital interface spec
@@ -33,7 +32,7 @@ Legend: ✓ = done, ☐ = open.
 ☐ VHF board match meeting S11 and IIP3 at all corners (VHF chip)
 ☐ Magic rfcmim substrate warnings: extractor limitation, settle against the foundry deck in Phase 5
 
-## Phase 4 — transmit chain (in progress, UHF chip)
+## Phase 4 — transmit chain (in progress)
 ✓ TX topology memo (spec/tx-topology.md): output −5 dBm into the board PA
 ✓ TX far-out noise gate: ≤ −147 dBm/Hz at the pin at every offset 5–10 MHz (5 MHz / 7.6 MHz shifts), every TX_ATT step
 ✓ Differential semi-digital FIR DAC: shared 84-cell bank (8 µm / 8 µm cells), boxcar 5 + 13 taps at 32 MHz and
@@ -41,6 +40,8 @@ Legend: ✓ = done, ☐ = open.
 ✓ Third-order 1.0 MHz reconstruction filter; level 0.216 / 0.203 V rms differential at −6 dBFS
 ✓ TX baseband noise: long-record pin totals −147.63 / −148.29 dBm/Hz over 5–10 MHz (schematic matches model)
 ✓ TX-mode current budget: 40 mA typical for the whole chip
+☐ One-chip floorplan and counted area recovery toward the 2.8 mm floor
+☐ VHF TX modulator proposal; VHF reconstruction noise at 0.6 / 1 / 2 / 5 MHz reported, gate not set
 ☐ LO phase noise at 5–10 MHz in the budget; ff / 85 °C filter noise re-judged
 ☐ Passband flatness from AC + FIR response (± 0.5 dB to 100 kHz) at all corners
 ☐ TX_ATT (0–30 dB, 2 dB steps), UHF modulator (four 25 % LO phases), PA driver (−5 dBm on RF_OP)

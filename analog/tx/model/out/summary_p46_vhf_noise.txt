@@ -1,0 +1,29 @@
+# P4.6 VHF TX reconstruction noise
+
+Current chain: boxcar 5+13 at 32 MHz and 6+14 at 36 MHz,
+third-order analog filter at 1.0 MHz. Record 131072 bits, tone 5 kHz,
+ideal tap timing [MODEL]. No VHF gate is set.
+Pin residual uses the -5 dBm carrier. The thermal column is the
+tt / 27 C filter noise mapped through the P4.4 path, without LO
+phase noise [HAND from SCH]. VHF LO phase noise at these offsets
+is not added.
+
+| Clock MHz | Offset MHz | Residual dBc/Hz | Pin residual dBm/Hz | Pin with thermal dBm/Hz |
+|---:|---:|---:|---:|---:|
+| 32 | 0.6 | -108.20 | -113.20 | -113.20 |
+| 32 | 1.0 | -104.53 | -109.53 | -109.53 |
+| 32 | 2.0 | -119.42 | -124.42 | -124.41 |
+| 32 | 5.0 | -159.59 | -164.59 | -159.64 |
+| 36 | 0.6 | -110.31 | -115.31 | -115.31 |
+| 36 | 1.0 | -106.69 | -111.69 | -111.69 |
+| 36 | 2.0 | -118.25 | -123.25 | -123.25 |
+| 36 | 5.0 | -159.00 | -164.00 | -159.44 |
+
+Worst of the four offsets at 32 MHz: -104.53 dBc/Hz at 1.0 MHz [MODEL].
+Worst of the four offsets at 36 MHz: -106.69 dBc/Hz at 1.0 MHz [MODEL].
+
+Filter magnitude alone, order 3, 1.0 MHz [MODEL]:
+- 0.6 MHz: -0.20 dB
+- 1.0 MHz: -3.01 dB
+- 2.0 MHz: -18.13 dB
+- 5.0 MHz: -41.94 dB

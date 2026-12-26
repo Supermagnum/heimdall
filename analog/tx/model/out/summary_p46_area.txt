@@ -1,0 +1,98 @@
+# P4.6 one dual-band chip area and recovery plan
+
+PDK boxes are the restored GDS. The first die rows use 15 percent
+routing of the block sum [HAND from GDS].
+Limit 7.84 mm2 at 2.8 mm. The 5 percent floor needs the die at or
+below 7.448 mm2 [HAND].
+
+| Group | mm2 | Tag |
+|---|---:|---|
+| Phase 2, both LO tops | 2.8680 | GDS |
+| RX, both mixers, two rx_ctsd | 2.3228 | GDS |
+| Other, pads and regulators | 1.0200 | HAND / SCH |
+| TX, UHF path only | 0.7272 | HAND |
+| VHF TX modulator, rx_mixer_vhf box | 0.1445 | HAND from GDS |
+| TX, both bands | 0.8717 | HAND from GDS |
+| Block sum, UHF TX path | 6.9380 | HAND from GDS |
+| Block sum, both TX bands | 7.0825 | HAND from GDS |
+
+| Case | Die mm2 | Margin 2.8 mm | 5 percent floor |
+|---|---:|---:|---|
+| UHF TX path, 15 percent routing | 7.9787 | -1.77 % | miss |
+| Both TX bands, 15 percent routing | 8.1449 | -3.89 % | miss |
+
+Block-area save needed for the 5 percent floor, both TX bands,
+15 percent routing: 0.6060 mm2 [HAND].
+
+## Area recovery
+
+Counted saves keep the signed phase match or the P3.12b SNDR.
+Stretch saves are the P3.13 boxes and are not counted.
+
+| Item | Now mm2 | Plan mm2 | Counted save mm2 | Risk |
+|---|---:|---:|---:|---|
+| lo_vhf_top re-place, equal phase loads | 1.1451 | 1.0867 | 0.0584 | Phase C must stay at the signed 67.29-67.89 fF. P3.13 saved 0.1678 and failed MC at 1.296 deg |
+| rx_tia_aaf_iq parent | 0.6932 | 0.6362 | 0.0570 | Side-by-side pack shorted vdd to vss in P3.10. I and Q match |
+| LNA join | 0.7118 | 0.6325 | 0.0793 | NF and S11. The P3.8n join at 0.3464 mm2 missed those gates |
+| rx_ctsd, keep SNDR 71.7 dB | 0.6691 | 0.6691 | 0.0000 | P3.13 reached 0.3046 and SNDR fell to 65.9 dB. Stretch save 0.0599 is not counted |
+| Mixers, leaf-extent pull | 0.2488 | 0.2296 | 0.0192 | Capacitor pack and LO pin face. P3.10 realistic min kept the current boxes |
+| Counted block save | | | 0.2139 | |
+
+Counted save 0.2139 mm2 against the 0.6060 mm2 needed at 15 percent routing [HAND from GDS].
+Shortfall 0.3921 mm2 if routing stays 15 percent [HAND].
+
+## Floorplan placement
+
+Hand placement of the current boxes on 2800 x 2800 um [HAND from GDS].
+TX rectangle 1560.0 x 558.8 um holds the dual-band TX estimate 0.8717 mm2.
+lo_vhf_top is rotated 90 degrees. rx_tia_aaf_iq is rotated 90 degrees.
+The 1.020 mm2 other-block allowance is not given its own rectangle.
+synth_top as placed in P2.7.8c has bbox y to 2930.15 um [GDS],
+which does not fit a 2800 um die. This placement is a new pack.
+rx_mixer_vhf does not abut the lo_vhf_top face in this pack (D28).
+
+| Block | x0 | y0 | x1 | y1 | Rot |
+|---|---:|---:|---:|---:|---:|
+| rx_lna | 0.00 | 0.00 | 1220.04 | 583.43 | 0 |
+| tx | 1240.04 | 0.00 | 2800.00 | 558.79 | 0 |
+| lo_vhf_top | 2032.86 | 600.00 | 2800.00 | 2092.70 | 90 |
+| rx_mixer_vhf | 0.00 | 600.00 | 493.98 | 892.51 | 0 |
+| rx_mixer_uhf | 0.00 | 910.00 | 415.60 | 1161.00 | 0 |
+| rx_tia_aaf_iq | 510.00 | 600.00 | 1866.83 | 1110.86 | 90 |
+| rx_ctsd_i | 510.00 | 1130.00 | 1146.30 | 1655.75 | 0 |
+| rx_ctsd_q | 1160.00 | 1130.00 | 1796.30 | 1655.75 | 0 |
+| lo_uhf_top | 0.00 | 1180.00 | 343.06 | 2155.48 | 0 |
+| vr_lo | 360.00 | 1680.00 | 958.92 | 1976.88 | 0 |
+| vco_top | 360.00 | 1990.00 | 987.18 | 2725.46 | 0 |
+| pll_analog_top | 1000.00 | 1680.00 | 1983.61 | 2219.10 | 0 |
+| pll_dig_slow | 1000.00 | 2240.00 | 1253.78 | 2512.50 | 0 |
+| pll_mmd23_a | 1270.00 | 2240.00 | 1564.51 | 2302.21 | 0 |
+| pll_mmd23_b | 1270.00 | 2310.00 | 1564.51 | 2372.21 | 0 |
+| pll_bandcal_rip | 1000.00 | 2530.00 | 1914.31 | 2653.67 | 0 |
+
+Placed bbox 2800.00 x 2725.46 um, 7.6313 mm2. Drawn block rectangles 6.0625 mm2.
+Overlaps: none.
+Fits 2800 um: yes.
+Die 7.84 mm2 minus drawn rectangles minus the other allowance leaves
+0.7575 mm2 [HAND from GDS]. That leftover is available area.
+It is not a routed-metal measurement.
+
+## Die after the counted recovery
+
+The 15 percent rows stay the historical tally. The placement rows
+use the 2.8 mm outline. Spare is the leftover after blocks.
+The 5 percent floor needs spare at or above 0.3920 mm2 [HAND].
+A routed-metal total was not measured. If top-level routing uses
+more than leftover minus 0.3920 mm2, the floor misses.
+
+| Case | Block mm2 | Spare mm2 | Spare of 7.84 | 5 percent floor |
+|---|---:|---:|---:|---|
+| Current placement, other allowance reserved | 7.0825 | 0.7575 | 9.66 % | meet |
+| Recovery placement, same leftover | 6.8686 | 0.9714 | 12.39 % | meet |
+| Current, 15 percent tally | 7.0825 | -0.3049 | -3.89 % | miss |
+| Recovery, 15 percent tally | 6.8686 | -0.0589 | -0.75 % | miss |
+
+Routing that still meets the floor on the current placement is at
+most 0.3655 mm2, 5.16 percent of the block sum [HAND].
+The other-block allowance is assumed to fit in the placement gap.
+D28 abutment is not met. TX has no layout.

@@ -1,5 +1,7 @@
 # RX fit-to-box floorplan
 
+P4.6: the one-chip placement is `spec/chip-floorplan.md`. The UHF-only floorplan in section P3.14 is superseded. This file keeps the RX rectangle and area records.
+
 P3.9k. Fixed rectangles. A block is generated inside its rectangle. The rectangle is not grown. A miss is reported for an owner decision.
 
 Coordinates are RX-local micrometres. The VHF mixer sits on the `lo_vhf_top` west face (D28). The recorded `lo_vhf_top` placement is origin (1568.410, 1571.120), rotation 180, bbox (848.68, 1366.19)–(2341.38, 2133.33) [GDS, P2.7.6c]. The west face is x = 848.68 um on that chip floorplan.
