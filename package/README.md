@@ -44,8 +44,14 @@ The exposed pad minimum is 3.00 mm. The project assumption of a 3.00 mm minimum 
 
 Figure 7-2 draws one exposed-pad opening. It gives no paste-window grid. Note 3 requires thermal vias in the exposed pad to connect to system ground, and it gives no via size or pitch.
 
+## Package drawing
+
+[package/heimdall-package.pdf](heimdall-package.pdf)
+
+The drawing shows the top, side, and bottom views, the page 46 min / nom / max table, the exposed pad, pin 1, the pin names, and the page 47 land pattern. The top view carries the chip art from `graphic/`. The bottom view marks the 2.8 x 2.8 mm die outline on the exposed pad as "die, approx., to be confirmed".
+
 ## Footprint
 
 `package/kicad/heimdall.pretty/Heimdall_QFN-32-1EP_5x5mm_P0.5mm.kicad_mod`
 
-The footprint uses the page 47 land: 0.50 mm pitch, 0.30 x 0.80 mm pads, pad centres on the 4.90 mm span, and a 3.30 x 3.30 mm exposed pad. The exposed pad is pin 0, Ground. Pins 1-32 use the SX1255 names from Table 1-1. Pin 1 is at the upper left, with a silk dot matching the page 47 marking. The exposed-pad paste aperture is the single 3.30 x 3.30 mm opening drawn on page 47. The courtyard is 0.25 mm outside the 5.70 mm land and is enlarged to cover the pin 1 mark. The datasheet does not dimension a courtyard. Thermal vias are omitted because page 47 gives no via geometry.
+The footprint uses the page 47 land: 0.50 mm pitch, 0.30 x 0.80 mm pads, pad centres on the 4.90 mm span, and a 3.30 x 3.30 mm exposed pad. The exposed pad is pin 0, Ground. Pins 1-32 use the SX1255 names from Table 1-1. Pin 1 is at the upper left, with a silk dot matching the page 47 marking. The exposed-pad copper and mask stay the 3.30 x 3.30 mm land. Paste is a 3 x 3 grid of 0.85 x 0.85 mm windows, with a 0.1875 mm gap and edge margin. The nine windows cover 6.5025 mm2 of the 10.89 mm2 land, 59.7 percent, about 60 percent. The courtyard is 0.25 mm outside the 5.70 mm land and is enlarged to cover the pin 1 mark. The datasheet does not dimension a courtyard. Thermal vias are omitted because page 47 gives no via geometry.
