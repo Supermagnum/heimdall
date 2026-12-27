@@ -1,0 +1,123 @@
+# P4.17 seat-based outlines
+
+Die 2800 x 2800 um. Signed leaf GDS unchanged. Pad cells from sg13g2_io, PDK a49358cc [GDS].
+P4.16 seats stay. Re-layout, synth_top LVS and the spur check were not started.
+
+## DAC estimate [SCH / HAND]
+
+The P4.16 MIM plate already includes the bias capacitor 20 x 33 um, laid at 1.41. Buffer MOS gate area is 6240.0 um2. Bias MOS gate area is 29552.0 um2. Laid at 4.93 that is 176454.6 um2. Analog FIR laid area plus this MOS area is 289095.2 um2, below the laid MIM area 390679.0 um2, so the stacked raw area stays 411189.8 um2. With the 10 percent margin the need is 452308.8 um2. The P4.16 outline is 452308.8 um2 and still fits.
+
+## Outlines [HAND]
+
+| block | seat | w | h | area um2 | aspect | floor um2 | above floor |
+|---|---|---:|---:|---:|---:|---:|---:|
+| rx_tia_aaf_iq | (1968, 960)-(2620, 1372) | 652.00 | 412.00 | 268624.0 | 1.58 | 223403.2 | 1.202 |
+| rx_ctsd_i | (2572, 1644)-(2796, 2292) | 224.00 | 648.00 | 145152.0 | 2.89 | 116566.4 | 1.245 |
+| rx_ctsd_q | no seat | | | | | 116566.4 | |
+| tx_dac_filter | P4.16 seat | 540.00 | 837.61 | 452308.8 | 1.55 | 452308.8 | 1.000 |
+| phase1l | P4.16 seat | 582.77 | 582.77 | 339620.9 | 1.00 | 339620.9 | 1.000 |
+
+## Placement [GDS / HAND]
+
+| block | x0 | y0 | x1 | y1 | rot | w | h | area um2 | aspect | kind |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| bandgap | 2572.00 | 2.00 | 2692.00 | 122.00 | 0 | 120.00 | 120.00 | 14400.0 | 1.00 | outline |
+| esd_vr_ana1 | 1454.00 | 2.00 | 1510.00 | 38.00 | 0 | 56.00 | 36.00 | 2016.0 | 1.56 | outline |
+| esd_vr_ana2 | 1454.00 | 50.00 | 1510.00 | 86.00 | 0 | 56.00 | 36.00 | 2016.0 | 1.56 | outline |
+| esd_vr_dig | 842.00 | 74.00 | 898.00 | 110.00 | 0 | 56.00 | 36.00 | 2016.0 | 1.56 | outline |
+| esd_vr_pa | 1142.00 | 74.00 | 1198.00 | 110.00 | 0 | 56.00 | 36.00 | 2016.0 | 1.56 | outline |
+| ldo_vr_ana1 | 2572.00 | 2300.00 | 2772.00 | 2425.00 | 0 | 200.00 | 125.00 | 25000.0 | 1.60 | outline |
+| ldo_vr_ana2 | 2300.00 | 2612.00 | 2500.00 | 2737.00 | 0 | 200.00 | 125.00 | 25000.0 | 1.60 | outline |
+| ldo_vr_dig | 386.00 | 2.00 | 546.00 | 127.00 | 0 | 160.00 | 125.00 | 20000.0 | 1.28 | outline |
+| ldo_vr_pa | 2.00 | 2300.00 | 162.00 | 2425.00 | 0 | 160.00 | 125.00 | 20000.0 | 1.28 | outline |
+| level_shift | 650.00 | 74.00 | 830.00 | 154.00 | 0 | 180.00 | 80.00 | 14400.0 | 2.25 | outline |
+| lo_uhf_top | 218.27 | 1229.00 | 561.33 | 2204.48 | 0 | 343.06 | 975.48 | 334654.4 | 2.84 | fixed |
+| lo_vhf_top | 695.98 | 182.00 | 2188.68 | 949.14 | 180 | 1492.70 | 767.14 | 1145109.9 | 1.95 | fixed |
+| pa_driver | 386.00 | 2514.00 | 609.61 | 2737.61 | 0 | 223.61 | 223.61 | 50001.4 | 1.00 | outline |
+| phase1l | 1374.00 | 958.00 | 1956.77 | 1540.77 | 0 | 582.77 | 582.77 | 339620.9 | 1.00 | outline |
+| pll_analog_top | 1369.46 | 1628.00 | 1908.56 | 2611.61 | 90 | 539.10 | 983.61 | 530264.2 | 1.82 | fixed |
+| pll_bandcal_rip | 1642.00 | 2.00 | 2556.31 | 125.67 | 0 | 914.31 | 123.67 | 113072.7 | 7.39 | fixed |
+| pll_dig_slow | 182.00 | 2213.00 | 435.77 | 2485.49 | 0 | 253.78 | 272.50 | 69152.4 | 1.07 | fixed |
+| pll_mmd23_a | 642.00 | 2.00 | 936.51 | 64.21 | 0 | 294.51 | 62.21 | 18321.5 | 4.73 | fixed |
+| pll_mmd23_b | 1142.00 | 2.00 | 1436.51 | 64.21 | 0 | 294.51 | 62.21 | 18321.5 | 4.73 | fixed |
+| por | 950.00 | 2.00 | 1030.00 | 82.00 | 0 | 80.00 | 80.00 | 6400.0 | 1.00 | outline |
+| rx_ctsd_i | 2572.00 | 1644.00 | 2796.00 | 2292.00 | 0 | 224.00 | 648.00 | 145152.0 | 2.89 | outline |
+| rx_lna | 1979.00 | 1382.00 | 2562.43 | 2602.04 | 270 | 583.43 | 1220.04 | 711810.4 | 2.09 | fixed |
+| rx_mixer_uhf | 182.00 | 958.00 | 597.60 | 1209.00 | 0 | 415.60 | 251.00 | 104315.6 | 1.66 | fixed |
+| rx_mixer_vhf | 182.00 | 182.00 | 675.98 | 474.51 | 0 | 493.98 | 292.51 | 144494.1 | 1.69 | fixed |
+| rx_tia_aaf_iq | 1968.00 | 960.00 | 2620.00 | 1372.00 | 0 | 652.00 | 412.00 | 268624.0 | 1.58 | outline |
+| tx_dac_filter | 820.00 | 960.00 | 1360.00 | 1797.61 | 0 | 540.00 | 837.61 | 452308.8 | 1.55 | outline |
+| tx_mod_vhf | 182.00 | 474.51 | 675.98 | 767.02 | 0 | 493.98 | 292.51 | 144494.1 | 1.69 | outline |
+| tx_uhf_mod | 569.33 | 1229.00 | 808.15 | 1945.45 | 0 | 238.82 | 716.45 | 171102.6 | 3.00 | outline |
+| vco_top | 626.00 | 1984.82 | 1361.46 | 2612.00 | 90 | 735.46 | 627.18 | 461265.8 | 1.17 | fixed |
+| vr_lo | 2200.00 | 190.00 | 2496.88 | 788.92 | 90 | 296.88 | 598.92 | 177807.4 | 2.02 | fixed |
+
+Unplaced: rx_ctsd_q.
+Pad collisions: none
+Spacing failures: none
+Outline failures: none
+
+## Keep-outs [GDS]
+
+- rf_in pin distance to RF_IN pad inner edge 21.96 um
+- D28 rx_mixer_vhf gap 20.00 um, on face True
+- D28 tx_mod_vhf gap 20.00 um, on face True
+- rx_mixer_uhf south-face gap 20.00 um, on face True
+- tx_uhf_mod to lo_uhf_top 8.00 um
+- CP to L2n0 527.20 um, gate 250 um, PASS
+- phase1l to L2n0 802.63 um, gate 250 um, PASS
+
+## Free area [GDS / HAND]
+
+Free area before the TIA and CTS outlines: 1902928.0 um2.
+Largest free rectangles before those outlines:
+
+| w um | h um | area um2 | x0 | y0 | x1 | y1 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 652 | 412 | 268624 | 1968 | 960 | 2620 | 1372 |
+| 640 | 412 | 263680 | 1980 | 960 | 2620 | 1372 |
+| 636 | 412 | 262032 | 1984 | 960 | 2620 | 1372 |
+| 652 | 396 | 258192 | 1968 | 960 | 2620 | 1356 |
+| 620 | 412 | 255440 | 2000 | 960 | 2620 | 1372 |
+| 616 | 412 | 253792 | 2004 | 960 | 2620 | 1372 |
+
+Free area after the placed outlines: 1482144.0 um2.
+Largest free rectangles after the placed outlines:
+
+| w um | h um | area um2 | x0 | y0 | x1 | y1 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 204 | 560 | 114240 | 4 | 1644 | 208 | 2204 |
+| 204 | 556 | 113424 | 4 | 1644 | 208 | 2200 |
+| 196 | 560 | 109760 | 12 | 1644 | 208 | 2204 |
+| 204 | 536 | 109344 | 4 | 1644 | 208 | 2180 |
+| 196 | 556 | 108976 | 12 | 1644 | 208 | 2200 |
+| 188 | 560 | 105280 | 20 | 1644 | 208 | 2204 |
+
+rx_ctsd_q needs the same outline as rx_ctsd_i, 145152.0 um2. No remaining rectangle holds that outline.
+The largest remaining rectangle is 114240 um2, 2326 um2 below the rx_ctsd floor 116566.4 um2.
+
+## Route channel [GDS]
+
+Counted channel is parent route metal outside the block rectangles, plus TopMetal1 and TopMetal2 over the RF and LO keep-outs. Skipped routes: bb_q.
+Counted route channel 0.3171 mm2.
+
+## Chip art [GDS]
+
+A 10 um TopMetal2 scan finds a free rectangle of 480 x 480 um at (910, 410)-(1390, 890). The art was not moved. Die cost stays 0 mm2.
+
+## Die margin [GDS / HAND]
+
+| Item | Value | Tag |
+|---|---:|---|
+| Block and outline area, placed only | 5.5332 mm2 | GDS / HAND |
+| Pin-site pad cells | 0.4679 mm2 | GDS |
+| Counted route channel | 0.3171 mm2 | GDS |
+| Occupied, placed only | 6.3182 mm2 | GDS / HAND |
+| Unplaced rx_ctsd_q outline | 0.1452 mm2 | HAND |
+| Occupied with rx_ctsd_q | 6.4634 mm2 | GDS / HAND |
+| Die | 7.8400 mm2 | HAND |
+| Margin with rx_ctsd_q | 17.56 percent | HAND |
+| 5 percent floor | 7.4480 mm2 | HAND |
+
+The floorplan is not accepted. rx_ctsd_q has no seat.
+Adding the missing outline area stays at or below the 7.448 mm2 floor.
