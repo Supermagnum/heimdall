@@ -112,7 +112,8 @@ clock-to-tap is 1.316 ns and 200 kHz SNDR is 63.5 dB [PEX-RC]. Detail:
 **P4.10 WIP (2026-12-26):** `rx_lna` sits under RF_IN, pin distance 91.99 um. The PA driver HAND square sits at RF_OP. The drawn core is pad-clear and partial. `vco_top`, `pll_analog_top` and `pll_bandcal_rip` have no seat. Counted channel on the partial route 0.3989 mm2. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
 **P4.11 WIP (2026-12-26):** the synthesizer group is seated. CP to L2n0 is 813.52 um. The drawn core is pad-clear and partial. `rx_tia_aaf_iq`, `tx_uhf_path` and `phase1l` have no seat. Counted channel on the partial route 0.3675 mm2. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
 **P4.12 WIP (2026-12-26):** `rx_tia_aaf_iq` and `phase1l` are seated. HAND regions take free shape. `rx_ctsd_q` has no seat and misses by 342.75 um. CP to L2n0 is 378.18 um. Counted channel on the partial route 0.2485 mm2. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
-**Next:** seat `rx_ctsd_q` on a pad-clear core. The re-placed synth_top parent routes still need a unique LVS close. TX_ATT and the UHF modulator stay later. Magic substrate warnings stay open.
+**P4.14 WIP (2026-12-27):** top-down floorplan. Fixed-shape blocks are seated. CP to L2n0 is 314.58 um. Target outlines are drawn for `rx_tia_aaf_iq`, `tx_dac_filter` and the HAND regions. `rx_ctsd_i`, `rx_ctsd_q` and `phase1l` have no legal outline. The largest free rectangle is 226 x 894 um. The route channel was not rebuilt. Re-placed synth_top unique LVS is open. Detail: `spec/chip-floorplan.md`.
+**Next:** owner decision on the P4.14 outline miss. Re-layout, the re-placed synth_top unique LVS and the spur check stay parked. TX_ATT and the UHF modulator stay later. Magic substrate warnings stay open.
 D1–D31 in `decisions.md`.
 
 ---

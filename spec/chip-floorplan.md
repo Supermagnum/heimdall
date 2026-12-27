@@ -1,8 +1,8 @@
 # One-chip floorplan, 2.8 mm
 
-P4.12 WIP. One SX1255-pin chip covers 130-175 MHz and 400-480 MHz. The die is 2.8 x 2.8 mm. VHF is cross-band only. There is no VHF TX far-out noise gate. The 5 percent floor is judged on total occupied area at or below 7.448 mm2. `decisions.md` is not edited here.
+P4.14 WIP. One SX1255-pin chip covers 130-175 MHz and 400-480 MHz. The die is 2.8 x 2.8 mm. VHF is cross-band only. There is no VHF TX far-out noise gate. The 5 percent floor is judged on total occupied area at or below 7.448 mm2. `decisions.md` is not edited here.
 
-Detail: `analog/chip/layout/p412/out/summary_p412_floorplan.txt`, `summary_p412_coupling.txt`, `summary_p412_lvs.txt`. Picture: `analog/chip/layout/p412/out/chip_p412.png`. HAND outlines: `analog/chip/layout/p412/out/p412_hand.json`.
+Detail: `analog/chip/layout/p414/out/summary_p414_floorplan.txt`. Picture: `analog/chip/layout/p414/out/chip_p414.png`. Target outlines: `analog/chip/layout/p414/out/p414_hand.json`.
 
 ## Pinout
 
@@ -23,13 +23,15 @@ The exposed pad is ground. VR_ANA1 feeds the VCO, LO and CP through the VR_ANA1 
 
 ## Placement
 
-Signed leaf GDS cells are unchanged. `lo_vhf_top` is rotated 180 degrees. `rx_mixer_vhf` and the VHF TX modulator sit on its west face with a 20.00 um gap [GDS]. `rx_mixer_uhf` sits on the `lo_uhf_top` south face with a 20.00 um gap [GDS]. The VHF TX modulator uses the `rx_mixer_vhf` box.
+The floorplan is drawn top-down. Fixed-shape blocks keep rotation only. `rx_lna` is rotated 270 at RF_IN. The `rf_in` pin to the RF_IN pad inner edge is 21.96 um [GDS]. The PA driver stays the 223.61 um HAND square at RF_OP [HAND].
 
-`rx_lna` stays rotated 270 under RF_IN. The `rf_in` pin to the RF_IN pad inner edge stays 21.96 um [GDS]. The PA driver stays the 223.61 um HAND square at RF_OP [HAND]. D28 and the UHF south face stay at 20.00 um [GDS].
+`lo_vhf_top` is rotated 180. `rx_mixer_vhf` and the VHF TX modulator sit on its west face with a 20.00 um gap [GDS]. `lo_uhf_top` moved to the west core so `tx_uhf_mod` can sit beside its LO face. `rx_mixer_uhf` sits on the `lo_uhf_top` south face with a 20.00 um gap [GDS]. `tx_uhf_mod` is the 238.82 x 716.45 um rectangle, gap 8.00 um to `lo_uhf_top` [HAND].
 
-`rx_tia_aaf_iq` and `phase1l` keep their drawn shape. `vco_top`, `pll_analog_top` rotated 90, `pll_bandcal_rip`, `rx_ctsd_i` rotated 90 and `vr_lo` moved. CP to L2n0 is 378.18 um [GDS]. `phase1l` to L2n0 is 15.00 um [GDS]. The placed drawn blocks and the HAND regions do not overlap and do not collide with a pad [GDS / HAND]. The placement is partial. `rx_ctsd_q` (636.30 x 525.75 um) has no seat [GDS]. With the PA driver kept and 8 um spacing, the best free strip of that width is 183 um high, short by 342.75 um. The rotated box is short by 353.75 um in width. The largest free rectangle on that rigid placement is 172 x 895 um at (2626, 1642)-(2798, 2537) [GDS]. No drawn block was reshaped, split or re-hardened.
+`vco_top` is rotated 90. `pll_analog_top` is rotated 90. CP to L2n0 is 314.58 um [GDS]. `vr_lo` sits above the TIA outline. Block spacing is 8 um. The placed rectangles do not overlap and do not collide with a pad [GDS / HAND].
 
-`tx_uhf_path` is split into `tx_dac_filter` 0.5061 mm2 and `tx_uhf_mod` 0.1711 mm2 [HAND]. The other HAND regions keep their estimated areas. The outlines are in `p412_hand.json`.
+Target outlines keep area at or above the current block area and aspect at or below 1 : 3. `rx_tia_aaf_iq` is 607.74 x 1141.00 um, 0.6934 mm2 [HAND from GDS]. `tx_dac_filter` is 415.00 x 1220.00 um, 0.5063 mm2 [HAND]. Small HAND blocks are rectangles. ESD clamp rectangles are 56 x 36 um so the aspect stays inside 1 : 3.
+
+The placement is partial. `rx_ctsd_i`, `rx_ctsd_q` and `phase1l` have no legal outline. Each `rx_ctsd` copy needs 0.3345 mm2 and a short side of at least 334 um. `phase1l` needs 0.3396 mm2, a short side of at least 337 um, and 250 um from L2n0. The largest free rectangle on this plan is 226 x 894 um at (2572, 1642)-(2798, 2536) [GDS]. An 8 um scan of legal outline rectangles finds no seat for either CTS copy and no seat for `phase1l`. No re-layout was started.
 
 The full table is in the floorplan summary.
 
@@ -40,21 +42,14 @@ The full table is in the floorplan summary.
 | D28, VHF RX mixer on the lo_vhf west face | gap 20.00 um, on face | GDS |
 | D28, VHF TX modulator on the same face | gap 20.00 um, on face | GDS |
 | rx_mixer_uhf on the lo_uhf south face | gap 20.00 um, on face | GDS |
-| CP to L2n0 | 378.18 um, pass | GDS |
-| phase1l to L2n0 | 15.00 um | GDS |
+| tx_uhf_mod beside the lo_uhf LO face | gap 8.00 um | HAND |
+| CP to L2n0 | 314.58 um, pass | GDS |
+| phase1l to L2n0 | not checked, phase1l unplaced | HAND |
 | Integer-boundary raw spur | not checked | HAND |
 
 ## Route channel
 
-The route is a TopMetal2 supply grid and supply feeds at 10 um, plus Metal3 signal nets at 1-4 um [GDS]. It is a length and area measure. It is not a DRC-clean chip route. Nets that need `rx_ctsd_q` are omitted. The pin-to-pad distance stays 21.96 um.
-
-| Item | mm2 | Tag |
-|---|---:|---|
-| Drawn route metal, record only | 0.5007 | GDS |
-| Route metal outside block rectangles | 0.0551 | GDS |
-| Counted channel area | 0.2485 | GDS |
-
-Counted channel is route metal outside the block rectangles, plus TopMetal1 / TopMetal2 over the inductor, VCO tank, varactor and RF / LO keep-outs. TopMetal1 / TopMetal2 over other blocks does not count. Counted block savings were not started. The channel figure is not a floor measure while a drawn block remains unplaced.
+The route channel was not rebuilt. The P4.12 counted channel remains 0.2485 mm2 on the P4.12 placement [GDS]. That figure is not a P4.14 channel measure.
 
 ## Die margin
 
@@ -62,23 +57,25 @@ Occupied estimate = block rectangles + pin-site pad cells + counted route channe
 
 | Item | Value | Tag |
 |---|---:|---|
-| Block area, placed only | 6.2007 mm2 | GDS / HAND |
-| Occupied, placed only | 6.7159 mm2 | GDS / HAND |
+| Block and outline area, placed only | 5.5272 mm2 | GDS / HAND |
+| Pin-site pad cells | 0.4679 mm2 | GDS |
+| Occupied, placed only, channel not rebuilt | 5.9951 mm2 | GDS / HAND |
+| Unplaced rx_ctsd I and Q plus phase1l | 1.0087 mm2 | GDS / HAND |
 | Die | 7.8400 mm2 | HAND |
-| Margin, placed only | 14.34 percent | HAND |
+| Margin, placed only | 23.53 percent | HAND |
 
-`rx_ctsd_q` is 0.3345 mm2 and is not in the occupied figure. The placed-only arithmetic is not a legal floor pass. Adding that area would still leave the placed estimate under 7.448 mm2, and the block has no seat.
+The placed-only figure is not a floor pass. Three blocks have no seat. Adding their current areas gives 7.0038 mm2 before the route channel. The seat miss remains.
 
 ## Chip art
 
-A 10 um TopMetal2 scan of the partial floorplan finds a free rectangle of 480 x 480 um at (1910.00, 410.00)-(2390.00, 890.00) um [GDS]. That rectangle is a lower bound. The scaled art, about 219 x 244 um, fits that rectangle. The art was not moved. The free window is provisional while the core is partial. Die cost stays 0 mm2.
+A 10 um TopMetal2 scan finds a free rectangle of 2400 x 1480 um at (200.00, 200.00)-(2600.00, 1680.00) um [GDS]. The same rectangle still holds TopMetal1 from the placed leaves. The scaled art, about 219 x 244 um, fits the TopMetal2 rectangle. The art was not moved. The free window is provisional while three blocks are unplaced and the flexible blocks are outlines only. Die cost stays 0 mm2.
 
 ## synth_top LVS
 
-The P4.12 synth parent routes were not rebuilt. `rx_ctsd_q` is unplaced. The P4.8 re-placed synth cell still leaves `lo_uhf_top.nbias`, `pll_dig_slow.up` and `pll_dig_slow.dn` open, and `gnd` shorted to `div0` [TOOL]. The signed P2.7 synth_top unique LVS is unchanged.
+The synth parent routes were not rebuilt. `rx_ctsd_i`, `rx_ctsd_q` and `phase1l` are unplaced. The P4.8 re-placed synth cell still leaves `lo_uhf_top.nbias`, `pll_dig_slow.up` and `pll_dig_slow.dn` open, and `gnd` shorted to `div0` [TOOL]. The signed P2.7 synth_top unique LVS is unchanged.
 
 ## Decisions needed
 
-1. Pad-clear core: `rx_ctsd_q` has no seat on the current drawn blocks, 8 um spacing and clustered pads. Reshaping, splitting or re-hardening a drawn block is an owner decision.
+1. Closest top-down plan: `rx_ctsd_i`, `rx_ctsd_q` and `phase1l` have no legal outline. A further move of a fixed-shape block, or a change to an outline rule, is an owner decision.
 2. Assembly-house confirmation of the provisional bond-wire limits, and of a 2.8 mm die on the 3.00 mm minimum exposed pad.
-3. Counted block savings stay parked. The floor is judged on total occupied area.
+3. Counted block savings stay parked. The floor is judged on total occupied area. Re-layout starts only after every block has a legal seat or outline.
